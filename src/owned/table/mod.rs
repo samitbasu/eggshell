@@ -6,7 +6,7 @@ use std::fmt::{self, Debug};
 use std::hash::Hash;
 use std::rc::Rc;
 
-use egui::{Context, Id, Role, Sense, Ui, UiBuilder, WidgetInfo};
+use egui::{Context, Id, Role};
 
 mod sheet;
 
@@ -1083,10 +1083,22 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         let slot = self
             .b
             .slot_of(self.band.with(("cell", column)), format!("{key:?}"));
-        let (band, index) = (self.band, self.index);
+        let index = self.index;
+        // The cell senses nothing, so the row behind it keeps the clicks.
         self.b
             .div_id_with(&slot, classes, |b| body(b))
-            .draw(move |_, ui| describe_cell(ui, band, (role, name), (index, column, span)));
+            .accessibility_parent(self.band)
+            .group_of(role, name)
+            .draw(move |_, ui| {
+                let id = ui.node_response().id;
+                ui.ctx().accesskit_node_builder(id, |node| {
+                    node.set_row_index(index);
+                    node.set_column_index(column);
+                    if let Span::Row(columns) = span {
+                        node.set_column_span(columns);
+                    }
+                });
+            });
     }
 }
 
@@ -1096,36 +1108,6 @@ enum Span {
     Column,
     /// The whole row, of this many columns.
     Row(usize),
-}
-
-/// Describes the cell drawn in `ui` to assistive technology, inside its row.
-/// The cell takes no input: its widget only senses hover, so the row behind
-/// it keeps the clicks.
-fn describe_cell(
-    ui: &mut Ui,
-    band: Id,
-    (role, name): (Role, Option<String>),
-    (row, column, span): (usize, usize, Span),
-) {
-    let rect = ui.max_rect();
-    let Some(node) = crate::draw::node_id_or_report(ui, "a table cell's description") else {
-        return;
-    };
-    let id = node.with("cell");
-    let child = ui.new_child(crate::members::inside(
-        UiBuilder::new().max_rect(rect),
-        Some(band),
-    ));
-    let response = child.interact(rect, id, Sense::hover());
-    let name = name.unwrap_or_default();
-    response.widget_info(|| WidgetInfo::labeled(role, true, &name));
-    ui.ctx().accesskit_node_builder(response.id, |node| {
-        node.set_row_index(row);
-        node.set_column_index(column);
-        if let Span::Row(columns) = span {
-            node.set_column_span(columns);
-        }
-    });
 }
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {

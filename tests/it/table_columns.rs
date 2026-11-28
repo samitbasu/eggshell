@@ -125,23 +125,36 @@ fn a_digit_column_keeps_the_next_column_still_as_its_values_change() {
 #[test]
 fn a_digit_column_is_end_aligned_header_included() {
     let harness = harness(App::with_values("7", "1"));
-    for (role, name) in [(Role::ColumnHeader, "Value"), (Role::Cell, "7")] {
+    // The cell's node covers its border box: text ends at the same inset
+    // from it in both cells, whatever its width, only if both are
+    // end-aligned.
+    let insets = [(Role::ColumnHeader, "Value"), (Role::Cell, "7")].map(|(role, name)| {
         let cell = cell(&harness, role, name);
-        let galley_right = support::shapes(&harness)
+        let galley = drawn(&harness, name).map(|galley| galley.rect.width());
+        let right = support::shapes(&harness)
             .into_iter()
             .find_map(|shape| match shape {
                 Shape::Text(t) if t.galley.job.text == name => {
                     Some(t.pos.x + t.galley.rect.right())
                 }
                 _ => None,
-            });
-        let right = galley_right.unwrap_or(f32::NAN);
+            })
+            .unwrap_or(f32::NAN);
         assert!(
-            (cell.right() - right).abs() < 1.0,
-            "{name}: text ends at {right}, cell at {}",
-            cell.right()
+            cell.contains(egui::pos2(right - 0.5, cell.center().y)),
+            "precondition: {name} ends in its cell: {right} in {cell:?}"
         );
-    }
+        (cell.right() - right, galley)
+    });
+    let [(header, header_width), (value, value_width)] = insets;
+    assert!(
+        matches!((header_width, value_width), (Some(a), Some(b)) if a > b + 5.0),
+        "precondition: the texts' widths differ: {header_width:?} {value_width:?}"
+    );
+    assert!(
+        (header - value).abs() < 1.0,
+        "the header's text ends {header} from its cell's edge, the value's {value}"
+    );
 }
 
 #[test]

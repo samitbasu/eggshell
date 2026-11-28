@@ -545,6 +545,31 @@ mod access {
     }
 
     #[test]
+    fn a_control_in_a_cell_is_in_the_cell_and_the_cell_in_its_row() {
+        let d = harness(Selection::On);
+        let archives: Vec<_> = d
+            .harness()
+            .get_all_by_role_and_label(Role::Button, "Archive")
+            .collect();
+        assert_eq!(archives.len(), 3, "precondition: one per invoice");
+        for archive in archives {
+            let cell = archive
+                .accesskit_node()
+                .parent()
+                .into_iter()
+                .flat_map(|node| std::iter::successors(Some(node), |node| node.parent()))
+                .find(|node| node.role() != Role::GenericContainer)
+                .expect("the button is in a node");
+            assert_eq!(cell.role(), Role::Cell);
+            assert_eq!(cell.data().column_index(), Some(1));
+            assert_eq!(
+                support::container_of(cell).map(|(role, _)| role),
+                Some(Role::Row)
+            );
+        }
+    }
+
+    #[test]
     fn a_selectable_row_reports_whether_it_is_selected() {
         let mut d = harness(Selection::On);
         d.app_mut().selected = Some(1024);
