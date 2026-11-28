@@ -108,11 +108,31 @@ fn the_section_and_each_row_are_groups_named_by_their_title_and_label() {
         ["Audio", "Gain", "Sample rate", "Outside"],
         "in reading order"
     );
+    for name in ["Audio", "Gain", "Sample rate", "Outside"] {
+        let group = harness.get_by_role_and_label(Role::Group, name);
+        let titles: Vec<_> = group
+            .accesskit_node()
+            .labelled_by()
+            .map(|title| (title.role(), title.value()))
+            .collect();
+        assert_eq!(
+            titles,
+            [(Role::Label, Some(name.to_owned()))],
+            "{name} is named by the text it shows"
+        );
+    }
+}
+
+#[test]
+fn a_text_value_is_a_label_in_its_row() {
+    let harness = harness();
     let rate = harness.get_by_role_and_label(Role::Group, "Sample rate");
+    assert_eq!(rate.accesskit_node().description(), None);
+    let value = harness.get_by_value("48 kHz");
+    assert_eq!(value.accesskit_node().role(), Role::Label);
     assert_eq!(
-        rate.accesskit_node().description().map(|d| d.to_string()),
-        Some("48 kHz".to_owned()),
-        "a text value is read with its row: core puts no plain text in the tree"
+        support::container_of(value.accesskit_node()),
+        Some((Role::Group, Some("Sample rate".to_owned())))
     );
 }
 

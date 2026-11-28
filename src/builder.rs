@@ -1409,6 +1409,18 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.identified_leaf(key, tw, NodeKind::Icon, Prim::Icon(icon))
     }
 
+    /// Text under `key`, which a group it titles can be named by
+    /// ([`NamedBy::Text`](crate::relation::NamedBy::Text)); laid out and
+    /// styled as [`text`](Self::text) is.
+    pub(crate) fn keyed_text<K: Key>(
+        &mut self,
+        key: K,
+        tw: Tw,
+        text: impl Into<String>,
+    ) -> NodeHandle<'_, 'f, A> {
+        self.identified_leaf(key, tw, NodeKind::Text, Prim::Text(text.into()))
+    }
+
     /// Anonymous text.
     pub fn text(&mut self, tw: Tw, text: impl Into<String>) {
         self.display(tw, NodeKind::Text, Prim::Text(text.into()));
@@ -2329,6 +2341,13 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         }
     }
 
+    /// Names the node to assistive technology by what `by` shows, in place
+    /// of a name of its own: a group by its visible title.
+    pub(crate) fn named_by(mut self, by: crate::relation::NamedBy) -> Self {
+        self.edit(|context| context.description.get_or_insert_default().named_by = Some(by));
+        self
+    }
+
     /// Puts the node inside `parent` for assistive technology, in place of
     /// the group it is drawn in: a table's row inside its row group.
     pub(crate) fn accessibility_parent(mut self, parent: Id) -> Self {
@@ -2843,7 +2862,7 @@ impl<A> DerefMut for Scope<'_, '_, A> {
 
 /// egui has no public query for this; its root node is made only while
 /// accesskit is on.
-fn accesskit_is_on(ctx: &egui::Context) -> bool {
+pub(crate) fn accesskit_is_on(ctx: &egui::Context) -> bool {
     ctx.has_accesskit_node(egui::accesskit_root_id())
 }
 

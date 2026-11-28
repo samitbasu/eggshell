@@ -213,7 +213,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
         let header = Header {
             style: &style,
             face,
-            name: name.clone(),
+            name,
             header_children,
             classes,
             enablement,
@@ -242,7 +242,9 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
             // A closed region is out of the tree, and the header controls
             // nothing.
             if current.is_open() {
-                region_node.group_of(Role::Region, Some(name));
+                region_node
+                    .role(Role::Region)
+                    .named_by(crate::relation::NamedBy::Node(trigger));
             }
         });
     }

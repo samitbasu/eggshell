@@ -305,14 +305,11 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                 tabs.selection_follows_focus();
             }
             if let Some(index) = selected {
-                let label = options
-                    .get(index)
-                    .map(|option| option.label.clone())
-                    .unwrap_or_default();
+                let tab = crate::key::child_id(b.id_of(Node::List), &Node::Tab(index));
                 let content = b.part(Part::Content, &[], tw().sense_hover().merge(panel));
                 b.div_id(Node::Panel(index), content, |b| build(b, current))
                     .role(Role::TabPanel)
-                    .named(label);
+                    .named_by(crate::relation::NamedBy::Node(tab));
             }
         });
     }

@@ -40,6 +40,15 @@ pub(crate) fn holds_members(role: Role) -> bool {
             | Role::Cell
             | Role::RowHeader
             | Role::ColumnHeader
+            | Role::Note
+            | Role::Article
+            | Role::Section
+            | Role::Main
+            | Role::Banner
+            | Role::ContentInfo
+            | Role::Complementary
+            | Role::Search
+            | Role::Figure
     )
 }
 

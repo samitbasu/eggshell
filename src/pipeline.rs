@@ -2322,6 +2322,21 @@ impl PlacedNode {
         takes_tab(&self.interaction, self.draw_kind)
     }
 
+    /// Whether the node is a control: it takes clicks, drags or the
+    /// keyboard focus, or is announced in a role that holds no members, as a
+    /// disabled menu item is. The text in a control is its face.
+    pub(crate) fn is_control(&self) -> bool {
+        let sensing = self.interaction.sensing;
+        let role = self
+            .description()
+            .and_then(|description| description.role)
+            .or(self.announced);
+        sensing.clicks()
+            || sensing.drags()
+            || self.takes_tab()
+            || role.is_some_and(|role| !crate::members::holds_members(role))
+    }
+
     /// Whether the node's draw closure adds widgets: it runs while the node
     /// is culled.
     pub(crate) fn draws_widgets(&self) -> bool {

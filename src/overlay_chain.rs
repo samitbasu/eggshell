@@ -257,6 +257,20 @@ impl<A, State, M> OverlayChain<'_, '_, A, State, M> {
         self
     }
 
+    /// Names the overlay to assistive technology by what `by` shows, in
+    /// place of a name of its own: a dialog by its title.
+    #[cfg(feature = "dialog")]
+    pub(crate) fn named_by(mut self, by: crate::relation::NamedBy) -> Self {
+        self.description.named_by = Some(by);
+        self
+    }
+
+    /// The overlay's id, which the paths of its content start from.
+    #[cfg(feature = "dialog")]
+    pub(crate) fn id(&self) -> egui::Id {
+        self.slot.id
+    }
+
     /// The overlay's accessible description, read after its name: a
     /// dialog's explanatory sentence.
     pub fn description(mut self, description: impl Into<String>) -> Self {

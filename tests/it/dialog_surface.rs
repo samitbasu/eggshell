@@ -247,6 +247,16 @@ fn the_dialog_is_named_and_described_by_its_header() {
         Some("Make changes here.")
     );
     assert!(node.accesskit_node().data().is_modal());
+    let title: Vec<_> = node
+        .accesskit_node()
+        .labelled_by()
+        .map(|title| (title.role(), title.value()))
+        .collect();
+    assert_eq!(
+        title,
+        [(Role::Label, Some("Edit profile".to_owned()))],
+        "named by the title it shows"
+    );
 }
 
 #[test]

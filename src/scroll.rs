@@ -435,6 +435,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
                 name,
                 controls: None,
                 parent: None,
+                named_by: None,
                 description: None,
                 member: Member::ByRole,
                 current: None,
@@ -751,8 +752,11 @@ pub(crate) struct Description {
     /// The node it controls, announced only while that node is too.
     pub(crate) controls: Option<egui::Id>,
     /// The node assistive technology finds this one inside, in place of the
-    /// tree's root: the accesskit tree is otherwise flat.
+    /// group it is drawn in.
     pub(crate) parent: Option<egui::Id>,
+    /// What on screen names the node, in place of its name, while it is in
+    /// the tree.
+    pub(crate) named_by: Option<crate::relation::NamedBy>,
     /// The accessible description, read after the name.
     pub(crate) description: Option<String>,
     /// Whether the node is an item of its group by what it declared rather
@@ -775,6 +779,7 @@ impl Description {
     pub(crate) fn is_set(&self) -> bool {
         self.role.is_some()
             || self.name.is_some()
+            || self.named_by.is_some()
             || self.description.is_some()
             || self.member == Member::Marked
             || self.current.is_some()

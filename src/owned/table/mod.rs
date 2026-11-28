@@ -991,8 +991,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
     /// TODO(prose): the next cell, showing `text`.
     #[track_caller]
     pub fn cell_text(&mut self, text: impl Into<String>) {
-        let text = text.into();
-        let shown = text.clone();
+        let shown = text.into();
         let column = self.columns.get(self.count);
         let overflow = column.map_or(Overflow::Grow, |column| column.overflow);
         // The cell reserves the width for any body; its text reserves it too,
@@ -1001,10 +1000,12 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
             Some(reserve) => tw().min_w_text(reserve),
             None => tw(),
         };
-        self.add(Some(text), move |b| match overflow {
-            Overflow::Grow => b.text(leaf, shown),
+        self.add(Named::ByText, move |b| match overflow {
+            Overflow::Grow => {
+                b.keyed_text(CELL_TEXT, leaf, shown);
+            }
             Overflow::Truncate => {
-                b.span("text", leaf.truncate().min_w(0.0).flex_1(), shown)
+                b.span(CELL_TEXT, leaf.truncate().min_w(0.0).flex_1(), shown)
                     .tooltip_when_truncated();
             }
         });
@@ -1013,7 +1014,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
     /// TODO(prose): the next cell, holding what `body` builds.
     #[track_caller]
     pub fn cell(&mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        self.add(None, body);
+        self.add(Named::Unnamed, body);
     }
 
     /// The one cell of a group row, spanning every column.
@@ -1024,13 +1025,14 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         let classes = crate::owned::text_sized(&self.b, self.style.group_text_size)
             .col_span_full()
             .font_weight(self.style.group_weight);
-        let shown = title.clone();
         let span = Span::Row(self.columns.len());
-        self.place(classes, (0, span), Some(title), |b| b.text(tw(), shown));
+        self.place(classes, (0, span), Named::ByText, |b| {
+            b.keyed_text(CELL_TEXT, tw(), title);
+        });
     }
 
     #[track_caller]
-    fn add(&mut self, name: Option<String>, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
+    fn add(&mut self, named: Named, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let column = self.count;
         self.count += 1;
         let (Some(spec), Ok(start)) = (self.columns.get(column), i16::try_from(column + 1)) else {
@@ -1049,7 +1051,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
             return;
         };
         let classes = spec.cell_classes(tw().col_start(start));
-        self.place(classes, (column, Span::Column), name, body);
+        self.place(classes, (column, Span::Column), named, body);
     }
 
     /// Adds a cell from `column` on, over `classes` that place it across the
@@ -1059,7 +1061,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         &mut self,
         classes: Tw,
         (column, span): (usize, Span),
-        name: Option<String>,
+        named: Named,
         body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
         let (part, role) = match self.part {
@@ -1085,21 +1087,38 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
             .slot_of(self.band.with(("cell", column)), format!("{key:?}"));
         let index = self.index;
         // The cell senses nothing, so the row behind it keeps the clicks.
-        self.b
+        let cell = self
+            .b
             .div_id_with(&slot, classes, |b| body(b))
             .accessibility_parent(self.band)
-            .group_of(role, name)
-            .draw(move |_, ui| {
-                let id = ui.node_response().id;
-                ui.ctx().accesskit_node_builder(id, |node| {
-                    node.set_row_index(index);
-                    node.set_column_index(column);
-                    if let Span::Row(columns) = span {
-                        node.set_column_span(columns);
-                    }
-                });
+            .role(role);
+        let cell = match named {
+            Named::ByText => cell.named_by(crate::relation::NamedBy::Text(crate::key::child_id(
+                slot.id, &CELL_TEXT,
+            ))),
+            Named::Unnamed => cell,
+        };
+        cell.draw(move |_, ui| {
+            let id = ui.node_response().id;
+            ui.ctx().accesskit_node_builder(id, |node| {
+                node.set_row_index(index);
+                node.set_column_index(column);
+                if let Span::Row(columns) = span {
+                    node.set_column_span(columns);
+                }
             });
+        });
     }
+}
+
+/// The key of the text a cell of text shows.
+const CELL_TEXT: &str = "text";
+
+/// Whether a cell is named by the text it shows.
+#[derive(Clone, Copy)]
+enum Named {
+    ByText,
+    Unnamed,
 }
 
 /// How many columns a cell covers.

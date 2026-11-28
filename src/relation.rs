@@ -20,6 +20,29 @@ pub(crate) enum Relation {
     LabelledBy { node: Id, target: Id },
 }
 
+/// What on screen names a node: the `aria-labelledby` target a widget
+/// declares, by the node it built.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum NamedBy {
+    /// A text node of this id: its text, read as a label.
+    Text(Id),
+    /// A node announced on its own, such as the tab of a tab panel.
+    #[cfg(any(feature = "disclosure", feature = "tabs"))]
+    Node(Id),
+}
+
+impl NamedBy {
+    /// The relation that names `node` by it.
+    pub(crate) fn naming(self, node: Id) -> Relation {
+        let target = match self {
+            Self::Text(text) => crate::draw::text_label_id(text),
+            #[cfg(any(feature = "disclosure", feature = "tabs"))]
+            Self::Node(target) => target,
+        };
+        Relation::LabelledBy { node, target }
+    }
+}
+
 impl Relation {
     fn ends(self) -> (Id, Id) {
         match self {

@@ -269,3 +269,36 @@ fn a_disclosure_sections_body_is_in_its_region() {
         "the header is outside the region it controls"
     );
 }
+
+#[test]
+fn a_controls_face_is_no_text_of_its_own() {
+    let d = driver();
+    assert!(
+        d.harness()
+            .query_by_role_and_label(Role::Button, "Reset")
+            .is_some(),
+        "precondition: the button is named by its face"
+    );
+    assert!(
+        d.harness().query_by_value("Reset").is_none(),
+        "its face is not read again as text"
+    );
+}
+
+#[test]
+fn a_groups_title_is_a_label_in_it_that_names_it() {
+    let d = driver();
+    let gain = d.harness().get_by_role_and_label(Role::Group, "Gain");
+    let title = gain
+        .accesskit_node()
+        .labelled_by()
+        .next()
+        .expect("the row is named by its label");
+    assert_eq!(title.role(), Role::Label);
+    assert_eq!(title.value().as_deref(), Some("Gain"));
+    assert_eq!(
+        container_of(title),
+        group(Role::Group, "Gain"),
+        "the title is read in its group"
+    );
+}

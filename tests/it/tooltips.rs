@@ -1584,8 +1584,19 @@ fn a_truncated_span_keeps_its_whole_text_as_its_name_and_no_description() {
     d.hover(Target::suffix("/\"long\""));
     d.advance(DELAY + GRACE);
     assert!(is_shown(&d), "precondition: the tooltip is open");
-    let node = d.harness().get_by_label(LONG_NOTE);
-    assert_eq!(node.accesskit_node().description(), None);
+    let named: Vec<_> = d.harness().get_all_by_label(LONG_NOTE).collect();
+    assert!(
+        !named.is_empty(),
+        "precondition: the whole text is in the tree"
+    );
+    for node in &named {
+        assert_eq!(node.accesskit_node().description(), None);
+    }
+    let texts = named
+        .iter()
+        .filter(|node| node.accesskit_node().role() == egui::Role::Label)
+        .count();
+    assert_eq!(texts, 2, "the cut span and its tooltip read the whole text");
 }
 
 /// shadcn's tooltip content (`style-vega.css` `.cn-tooltip-content`,
