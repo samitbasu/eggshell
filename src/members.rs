@@ -65,18 +65,50 @@ pub(crate) fn inside(builder: UiBuilder, parent: Option<Id>) -> UiBuilder {
     }
 }
 
-/// Adds to the tree a group node of `role` named `label`, inside `parent`,
-/// that no layout node draws: a run of a table's rows, or of a list's
-/// options under one heading. Its id is `id`; its members name it as their
-/// parent, and must be made after it.
-pub(crate) fn virtual_group(ui: &mut Ui, id: Id, parent: Id, (role, label): (Role, String)) {
-    ui.new_child(
-        inside(UiBuilder::new(), Some(parent))
-            .scope_id(id)
-            .max_rect(ui.max_rect())
-            .accessibility_role(role)
-            .accessibility_label(label),
-    );
+/// Where a node goes for assistive technology, in place of the group it is
+/// drawn in.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Parent {
+    /// Inside the node of this id: a table's cell inside its row.
+    Node(Id),
+    /// Inside a group that no layout node draws, made by its first member.
+    Virtual(VirtualGroup),
+}
+
+/// A group node that no layout node draws: a run of a table's rows under a
+/// group row, a palette's commands under a heading, the members of a toggle
+/// group wherever they sit. Its first member to be drawn adds it, inside
+/// the group that member is drawn in, so every member names all of it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct VirtualGroup {
+    pub(crate) id: Id,
+    pub(crate) role: Role,
+    /// Its name: a copy of the heading's text, which the list may have
+    /// left out of view, or none.
+    pub(crate) name: Option<String>,
+}
+
+impl VirtualGroup {
+    /// Adds the group inside `parent`, unless it is in the tree already,
+    /// and returns its id. With AccessKit off there is no tree to add it to.
+    pub(crate) fn add(&self, ui: &mut Ui, parent: Option<Id>) -> Option<Id> {
+        let ctx = ui.ctx().clone();
+        if !crate::builder::accesskit_is_on(&ctx) {
+            return parent;
+        }
+        if !ctx.has_accesskit_node(self.id) {
+            let builder = inside(UiBuilder::new(), parent)
+                .scope_id(self.id)
+                .max_rect(ui.max_rect())
+                .accessibility_role(self.role);
+            let builder = match &self.name {
+                Some(name) => builder.accessibility_label(name.clone()),
+                None => builder,
+            };
+            ui.new_child(builder);
+        }
+        Some(self.id)
+    }
 }
 
 #[cfg(test)]

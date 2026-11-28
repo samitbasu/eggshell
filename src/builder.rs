@@ -2351,7 +2351,20 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// Puts the node inside `parent` for assistive technology, in place of
     /// the group it is drawn in: a table's row inside its row group.
     pub(crate) fn accessibility_parent(mut self, parent: Id) -> Self {
-        self.edit(|context| context.description.get_or_insert_default().parent = Some(parent));
+        self.edit(|context| {
+            context.description.get_or_insert_default().parent =
+                Some(crate::members::Parent::Node(parent));
+        });
+        self
+    }
+
+    /// Puts the node inside `group`, a group no layout node draws, in place
+    /// of the group it is drawn in.
+    pub(crate) fn in_virtual_group(mut self, group: crate::members::VirtualGroup) -> Self {
+        self.edit(|context| {
+            context.description.get_or_insert_default().parent =
+                Some(crate::members::Parent::Virtual(group));
+        });
         self
     }
 

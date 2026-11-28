@@ -732,7 +732,7 @@ impl<A> Walk<'_, A> {
         let had_focus = self.ui.ctx().memory(|memory| memory.has_focus(id));
         let builder = UiBuilder::new().max_rect(boxes.hit);
         let placed = Inherited {
-            accessibility_parent: node.placed_in(inherited.accessibility_parent),
+            accessibility_parent: self.placed(node, inherited.accessibility_parent),
             ..inherited
         };
         let mut response = node_ui(self.ui, builder, placed, None, |ui| {
@@ -889,10 +889,30 @@ impl<A> Walk<'_, A> {
     /// The accessibility node the widgets of the node at `index`'s own draw
     /// closure and of its subtree go inside: the node itself if it is a group
     /// that has its node this pass, else where the node is.
-    fn members_parent(&self, index: usize, node: &PlacedNode, around: Option<Id>) -> Option<Id> {
-        self.own_group(index, node)
+    fn members_parent(
+        &mut self,
+        index: usize,
+        node: &PlacedNode,
+        around: Option<Id>,
+    ) -> Option<Id> {
+        match self
+            .own_group(index, node)
             .filter(|&id| self.ui.ctx().has_accesskit_node(id))
-            .or_else(|| node.placed_in(around))
+        {
+            Some(own) => Some(own),
+            None => self.placed(node, around),
+        }
+    }
+
+    /// The accessibility node `node` goes inside, when the nearest group
+    /// around it in the layout is `around`: the one it names, if it does,
+    /// adding a virtual group its first member reaches.
+    fn placed(&mut self, node: &PlacedNode, around: Option<Id>) -> Option<Id> {
+        match node.description().and_then(|d| d.parent.as_ref()) {
+            None => around,
+            Some(crate::members::Parent::Node(parent)) => Some(*parent),
+            Some(crate::members::Parent::Virtual(group)) => group.add(self.ui, around),
+        }
     }
 
     /// The accessibility node of the node at `index`, if its role holds

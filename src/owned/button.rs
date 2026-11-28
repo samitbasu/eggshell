@@ -153,6 +153,9 @@ pub struct Chain<'a, 'f, A> {
     /// The key of an open popup's trigger, while its popup is open.
     expanded: Option<Key>,
     drawn_as: Option<PartOf<'a, 'f, A>>,
+    /// The group assistive technology puts the button in, which no layout
+    /// node draws: a toggle group's.
+    group: Option<crate::members::VirtualGroup>,
 }
 
 /// The classes of another widget's sheet part that a button's box is drawn
@@ -313,7 +316,15 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             closes: Closes::Nothing,
             expanded: None,
             drawn_as: None,
+            group: None,
         }
+    }
+
+    /// Puts the button in `group` for assistive technology, a group that
+    /// no layout node draws: a toggle group's members, wherever they sit.
+    pub(super) fn in_virtual_group(mut self, group: crate::members::VirtualGroup) -> Self {
+        self.group = Some(group);
+        self
     }
 
     /// Draws the box as another widget's part, which takes no variant or
@@ -546,6 +557,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             closes,
             expanded,
             drawn_as,
+            group,
         } = self;
         let Resolved {
             name,
@@ -643,6 +655,10 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let node = node.announces(role).open_focus(autofocus.open_focus());
         let node = match action {
             Some(action) => node.action(action),
+            None => node,
+        };
+        let node = match group {
+            Some(group) => node.in_virtual_group(group),
             None => node,
         };
         node.draw(move |app, ui| {

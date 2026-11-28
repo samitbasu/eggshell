@@ -2235,14 +2235,6 @@ impl PlacedNode {
         }
     }
 
-    /// The accessibility node the node goes inside, when the nearest group
-    /// around it in the layout is `around`: the one it names, if it does.
-    pub(crate) fn placed_in(&self, around: Option<Id>) -> Option<Id> {
-        self.description()
-            .and_then(|description| description.parent)
-            .or(around)
-    }
-
     /// The key the node answers, if it is a default or cancel button.
     pub(crate) fn action(&self) -> Option<Action> {
         self.action

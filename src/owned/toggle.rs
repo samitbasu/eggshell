@@ -62,7 +62,10 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     /// [`add`](Chain::add).
     pub(super) fn member(self, member: Member<A, T>) -> ItemChain<'a, 'f, A, T> {
         Chain {
-            button: self.button.role(Role::RadioButton),
+            button: self
+                .button
+                .role(Role::RadioButton)
+                .in_virtual_group(member.group.clone()),
             current: self.current,
             values: member,
         }
@@ -171,7 +174,9 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> ItemChain<'a, 'f, A, T> 
     /// already on.
     #[track_caller]
     pub fn add(self) {
-        let Member { value, on_change } = self.values;
+        let Member {
+            value, on_change, ..
+        } = self.values;
         let mark = Mark::from(self.current == value);
         self.button.marked(mark).on_click_with(move |app, ctx| {
             if mark == Mark::Off

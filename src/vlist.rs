@@ -176,6 +176,7 @@ pub struct ListChain<'a, 'f, A, R: Clone> {
     row_part: Option<RowPart<'f, A, R>>,
     on_activate: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
+    row_group: Option<RowGroup<R>>,
     keys: Keys,
     first: FirstRow,
     enablement: Option<RowEnablement<R>>,
@@ -199,6 +200,7 @@ type Activate<A, R> = std::rc::Rc<dyn Fn(&mut A, R)>;
 type RowPart<'f, A, R> = Box<dyn FnMut(&mut Builder<'_, 'f, A>, R) -> Tw + 'f>;
 type RowEnablement<R> = std::rc::Rc<dyn Fn(R) -> Enablement>;
 type RowKinds<R> = std::rc::Rc<dyn Fn(R) -> RowKind>;
+type RowGroup<R> = std::rc::Rc<dyn Fn(R) -> Option<crate::members::VirtualGroup>>;
 
 /// TODO(prose): what a row of a listbox is: one of its options, or a heading
 /// over the options after it, which is not an option: it is not announced as
@@ -233,6 +235,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             row_part: None,
             on_activate: None,
             row_name: None,
+            row_group: None,
             keys: Keys::Own,
             first: FirstRow::Left,
             enablement: None,
@@ -305,6 +308,17 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     /// TODO(prose): the accessible name `name` gives each row of a listbox.
     pub fn row_name(mut self, name: impl Fn(R) -> String + 'static) -> Self {
         self.row_name = Some(std::rc::Rc::new(name));
+        self
+    }
+
+    /// The group, if any, each row of a listbox is in for assistive
+    /// technology: a run of options under a heading.
+    #[cfg(feature = "command")]
+    pub(crate) fn row_group(
+        mut self,
+        group: impl Fn(R) -> Option<crate::members::VirtualGroup> + 'static,
+    ) -> Self {
+        self.row_group = Some(std::rc::Rc::new(group));
         self
     }
 
@@ -415,6 +429,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             row_part,
             on_activate,
             row_name,
+            row_group,
             keys,
             first,
             enablement,
@@ -456,6 +471,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             kept: kept.clone(),
             on_activate,
             row_name,
+            row_group,
             keys,
             enablement: enablement.clone(),
             kinds: kinds.clone(),
@@ -660,6 +676,7 @@ pub(crate) struct Listbox<A, R> {
     kept: Handle,
     on_activate: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
+    row_group: Option<RowGroup<R>>,
     keys: Keys,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
@@ -667,6 +684,10 @@ pub(crate) struct Listbox<A, R> {
 }
 
 impl<A, R: Copy> Listbox<A, R> {
+    fn group(&self, row: R) -> Option<crate::members::VirtualGroup> {
+        self.row_group.as_ref().and_then(|group| group(row))
+    }
+
     fn enablement(&self, row: R) -> Enablement {
         self.enablement
             .as_ref()
@@ -769,6 +790,10 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
                 Some(name) => handle.named(name(row)),
                 None => handle,
             };
+            let handle = match listbox.group(row) {
+                Some(group) => handle.in_virtual_group(group),
+                None => handle,
+            };
             let handle = handle.draw(move |_, ui| {
                 if ui.node_response().clicked() {
                     keep_focus(ui, &kept, list, keys);
@@ -786,6 +811,10 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
             .role(Role::ListBoxOption);
         let handle = match &listbox.row_name {
             Some(name) => handle.named(name(row)),
+            None => handle,
+        };
+        let handle = match listbox.group(row) {
+            Some(group) => handle.in_virtual_group(group),
             None => handle,
         };
         let handle = handle.draw(move |app, ui| {

@@ -12,6 +12,7 @@ mod sheet;
 
 use crate::builder::Slot;
 use crate::contract::{GroupEnd, TableStyle};
+use crate::members::VirtualGroup;
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped_whole;
 use crate::sheet::Key as SheetKey;
@@ -672,11 +673,11 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
                 attrs,
                 selection,
                 table_id,
-                parent: table_id,
+                group: None,
                 index: 0,
                 bodies: 0,
                 spacers: 0,
-                groups: Vec::new(),
+                groups: 0,
                 pending: None,
             };
             if let Some(header) = header {
@@ -685,13 +686,12 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
             body(&mut rows);
             rows.settle(Last::Yes);
             if let Some(footer) = footer {
-                rows.parent = table_id;
+                rows.group = None;
                 rows.start(Band::Footer, None, footer);
                 rows.settle(Last::No);
             }
             built = Built {
                 row_count: rows.index,
-                groups: rows.groups,
             };
         });
         let handle = handle.role(Role::Table);
@@ -706,14 +706,6 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
                 node.set_row_count(built.row_count);
                 node.set_column_count(column_count);
             });
-            for (ordinal, title) in built.groups.into_iter().enumerate() {
-                crate::members::virtual_group(
-                    ui,
-                    group_id(table_id, ordinal),
-                    id,
-                    (Role::RowGroup, title),
-                );
-            }
         });
     }
 }
@@ -722,7 +714,6 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
 #[derive(Default)]
 struct Built {
     row_count: usize,
-    groups: Vec<String>,
 }
 
 /// The id of the accessibility node of the table's `ordinal`th row group.
@@ -748,14 +739,15 @@ pub struct Rows<'r, 'f, A, K> {
     attrs: Rc<[SheetKey]>,
     selection: Option<Selectable<A, K>>,
     table_id: Id,
-    /// The table, or the row group the next rows are in.
-    parent: Id,
+    /// The row group the next rows are in, if they are in one.
+    group: Option<VirtualGroup>,
     index: usize,
     /// The body rows since the header or the last group row.
     bodies: usize,
     /// The grid lines taken by group ends, which are not rows.
     spacers: usize,
-    groups: Vec<String>,
+    /// How many group rows there have been.
+    groups: usize,
     /// The row whose cells are added and whose band is not: whether it is
     /// the last body row, which decides its rule, is known only once the
     /// next row starts or the rows end.
@@ -772,7 +764,7 @@ struct Pending<A, K> {
     index: usize,
     line: i16,
     picking: Option<Picking<A, K>>,
-    parent: Id,
+    group: Option<VirtualGroup>,
 }
 
 impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
@@ -794,11 +786,15 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
     #[track_caller]
     pub fn group(&mut self, title: impl Into<String>) {
         let title = title.into();
-        let ordinal = self.groups.len();
+        let ordinal = self.groups;
         self.settle(Last::No);
-        self.parent = group_id(self.table_id, ordinal);
+        self.group = Some(VirtualGroup {
+            id: group_id(self.table_id, ordinal),
+            role: Role::RowGroup,
+            name: Some(title.clone()),
+        });
         self.bodies = 0;
-        self.groups.push(title.clone());
+        self.groups += 1;
         self.start(Band::Group(ordinal), None, |cells| cells.group_cell(title));
     }
 
@@ -807,7 +803,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
     /// shows where it ends, and the stripes start afresh. Outside a group,
     /// it does nothing.
     pub fn end_group(&mut self) {
-        if self.parent == self.table_id {
+        if self.group.is_none() {
             return;
         }
         self.settle(Last::No);
@@ -822,9 +818,8 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
                 classes.h_px(0.0).border_t(width).border_t_color(color)
             }
         };
-        self.b
-            .div_id(("group end", self.groups.len()), classes, |_| {});
-        self.parent = self.table_id;
+        self.b.div_id(("group end", self.groups), classes, |_| {});
+        self.group = None;
         self.bodies = 0;
     }
 
@@ -896,7 +891,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             index,
             line,
             picking,
-            parent: self.parent,
+            group: self.group.clone(),
         });
     }
 
@@ -911,7 +906,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             index,
             line,
             picking,
-            parent,
+            group,
         }) = self.pending.take()
         else {
             return;
@@ -938,25 +933,29 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             .b
             .part(band, &keys, behavior.col_span_full().row_start(line));
         let selectable = picking.as_ref().map(|picking| picking.selected);
-        self.b
+        let row = self
+            .b
             .div_id_with(&slot, classes, |_| {})
             .role(Role::Row)
-            .hover_by_rect()
-            .accessibility_parent(parent)
-            .draw(move |app, ui| {
-                let response = ui.node_response();
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_row_index(index);
-                    if let Some(selected) = selectable {
-                        node.set_selected(selected);
-                    }
-                });
-                if let Some(picking) = picking
-                    && response.clicked()
-                {
-                    (picking.select)(app, ui.ctx(), picking.key);
+            .hover_by_rect();
+        let row = match group {
+            Some(group) => row.in_virtual_group(group),
+            None => row,
+        };
+        row.draw(move |app, ui| {
+            let response = ui.node_response();
+            ui.ctx().accesskit_node_builder(response.id, |node| {
+                node.set_row_index(index);
+                if let Some(selected) = selectable {
+                    node.set_selected(selected);
                 }
             });
+            if let Some(picking) = picking
+                && response.clicked()
+            {
+                (picking.select)(app, ui.ctx(), picking.key);
+            }
+        });
         self.b.move_last_to(at);
     }
 }

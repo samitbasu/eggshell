@@ -753,7 +753,7 @@ pub(crate) struct Description {
     pub(crate) controls: Option<egui::Id>,
     /// The node assistive technology finds this one inside, in place of the
     /// group it is drawn in.
-    pub(crate) parent: Option<egui::Id>,
+    pub(crate) parent: Option<crate::members::Parent>,
     /// What on screen names the node, in place of its name, while it is in
     /// the tree.
     pub(crate) named_by: Option<crate::relation::NamedBy>,

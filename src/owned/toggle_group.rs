@@ -124,15 +124,21 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
             .member(Member {
                 value,
                 on_change: self.on_change.clone(),
+                group: crate::members::VirtualGroup {
+                    id: self.id.with("eggshell-toggle-group"),
+                    role: egui::Role::RadioGroup,
+                    name: None,
+                },
             })
     }
 }
 
-/// What a [`toggle::ItemChain`] knows of its group: its own value and the
-/// group's handler.
+/// What a [`toggle::ItemChain`] knows of its group: its own value, the
+/// group's handler, and the group assistive technology finds it in.
 pub struct Member<A, T> {
     pub(super) value: T,
     pub(super) on_change: Option<OnChange<A, T>>,
+    pub(super) group: crate::members::VirtualGroup,
 }
 
 #[derive(Hash)]

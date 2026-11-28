@@ -653,3 +653,18 @@ fn under_reduced_motion_the_chevron_snaps() {
     d.click(trigger("start")).frames(2);
     assert_eq!(chevron_degrees(&d, "start"), 0.0);
 }
+
+#[test]
+fn a_top_level_link_is_in_its_list_item_in_the_list_in_the_navigation() {
+    let d = harness();
+    let docs = d.harness().get_by_role_and_label(Role::Link, "Docs");
+    let mut chain = Vec::new();
+    let mut at = docs.accesskit_node().parent();
+    while let Some(node) = at {
+        if !matches!(node.role(), Role::GenericContainer | Role::Window) {
+            chain.push(node.role());
+        }
+        at = node.parent();
+    }
+    assert_eq!(chain, [Role::ListItem, Role::List, Role::Navigation]);
+}

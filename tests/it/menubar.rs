@@ -214,3 +214,15 @@ fn a_menu_of_the_bar_vanishes_at_once_so_a_switch_shows_one_menu() {
     harness.run_steps(1);
     assert!(open(&harness).is_empty(), "Edit is gone as Esc closes it");
 }
+
+#[test]
+fn an_open_menus_items_are_in_the_menu() {
+    let mut harness = harness();
+    click_node(&mut harness, VIEW);
+    settle(&mut harness);
+    let grid = harness.get_by_role_and_label(Role::MenuItemCheckBox, "Show Grid");
+    assert_eq!(
+        support::container_of(grid.accesskit_node()).map(|(role, _)| role),
+        Some(Role::Menu)
+    );
+}
