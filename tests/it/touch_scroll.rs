@@ -93,55 +93,83 @@ fn offset(h: &H) -> f32 {
         .map_or(f32::NAN, |viewport| viewport.offset().y)
 }
 
-fn touch(h: &mut H, phase: TouchPhase, pos: Pos2) {
-    h.event(Event::Touch {
+fn touch(phase: TouchPhase, pos: Pos2) -> Event {
+    Event::Touch {
         device_id: TouchDeviceId(0),
         id: TouchId(0),
         phase,
         pos,
         force: None,
-    });
+    }
 }
 
+fn primary(pos: Pos2, pressed: bool) -> Event {
+    Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    }
+}
+
+/// Runs one frame with `events`, as eframe web runs one for the events of
+/// a browser event. `Harness::event` would run a frame for each.
+fn frame(h: &mut H, events: impl IntoIterator<Item = Event>) {
+    h.input_mut().events.extend(events);
+    h.step();
+}
+
+/// `touchstart`.
 fn finger_down(h: &mut H, pos: Pos2) {
-    h.event(Event::PointerButton {
-        pos,
-        button: egui::PointerButton::Primary,
-        pressed: true,
-        modifiers: egui::Modifiers::NONE,
-    });
-    touch(h, TouchPhase::Start, pos);
-    h.step();
+    frame(h, [primary(pos, true), touch(TouchPhase::Start, pos)]);
 }
 
+/// A finger going down as a phone's browser reports it: `pointerdown`, which
+/// eframe runs a frame for at once, then `touchstart`, which presses again.
+fn finger_down_in_two_frames(h: &mut H, pos: Pos2) {
+    frame(h, [primary(pos, true)]);
+    finger_down(h, pos);
+}
+
+/// `touchmove`.
 fn finger_move(h: &mut H, pos: Pos2) {
-    h.event(Event::PointerMoved(pos));
-    touch(h, TouchPhase::Move, pos);
-    h.step();
+    frame(h, [Event::PointerMoved(pos), touch(TouchPhase::Move, pos)]);
 }
 
+/// `touchend`.
 fn finger_up(h: &mut H, pos: Pos2) {
-    h.event(Event::PointerButton {
-        pos,
-        button: egui::PointerButton::Primary,
-        pressed: false,
-        modifiers: egui::Modifiers::NONE,
-    });
-    h.event(Event::PointerGone);
-    touch(h, TouchPhase::End, pos);
-    h.step();
+    frame(
+        h,
+        [
+            primary(pos, false),
+            Event::PointerGone,
+            touch(TouchPhase::End, pos),
+        ],
+    );
 }
 
 struct Drag {
-    /// The offset after the last move, with the finger still down.
+    /// The offset a frame after the last move, with the finger still down.
     held: f32,
     /// The offset long after the release.
     settled: f32,
 }
 
+/// How the finger goes down: in the frame of its touch, or a frame before
+/// it, as a phone's browser sends it.
+#[derive(Clone, Copy, Debug)]
+enum Press {
+    OneFrame,
+    TwoFrames,
+}
+
 /// A finger that goes down at `from` and moves up by `distance` at `speed`
 /// points a frame, and lets go.
 fn drag(start: Start, distance: f32, speed: f32, warm: bool) -> Drag {
+    drag_pressed(start, distance, speed, warm, Press::OneFrame)
+}
+
+fn drag_pressed(start: Start, distance: f32, speed: f32, warm: bool, press: Press) -> Drag {
     let mut h = harness(start);
     if warm {
         let tap = Pos2::new(150.0, 100.0);
@@ -154,12 +182,17 @@ fn drag(start: Start, distance: f32, speed: f32, warm: bool) -> Drag {
         _ => rect_of_control(&h).center(),
     };
     assert_eq!(offset(&h), 0.0, "precondition: at the top");
-    finger_down(&mut h, from);
+    match press {
+        Press::OneFrame => finger_down(&mut h, from),
+        Press::TwoFrames => finger_down_in_two_frames(&mut h, from),
+    }
     let mut y = from.y;
     while from.y - y < distance {
         y -= speed.min(distance - (from.y - y));
         finger_move(&mut h, Pos2::new(from.x, y));
     }
+    // The layout takes up the offset egui moved to in the frame after.
+    h.step();
     let held = offset(&h);
     finger_up(&mut h, Pos2::new(from.x, y));
     h.run_steps(120);
@@ -187,12 +220,16 @@ const FLICK: f32 = 10.0;
 /// is taken up, as a phone holds a touch's moves back until the finger is
 /// past its slop and then sends them at once.
 fn assert_follows_finger(start: Start, warm: bool) {
+    assert_follows_finger_pressed(start, warm, Press::OneFrame);
+}
+
+fn assert_follows_finger_pressed(start: Start, warm: bool, press: Press) {
     for distance in DISTANCES {
-        let held = drag(start, distance, FLICK, warm).held;
+        let held = drag_pressed(start, distance, FLICK, warm, press).held;
         let followed = distance - FLICK.min(distance);
         assert!(
             (held - followed).abs() < 0.5,
-            "{start:?} (warm: {warm}): a finger that moved {distance}, its first {FLICK} taken up, moved the content {held}"
+            "{start:?} (warm: {warm}, {press:?}): a finger that moved {distance}, its first {FLICK} taken up, moved the content {held}"
         );
     }
 }
@@ -224,16 +261,27 @@ fn letting_go_of_a_drag_coasts_on_in_its_direction() {
 }
 
 #[test]
-#[ignore = "the first touch of a session scrolls nothing (#416)"]
 fn the_first_touch_of_a_session_scrolls() {
-    for start in [
-        Start::Background,
-        Start::Button,
-        Start::Field,
-        Start::Slider,
-    ] {
+    for start in [Start::Background, Start::Button, Start::Field] {
         assert_follows_finger(start, false);
     }
+}
+
+#[test]
+fn the_first_touch_of_a_session_scrolls_when_its_press_comes_a_frame_early() {
+    for start in [Start::Background, Start::Button, Start::Field] {
+        assert_follows_finger_pressed(start, false, Press::TwoFrames);
+    }
+}
+
+#[test]
+fn a_tap_on_a_button_with_the_first_touch_of_a_session_clicks_it() {
+    let mut h = harness(Start::Button);
+    let at = rect_of_control(&h).center();
+    finger_down(&mut h, at);
+    finger_up(&mut h, at);
+    h.run_steps(2);
+    assert_eq!(h.state().app.clicks, 1);
 }
 
 #[test]

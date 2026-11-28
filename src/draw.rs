@@ -117,16 +117,35 @@ impl Hovering {
 /// (egui's `ScrollSource`: on a touch screen), they are the ancestor's, and
 /// the box lets them through to it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Drags {
+pub(crate) enum Drags {
     Block,
+    /// To the nearest ancestor that senses drags.
     PassThrough,
+    /// To the scroll container whose content drags on this widget id.
+    Scroll(Id),
 }
 
 impl Drags {
     fn sense(self) -> Sense {
         match self {
             Self::Block => Sense::CLICK | Sense::DRAG,
-            Self::PassThrough => Sense::CLICK,
+            Self::PassThrough | Self::Scroll(_) => Sense::CLICK,
+        }
+    }
+
+    /// Gives the scroll container the drag of a press on `response`'s
+    /// widget that is down in the frame of the first touch. egui chose that
+    /// press's drag target from the widgets of the frame before, which
+    /// sensed for a mouse: the content's boxes and a focused text field took
+    /// drags and the container sensed none. A node that senses drags itself
+    /// keeps its press.
+    pub(crate) fn claim_first_touch(self, ctx: &egui::Context, response: &Response) {
+        if let Self::Scroll(area) = self
+            && response.is_pointer_button_down_on()
+            && ctx.dragged_id().is_none()
+            && scroll::drags_began_scrolling(ctx)
+        {
+            ctx.set_dragged_id(area);
         }
     }
 }
@@ -711,6 +730,9 @@ impl<A> Walk<'_, A> {
         };
         let mut response = node_ui(self.ui, builder, inherited, None, |ui| {
             let own = ui.interact(boxes.hit, id, sense);
+            if !sense.senses_drag() {
+                inherited.drags.claim_first_touch(ui.ctx(), &own);
+            }
             if let Some(plan) = node.scroll().filter(|_| !node.senses()) {
                 plan.description
                     .announce(&own, ui.is_enabled().into(), Role::ScrollView);
@@ -783,7 +805,8 @@ impl<A> Walk<'_, A> {
             };
             let clip = self.ui.clip_rect();
             self.ui.set_clip_rect(inherited.clip);
-            self.ui.interact(boxes.border, id, inherited.drags.sense());
+            let response = self.ui.interact(boxes.border, id, inherited.drags.sense());
+            inherited.drags.claim_first_touch(self.ui.ctx(), &response);
             self.ui.set_clip_rect(clip);
         }
     }
@@ -1250,10 +1273,13 @@ impl<A> Walk<'_, A> {
             inertness,
             visibility,
             pointer_events,
-            drags: if interaction.sensing.drags()
-                || (node.scroll().is_some() && scroll::drag_scrolls(self.ui.ctx()))
-            {
+            drags: if interaction.sensing.drags() {
                 Drags::PassThrough
+            } else if let Some(id) = node
+                .id()
+                .filter(|_| node.scroll().is_some() && scroll::drag_scrolls(self.ui.ctx()))
+            {
+                Drags::Scroll(scroll::content_drag_id(id))
             } else {
                 parent.drags
             },
@@ -1345,6 +1371,7 @@ impl<A> Walk<'_, A> {
                     data.insert_temp(scope, BlurTag(blur));
                     data.insert_temp(scope, TextTag(text.clone()));
                     data.insert_temp(scope, PaddingTag(boxes.padding));
+                    data.insert_temp(scope, DragsTag(inherited.drags));
                     data.insert_temp(scope, StyleTag(node.style.clone()));
                     if let Some(response) = bubbled {
                         data.insert_temp(scope, BubbledTag(response.clone()));
@@ -1471,7 +1498,7 @@ impl<A> Walk<'_, A> {
                     .visit(index.saturating_add(1), content);
                 });
                 scroll::note_bar_hold(shell, id, shown.id);
-                scroll::take_first_touch_move(ui.ctx(), id, shown.id, before);
+                scroll::take_first_touch_move(ui.ctx(), id, before);
                 // A selected mount's scroll container keeps what the wheel
                 // gave it past its end: none of it reaches the page.
                 if wheel == Some(true) && ui.rect_contains_pointer(shown.inner_rect) {
@@ -1654,6 +1681,7 @@ impl<A> Walk<'_, A> {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
                 let response = ui.interact(content, id, inherited.drags.sense() - Sense::FOCUSABLE);
+                inherited.drags.claim_first_touch(ui.ctx(), &response);
                 response.widget_info(|| {
                     WidgetInfo::labeled(Role::Label, ui.is_enabled(), galley.text())
                 });
@@ -2349,6 +2377,16 @@ pub(crate) fn padding_box(ui: &Ui) -> Rect {
     let scope = ui.unique_id();
     ui.data(|data| data.get_temp::<PaddingTag>(scope))
         .map_or_else(|| ui.max_rect(), |tag| tag.0)
+}
+
+#[derive(Clone, Copy)]
+struct DragsTag(Drags);
+
+/// Where the drags of the draw closure's widgets go.
+pub(crate) fn drags(ui: &Ui) -> Drags {
+    let scope = ui.unique_id();
+    ui.data(|data| data.get_temp::<DragsTag>(scope))
+        .map_or(Drags::Block, |tag| tag.0)
 }
 
 #[derive(Clone)]

@@ -613,6 +613,44 @@ pub(crate) fn drag_scrolls(ctx: &Context) -> bool {
     source().drag.enabled(ctx)
 }
 
+/// Whether dragging content scrolled in the pass before this one and does in
+/// this one.
+#[derive(Clone, Copy)]
+struct DragsScrolled {
+    pass: u64,
+    before: bool,
+    now: bool,
+}
+
+/// Notes, once a pass, whether dragging content scrolls.
+pub(crate) fn note_drags(ctx: &Context) {
+    let key = crate::key::viewport_id(ctx, "drags-scrolled");
+    let pass = ctx.cumulative_pass_nr();
+    let now = drag_scrolls(ctx);
+    ctx.data_mut(|data| {
+        let last = data.get_temp::<DragsScrolled>(key);
+        if last.is_some_and(|last| last.pass == pass) {
+            return;
+        }
+        let before = last.is_some_and(|last| last.now);
+        data.insert_temp(key, DragsScrolled { pass, before, now });
+    });
+}
+
+/// Whether dragging content scrolls from this pass on and did not in the
+/// last: egui saw its first touch this pass.
+pub(crate) fn drags_began_scrolling(ctx: &Context) -> bool {
+    let key = crate::key::viewport_id(ctx, "drags-scrolled");
+    ctx.data(|data| data.get_temp::<DragsScrolled>(key))
+        .is_some_and(|noted| noted.now && !noted.before)
+}
+
+/// The id of the widget dragging the content of the container `node` senses
+/// on.
+pub(crate) fn content_drag_id(node: Id) -> Id {
+    state_id(node).with(CONTENT_DRAG_SALT)
+}
+
 /// A touch drag's first movement, taken up instead of scrolled. iOS holds a
 /// touch's moves back until the finger has travelled past its slop, then
 /// sends them at once, and egui would scroll that whole distance in one
@@ -649,11 +687,11 @@ pub(crate) fn take_rewind(ctx: &Context, node: Id) -> Option<Vec2> {
 }
 
 /// Takes up the first movement of a touch drag on the content of the
-/// container `node`, whose `ScrollArea` is `area`: egui moved its offset from
+/// container `node`: egui moved its offset from
 /// `before` this frame.
-pub(crate) fn take_first_touch_move(ctx: &Context, node: Id, area: Id, before: Option<Vec2>) {
-    let dragging = ctx.dragged_id() == Some(area.with(CONTENT_DRAG_SALT))
-        && ctx.input(|input| input.any_touches());
+pub(crate) fn take_first_touch_move(ctx: &Context, node: Id, before: Option<Vec2>) {
+    let dragging =
+        ctx.dragged_id() == Some(content_drag_id(node)) && ctx.input(|input| input.any_touches());
     if !dragging {
         ctx.data_mut(|data| data.remove::<FirstMoveTaken>(first_move_id(node)));
         return;
