@@ -707,13 +707,11 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
                 node.set_column_count(column_count);
             });
             for (ordinal, title) in built.groups.into_iter().enumerate() {
-                ui.new_child(
-                    UiBuilder::new()
-                        .scope_id(group_id(table_id, ordinal))
-                        .max_rect(ui.max_rect())
-                        .accessibility_parent(id)
-                        .accessibility_role(Role::RowGroup)
-                        .accessibility_label(title),
+                crate::members::virtual_group(
+                    ui,
+                    group_id(table_id, ordinal),
+                    id,
+                    (Role::RowGroup, title),
                 );
             }
         });
@@ -1114,7 +1112,10 @@ fn describe_cell(
         return;
     };
     let id = node.with("cell");
-    let child = ui.new_child(UiBuilder::new().max_rect(rect).accessibility_parent(band));
+    let child = ui.new_child(crate::members::inside(
+        UiBuilder::new().max_rect(rect),
+        Some(band),
+    ));
     let response = child.interact(rect, id, Sense::hover());
     let name = name.unwrap_or_default();
     response.widget_info(|| WidgetInfo::labeled(role, true, &name));

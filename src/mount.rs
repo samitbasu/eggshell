@@ -140,17 +140,13 @@ where
                 }
                 s.div_id(Node::Frame, frame, |s| s.within(&mount, |b| view(b, data)));
             })
+            .group_of(egui::accesskit::Role::Group, label)
             .draw(move |_, ui| {
-                let response = ui.node_response();
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_role(egui::accesskit::Role::Group);
-                    if let Some(label) = &label {
-                        node.set_label(label.as_str());
-                    }
-                    if selected == Selected::Yes {
-                        node.set_selected(true);
-                    }
-                });
+                if selected == Selected::Yes {
+                    let id = ui.node_response().id;
+                    ui.ctx()
+                        .accesskit_node_builder(id, |node| node.set_selected(true));
+                }
             })
             .node();
         b.into_handle(node, slot.id)

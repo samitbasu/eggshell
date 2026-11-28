@@ -1034,3 +1034,20 @@ pub fn field_box(style: &eggshell_ui::Style, size: eggshell_ui::contract::Size) 
         radius: classes.paint_classes().radius.nw,
     }
 }
+
+/// The role and name of the nearest accessibility ancestor of `node` that is
+/// more than a container: the group a screen reader hears it in. `None` when
+/// it is in no group, under the window.
+pub fn container_of(
+    node: egui_kittest::kittest::AccessKitNode<'_>,
+) -> Option<(egui::Role, Option<String>)> {
+    let mut at = node.parent();
+    while let Some(node) = at {
+        match node.role() {
+            egui::Role::GenericContainer => at = node.parent(),
+            egui::Role::Window => return None,
+            role => return Some((role, node.label())),
+        }
+    }
+    None
+}

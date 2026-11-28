@@ -2222,6 +2222,27 @@ impl PlacedNode {
         self.description.as_deref()
     }
 
+    /// What the node's own hit test announces, and the role it is announced
+    /// as when it was given none: a scroll container's description, or the
+    /// one given with [`NodeHandle::role`](crate::NodeHandle::role).
+    pub(crate) fn announcement(&self) -> Option<(&Description, Role)> {
+        match self.scroll().filter(|_| !self.senses()) {
+            Some(plan) => Some((&plan.description, Role::ScrollView)),
+            None => self
+                .description()
+                .filter(|description| description.is_set())
+                .map(|description| (description, Role::GenericContainer)),
+        }
+    }
+
+    /// The accessibility node the node goes inside, when the nearest group
+    /// around it in the layout is `around`: the one it names, if it does.
+    pub(crate) fn placed_in(&self, around: Option<Id>) -> Option<Id> {
+        self.description()
+            .and_then(|description| description.parent)
+            .or(around)
+    }
+
     /// The key the node answers, if it is a default or cancel button.
     pub(crate) fn action(&self) -> Option<Action> {
         self.action

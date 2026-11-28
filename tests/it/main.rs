@@ -74,6 +74,7 @@ mod form_demo;
 mod fractions;
 mod fuzz;
 mod gallery;
+mod groups;
 mod handlers;
 mod headless;
 mod hello;

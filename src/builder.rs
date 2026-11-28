@@ -2319,8 +2319,18 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self
     }
 
-    /// Puts the node inside `parent` for assistive technology: a table's row
-    /// inside the table, or inside its row group.
+    /// Announces the node to assistive technology as a group of `role`,
+    /// named `name` if it has one, that holds the nodes of its subtree.
+    pub(crate) fn group_of(self, role: egui::Role, name: Option<String>) -> Self {
+        let node = self.role(role);
+        match name {
+            Some(name) => node.named(name),
+            None => node,
+        }
+    }
+
+    /// Puts the node inside `parent` for assistive technology, in place of
+    /// the group it is drawn in: a table's row inside its row group.
     pub(crate) fn accessibility_parent(mut self, parent: Id) -> Self {
         self.edit(|context| context.description.get_or_insert_default().parent = Some(parent));
         self

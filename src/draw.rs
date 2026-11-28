@@ -158,6 +158,9 @@ struct Inherited {
     shift: Vec2,
     /// How far the scroll containers around this subtree have moved it.
     scrolled: Vec2,
+    /// The accessibility node the subtree's widgets go inside: the nearest
+    /// group around it, if there is one (see [`crate::members`]).
+    accessibility_parent: Option<Id>,
 }
 
 impl Inherited {
@@ -179,6 +182,7 @@ impl Inherited {
             origin,
             shift: Vec2::ZERO,
             scrolled: Vec2::ZERO,
+            accessibility_parent: None,
         }
     }
 }
@@ -535,7 +539,7 @@ fn node_ui<R>(
     let stack_info =
         UiStackInfo::new(UiKind::GenericArea).with_frame(Frame::NONE.fill(inherited.backdrop));
     let mut child = parent.new_child(
-        builder
+        crate::members::inside(builder, inherited.accessibility_parent)
             .layout(Layout::top_down(Align::Min))
             .ui_stack_info(stack_info),
     );
@@ -702,20 +706,14 @@ impl<A> Walk<'_, A> {
         };
         let had_focus = self.ui.ctx().memory(|memory| memory.has_focus(id));
         let builder = UiBuilder::new().max_rect(boxes.hit);
-        let builder = match node
-            .description()
-            .and_then(|description| description.parent)
-        {
-            Some(parent) => builder.accessibility_parent(parent),
-            None => builder,
+        let placed = Inherited {
+            accessibility_parent: node.placed_in(inherited.accessibility_parent),
+            ..inherited
         };
-        let mut response = node_ui(self.ui, builder, inherited, None, |ui| {
+        let mut response = node_ui(self.ui, builder, placed, None, |ui| {
             let own = ui.interact(boxes.hit, id, sense);
-            if let Some(plan) = node.scroll().filter(|_| !node.senses()) {
-                plan.description
-                    .announce(&own, ui.is_enabled().into(), Role::ScrollView);
-            } else if let Some(description) = node.description().filter(|d| d.is_set()) {
-                description.announce(&own, ui.is_enabled().into(), Role::GenericContainer);
+            if let Some((description, fallback)) = node.announcement() {
+                description.announce(&own, ui.is_enabled().into(), fallback);
             }
             own
         });
@@ -844,11 +842,41 @@ impl<A> Walk<'_, A> {
             }
         } else if self.scroller_takes_focus(index) {
             Sense::focusable_noninteractive()
-        } else {
-            let plan = node.scroll()?;
+        } else if let Some(plan) = node.scroll() {
             plan.description.is_set().then(Sense::hover)?
+        } else {
+            // A group that takes no input still needs a node to hold its
+            // members: one that only senses hover takes no clicks.
+            node.description()
+                .and_then(|description| description.role)
+                .filter(|&role| crate::members::holds_members(role))
+                .map(|_| Sense::hover())?
         };
         Some(HitTest { id, sense })
+    }
+
+    /// The accessibility node the widgets of the node at `index`'s own draw
+    /// closure and of its subtree go inside: the node itself if it is a group
+    /// that has its node this pass, else where the node is.
+    fn members_parent(&self, index: usize, node: &PlacedNode, around: Option<Id>) -> Option<Id> {
+        let overlay = self
+            .roots
+            .iter()
+            .find(|root| root.first == index)
+            .and_then(PlacedRoot::overlay)
+            .map(|overlay| (blocker_id(index), overlay.description.role));
+        let own = overlay.or_else(|| {
+            let (description, fallback) = node.announcement()?;
+            Some((node.id()?, Some(description.role.unwrap_or(fallback))))
+        });
+        match own {
+            Some((id, Some(role)))
+                if crate::members::holds_members(role) && self.ui.ctx().has_accesskit_node(id) =>
+            {
+                Some(id)
+            }
+            _ => node.placed_in(around),
+        }
     }
 
     /// Whether the scroll container at `index` is a Tab stop in this layout.
@@ -1037,16 +1065,20 @@ impl<A> Walk<'_, A> {
         };
         self.noting(index, |walk| {
             let boxes = Boxes::of(node, walk.grid);
-            if visibility == Visibility::Visible {
-                if let Some(test) = walk.sense_of(index) {
-                    walk.interact(index, node, test, &boxes, hidden);
-                }
-                if node.draws_widgets() {
-                    walk.run_draw(index, &boxes, hidden, node.text(), (None, None));
-                }
+            if visibility == Visibility::Visible
+                && let Some(test) = walk.sense_of(index)
+            {
+                walk.interact(index, node, test, &boxes, hidden);
+            }
+            let members = Inherited {
+                accessibility_parent: walk.members_parent(index, node, hidden.accessibility_parent),
+                ..hidden
+            };
+            if visibility == Visibility::Visible && node.draws_widgets() {
+                walk.run_draw(index, &boxes, members, node.text(), (None, None));
             }
             for child in nodes.in_paint_order(index) {
-                walk.register_culled(child, hidden);
+                walk.register_culled(child, members);
             }
         });
     }
@@ -1273,6 +1305,7 @@ impl<A> Walk<'_, A> {
             } else {
                 parent.interactive
             },
+            accessibility_parent: self.members_parent(index, node, parent.accessibility_parent),
         };
         let mut elided = None;
         if let Some(prim) = self.shared.prims.get_mut(index).and_then(Option::take) {

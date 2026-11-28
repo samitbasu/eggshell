@@ -153,8 +153,6 @@ pub struct Chain<'a, 'f, A> {
     /// The key of an open popup's trigger, while its popup is open.
     expanded: Option<Key>,
     drawn_as: Option<PartOf<'a, 'f, A>>,
-    /// The node assistive technology puts the button inside.
-    owner: Option<egui::Id>,
 }
 
 /// The classes of another widget's sheet part that a button's box is drawn
@@ -315,15 +313,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             closes: Closes::Nothing,
             expanded: None,
             drawn_as: None,
-            owner: None,
         }
-    }
-
-    /// Puts the button inside the node `owner` for assistive technology: a
-    /// menu bar's trigger inside the bar.
-    pub(super) fn owned_by(mut self, owner: egui::Id) -> Self {
-        self.owner = Some(owner);
-        self
     }
 
     /// Draws the box as another widget's part, which takes no variant or
@@ -556,7 +546,6 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             closes,
             expanded,
             drawn_as,
-            owner,
         } = self;
         let Resolved {
             name,
@@ -654,10 +643,6 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let node = node.announces(role).open_focus(autofocus.open_focus());
         let node = match action {
             Some(action) => node.action(action),
-            None => node,
-        };
-        let node = match owner {
-            Some(owner) => node.accessibility_parent(owner),
             None => node,
         };
         node.draw(move |app, ui| {

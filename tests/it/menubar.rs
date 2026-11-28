@@ -4,7 +4,7 @@
 
 use egui::{Key, Modifiers, Role, vec2};
 use egui_kittest::Harness;
-use egui_kittest::kittest::{AccessKitNode, NodeT as _, Queryable as _};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, Rig, click_node, focused_path, hover_node};
 
@@ -65,19 +65,6 @@ fn open(harness: &Harness<'_, Rig<State>>) -> Vec<&'static str> {
         .collect()
 }
 
-/// The role and name of the nearest ancestor of `node` that is more than a
-/// container.
-fn owner(node: AccessKitNode<'_>) -> Option<(Role, Option<String>)> {
-    let mut at = node.parent();
-    while let Some(node) = at {
-        if node.role() != Role::GenericContainer {
-            return Some((node.role(), node.label()));
-        }
-        at = node.parent();
-    }
-    None
-}
-
 #[test]
 fn the_bar_is_a_named_menu_bar_and_its_triggers_menu_items() {
     let harness = harness();
@@ -95,7 +82,7 @@ fn the_bar_is_a_named_menu_bar_and_its_triggers_menu_items() {
             "{name}"
         );
         assert_eq!(
-            owner(trigger.accesskit_node()),
+            support::container_of(trigger.accesskit_node()),
             Some((Role::MenuBar, Some("Menu bar".to_owned()))),
             "{name} is the bar's"
         );
