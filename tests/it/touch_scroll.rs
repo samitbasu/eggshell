@@ -123,7 +123,10 @@ fn finger_down_in_two_frames(h: &mut H, pos: Pos2) {
 
 /// `touchmove`.
 fn finger_move(h: &mut H, pos: Pos2) {
-    frame(h, [Event::PointerMoved(pos), touch_event(TouchPhase::Move, pos)]);
+    frame(
+        h,
+        [Event::PointerMoved(pos), touch_event(TouchPhase::Move, pos)],
+    );
 }
 
 /// `touchend`.
