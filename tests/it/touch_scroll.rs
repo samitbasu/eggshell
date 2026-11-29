@@ -77,7 +77,7 @@ fn harness(start: Start) -> H {
         App {
             start,
             text: String::new(),
-            value: 50.0,
+            value: START_VALUE,
             clicks: 0,
         },
         view,
@@ -153,7 +153,28 @@ struct Drag {
     held: f32,
     /// The offset long after the release.
     settled: f32,
+    /// The slider's value long after the release.
+    value: f64,
 }
+
+/// Which way the finger moves.
+#[derive(Clone, Copy, Debug)]
+enum Path {
+    Up,
+    /// Up, and as far to the left.
+    UpAndLeft,
+}
+
+impl Path {
+    fn at(self, from: Pos2, travelled: f32) -> Pos2 {
+        match self {
+            Self::Up => Pos2::new(from.x, from.y - travelled),
+            Self::UpAndLeft => Pos2::new(from.x - travelled, from.y - travelled),
+        }
+    }
+}
+
+const START_VALUE: f64 = 50.0;
 
 /// How the finger goes down: in the frame of its touch, or a frame before
 /// it, as a phone's browser sends it.
@@ -166,10 +187,16 @@ enum Press {
 /// A finger that goes down at `from` and moves up by `distance` at `speed`
 /// points a frame, and lets go.
 fn drag(start: Start, distance: f32, speed: f32, warm: bool) -> Drag {
-    drag_pressed(start, distance, speed, warm, Press::OneFrame)
+    drag_pressed(start, distance, speed, warm, (Press::OneFrame, Path::Up))
 }
 
-fn drag_pressed(start: Start, distance: f32, speed: f32, warm: bool, press: Press) -> Drag {
+fn drag_pressed(
+    start: Start,
+    distance: f32,
+    speed: f32,
+    warm: bool,
+    (press, path): (Press, Path),
+) -> Drag {
     let mut h = harness(start);
     if warm {
         let tap = Pos2::new(150.0, 100.0);
@@ -182,23 +209,39 @@ fn drag_pressed(start: Start, distance: f32, speed: f32, warm: bool, press: Pres
         _ => rect_of_control(&h).center(),
     };
     assert_eq!(offset(&h), 0.0, "precondition: at the top");
+    assert_eq!(
+        h.state().app.value,
+        START_VALUE,
+        "precondition: the slider at its start"
+    );
+    assert!(
+        rect_of(&h, "/\"list\"").contains(from),
+        "precondition: the finger goes down on the container"
+    );
+    if start != Start::Background {
+        assert!(
+            rect_of_control(&h).contains(from),
+            "precondition: the finger goes down on the {start:?}"
+        );
+    }
     match press {
         Press::OneFrame => finger_down(&mut h, from),
         Press::TwoFrames => finger_down_in_two_frames(&mut h, from),
     }
-    let mut y = from.y;
-    while from.y - y < distance {
-        y -= speed.min(distance - (from.y - y));
-        finger_move(&mut h, Pos2::new(from.x, y));
+    let mut travelled = 0.0;
+    while travelled < distance {
+        travelled += speed.min(distance - travelled);
+        finger_move(&mut h, path.at(from, travelled));
     }
     // The layout takes up the offset egui moved to in the frame after.
     h.step();
     let held = offset(&h);
-    finger_up(&mut h, Pos2::new(from.x, y));
+    finger_up(&mut h, path.at(from, travelled));
     h.run_steps(120);
     Drag {
         held,
         settled: offset(&h),
+        value: h.state().app.value,
     }
 }
 
@@ -225,11 +268,36 @@ fn assert_follows_finger(start: Start, warm: bool) {
 
 fn assert_follows_finger_pressed(start: Start, warm: bool, press: Press) {
     for distance in DISTANCES {
-        let held = drag_pressed(start, distance, FLICK, warm, press).held;
+        let held = drag_pressed(start, distance, FLICK, warm, (press, Path::Up)).held;
         let followed = distance - FLICK.min(distance);
         assert!(
             (held - followed).abs() < 0.5,
             "{start:?} (warm: {warm}, {press:?}): a finger that moved {distance}, its first {FLICK} taken up, moved the content {held}"
+        );
+    }
+}
+
+/// A drag that starts on a slider is the slider's, whichever way it goes, as
+/// shadcn's `touch-none` slider takes it: the content stays where it was.
+fn assert_slider_takes_drag(warm: bool, press: Press) {
+    for distance in DISTANCES {
+        let d = drag_pressed(
+            Start::Slider,
+            distance,
+            FLICK,
+            warm,
+            (press, Path::UpAndLeft),
+        );
+        assert!(
+            d.held == 0.0 && d.settled == 0.0,
+            "Slider (warm: {warm}, {press:?}): a finger that moved {distance} up and left moved the content to {} and then {}",
+            d.held,
+            d.settled
+        );
+        assert!(
+            d.value < START_VALUE,
+            "Slider (warm: {warm}, {press:?}): a finger that moved {distance} up and left left the slider at {}",
+            d.value
         );
     }
 }
@@ -265,6 +333,7 @@ fn the_first_touch_of_a_session_scrolls() {
     for start in [Start::Background, Start::Button, Start::Field] {
         assert_follows_finger(start, false);
     }
+    assert_slider_takes_drag(false, Press::OneFrame);
 }
 
 #[test]
@@ -272,6 +341,7 @@ fn the_first_touch_of_a_session_scrolls_when_its_press_comes_a_frame_early() {
     for start in [Start::Background, Start::Button, Start::Field] {
         assert_follows_finger_pressed(start, false, Press::TwoFrames);
     }
+    assert_slider_takes_drag(false, Press::TwoFrames);
 }
 
 #[test]
@@ -285,7 +355,6 @@ fn a_tap_on_a_button_with_the_first_touch_of_a_session_clicks_it() {
 }
 
 #[test]
-#[ignore = "a drag that starts on a slider is taken by the slider, so the container never scrolls (#416)"]
-fn a_touch_drag_from_a_slider_moves_the_content_by_the_finger() {
-    assert_follows_finger(Start::Slider, true);
+fn a_touch_drag_from_a_slider_moves_the_slider_and_not_the_content() {
+    assert_slider_takes_drag(true, Press::OneFrame);
 }
