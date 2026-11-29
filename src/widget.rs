@@ -358,6 +358,7 @@ impl TextEdit {
             }
             _ => ui.put(placed.rect, edit),
         };
+        crate::draw::drags(ui).claim_first_touch(ui.ctx(), &response);
         announce(&response, self.name.as_deref());
         announce_role(&response, self.role);
         if self.lines != Lines::Single

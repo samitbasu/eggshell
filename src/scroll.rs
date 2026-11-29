@@ -614,6 +614,38 @@ pub(crate) fn drag_scrolls(ctx: &Context) -> bool {
     source().drag.enabled(ctx)
 }
 
+/// Whether dragging content scrolled in the pass before this one and does in
+/// this one.
+#[derive(Clone, Copy)]
+struct DragsScrolled {
+    pass: u64,
+    before: bool,
+    now: bool,
+}
+
+/// Notes, once a pass, whether dragging content scrolls.
+pub(crate) fn note_drags(ctx: &Context) {
+    let key = crate::key::viewport_id(ctx, "drags-scrolled");
+    let pass = ctx.cumulative_pass_nr();
+    let now = drag_scrolls(ctx);
+    ctx.data_mut(|data| {
+        let last = data.get_temp::<DragsScrolled>(key);
+        if last.is_some_and(|last| last.pass == pass) {
+            return;
+        }
+        let before = last.is_some_and(|last| last.now);
+        data.insert_temp(key, DragsScrolled { pass, before, now });
+    });
+}
+
+/// Whether dragging content scrolls from this pass on and did not in the
+/// last: egui saw its first touch this pass.
+pub(crate) fn drags_began_scrolling(ctx: &Context) -> bool {
+    let key = crate::key::viewport_id(ctx, "drags-scrolled");
+    ctx.data(|data| data.get_temp::<DragsScrolled>(key))
+        .is_some_and(|noted| noted.now && !noted.before)
+}
+
 /// A touch drag on the content of a container, from its first movement on.
 ///
 /// That first movement is taken up instead of scrolled. iOS holds a touch's
@@ -646,7 +678,9 @@ fn rewind_id(node: Id) -> Id {
     state_id(node).with("rewind")
 }
 
-fn content_drag_id(node: Id) -> Id {
+/// The id of the widget dragging the content of the container `node` senses
+/// on.
+pub(crate) fn content_drag_id(node: Id) -> Id {
     state_id(node).with(CONTENT_DRAG_SALT)
 }
 
