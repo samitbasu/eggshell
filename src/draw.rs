@@ -1399,13 +1399,13 @@ impl<A> Walk<'_, A> {
             .content_margin(egui::Margin::ZERO)
             .scroll_bar_visibility(plan.bars.visibility.egui());
         let ctx = self.ui.ctx().clone();
-        let rewound = scroll::take_rewind(&ctx, id).is_some();
-        let area = if plan.moved || rewound {
+        let handed = plan.moved || scroll::hands_back(&ctx, id);
+        let area = if handed {
             area.scroll_offset(plan.offset)
         } else {
             area
         };
-        let before = if plan.moved || rewound {
+        let before = if handed {
             Some(plan.offset)
         } else {
             egui::scroll_area::State::load(&ctx, scroll::state_id(id))
@@ -1471,7 +1471,7 @@ impl<A> Walk<'_, A> {
                     .visit(index.saturating_add(1), content);
                 });
                 scroll::note_bar_hold(shell, id, shown.id);
-                scroll::take_first_touch_move(ui.ctx(), id, shown.id, before);
+                scroll::follow_touch_drag(ui.ctx(), id, before);
                 // A selected mount's scroll container keeps what the wheel
                 // gave it past its end: none of it reaches the page.
                 if wheel == Some(true) && ui.rect_contains_pointer(shown.inner_rect) {
