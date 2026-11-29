@@ -502,9 +502,8 @@ fn a_slow_phone_drag_moves_the_content_evenly() {
 fn a_slow_phone_drag_keeps_the_content_by_the_finger() {
     let replay = replay(PHONE_DOWN, &PHONE_DRAG, PHONE_UP);
     let pixel = 1.0 / PHONE_PPP;
-    for at in 1..PHONE_DRAG.len() {
+    for (at, &laid) in replay.laid.iter().enumerate().skip(1) {
         let finger = reported_finger(at - 1);
-        let laid = replay.laid[at];
         assert!(
             (laid - finger).abs() <= 0.5 + pixel / 2.0 + 1e-3,
             "move {at}: the finger moved the content {finger}, laid out at {laid}"
