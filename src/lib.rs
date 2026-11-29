@@ -414,6 +414,7 @@ compile_error!(
 );
 mod text;
 mod tiling;
+mod touch_path;
 mod transition;
 mod trigger_group;
 mod tw;
