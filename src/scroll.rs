@@ -160,6 +160,7 @@ use crate::layout_tree::LayoutTree;
 use crate::nodes::Nodes;
 use crate::pipeline::{PlacedNode, ScrollMut, takes_tab};
 use crate::shell::Shell;
+use crate::touch_path::TouchPath;
 use crate::tw::{Focusability, Scrollbar, Sides, Tw};
 
 /// Along which axes a scroll container scrolls.
@@ -645,20 +646,21 @@ pub(crate) fn drags_began_scrolling(ctx: &Context) -> bool {
         .is_some_and(|noted| noted.now && !noted.before)
 }
 
-/// The id of the widget dragging the content of the container `node` senses
-/// on.
-pub(crate) fn content_drag_id(node: Id) -> Id {
-    state_id(node).with(CONTENT_DRAG_SALT)
-}
-
-/// A touch drag's first movement, taken up instead of scrolled. iOS holds a
-/// touch's moves back until the finger has travelled past its slop, then
-/// sends them at once, and egui would scroll that whole distance in one
-/// frame: a coasting page caught by a finger would stand still, then leap.
-/// As UIKit's scroll views do, the content follows the finger from where it
-/// is when its first movement arrives.
-#[derive(Clone, Copy)]
-struct FirstMoveTaken;
+/// A touch drag on the content of a container, from its first movement on.
+///
+/// That first movement is taken up instead of scrolled. iOS holds a touch's
+/// moves back until the finger has travelled past its slop, then sends them
+/// at once, and egui would scroll that whole distance in one frame: a
+/// coasting page caught by a finger would stand still, then leap. As UIKit's
+/// scroll views do, the content follows the finger from where it is when its
+/// first movement arrives.
+///
+/// From there the content follows the finger along its [`TouchPath`], not
+/// egui's offset, which moves by the whole points the finger is reported in.
+/// Where the finger lets go, the draw hands egui the offset the content was
+/// laid out at, and egui coasts on from there.
+#[derive(Clone)]
+struct TouchDrag(TouchPath);
 
 /// The salt egui gives the id dragging a `ScrollArea`'s content senses on.
 const CONTENT_DRAG_SALT: &str = "area";
@@ -668,50 +670,87 @@ const CONTENT_DRAG_SALT: &str = "area";
 #[derive(Clone, Copy)]
 struct Rewind(Vec2);
 
-fn first_move_id(node: Id) -> Id {
-    state_id(node).with("first-move-taken")
+fn touch_drag_id(node: Id) -> Id {
+    state_id(node).with("touch-drag")
 }
 
 fn rewind_id(node: Id) -> Id {
     state_id(node).with("rewind")
 }
 
-/// The offset to hand back to egui this frame, if a drag's first movement
-/// was taken up last frame.
-pub(crate) fn take_rewind(ctx: &Context, node: Id) -> Option<Vec2> {
-    ctx.data_mut(|data| {
-        let rewind = data.get_temp::<Rewind>(rewind_id(node));
-        data.remove::<Rewind>(rewind_id(node));
-        rewind.map(|Rewind(to)| to)
-    })
+/// The id of the widget dragging the content of the container `node` senses
+/// on.
+pub(crate) fn content_drag_id(node: Id) -> Id {
+    state_id(node).with(CONTENT_DRAG_SALT)
 }
 
-/// Takes up the first movement of a touch drag on the content of the
-/// container `node`: egui moved its offset from
-/// `before` this frame.
-pub(crate) fn take_first_touch_move(ctx: &Context, node: Id, before: Option<Vec2>) {
+fn touch_drag(ctx: &Context, node: Id) -> Option<TouchPath> {
+    ctx.data(|data| data.get_temp::<TouchDrag>(touch_drag_id(node)))
+        .map(|TouchDrag(path)| path)
+}
+
+/// Whether the draw hands the offset layout read back to egui this frame:
+/// the offset before a drag's first movement, taken up last frame, or where
+/// a touch drag lets go, which the content coasts on from.
+pub(crate) fn hands_back(ctx: &Context, node: Id) -> bool {
+    let rewound = ctx.data_mut(|data| {
+        let rewound = data.get_temp::<Rewind>(rewind_id(node)).is_some();
+        data.remove::<Rewind>(rewind_id(node));
+        rewound
+    });
+    let let_go =
+        ctx.drag_stopped_id() == Some(content_drag_id(node)) && touch_drag(ctx, node).is_some();
+    rewound || let_go
+}
+
+/// Follows a touch drag on the content of the container `node`: egui moved
+/// its offset from `before` this frame. Takes up the drag's first movement,
+/// and adds each later one to the drag's path.
+pub(crate) fn follow_touch_drag(ctx: &Context, node: Id, before: Option<Vec2>) {
     let dragging =
         ctx.dragged_id() == Some(content_drag_id(node)) && ctx.input(|input| input.any_touches());
     if !dragging {
-        ctx.data_mut(|data| data.remove::<FirstMoveTaken>(first_move_id(node)));
+        ctx.data_mut(|data| data.remove::<TouchDrag>(touch_drag_id(node)));
         return;
     }
-    let taken = ctx.data(|data| {
-        data.get_temp::<FirstMoveTaken>(first_move_id(node))
-            .is_some()
-    });
     let (Some(before), Some(state)) = (before, egui::scroll_area::State::load(ctx, state_id(node)))
     else {
         return;
     };
-    if taken || state.unclamped_offset() == before {
-        return;
-    }
-    ctx.data_mut(|data| {
-        data.insert_temp(first_move_id(node), FirstMoveTaken);
-        data.insert_temp(rewind_id(node), Rewind(before));
-    });
-    ctx.request_repaint();
+    let offset = state.unclamped_offset();
+    let now = crate::intent::now(ctx);
+    let path = match touch_drag(ctx, node) {
+        None if offset == before => return,
+        None => {
+            ctx.data_mut(|data| data.insert_temp(rewind_id(node), Rewind(before)));
+            ctx.request_repaint();
+            TouchPath::starting(now, before)
+        }
+        Some(mut path) => {
+            let (last, followed) = path.latest();
+            // Something other than the finger moved the offset since the last
+            // move: the path goes on from there.
+            if followed != before {
+                path = TouchPath::starting(last, before);
+            }
+            let moved = ctx.input(|input| {
+                input.events.iter().any(|event| {
+                    matches!(
+                        event,
+                        egui::Event::Touch {
+                            phase: egui::TouchPhase::Move,
+                            ..
+                        }
+                    )
+                })
+            });
+            if moved || offset != before {
+                path.push(now, offset);
+            }
+            path
+        }
+    };
+    ctx.data_mut(|data| data.insert_temp(touch_drag_id(node), TouchDrag(path)));
 }
 
 /// The scope of the `Ui` a container's `ScrollArea` is shown in.
@@ -1024,7 +1063,12 @@ pub(crate) fn stored_offset(
         return Vec2::ZERO;
     };
     let rewind = ctx.data(|data| data.get_temp::<Rewind>(rewind_id(node)));
-    let offset = rewind.map_or_else(|| state.unclamped_offset(), |Rewind(to)| to);
+    let reported = state.unclamped_offset();
+    let offset = match (rewind, touch_drag(ctx, node)) {
+        (Some(Rewind(to)), _) => to,
+        (None, Some(path)) => path.followed(reported),
+        (None, None) => reported,
+    };
     let offset = if state.overscroll() == Vec2::ZERO {
         clamp_vec2(offset, Vec2::ZERO, limit(content, viewport))
     } else {
