@@ -179,8 +179,8 @@ fn pane<A: 'static>(b: &mut B<'_, '_, A>, index: usize) {
             b.region(
                 "title",
                 tw().w_full().h_px(TITLE_BAR_HEIGHT).shrink_0(),
-                move |b, room| {
-                    let form = form_for(b, &PANES[index], room);
+                move |b, region| {
+                    let form = form_for(b, &PANES[index], region.size);
                     title_bar(b, &PANES[index], form);
                 },
             );
@@ -197,13 +197,13 @@ fn pane<A: 'static>(b: &mut B<'_, '_, A>, index: usize) {
 /// </div>
 /// ```
 pub fn view<A: 'static>(b: &mut B<'_, '_, A>, _: &()) {
-    b.region("grid", tw().size_full(), |b, room| {
+    b.region("grid", tw().size_full(), |b, region| {
         b.scroll("panes", tw().size_full())
             .axis(Axis::Y)
             .children(|s| {
                 s.div(
                     tw().grid()
-                        .grid_cols(columns(room))
+                        .grid_cols(columns(region.size))
                         .gap(GAP_UNITS)
                         .p(GAP_UNITS),
                     |b| {
