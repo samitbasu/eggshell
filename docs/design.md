@@ -65,7 +65,7 @@ egui supplies interaction (input, focus, text editing, IME, popups). taffy suppl
 | D23 | **State variants change paint only**: background, border/ring color, text color, opacity, underline, shadow. Never layout or font size. Enforced by a `Paint` builder type that has no layout methods. | Hover never requires measuring or laying out again. Nothing is a frame behind. |
 | D24 | **The library owns interaction for identified nodes that declare a sense** (explicitly, or implied by a variant). It interacts once, with the node's border box, before painting. The node's draw reads the result with `ui.node_response()` and never calls `ui.interact` with the node's own ID. | One hit test per node. Hover styling and clicks always agree. |
 | D24a | **Every box registers a hit-test widget in paint order (#167).** A node that paints a background or border and does not sense registers a non-focusable click widget (and a drag one unless an eggshell ancestor senses drags or scrolls by dragging), so egui's hit test, the only one, agrees with the paint. A press a box wins goes along eggshell ancestry to the nearest ancestor that senses clicks, nearest handler only, and into its `node_response()`; hover reaches every sensing ancestor. egui-native content is never a routing target: a box over it occludes it, `pointer_events_none` lets the press through. | One hit tester, so what is painted is what is hit, and the press latch gives capture across eggshell and egui gestures; replaces #102's overlap and ancestor reasoning. |
-| D25 | **Regions**: `b.region(key, tw, \|b, size\| …)` builds a subtree *after* the outer layout, with the region leaf's solved size, as a separate root laid out at exactly that rect. A region's size never depends on its contents. | Build can depend on solved size (container queries) with no previous-frame lag. |
+| D25 | **Regions**: `b.region(key, tw, \|b, region\| …)` builds a subtree *after* the outer layout, with the region leaf's solved size and its id (`RegionInfo { size, id }`), as a separate root laid out at exactly that rect. A region's size never depends on its contents. | Build can depend on solved size (container queries) with no previous-frame lag. |
 | D26 | **Choosing what fits**: inside a region, `b.max_content_width(\|b\| …)` builds a candidate into a scratch tree and returns its max-content width, so the app can pick the first of several alternatives that fits. | SwiftUI `ViewThatFits`-style fallback ladders (e.g. pane title bars) without guessing widths. |
 | D27 | `divide_x` / `divide_y` are container paint: hairlines drawn between consecutive in-flow children. | Grouped form sections (macOS style) need them everywhere. Earlier marked "not expressible"; it is, since the library knows child rects. |
 | D28 | **Nodes declare their own measure and draw**: `b.custom(key, tw).measure(m).ui(draw)` (`measure` optional: the size then comes from classes; `leaf` is the crate-private primitive under it). Measure closures may borrow application data for the frame (`'f`) and are dropped when `layout` returns. Draw closures own their captures (`'static`) and run with `&mut App`. | A leaf cannot lack a measure, an interactive node cannot lack a draw, and nothing dispatches by ID. |
@@ -632,8 +632,8 @@ Rows are ordinary built content scoped under their row key (D4, D5), so egui sta
 ### 11.2 Regions (D25)
 
 ```rust
-b.region("pane_host", tw().flex_1().min_w_0().min_h_0(), move |b, size| {
-    let cols = self.columns.min(((size.x / 300.0).floor() as usize).max(1));
+b.region("pane_host", tw().flex_1().min_w_0().min_h_0(), move |b, region| {
+    let cols = self.columns.min(((region.size.x / 300.0).floor() as usize).max(1));
     b.scroll("grid", tw().size_full(), Axis::Y, |b| {
         b.div(tw().grid().grid_cols(cols as u16).gap(2.0).p(2.0), |b| { /* panes */ });
     });
@@ -641,7 +641,7 @@ b.region("pane_host", tw().flex_1().min_w_0().min_h_0(), move |b, size| {
 ```
 
 - The region is a leaf in the current tree. Its size comes only from layout (`flex_1`, explicit sizes), never from its contents, the same restriction CSS places on container queries.
-- Its closure is stored in `Built` (frame lifetime `'f`, so it may borrow application state; the declaring function names `'f`, §5.4) and runs after the enclosing root is laid out, with the leaf's content-box size. The subtree it builds is a separate root laid out at exactly that rect.
+- Its closure is stored in `Built` (frame lifetime `'f`, so it may borrow application state; the declaring function names `'f`, §5.4) and runs after the enclosing root is laid out, with a `RegionInfo`: the leaf's content-box size and the region's own id, which `id_of` inside the closure cannot name (it resolves under the region), so that an overlay inside can be bounded or anchored by the region. The subtree it builds is a separate root laid out at exactly that rect.
 - Regions nest. They run outermost first, and scroll roots and overlays inside a region follow the same ordering.
 - Text inheritance continues into the region.
 - Anchors inside a region may refer to items outside it (laid out earlier), not the reverse.
@@ -651,10 +651,10 @@ b.region("pane_host", tw().flex_1().min_w_0().min_h_0(), move |b, size| {
 Inside a region (where the available width is known), the application can measure candidates before choosing:
 
 ```rust
-b.region("title_bar", tw().flex_1().min_w_0().h(7.0), move |b, size| {
+b.region("title_bar", tw().flex_1().min_w_0().h(7.0), move |b, region| {
     let full = |b: &mut B<'_, '_>| title_full(b, pane);
     let compact = |b: &mut B<'_, '_>| title_compact(b, pane);
-    if b.max_content_width(full) <= Width::new(size.x) { full(b) } else { compact(b) }   // else an icons-only form, …
+    if b.max_content_width(full) <= Width::new(region.size.x) { full(b) } else { compact(b) }   // else an icons-only form, …
 });
 ```
 

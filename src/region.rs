@@ -21,9 +21,20 @@ use crate::pipeline::{BuildState, Frame, Node, NodeKind, solve};
 use crate::text::TextStyle;
 use crate::vlist::ListRun;
 
-/// What a region's closure is given, besides its size: a builder under the
-/// region's key.
-pub(crate) type RegionFn<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>, Vec2) + 'f>;
+/// What a region's body is given besides a builder under the region's key.
+#[derive(Clone, Copy, Debug)]
+pub struct RegionInfo {
+    /// The content-box size of the region's leaf, which its content is laid
+    /// out at.
+    pub size: Vec2,
+    /// The region's own id, which [`Boundary::Node`](crate::Boundary::Node)
+    /// and [`Anchor::Node`](crate::overlay::Anchor::Node) accept. Inside the
+    /// body, [`Builder::id_of`] of the region's key names a child of the
+    /// region instead.
+    pub id: Id,
+}
+
+pub(crate) type RegionFn<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>, RegionInfo) + 'f>;
 
 /// What builds a region's content: the application's closure, or the rows of
 /// a virtual list, which the library places and measures.
@@ -38,8 +49,8 @@ impl<'f, S: 'static> RegionDecl<'f, S> {
     pub(crate) fn lift<R: 'static>(self, mount: Mount<'f, R, S>) -> RegionDecl<'f, R> {
         let body = match self.body {
             RegionBody::Closure(body) => {
-                RegionBody::Closure(Box::new(move |b: &mut Builder<'_, 'f, R>, size| {
-                    b.within(&mount, |b| body(b, size));
+                RegionBody::Closure(Box::new(move |b: &mut Builder<'_, 'f, R>, region| {
+                    b.within(&mount, |b| body(b, region));
                 }))
             }
             RegionBody::List(list) => RegionBody::List(list.lift(mount)),
@@ -59,7 +70,8 @@ impl<'f, S: 'static> RegionDecl<'f, S> {
 /// A region from the moment it is declared until its closure runs.
 pub(crate) struct RegionDecl<'f, A> {
     pub(crate) leaf: NodeId,
-    /// The id the region's children are keyed under.
+    /// The id the region's children are keyed under: a closure's leaf's own
+    /// id, but a virtual list's, not its rows leaf's.
     pub(crate) id: Id,
     pub(crate) readable: String,
     pub(crate) text: TextStyle,
@@ -123,7 +135,7 @@ pub(crate) fn run<'f, A>(
         RegionBody::Closure(body) => {
             body(
                 &mut Builder::new(st, frame, id, &mut kids, (&text, ambient, &style)),
-                size,
+                RegionInfo { size, id },
             );
             None
         }
