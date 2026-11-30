@@ -2426,7 +2426,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// TODO(prose): makes the node a group of items the arrow keys move focus through as `nav` says, one Tab stop (the focused item, else the [`selected`](Self::selected) one, else the first enabled); a `Listbox` or `Submenu` nav is reported as [`NavNeedsOverlay`](crate::Problem::NavNeedsOverlay).
     ///
     /// ```
-    /// use eggshell_ui::overlay::{Nav, Wrap};
+    /// use eggshell_ui::overlay::Nav;
     /// use eggshell_ui::owned::Mark;
     /// use eggshell_ui::{Builder, tw};
     /// use egui::Role;
@@ -2445,7 +2445,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///     })
     ///     .role(Role::TabList)
     ///     .named("Pages")
-    ///     .nav(Nav::Row(Wrap::Around))
+    ///     .nav(Nav::Row)
     ///     .selection_follows_focus();
     /// }
     /// ```
@@ -2453,7 +2453,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     pub fn nav(mut self, nav: crate::overlay::Nav) -> Self {
         if matches!(
             nav,
-            crate::overlay::Nav::Listbox(_) | crate::overlay::Nav::Submenu(_)
+            crate::overlay::Nav::Listbox | crate::overlay::Nav::Submenu
         ) {
             let path = self.path();
             crate::report::report_at(
@@ -2466,6 +2466,59 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         }
         let group = nav.on_page().then(|| crate::roving::Group::new(nav));
         self.edit(|context| context.group = group);
+        self
+    }
+
+    /// What the arrow keys do at the first or last item of this
+    /// [`nav`](Self::nav) group. [`Wrap::Around`](crate::overlay::Wrap::Around)
+    /// unless set; give it after `nav`. On a node with no group, or with a
+    /// [`Nav`](crate::overlay::Nav) that has no ends (a grid), it is reported
+    /// as [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and does
+    /// nothing.
+    ///
+    /// ```
+    /// use eggshell_ui::overlay::{Nav, Wrap};
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.div_id("tabs", tw().flex(), |b| {
+    ///         for tab in ["One", "Two"] {
+    ///             b.div_id(tab, tw().sense_click(), |b| b.text(tw(), tab))
+    ///                 .role(egui::Role::Tab)
+    ///                 .named(tab);
+    ///         }
+    ///     })
+    ///     .role(egui::Role::TabList)
+    ///     .nav(Nav::Row)
+    ///     .wrap(Wrap::Stop);
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn wrap(mut self, wrap: crate::overlay::Wrap) -> Self {
+        let refused = self
+            .edit(|context| match context.group.as_mut() {
+                Some(group) if group.nav.has_ends() => {
+                    group.wrap = wrap;
+                    None
+                }
+                group => Some(group.map(|group| group.nav)),
+            })
+            .flatten();
+        if let Some(nav) = refused {
+            let path = self.path();
+            crate::report::report_at(
+                self.b.frame.ctx,
+                crate::Problem::WrapWithoutEnds,
+                Some(self.id),
+                std::panic::Location::caller(),
+                || match nav {
+                    Some(nav) => {
+                        format!("{path}: wrap({wrap:?}) on nav({nav:?}), which has no ends")
+                    }
+                    None => format!("{path}: wrap({wrap:?}) on a node with no nav group"),
+                },
+            );
+        }
         self
     }
 
@@ -2493,7 +2546,8 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///                 .nav_item();
     ///         }
     ///     })
-    ///     .nav(Nav::Row(Wrap::Stop))
+    ///     .nav(Nav::Row)
+    ///     .wrap(Wrap::Stop)
     ///     .tab_stops(TabStops::Every);
     /// }
     /// ```

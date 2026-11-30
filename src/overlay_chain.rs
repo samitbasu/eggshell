@@ -7,7 +7,7 @@ use egui::{Id, Role};
 use crate::builder::{Builder, Scope, Slot};
 use crate::overlay::{
     Anchor, Band, Behavior, DismissOn, Dismissed, Fit, Focus, HoverIntent, MatchWidth, Modal, Nav,
-    Outside, Placement, PointerOpen, ReturnsTo, Showing,
+    Outside, Placement, PointerOpen, ReturnsTo, Showing, Wrap,
 };
 use crate::pipeline::DismissFn;
 use crate::presence::{Entrance, ExitedFn, Motion, Shown, Staged};
@@ -298,6 +298,43 @@ impl<A, State, M> OverlayChain<'_, '_, A, State, M> {
     /// The keyboard pattern of the overlay's items. [`Nav::None`] unless set.
     pub fn nav(mut self, nav: Nav) -> Self {
         self.behavior.nav = nav;
+        self.behavior.wrap = Wrap::default();
+        self
+    }
+
+    /// What the arrow keys do at the first or last item of the
+    /// [`nav`](Self::nav). [`Wrap::Around`] unless set; give it after `nav`.
+    /// On a [`Nav`] with no ends, [`Grid`](Nav::Grid) or
+    /// [`None`](Nav::None), it is reported as
+    /// [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and does nothing.
+    ///
+    /// ```
+    /// use eggshell_ui::overlay::{Anchor, Nav, Wrap};
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     let trigger = b.id_of("trigger");
+    ///     b.overlay("options")
+    ///         .anchor(Anchor::Node(trigger))
+    ///         .nav(Nav::Listbox)
+    ///         .wrap(Wrap::Stop)
+    ///         .children(|s| s.text(tw(), "One"));
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn wrap(mut self, wrap: Wrap) -> Self {
+        let nav = self.behavior.nav;
+        if nav.has_ends() {
+            self.behavior.wrap = wrap;
+        } else {
+            crate::report::report_at(
+                self.b.ctx(),
+                crate::Problem::WrapWithoutEnds,
+                Some(self.slot.id),
+                std::panic::Location::caller(),
+                || format!("wrap({wrap:?}) on an overlay of nav({nav:?}), which has no ends"),
+            );
+        }
         self
     }
 

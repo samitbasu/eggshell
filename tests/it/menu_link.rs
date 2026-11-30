@@ -2,7 +2,7 @@
 //! `menu::Chain::linked`) in a `Nav::Row` group, built from the public API
 //! alone, through kittest's real pointer and key events.
 
-use eggshell_ui::overlay::{Distance, Nav, Wrap};
+use eggshell_ui::overlay::{Distance, Nav};
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::menu::{Chain, MenuLink};
 use eggshell_ui::prelude::*;
@@ -103,7 +103,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             })
             .role(Role::MenuBar)
             .named("Menu bar")
-            .nav(Nav::Row(Wrap::Around));
+            .nav(Nav::Row);
             s.div_id(
                 "canvas",
                 tw().ml(40.0)

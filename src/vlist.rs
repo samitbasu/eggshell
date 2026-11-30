@@ -133,12 +133,14 @@ const AT_END: f32 = 1.0;
 /// TODO(prose): a virtual list stops at its ends, so it takes no [`Wrap`](crate::overlay::Wrap):
 ///
 /// ```compile_fail
-/// use eggshell_ui::overlay::{Nav, Wrap};
+/// use eggshell_ui::overlay::Wrap;
+/// use eggshell_ui::vlist::ListNav;
 /// use eggshell_ui::{Builder, tw};
 ///
 /// fn view<'f>(b: &mut Builder<'_, 'f, ()>, rows: &'f [u32]) {
 ///     b.virtual_list("list", tw(), rows)
-///         .nav(Nav::Listbox(Wrap::Around))
+///         .nav(ListNav::Listbox)
+///         .wrap(Wrap::Around)
 ///         .items(|s, row| {
 ///             s.text(tw(), row.to_string());
 ///         });

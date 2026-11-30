@@ -3,7 +3,7 @@
 //! `aria-activedescendant` of the web. Through the real path: build, draw,
 //! keys, and the accessibility tree the frame hands the platform.
 
-use eggshell_ui::overlay::{Anchor, Focus, Nav, Wrap};
+use eggshell_ui::overlay::{Anchor, Focus, Nav};
 use eggshell_ui::owned::choice::Choice;
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
@@ -49,7 +49,7 @@ fn suggest(b: &mut Builder<'_, '_, App>, app: &App) {
             s.overlay("suggest")
                 .anchor(Anchor::Node(field))
                 .focus(Focus::Stay)
-                .nav(Nav::Listbox(Wrap::Around))
+                .nav(Nav::Listbox)
                 .role(Role::ListBox)
                 .named("Suggestions")
                 .on_dismiss(|app: &mut App| app.dismissed = true)
