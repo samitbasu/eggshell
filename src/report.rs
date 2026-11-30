@@ -49,6 +49,9 @@ pub enum Problem {
     NeedsIdentity,
     /// TODO(prose): a keyboard pattern only an overlay has, on a group on the page.
     NavNeedsOverlay,
+    /// A [`Wrap`](crate::overlay::Wrap) given to a [`Nav`](crate::overlay::Nav)
+    /// with no ends to wrap at, a grid or none, or given before the `nav`.
+    WrapWithoutEnds,
     /// TODO(prose): a group variant with no group around it.
     GroupHoverWithoutGroup,
     /// TODO(prose): a group that senses nothing, so is never hovered.

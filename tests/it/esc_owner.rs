@@ -3,7 +3,7 @@
 //! the driver presses Esc and the frame decides, with each test asserting
 //! where the focus is and which layers are open before it does.
 
-use eggshell_ui::overlay::{Anchor, DismissOn, Dismissed, Focus, Modal, Nav, Wrap};
+use eggshell_ui::overlay::{Anchor, DismissOn, Dismissed, Focus, Modal, Nav};
 use eggshell_ui::owned::notify::{self, Notice, NoticeId};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
@@ -57,7 +57,7 @@ fn city_field<'f>(s: &mut Builder<'_, 'f, App>, app: &'f App) {
         s.overlay("suggest")
             .anchor(Anchor::Node(field))
             .focus(Focus::Stay)
-            .nav(Nav::Listbox(Wrap::Around))
+            .nav(Nav::Listbox)
             .role(Role::ListBox)
             .named("Suggestions")
             .on_dismiss_with(|app: &mut App, why| {

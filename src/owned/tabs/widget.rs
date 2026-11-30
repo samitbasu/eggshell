@@ -24,7 +24,7 @@
 use std::rc::Rc;
 
 use crate::contract::Size;
-use crate::overlay::{Nav, Wrap};
+use crate::overlay::Nav;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{
     Enablement, Mark, OnResponse,
@@ -295,7 +295,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                     }
                 })
                 .role(Role::TabList)
-                .nav(Nav::Row(Wrap::Around))
+                .nav(Nav::Row)
                 .draw(move |_, ui| tipped_whole(ui, &tooltip));
             let tabs = match &name {
                 Some(name) => tabs.named(name.clone()),

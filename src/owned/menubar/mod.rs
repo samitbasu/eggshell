@@ -23,7 +23,7 @@ use egui::Role;
 use egui::accesskit::Orientation;
 
 use crate::contract::Variant;
-use crate::overlay::{Distance, Nav, Wrap};
+use crate::overlay::{Distance, Nav};
 use crate::owned::button::Face;
 use crate::owned::menu::{self, MenuLink};
 use crate::owned::options::{Configure, Options, Resolved};
@@ -210,7 +210,7 @@ impl<'f, A: 'static, K: Key + Clone> Chain<'_, '_, 'f, A, K> {
         b.div_id_with(&slot, classes, |b| menus(&mut Bar { b, link, bar }))
             .role(Role::MenuBar)
             .named(name.unwrap_or_else(|| "Menu bar".to_owned()))
-            .nav(Nav::Row(Wrap::Around))
+            .nav(Nav::Row)
             .draw(move |_, ui| {
                 let id = tipped(ui, ui.node_response(), &tooltip).id;
                 ui.ctx().accesskit_node_builder(id, |node| {

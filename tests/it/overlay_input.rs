@@ -3,7 +3,7 @@
 //! judgement of the frame's input after the draw.
 
 use eggshell_ui::overlay::{
-    Anchor, DismissOn, Dismissed, Focus, Nav, Outside, OverlayChain, Placement, Wrap,
+    Anchor, DismissOn, Dismissed, Focus, Nav, Outside, OverlayChain, Placement,
 };
 use eggshell_ui::testing::{Driver, Target, WindowFocus};
 use eggshell_ui::{Builder, Scope, TextSpec, TextStyle, Weight, tw};
@@ -253,7 +253,7 @@ fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
         .overlay(Part::Menu)
         .anchor(Anchor::Node(trigger))
         .placement(Placement::below())
-        .nav(Nav::Menu(Wrap::Around))
+        .nav(Nav::Menu)
         .role(Role::Menu)
         .named("Menu");
     let mut chain = closing(chain, app.told, |app| {
@@ -284,7 +284,7 @@ fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
                     .overlay(Part::Submenu)
                     .anchor(Anchor::Node(more))
                     .placement(Placement::submenu())
-                    .nav(Nav::Submenu(Wrap::Around))
+                    .nav(Nav::Submenu)
                     .role(Role::Menu)
                     .named("More");
                 closing(chain, app.told, |app| {
@@ -334,7 +334,7 @@ fn list(s: &mut Scope<'_, '_, App>) {
     s.overlay(Part::List)
         .anchor(Anchor::Node(trigger))
         .focus(Focus::Stay)
-        .nav(Nav::Listbox(Wrap::Around))
+        .nav(Nav::Listbox)
         .role(Role::ListBox)
         .named("Options")
         .on_dismiss(|app: &mut App| {

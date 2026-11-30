@@ -70,23 +70,23 @@ impl Move {
                 (Key::ArrowLeft, Self::Toward(Direction::Left)),
                 (Key::ArrowRight, Self::Toward(Direction::Right)),
             ],
-            Nav::Row(_) => &[
+            Nav::Row => &[
                 (Key::ArrowRight, Self::Line(Step::Next)),
                 (Key::ArrowLeft, Self::Line(Step::Previous)),
             ],
-            Nav::Radio(_) => &[
+            Nav::Radio => &[
                 (Key::ArrowDown, Self::Line(Step::Next)),
                 (Key::ArrowRight, Self::Line(Step::Next)),
                 (Key::ArrowUp, Self::Line(Step::Previous)),
                 (Key::ArrowLeft, Self::Line(Step::Previous)),
             ],
-            Nav::None | Nav::Menu(_) | Nav::Submenu(_) | Nav::Listbox(_) | Nav::Column(_) => &[
+            Nav::None | Nav::Menu | Nav::Submenu | Nav::Listbox | Nav::Column => &[
                 (Key::ArrowDown, Self::Line(Step::Next)),
                 (Key::ArrowUp, Self::Line(Step::Previous)),
             ],
         };
         let ends: &[(Key, Self)] = match (home_end, nav) {
-            (HomeEnd::Ours, Nav::Radio(_)) | (HomeEnd::Theirs, _) => &[],
+            (HomeEnd::Ours, Nav::Radio) | (HomeEnd::Theirs, _) => &[],
             (HomeEnd::Ours, _) => &[
                 (Key::Home, Self::Line(Step::First)),
                 (Key::End, Self::Line(Step::Last)),
@@ -330,13 +330,8 @@ pub(crate) fn navigate(ctx: &Context, kept: &Handle, menus: &[Menu]) -> Vec<Id> 
     let mut dismiss = Vec::new();
     match menu.nav {
         Nav::None => {}
-        Nav::Menu(_)
-        | Nav::Submenu(_)
-        | Nav::Grid
-        | Nav::Row(_)
-        | Nav::Radio(_)
-        | Nav::Column(_) => {
-            if matches!(menu.nav, Nav::Submenu(_))
+        Nav::Menu | Nav::Submenu | Nav::Grid | Nav::Row | Nav::Radio | Nav::Column => {
+            if menu.nav == Nav::Submenu
                 && ctx.input_mut(|input| input.consume_key(Modifiers::NONE, Key::ArrowLeft))
             {
                 dismiss.push(menu.id);
@@ -349,7 +344,7 @@ pub(crate) fn navigate(ctx: &Context, kept: &Handle, menus: &[Menu]) -> Vec<Id> 
                 focus_item(ctx, kept, to, focused);
             }
         }
-        Nav::Listbox(_) => listbox(ctx, kept, menu, home_end),
+        Nav::Listbox => listbox(ctx, kept, menu, home_end),
     }
     dismiss
 }
@@ -357,7 +352,12 @@ pub(crate) fn navigate(ctx: &Context, kept: &Handle, menus: &[Menu]) -> Vec<Id> 
 /// The item of a group on the page that the frame's key moves the focus to
 /// from `focused`, one of `items`, taking the key. A text field in a group
 /// keeps Home and End.
-pub(crate) fn rove(ctx: &Context, nav: Nav, items: &[(Id, Rect)], focused: Id) -> Option<Id> {
+pub(crate) fn rove(
+    ctx: &Context,
+    (nav, wrap): (Nav, Wrap),
+    items: &[(Id, Rect)],
+    focused: Id,
+) -> Option<Id> {
     hold_arrows(ctx, focused);
     let home_end = if ctx.text_edit_focused() {
         HomeEnd::Theirs
@@ -365,7 +365,7 @@ pub(crate) fn rove(ctx: &Context, nav: Nav, items: &[(Id, Rect)], focused: Id) -
         HomeEnd::Ours
     };
     Move::of_key(ctx, nav, home_end)?
-        .target(items, Some(focused), nav.wrap())
+        .target(items, Some(focused), wrap)
         .filter(|&to| to != focused)
 }
 

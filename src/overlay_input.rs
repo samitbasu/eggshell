@@ -599,7 +599,7 @@ pub(crate) fn judge<A>(
         .map(|open| Menu {
             id: open.overlay.id,
             nav: open.overlay.behavior.nav,
-            wrap: open.overlay.behavior.nav.wrap(),
+            wrap: open.overlay.behavior.wrap,
             items: roots
                 .get(open.root)
                 .map(|root| items(ctx, nodes, root.first))

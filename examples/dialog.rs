@@ -14,7 +14,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::overlay::{Modal, Nav, Shown, Side, Wrap};
+use eggshell_ui::overlay::{Modal, Nav, Shown, Side};
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
@@ -180,7 +180,7 @@ fn role_menu(s: &mut Scope<'_, '_, State>, state: &State) {
             eggshell_ui::overlay::Placement::below().gap(eggshell_ui::overlay::Distance::new(4.0)),
         )
         .match_width(eggshell_ui::overlay::MatchWidth::Anchor)
-        .nav(Nav::Menu(Wrap::Around))
+        .nav(Nav::Menu)
         .role(Role::Menu)
         .named("Role")
         .on_dismiss(|state: &mut State| state.picker = false)
