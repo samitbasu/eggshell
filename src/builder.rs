@@ -774,9 +774,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// A region: a leaf that only layout sizes, whose content `body` builds
     /// after the layout around it, in the same frame.
     ///
-    /// `body` runs with the leaf's content-box size, and what it builds is
-    /// laid out at exactly that size as a tree of its own, so what it builds
-    /// can depend on the room it has. The leaf's size is its classes' alone
+    /// `body` runs with a [`RegionInfo`](crate::RegionInfo): the leaf's
+    /// content-box size, and the region's own id, to bound or anchor an
+    /// overlay by the region. What `body` builds is laid out at exactly that
+    /// size as a tree of its own, so what it builds can depend on the room it
+    /// has. The leaf's size is its classes' alone
     /// (`flex_1`, a width, a height): it never depends on the content, as a
     /// CSS container query's container does not. Regions nest, an enclosing
     /// one's `body` running before those inside it; scroll containers and
@@ -791,8 +793,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// struct App { title: String }
     ///
     /// fn canvas<'f>(app: &'f App, b: &mut Builder<'_, 'f, App>) {
-    ///     b.region("canvas", tw().flex_1().min_w_0(), move |b, size| {
-    ///         if size.x > 300.0 {
+    ///     b.region("canvas", tw().flex_1().min_w_0(), move |b, region| {
+    ///         if region.size.x > 300.0 {
     ///             b.text(tw(), app.title.as_str());
     ///         }
     ///     });
@@ -813,7 +815,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         &mut self,
         key: K,
         tw: Tw,
-        body: impl FnOnce(&mut Builder<'_, 'f, A>, egui::Vec2) + 'f,
+        body: impl FnOnce(&mut Builder<'_, 'f, A>, crate::RegionInfo) + 'f,
     ) {
         let slot = self.slot(&key);
         let readable = self.identify(&slot);

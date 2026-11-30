@@ -68,8 +68,8 @@ pub fn prepare(ctx: &egui::Context, app: &App) {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut B<'_, 'f>, app: &'f App) {
-    b.region(Part::Frame, tw().size_full(), move |b, room| {
-        frame(b, app, Panes::fitting(room));
+    b.region(Part::Frame, tw().size_full(), move |b, region| {
+        frame(b, app, Panes::fitting(region.size));
     });
 }
 
