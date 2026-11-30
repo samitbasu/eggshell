@@ -1,0 +1,69 @@
+name: screenshot-probe
+
+# Throwaway (#337): which wgpu adapters each hosted runner offers for screenshots.
+on:
+  push:
+    branches: [screenshots-os-337]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  RUST_BACKTRACE: "1"
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: screenshot-probe
+      - name: Mesa lavapipe (control)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
+      # A software Vulkan route on macOS, if Homebrew's Mesa carries lavapipe.
+      - name: Homebrew Mesa and the Vulkan loader
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          brew install mesa vulkan-loader
+          prefix="$(brew --prefix)"
+          # SIP strips DYLD_* from children of /bin/bash, so put the loader
+          # where dlopen looks by default.
+          sudo mkdir -p /usr/local/lib
+          sudo ln -sf "$prefix/lib/libvulkan.1.dylib" /usr/local/lib/libvulkan.dylib
+          sudo ln -sf "$prefix/lib/libvulkan.1.dylib" /usr/local/lib/libvulkan.1.dylib
+          ls -la "$prefix"/lib/libvulkan* || true
+          ls -la "$prefix/share/vulkan/icd.d" || true
+          icd="$(ls "$prefix"/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -n1)"
+          if [ -n "$icd" ]; then
+            echo "lavapipe ICD: $icd"
+            echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+            echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          else
+            echo "no lavapipe ICD in Homebrew's Mesa"
+          fi
+      - name: Build the probe
+        run: cargo build --example screenshot_probe --features probe
+      - name: Run the probe
+        run: |
+          mkdir -p shots
+          cargo run --example screenshot_probe --features probe 2>&1 | tee probe.log
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.os }}
+          path: |
+            shots/
+            probe.log
+          if-no-files-found: warn
