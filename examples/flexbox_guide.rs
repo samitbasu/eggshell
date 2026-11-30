@@ -510,7 +510,8 @@ pub fn order<A>(b: &mut B<'_, '_, A>, order: [usize; 5]) {
 /// </nav>
 /// ```
 pub fn responsive_navigation<A>(b: &mut B<'_, '_, A>) {
-    b.region("navigation", tw().w_full().h_px(300.0), |b, size| {
+    b.region("navigation", tw().w_full().h_px(300.0), |b, region| {
+        let size = region.size;
         let nav = bar().flex_wrap().items_start().size_full();
         let nav = if size.x < 600.0 {
             nav.flex_col()
@@ -538,7 +539,8 @@ pub fn responsive_navigation<A>(b: &mut B<'_, '_, A>) {
 /// </div>
 /// ```
 pub fn three_columns<A>(b: &mut B<'_, '_, A>) {
-    b.region("page", tw().w_full().h_px(400.0), |b, size| {
+    b.region("page", tw().w_full().h_px(400.0), |b, region| {
+        let size = region.size;
         let side = if size.x >= 600.0 {
             link().grow().basis_auto()
         } else {

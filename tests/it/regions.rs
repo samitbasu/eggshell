@@ -5,9 +5,9 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use eggshell_ui::overlay::Anchor;
+use eggshell_ui::overlay::{Anchor, Flip, Placement};
 use eggshell_ui::testing::{Driver, Headless, Target};
-use eggshell_ui::{Builder, LayoutState, Placed, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Boundary, Builder, LayoutState, Placed, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, Pos2, Rect, Vec2, pos2, vec2};
 use egui_kittest::Harness;
 
@@ -36,7 +36,7 @@ fn the_closure_gets_the_content_box_of_its_leaf() {
         b.region(
             "host",
             tw().w_px(200.0).h_px(120.0).p(2.5).border(2.0),
-            move |_, size| seen.set(Some(size)),
+            move |_, region| seen.set(Some(region.size)),
         );
     });
     assert_eq!(
@@ -71,8 +71,8 @@ fn a_regions_size_does_not_depend_on_its_contents() {
     let host_in = |filled: bool| {
         headless(vec2(400.0, 300.0)).layout(&(), move |b, _| {
             b.div(tw().flex(), |b| {
-                b.region("host", tw().w_px(100.0).h_px(50.0), move |b, size| {
-                    assert_eq!(size, vec2(100.0, 50.0));
+                b.region("host", tw().w_px(100.0).h_px(50.0), move |b, region| {
+                    assert_eq!(region.size, vec2(100.0, 50.0));
                     if filled {
                         b.div_id("wide", tw().w_px(1000.0).h_px(1000.0), |_| {});
                     }
@@ -98,8 +98,8 @@ fn wide_or_narrow(placed_width: f32) -> Placed<()> {
     headless(vec2(placed_width, 100.0)).layout(&(), |b, _| {
         b.div(tw().flex().h_px(100.0), |b| {
             b.div_id("side", tw().w_px(100.0).flex_none(), |_| {});
-            b.region("host", tw().flex_1().min_w_0(), |b, size| {
-                if size.x >= 300.0 {
+            b.region("host", tw().flex_1().min_w_0(), |b, region| {
+                if region.size.x >= 300.0 {
                     b.div_id("wide", tw().size_full(), |_| {});
                 } else {
                     b.div_id("narrow", tw().size_full(), |_| {});
@@ -129,16 +129,16 @@ fn nested_regions_run_outermost_first() {
         b.region(
             "first",
             tw().w_px(200.0).h_px(100.0).p(2.5),
-            move |b, size| {
-                order.borrow_mut().push(("first", size));
-                b.region("inner", tw().size_full(), move |b, size| {
-                    order.borrow_mut().push(("inner", size));
+            move |b, region| {
+                order.borrow_mut().push(("first", region.size));
+                b.region("inner", tw().size_full(), move |b, region| {
+                    order.borrow_mut().push(("inner", region.size));
                     b.div_id("leaf", tw().size_full(), |_| {});
                 });
             },
         );
-        b.region("second", tw().w_px(50.0).h_px(50.0), move |_, size| {
-            order.borrow_mut().push(("second", size));
+        b.region("second", tw().w_px(50.0).h_px(50.0), move |_, region| {
+            order.borrow_mut().push(("second", region.size));
         });
     });
     assert_eq!(
@@ -214,6 +214,54 @@ fn an_overlay_in_a_region_follows_its_anchor_outside_the_region() {
 }
 
 #[test]
+fn an_overlay_in_a_region_is_bounded_by_the_regions_own_id() {
+    const HOST: Rect = Rect::from_min_max(pos2(20.0, 20.0), pos2(220.0, 120.0));
+    const PANEL: Vec2 = vec2(120.0, 60.0);
+    const WINDOW: Vec2 = vec2(400.0, 300.0);
+    let point = HOST.max - vec2(10.0, 10.0);
+    let placed = headless(WINDOW).layout(&(), move |b, _| {
+        b.region(
+            "host",
+            tw().absolute()
+                .left_px(HOST.left())
+                .top_px(HOST.top())
+                .w_px(HOST.width())
+                .h_px(HOST.height()),
+            move |b, region| {
+                b.overlay("pop")
+                    .anchor(Anchor::Point(point))
+                    .placement(
+                        Placement::below()
+                            .flip(Flip::Never)
+                            .boundary(Boundary::Node(region.id)),
+                    )
+                    .children(|s| {
+                        s.div_id("panel", tw().w_px(PANEL.x).h_px(PANEL.y), |_| {});
+                    });
+            },
+        );
+    });
+    let host = placed.at("host");
+    assert_eq!(
+        host.rect(),
+        HOST,
+        "precondition: the region is where it was put"
+    );
+    assert!(
+        Rect::from_min_size(Pos2::ZERO, WINDOW).contains_rect(Rect::from_min_size(point, PANEL)),
+        "precondition: the window alone would leave the panel where its anchor puts it"
+    );
+    let overlay = placed
+        .overlay_with(host.at("pop").id().expect("the overlay root is identified"))
+        .expect("the region declared an overlay");
+    assert_eq!(
+        overlay.rect(),
+        Rect::from_min_max(HOST.max - PANEL, HOST.max),
+        "it slid into the region's bottom right corner"
+    );
+}
+
+#[test]
 fn a_region_in_an_overlay_is_laid_out_at_the_overlays_size() {
     let seen = Cell::new(None);
     let placed = headless(vec2(400.0, 300.0)).layout(&seen, |b, seen| {
@@ -221,8 +269,8 @@ fn a_region_in_an_overlay_is_laid_out_at_the_overlays_size() {
             .anchor(Anchor::Point(pos2(20.0, 20.0)))
             .children(|s| {
                 s.div_id("box", tw().w_px(140.0).h_px(90.0), |b| {
-                    b.region("host", tw().size_full(), move |_, size| {
-                        seen.set(Some(size))
+                    b.region("host", tw().size_full(), move |_, region| {
+                        seen.set(Some(region.size))
                     });
                 });
             });
@@ -392,12 +440,12 @@ fn canvas_view(b: &mut Builder<'_, '_, Canvas>, app: &Canvas) {
         b.region(
             "canvas",
             tw().relative().flex_1().min_w_0().overflow_hidden(),
-            |b, size| {
+            |b, region| {
                 b.div_id(
                     "marker",
                     tw().absolute()
-                        .left_px(size.x - MARKER.x)
-                        .top_px(size.y - MARKER.y)
+                        .left_px(region.size.x - MARKER.x)
+                        .top_px(region.size.y - MARKER.y)
                         .w_px(MARKER.x)
                         .h_px(MARKER.y),
                     |_| {},
@@ -515,8 +563,8 @@ fn two_layout_states_keep_their_regions_apart() {
                     let sink = RefCell::new(Vec::new());
                     let placed = state
                         .build(ui.ctx(), |b: &mut Builder<'_, '_, ()>| {
-                            b.region("r", tw().size_full(), |b, size| {
-                                sink.borrow_mut().push(size);
+                            b.region("r", tw().size_full(), |b, region| {
+                                sink.borrow_mut().push(region.size);
                                 b.div_id("x", tw().size_full(), |_| {});
                             });
                         })
