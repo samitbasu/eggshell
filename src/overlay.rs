@@ -309,13 +309,10 @@ impl Outside {
     /// [`Swallow`](Self::Swallow) itself.
     pub(crate) fn of(nav: Nav) -> Self {
         match nav {
-            Nav::Menu(_) | Nav::Submenu(_) => Self::Swallow,
-            Nav::Listbox(_)
-            | Nav::Grid
-            | Nav::Row(_)
-            | Nav::Radio(_)
-            | Nav::Column(_)
-            | Nav::None => Self::PassThrough,
+            Nav::Menu | Nav::Submenu => Self::Swallow,
+            Nav::Listbox | Nav::Grid | Nav::Row | Nav::Radio | Nav::Column | Nav::None => {
+                Self::PassThrough
+            }
         }
     }
 }
@@ -342,21 +339,18 @@ pub enum Focus {
 /// `GridCell`, `Tab` or `RadioButton`) that can take focus; a disabled item
 /// is skipped.
 ///
-/// ```
-/// use eggshell_ui::overlay::{Nav, Wrap};
+/// What the arrow keys do at the first or last item is set apart, by
+/// [`OverlayChain::wrap`] or
+/// [`NodeHandle::wrap`](crate::NodeHandle::wrap), and is
+/// [`Wrap::Around`] unless set. A grid and [`None`](Self::None) have no
+/// ends to wrap at, and a `wrap` on them is reported as
+/// [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds).
 ///
-/// let menu = Nav::Menu(Wrap::Around);
-/// let select = Nav::Listbox(Wrap::Stop);
-/// assert_ne!(menu, select);
+/// ```
+/// use eggshell_ui::overlay::Nav;
+///
+/// assert_ne!(Nav::Menu, Nav::Listbox);
 /// assert_eq!(Nav::default(), Nav::None);
-/// ```
-///
-/// A grid stops at its edges, so it takes no [`Wrap`]:
-///
-/// ```compile_fail
-/// use eggshell_ui::overlay::{Nav, Wrap};
-///
-/// let grid = Nav::Grid(Wrap::Around);
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Nav {
@@ -366,55 +360,51 @@ pub enum Nav {
     /// Up and Down move focus between items, and at the first or last item
     /// do as the [`Wrap`] says; Home and End go to the first and last. The
     /// items are real focus targets.
-    Menu(Wrap),
+    Menu,
     /// [`Menu`](Self::Menu), and Left dismisses the overlay and focuses the
     /// item it is anchored to.
-    Submenu(Wrap),
+    Submenu,
     /// The same keys, but focus stays where it is and the highlight is
     /// virtual: Enter and Space activate the highlighted item.
-    Listbox(Wrap),
+    Listbox,
     /// Each arrow moves focus to the nearest item in its direction, as the
     /// items are laid out, and stops at the edges; Home and End go to the
     /// first and last. The items are real focus targets, so the app declares
     /// no rows or columns: a colour-swatch picker.
     Grid,
     /// TODO(prose): Left and Right move real focus between items, wrapping as the [`Wrap`] says, Home and End go to the ends, Up and Down do nothing: a tab list.
-    Row(Wrap),
+    Row,
     /// TODO(prose): all four arrows move real focus between items (Down and Right forward), wrapping as the [`Wrap`] says, Home and End do nothing: a radio group.
-    Radio(Wrap),
+    Radio,
     /// TODO(prose): Up and Down move real focus between the items marked [`nav_item`](crate::NodeHandle::nav_item), wrapping as the [`Wrap`] says, Home and End go to the ends, and every item stays a Tab stop: an accordion's headers.
-    Column(Wrap),
+    Column,
 }
 
 impl Nav {
-    /// What the arrow keys do at the ends of the items: a grid, and an
-    /// overlay with no navigation, stop.
-    pub(crate) fn wrap(self) -> Wrap {
+    /// Whether the items have a first and last for a [`Wrap`] to act at.
+    pub(crate) fn has_ends(self) -> bool {
         match self {
-            Self::Menu(wrap)
-            | Self::Submenu(wrap)
-            | Self::Listbox(wrap)
-            | Self::Row(wrap)
-            | Self::Radio(wrap)
-            | Self::Column(wrap) => wrap,
-            Self::Grid | Self::None => Wrap::Stop,
+            Self::Menu | Self::Submenu | Self::Listbox | Self::Row | Self::Radio | Self::Column => {
+                true
+            }
+            Self::Grid | Self::None => false,
         }
     }
 
     pub(crate) fn is_menu(self) -> bool {
-        matches!(self, Self::Menu(_) | Self::Submenu(_))
+        matches!(self, Self::Menu | Self::Submenu)
     }
 
     pub(crate) fn is_listbox(self) -> bool {
-        matches!(self, Self::Listbox(_))
+        matches!(self, Self::Listbox)
     }
 
     /// Whether a group on the page can navigate so: a listbox's highlight
     /// and a submenu's Left belong to an overlay.
     pub(crate) fn on_page(self) -> bool {
         match self {
-            Self::Menu(_) | Self::Grid | Self::Row(_) | Self::Radio(_) | Self::Column(_) => true,
-            Self::None | Self::Submenu(_) | Self::Listbox(_) => false,
+            Self::Menu | Self::Grid | Self::Row | Self::Radio | Self::Column => true,
+            Self::None | Self::Submenu | Self::Listbox => false,
         }
     }
 }
@@ -437,10 +427,18 @@ pub enum TabStops {
     Every,
 }
 
-/// What an arrow key does at the first or last item of a [`Nav`] overlay.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// What an arrow key does at the first or last item of a [`Nav`] overlay
+/// or group.
+///
+/// ```
+/// use eggshell_ui::overlay::Wrap;
+///
+/// assert_eq!(Wrap::default(), Wrap::Around);
+/// ```
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Wrap {
     /// Goes on to the other end: menus, and most listboxes.
+    #[default]
     Around,
     /// Stays on the item: a select's list, as Radix's.
     Stop,
@@ -453,6 +451,7 @@ pub(crate) struct Behavior {
     pub(crate) outside: Option<Outside>,
     pub(crate) focus: Focus,
     pub(crate) nav: Nav,
+    pub(crate) wrap: Wrap,
     /// The trigger of a hover card, which hover intent opens.
     pub(crate) hover: Option<Hovered>,
     pub(crate) pointer_open: PointerOpen,

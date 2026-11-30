@@ -14,7 +14,7 @@ use egui::{Context, Id, Rect};
 
 use crate::kept::Handle;
 use crate::nodes::Nodes;
-use crate::overlay::{Nav, TabStops};
+use crate::overlay::{Nav, TabStops, Wrap};
 use crate::owned::Mark;
 use crate::pipeline::PlacedNode;
 
@@ -23,6 +23,7 @@ use crate::pipeline::PlacedNode;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Group {
     pub(crate) nav: Nav,
+    pub(crate) wrap: Wrap,
     pub(crate) follows: Follows,
     pub(crate) stops: TabStops,
 }
@@ -32,11 +33,12 @@ impl Group {
     /// ([`Nav::Column`]) are each a Tab stop, the others one.
     pub(crate) fn new(nav: Nav) -> Self {
         let stops = match nav {
-            Nav::Column(_) => TabStops::Every,
+            Nav::Column => TabStops::Every,
             _ => TabStops::One,
         };
         Self {
             nav,
+            wrap: Wrap::default(),
             follows: Follows::Focus,
             stops,
         }
@@ -152,7 +154,12 @@ pub(crate) fn settle(ctx: &Context, kept: &Handle, nodes: &Nodes) -> HashSet<Id>
         && let Some(group) = groups
             .iter()
             .find(|group| group.items.iter().any(|item| item.id == focused))
-        && let Some(to) = crate::nav::rove(ctx, group.group.nav, &group.enabled(), focused)
+        && let Some(to) = crate::nav::rove(
+            ctx,
+            (group.group.nav, group.group.wrap),
+            &group.enabled(),
+            focused,
+        )
     {
         ctx.memory_mut(|memory| memory.request_focus(to));
         if group.group.follows == Follows::Selection {

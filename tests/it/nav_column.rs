@@ -43,7 +43,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             }
         }
     })
-    .nav(Nav::Column(app.wrap));
+    .nav(Nav::Column)
+    .wrap(app.wrap);
 }
 
 type H = Harness<'static, Rig<App>>;

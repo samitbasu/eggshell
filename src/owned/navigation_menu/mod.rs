@@ -394,7 +394,8 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
                 }
             })
             .role(Role::List)
-            .nav(Nav::Row(Wrap::Stop))
+            .nav(Nav::Row)
+            .wrap(Wrap::Stop)
             .tab_stops(TabStops::Every);
         });
         let node = node

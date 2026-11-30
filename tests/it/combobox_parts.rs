@@ -2,7 +2,7 @@
 //! real path: Enter in a listbox overlay with no anchor, a text field's
 //! role, and a command read and run from outside the library.
 
-use eggshell_ui::overlay::{Modal, Nav, Wrap};
+use eggshell_ui::overlay::{Modal, Nav};
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, Command, Commands, TextSpec, TextStyle, Weight, tw};
 use egui::accesskit::Role as AccessRole;
@@ -39,7 +39,7 @@ fn base_text() -> TextStyle {
 fn palette(b: &mut Builder<'_, '_, App>, app: &App) {
     b.overlay("palette")
         .modal(Modal::Center)
-        .nav(Nav::Listbox(Wrap::Around))
+        .nav(Nav::Listbox)
         .role(Role::ListBox)
         .named("Commands")
         .children(|s| {

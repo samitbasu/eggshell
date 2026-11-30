@@ -1,7 +1,7 @@
 //! The stock menus through the real path: kittest's pointer and key events,
 //! build, layout, draw and the judgement of the frame's input.
 
-use eggshell_ui::overlay::{Anchor, Nav, Placement, Wrap};
+use eggshell_ui::overlay::{Anchor, Nav, Placement};
 use eggshell_ui::owned::{Enablement, Mark};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
@@ -636,7 +636,7 @@ mod custom_item {
                 s.overlay("swatches")
                     .anchor(Anchor::Node(anchor))
                     .placement(Placement::below())
-                    .nav(Nav::Menu(Wrap::Around))
+                    .nav(Nav::Menu)
                     .role(Role::Menu)
                     .named("Colours")
                     .on_dismiss(|app: &mut App| app.disabled = false)

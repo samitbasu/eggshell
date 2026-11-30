@@ -23,6 +23,7 @@ enum Follows {
 
 struct App {
     nav: Nav,
+    wrap: Option<Wrap>,
     follows: Follows,
     selected: usize,
     disabled: Option<usize>,
@@ -33,6 +34,7 @@ impl App {
     fn new(nav: Nav, follows: Follows) -> Self {
         Self {
             nav,
+            wrap: None,
             follows,
             selected: 1,
             disabled: None,
@@ -75,6 +77,10 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .role(Role::TabList)
             .named("Pages")
             .nav(app.nav);
+        let list = match app.wrap {
+            Some(wrap) => list.wrap(wrap),
+            None => list,
+        };
         if app.follows == Follows::Selection {
             list.selection_follows_focus();
         }
@@ -97,7 +103,7 @@ fn driver(app: App) -> Driver<App> {
 }
 
 fn row(follows: Follows) -> Driver<App> {
-    driver(App::new(Nav::Row(Wrap::Around), follows))
+    driver(App::new(Nav::Row, follows))
 }
 
 fn tab(index: usize) -> String {
@@ -144,7 +150,7 @@ fn the_list_is_one_tab_stop_on_the_selected_item() {
 
 #[test]
 fn with_nothing_selected_the_first_enabled_item_is_the_tab_stop() {
-    let mut app = App::new(Nav::Row(Wrap::Around), Follows::Focus);
+    let mut app = App::new(Nav::Row, Follows::Focus);
     app.selected = TABS.len();
     app.disabled = Some(0);
     let mut d = driver(app);
@@ -182,7 +188,9 @@ fn up_and_down_do_nothing_in_a_row() {
 
 #[test]
 fn a_row_that_stops_stays_on_its_ends() {
-    let mut d = driver(App::new(Nav::Row(Wrap::Stop), Follows::Focus));
+    let mut app = App::new(Nav::Row, Follows::Focus);
+    app.wrap = Some(Wrap::Stop);
+    let mut d = driver(app);
     enter_list(&mut d);
     d.press(Key::ArrowLeft).frames(3);
     d.press(Key::ArrowLeft).frames(3);
@@ -194,7 +202,7 @@ fn a_row_that_stops_stays_on_its_ends() {
 
 #[test]
 fn the_arrows_skip_a_disabled_item() {
-    let mut app = App::new(Nav::Row(Wrap::Around), Follows::Focus);
+    let mut app = App::new(Nav::Row, Follows::Focus);
     app.disabled = Some(2);
     let mut d = driver(app);
     enter_list(&mut d);
@@ -255,7 +263,7 @@ fn when_selection_follows_focus_an_arrow_activates_the_item_it_reaches() {
 
 #[test]
 fn a_radio_nav_moves_on_all_four_arrows_and_leaves_home_and_end_alone() {
-    let mut d = driver(App::new(Nav::Radio(Wrap::Around), Follows::Focus));
+    let mut d = driver(App::new(Nav::Radio, Follows::Focus));
     enter_list(&mut d);
     d.press(Key::ArrowDown).frames(3);
     assert_eq!(focused_path(&d), Some(tab(2)));
@@ -295,7 +303,7 @@ fn the_selected_tab_is_announced_as_selected() {
 
 #[test]
 fn a_listbox_nav_on_a_page_node_is_reported_and_makes_no_group() {
-    let mut d = driver(App::new(Nav::Listbox(Wrap::Around), Follows::Focus));
+    let mut d = driver(App::new(Nav::Listbox, Follows::Focus));
     d.expect_reported(Problem::NavNeedsOverlay);
     enter_list(&mut d);
     assert_eq!(focused_path(&d), Some(tab(0)), "every tab is a Tab stop");
@@ -330,7 +338,7 @@ mod in_a_menu {
             s.overlay("menu")
                 .anchor(Anchor::Node(anchor))
                 .placement(Placement::below())
-                .nav(Nav::Menu(Wrap::Around))
+                .nav(Nav::Menu)
                 .role(Role::Menu)
                 .named("Units")
                 .children(|s| {

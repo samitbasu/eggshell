@@ -1,7 +1,7 @@
 //! A text field with a suggestion list under it: an overlay that leaves focus
 //! on the field (`Focus::Stay`), through the real path.
 
-use eggshell_ui::overlay::{Anchor, Focus, Nav, Wrap};
+use eggshell_ui::overlay::{Anchor, Focus, Nav};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
@@ -53,7 +53,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             s.overlay("suggest")
                 .anchor(Anchor::Node(field))
                 .focus(Focus::Stay)
-                .nav(Nav::Listbox(Wrap::Around))
+                .nav(Nav::Listbox)
                 .role(Role::ListBox)
                 .named("Suggestions")
                 .children(|s| {
