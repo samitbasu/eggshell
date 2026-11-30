@@ -1,7 +1,7 @@
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-use crate::overlay::{Nav, Shown, Wrap};
+use crate::overlay::{Nav, Shown};
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{OnResponse, button::Face, tipped_whole};
 use crate::{Builder, Key, Scope, Tw, tw};
@@ -229,7 +229,7 @@ impl<'f, A: 'static, K: Key, M: Mode<T, Change = C>, T: Value, C: 'static>
                     value: PhantomData,
                 });
             })
-            .nav(Nav::Column(Wrap::Around))
+            .nav(Nav::Column)
             .senses_for(&tooltip);
         let handle = match name {
             Some(name) => handle.group_of(Role::Group, Some(name)),

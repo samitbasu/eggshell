@@ -14,7 +14,7 @@ use super::{
 use crate::builder::Slot;
 use crate::contract::Size;
 use crate::focus::Autofocus;
-use crate::overlay::{Nav, Wrap};
+use crate::overlay::Nav;
 use crate::{Builder, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]
@@ -221,7 +221,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                 }
             }
         })
-        .nav(Nav::Radio(Wrap::Around))
+        .nav(Nav::Radio)
         .selection_follows_focus()
         .senses_for(&whole_tip)
         .group_of(Role::RadioGroup, name)

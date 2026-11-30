@@ -109,6 +109,7 @@ mod modal;
 mod mount;
 mod named_layouts;
 mod nav_column;
+mod nav_wrap;
 mod navigation_menu;
 mod nested_layouts;
 mod node_controls;
