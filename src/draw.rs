@@ -154,6 +154,9 @@ impl Drags {
 #[derive(Clone, Copy)]
 struct Inherited {
     drags: Drags,
+    /// The scroll containers a touch drag that runs across this subtree's
+    /// goes to.
+    scrollers: scroll::Scrollers,
     /// Whether nodes outside the clip are left out of the draw.
     culls: bool,
     clip: Rect,
@@ -185,6 +188,7 @@ impl Inherited {
     fn root(clip: Rect, origin: Pos2) -> Self {
         Self {
             drags: Drags::Block,
+            scrollers: scroll::Scrollers::default(),
             culls: false,
             clip,
             opacity: Opacity::OPAQUE,
@@ -1264,6 +1268,7 @@ impl<A> Walk<'_, A> {
             fill.gamma_multiply(f32::from(opacity))
         });
         let inherited = Inherited {
+            scrollers: parent.scrollers,
             // A lifted node is painted where the pointer carries it, not where
             // layout put it.
             culls: lifted.is_none() && parent.culls,
@@ -1414,7 +1419,8 @@ impl<A> Walk<'_, A> {
             },
             Some(true) | None => scroll::source(),
         };
-        let area = egui::ScrollArea::new(plan.overflows(boxes.padding.size() - plan.bars.gutter))
+        let scrolls = plan.overflows(boxes.padding.size() - plan.bars.gutter);
+        let area = egui::ScrollArea::new(scrolls)
             .id_salt(scroll::AREA_SALT)
             .auto_shrink(false)
             .scroll_source(source)
@@ -1457,6 +1463,7 @@ impl<A> Walk<'_, A> {
             clip: inherited.clip.intersect(grid.rect(viewport)),
             culls: true,
             scrolled: inherited.scrolled - plan.offset,
+            scrollers: inherited.scrollers.within(id, scrolls),
             ..inherited
         };
         node_ui(
@@ -1498,7 +1505,7 @@ impl<A> Walk<'_, A> {
                     .visit(index.saturating_add(1), content);
                 });
                 scroll::note_bar_hold(shell, id, shown.id);
-                scroll::follow_touch_drag(ui.ctx(), id, before);
+                scroll::follow_touch_drag(ui.ctx(), id, before, (scrolls, inherited.scrollers));
                 // A selected mount's scroll container keeps what the wheel
                 // gave it past its end: none of it reaches the page.
                 if wheel == Some(true) && ui.rect_contains_pointer(shown.inner_rect) {

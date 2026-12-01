@@ -55,7 +55,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         });
 }
 
-fn base() -> TextStyle {
+pub(crate) fn base() -> TextStyle {
     TextStyle::new(
         TextSpec {
             size: 14.0,
@@ -104,25 +104,25 @@ fn primary(pos: Pos2, pressed: bool) -> Event {
 
 /// Runs one frame with `events`, as eframe web runs one for the events of
 /// a browser event. `Harness::event` would run a frame for each.
-fn frame(h: &mut H, events: impl IntoIterator<Item = Event>) {
+pub(crate) fn frame<A>(h: &mut Harness<'static, Rig<A>>, events: impl IntoIterator<Item = Event>) {
     h.input_mut().events.extend(events);
     h.step();
 }
 
 /// `touchstart`.
-fn finger_down(h: &mut H, pos: Pos2) {
+pub(crate) fn finger_down<A>(h: &mut Harness<'static, Rig<A>>, pos: Pos2) {
     frame(h, [primary(pos, true), touch_event(TouchPhase::Start, pos)]);
 }
 
 /// A finger going down as a phone's browser reports it: `pointerdown`, which
 /// eframe runs a frame for at once, then `touchstart`, which presses again.
-fn finger_down_in_two_frames(h: &mut H, pos: Pos2) {
+pub(crate) fn finger_down_in_two_frames<A>(h: &mut Harness<'static, Rig<A>>, pos: Pos2) {
     frame(h, [primary(pos, true)]);
     finger_down(h, pos);
 }
 
 /// `touchmove`.
-fn finger_move(h: &mut H, pos: Pos2) {
+pub(crate) fn finger_move<A>(h: &mut Harness<'static, Rig<A>>, pos: Pos2) {
     frame(
         h,
         [Event::PointerMoved(pos), touch_event(TouchPhase::Move, pos)],
@@ -130,7 +130,7 @@ fn finger_move(h: &mut H, pos: Pos2) {
 }
 
 /// `touchend`.
-fn finger_up(h: &mut H, pos: Pos2) {
+pub(crate) fn finger_up<A>(h: &mut Harness<'static, Rig<A>>, pos: Pos2) {
     frame(
         h,
         [
@@ -172,7 +172,7 @@ const START_VALUE: f64 = 50.0;
 /// How the finger goes down: in the frame of its touch, or a frame before
 /// it, as a phone's browser sends it.
 #[derive(Clone, Copy, Debug)]
-enum Press {
+pub(crate) enum Press {
     OneFrame,
     TwoFrames,
 }

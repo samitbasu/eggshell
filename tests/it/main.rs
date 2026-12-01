@@ -179,6 +179,7 @@ mod toggle_group;
 mod tone;
 mod tones;
 mod tooltips;
+mod touch_axes;
 mod touch_scroll;
 mod typed_range;
 mod typeset;
