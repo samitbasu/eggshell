@@ -214,7 +214,8 @@ fn report_renderer() {
         let info = state.adapter.get_info();
         println!("snapshot renderer: {info:?}");
         assert!(
-            eggshell_ui::testing::screenshot::is_lavapipe(&info),
+            eggshell_ui::testing::screenshot::Route::of(&info)
+                == Some(eggshell_ui::testing::screenshot::Route::Lavapipe),
             "the goldens are rendered on Mesa lavapipe; `cargo xtask snapshots` selects it"
         );
     });

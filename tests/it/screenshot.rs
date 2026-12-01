@@ -1,4 +1,4 @@
-use eggshell_ui::testing::screenshot::{self, Scale, ScreenshotError};
+use eggshell_ui::testing::screenshot::{self, Route, Scale, ScreenshotError};
 use eggshell_ui::window::{Popped, Window};
 use eggshell_ui::{LayoutState, tw};
 use egui::{Color32, Id, Rect, Theme, vec2};
@@ -13,9 +13,9 @@ struct Scene {
     swatch: Option<Rect>,
 }
 
-fn harness(scale: Scale, theme: Theme) -> Harness<'static, Scene> {
-    screenshot::builder(scale, theme)
-        .expect("lavapipe is installed")
+fn harness_on(routes: &[Route], scale: Scale, theme: Theme) -> Harness<'static, Scene> {
+    screenshot::builder_on(routes, scale, theme)
+        .expect("a renderer for screenshots")
         .with_size(SIZE)
         .build_ui_state(
             |ui, scene: &mut Scene| {
@@ -38,7 +38,11 @@ fn harness(scale: Scale, theme: Theme) -> Harness<'static, Scene> {
 }
 
 fn shot(scale: Scale, theme: Theme) -> (RgbaImage, Rect) {
-    let mut harness = harness(scale, theme);
+    shot_on(Route::NATIVE, scale, theme)
+}
+
+fn shot_on(routes: &[Route], scale: Scale, theme: Theme) -> (RgbaImage, Rect) {
+    let mut harness = harness_on(routes, scale, theme);
     harness.run();
     let swatch = harness.state().swatch.expect("the swatch was laid out");
     (screenshot::render(&mut harness).expect("renders"), swatch)
@@ -76,6 +80,57 @@ fn screenshot_draws_the_swatch_at_both_scales() {
             "{scale:?}"
         );
     }
+}
+
+/// Each route of this OS is installed where the screenshots are checked:
+/// `cargo xtask screenshots` asks for lavapipe on macOS too.
+#[test]
+fn screenshot_draws_on_each_route_of_this_os() {
+    for &route in Route::NATIVE {
+        let (image, swatch) = shot_on(&[route], Scale::X2, Theme::Light);
+        assert_eq!(
+            pixel(&image, swatch.center(), Scale::X2),
+            FILL.to_array(),
+            "{route}"
+        );
+    }
+}
+
+#[test]
+fn screenshot_prefers_the_first_route_of_this_os() {
+    assert_eq!(screenshot::route(Route::NATIVE), Ok(Route::NATIVE[0]));
+}
+
+/// Metal is not built on Linux or Windows, nor Direct3D on macOS.
+const ABSENT: Route = if cfg!(target_os = "macos") {
+    Route::Warp
+} else {
+    Route::Metal
+};
+
+#[test]
+fn screenshot_without_a_renderer_names_what_was_tried() {
+    let Err(error) = screenshot::builder_on::<()>(&[ABSENT], Scale::X1, Theme::Light) else {
+        panic!("{ABSENT} is not built on this OS");
+    };
+    assert_eq!(
+        error,
+        ScreenshotError::NoRenderer {
+            tried: vec![ABSENT],
+            found: Vec::new(),
+        }
+    );
+    let message = error.to_string();
+    assert!(
+        message.starts_with(&format!(
+            "no renderer for screenshots: tried {ABSENT}; found no adapter\n  {ABSENT}: "
+        )),
+        "{message}"
+    );
+    assert!(
+        message.ends_with(" only"),
+        "it says where {ABSENT} is: {message}"
+    );
 }
 
 #[test]
@@ -140,7 +195,7 @@ enum Windows {
 /// window then opens at the size the window was last shown at.
 fn popped_out(scale: Scale, windows: Windows) -> Harness<'static, PopOut> {
     screenshot::builder(scale, Theme::Light)
-        .expect("lavapipe is installed")
+        .expect("a renderer for screenshots")
         .with_size(vec2(300.0, 240.0))
         .build_ui_state(
             move |ui, scene: &mut PopOut| {

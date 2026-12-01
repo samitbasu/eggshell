@@ -177,7 +177,10 @@
 
 #[cfg(feature = "driver")]
 mod driver;
-#[cfg(all(feature = "screenshots", target_os = "linux"))]
+#[cfg(all(
+    feature = "screenshots",
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
 pub mod screenshot;
 
 #[cfg(feature = "driver")]

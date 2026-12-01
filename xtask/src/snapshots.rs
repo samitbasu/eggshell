@@ -302,7 +302,7 @@ pub fn lavapipe_icd() -> Result<PathBuf> {
     find_lavapipe_icd(&dirs, std::env::consts::ARCH).with_context(|| {
         format!(
             "Mesa lavapipe is needed for deterministic goldens, but no lvp_icd.{}.json was found in {}; \
-             install it (the mesa-vulkan-drivers package on Fedora, Debian and Ubuntu)",
+             install it ({INSTALL_LAVAPIPE})",
             std::env::consts::ARCH,
             dirs.iter()
                 .map(|dir| dir.display().to_string())
@@ -312,6 +312,19 @@ pub fn lavapipe_icd() -> Result<PathBuf> {
     })
 }
 
+const INSTALL_LAVAPIPE: &str = if cfg!(target_os = "macos") {
+    "`brew install mesa vulkan-loader`"
+} else {
+    "the mesa-vulkan-drivers package on Fedora, Debian and Ubuntu"
+};
+
+/// Homebrew's manifests on Apple silicon; on Intel they are in `/usr/local`.
+const HOMEBREW_ICDS: &[&str] = if cfg!(target_os = "macos") {
+    &["/opt/homebrew/share/vulkan/icd.d"]
+} else {
+    &[]
+};
+
 fn icd_dirs(xdg_data_dirs: Option<&str>) -> Vec<PathBuf> {
     let data_dirs = xdg_data_dirs
         .filter(|dirs| !dirs.is_empty())
@@ -320,15 +333,34 @@ fn icd_dirs(xdg_data_dirs: Option<&str>) -> Vec<PathBuf> {
         .split(':')
         .map(|dir| Path::new(dir).join("vulkan/icd.d"))
         .chain([PathBuf::from("/etc/vulkan/icd.d")])
+        .chain(HOMEBREW_ICDS.iter().map(PathBuf::from))
         .collect()
 }
 
+/// macOS has one architecture's manifest, which Mesa may name `arm64`
+/// where Rust says `aarch64`, so there any lavapipe manifest will do.
 fn find_lavapipe_icd(dirs: &[PathBuf], arch: &str) -> Option<PathBuf> {
     let wanted = [format!("lvp_icd.{arch}.json"), "lvp_icd.json".to_owned()];
     wanted
         .iter()
         .flat_map(|name| dirs.iter().map(move |dir| dir.join(name)))
         .find(|path| path.is_file())
+        .or_else(|| {
+            cfg!(target_os = "macos")
+                .then(|| dirs.iter().find_map(|dir| any_lavapipe_icd(dir)))
+                .flatten()
+        })
+}
+
+fn any_lavapipe_icd(dir: &Path) -> Option<PathBuf> {
+    fs::read_dir(dir)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .find(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("lvp_icd.") && name.ends_with(".json"))
+        })
 }
 
 #[cfg(test)]
@@ -491,7 +523,7 @@ snapshots::bench_like: benchmark
     #[test]
     fn icd_directories_follow_xdg_with_the_defaults_and_etc() {
         assert_eq!(
-            icd_dirs(Some("/a:/b")),
+            icd_dirs(Some("/a:/b"))[..3],
             [
                 PathBuf::from("/a/vulkan/icd.d"),
                 PathBuf::from("/b/vulkan/icd.d"),
@@ -499,7 +531,7 @@ snapshots::bench_like: benchmark
             ]
         );
         assert_eq!(icd_dirs(None)[1], PathBuf::from("/usr/share/vulkan/icd.d"));
-        assert_eq!(icd_dirs(Some("")).len(), 3);
+        assert_eq!(icd_dirs(Some("")).len(), 3 + HOMEBREW_ICDS.len());
     }
 
     #[test]
@@ -518,6 +550,8 @@ snapshots::bench_like: benchmark
             find_lavapipe_icd(&dirs, "x86_64"),
             Some(late.join("lvp_icd.x86_64.json"))
         );
-        assert_eq!(find_lavapipe_icd(&dirs, "aarch64"), None);
+        if cfg!(not(target_os = "macos")) {
+            assert_eq!(find_lavapipe_icd(&dirs, "aarch64"), None);
+        }
     }
 }

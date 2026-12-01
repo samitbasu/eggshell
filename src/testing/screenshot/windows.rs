@@ -1,4 +1,4 @@
-//! Native pop-out windows on lavapipe: the immediate-viewport renderer that
+//! Native pop-out windows in shots: the immediate-viewport renderer that
 //! runs each window's pass beside the harness's, and the harness renderer
 //! that paints the windows' passes when a capture asks for them.
 //!
@@ -18,7 +18,7 @@ use egui_kittest::wgpu::WgpuTestRenderer;
 use egui_wgpu::{RenderState, ScreenDescriptor, wgpu};
 use image::RgbaImage;
 
-/// How long a capture waits for lavapipe, as kittest's own renders do.
+/// How long a capture waits for the renderer, as kittest's own renders do.
 const WAIT: Duration = Duration::from_secs(10);
 
 /// A window's pass, waiting for the end of its step.
@@ -59,7 +59,7 @@ pub(super) fn install() {
 }
 
 /// Runs `step` asking for the windows it shows to be painted, and returns
-/// them, or `None` when no [`Lavapipe`] renderer took the step.
+/// them, or `None` when no [`Renderer`] took the step.
 pub(super) fn capture(step: impl FnOnce()) -> Option<Vec<(Id, Result<RgbaImage, String>)>> {
     CAPTURE.set(Capture::Asked);
     step();
@@ -123,14 +123,14 @@ fn show(ctx: &Context, viewport: ImmediateViewport<'_>) {
     });
 }
 
-/// kittest's lavapipe renderer, which also takes the textures of the
+/// kittest's wgpu renderer, which also takes the textures of the
 /// windows' passes of each step, and paints them for a capture.
-pub(super) struct Lavapipe {
+pub(super) struct Renderer {
     page: WgpuTestRenderer,
     state: RenderState,
 }
 
-impl Lavapipe {
+impl Renderer {
     pub(super) fn new(state: RenderState) -> Self {
         Self {
             page: WgpuTestRenderer::from_render_state(state.clone()),
@@ -139,7 +139,7 @@ impl Lavapipe {
     }
 }
 
-impl TestRenderer for Lavapipe {
+impl TestRenderer for Renderer {
     fn handle_delta(&mut self, delta: &mut TexturesDelta) {
         let passes = STEP.take().passes;
         let mut shots = Vec::new();
