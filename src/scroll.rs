@@ -717,19 +717,26 @@ pub(crate) fn hands_back(ctx: &Context, node: Id) -> bool {
 /// The scroll containers around a node, nearest first along each axis: the
 /// ids their content drags on, of those whose content overflows that way.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Scrollers([Option<Id>; 2]);
+pub(crate) struct Scrollers {
+    x: Option<Id>,
+    y: Option<Id>,
+}
 
 impl Scrollers {
     /// The containers around the content of the container `node`, which
     /// scrolls along `scrolls`.
     pub(crate) fn within(self, node: Id, scrolls: Vec2b) -> Self {
-        Self([0, 1].map(|d| {
-            if scrolls[d] {
+        let nearest = |scrolls: bool, around: Option<Id>| {
+            if scrolls {
                 Some(content_drag_id(node))
             } else {
-                self.0[d]
+                around
             }
-        }))
+        };
+        Self {
+            x: nearest(scrolls.x, self.x),
+            y: nearest(scrolls.y, self.y),
+        }
     }
 
     /// Where a touch drag on a container that scrolls along `scrolls` goes
@@ -738,14 +745,14 @@ impl Scrollers {
     /// around it that scrolls that way. A container that scrolls both ways,
     /// or has none around it the way the finger went, keeps the drag.
     fn taking(self, movement: Vec2, scrolls: Vec2b) -> Option<Id> {
-        let along = if movement.x.abs() > movement.y.abs() {
-            0
+        let (across, way) = if movement.x.abs() > movement.y.abs() {
+            (!scrolls.x, self.x)
         } else if movement.y.abs() > movement.x.abs() {
-            1
+            (!scrolls.y, self.y)
         } else {
             return None;
         };
-        if scrolls[along] { None } else { self.0[along] }
+        way.filter(|_| across)
     }
 }
 
