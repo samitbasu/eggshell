@@ -15,6 +15,7 @@ type B<'b, 'f> = Builder<'b, 'f, State>;
 
 const CARDS: u32 = 12;
 const PARAGRAPHS: u32 = 12;
+const CARD_HEIGHT: f32 = 120.0;
 
 pub struct State {
     pub value: f64,
@@ -34,7 +35,7 @@ fn card(t: &Tokens) -> Tw {
         .items_center()
         .gap(2.0)
         .w_px(160.0)
-        .h_px(120.0)
+        .h_px(CARD_HEIGHT)
         .shrink_0()
         .rounded_md()
         .bg(t.muted)
@@ -43,11 +44,11 @@ fn card(t: &Tokens) -> Tw {
 
 fn strip(b: &mut B<'_, '_>, state: &State, n: u32) {
     let t = common::tokens(b.ctx());
-    b.scroll(Part::Strip(n), tw().w_full().shrink_0().py(2.0))
+    b.scroll(Part::Strip(n), tw().w_full().h_px(CARD_HEIGHT + 16.0).shrink_0())
         .axis(Axis::X)
         .named(format!("Strip {}", n + 1))
         .children(|s| {
-            s.div(tw().flex().gap(3.0).px(4.0), |s| {
+            s.div(tw().flex().gap(3.0).p(2.0).px(4.0), |s| {
                 for i in 0..CARDS {
                     s.div_id(Part::Card(n, i), card(&t), |s| {
                         s.text(tw(), format!("Card {}", i + 1));
