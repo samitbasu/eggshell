@@ -299,23 +299,25 @@ fn parse_changes(porcelain: &str) -> Vec<Change> {
 /// The lavapipe ICD manifest of this machine's architecture.
 pub fn lavapipe_icd() -> Result<PathBuf> {
     let dirs = icd_dirs(std::env::var("XDG_DATA_DIRS").ok().as_deref());
-    find_lavapipe_icd(&dirs, std::env::consts::ARCH).with_context(|| {
-        format!(
-            "Mesa lavapipe is needed for deterministic goldens, but no lvp_icd.{}.json was found in {}; \
-             install it ({INSTALL_LAVAPIPE})",
-            std::env::consts::ARCH,
-            dirs.iter()
-                .map(|dir| dir.display().to_string())
-                .collect::<Vec<_>>()
-                .join(", ")
-        )
-    })
+    let arch = std::env::consts::ARCH;
+    find_lavapipe_icd(&dirs, arch).with_context(|| missing_lavapipe(&dirs, arch))
+}
+
+fn missing_lavapipe(dirs: &[PathBuf], arch: &str) -> String {
+    format!(
+        "Mesa lavapipe draws the goldens and screenshots the same on every machine, \
+         but no lvp_icd.{arch}.json was found in {}; install it with {INSTALL_LAVAPIPE}",
+        dirs.iter()
+            .map(|dir| dir.display().to_string())
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
 }
 
 const INSTALL_LAVAPIPE: &str = if cfg!(target_os = "macos") {
     "`brew install mesa vulkan-loader`"
 } else {
-    "the mesa-vulkan-drivers package on Fedora, Debian and Ubuntu"
+    "the mesa-vulkan-drivers package (Fedora, Debian and Ubuntu)"
 };
 
 /// Homebrew's manifests on Apple silicon; on Intel they are in `/usr/local`.
@@ -532,6 +534,30 @@ snapshots::bench_like: benchmark
         );
         assert_eq!(icd_dirs(None)[1], PathBuf::from("/usr/share/vulkan/icd.d"));
         assert_eq!(icd_dirs(Some("")).len(), 3 + HOMEBREW_ICDS.len());
+    }
+
+    #[test]
+    fn a_missing_lavapipe_says_where_it_looked_and_how_to_install_it() {
+        let dirs = [
+            PathBuf::from("/a/vulkan/icd.d"),
+            PathBuf::from("/b/vulkan/icd.d"),
+        ];
+        let message = missing_lavapipe(&dirs, "aarch64");
+        assert!(
+            message
+                .contains("no lvp_icd.aarch64.json was found in /a/vulkan/icd.d, /b/vulkan/icd.d;"),
+            "{message}"
+        );
+        assert!(
+            message.ends_with(&format!("install it with {INSTALL_LAVAPIPE}")),
+            "{message}"
+        );
+        if cfg!(target_os = "macos") {
+            assert!(
+                message.contains("brew install mesa vulkan-loader"),
+                "{message}"
+            );
+        }
     }
 
     #[test]

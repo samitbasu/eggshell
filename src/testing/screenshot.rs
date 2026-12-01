@@ -1,42 +1,46 @@
 //! TODO(prose): renders a kittest harness at 1× and 2× in software, for review images.
 //!
-//! # Routes
+//! # Pixels
 //!
-//! A shot is drawn by the first [`Route`] of [`Route::NATIVE`] this machine
-//! has, picked in-process from the adapters of its backend, even beside a
-//! real GPU:
+//! A shot is drawn in-process by a renderer picked from the adapters of its
+//! backend, even beside a real GPU. [`Pixels`] says which renderers will do:
 //!
-//! | OS | Routes, in order | Install |
-//! |---|---|---|
-//! | Linux | Mesa lavapipe | `mesa-vulkan-drivers` (Debian, Ubuntu, Fedora) |
-//! | macOS | Mesa lavapipe, then Metal | `brew install mesa vulkan-loader`, then [point Vulkan at it](Route::Lavapipe); Metal needs nothing |
-//! | Windows | WARP | nothing: it comes with Direct3D 12 |
+//! | OS | [`Pixels::Native`], in order | [`Pixels::Exact`] | Install |
+//! |---|---|---|---|
+//! | Linux | Mesa lavapipe | Mesa lavapipe | `mesa-vulkan-drivers` (Debian, Ubuntu, Fedora) |
+//! | macOS | Mesa lavapipe, then Metal | Mesa lavapipe | `brew install mesa vulkan-loader`, then point Vulkan at it (below); Metal needs nothing |
+//! | Windows | WARP | none | nothing: WARP comes with Direct3D 12 |
 //!
-//! The route sets the pixels:
+//! The renderer sets the pixels:
 //!
-//! - **lavapipe** draws the same bytes on Linux and macOS, across Mesa and
-//!   LLVM versions. The golden images are lavapipe's, and are checked on
-//!   Linux only.
-//! - **WARP** and **Metal** draw the same bytes as each other. They differ
-//!   from lavapipe by at most 1 in one channel, in a few pixels of
-//!   anti-aliased text.
+//! - **lavapipe** (software Vulkan) draws the same bytes on Linux and macOS,
+//!   across Mesa and LLVM versions. The golden images are lavapipe's, and
+//!   are checked on Linux only.
+//! - **WARP** (Direct3D 12's software rasterizer) and **Metal** draw the
+//!   same bytes as each other. They differ from lavapipe by at most 1 in
+//!   one channel, in a few pixels of anti-aliased text.
 //!
-//! [`builder_on`], [`renderer`] and [`route`] take the routes to try
-//! instead, such as `&[Route::Lavapipe]` for lavapipe's pixels or an error,
-//! never Metal's. [`route`] says which route a list resolves to. When none is found, the
-//! error ([`ScreenshotError::NoRenderer`]) names each route tried and how to
-//! install it.
+//! Homebrew's lavapipe is not where the Vulkan loader looks by default: set
+//! `VK_ICD_FILENAMES` to
+//! `$(brew --prefix)/share/vulkan/icd.d/lvp_icd.<arch>.json` and
+//! `DYLD_FALLBACK_LIBRARY_PATH` to `$(brew --prefix)/lib` for the test
+//! process. A shell that macOS protects, such as `/bin/bash`, drops `DYLD_*`
+//! variables from what it runs; linking `libvulkan.dylib` into
+//! `/usr/local/lib` instead works from any shell.
+//!
+//! When no renderer will do, the error ([`ScreenshotError::NoRenderer`])
+//! names each one tried and how to install it.
 //!
 //! Two looks side by side, at real size, in both themes:
 //!
 //! ```no_run
-//! use eggshell_ui::testing::screenshot::{self, Scale};
+//! use eggshell_ui::testing::screenshot::{self, Pixels, Scale};
 //! use eggshell_ui::{LayoutState, tw};
 //! use egui::Color32;
 //!
 //! let dir = std::path::Path::new("target/shots");
 //! for (scene, fill) in [("before", Color32::from_rgb(40, 90, 200)), ("after", Color32::from_rgb(200, 90, 40))] {
-//!     let written = screenshot::write_shots(dir, scene, |builder, _theme| {
+//!     let written = screenshot::write_shots(dir, scene, Pixels::Native, |builder, _theme| {
 //!         builder
 //!             .with_size(egui::vec2(120.0, 80.0))
 //!             .build_ui_state(
@@ -93,30 +97,35 @@ impl Scale {
     }
 }
 
-/// TODO(prose): a renderer that draws shots in software, or on a device every Mac has.
+/// TODO(prose): which renderers a shot may be drawn by, and so its pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Route {
-    /// TODO(prose): Mesa lavapipe, software Vulkan: the golden images' pixels.
-    ///
-    /// On macOS it comes from Homebrew (`brew install mesa vulkan-loader`),
-    /// which neither the Vulkan loader nor its driver is found in by
-    /// default: set `VK_ICD_FILENAMES` to
-    /// `$(brew --prefix)/share/vulkan/icd.d/lvp_icd.<arch>.json` and
-    /// `DYLD_FALLBACK_LIBRARY_PATH` to `$(brew --prefix)/lib` for the test
-    /// process. A shell that macOS protects, such as `/bin/bash`, drops
-    /// `DYLD_*` variables from what it runs; linking `libvulkan.dylib` into
-    /// `/usr/local/lib` instead works from any shell.
+pub enum Pixels {
+    /// TODO(prose): the first renderer this OS has: lavapipe on Linux;
+    /// lavapipe, then Metal, on macOS; WARP on Windows.
+    Native,
+    /// TODO(prose): lavapipe's, the golden images' pixels, or an error.
+    Exact,
+}
+
+impl Pixels {
+    fn routes(self) -> &'static [Route] {
+        match self {
+            Pixels::Native => Route::NATIVE,
+            Pixels::Exact => &[Route::Lavapipe],
+        }
+    }
+}
+
+/// A renderer that draws shots in software, or on a device every Mac has.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Route {
     Lavapipe,
-    /// TODO(prose): WARP, Direct3D 12's software rasterizer, which comes with Windows.
     Warp,
-    /// TODO(prose): Metal, on the Mac's GPU or a virtual machine's paravirtual device.
     Metal,
 }
 
 impl Route {
-    /// TODO(prose): the routes this OS tries, in order: lavapipe on Linux; lavapipe, then
-    /// Metal, on macOS; WARP on Windows.
-    pub const NATIVE: &'static [Route] = if cfg!(target_os = "macos") {
+    const NATIVE: &'static [Route] = if cfg!(target_os = "macos") {
         &[Route::Lavapipe, Route::Metal]
     } else if cfg!(target_os = "windows") {
         &[Route::Warp]
@@ -124,8 +133,7 @@ impl Route {
         &[Route::Lavapipe]
     };
 
-    /// TODO(prose): the route of the adapter `info` describes, if it is one.
-    pub fn of(info: &wgpu::AdapterInfo) -> Option<Route> {
+    fn of(info: &wgpu::AdapterInfo) -> Option<Route> {
         let software = info.device_type == wgpu::DeviceType::Cpu;
         match info.backend {
             wgpu::Backend::Vulkan
@@ -155,7 +163,7 @@ impl Route {
                  DYLD_FALLBACK_LIBRARY_PATH to $(brew --prefix)/lib for the test process"
             }
             Route::Lavapipe if cfg!(target_os = "windows") => {
-                "not packaged for Windows; WARP draws there"
+                "not packaged for Windows; Pixels::Native draws on WARP there"
             }
             Route::Lavapipe => {
                 "install Mesa's Vulkan drivers (mesa-vulkan-drivers on Debian, Ubuntu and Fedora)"
@@ -172,6 +180,11 @@ impl Route {
     }
 }
 
+/// TODO(prose): whether `info` is the adapter of Mesa lavapipe, the renderer the goldens are drawn by.
+pub fn is_lavapipe(info: &wgpu::AdapterInfo) -> bool {
+    Route::of(info) == Some(Route::Lavapipe)
+}
+
 impl std::fmt::Display for Route {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
@@ -185,11 +198,11 @@ impl std::fmt::Display for Route {
 /// TODO(prose): why a shot could not be rendered or written.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ScreenshotError {
-    /// TODO(prose): none of the routes asked for is on this machine.
+    /// TODO(prose): none of the renderers the [`Pixels`] allow is on this machine.
     NoRenderer {
-        /// TODO(prose): the routes tried, in order.
-        tried: Vec<Route>,
-        /// TODO(prose): the adapters their backends found, none of them a route's.
+        /// TODO(prose): each renderer tried, in order, and how to install it.
+        tried: Vec<String>,
+        /// TODO(prose): the adapters their backends found, none of them a renderer that will do.
         found: Vec<String>,
     },
     /// TODO(prose): the renderer failed.
@@ -213,19 +226,14 @@ impl std::fmt::Display for ScreenshotError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::NoRenderer { tried, found } => {
-                let names: Vec<_> = tried.iter().map(Route::to_string).collect();
                 let found = if found.is_empty() {
                     "no adapter".to_owned()
                 } else {
                     found.join(", ")
                 };
-                write!(
-                    f,
-                    "no renderer for screenshots: tried {}; found {found}",
-                    names.join(", then ")
-                )?;
-                for route in tried {
-                    write!(f, "\n  {route}: {}", route.install())?;
+                write!(f, "no renderer for screenshots found {found}; tried:")?;
+                for each in tried {
+                    write!(f, "\n  {each}")?;
                 }
                 Ok(())
             }
@@ -245,20 +253,14 @@ impl std::fmt::Display for ScreenshotError {
 
 impl std::error::Error for ScreenshotError {}
 
-/// TODO(prose): the route a shot on `routes` is drawn by: the first of them this machine has.
-pub fn route(routes: &[Route]) -> Result<Route, ScreenshotError> {
-    pick(routes).map(|picked| picked.route)
-}
-
-/// TODO(prose): a kittest renderer on the first of `routes` this machine has.
-pub fn renderer(routes: &[Route]) -> Result<WgpuTestRenderer, ScreenshotError> {
-    render_state(routes).map(WgpuTestRenderer::from_render_state)
+/// TODO(prose): a kittest renderer that draws `pixels`.
+pub fn renderer(pixels: Pixels) -> Result<WgpuTestRenderer, ScreenshotError> {
+    render_state(pixels.routes()).map(WgpuTestRenderer::from_render_state)
 }
 
 struct Picked {
     instance: wgpu::Instance,
     adapter: wgpu::Adapter,
-    route: Route,
 }
 
 /// Only the routes' backends are loaded: enumerating every adapter loads
@@ -277,25 +279,24 @@ fn pick(routes: &[Route]) -> Result<Picked, ScreenshotError> {
         adapters
             .iter()
             .find(|adapter| Route::of(&adapter.get_info()) == Some(route))
-            .map(|adapter| (adapter.clone(), route))
     });
     match picked {
-        Some((adapter, route)) => Ok(Picked {
+        Some(adapter) => Ok(Picked {
             instance,
-            adapter,
-            route,
+            adapter: adapter.clone(),
         }),
         None => Err(ScreenshotError::NoRenderer {
-            tried: routes.to_vec(),
+            tried: routes
+                .iter()
+                .map(|route| format!("{route}: {}", route.install()))
+                .collect(),
             found: adapters.iter().map(describe).collect(),
         }),
     }
 }
 
 fn render_state(routes: &[Route]) -> Result<egui_wgpu::RenderState, ScreenshotError> {
-    let Picked {
-        instance, adapter, ..
-    } = pick(routes)?;
+    let Picked { instance, adapter } = pick(routes)?;
     let render = |error: &dyn std::fmt::Display| ScreenshotError::Render(error.to_string());
     let descriptor =
         (egui_wgpu::WgpuSetupCreateNew::without_display_handle().device_descriptor)(&adapter);
@@ -327,8 +328,7 @@ fn describe(adapter: &wgpu::Adapter) -> String {
     )
 }
 
-/// TODO(prose): a harness builder at `scale` in `theme`, on the first of [`Route::NATIVE`]
-/// this machine has.
+/// TODO(prose): a harness builder at `scale` in `theme` that draws `pixels`.
 ///
 /// Its renderer also paints the harness's pop-outs for [`render_windows`]:
 /// building it shows the native windows of every harness on this thread
@@ -336,12 +336,12 @@ fn describe(adapter: &wgpu::Adapter) -> String {
 pub fn builder<State>(
     scale: Scale,
     theme: Theme,
+    pixels: Pixels,
 ) -> Result<HarnessBuilder<State>, ScreenshotError> {
-    builder_on(Route::NATIVE, scale, theme)
+    builder_on(pixels.routes(), scale, theme)
 }
 
-/// TODO(prose): [`builder`] on the first of `routes` this machine has.
-pub fn builder_on<State>(
+fn builder_on<State>(
     routes: &[Route],
     scale: Scale,
     theme: Theme,
@@ -392,10 +392,11 @@ pub fn file_name(scene: &str, theme: Theme, scale: Scale) -> String {
 /// TODO(prose): renders `scene` in light and dark at 1× and 2× into `dir`, and returns the files written.
 ///
 /// `build` makes the harness from a [`builder`] at the shot's scale and
-/// theme, and leaves it in the state to show.
+/// theme that draws `pixels`, and leaves it in the state to show.
 pub fn write_shots<'a, State>(
     dir: &Path,
     scene: &str,
+    pixels: Pixels,
     mut build: impl FnMut(HarnessBuilder<State>, Theme) -> Harness<'a, State>,
 ) -> Result<Vec<PathBuf>, ScreenshotError> {
     std::fs::create_dir_all(dir).map_err(|error| ScreenshotError::Write {
@@ -405,7 +406,7 @@ pub fn write_shots<'a, State>(
     let mut written = Vec::new();
     for theme in [Theme::Light, Theme::Dark] {
         for scale in Scale::ALL {
-            let mut harness = build(builder(scale, theme)?, theme);
+            let mut harness = build(builder(scale, theme, pixels)?, theme);
             let path = dir.join(file_name(scene, theme, scale));
             render(&mut harness)?
                 .save(&path)
@@ -417,4 +418,70 @@ pub fn write_shots<'a, State>(
         }
     }
     Ok(written)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FILL: egui::Color32 = egui::Color32::from_rgb(200, 30, 60);
+    const SIZE: egui::Vec2 = egui::vec2(20.0, 10.0);
+
+    /// Each renderer of this OS is installed where the screenshots are
+    /// checked: `cargo xtask screenshots` asks for lavapipe on macOS too.
+    #[test]
+    fn screenshot_draws_on_each_route_of_this_os() {
+        for &route in Route::NATIVE {
+            let mut harness = builder_on(&[route], Scale::X2, Theme::Light)
+                .expect("a renderer for screenshots")
+                .with_size(SIZE)
+                .build_ui(|ui| {
+                    let page = egui::Rect::from_min_size(egui::Pos2::ZERO, SIZE);
+                    ui.painter().rect_filled(page, 0.0, FILL);
+                });
+            harness.run();
+            let image = render(&mut harness).expect("renders");
+            assert_eq!(image.dimensions(), (40, 20), "{route}");
+            assert_eq!(image.get_pixel(20, 10).0, FILL.to_array(), "{route}");
+        }
+    }
+
+    #[test]
+    fn screenshot_native_pixels_prefer_the_first_route_of_this_os() {
+        let picked = pick(Pixels::Native.routes()).expect("a renderer for screenshots");
+        assert_eq!(
+            Route::of(&picked.adapter.get_info()),
+            Some(Route::NATIVE[0])
+        );
+    }
+
+    /// Metal is not built on Linux or Windows, nor Direct3D on macOS.
+    const ABSENT: Route = if cfg!(target_os = "macos") {
+        Route::Warp
+    } else {
+        Route::Metal
+    };
+
+    #[test]
+    fn screenshot_without_a_renderer_names_what_was_tried() {
+        let Err(error) = builder_on::<()>(&[ABSENT], Scale::X1, Theme::Light) else {
+            panic!("{ABSENT} is not built on this OS");
+        };
+        let tried = format!("{ABSENT}: {}", ABSENT.install());
+        assert!(
+            tried.ends_with(" only"),
+            "it says where {ABSENT} is: {tried}"
+        );
+        assert_eq!(
+            error.to_string(),
+            format!("no renderer for screenshots found no adapter; tried:\n  {tried}")
+        );
+        assert_eq!(
+            error,
+            ScreenshotError::NoRenderer {
+                tried: vec![tried],
+                found: Vec::new(),
+            }
+        );
+    }
 }
