@@ -82,7 +82,7 @@ fn harness_with(
     edit: impl FnOnce(&mut Style),
     view: support::View<App>,
 ) -> Harn {
-    let style = Shadcn::for_theme(theme).with_style(shadcn).style();
+    let style = Shadcn::for_theme(theme, shadcn).style();
     drive(theme, shadcn, style, edit, view)
 }
 
@@ -94,7 +94,7 @@ fn sections_with(
     edit: impl FnOnce(&mut Style),
     view: support::View<App>,
 ) -> Harn {
-    let style = support::sections_of(Shadcn::for_theme(theme).with_style(shadcn).style());
+    let style = support::sections_of(Shadcn::for_theme(theme, shadcn).style());
     drive(theme, shadcn, style, edit, view)
 }
 
@@ -106,7 +106,7 @@ fn drive(
     view: support::View<App>,
 ) -> Harn {
     edit(&mut style);
-    let tokens = Tokens::for_theme(theme).in_style(shadcn);
+    let tokens = Tokens::for_theme(theme, shadcn);
     let app = App {
         style: style.clone(),
         mode: Mode::default(),
@@ -1062,7 +1062,7 @@ fn the_selected_cell_draws_its_own_weight_and_the_others_keep_the_base() {
     let family = |selected_weight| {
         let d = sections_with(
             Theme::Light,
-            ShadcnStyle::default(),
+            ShadcnStyle::Vega,
             |style| {
                 let text = TextSpec {
                     weight: Weight::Medium,

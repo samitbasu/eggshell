@@ -18,6 +18,7 @@
 //! F12 toggles the layout debug overlay and its frame-timing readout.
 
 use eggshell_examples::common;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, LayoutState, TextSpec, TextStyle, Tw, Weight, tw};
@@ -46,7 +47,7 @@ const fn text_spec(size: f32, family: FontFamily) -> TextSpec {
 
 /// The base text of the example in `theme`.
 pub fn base_text(theme: Theme) -> TextStyle {
-    TextStyle::new(BODY, Tokens::for_theme(theme).foreground)
+    TextStyle::new(BODY, Tokens::for_theme(theme, ShadcnStyle::Vega).foreground)
 }
 
 /// One layer of a CSS `box-shadow` of the form `0 <y>px <blur>px <spread>px rgb(0 0 0 / <alpha>)`,
@@ -148,7 +149,7 @@ pub const SHADOWS: [ShadowClass; 5] = [
 /// black at 5 to 10 percent, which is invisible on a dark surface, so the
 /// comparison stays on the light theme's surface in both themes.
 fn specimen() -> Tokens {
-    Tokens::light()
+    Tokens::light(ShadcnStyle::Vega)
 }
 
 /// The text that says which rendering a card is.

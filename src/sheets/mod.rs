@@ -7,80 +7,138 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-use crate::theme::ShadcnStyle;
+#[cfg(not(any(feature = "style-vega", feature = "style-lyra")))]
+compile_error!(
+    "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
+);
+
+/// One of shadcn's styles, from `apps/v4/registry/styles.tsx` and
+/// `styles/style-*.css`. A style is a parameter set (radii, control height,
+/// text size, ring width and a few choices of surface); it is independent of
+/// the [`Palette`](crate::theme::Palette) and of light or dark, and of the font:
+/// each variant names the font shadcn's preset pairs it with, which
+/// [`FontSet`](crate::theme::FontSet) chooses separately.
+///
+/// Each style is compiled only with its `style-*` cargo feature, and at least
+/// one must be enabled.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ShadcnStyle {
+    /// `style-vega`: Clean, neutral, and familiar.
+    ///
+    /// Designed for the `inter` font (shadcn's `radix-vega` preset).
+    #[cfg(feature = "style-vega")]
+    Vega,
+    /// `style-lyra`: Boxy and sharp. For mono fonts.
+    ///
+    /// Designed for the `jetbrains-mono` font (shadcn's `radix-lyra` preset).
+    #[cfg(feature = "style-lyra")]
+    Lyra,
+}
+
+impl ShadcnStyle {
+    /// Every enabled style, in the order of shadcn's registry.
+    pub const ALL: &'static [Self] = &[
+        #[cfg(feature = "style-vega")]
+        Self::Vega,
+        #[cfg(feature = "style-lyra")]
+        Self::Lyra,
+    ];
+
+    /// The style's name, as shadcn spells it.
+    pub fn name(self) -> &'static str {
+        match self {
+            #[cfg(feature = "style-vega")]
+            Self::Vega => "Vega",
+            #[cfg(feature = "style-lyra")]
+            Self::Lyra => "Lyra",
+        }
+    }
+
+    /// The first enabled style, for what lays out before any is chosen. It
+    /// depends on the enabled features, so nothing an application sees
+    /// should rest on it.
+    #[allow(clippy::needless_return)]
+    pub(crate) fn first_enabled() -> Self {
+        #[cfg(feature = "style-vega")]
+        return Self::Vega;
+        #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega"))))]
+        return Self::Lyra;
+    }
+}
 
 /// One half of a widget's rules: its light or its dark theme.
 type Half = fn(&mut Sheet);
 
-mod vega_button;
-mod vega_input;
-mod vega_input_group;
-mod vega_select;
-#[cfg(feature = "command")] mod vega_combobox;
-#[cfg(feature = "command")] mod vega_command;
-mod vega_dropdown_menu;
-mod vega_separator;
-mod vega_tooltip;
-mod vega_checkbox;
-mod vega_radio_group;
-mod vega_switch;
-mod vega_field;
-mod vega_table;
-#[cfg(feature = "hover-card")] mod vega_hover_card;
-#[cfg(feature = "dialog")] mod vega_dialog;
-#[cfg(feature = "dialog")] mod vega_alert_dialog;
-#[cfg(feature = "dialog")] mod vega_sheet;
-#[cfg(feature = "dialog")] mod vega_popover;
-#[cfg(feature = "alert")] mod vega_alert;
-#[cfg(feature = "menubar")] mod vega_menubar;
-#[cfg(feature = "navigation-menu")] mod vega_navigation_menu;
-#[cfg(feature = "badge")] mod vega_badge;
-#[cfg(feature = "form")] mod vega_card;
-#[cfg(feature = "form")] mod vega_item;
-mod vega_slider;
-#[cfg(feature = "disclosure")] mod vega_accordion;
-#[cfg(feature = "notify")] mod vega_sonner;
-#[cfg(feature = "skeleton")] mod vega_skeleton;
-#[cfg(feature = "spinner")] mod vega_spinner;
-mod vega_progress;
-mod vega_tabs;
-mod lyra_button;
-mod lyra_input;
-mod lyra_input_group;
-mod lyra_select;
-#[cfg(feature = "command")] mod lyra_combobox;
-#[cfg(feature = "command")] mod lyra_command;
-mod lyra_dropdown_menu;
-mod lyra_separator;
-mod lyra_tooltip;
-mod lyra_checkbox;
-mod lyra_radio_group;
-mod lyra_switch;
-mod lyra_field;
-mod lyra_table;
-#[cfg(feature = "hover-card")] mod lyra_hover_card;
-#[cfg(feature = "dialog")] mod lyra_dialog;
-#[cfg(feature = "dialog")] mod lyra_alert_dialog;
-#[cfg(feature = "dialog")] mod lyra_sheet;
-#[cfg(feature = "dialog")] mod lyra_popover;
-#[cfg(feature = "alert")] mod lyra_alert;
-#[cfg(feature = "menubar")] mod lyra_menubar;
-#[cfg(feature = "navigation-menu")] mod lyra_navigation_menu;
-#[cfg(feature = "badge")] mod lyra_badge;
-#[cfg(feature = "form")] mod lyra_card;
-#[cfg(feature = "form")] mod lyra_item;
-mod lyra_slider;
-#[cfg(feature = "disclosure")] mod lyra_accordion;
-#[cfg(feature = "notify")] mod lyra_sonner;
-#[cfg(feature = "skeleton")] mod lyra_skeleton;
-#[cfg(feature = "spinner")] mod lyra_spinner;
-mod lyra_progress;
-mod lyra_tabs;
+#[cfg(feature = "style-vega")] mod vega_button;
+#[cfg(feature = "style-vega")] mod vega_input;
+#[cfg(feature = "style-vega")] mod vega_input_group;
+#[cfg(feature = "style-vega")] mod vega_select;
+#[cfg(all(feature = "style-vega", feature = "command"))] mod vega_combobox;
+#[cfg(all(feature = "style-vega", feature = "command"))] mod vega_command;
+#[cfg(feature = "style-vega")] mod vega_dropdown_menu;
+#[cfg(feature = "style-vega")] mod vega_separator;
+#[cfg(feature = "style-vega")] mod vega_tooltip;
+#[cfg(feature = "style-vega")] mod vega_checkbox;
+#[cfg(feature = "style-vega")] mod vega_radio_group;
+#[cfg(feature = "style-vega")] mod vega_switch;
+#[cfg(feature = "style-vega")] mod vega_field;
+#[cfg(feature = "style-vega")] mod vega_table;
+#[cfg(all(feature = "style-vega", feature = "hover-card"))] mod vega_hover_card;
+#[cfg(all(feature = "style-vega", feature = "dialog"))] mod vega_dialog;
+#[cfg(all(feature = "style-vega", feature = "dialog"))] mod vega_alert_dialog;
+#[cfg(all(feature = "style-vega", feature = "dialog"))] mod vega_sheet;
+#[cfg(all(feature = "style-vega", feature = "dialog"))] mod vega_popover;
+#[cfg(all(feature = "style-vega", feature = "alert"))] mod vega_alert;
+#[cfg(all(feature = "style-vega", feature = "menubar"))] mod vega_menubar;
+#[cfg(all(feature = "style-vega", feature = "navigation-menu"))] mod vega_navigation_menu;
+#[cfg(all(feature = "style-vega", feature = "badge"))] mod vega_badge;
+#[cfg(all(feature = "style-vega", feature = "form"))] mod vega_card;
+#[cfg(all(feature = "style-vega", feature = "form"))] mod vega_item;
+#[cfg(feature = "style-vega")] mod vega_slider;
+#[cfg(all(feature = "style-vega", feature = "disclosure"))] mod vega_accordion;
+#[cfg(all(feature = "style-vega", feature = "notify"))] mod vega_sonner;
+#[cfg(all(feature = "style-vega", feature = "skeleton"))] mod vega_skeleton;
+#[cfg(all(feature = "style-vega", feature = "spinner"))] mod vega_spinner;
+#[cfg(feature = "style-vega")] mod vega_progress;
+#[cfg(feature = "style-vega")] mod vega_tabs;
+#[cfg(feature = "style-lyra")] mod lyra_button;
+#[cfg(feature = "style-lyra")] mod lyra_input;
+#[cfg(feature = "style-lyra")] mod lyra_input_group;
+#[cfg(feature = "style-lyra")] mod lyra_select;
+#[cfg(all(feature = "style-lyra", feature = "command"))] mod lyra_combobox;
+#[cfg(all(feature = "style-lyra", feature = "command"))] mod lyra_command;
+#[cfg(feature = "style-lyra")] mod lyra_dropdown_menu;
+#[cfg(feature = "style-lyra")] mod lyra_separator;
+#[cfg(feature = "style-lyra")] mod lyra_tooltip;
+#[cfg(feature = "style-lyra")] mod lyra_checkbox;
+#[cfg(feature = "style-lyra")] mod lyra_radio_group;
+#[cfg(feature = "style-lyra")] mod lyra_switch;
+#[cfg(feature = "style-lyra")] mod lyra_field;
+#[cfg(feature = "style-lyra")] mod lyra_table;
+#[cfg(all(feature = "style-lyra", feature = "hover-card"))] mod lyra_hover_card;
+#[cfg(all(feature = "style-lyra", feature = "dialog"))] mod lyra_dialog;
+#[cfg(all(feature = "style-lyra", feature = "dialog"))] mod lyra_alert_dialog;
+#[cfg(all(feature = "style-lyra", feature = "dialog"))] mod lyra_sheet;
+#[cfg(all(feature = "style-lyra", feature = "dialog"))] mod lyra_popover;
+#[cfg(all(feature = "style-lyra", feature = "alert"))] mod lyra_alert;
+#[cfg(all(feature = "style-lyra", feature = "menubar"))] mod lyra_menubar;
+#[cfg(all(feature = "style-lyra", feature = "navigation-menu"))] mod lyra_navigation_menu;
+#[cfg(all(feature = "style-lyra", feature = "badge"))] mod lyra_badge;
+#[cfg(all(feature = "style-lyra", feature = "form"))] mod lyra_card;
+#[cfg(all(feature = "style-lyra", feature = "form"))] mod lyra_item;
+#[cfg(feature = "style-lyra")] mod lyra_slider;
+#[cfg(all(feature = "style-lyra", feature = "disclosure"))] mod lyra_accordion;
+#[cfg(all(feature = "style-lyra", feature = "notify"))] mod lyra_sonner;
+#[cfg(all(feature = "style-lyra", feature = "skeleton"))] mod lyra_skeleton;
+#[cfg(all(feature = "style-lyra", feature = "spinner"))] mod lyra_spinner;
+#[cfg(feature = "style-lyra")] mod lyra_progress;
+#[cfg(feature = "style-lyra")] mod lyra_tabs;
 
 /// Writes the rules of `style` for `theme` into `sheet`. Their colours are
 /// the style's core tokens, which the sheet is resolved with.
 pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
     let halves: &[(Half, Half)] = match style {
+        #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => &[
             (vega_button::light, vega_button::dark),
             (vega_input::light, vega_input::dark),
@@ -115,6 +173,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (vega_progress::light, vega_progress::dark),
             (vega_tabs::light, vega_tabs::dark),
         ],
+        #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => &[
             (lyra_button::light, lyra_button::dark),
             (lyra_input::light, lyra_input::dark),

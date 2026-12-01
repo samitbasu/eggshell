@@ -61,10 +61,22 @@ pub fn tokens(ctx: &Context) -> Tokens {
 /// context so that [`style_toggle`] can change the style while they run. Stored
 /// as a tuple of the preset crate's types so that every copy of this module
 /// (each example includes it) shares one entry.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 struct Chosen {
     style: ShadcnStyle,
     palette: Palette,
+}
+
+/// The style the examples open in.
+const INITIAL_STYLE: ShadcnStyle = ShadcnStyle::Vega;
+
+impl Default for Chosen {
+    fn default() -> Self {
+        Self {
+            style: INITIAL_STYLE,
+            palette: Palette::default(),
+        }
+    }
 }
 
 fn chosen_id() -> egui::Id {
@@ -72,10 +84,9 @@ fn chosen_id() -> egui::Id {
 }
 
 fn chosen(ctx: &Context) -> Chosen {
-    let (style, palette) = ctx
-        .data(|data| data.get_temp::<(ShadcnStyle, Palette)>(chosen_id()))
-        .unwrap_or_default();
-    Chosen { style, palette }
+    ctx.data(|data| data.get_temp::<(ShadcnStyle, Palette)>(chosen_id()))
+        .map(|(style, palette)| Chosen { style, palette })
+        .unwrap_or_default()
 }
 
 fn choose(ctx: &Context, Chosen { style, palette }: Chosen) {
@@ -204,12 +215,12 @@ pub fn mono(size: f32) -> TextSpec {
 
 /// The text every layout starts from in `theme`.
 pub fn base_text(theme: Theme) -> TextStyle {
-    base_text_styled(theme, ShadcnStyle::default())
+    base_text_styled(theme, INITIAL_STYLE)
 }
 
 /// [`base_text`] in `style`.
 pub fn base_text_styled(theme: Theme, style: ShadcnStyle) -> TextStyle {
-    let tokens = Tokens::for_theme(theme).in_style(style);
+    let tokens = Tokens::for_theme(theme, style);
     TextStyle::new(body(&tokens), tokens.foreground)
 }
 
@@ -439,7 +450,7 @@ where
     b.segmented(
         key,
         style_of(b.ctx()),
-        ShadcnStyle::ALL.map(|style| (style, style.name())),
+        ShadcnStyle::ALL.iter().map(|&style| (style, style.name())),
     )
     .on_change_with(|_: &mut A, ctx, style| {
         choose(

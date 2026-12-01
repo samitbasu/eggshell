@@ -4,6 +4,7 @@
 use eggshell_ui::{Builder, LayoutState, NodeKind, Placed, PlacedNode};
 use eggshell_ui::theme::{Palette, Shadcn, ThemeColor, Tokens};
 use egui::{Color32, Context, ImageSource, Rect, Theme, pos2};
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_examples::common;
 
@@ -52,7 +53,7 @@ fn place<A>(
         .with_base_text(common::base_text(theme))
         .build(&ctx, build)
         .layout(AREA);
-    (placed, Tokens::for_theme(theme))
+    (placed, Tokens::for_theme(theme, ShadcnStyle::Vega))
 }
 
 #[track_caller]
@@ -196,7 +197,7 @@ fn kaolin_greys_follow_the_theme_and_the_demo_colours_do_not() {
 
 #[test]
 fn known_gaps_chrome_follows_the_theme_and_the_shadow_stage_stays_light() {
-    let light = Tokens::light();
+    let light = Tokens::light(ShadcnStyle::Vega);
     for theme in THEMES {
         let (placed, t) = place::<()>(theme, known_gaps::window);
         let colours = backgrounds(&placed);
@@ -242,16 +243,16 @@ fn controls_gallery_applies_the_chosen_base_and_theme_colour() {
         let tokens = Shadcn::of(&ctx).tokens;
         assert_eq!(
             tokens.foreground,
-            Tokens::for_theme(theme).with_palette(palette).foreground,
+            Tokens::for_theme(theme, ShadcnStyle::Vega).with_palette(palette).foreground,
             "{theme:?}"
         );
         assert_eq!(
             tokens.primary,
-            Tokens::for_theme(theme).with_palette(palette).primary
+            Tokens::for_theme(theme, ShadcnStyle::Vega).with_palette(palette).primary
         );
         assert_ne!(
             tokens.foreground,
-            Tokens::for_theme(theme).foreground,
+            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
             "{theme:?}: precondition: zinc is not neutral"
         );
     }
@@ -266,7 +267,7 @@ fn controls_gallery_uses_the_example_accent() {
         let primary = Shadcn::of(&ctx).tokens.primary;
         assert_eq!(
             primary,
-            Tokens::for_theme(theme)
+            Tokens::for_theme(theme, ShadcnStyle::Vega)
                 .with_palette(Palette::new().theme(ThemeColor::Blue))
                 .primary,
             "{theme:?}"

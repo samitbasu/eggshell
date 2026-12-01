@@ -2554,14 +2554,15 @@ pub trait NodeUi {
 
     /// TODO(prose): the style the node is drawn with: its layout's, or that of
     /// the [`styled`](crate::Builder::styled) scope the node was built in. On
-    /// any other `Ui`, one derived from egui's.
+    /// any other `Ui`, the light style of the first enabled
+    /// [`ShadcnStyle`](crate::theme::ShadcnStyle).
     ///
     /// ```
     /// use eggshell_ui::{NodeUi as _, Style};
     ///
     /// let ctx = egui::Context::default();
     /// ctx.run_ui(Default::default(), |ui| {
-    ///     let derived = Style::default();
+    ///     let derived = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
     ///     assert_eq!(ui.node_style().text, derived.text);
     /// })
     /// .drop_without_applying_deltas();

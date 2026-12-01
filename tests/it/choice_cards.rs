@@ -3,6 +3,7 @@
 
 use eggshell_ui::owned::{Enablement, choice::Choice};
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Key, Rect, Role, Theme, pos2, vec2};
@@ -63,7 +64,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver(theme: Theme) -> Driver<App> {
-    let tokens = Tokens::for_theme(theme);
+    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(420.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -73,7 +74,7 @@ fn driver(theme: Theme) -> Driver<App> {
     .build();
     d.ctx().set_theme(theme);
     d.set_style(eggshell_ui::contract::Themed::both(std::sync::Arc::new(
-        Shadcn::for_theme(theme).style(),
+        Shadcn::for_theme(theme, ShadcnStyle::Vega).style(),
     )));
     d.frames(6);
     d
@@ -121,7 +122,10 @@ fn a_disabled_card_ignores_a_click() {
 fn a_checked_card_is_tinted_with_the_primary_colour() {
     for (theme, fill, border) in [(Theme::Light, 0.05, 0.3), (Theme::Dark, 0.1, 0.2)] {
         let d = driver(theme);
-        let primary = Shadcn::for_theme(theme).style().tokens.primary;
+        let primary = Shadcn::for_theme(theme, ShadcnStyle::Vega)
+            .style()
+            .tokens
+            .primary;
         let chosen = box_at(&d, d.rect(Target::suffix("/\"plan\"/Label(0)")));
         assert_eq!(chosen.fill, primary.gamma_multiply(fill), "{theme:?}");
         assert_eq!(
@@ -133,7 +137,10 @@ fn a_checked_card_is_tinted_with_the_primary_colour() {
         let other = box_at(&d, d.rect(Target::suffix(PRO)));
         assert_eq!(
             other.stroke.color,
-            Shadcn::for_theme(theme).style().tokens.border,
+            Shadcn::for_theme(theme, ShadcnStyle::Vega)
+                .style()
+                .tokens
+                .border,
             "{theme:?}: an unchecked card's border"
         );
     }
@@ -166,7 +173,10 @@ fn a_focused_control_rings_its_card_not_itself() {
     let card = d.rect(Target::suffix(BACKUPS));
     let control = d.rect(Target::suffix("/\"backups\"/Label/Box"));
     let ring = ring_at(&d, card).expect("the card rings");
-    let focus = Shadcn::for_theme(Theme::Light).style().tokens.focus();
+    let focus = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+        .style()
+        .tokens
+        .focus();
     assert_eq!(ring.stroke.width, focus.width);
     assert!(ring_at(&d, control).is_none(), "the control does not");
 }
@@ -185,7 +195,7 @@ fn a_cards_title_names_its_control() {
 #[test]
 fn a_disabled_cards_title_fades_once_and_its_box_does_not() {
     let d = driver(Theme::Light);
-    let t = Tokens::for_theme(Theme::Light);
+    let t = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let (pro, closed) = (d.rect(Target::suffix(PRO)), d.rect(Target::suffix(CLOSED)));
     assert_eq!(
         box_at(&d, closed).stroke.color,

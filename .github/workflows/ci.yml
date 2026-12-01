@@ -30,7 +30,7 @@ jobs:
           # The test build carries the golden feature; bump this when the
           # features it builds with change, or the old cache is restored whole
           # and never saved again.
-          key: workspace-goldens-screenshots-clippy-release
+          key: workspace-goldens-screenshots-clippy-release-styles
       - name: Mesa lavapipe for the golden images and screenshots
         run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
       # The generated shadcn sheets are checked against shadcn's registry at

@@ -8,6 +8,7 @@
 
 mod classes;
 mod emit;
+mod registry;
 mod source;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,6 +21,7 @@ use miette::{GraphicalReportHandler, GraphicalTheme, LabeledSpan, MietteDiagnost
 
 use classes::{Classifier, Fate, Gap, Radius, TwTable};
 use emit::Home;
+use registry::Style;
 use source::{Class, Origin, Sources};
 
 /// The components of the spike, by their registry file name.
@@ -1027,10 +1029,11 @@ const TABS: [emit::Assumed; 7] = {
     ]
 };
 
-/// The `sheets` module: a module per migrated `component` and style, and
-/// `write`, which writes them all for a style and theme, in the order of
-/// `components`.
-fn index(components: &[(&str, Home)]) -> String {
+/// The `sheets` module: `ShadcnStyle`, a variant per style in `styles`, a
+/// module per migrated `component` and style, and `write`, which writes them
+/// all for a style and theme, in the order of `components`. Each style's
+/// variant and modules are behind its `style-*` feature.
+fn index(styles: &[Style], components: &[(&str, Home)]) -> String {
     let module = |style: &str, component: &str| format!("{style}_{}", component.replace('-', "_"));
     let mut out = String::from(
         "//! The widgets' rules in each shadcn style, generated from the pinned shadcn\n\
@@ -1039,16 +1042,34 @@ fn index(components: &[(&str, Home)]) -> String {
          //!\n\
          //! This file is generated too. Do not edit.\n\n\
          use crate::sheet::Sheet;\n\
-         use egui::Theme;\n\n\
-         use crate::theme::ShadcnStyle;\n",
+         use egui::Theme;\n",
     );
+    let features: Vec<String> = styles
+        .iter()
+        .map(|s| format!("feature = \"{}\"", feature(s)))
+        .collect();
+    let _ = write!(
+        out,
+        "\n#[cfg(not(any({})))]\n\
+         compile_error!(\n\
+         \x20   \"{NO_STYLE}, such as `{}`\"\n\
+         );\n",
+        features.join(", "),
+        feature(&styles[0])
+    );
+    out.push_str(&style_enum(styles));
     out.push_str(
         "\n/// One half of a widget's rules: its light or its dark theme.\n\
          type Half = fn(&mut Sheet);\n",
     );
-    for style in STYLES {
+    for style in styles {
         for (component, home) in components {
-            let _ = write!(out, "\n{}mod {};", home.cfg(), module(style, component));
+            let _ = write!(
+                out,
+                "\n{}mod {};",
+                home.cfg(&feature(style)),
+                module(&style.name, component)
+            );
         }
     }
     out.push_str(
@@ -1057,12 +1078,16 @@ fn index(components: &[(&str, Home)]) -> String {
          pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {\n\
          \x20   let halves: &[(Half, Half)] = match style {\n",
     );
-    for style in STYLES {
-        let variant = format!("{}{}", style[..1].to_uppercase(), &style[1..]);
-        let _ = writeln!(out, "        ShadcnStyle::{variant} => &[");
+    for style in styles {
+        let _ = writeln!(
+            out,
+            "        #[cfg(feature = \"{}\")]\n        ShadcnStyle::{} => &[",
+            feature(style),
+            style.title
+        );
         for (component, home) in components {
-            let m = module(style, component);
-            let _ = writeln!(out, "            {}({m}::light, {m}::dark),", home.cfg());
+            let m = module(&style.name, component);
+            let _ = writeln!(out, "            {}({m}::light, {m}::dark),", home.cfg(""));
         }
         out.push_str("        ],\n");
     }
@@ -1076,6 +1101,116 @@ fn index(components: &[(&str, Home)]) -> String {
          \x20   }\n\
          }\n",
     );
+    out
+}
+
+/// What the build says when no style is enabled.
+pub const NO_STYLE: &str =
+    "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature";
+
+/// The cargo feature that compiles `style`.
+fn feature(style: &Style) -> String {
+    format!("style-{}", style.name)
+}
+
+/// `ShadcnStyle`: a variant per style, each behind its feature, with `ALL`
+/// and `name`.
+fn style_enum(styles: &[Style]) -> String {
+    let mut out = String::from(
+        "\n/// One of shadcn's styles, from `apps/v4/registry/styles.tsx` and\n\
+         /// `styles/style-*.css`. A style is a parameter set (radii, control height,\n\
+         /// text size, ring width and a few choices of surface); it is independent of\n\
+         /// the [`Palette`](crate::theme::Palette) and of light or dark, and of the font:\n\
+         /// each variant names the font shadcn's preset pairs it with, which\n\
+         /// [`FontSet`](crate::theme::FontSet) chooses separately.\n\
+         ///\n\
+         /// Each style is compiled only with its `style-*` cargo feature, and at least\n\
+         /// one must be enabled.\n\
+         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         pub enum ShadcnStyle {\n",
+    );
+    for style in styles {
+        let _ = write!(
+            out,
+            "    /// `style-{}`: {}.\n    ///\n    /// {}\n    #[cfg(feature = \"{}\")]\n    {},\n",
+            style.name,
+            style.description,
+            pairing(style),
+            feature(style),
+            style.title
+        );
+    }
+    out.push_str(
+        "}\n\n\
+         impl ShadcnStyle {\n\
+         \x20   /// Every enabled style, in the order of shadcn's registry.\n\
+         \x20   pub const ALL: &'static [Self] = &[\n",
+    );
+    for style in styles {
+        let _ = writeln!(
+            out,
+            "        #[cfg(feature = \"{}\")]\n        Self::{},",
+            feature(style),
+            style.title
+        );
+    }
+    out.push_str(
+        "    ];\n\n\
+         \x20   /// The style's name, as shadcn spells it.\n\
+         \x20   pub fn name(self) -> &'static str {\n\
+         \x20       match self {\n",
+    );
+    for style in styles {
+        let _ = writeln!(
+            out,
+            "            #[cfg(feature = \"{}\")]\n            Self::{} => \"{}\",",
+            feature(style),
+            style.title,
+            style.title
+        );
+    }
+    out.push_str(
+        "        }\n    }\n\n\
+         \x20   /// The first enabled style, for what lays out before any is chosen. It\n\
+         \x20   /// depends on the enabled features, so nothing an application sees\n\
+         \x20   /// should rest on it.\n\
+         \x20   #[allow(clippy::needless_return)]\n\
+         \x20   pub(crate) fn first_enabled() -> Self {\n",
+    );
+    for (at, style) in styles.iter().enumerate() {
+        let earlier: Vec<String> = styles[..at]
+            .iter()
+            .map(|s| format!("feature = \"{}\"", feature(s)))
+            .collect();
+        let cfg = if earlier.is_empty() {
+            format!("feature = \"{}\"", feature(style))
+        } else {
+            format!(
+                "all(feature = \"{}\", not(any({})))",
+                feature(style),
+                earlier.join(", ")
+            )
+        };
+        let _ = writeln!(
+            out,
+            "        #[cfg({cfg})]\n        return Self::{};",
+            style.title
+        );
+    }
+    out.push_str("    }\n}\n");
+    out
+}
+
+/// What shadcn's Radix preset of `style` sets it in.
+fn pairing(style: &Style) -> String {
+    let mut out = format!("Designed for the `{}` font", style.font);
+    if let Some(heading) = &style.font_heading {
+        let _ = write!(out, " with `{heading}` headings");
+    }
+    if style.base_color != "neutral" {
+        let _ = write!(out, " and the `{}` base colour", style.base_color);
+    }
+    let _ = write!(out, " (shadcn's `radix-{}` preset).", style.name);
     out
 }
 
@@ -1129,19 +1264,29 @@ fn check_pin(root: &Path, reference: &Path) -> Result<()> {
 }
 
 /// The migrated widgets' rules for every style, written or compared.
-fn sheets(root: &Path, registry: &Path, classifier: &Classifier<'_>, mode: Mode) -> Result<()> {
+fn sheets(
+    root: &Path,
+    registry: &Path,
+    styles: &[Style],
+    classifier: &Classifier<'_>,
+    mode: Mode,
+) -> Result<()> {
+    check_features(root, styles)?;
     let migrated: Vec<(&str, Home)> = WIDGETS
         .iter()
         .filter(|w| w.checked_in)
         .map(|w| (w.component, w.home))
         .collect();
-    let mut files = vec![(root.join(SHEETS).join("mod.rs"), index(&migrated))];
-    for style in STYLES {
+    let mut files = vec![(root.join(SHEETS).join("mod.rs"), index(styles, &migrated))];
+    for style in styles {
         let mut scratch = Sources::default();
-        let (rows, _) = extract(registry, style, classifier, &mut scratch)?;
+        let (rows, _) = extract(registry, &style.name, classifier, &mut scratch)?;
         for widget in WIDGETS.iter().filter(|w| w.checked_in) {
-            let emitted = emit::emit(classifier, &rows, &scratch, widget, style);
-            files.push((checked_in(root, style, widget.component), emitted.rust));
+            let emitted = emit::emit(classifier, &rows, &scratch, widget, &style.name);
+            files.push((
+                checked_in(root, &style.name, widget.component),
+                emitted.rust,
+            ));
         }
     }
     let mut stale = Vec::new();
@@ -1206,8 +1351,69 @@ fn theme_radius(themes: &str) -> Option<f32> {
 /// `cn-menu-translucent` styles the `*-translucent` menu colours.
 const OFF_BY_DEFAULT: [&str; 1] = ["cn-menu-translucent"];
 
-/// The styles the preset has, as shadcn names their CSS.
-const STYLES: [&str; 2] = ["vega", "lyra"];
+/// The registry's styles the preset has, as shadcn names their CSS.
+const IMPORTED: [&str; 2] = ["vega", "lyra"];
+
+/// The registry's styles not imported yet (#521). A style in neither list
+/// fails the import, so a new upstream style is not missed.
+const NOT_YET: [&str; 6] = ["nova", "maia", "mira", "luma", "sera", "rhea"];
+
+/// The imported styles, in the order of shadcn's registry. Fails if the
+/// registry has a style that is neither imported nor waiting, or lacks one
+/// that is.
+fn imported_styles(registry: &Path) -> Result<Vec<Style>> {
+    let styles = registry::styles(
+        &read(&registry.join("styles.tsx"))?,
+        &read(&registry.join("config.ts"))?,
+    )?;
+    if let Some(new) = styles
+        .iter()
+        .find(|s| !IMPORTED.contains(&s.name.as_str()) && !NOT_YET.contains(&s.name.as_str()))
+    {
+        anyhow::bail!(
+            "shadcn registers the style `{}`, which the importer neither imports \
+             (`IMPORTED`) nor lists as waiting (`NOT_YET`)",
+            new.name
+        );
+    }
+    if let Some(gone) = IMPORTED
+        .iter()
+        .chain(&NOT_YET)
+        .find(|name| !styles.iter().any(|s| s.name == **name))
+    {
+        anyhow::bail!("shadcn no longer registers the style `{gone}`");
+    }
+    Ok(styles
+        .into_iter()
+        .filter(|s| IMPORTED.contains(&s.name.as_str()))
+        .collect())
+}
+
+/// Fails unless the crate's `Cargo.toml` declares a `style-*` feature for
+/// each of `styles` and for no other.
+fn check_features(root: &Path, styles: &[Style]) -> Result<()> {
+    let manifest = read(&root.join("Cargo.toml"))?;
+    let declared = style_features(&manifest);
+    let wanted: BTreeSet<String> = styles.iter().map(feature).collect();
+    anyhow::ensure!(
+        declared == wanted,
+        "Cargo.toml's `style-*` features are {declared:?}; the imported styles want {wanted:?}"
+    );
+    Ok(())
+}
+
+/// The `style-*` features of `manifest`'s `[features]` table.
+fn style_features(manifest: &str) -> BTreeSet<String> {
+    manifest
+        .lines()
+        .skip_while(|line| line.trim() != "[features]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter_map(|line| line.split_once('=').map(|(name, _)| name.trim()))
+        .filter(|name| name.starts_with("style-"))
+        .map(str::to_owned)
+        .collect()
+}
 
 /// Every class of the components in `style`'s CSS, with its fate, and the
 /// style's `@apply` rules.
@@ -1307,8 +1513,9 @@ pub fn run(plan: &Plan) -> Result<()> {
         radius: Radius { base: radius },
     };
     check_pin(&root, &root.join(&plan.reference))?;
+    let styles = imported_styles(&registry)?;
     if plan.mode != Mode::Report {
-        sheets(&root, &registry, &classifier, plan.mode)?;
+        sheets(&root, &registry, &styles, &classifier, plan.mode)?;
         println!(
             "sheets: {}",
             if plan.mode == Mode::Write {
@@ -1324,7 +1531,7 @@ pub fn run(plan: &Plan) -> Result<()> {
     let diagnostics = diagnostics(&rows, &sources);
     eprint!("{diagnostics}");
     let mut report = report(plan, &rows, &tw, radius);
-    for style in STYLES {
+    for style in styles.iter().map(|s| s.name.as_str()) {
         let mut scratch = Sources::default();
         let (rows, _) = extract(&registry, style, &classifier, &mut scratch)?;
         let _ = writeln!(
@@ -1559,37 +1766,60 @@ fn listings(rows: &[Row]) -> String {
 mod tests {
     use super::*;
 
+    fn style(name: &str, title: &str) -> Style {
+        Style {
+            name: name.into(),
+            title: title.into(),
+            description: format!("{title}'s look"),
+            font: "inter".into(),
+            font_heading: None,
+            base_color: "neutral".into(),
+        }
+    }
+
     #[test]
     fn the_sheets_index_declares_and_writes_every_migrated_widget_in_each_style() {
-        let index = index(&[
-            ("button", Home::Core("button")),
-            ("input-group", Home::Core("input")),
-            (
-                "combobox",
-                Home::Feature {
-                    module: "command",
-                    feature: "command",
-                },
-            ),
-        ]);
-        assert!(index.contains("\n#[cfg(feature = \"command\")] mod vega_combobox;"));
+        let index = index(
+            &[style("vega", "Vega"), style("lyra", "Lyra")],
+            &[
+                ("button", Home::Core("button")),
+                ("input-group", Home::Core("input")),
+                (
+                    "combobox",
+                    Home::Feature {
+                        module: "command",
+                        feature: "command",
+                    },
+                ),
+            ],
+        );
+        assert!(index.contains(
+            "\n#[cfg(all(feature = \"style-vega\", feature = \"command\"))] mod vega_combobox;"
+        ));
         assert!(index.contains(
             "#[cfg(feature = \"command\")] (vega_combobox::light, vega_combobox::dark),"
         ));
-        for module in [
-            "vega_button",
-            "vega_input_group",
-            "lyra_button",
-            "lyra_input_group",
+        for (module, feature) in [
+            ("vega_button", "style-vega"),
+            ("vega_input_group", "style-vega"),
+            ("lyra_button", "style-lyra"),
+            ("lyra_input_group", "style-lyra"),
         ] {
-            assert!(index.contains(&format!("\nmod {module};")), "{module}");
+            assert!(
+                index.contains(&format!("\n#[cfg(feature = \"{feature}\")] mod {module};")),
+                "{module}"
+            );
             assert!(
                 index.contains(&format!("({module}::light, {module}::dark),")),
                 "{module} is written"
             );
         }
-        let vega = index.find("ShadcnStyle::Vega => &[").expect("vega");
-        let lyra = index.find("ShadcnStyle::Lyra => &[").expect("lyra");
+        let vega = index
+            .find("#[cfg(feature = \"style-vega\")]\n        ShadcnStyle::Vega => &[")
+            .expect("vega");
+        let lyra = index
+            .find("#[cfg(feature = \"style-lyra\")]\n        ShadcnStyle::Lyra => &[")
+            .expect("lyra");
         assert!(index[vega..lyra].contains("vega_input_group::light"));
         assert!(
             !index[vega..lyra].contains("lyra_"),
@@ -1599,6 +1829,63 @@ mod tests {
             index.find("(vega_button::light").expect("button")
                 < index.find("(vega_input_group::light").expect("group"),
             "in the table's order"
+        );
+    }
+
+    #[test]
+    fn each_style_is_a_variant_behind_its_feature_and_none_is_a_compile_error() {
+        let index = index(&[style("vega", "Vega"), style("lyra", "Lyra")], &[]);
+        assert!(index.contains(
+            "#[cfg(not(any(feature = \"style-vega\", feature = \"style-lyra\")))]\ncompile_error!("
+        ));
+        assert!(index.contains(&format!("\"{NO_STYLE}, such as `style-vega`\"")));
+        for (name, title) in [("vega", "Vega"), ("lyra", "Lyra")] {
+            assert!(
+                index.contains(&format!(
+                    "    #[cfg(feature = \"style-{name}\")]\n    {title},\n"
+                )),
+                "{title} is a variant"
+            );
+            assert!(index.contains(&format!(
+                "        #[cfg(feature = \"style-{name}\")]\n        Self::{title},\n"
+            )));
+            assert!(index.contains(&format!("Self::{title} => \"{title}\",")));
+        }
+        assert!(!index.contains("Default"), "no style is the default");
+        assert!(index.contains(
+            "        #[cfg(feature = \"style-vega\")]\n        return Self::Vega;\n\
+             \x20       #[cfg(all(feature = \"style-lyra\", not(any(feature = \"style-vega\"))))]\n\
+             \x20       return Self::Lyra;\n"
+        ));
+    }
+
+    #[test]
+    fn a_style_names_the_fonts_and_colour_its_preset_pairs_it_with() {
+        assert_eq!(
+            pairing(&style("vega", "Vega")),
+            "Designed for the `inter` font (shadcn's `radix-vega` preset)."
+        );
+        let sera = Style {
+            font: "noto-sans".into(),
+            font_heading: Some("playfair-display".into()),
+            base_color: "taupe".into(),
+            ..style("sera", "Sera")
+        };
+        assert_eq!(
+            pairing(&sera),
+            "Designed for the `noto-sans` font with `playfair-display` headings and \
+             the `taupe` base colour (shadcn's `radix-sera` preset)."
+        );
+    }
+
+    #[test]
+    fn the_style_features_are_read_from_the_features_table_alone() {
+        let manifest = "[package]\nname = \"style-not\"\n\n[features]\ndefault = []\n\
+                        style-vega = []\nstyle-lyra = []\nbadge = []\n\n[dependencies]\n\
+                        style-dep = \"1\"\n";
+        assert_eq!(
+            style_features(manifest),
+            BTreeSet::from(["style-lyra".to_owned(), "style-vega".to_owned()])
         );
     }
 }

@@ -1,5 +1,6 @@
 //! `eggshell_ui::testing`: layout queries without a window, a GPU or a draw.
 
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::Themed;
@@ -420,7 +421,7 @@ const CARD_BODY: &str = "Every sample the probes recorded since the last sweep, 
     written as one file per channel with the calibration it was taken under.";
 
 fn shadcn_body() -> TextStyle {
-    let tokens = eggshell_ui::theme::Tokens::for_theme(Theme::Light);
+    let tokens = eggshell_ui::theme::Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -478,7 +479,7 @@ fn large_role() -> TextSpec {
 }
 
 fn large_text() -> Themed<Arc<Style>> {
-    let mut style = Style::default();
+    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
     style.text = large_role();
     Themed::both(Arc::new(style))
 }

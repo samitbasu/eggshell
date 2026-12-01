@@ -4,6 +4,7 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::owned::{Enablement, button::Face, choice::Choice, tooltip};
 use eggshell_ui::testing::{Driver, Target, Timeline, record};
@@ -67,7 +68,7 @@ fn harness_of(view: support::View<App>) -> Driver<App> {
 }
 
 fn harness_styled(view: support::View<App>, edit: fn(&mut Style)) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -434,7 +435,7 @@ fn a_tooltip_opening_swapping_and_closing_never_teleports() {
 #[test]
 fn the_shadcn_tooltip_is_inverted_with_an_arrow() {
     for theme in [Theme::Light, Theme::Dark] {
-        let preset = eggshell_ui::theme::Shadcn::for_theme(theme);
+        let preset = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega);
         let style = preset.style();
         let content = support::part(&style, tooltip::Part::Content);
         assert_eq!(
@@ -1158,7 +1159,7 @@ mod dismissed {
     }
 
     pub(super) fn driver(opens: Opens) -> Driver<Host> {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(400.0, 400.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1615,7 +1616,7 @@ fn the_tooltip_is_shadcns_after_a_section_change_and_reaches_its_kbd_chip() {
         "precondition: the delay is the one set after the preset"
     );
     let wait = DELAY + GRACE;
-    let t = Tokens::for_theme(d.ctx().theme());
+    let t = Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega);
     d.hover(Target::suffix("/\"plain\""));
     d.advance(wait);
     let tip = tip_box(&d).expect("shown");

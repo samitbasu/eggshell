@@ -3,6 +3,7 @@
 use eggshell_ui::contract::Size;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{Shadcn, size};
 use eggshell_ui::{Builder, Icon, TextSpec, TextStyle, Weight, icons, tw};
 use egui::{Color32, FontFamily, Theme, vec2};
@@ -63,7 +64,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver(size: Size) -> Driver<App> {
-    let tokens = Shadcn::for_theme(Theme::Light).tokens;
+    let tokens = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).tokens;
     let mut d = support::prepared_driver(
         vec2(340.0, 360.0),
         TextStyle::new(
@@ -97,7 +98,10 @@ const BOTH: &str = r#"/"Page"/"sized"/"both""#;
 const CUSTOM: &str = r#"/"Page"/"custom""#;
 
 fn input() -> eggshell_ui::contract::InputStyle {
-    Shadcn::for_theme(Theme::Light).style().input.clone()
+    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+        .style()
+        .input
+        .clone()
 }
 
 /// The space between the border and an icon, and between the icon and the
@@ -108,7 +112,7 @@ fn spacing(size: Size) -> (f32, f32) {
     if size == Size::DEFAULT {
         (8.0, 6.0)
     } else {
-        let style = Shadcn::for_theme(Theme::Light).style();
+        let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
         (
             support::field_box(&style, size).padding.x,
             style.tokens.points(1.5),
@@ -119,7 +123,10 @@ fn spacing(size: Size) -> (f32, f32) {
 #[test]
 fn a_field_box_is_the_inputs_box_at_its_size() {
     let d = driver(Size::DEFAULT);
-    let field = support::field_box(&Shadcn::for_theme(Theme::Light).style(), size::SM);
+    let field = support::field_box(
+        &Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style(),
+        size::SM,
+    );
     let rect = d.rect(Target::suffix(CUSTOM));
     assert_eq!(rect.height(), field.height);
     assert_eq!(rect.width(), 200.0);
@@ -131,7 +138,7 @@ fn a_field_box_is_the_inputs_box_at_its_size() {
     );
     assert_eq!(
         shape.stroke.color,
-        support::input_border(&Shadcn::for_theme(Theme::Light).style()).1
+        support::input_border(&Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style()).1
     );
     assert_eq!(shape.corner_radius, egui::CornerRadius::same(field.radius));
 }
@@ -183,13 +190,14 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
         (size::XS, "xs"),
     ] {
         let d = driver(size);
-        let tokens = Shadcn::for_theme(Theme::Light).tokens;
+        let tokens = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).tokens;
         let icon_side = tokens.points(match size {
             s if s == size::SM => 3.5,
             s if s == size::XS => 3.0,
             _ => 4.0,
         });
-        let border = support::input_border(&Shadcn::for_theme(Theme::Light).style()).0;
+        let border =
+            support::input_border(&Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style()).0;
         let (boxed, icon, field) = (
             d.rect(Target::suffix(SEARCH)),
             d.rect(Target::suffix(&format!("{SEARCH}/LeadingAddon/Leading"))),
@@ -198,7 +206,11 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
         let (edge, gap) = spacing(size);
         assert_eq!(
             boxed.height(),
-            support::field_box(&Shadcn::for_theme(Theme::Light).style(), size).height,
+            support::field_box(
+                &Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style(),
+                size
+            )
+            .height,
             "{label}"
         );
         assert_eq!(icon.size(), vec2(icon_side, icon_side), "{label}");
@@ -219,7 +231,8 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
 #[test]
 fn a_trailing_icon_sits_inside_the_box_after_the_field() {
     let d = driver(Size::DEFAULT);
-    let border = support::input_border(&Shadcn::for_theme(Theme::Light).style()).0;
+    let border =
+        support::input_border(&Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style()).0;
     let (boxed, icon, field) = (
         d.rect(Target::suffix(CLEAR)),
         d.rect(Target::suffix(&format!("{CLEAR}/TrailingAddon/Trailing"))),
@@ -231,7 +244,7 @@ fn a_trailing_icon_sits_inside_the_box_after_the_field() {
         (icon.left() - field.right()).abs() < 0.6,
         "the addon follows the field: {field:?} before {icon:?}"
     );
-    let style = Shadcn::for_theme(Theme::Light).style();
+    let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     let beside = style.sheet.resolve(
         eggshell_ui::owned::input::GroupPart::Input,
         &[
@@ -289,7 +302,7 @@ fn typing_in_a_field_with_an_icon_changes_the_text() {
 /// The left and right padding the style gives a default-size field with an
 /// icon on the `addon` side.
 fn control_padding(addon: &'static str) -> (f32, f32) {
-    let style = Shadcn::for_theme(Theme::Light).style();
+    let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     let padding = style
         .sheet
         .resolve(
@@ -419,7 +432,8 @@ fn a_click_on_a_trailing_icon_focuses_the_field() {
 /// A point in the leading addon's padding of [`SEARCH`], between the box's
 /// border and the icon.
 fn in_the_leading_padding(d: &Driver<App>) -> egui::Pos2 {
-    let border = support::input_border(&Shadcn::for_theme(Theme::Light).style()).0;
+    let border =
+        support::input_border(&Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style()).0;
     let (boxed, icon) = (
         d.rect(Target::suffix(SEARCH)),
         d.rect(Target::suffix(&format!("{SEARCH}/LeadingAddon/Leading"))),
@@ -510,7 +524,7 @@ fn a_field_without_icons_keeps_its_leaf() {
 
 #[test]
 fn a_multiline_field_shows_no_icon_and_does_not_panic() {
-    let tokens = Shadcn::for_theme(Theme::Light).tokens;
+    let tokens = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).tokens;
     let mut d = support::driver(
         vec2(300.0, 200.0),
         TextStyle::new(
@@ -612,7 +626,7 @@ fn a_rule_on_the_input_group_part_restyles_the_box() {
     assert_eq!(shape.fill, Color32::from_rgb(200, 10, 10));
     assert_eq!(
         shape.stroke.color,
-        support::input_border(&Shadcn::for_theme(Theme::Light).style()).1,
+        support::input_border(&Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style()).1,
         "the preset's other properties stand"
     );
 }
@@ -630,7 +644,9 @@ fn a_bare_field_is_the_groups_control_only_inside_an_input_group() {
         .theme(Theme::Light)
         .style(&eggshell_ui::SharedStyle::new(support::shadcn()))
         .base_text(TextStyle::new(
-            Shadcn::for_theme(Theme::Light).tokens.text_role(),
+            Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+                .tokens
+                .text_role(),
             Color32::BLACK,
         ))
         .layout(&(), |b, _| {
@@ -654,7 +670,7 @@ fn a_bare_field_is_the_groups_control_only_inside_an_input_group() {
 fn a_disabled_group_fades_as_a_whole_and_its_addon_with_it() {
     use eggshell_ui::owned::input;
     use eggshell_ui::sheet::Key;
-    let style = Shadcn::for_theme(Theme::Light).style();
+    let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     let addon = |disabled: bool| {
         let mut keys = vec![Key::Size(Size::DEFAULT), Key::Attr("align", "inline-start")];
         if disabled {

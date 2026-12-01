@@ -28,7 +28,11 @@ fn a_horizontal_separator_is_a_full_width_point_in_the_border_token() {
         });
     });
     assert_eq!(rect.size(), vec2(200.0, 1.0), "h-px w-full");
-    assert_eq!(fill, Some(Tokens::light().border), "bg-border");
+    assert_eq!(
+        fill,
+        Some(Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega).border),
+        "bg-border"
+    );
 }
 
 #[test]

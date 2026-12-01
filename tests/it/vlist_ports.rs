@@ -31,7 +31,7 @@ mod stargazers;
 mod chat;
 
 fn driver<A>(app: A, view: View<A>) -> Driver<A> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(640.0, 480.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

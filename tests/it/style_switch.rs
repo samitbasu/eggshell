@@ -100,12 +100,12 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
         let ctx = context(theme, ShadcnStyle::Vega);
         let vega = place(&ctx, controls);
         let vega_style = common::style(&ctx).get(theme).clone();
-        let vega_tokens = Tokens::for_theme(theme).in_style(ShadcnStyle::Vega);
+        let vega_tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
 
         common::set_style(&ctx, ShadcnStyle::Lyra);
         let lyra = place(&ctx, controls);
         let lyra_style = common::style(&ctx).get(theme).clone();
-        let lyra_tokens = Tokens::for_theme(theme).in_style(ShadcnStyle::Lyra);
+        let lyra_tokens = Tokens::for_theme(theme, ShadcnStyle::Lyra);
 
         assert_ne!(
             vega_tokens.control_height(),
@@ -155,10 +155,9 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
 
 #[test]
 fn style_and_theme_colour_are_chosen_independently() {
-    let neutral = |style| Shadcn::light().with_style(style).style();
+    let neutral = |style| Shadcn::light(style).style();
     let blue = |style| {
-        Shadcn::light()
-            .with_style(style)
+        Shadcn::light(style)
             .with_palette(Palette::new().theme(ThemeColor::Blue))
             .style()
     };
@@ -166,7 +165,7 @@ fn style_and_theme_colour_are_chosen_independently() {
         *crate::support::button::classes(style, eggshell_ui::theme::variant::PRIMARY, Size::DEFAULT)
             .paint_classes()
     };
-    for style in ShadcnStyle::ALL {
+    for &style in ShadcnStyle::ALL {
         assert_ne!(
             primary(&neutral(style)),
             primary(&blue(style)),
@@ -243,7 +242,7 @@ fn overflows_in(style: ShadcnStyle, theme: Theme) -> Vec<String> {
 #[test]
 fn every_example_lays_out_without_overflow_under_both_styles() {
     for theme in [Theme::Light, Theme::Dark] {
-        for style in ShadcnStyle::ALL {
+        for &style in ShadcnStyle::ALL {
             let overflowing = overflows_in(style, theme);
             assert!(
                 overflowing.is_empty(),

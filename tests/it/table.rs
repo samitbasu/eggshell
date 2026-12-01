@@ -5,6 +5,7 @@
 use eggshell_ui::owned::table::{self, Align, Column, Stripes};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{Builder, Style, TextStyle, Track, tw};
 use egui::accesskit::Action;
@@ -133,7 +134,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(selection: Selection) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         WINDOW,
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -325,7 +326,7 @@ mod stripe {
     }
 
     fn striped_fills(stripes: Stripes) -> [bool; 5] {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -416,7 +417,7 @@ mod selection {
 
     #[test]
     fn an_app_rule_on_the_selected_row_part_fills_the_selected_row() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -597,7 +598,7 @@ mod misuse {
 
     #[test]
     fn a_row_drops_cells_past_the_columns_and_leaves_missing_ones_blank() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -638,7 +639,7 @@ mod preset {
 
     #[test]
     fn shadcn_draws_its_table() {
-        let preset = Shadcn::for_theme(Theme::Light);
+        let preset = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega);
         let t = &preset.tokens;
         let style = preset.style();
         assert_eq!(header_height(&style), 40.0);
@@ -665,7 +666,7 @@ mod example {
     type Example = Driver<table_example::Invoices>;
 
     fn example() -> Example {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(760.0, 520.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -816,7 +817,7 @@ mod spacing {
     }
 
     fn harness(edit: fn(&mut Style)) -> Driver<fn(&mut Style)> {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut text = tokens.text_role();
         text.line_height = LINE;
         let mut d = support::driver(
@@ -953,7 +954,7 @@ mod groups {
     }
 
     fn harness_of(app: App) -> Driver<App> {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1184,7 +1185,7 @@ mod groups {
         }
 
         fn harness_with(app: App, view: support::View<App>) -> Driver<App> {
-            let tokens = Tokens::for_theme(Theme::Light);
+            let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
             let mut d = support::driver(
                 WINDOW,
                 TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1323,7 +1324,7 @@ mod groups {
         }
 
         fn harness() -> Driver<App> {
-            let tokens = Tokens::for_theme(Theme::Light);
+            let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
             let mut d = support::prepared_driver(
                 WINDOW,
                 TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1408,7 +1409,7 @@ mod groups {
 #[test]
 fn the_table_is_shadcns_with_its_bands_ruled() {
     let mut d = harness(Selection::On);
-    let t = Tokens::for_theme(d.ctx().theme());
+    let t = Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega);
     let head = d.rect(Target::suffix(&cell("Header", 0)));
     assert_eq!(head.height(), 40.0, "h-10");
     let header = d.rect(Target::suffix(&band("Header")));

@@ -474,7 +474,7 @@ mod tests {
             Color32::PLACEHOLDER,
         );
         sheet
-            .resolve(part, keys, &Tokens::light())
+            .resolve(part, keys, &Tokens::light(crate::theme::ShadcnStyle::Vega))
             .text_classes()
             .over(&page)
     }
@@ -511,7 +511,7 @@ mod tests {
     #[test]
     fn a_minor_heading_is_medium_and_muted_and_h6_is_uppercase_and_tracked() {
         let typeset = Typeset::default();
-        let tokens = Tokens::light();
+        let tokens = Tokens::light(crate::theme::ShadcnStyle::Vega);
         let (h4, h5, h6) = (
             heading(&typeset, Level::H4),
             heading(&typeset, Level::H5),
@@ -529,7 +529,7 @@ mod tests {
 
     #[test]
     fn a_minor_heading_has_one_flow_of_the_body_above_it() {
-        let style = Typeset::default().flow(&Tokens::light());
+        let style = Typeset::default().flow(&Tokens::light(crate::theme::ShadcnStyle::Vega));
         for level in [Level::H5, Level::H6] {
             assert!((style.heading(level).margin_top - style.block_gap).abs() < 1e-5);
         }
@@ -544,7 +544,7 @@ mod tests {
         assert_eq!(code.family, FontFamily::Monospace);
         let mut sheet = Sheet::new();
         typeset.write_rules(&mut sheet);
-        let tokens = Tokens::light();
+        let tokens = Tokens::light(crate::theme::ShadcnStyle::Vega);
         let block = sheet.resolve(Part::CodeBlock, &[], &tokens);
         let expected = crate::tw()
             .bg(tokens.muted)
