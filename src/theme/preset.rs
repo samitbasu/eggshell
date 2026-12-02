@@ -127,9 +127,10 @@ impl Shadcn {
     /// - the shadow is `0 4px 12px rgba(0, 0, 0, 0.1)` (styles.css 101);
     /// - the sentence is the toast's title: `font-weight: 500`,
     ///   `line-height: 1.5` (styles.css 141-144);
-    /// - the corners are `cn-toast`'s `rounded-2xl` in Vega and Nova, 1.8
-    ///   times `--radius`, and `rounded-none` in Lyra (`style-vega.css` 1246,
-    ///   `style-nova.css` 1246, `style-lyra.css` 1221);
+    /// - the corners are `cn-toast`'s `rounded-2xl` in Vega, Nova and Rhea,
+    ///   1.8 times `--radius`, and `rounded-none` in Lyra (`style-vega.css`
+    ///   1246, `style-nova.css` 1246, `style-lyra.css` 1221, `style-rhea.css`
+    ///   1269);
     /// - an action's button is sonner's `[data-button]`: filled with
     ///   `--normal-text` under `--normal-bg`, 24 pt tall, `padding 0 8px`,
     ///   4 pt corners, 12 px at weight 500 (styles.css 181-202);
@@ -154,6 +155,8 @@ impl Shadcn {
             ShadcnStyle::Nova => contract::corner(t.radius.lg() * 1.8),
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0,
+            #[cfg(feature = "style-rhea")]
+            ShadcnStyle::Rhea => contract::corner(t.radius.lg() * 1.8),
         };
         notify.shadow = Some(egui::Shadow {
             offset: [0, 4],
@@ -187,8 +190,9 @@ impl Shadcn {
     /// style (`cn-badge` in `style-*.css`): `h-5 gap-1 border
     /// border-transparent px-2 py-0.5 text-xs font-medium`, `pl-1.5` beside a
     /// leading icon and `pr-1.5` before a trailing one, `[&>svg]:size-3`,
-    /// `rounded-4xl` in Vega and Nova (`style-nova.css` 96) and
-    /// `rounded-none` in Lyra, and the base's
+    /// `rounded-4xl` in Vega and Nova (`style-nova.css` 96),
+    /// `rounded-none` in Lyra and `rounded-2xl` in Rhea (`style-rhea.css`
+    /// 556), and the base's
     /// `focus-visible:border-ring focus-visible:ring-[3px] ring-ring/50`. A
     /// chip's hover is the variant's `[a]:hover:` look.
     ///
@@ -281,6 +285,8 @@ impl Shadcn {
             ShadcnStyle::Nova => u8::MAX,
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0,
+            #[cfg(feature = "style-rhea")]
+            ShadcnStyle::Rhea => contract::corner(t.radius.xl2()),
         };
         badge.text = TextSpec {
             size: 12.0,
@@ -294,15 +300,16 @@ impl Shadcn {
     /// The section header and disclosure button look, after shadcn/ui's
     /// Accordion in the preset's style, from `ref/shadcn` (f50887a):
     /// `style-vega.css` 3-17 (`cn-accordion-*`; Nova's and Lyra's are
-    /// `style-nova.css` and `style-lyra.css` 3-17) and
-    /// `bases/radix/ui/accordion.tsx` 41-69:
+    /// `style-nova.css` and `style-lyra.css` 3-17, Rhea's `style-rhea.css`
+    /// 462-480) and `bases/radix/ui/accordion.tsx` 41-69:
     /// - the trigger is `rounded-md py-4 text-sm font-medium hover:underline`
-    ///   in Vega, `rounded-lg py-2.5` in Nova and `rounded-none py-2.5
-    ///   text-xs` in Lyra, with the base's `border border-transparent`,
-    ///   `focus-visible:border-ring` and the style's ring (`ring-3`, `ring-1`
-    ///   in Lyra), and `disabled:opacity-50`;
-    /// - the content's inner block is `pt-0 pb-4` in Vega and `pb-2.5` in
-    ///   Nova and Lyra;
+    ///   in Vega, `rounded-lg py-2.5` in Nova, `rounded-none py-2.5
+    ///   text-xs` in Lyra and `gap-6 p-4` in Rhea, whose accordion is a
+    ///   `rounded-2xl border` box, with the base's `border
+    ///   border-transparent`, `focus-visible:border-ring` and the style's
+    ///   ring (`ring-3`, `ring-1` in Lyra), and `disabled:opacity-50`;
+    /// - the content's inner block is `pt-0 pb-4` in Vega and Rhea and
+    ///   `pb-2.5` in Nova and Lyra;
     /// - the icon is `size-4 ml-auto text-muted-foreground`.
     ///
     /// Three values here are the user's picks from the previous registry's

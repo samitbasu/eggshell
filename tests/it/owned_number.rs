@@ -320,6 +320,7 @@ fn the_halo_is_shadcns_per_style_in_the_ring_colour_at_half() {
         (ShadcnStyle::Vega, 4.0),
         (ShadcnStyle::Nova, 3.0),
         (ShadcnStyle::Lyra, 1.0),
+        (ShadcnStyle::Rhea, 4.0),
     ] {
         let preset = Shadcn::for_theme(Theme::Light, style);
         // The halo a thumb draws is the tokens' (see the test above).

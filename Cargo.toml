@@ -56,6 +56,7 @@ snapshots = ["screenshots", "egui_kittest/snapshot"]
 style-vega = []
 style-nova = []
 style-lyra = []
+style-rhea = []
 # The widgets beyond core's controls, each its own feature.
 # keep sorted
 accordion = ["disclosure"]
@@ -80,6 +81,7 @@ features = [
     "style-vega",
     "style-nova",
     "style-lyra",
+    "style-rhea",
     # keep sorted
     "accordion",
     "alert",
@@ -132,6 +134,7 @@ eggshell-ui = { path = ".", features = [
     "style-vega",
     "style-nova",
     "style-lyra",
+    "style-rhea",
     # keep sorted
     "accordion",
     "alert",

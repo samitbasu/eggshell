@@ -120,6 +120,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             ShadcnStyle::Nova => t,
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t.py(0.8),
+            #[cfg(feature = "style-rhea")]
+            ShadcnStyle::Rhea => t,
         }
     });
     sheet.rule_when(
