@@ -1352,11 +1352,11 @@ fn theme_radius(themes: &str) -> Option<f32> {
 const OFF_BY_DEFAULT: [&str; 1] = ["cn-menu-translucent"];
 
 /// The registry's styles the preset has, as shadcn names their CSS.
-const IMPORTED: [&str; 2] = ["vega", "lyra"];
+const IMPORTED: [&str; 3] = ["vega", "nova", "lyra"];
 
 /// The registry's styles not imported yet (#521). A style in neither list
 /// fails the import, so a new upstream style is not missed.
-const NOT_YET: [&str; 6] = ["nova", "maia", "mira", "luma", "sera", "rhea"];
+const NOT_YET: [&str; 5] = ["maia", "mira", "luma", "sera", "rhea"];
 
 /// The imported styles, in the order of shadcn's registry. Fails if the
 /// registry has a style that is neither imported nor waiting, or lacks one

@@ -1052,10 +1052,6 @@ fn owned_section(name: &str, section: controls_gallery::Section, theme: egui::Th
     owned_section_after(name, section, theme, |_| {});
 }
 
-fn owned_section_lyra(name: &str, section: controls_gallery::Section, theme: egui::Theme) {
-    owned_section_in(ShadcnStyle::Lyra, name, section, theme, |_| {});
-}
-
 /// [`owned_section`] after `act` has driven the harness.
 fn owned_section_after(
     name: &str,
@@ -1376,26 +1372,65 @@ fn kaolin_gallery_in(name: &str, theme: egui::Theme) {
     );
 }
 
+/// The controls gallery's sections, light and dark, in a style.
+macro_rules! styled_sections {
+    ($style:ident: $($light:ident, $dark:ident: $section:ident;)*) => {$(
+        #[test]
+        fn $light() {
+            owned_section_in(ShadcnStyle::$style, stringify!($light), controls_gallery::Section::$section, egui::Theme::Light, |_| {});
+        }
+
+        #[test]
+        fn $dark() {
+            owned_section_in(ShadcnStyle::$style, stringify!($dark), controls_gallery::Section::$section, egui::Theme::Dark, |_| {});
+        }
+    )*};
+}
+
+/// The form example in `style`.
+fn form_styled(style: ShadcnStyle, name: &str, theme: egui::Theme) {
+    let state = form::State {
+        name: "Ada Lovelace".into(),
+        push_alerts: true,
+        language: 1,
+        theme: form::Theme::Dark,
+        marks: vec![form::Mark::Bold, form::Mark::Underline],
+        accent: form::SWATCHES[4],
+        ..Default::default()
+    };
+    snapshot_themed_in(
+        style,
+        name,
+        Vec2::new(760.0, 900.0),
+        (state, form::view, common::base_text_styled(theme, style)),
+        None,
+        (theme, form::prepare),
+    );
+}
+
+/// The chat shell in `style`.
+fn chat_shell_styled(style: ShadcnStyle, name: &str, theme: egui::Theme) {
+    let base = chat_shell::theme::Theme::new(theme).base_text();
+    snapshot_themed_in(
+        style,
+        name,
+        Vec2::new(1200.0, 760.0),
+        (
+            chat_shell::state::App::default(),
+            chat_shell::view::view,
+            base,
+        ),
+        None,
+        (theme, chat_shell::view::prepare),
+    );
+}
+
 /// shadcn's Lyra: square, compact, `text-xs`, a 1 pt ring. The same layouts
 /// as the Vega goldens, switched with no code change.
 mod lyra {
     use super::*;
 
-    macro_rules! lyra_sections {
-        ($($light:ident, $dark:ident: $section:ident;)*) => {$(
-            #[test]
-            fn $light() {
-                owned_section_lyra(stringify!($light), controls_gallery::Section::$section, egui::Theme::Light);
-            }
-
-            #[test]
-            fn $dark() {
-                owned_section_lyra(stringify!($dark), controls_gallery::Section::$section, egui::Theme::Dark);
-            }
-        )*};
-    }
-
-    lyra_sections! {
+    styled_sections! { Lyra:
         controls_gallery_lyra_buttons_light, controls_gallery_lyra_buttons_dark: Buttons;
         controls_gallery_lyra_choices_light, controls_gallery_lyra_choices_dark: Choices;
         controls_gallery_lyra_values_light, controls_gallery_lyra_values_dark: Values;
@@ -1424,64 +1459,88 @@ mod lyra {
         );
     }
 
-    fn form_in(name: &str, theme: egui::Theme) {
-        let state = form::State {
-            name: "Ada Lovelace".into(),
-            push_alerts: true,
-            language: 1,
-            theme: form::Theme::Dark,
-            marks: vec![form::Mark::Bold, form::Mark::Underline],
-            accent: form::SWATCHES[4],
-            ..Default::default()
-        };
-        snapshot_themed_in(
-            ShadcnStyle::Lyra,
-            name,
-            Vec2::new(760.0, 900.0),
-            (
-                state,
-                form::view,
-                common::base_text_styled(theme, ShadcnStyle::Lyra),
-            ),
-            None,
-            (theme, form::prepare),
-        );
-    }
-
     #[test]
     fn form_lyra() {
-        form_in("form_lyra", egui::Theme::Light);
+        form_styled(ShadcnStyle::Lyra, "form_lyra", egui::Theme::Light);
     }
 
     #[test]
     fn form_lyra_dark() {
-        form_in("form_lyra_dark", egui::Theme::Dark);
-    }
-
-    fn chat_shell_lyra(name: &str, theme: egui::Theme) {
-        let base = chat_shell::theme::Theme::new(theme).base_text();
-        snapshot_themed_in(
-            ShadcnStyle::Lyra,
-            name,
-            Vec2::new(1200.0, 760.0),
-            (
-                chat_shell::state::App::default(),
-                chat_shell::view::view,
-                base,
-            ),
-            None,
-            (theme, chat_shell::view::prepare),
-        );
+        form_styled(ShadcnStyle::Lyra, "form_lyra_dark", egui::Theme::Dark);
     }
 
     #[test]
     fn chat_shell_lyra_light() {
-        chat_shell_lyra("chat_shell_lyra_light", egui::Theme::Light);
+        chat_shell_styled(
+            ShadcnStyle::Lyra,
+            "chat_shell_lyra_light",
+            egui::Theme::Light,
+        );
     }
 
     #[test]
     fn chat_shell_lyra_dark() {
-        chat_shell_lyra("chat_shell_lyra_dark", egui::Theme::Dark);
+        chat_shell_styled(ShadcnStyle::Lyra, "chat_shell_lyra_dark", egui::Theme::Dark);
+    }
+}
+
+/// shadcn's Nova: Vega's text with `h-8` controls, less padding, flat
+/// controls and `rounded-lg` corners. The same layouts as the Vega goldens,
+/// switched with no code change.
+mod nova {
+    use super::*;
+
+    styled_sections! { Nova:
+        controls_gallery_nova_buttons_light, controls_gallery_nova_buttons_dark: Buttons;
+        controls_gallery_nova_choices_light, controls_gallery_nova_choices_dark: Choices;
+        controls_gallery_nova_values_light, controls_gallery_nova_values_dark: Values;
+        controls_gallery_nova_labels_light, controls_gallery_nova_labels_dark: Labels;
+    }
+
+    /// The text edits of the cells section, whose computed and drawn rects
+    /// must agree under Nova.
+    #[test]
+    fn controls_gallery_nova_cells() {
+        gallery_styled(
+            ShadcnStyle::Nova,
+            "controls_gallery_nova_cells",
+            200.0,
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn controls_gallery_nova_cells_dark() {
+        gallery_styled(
+            ShadcnStyle::Nova,
+            "controls_gallery_nova_cells_dark",
+            200.0,
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
+    fn form_nova() {
+        form_styled(ShadcnStyle::Nova, "form_nova", egui::Theme::Light);
+    }
+
+    #[test]
+    fn form_nova_dark() {
+        form_styled(ShadcnStyle::Nova, "form_nova_dark", egui::Theme::Dark);
+    }
+
+    #[test]
+    fn chat_shell_nova_light() {
+        chat_shell_styled(
+            ShadcnStyle::Nova,
+            "chat_shell_nova_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn chat_shell_nova_dark() {
+        chat_shell_styled(ShadcnStyle::Nova, "chat_shell_nova_dark", egui::Theme::Dark);
     }
 }
 
@@ -2537,6 +2596,11 @@ fn slider_thumb_halo_lyra() {
     slider_thumb_halo(ShadcnStyle::Lyra, "slider_thumb_halo_lyra");
 }
 
+#[test]
+fn slider_thumb_halo_nova() {
+    slider_thumb_halo(ShadcnStyle::Nova, "slider_thumb_halo_nova");
+}
+
 /// Whether the swatch picker is drawn with its popover open.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Picker {
@@ -3224,10 +3288,7 @@ mod alert {
     ];
 
     fn name(what: &str, style: ShadcnStyle, theme: egui::Theme) -> String {
-        let style = match style {
-            ShadcnStyle::Vega => "vega",
-            ShadcnStyle::Lyra => "lyra",
-        };
+        let style = style.name().to_lowercase();
         let theme = match theme {
             egui::Theme::Light => "light",
             egui::Theme::Dark => "dark",
@@ -3395,10 +3456,14 @@ mod alert {
         alert_looks_vega_dark: looks, Vega, Dark;
         alert_looks_lyra_light: looks, Lyra, Light;
         alert_looks_lyra_dark: looks, Lyra, Dark;
+        alert_looks_nova_light: looks, Nova, Light;
+        alert_looks_nova_dark: looks, Nova, Dark;
         alert_shapes_vega_light: shapes, Vega, Light;
         alert_shapes_vega_dark: shapes, Vega, Dark;
         alert_shapes_lyra_light: shapes, Lyra, Light;
         alert_shapes_lyra_dark: shapes, Lyra, Dark;
+        alert_shapes_nova_light: shapes, Nova, Light;
+        alert_shapes_nova_dark: shapes, Nova, Dark;
     }
 }
 
@@ -3410,10 +3475,7 @@ mod menubar {
     const VIEW: &str = "/Page/Bar/View";
 
     fn name(what: &str, style: ShadcnStyle, theme: egui::Theme) -> String {
-        let style = match style {
-            ShadcnStyle::Vega => "vega",
-            ShadcnStyle::Lyra => "lyra",
-        };
+        let style = style.name().to_lowercase();
         let theme = match theme {
             egui::Theme::Light => "light",
             egui::Theme::Dark => "dark",
@@ -3517,18 +3579,26 @@ mod menubar {
         menubar_closed_vega_dark: closed, Vega, Dark;
         menubar_closed_lyra_light: closed, Lyra, Light;
         menubar_closed_lyra_dark: closed, Lyra, Dark;
+        menubar_closed_nova_light: closed, Nova, Light;
+        menubar_closed_nova_dark: closed, Nova, Dark;
         menubar_submenu_vega_light: submenu, Vega, Light;
         menubar_submenu_vega_dark: submenu, Vega, Dark;
         menubar_submenu_lyra_light: submenu, Lyra, Light;
         menubar_submenu_lyra_dark: submenu, Lyra, Dark;
+        menubar_submenu_nova_light: submenu, Nova, Light;
+        menubar_submenu_nova_dark: submenu, Nova, Dark;
         menubar_marks_vega_light: marks, Vega, Light;
         menubar_marks_vega_dark: marks, Vega, Dark;
         menubar_marks_lyra_light: marks, Lyra, Light;
         menubar_marks_lyra_dark: marks, Lyra, Dark;
+        menubar_marks_nova_light: marks, Nova, Light;
+        menubar_marks_nova_dark: marks, Nova, Dark;
         menubar_focused_vega_light: focused, Vega, Light;
         menubar_focused_vega_dark: focused, Vega, Dark;
         menubar_focused_lyra_light: focused, Lyra, Light;
         menubar_focused_lyra_dark: focused, Lyra, Dark;
+        menubar_focused_nova_light: focused, Nova, Light;
+        menubar_focused_nova_dark: focused, Nova, Dark;
     }
 }
 
@@ -3624,10 +3694,7 @@ mod navigation_menu {
     }
 
     fn name(what: &str, style: ShadcnStyle, theme: egui::Theme) -> String {
-        let style = match style {
-            ShadcnStyle::Vega => "vega",
-            ShadcnStyle::Lyra => "lyra",
-        };
+        let style = style.name().to_lowercase();
         let theme = match theme {
             egui::Theme::Light => "light",
             egui::Theme::Dark => "dark",
@@ -3712,17 +3779,25 @@ mod navigation_menu {
         navigation_menu_closed_vega_dark: closed, Vega, Dark;
         navigation_menu_closed_lyra_light: closed, Lyra, Light;
         navigation_menu_closed_lyra_dark: closed, Lyra, Dark;
+        navigation_menu_closed_nova_light: closed, Nova, Light;
+        navigation_menu_closed_nova_dark: closed, Nova, Dark;
         navigation_menu_open_vega_light: open, Vega, Light;
         navigation_menu_open_vega_dark: open, Vega, Dark;
         navigation_menu_open_lyra_light: open, Lyra, Light;
         navigation_menu_open_lyra_dark: open, Lyra, Dark;
+        navigation_menu_open_nova_light: open, Nova, Light;
+        navigation_menu_open_nova_dark: open, Nova, Dark;
         navigation_menu_icons_vega_light: icons, Vega, Light;
         navigation_menu_icons_vega_dark: icons, Vega, Dark;
         navigation_menu_icons_lyra_light: icons, Lyra, Light;
         navigation_menu_icons_lyra_dark: icons, Lyra, Dark;
+        navigation_menu_icons_nova_light: icons, Nova, Light;
+        navigation_menu_icons_nova_dark: icons, Nova, Dark;
         navigation_menu_indicator_vega_light: indicator, Vega, Light;
         navigation_menu_indicator_vega_dark: indicator, Vega, Dark;
         navigation_menu_indicator_lyra_light: indicator, Lyra, Light;
         navigation_menu_indicator_lyra_dark: indicator, Lyra, Dark;
+        navigation_menu_indicator_nova_light: indicator, Nova, Light;
+        navigation_menu_indicator_nova_dark: indicator, Nova, Dark;
     }
 }

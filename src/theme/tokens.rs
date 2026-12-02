@@ -3,7 +3,7 @@ use crate::{TextSpec, Weight};
 use egui::{Color32, Shadow, Theme, Vec2, vec2};
 
 use super::palette::{Palette, Scheme};
-use super::styles::{Elevation, HoverSurface, ShadcnStyle};
+use super::styles::{ControlRadius, Elevation, HoverSurface, ShadcnStyle};
 use super::{ContrastPair, FontSet};
 
 /// A colour from `0xRRGGBB`.
@@ -127,6 +127,9 @@ pub struct Tokens {
     pub hover_surface: HoverSurface,
     /// Whether controls are shadowed.
     pub elevation: Elevation,
+    /// The step of [`radius`](Self::radius) controls of the default size
+    /// are rounded at.
+    pub control_radius: ControlRadius,
     /// A switch's track (`h-[1.15rem] w-8`).
     pub switch_track: Vec2,
     /// TODO(prose): a switch's thumb diameter at the default track in spacing units (`size-4`).
@@ -267,6 +270,7 @@ impl Tokens {
             item_padding: Vec2::ZERO,
             hover_surface: HoverSurface::Accent,
             elevation: Elevation::Raised,
+            control_radius: ControlRadius::Md,
             switch_track: vec2(32.0, 18.4),
             switch_thumb: 4.0,
             slider_thumb: 0.0,
@@ -340,9 +344,18 @@ impl Tokens {
         }
     }
 
-    /// `rounded-md`: the radius of buttons, inputs and selects.
+    /// `rounded-md`.
     pub fn radius_md(&self) -> u8 {
         corner(self.radius.md())
+    }
+
+    /// The radius of buttons, toggles, inputs and selects of the default
+    /// size: [`control_radius`](Self::control_radius)'s step.
+    pub fn radius_control(&self) -> u8 {
+        match self.control_radius {
+            ControlRadius::Md => self.radius_md(),
+            ControlRadius::Lg => self.radius_lg(),
+        }
     }
 
     /// `rounded-sm`.

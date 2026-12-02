@@ -141,9 +141,11 @@ fn harness(theme: Theme, view: support::View<App>) -> Harn {
     harness_with(theme, ShadcnStyle::Vega, |_| {}, view)
 }
 
-const COMBINATIONS: [(Theme, ShadcnStyle); 4] = [
+const COMBINATIONS: [(Theme, ShadcnStyle); 6] = [
     (Theme::Light, ShadcnStyle::Vega),
     (Theme::Dark, ShadcnStyle::Vega),
+    (Theme::Light, ShadcnStyle::Nova),
+    (Theme::Dark, ShadcnStyle::Nova),
     (Theme::Light, ShadcnStyle::Lyra),
     (Theme::Dark, ShadcnStyle::Lyra),
 ];

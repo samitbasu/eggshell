@@ -54,6 +54,7 @@ snapshots = ["screenshots", "egui_kittest/snapshot"]
 # separate choice (`fonts`).
 # keep in shadcn's order
 style-vega = []
+style-nova = []
 style-lyra = []
 # The widgets beyond core's controls, each its own feature.
 # keep sorted
@@ -77,6 +78,7 @@ tabs = []
 [package.metadata.docs.rs]
 features = [
     "style-vega",
+    "style-nova",
     "style-lyra",
     # keep sorted
     "accordion",
@@ -128,6 +130,7 @@ eggshell-examples = { path = "eggshell-examples" }
 eggshell-ui = { path = ".", features = [
     "driver",
     "style-vega",
+    "style-nova",
     "style-lyra",
     # keep sorted
     "accordion",
