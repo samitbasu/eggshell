@@ -116,6 +116,22 @@ so lavapipe is needed there too.
 - `--filter NAME` runs only the goldens whose test name starts with `NAME` (they live in the `snapshots` module of the `it` test binary, so `NAME` is matched after `snapshots::`).
 - `--clean` deletes the stray `.new.png` and `.diff.png` files.
 
+## Styles
+
+Each of shadcn's styles is its own cargo feature, and none is on by default:
+an application names the ones it ships, and compiles only those.
+
+```toml
+eggshell-ui = { version = "0.1", features = ["style-vega"] }
+```
+
+The features are `style-vega` and `style-lyra`. With none enabled the build
+stops with an error asking for one. `ShadcnStyle::ALL` lists the enabled
+styles, and every constructor of the preset (`Shadcn::themed`,
+`Shadcn::light`, `Tokens::for_theme`, …) takes the style to draw in. A style
+does not bring its font: each `ShadcnStyle` variant names the font shadcn
+designed it for, and the font is chosen separately (below).
+
 ## Fonts
 
 With the default `fonts` feature the preset bundles **Geist**, shadcn's

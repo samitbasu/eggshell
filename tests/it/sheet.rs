@@ -255,7 +255,10 @@ fn a_preset_hands_out_the_sheet_of_each_theme_at_the_base_layer() {
     assert_eq!(themed.light.sheet.layer(), eggshell_ui::sheet::Layer::Base);
     assert_eq!(themed.dark.sheet.layer(), eggshell_ui::sheet::Layer::Base);
     assert_eq!(
-        eggshell_ui::Style::default().sheet.layer(),
+        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega)
+            .style()
+            .sheet
+            .layer(),
         eggshell_ui::sheet::Layer::Base
     );
 }

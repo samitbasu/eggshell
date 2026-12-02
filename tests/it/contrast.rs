@@ -4,6 +4,7 @@
 //! reported, not checked. Then the warning `Shadcn::apply` gives in a debug
 //! build for other colours.
 
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::Themed;
@@ -15,7 +16,8 @@ use eggshell_ui::{Builder, LayoutState, Problem};
 use egui::{Color32, Context, Theme};
 
 fn tokens(theme: Theme, base: BaseColor, colour: ThemeColor) -> Tokens {
-    Tokens::for_theme(theme).with_palette(Palette::new().base(base).theme(colour))
+    Tokens::for_theme(theme, ShadcnStyle::Vega)
+        .with_palette(Palette::new().base(base).theme(colour))
 }
 
 fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
@@ -132,7 +134,7 @@ fn applied(preset: &Shadcn) -> Context {
 
 /// Light tokens whose primary button label is grey on grey.
 fn low_contrast() -> Shadcn {
-    let mut preset = Shadcn::light();
+    let mut preset = Shadcn::light(ShadcnStyle::Vega);
     preset.tokens.primary = Color32::from_rgb(0x33, 0x33, 0x33);
     preset.tokens.primary_foreground = Color32::from_rgb(0x55, 0x55, 0x55);
     preset
@@ -141,11 +143,12 @@ fn low_contrast() -> Shadcn {
 #[test]
 fn the_default_themes_and_every_palette_warn_of_nothing() {
     for (theme, base, colour) in every_combination() {
-        let preset = Shadcn::for_theme(theme).with_palette(Palette::new().base(base).theme(colour));
+        let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
+            .with_palette(Palette::new().base(base).theme(colour));
         assert_no_reports(&applied(&preset));
     }
-    assert_no_reports(&applied(&Shadcn::light()));
-    assert_no_reports(&applied(&Shadcn::dark()));
+    assert_no_reports(&applied(&Shadcn::light(ShadcnStyle::Vega)));
+    assert_no_reports(&applied(&Shadcn::dark(ShadcnStyle::Vega)));
 }
 
 #[test]

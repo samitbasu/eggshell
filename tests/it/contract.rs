@@ -4,6 +4,7 @@
 use eggshell_ui::contract::{Keyed, Size, Variant};
 use eggshell_ui::testing::{Headless, assert_no_reports, assert_reported};
 use eggshell_ui::theme::Shadcn;
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::{Builder, Problem, Style};
 use egui::{Color32, Theme, vec2};
 
@@ -117,7 +118,10 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
 fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
     let mut styles = Vec::new();
     for theme in [Theme::Light, Theme::Dark] {
-        styles.push((format!("{theme:?}"), Shadcn::for_theme(theme).style()));
+        styles.push((
+            format!("{theme:?}"),
+            Shadcn::for_theme(theme, ShadcnStyle::Vega).style(),
+        ));
     }
     for (which, style) in styles {
         let all = disabled_colours(&style);
@@ -163,7 +167,7 @@ fn a_disabled_colour_is_half_way_to_the_surface_it_sits_on() {
 /// shows.
 #[test]
 fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
-    let mut style = Style::default();
+    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
     let c = |n: u8| Color32::from_rgb(n, n, n);
     let mut input = style.input.clone();
     input.sizes = eggshell_ui::contract::Keyed::new(
@@ -221,7 +225,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
 #[test]
 fn the_input_frame_is_drawn_from_the_sheets_rule() {
     use eggshell_ui::owned::input;
-    let mut style = Style::default();
+    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
     style.sheet.as_app().rule(input::Part::Root, |t, _| {
         t.bg(Color32::from_rgb(1, 2, 3))
             .border_color(Color32::from_rgb(4, 5, 6))

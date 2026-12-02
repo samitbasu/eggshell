@@ -13,7 +13,7 @@ use egui::Color32;
 /// ```
 /// use eggshell_ui::owned::badge::Style;
 ///
-/// let mut style = eggshell_ui::Style::default();
+/// let mut style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
 /// let mut look = style.badge.clone();
 /// look.height = 24.0;
 /// style.badge = look;

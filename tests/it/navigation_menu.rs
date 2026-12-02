@@ -4,6 +4,7 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::testing::{Driver, Focused, Target};
 use eggshell_ui::theme::Tokens;
@@ -65,7 +66,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness_with(app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::prepared_driver(
         vec2(700.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -578,7 +579,7 @@ fn tab_round_the_page_passes_a_hover_opened_panel_by() {
 
 /// A harness whose motion runs, as in an application.
 fn moving() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(700.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

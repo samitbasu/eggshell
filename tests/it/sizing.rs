@@ -127,13 +127,13 @@ struct Tweaked {
     style: std::sync::Arc<eggshell_ui::Style>,
 }
 
-/// The tweak's context and style: the preset's, else the default. A field is drawn with the style's input section mapped onto
+/// The tweak's context and style: the preset's, else Vega's light one. A field is drawn with the style's input section mapped onto
 /// its `Ui`, as the library draws its text edits.
 fn context(tweak: &Tweak) -> Tweaked {
     let ctx = Context::default();
     let preset = tweak.preset.map(|(theme, style)| {
         ctx.set_theme(theme);
-        let style = Shadcn::for_theme(theme).with_style(style).style();
+        let style = Shadcn::for_theme(theme, style).style();
         ctx.style_mut_of(theme, |egui| style.egui_style(theme, egui));
         for font in &style.fonts {
             ctx.add_font(font.clone());
@@ -143,7 +143,7 @@ fn context(tweak: &Tweak) -> Tweaked {
     ctx.global_style_mut(tweak.apply);
     ctx.run_ui(egui::RawInput::default(), |_| {})
         .drop_without_applying_deltas();
-    let style = preset.unwrap_or_default();
+    let style = preset.unwrap_or_else(|| Shadcn::light(ShadcnStyle::Vega).style());
     Tweaked {
         ctx,
         style: std::sync::Arc::new(style),

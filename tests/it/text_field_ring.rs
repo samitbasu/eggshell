@@ -59,7 +59,7 @@ fn focused(theme: Theme) -> H {
 #[test]
 fn a_focused_field_is_ringed_and_bordered_in_the_ring_colour() {
     for theme in [Theme::Light, Theme::Dark] {
-        let tokens = Shadcn::for_theme(theme).tokens;
+        let tokens = Shadcn::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega).tokens;
         let d = focused(theme);
         let rect = d.rect(Target::suffix(FIELD));
         assert!(

@@ -215,7 +215,7 @@ fn next_version() -> u64 {
 ///     }
 /// }
 ///
-/// let tokens = Tokens::light();
+/// let tokens = Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
 /// let mut sheet = Sheet::new();
 /// sheet
 ///     .rule(Chip, |t, _| t.px(2.0).rounded_md())
@@ -317,7 +317,7 @@ impl Sheet {
     ///     }
     /// }
     ///
-    /// let tokens = Tokens::light();
+    /// let tokens = Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let mut sheet = Sheet::new();
     /// sheet.rule(Chip, |t, _| t.px(2.0).gap(1.0));
     /// sheet.as_app().replace(Chip, |t, _| t.px(4.0));
@@ -548,7 +548,7 @@ mod tests {
     }
 
     fn tokens() -> Tokens {
-        Tokens::light()
+        Tokens::light(crate::theme::ShadcnStyle::Vega)
     }
 
     const WIDE: Variant = Variant("wide");

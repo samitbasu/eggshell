@@ -229,7 +229,7 @@ const BAR_HEIGHT: f32 = 44.0;
 /// default, light and dark.
 pub fn shadcn() -> Themed<Arc<eggshell_ui::Style>> {
     eggshell_ui::theme::Shadcn::themed(
-        eggshell_ui::theme::ShadcnStyle::default(),
+        eggshell_ui::theme::ShadcnStyle::Vega,
         eggshell_ui::theme::Palette::new(),
     )
 }

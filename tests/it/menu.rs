@@ -975,7 +975,7 @@ mod look {
     use eggshell_ui::theme::Tokens;
 
     fn tokens(d: &Driver<App>) -> Tokens {
-        Tokens::for_theme(d.ctx().theme())
+        Tokens::for_theme(d.ctx().theme(), eggshell_ui::theme::ShadcnStyle::Vega)
     }
 
     fn glyph_in(d: &Driver<App>, row: &str) -> Option<egui::Rect> {

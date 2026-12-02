@@ -183,7 +183,8 @@ fn a_tooltip_opens_after_its_delay_and_not_after_a_settle() {
 
 /// Both halves of a style whose tooltips wait `delay`.
 fn waiting(delay: Duration) -> Themed<Arc<Style>> {
-    let mut style = Style::default();
+    let mut style =
+        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
     let mut tooltip = style.tooltip.clone();
     tooltip.delay = delay;
     style.tooltip = tooltip;

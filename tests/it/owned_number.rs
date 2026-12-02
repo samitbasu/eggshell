@@ -88,7 +88,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(theme: Theme) -> Driver<App> {
-    let tokens = Tokens::for_theme(theme);
+    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -102,7 +102,7 @@ fn harness(theme: Theme) -> Driver<App> {
 }
 
 fn style(theme: Theme) -> Style {
-    Shadcn::for_theme(theme).style()
+    Shadcn::for_theme(theme, ShadcnStyle::Vega).style()
 }
 
 fn tab_to(d: &mut Driver<App>, path: &str) {
@@ -151,7 +151,7 @@ fn slider_track_range_and_thumb_are_the_styles() {
         );
         assert_eq!(bar.width(), track.width());
         let bar_shape = box_at(&d, bar);
-        let tokens = Tokens::for_theme(theme);
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         // Recorded exception (#132): the input token, not `bg-muted`.
         assert_eq!(bar_shape.fill, tokens.input, "{theme:?}: the input token");
         assert_eq!(bar_shape.corner_radius, egui::CornerRadius::same(u8::MAX));
@@ -317,7 +317,7 @@ fn the_thumb_shows_its_halo_under_the_pointer_and_not_at_rest() {
 #[test]
 fn the_halo_is_shadcns_per_style_in_the_ring_colour_at_half() {
     for (style, width) in [(ShadcnStyle::Vega, 4.0), (ShadcnStyle::Lyra, 1.0)] {
-        let preset = Shadcn::for_theme(Theme::Light).with_style(style);
+        let preset = Shadcn::for_theme(Theme::Light, style);
         // The halo a thumb draws is the tokens' (see the test above).
         assert_eq!(
             preset.tokens.slider_halo, width,
@@ -397,7 +397,7 @@ fn select_trigger_is_an_input_like_box_with_a_value_and_a_chevron() {
     // style-vega.css `.cn-select-trigger`, `.cn-select-trigger-icon`.
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let t = Tokens::for_theme(theme);
+        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let select = style(theme).select.clone();
         let trigger = d.rect(Target::suffix(REGION));
         assert_eq!(trigger.size(), vec2(200.0, 36.0), "h-9");
@@ -457,7 +457,7 @@ fn clicking_the_trigger_opens_the_list_and_clicking_an_option_chooses_it() {
         .expect("the list's box");
     assert_eq!(
         popup.fill,
-        Tokens::for_theme(Theme::Light).popover,
+        Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).popover,
         "the list is drawn in bg-popover"
     );
     assert!(
@@ -530,7 +530,7 @@ fn the_highlighted_option_takes_the_accent_and_no_other_does() {
     // style-vega.css `.cn-select-item`: `focus:bg-accent`.
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let accent = Tokens::for_theme(theme).accent;
+        let accent = Tokens::for_theme(theme, ShadcnStyle::Vega).accent;
         tab_to(&mut d, REGION);
         d.press(Key::ArrowDown).frames(7);
         assert!(is_open(&d), "precondition");
@@ -598,7 +598,7 @@ fn stepper_is_one_bordered_group_with_a_column_of_buttons() {
         let group = d.rect(Target::suffix("/\"count\"/Box"));
         assert_eq!(group.height(), style(theme).tokens.control_height());
         // An input group (input-group.tsx, the stepper's one source).
-        let tokens = Tokens::for_theme(theme);
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let shape = box_at(&d, group);
         let fill = match theme {
             Theme::Light => egui::Color32::TRANSPARENT,
@@ -650,7 +650,7 @@ fn a_focused_stepper_rings_the_group_and_never_crosses_a_button() {
         assert_eq!(ring.stroke.width, 3.0);
         assert_eq!(
             box_at(&d, group).stroke.color,
-            Tokens::for_theme(theme).ring,
+            Tokens::for_theme(theme, ShadcnStyle::Vega).ring,
             "the group's border takes the ring colour (border-ring)"
         );
         for path in [UP, DOWN] {
@@ -678,7 +678,7 @@ fn a_focused_stepper_rings_the_group_and_never_crosses_a_button() {
 fn a_disabled_stepper_fades_as_a_whole() {
     let d = harness(Theme::Light);
     let group = box_at(&d, d.rect(Target::suffix("/\"fixed\"/Box")));
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     assert_eq!(
         group.stroke.color,
         tokens.input.gamma_multiply(0.5),
@@ -890,7 +890,7 @@ fn narrow_select(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn option_width(window: f32, option: &str) -> f32 {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(window, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -927,7 +927,7 @@ fn the_select_list_is_as_wide_as_its_options_not_the_window() {
 /// The slider draws from the style's sheet: an App rule restyles its range.
 #[test]
 fn an_app_rule_restyles_a_sliders_range() {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -955,7 +955,7 @@ fn an_app_rule_restyles_a_sliders_range() {
 /// an App rule restyles its thumb.
 #[test]
 fn an_app_rule_restyles_a_disabled_sliders_thumb() {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -981,7 +981,7 @@ fn an_app_rule_restyles_a_disabled_sliders_thumb() {
 /// restyles its group.
 #[test]
 fn an_app_rule_restyles_a_steppers_group() {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -2,6 +2,7 @@
 //! after its face, through the real layout and draw path.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::{Size, Themed, Variant};
@@ -83,8 +84,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver(faded: bool) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
-    let mut style = Shadcn::for_theme(Theme::Light).style();
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let mut style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     if faded {
         style.sheet.as_app().rule_when(
             button::Part::Root,
@@ -124,7 +125,7 @@ fn an_absolute_child_is_placed_inside_the_buttons_border() {
     let d = driver(false);
     let button = d.rect(Target::suffix("/\"abs\""));
     let bar = d.rect(Target::suffix("/\"abs\"/\"bar\""));
-    let style = Shadcn::for_theme(Theme::Light).style();
+    let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     let border = style
         .sheet
         .resolve(
@@ -228,7 +229,7 @@ fn a_child_is_clipped_where_the_button_is() {
             },
         );
     }
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(300.0, 100.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

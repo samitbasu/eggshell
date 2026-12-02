@@ -2,6 +2,7 @@
 //! (`registry/themes.ts`, a copy of the registry's file), converted from
 //! oklch to sRGB, under the preset's documented departures.
 
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, Tokens};
 use egui::{Color32, Theme};
 use std::collections::BTreeMap;
@@ -140,7 +141,7 @@ fn every_pair_is_the_registry_s_under_the_documented_departures() {
     for base in BaseColor::ALL {
         for theme_color in ThemeColor::ALL {
             for theme in [Theme::Light, Theme::Dark] {
-                let tokens = Tokens::for_theme(theme)
+                let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega)
                     .with_palette(Palette::new().base(base).theme(theme_color));
                 let pick = |(light, dark): &(Vars, Vars)| match theme {
                     Theme::Light => light.clone(),
@@ -178,7 +179,8 @@ fn every_pair_is_the_registry_s_under_the_documented_departures() {
 #[test]
 fn the_charts_follow_the_theme_colour() {
     for theme in [Theme::Light, Theme::Dark] {
-        let teal = Tokens::for_theme(theme).with_palette(Palette::new().theme(ThemeColor::Teal));
+        let teal = Tokens::for_theme(theme, ShadcnStyle::Vega)
+            .with_palette(Palette::new().theme(ThemeColor::Teal));
         assert_eq!(
             [teal.chart_1, teal.chart_5],
             [
@@ -186,7 +188,7 @@ fn the_charts_follow_the_theme_colour() {
                 Color32::from_rgb(0x00, 0x5f, 0x5a)
             ],
         );
-        let neutral = Tokens::for_theme(theme);
+        let neutral = Tokens::for_theme(theme, ShadcnStyle::Vega);
         assert_eq!(
             neutral.chart_2,
             Color32::from_rgb(0x73, 0x73, 0x73),

@@ -3,6 +3,7 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, Tokens};
@@ -56,7 +57,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::prepared_driver(
         vec2(500.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -171,10 +172,10 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_restyles_it() {
     assert_eq!(shape.stroke.width, 0.0, "a ring, not the widget's border");
     assert_eq!(
         shape.fill,
-        Tokens::for_theme(d.ctx().theme()).popover,
+        Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega).popover,
         "bg-popover"
     );
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     // The plain driver: a prepared one sets the context's style each frame.
     let mut d = support::driver(
         vec2(500.0, 400.0),
