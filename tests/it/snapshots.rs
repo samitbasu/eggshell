@@ -197,6 +197,10 @@ mod flex_scroll;
 mod image_gallery;
 
 #[allow(dead_code, reason = "the example's main is not run here")]
+#[path = "../../examples/notify.rs"]
+mod notify_example;
+
+#[allow(dead_code, reason = "the example's main is not run here")]
 #[path = "../../examples/crate_ui.rs"]
 mod crate_ui;
 
@@ -3725,4 +3729,98 @@ mod navigation_menu {
         navigation_menu_indicator_lyra_light: indicator, Lyra, Light;
         navigation_menu_indicator_lyra_dark: indicator, Lyra, Dark;
     }
+}
+
+/// The notify example with one notice posted: its two actions and its ×,
+/// at rest or with `focused` reached by Tab.
+fn notice_in(name: &str, style: ShadcnStyle, theme: egui::Theme, focused: Option<&str>) {
+    use eggshell_ui::testing::Target;
+    report_renderer();
+    let mut d = support::driver(
+        Vec2::new(760.0, 140.0),
+        common::base_text_styled(theme, style),
+        notify_example::State::default(),
+        notify_example::view,
+    )
+    .theme(theme)
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    support::set_page(&d, support::Page::Themed);
+    d.set_style(eggshell_ui::theme::Shadcn::themed(
+        style,
+        eggshell_ui::theme::Palette::new(),
+    ));
+    d.frames(2);
+    d.click(Target::role(egui::accesskit::Role::Button, "Post notice"));
+    d.hover(egui::pos2(755.0, 135.0));
+    d.advance(std::time::Duration::from_millis(800));
+    if let Some(focused) = focused {
+        d.tab_to(Target::suffix(focused));
+        let path = support::focused_path(&d).expect("something has focus");
+        assert!(path.ends_with(focused), "focus is on {path}");
+    }
+    d.advance(std::time::Duration::from_millis(400));
+    d.harness_mut().snapshot(name);
+}
+
+const NOTICE_ACTION: &str = "/NoticeId(1)/(\"action\", 0)";
+
+#[test]
+fn notify_notice_light() {
+    notice_in(
+        "notify_notice_light",
+        ShadcnStyle::Vega,
+        egui::Theme::Light,
+        None,
+    );
+}
+
+#[test]
+fn notify_notice_dark() {
+    notice_in(
+        "notify_notice_dark",
+        ShadcnStyle::Vega,
+        egui::Theme::Dark,
+        None,
+    );
+}
+
+#[test]
+fn notify_notice_action_focused_light() {
+    notice_in(
+        "notify_notice_action_focused_light",
+        ShadcnStyle::Vega,
+        egui::Theme::Light,
+        Some(NOTICE_ACTION),
+    );
+}
+
+#[test]
+fn notify_notice_action_focused_dark() {
+    notice_in(
+        "notify_notice_action_focused_dark",
+        ShadcnStyle::Vega,
+        egui::Theme::Dark,
+        Some(NOTICE_ACTION),
+    );
+}
+
+#[test]
+fn notify_notice_lyra_light() {
+    notice_in(
+        "notify_notice_lyra_light",
+        ShadcnStyle::Lyra,
+        egui::Theme::Light,
+        None,
+    );
+}
+
+#[test]
+fn notify_notice_lyra_dark() {
+    notice_in(
+        "notify_notice_lyra_dark",
+        ShadcnStyle::Lyra,
+        egui::Theme::Dark,
+        None,
+    );
 }
