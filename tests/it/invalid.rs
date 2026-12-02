@@ -6,6 +6,7 @@
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Icon, TextStyle, icons, tw};
 use egui::accesskit::Invalid;
@@ -83,7 +84,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn harness(theme: Theme) -> Driver<()> {
-    let tokens = Tokens::for_theme(theme);
+    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 1000.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -113,7 +114,7 @@ fn invalid_said(d: &Driver<()>, name: &str) -> (Option<Invalid>, Option<String>)
 fn an_invalid_text_field_has_a_destructive_border_and_ring() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let tokens = Tokens::for_theme(theme);
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         assert_ne!(
             border(&d, r#"/"plain""#),
             tokens.destructive,
@@ -141,7 +142,7 @@ fn an_invalid_text_field_has_a_destructive_border_and_ring() {
 fn an_input_group_turns_destructive_because_its_child_is_invalid() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let tokens = Tokens::for_theme(theme);
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         assert_ne!(
             border(&d, r#"/"search""#),
             tokens.destructive,
@@ -158,7 +159,7 @@ fn an_input_group_turns_destructive_because_its_child_is_invalid() {
 #[test]
 fn a_disabled_invalid_field_keeps_its_disabled_look_but_is_reported_invalid() {
     let d = harness(Theme::Light);
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     assert_ne!(border(&d, r#"/"off""#), tokens.destructive);
     assert!(ring_at(&d, d.rect(Target::suffix(r#"/"off""#))).is_none());
     assert_eq!(
@@ -170,7 +171,7 @@ fn a_disabled_invalid_field_keeps_its_disabled_look_but_is_reported_invalid() {
 #[test]
 fn a_refused_invalid_control_keeps_its_disabled_look_and_says_both_why() {
     let d = harness(Theme::Light);
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     assert_ne!(border(&d, r#"/"locked""#), tokens.destructive);
     assert_eq!(
         invalid_said(&d, "Locked"),
@@ -205,7 +206,7 @@ fn looks(container: &str) -> [String; 6] {
 #[test]
 fn every_control_takes_the_invalid_border_and_only_when_invalid() {
     let d = harness(Theme::Light);
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     for (valid, invalid) in looks("valid").iter().zip(looks("invalid").iter()) {
         assert_ne!(border(&d, valid), tokens.destructive, "{valid}");
         assert_eq!(border(&d, invalid), tokens.destructive, "{invalid}");
@@ -232,7 +233,7 @@ fn every_control_tells_assistive_technology_it_is_invalid() {
 #[test]
 fn a_choices_field_label_turns_destructive_when_it_is_invalid() {
     let d = harness(Theme::Light);
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     for (key, label) in [("terms", "terms"), ("news", "news")] {
         let ok = d.rect(Target::suffix(&format!("/\"valid\"/\"{key}\"/Label")));
         let bad = d.rect(Target::suffix(&format!("/\"invalid\"/\"{key}\"/Label")));
@@ -275,7 +276,7 @@ fn hinted(b: &mut Builder<'_, '_, ()>, _: &()) {
 #[test]
 fn a_hint_is_muted_even_in_an_invalid_field() {
     for theme in [Theme::Light, Theme::Dark] {
-        let tokens = Tokens::for_theme(theme);
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(400.0, 300.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),

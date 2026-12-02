@@ -23,7 +23,7 @@ struct App {
 }
 
 fn base() -> TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -145,11 +145,10 @@ fn over(surface: Color32, track: Color32) -> Color32 {
 fn every_track_shows_on_a_section_at_least_as_well_as_on_the_page() {
     let mut worse = Vec::new();
     for theme in [Theme::Light, Theme::Dark] {
-        for look in ShadcnStyle::ALL {
+        for &look in ShadcnStyle::ALL {
             for base in BaseColor::ALL {
                 for colour in ThemeColor::ALL {
-                    let preset = Shadcn::for_theme(theme)
-                        .with_style(look)
+                    let preset = Shadcn::for_theme(theme, look)
                         .with_palette(Palette::new().base(base).theme(colour));
                     let style = preset.style();
                     let section = support::part_at(&style, CardPart::Root, &[])
@@ -289,7 +288,11 @@ fn a_sections_frame_is_shadcns_card_with_the_sections_padding() {
         egui::CornerRadius::same(14),
         "rounded-xl"
     );
-    assert_eq!(drawn.fill, Tokens::for_theme(Theme::Light).card, "bg-card");
+    assert_eq!(
+        drawn.fill,
+        Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).card,
+        "bg-card"
+    );
     let first = rect_of(&harness, GAIN);
     assert_eq!(first.top() - frame.top(), 8.0, "the section's padding");
 }

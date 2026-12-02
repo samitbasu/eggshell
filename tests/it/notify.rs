@@ -3,6 +3,7 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::overlay::Modal;
 use eggshell_ui::owned::notify::{Dismissed, Lifetime, Notice, NoticeId, ScreenAnchor};
@@ -91,7 +92,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 /// A driver that settles with no notices, then posts `app`'s and draws one
 /// frame, so that a dwell starts at a known time.
 fn harness(mut app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let (toast, notices) = (app.toast.take(), std::mem::take(&mut app.notices));
     let mut d = support::driver(
         SIZE,
@@ -370,7 +371,7 @@ fn a_notice_floats_above_an_open_dialog_and_takes_the_pointer() {
 fn the_preset_gives_sonners_notification_look() {
     use eggshell_ui::Weight;
     use eggshell_ui::theme::{Shadcn, ShadcnStyle};
-    let vega = Shadcn::light();
+    let vega = Shadcn::light(ShadcnStyle::Vega);
     let notify = vega.style().notify;
     assert_eq!(notify.fill, vega.tokens.popover, "--normal-bg");
     assert_eq!(notify.border, vega.tokens.border, "--normal-border");
@@ -443,7 +444,7 @@ fn the_preset_gives_sonners_notification_look() {
         shows(&close, Color32::from_gray(248)),
         "gray2 under the pointer"
     );
-    let dark = Shadcn::dark();
+    let dark = Shadcn::dark(ShadcnStyle::Vega);
     let dark_style = dark.style();
     let dark_close = support::part(&dark_style, eggshell_ui::owned::notify::Part::CloseButton);
     assert_eq!(
@@ -455,7 +456,7 @@ fn the_preset_gives_sonners_notification_look() {
         shows(&dark_close, Color32::from_gray(31)),
         "hsl(0 0% 12%) under the pointer"
     );
-    let lyra = Shadcn::light().with_style(ShadcnStyle::Lyra);
+    let lyra = Shadcn::light(ShadcnStyle::Lyra);
     assert_eq!(lyra.style().notify.radius, 0, "rounded-none");
 }
 
@@ -484,7 +485,7 @@ fn a_card_is_the_styles_width_and_a_stack_shows_only_its_newest() {
 /// rule over its look (vega `rounded-2xl`), and an App rule restyles it.
 #[test]
 fn a_notice_card_draws_from_the_sheet() {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         SIZE,
         TextStyle::new(tokens.text_role(), tokens.foreground),

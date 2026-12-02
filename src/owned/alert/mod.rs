@@ -83,7 +83,9 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         // `translate-y-*` has no rest-state class; a top margin moves the
         // icon as far, as nothing grows from it.
         let nudge = match k.style {
+            #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => 0.5,
+            #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0.0,
         };
         t.has_child(Match::glyph(), |b| {
@@ -92,11 +94,15 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         .children(Match::glyph(), |t| t.row_span(2).size(4.0).mt(nudge))
     });
     sheet.rule(Part::Description, |t, k| match k.style {
+        #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t.text_step(k.text.xs).leading_relaxed(),
     });
     sheet.rule(Part::Action, |t, k| match k.style {
+        #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t.top(1.25).right(1.25),
     });
     for (tone, color) in TONES {

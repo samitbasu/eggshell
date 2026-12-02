@@ -37,7 +37,7 @@ impl Style {
     /// use eggshell_ui::Style;
     ///
     /// let mut egui = egui::Style::default();
-    /// let style = Style::default();
+    /// let style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
     /// style.egui_style(egui::Theme::Light, &mut egui);
     /// assert_eq!(egui.visuals.panel_fill, style.tokens.background);
     /// ```

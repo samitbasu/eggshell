@@ -17,7 +17,7 @@ const FRAME: Duration = Duration::from_secs(1);
 struct App;
 
 fn base() -> TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -59,7 +59,7 @@ fn painted_alpha(d: &Driver<App>) -> u8 {
 }
 
 fn muted() -> Color32 {
-    Tokens::for_theme(Theme::Light).muted
+    Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).muted
 }
 
 fn step_to_phase(d: &mut Driver<App>, phase: f64) {
@@ -74,14 +74,14 @@ fn step_to_phase(d: &mut Driver<App>, phase: f64) {
 
 #[test]
 fn the_preset_gives_the_skeleton_shadcns_look() {
-    let light = Shadcn::light();
+    let light = Shadcn::light(ShadcnStyle::Vega);
     let style = light.style();
     let skeleton = style.skeleton.clone();
     assert_eq!(skeleton.fill, light.tokens.muted, "bg-muted");
     assert_eq!(skeleton.radius, light.tokens.radius_md(), "rounded-md");
     assert_eq!(skeleton.period, Duration::from_secs(2), "animate-pulse");
     assert_eq!(f32::from(skeleton.low), 0.5);
-    let lyra = Shadcn::light().with_style(ShadcnStyle::Lyra);
+    let lyra = Shadcn::light(ShadcnStyle::Lyra);
     assert_eq!(lyra.style().skeleton.radius, 0, "rounded-none");
 }
 

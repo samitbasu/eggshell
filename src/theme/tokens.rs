@@ -168,8 +168,8 @@ pub struct Tokens {
 }
 
 impl Tokens {
-    /// The neutral light palette.
-    pub fn light() -> Self {
+    /// The neutral light palette, in `style`.
+    pub fn light(style: ShadcnStyle) -> Self {
         Self {
             destructive: rgb(0xe7000b),
             destructive_foreground: Color32::WHITE,
@@ -180,13 +180,13 @@ impl Tokens {
             info: rgb(0x0069a8),
             info_foreground: rgb(0xfafafa),
             theme: Theme::Light,
-            ..Self::sizes()
+            ..Self::sizes(style)
         }
         .with_palette(Palette::new())
     }
 
-    /// The neutral dark palette.
-    pub fn dark() -> Self {
+    /// The neutral dark palette, in `style`.
+    pub fn dark(style: ShadcnStyle) -> Self {
         Self {
             destructive: rgb(0xff6467),
             destructive_foreground: Color32::WHITE,
@@ -197,22 +197,22 @@ impl Tokens {
             info: rgb(0x00bcff),
             info_foreground: rgb(0x052f4a),
             theme: Theme::Dark,
-            ..Self::sizes()
+            ..Self::sizes(style)
         }
         .with_palette(Palette::new())
     }
 
-    /// The tokens for `theme`.
-    pub fn for_theme(theme: Theme) -> Self {
+    /// The tokens for `theme`, in `style`.
+    pub fn for_theme(theme: Theme, style: ShadcnStyle) -> Self {
         match theme {
-            Theme::Light => Self::light(),
-            Theme::Dark => Self::dark(),
+            Theme::Light => Self::light(style),
+            Theme::Dark => Self::dark(style),
         }
     }
 
-    /// The values the two themes share; its colours are placeholders. The
-    /// sizes are the default style's.
-    fn sizes() -> Self {
+    /// The values the two themes share, in `style`; its colours are
+    /// placeholders.
+    fn sizes(style: ShadcnStyle) -> Self {
         let none = Color32::TRANSPARENT;
         let mut tokens = Self {
             background: none,
@@ -245,7 +245,7 @@ impl Tokens {
             chart_3: none,
             chart_4: none,
             chart_5: none,
-            style: ShadcnStyle::Vega,
+            style,
             spacing: Spacing::DEFAULT,
             radius: Radius::new(0.0),
             text: TextScale::default(),
@@ -305,7 +305,7 @@ impl Tokens {
             accepted_contrast: Vec::new(),
             theme: Theme::Light,
         };
-        ShadcnStyle::Vega.shape(&mut tokens);
+        style.shape(&mut tokens);
         tokens
     }
 

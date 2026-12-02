@@ -67,7 +67,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(app: App) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
     let mut harness = support::harness(
         vec2(400.0, 240.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

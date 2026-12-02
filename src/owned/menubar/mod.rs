@@ -114,7 +114,9 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         let focus = k.focus();
         let t = t.focus(|p| p.ring(focus.width, focus.color));
         match k.style {
+            #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => t,
+            #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t.py(0.8),
         }
     });

@@ -96,7 +96,9 @@ pub(crate) fn menu_part(
 #[cfg(any(feature = "hover-card", feature = "notify", feature = "skeleton"))]
 pub(crate) fn radius(k: &crate::theme::Tokens) -> u8 {
     match k.style {
+        #[cfg(feature = "style-vega")]
         crate::theme::ShadcnStyle::Vega => k.radius_md(),
+        #[cfg(feature = "style-lyra")]
         crate::theme::ShadcnStyle::Lyra => 0,
     }
 }

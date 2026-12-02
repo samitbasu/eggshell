@@ -50,7 +50,7 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

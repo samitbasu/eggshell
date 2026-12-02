@@ -2,6 +2,7 @@
 //! drops, auto-scroll) through the real path: pointer events, hit testing,
 //! the gesture, the layout and the draw.
 
+use eggshell_ui::theme::ShadcnStyle;
 use std::path::PathBuf;
 
 use eggshell_ui::testing::{Driver, Timeline};
@@ -892,8 +893,12 @@ fn the_drag_chip_wears_the_tooltip_look_in_both_themes() {
             fills[0]
         );
         let (primary_in_light, primary_in_dark) = (
-            eggshell_ui::theme::Shadcn::light().tokens.primary,
-            eggshell_ui::theme::Shadcn::dark().tokens.primary,
+            eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
+                .tokens
+                .primary,
+            eggshell_ui::theme::Shadcn::dark(ShadcnStyle::Vega)
+                .tokens
+                .primary,
         );
         assert_ne!(
             primary_in_light, primary_in_dark,

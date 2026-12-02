@@ -48,6 +48,12 @@ screenshots = ["dep:egui_kittest", "egui_kittest/wgpu", "dep:egui-wgpu", "dep:po
 # Golden-image tests: kittest renders them on the screenshot path, so they need
 # Mesa lavapipe. `cargo xtask snapshots` selects it.
 snapshots = ["screenshots", "egui_kittest/snapshot"]
+# shadcn's styles (`theme::ShadcnStyle`), each its own feature and none on
+# by default: enable at least one. The font each was designed for is a
+# separate choice (`fonts`).
+# keep in shadcn's order
+style-vega = []
+style-lyra = []
 # The widgets beyond core's controls, each its own feature.
 # keep sorted
 accordion = ["disclosure"]
@@ -65,6 +71,29 @@ notify = []
 skeleton = []
 spinner = []
 tabs = []
+
+# docs.rs documents every style and widget.
+[package.metadata.docs.rs]
+features = [
+    "style-vega",
+    "style-lyra",
+    # keep sorted
+    "accordion",
+    "alert",
+    "badge",
+    "command",
+    "dialog",
+    "disclosure",
+    "form",
+    "hover-card",
+    "markdown",
+    "menubar",
+    "navigation-menu",
+    "notify",
+    "skeleton",
+    "spinner",
+    "tabs",
+]
 
 # The version egui-winit asks for, so the tree has the one arboard.
 [target.'cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))'.dependencies]
@@ -93,6 +122,8 @@ eggshell-examples = { path = "eggshell-examples" }
 # eggshell's own tests drive views through `testing::Driver`.
 eggshell-ui = { path = ".", features = [
     "driver",
+    "style-vega",
+    "style-lyra",
     # keep sorted
     "accordion",
     "alert",

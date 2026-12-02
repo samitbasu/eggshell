@@ -218,7 +218,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn selectable() -> Driver<()> {
-    let tokens = eggshell_ui::theme::Tokens::light();
+    let tokens = eggshell_ui::theme::Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(300.0, 100.0),
         eggshell_ui::TextStyle::new(tokens.text_role(), tokens.foreground),

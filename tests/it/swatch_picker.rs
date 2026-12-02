@@ -5,6 +5,7 @@
 use eggshell_ui::Problem;
 use eggshell_ui::overlay::{Anchor, Nav};
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Key, Role, Theme, vec2};
@@ -21,7 +22,7 @@ use example::{COLOURS, Choice, State, view};
 const TRIGGER: &str = "/Page/Trigger";
 
 fn harness(choice: Choice) -> Driver<State> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -151,7 +152,7 @@ fn grid_overlay(b: &mut Builder<'_, '_, Plain>, marked: &[u32]) {
 }
 
 fn plain_harness(view: support::View<Plain>) -> Driver<Plain> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(200.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
