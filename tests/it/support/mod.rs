@@ -442,6 +442,24 @@ pub fn rect_of<S: Seen>(seen: &S, path: &str) -> Rect {
         .1
 }
 
+/// What the scroll container whose readable path ends in `suffix` scrolls
+/// over, in screen space: its published [`Viewport::content`](eggshell_ui::scroll::Viewport::content).
+pub fn extent<S: Seen>(seen: &S, suffix: &str) -> Rect {
+    let placed = seen.placed();
+    let mut ids = placed
+        .iter()
+        .filter(|(candidate, _, _)| candidate.ends_with(suffix))
+        .filter_map(|(_, _, id)| *id);
+    let id = ids
+        .next()
+        .unwrap_or_else(|| panic!("no identified node ending in {suffix}"));
+    assert!(ids.next().is_none(), "more than one node ends in {suffix}");
+    seen.view_shell()
+        .viewport(id)
+        .unwrap_or_else(|| panic!("{suffix} is no scroll container that was laid out"))
+        .content
+}
+
 /// The egui id of the identified node `path`.
 pub fn id_of<S: Seen>(seen: &S, path: &str) -> egui::Id {
     seen.placed()

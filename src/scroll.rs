@@ -2,10 +2,47 @@
 //!
 //! A scroll container is a leaf of the tree it sits in, sized by its classes
 //! like any other leaf. What it scrolls is a separate root, laid out in the
-//! same frame as the tree around it: at the viewport's width when it scrolls
-//! [`Axis::Y`], at its height when it scrolls [`Axis::X`], and unconstrained
-//! along the axis it scrolls. The content's size is therefore right in the
-//! first frame, with nothing remembered from the last one.
+//! same frame as the tree around it, as CSS lays out a scroll container's
+//! content: the root is the viewport's size on every axis, and what overflows
+//! it along the axes that scroll is what the container scrolls over, its
+//! **extent**. The extent reaches the farthest descendant's box and each
+//! child's end margin, then the root's end padding; a box with no width or
+//! no height reaches nowhere. It is therefore right in the first frame, with
+//! nothing remembered from the last one.
+//!
+//! As on the web, a child can size itself against the viewport on the axis
+//! that scrolls (`basis_full`, `basis_frac(1.0, 3.0)`, `w_full`, `h_full`),
+//! and so the children of a flex container shrink to fit it like any flex
+//! items: **items in a horizontal scroller need `shrink_0`**, as do
+//! fixed-height items when the container is `flex flex-col`. A block child is
+//! as wide as the viewport, so text in a horizontal scroller wraps at it
+//! unless it is told not to.
+//!
+//! ```
+//! use eggshell_ui::scroll::Axis;
+//! use eggshell_ui::testing::Headless;
+//! use eggshell_ui::tw;
+//! use egui::vec2;
+//!
+//! let placed = Headless::new(vec2(400.0, 200.0)).layout(&(), |b, _| {
+//!     b.scroll("strip", tw().flex().w_px(300.0).h_px(100.0).scrollbar_none())
+//!         .axis(Axis::X)
+//!         .children(|s| {
+//!             for n in 0..6 {
+//!                 s.div_id(("kept", n), tw().w_px(120.0).shrink_0(), |_| {});
+//!             }
+//!         });
+//!     b.scroll("squeezed", tw().flex().w_px(300.0).h_px(100.0).scrollbar_none())
+//!         .axis(Axis::X)
+//!         .children(|s| {
+//!             for n in 0..6 {
+//!                 s.div_id(n, tw().w_px(120.0), |_| {});
+//!             }
+//!         });
+//! });
+//! assert_eq!(placed.at("strip").at(("kept", 5)).rect().width(), 120.0);
+//! assert_eq!(placed.at("squeezed").at(5).rect().width(), 50.0, "shrunk to fit");
+//! ```
 //!
 //! egui draws it. The content is shown inside a [`egui::ScrollArea`] keyed by
 //! the node's id, so egui owns the offset, the wheel, the scroll bars and the
@@ -158,22 +195,23 @@ use crate::finite::clamp_vec2;
 use crate::key::Key;
 use crate::layout_tree::LayoutTree;
 use crate::nodes::Nodes;
-use crate::pipeline::{PlacedNode, ScrollMut, takes_tab};
+use crate::pipeline::{ScrollMut, takes_tab};
 use crate::shell::Shell;
 use crate::touch_path::TouchPath;
 use crate::tw::{Focusability, Scrollbar, Sides, Tw};
 
-/// Along which axes a scroll container scrolls.
+/// Along which axes a scroll container scrolls. The content's root is the
+/// viewport's size either way; what overflows it scrolls.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Axis {
-    /// Vertically: the content is as wide as the viewport and as tall as it
-    /// needs.
+    /// Vertically: the content scrolls over what overflows the viewport's
+    /// height.
     #[default]
     Y,
-    /// Horizontally: the content is as tall as the viewport and as wide as
-    /// it needs.
+    /// Horizontally: the content scrolls over what overflows the viewport's
+    /// width. Flex items here need `shrink_0` not to shrink into it.
     X,
-    /// Both ways: the content is as large as it needs in both.
+    /// Both ways.
     Both,
 }
 
@@ -269,6 +307,11 @@ pub(crate) fn holds_tab_stop(tree: &LayoutTree, nodes: &[taffy::NodeId]) -> bool
 ///
 /// `hidden` hides the container, content and all. The split is
 /// `take_content_layout` in this module, the one list of it.
+///
+/// The content's root is the viewport's size, as a CSS scroll container's
+/// content box is, and the container scrolls over what overflows it (see
+/// [the module](self)): flex items of a horizontal container need `shrink_0`
+/// to keep their width.
 ///
 /// ```
 /// use eggshell_ui::scroll::Axis;
@@ -452,9 +495,10 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
 pub struct Viewport {
     /// The visible part: the inside of the container's border.
     pub rect: Rect,
-    /// The content's root. Its top-left is the origin of the content's
-    /// coordinates: a point `p` in the content is at `content.min + p` on
-    /// the screen.
+    /// What the container scrolls over: its top-left is the content root's,
+    /// the origin of the content's coordinates (a point `p` in the content
+    /// is at `content.min + p` on the screen), and its size is the content's
+    /// extent, at least the viewport's.
     pub content: Rect,
 }
 
@@ -1020,8 +1064,8 @@ pub(crate) struct ScrollPlan {
     pub(crate) description: Description,
     /// How far scrolling into view keeps a node from the edges.
     pub(crate) padding: Sides<f32>,
-    /// The content root's size.
-    pub(crate) content: Vec2,
+    /// How far the content reaches: what it scrolls over.
+    pub(crate) extent: Vec2,
     /// How far the content is scrolled.
     pub(crate) offset: Vec2,
     /// Whether layout moved the offset away from egui's, which then has to
@@ -1035,8 +1079,8 @@ impl ScrollPlan {
     pub(crate) fn overflows(&self, viewport: Vec2) -> Vec2b {
         let enabled = self.axis.enabled();
         Vec2b::new(
-            enabled.x && self.content.x > viewport.x,
-            enabled.y && self.content.y > viewport.y,
+            enabled.x && self.extent.x > viewport.x,
+            enabled.y && self.extent.y > viewport.y,
         )
     }
 
@@ -1051,8 +1095,8 @@ impl ScrollPlan {
 }
 
 /// The farthest the content can be scrolled along each axis.
-fn limit(content: Vec2, viewport: Vec2) -> Vec2 {
-    (content - viewport).max(Vec2::ZERO)
+fn limit(extent: Vec2, viewport: Vec2) -> Vec2 {
+    (extent - viewport).max(Vec2::ZERO)
 }
 
 /// The offset egui keeps for the container, within the content's limit
@@ -1061,7 +1105,7 @@ pub(crate) fn stored_offset(
     ctx: &Context,
     node: Id,
     axis: Axis,
-    content: Vec2,
+    extent: Vec2,
     viewport: Vec2,
 ) -> Vec2 {
     let Some(state) = egui::scroll_area::State::load(ctx, state_id(node)) else {
@@ -1075,7 +1119,7 @@ pub(crate) fn stored_offset(
         (None, None) => reported,
     };
     let offset = if state.overscroll() == Vec2::ZERO {
-        clamp_vec2(offset, Vec2::ZERO, limit(content, viewport))
+        clamp_vec2(offset, Vec2::ZERO, limit(extent, viewport))
     } else {
         offset
     };
@@ -1149,8 +1193,8 @@ impl Settle {
         }
     }
 
-    pub(crate) fn offset(&self, node: Id, axis: Axis, content: Vec2, viewport: Vec2) -> Vec2 {
-        stored_offset(&self.shell.ctx, node, axis, content, viewport)
+    pub(crate) fn offset(&self, node: Id, axis: Axis, extent: Vec2, viewport: Vec2) -> Vec2 {
+        stored_offset(&self.shell.ctx, node, axis, extent, viewport)
     }
 
     /// Applies what is wanted of the container at `nodes[at]` to its content,
@@ -1164,7 +1208,7 @@ impl Settle {
             return;
         };
         let start = plan.offset;
-        let max = limit(plan.content, viewport.size());
+        let max = limit(plan.extent, viewport.size());
         let enabled = plan.axis.enabled();
         let origin = |offset: Vec2| viewport.min.to_vec2() - offset;
 
@@ -1242,7 +1286,9 @@ impl Settle {
         }
         let published = Viewport {
             rect: viewport,
-            content: content.first().map_or(Rect::NOTHING, PlacedNode::rect),
+            content: content.first().map_or(Rect::NOTHING, |root| {
+                Rect::from_min_size(root.rect().min, plan.extent)
+            }),
         };
         self.shell
             .kept

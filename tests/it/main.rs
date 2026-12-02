@@ -143,6 +143,7 @@ mod rules;
 #[cfg(all(feature = "screenshots", target_os = "linux"))]
 mod screenshot;
 mod scroll;
+mod scroll_extent;
 mod scroll_keys;
 mod scroll_padding;
 mod scrollbar_none;
