@@ -44,20 +44,6 @@ impl Look {
         }
     }
 
-    /// An action's button; its look is `Part::ActionButton`'s.
-    pub(super) fn action(&self) -> Tw {
-        tw().flex().items_center().shrink_0().sense_click()
-    }
-
-    /// The ×; its look is `Part::CloseButton`'s.
-    pub(super) fn close(&self) -> Tw {
-        tw().absolute()
-            .flex()
-            .items_center()
-            .justify_center()
-            .sense_click()
-    }
-
     pub(super) fn sentence(&self) -> Tw {
         tw().flex_1().min_w_0()
     }

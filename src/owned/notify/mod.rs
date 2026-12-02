@@ -43,7 +43,10 @@ use core::time::Duration;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use crate::contract::{Size, Variant};
 use crate::overlay::{Align, Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
+use crate::owned::options::Configure as _;
+use crate::theme::{size, variant};
 use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Scope, Sides, icons, tw};
 use egui::accesskit::Live;
 use egui::{Context, Id, Modifiers, Role};
@@ -54,15 +57,12 @@ pub use style::Style;
 
 /// TODO(prose): a notice's anatomy for the style's sheet, as shadcn's
 /// `sonner.tsx` names it. shadcn's classes style over sonner's own
-/// stylesheet, which is the notice's look here.
+/// stylesheet, which is the notice's look here. An action and the × are the
+/// library's own buttons, styled as `button`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Part {
     /// TODO(prose): a notice's card.
     Toast,
-    /// TODO(prose): an action's button.
-    ActionButton,
-    /// TODO(prose): the × that dismisses a notice.
-    CloseButton,
 }
 
 impl crate::sheet::Part for Part {
@@ -71,11 +71,14 @@ impl crate::sheet::Part for Part {
     fn slot(self) -> &'static str {
         match self {
             Self::Toast => "toast",
-            Self::ActionButton => "toast-action-button",
-            Self::CloseButton => "toast-close-button",
         }
     }
 }
+
+/// An action's button: shadcn's default button at sonner's 24 points.
+const ACTION: (Variant, Size) = (variant::PRIMARY, size::XS);
+/// The ×: a ghost icon button, as a dialog's.
+const CLOSE: (Variant, Size) = (variant::GHOST, size::ICON_XS);
 
 /// TODO(prose): the application's name for a notice. A notice with a new id
 /// is a new notice: its dwell starts afresh.
@@ -453,33 +456,28 @@ fn card<A: 'static, Act: Clone + 'static>(
         s.text(look.sentence(), notice.text.clone());
         for (at, action) in notice.actions.iter().enumerate() {
             let (act, on_action) = (action.act.clone(), handlers.on_action.clone());
-            let label = action.label.clone();
-            let classes = s.part(Part::ActionButton, &[], look.action());
-            s.div_id(("action", at), classes, |s| {
-                s.text(tw(), label.clone());
-            })
-            .role(Role::Button)
-            .named(label)
-            .on_click(move |app| {
-                if let Some(on_action) = on_action {
-                    on_action(app, id, act);
-                }
-            });
+            let (variant, size) = ACTION;
+            s.button(("action", at), action.label.clone())
+                .variant(variant)
+                .size(size)
+                .on_click(move |app| {
+                    if let Some(on_action) = on_action {
+                        on_action(app, id, act);
+                    }
+                });
         }
         if close == CloseButton::Shown {
             let on_dismiss = handlers.on_dismiss.clone();
-            let name = format!("Dismiss: {}", notice.text);
-            let classes = s.part(Part::CloseButton, &[], look.close());
-            s.div_id("close", classes, |s| {
-                s.glyph(tw().shrink_0(), Icon::new(icons::CLOSE));
-            })
-            .role(Role::Button)
-            .named(name)
-            .on_click(move |app| {
-                if let Some(on_dismiss) = on_dismiss {
-                    on_dismiss(app, id, Dismissed::Closed);
-                }
-            });
+            let (variant, size) = CLOSE;
+            s.button("close", Icon::new(icons::CLOSE))
+                .named(format!("Dismiss: {}", notice.text))
+                .variant(variant)
+                .size(size)
+                .on_click(move |app| {
+                    if let Some(on_dismiss) = on_dismiss {
+                        on_dismiss(app, id, Dismissed::Closed);
+                    }
+                });
         }
     });
     if let Some(on_dismiss) = handlers.on_dismiss.clone() {
@@ -515,45 +513,11 @@ fn focus_was_inside(ui: &egui::Ui) -> bool {
     now || before
 }
 
-/// Writes the notice's recorded exceptions, from sonner's own stylesheet,
-/// which the generated look does not carry: its card, from `notify`; an
-/// action's `[data-button]`, filled in the card's colours swapped
-/// (styles.css 181-202); and the `[data-close-button]` ×, a circle half out
-/// over the card's corner, in sonner's light grey scale or its dark rules
-/// (styles.css 1-25, 219-246, 520-536).
+/// Writes the notice's recorded exception, from sonner's own stylesheet,
+/// which the generated look does not carry: its card, from `notify`.
 pub(crate) fn write_exceptions(notify: &Style, sheet: &mut crate::sheet::Sheet) {
-    use crate::{TextSpec, Weight};
     let notify = std::sync::Arc::new(notify.clone());
     sheet.rule_under(Part::Toast, move |_, _| {
         look::Look::new(notify.clone()).card()
-    });
-    sheet.rule(Part::ActionButton, |t, k| {
-        t.h_px(24.0)
-            .px_px(8.0)
-            .rounded_px(4.0)
-            .bg(k.popover_foreground)
-            .text(k.popover)
-            .role(TextSpec {
-                size: 12.0,
-                line_height: 16.0,
-                ..k.text_role_at(Weight::Medium)
-            })
-    });
-    sheet.rule(Part::CloseButton, |t, k| {
-        let gray = egui::Color32::from_gray;
-        let (border, text, hover_fill, hover_border) = match k.theme {
-            egui::Theme::Dark => (k.border, k.popover_foreground, gray(31), gray(64)),
-            egui::Theme::Light => (gray(237), gray(23), gray(248), gray(232)),
-        };
-        t.top_px(-7.0)
-            .left_px(-7.0)
-            .size_px(20.0)
-            .rounded_full()
-            .border(1.0)
-            .border_color(border)
-            .bg(k.popover)
-            .text(text)
-            .hover(|paint| paint.bg(hover_fill).border_color(hover_border))
-            .children(crate::Match::glyph(), |glyph| glyph.size(3.0))
     });
 }
