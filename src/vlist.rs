@@ -1150,9 +1150,9 @@ impl<'f, A> ListRun<'f, A> {
         .max(Vec2::ZERO);
         let mut view = View {
             top: tree.layout(leaf).location.y,
-            offset: scroll::stored_offset(ctx, list, Axis::Y, node.size, viewport).y,
+            offset: scroll::stored_offset(ctx, list, Axis::Y, node.extent, viewport).y,
             viewport,
-            content: node.size.y,
+            content: node.extent.y,
             target: None,
         };
         let shell = Shell::new(ctx, &self.plan.kept);

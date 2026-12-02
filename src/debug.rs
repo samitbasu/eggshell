@@ -16,7 +16,7 @@ use taffy::Overflow;
 use crate::draw::{PixelGrid, add, inset};
 use crate::measure::Content;
 use crate::nodes::Nodes;
-use crate::pipeline::{Flow, PlacedNode};
+use crate::pipeline::{Flow, NodeKind, PlacedNode};
 use crate::prim::Prim;
 
 /// Whether frames are drawn with the layout debug overlay.
@@ -516,7 +516,11 @@ fn overflows(ctx: &Context, nodes: &Nodes, prims: &[Option<Prim>], index: usize)
     }
     let padding = inset(node.rect(), node.border);
     let clips = |overflow| overflow != Overflow::Visible;
-    let (clips_x, clips_y) = (clips(node.overflow.x), clips(node.overflow.y));
+    let scrolls = scrolled_axes(nodes, index);
+    let (clips_x, clips_y) = (
+        clips(node.overflow.x) || scrolls.x,
+        clips(node.overflow.y) || scrolls.y,
+    );
     nodes
         .children(index)
         .filter_map(|child| nodes.node(child))
@@ -530,6 +534,20 @@ fn overflows(ctx: &Context, nodes: &Nodes, prims: &[Option<Prim>], index: usize)
                     && (rect.min.y < padding.min.y - TOLERANCE
                         || rect.max.y > padding.max.y + TOLERANCE))
         })
+}
+
+/// The axes along which the node at `index` is a scroll container's content
+/// root that scrolls: there its children overflow it by design.
+fn scrolled_axes(nodes: &Nodes, index: usize) -> egui::Vec2b {
+    let is_content = nodes
+        .node(index)
+        .is_some_and(|node| node.kind() == NodeKind::ScrollContent);
+    nodes
+        .ancestors(index)
+        .next()
+        .and_then(|parent| nodes.node(parent)?.scroll())
+        .filter(|_| is_content)
+        .map_or(egui::Vec2b::FALSE, |plan| plan.axis.enabled())
 }
 
 /// The nodes that are drawn, with their indices: those not under a
