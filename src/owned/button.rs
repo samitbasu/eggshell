@@ -33,6 +33,22 @@ impl crate::sheet::Part for Part {
     }
 }
 
+/// Writes the button's recorded exceptions over its generated look: Nova's
+/// `sm` text is `text-[0.8rem]` (`style-nova.css` 182), which keeps
+/// `text-sm`'s line height as a ratio of the size.
+#[cfg(feature = "style-nova")]
+pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
+    let small = crate::sheet::When::always().size(crate::theme::size::SM);
+    sheet.rule_when(Part::Root, small, |t, k| {
+        if k.style == crate::theme::ShadcnStyle::Nova {
+            let size = 0.8 * k.text.base.size;
+            t.text_size(size, size * k.text.sm.line_height / k.text.sm.size)
+        } else {
+            t
+        }
+    });
+}
+
 /// Whether pressing a button shifts it down, as web buttons commonly do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Press {

@@ -23,7 +23,7 @@ impl Tokens {
             weak_bg_fill,
             bg_fill,
             bg_stroke,
-            corner_radius: CornerRadius::same(corner(self.radius.md())),
+            corner_radius: CornerRadius::same(self.radius_control()),
             fg_stroke: Stroke::new(1.0, fg),
             expansion: 0.0,
         }

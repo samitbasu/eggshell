@@ -70,7 +70,8 @@ const TONES: [(Variant, ToneColor); 3] = [
 /// The icon's classes, which the importer cannot map yet: the grid gets an
 /// `auto` column for it (`has-[>svg]:grid-cols-[auto_1fr]`), and it spans
 /// the title's and the description's rows at `size-4`, nudged down
-/// `translate-y-0.5` in Vega (as a top margin). The title's `col-start-2` beside an icon is
+/// `translate-y-0.5` in Vega and Nova (as a top margin; `style-nova.css`
+/// 21). The title's `col-start-2` beside an icon is
 /// what auto-placement gives it, so it is not written. Lyra's description is
 /// `text-xs/relaxed`, and its action sits `1.25` in from the corner.
 ///
@@ -85,6 +86,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         let nudge = match k.style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => 0.5,
+            #[cfg(feature = "style-nova")]
+            ShadcnStyle::Nova => 0.5,
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0.0,
         };
@@ -96,12 +99,16 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::Description, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t.text_step(k.text.xs).leading_relaxed(),
     });
     sheet.rule(Part::Action, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t.top(1.25).right(1.25),
     });

@@ -1375,7 +1375,7 @@ impl Style {
             min_width: 0.0,
             padding_x: t.points(t.button_padding.x),
             gap: t.points(t.control_gap),
-            radius: t.radius_md(),
+            radius: t.radius_control(),
             glyph: t.points(t.icon_size),
             text: None,
         };
@@ -1390,6 +1390,7 @@ impl Style {
             },
             padding_x: (m.padding_x - u(1.0)).max(0.0),
             gap: m.gap.min(u(1.5)),
+            radius: t.radius_md(),
             ..m
         };
         let tiny = |m: Metrics| Metrics {
@@ -1401,9 +1402,9 @@ impl Style {
             },
             padding_x: (m.padding_x - u(2.0)).max(0.0),
             gap: m.gap.min(u(1.0)),
+            radius: t.radius_md(),
             glyph: u(3.0),
             text: xs_text,
-            ..m
         };
         let toggle_metrics = Metrics {
             min_width: t.control_height(),
@@ -1515,7 +1516,7 @@ impl Style {
         };
         let stepper = {
             let group_at = |(button_width, glyph): (f32, f32), text| StepperMetrics {
-                radius: t.radius_md(),
+                radius: t.radius_control(),
                 button_width,
                 glyph,
                 text,
@@ -1882,6 +1883,8 @@ impl Style {
 
     /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
+        #[cfg(feature = "style-nova")]
+        crate::owned::button::write_exceptions(&mut self.sheet);
         crate::owned::input::write_exceptions(&mut self.sheet, &self.input);
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
         crate::owned::tabs::write_exceptions(&mut self.sheet);

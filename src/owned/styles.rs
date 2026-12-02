@@ -91,13 +91,15 @@ pub(crate) fn menu_part(
     style.sheet.resolve(part, keys, &style.tokens)
 }
 
-/// The generated menu's radius, from the tokens alone: `rounded-md`, and
-/// `rounded-none` in Lyra.
+/// The generated menu's radius, from the tokens alone: `rounded-md`,
+/// `rounded-lg` in Nova (`style-nova.css` 538) and `rounded-none` in Lyra.
 #[cfg(any(feature = "hover-card", feature = "notify", feature = "skeleton"))]
 pub(crate) fn radius(k: &crate::theme::Tokens) -> u8 {
     match k.style {
         #[cfg(feature = "style-vega")]
         crate::theme::ShadcnStyle::Vega => k.radius_md(),
+        #[cfg(feature = "style-nova")]
+        crate::theme::ShadcnStyle::Nova => k.radius_lg(),
         #[cfg(feature = "style-lyra")]
         crate::theme::ShadcnStyle::Lyra => 0,
     }

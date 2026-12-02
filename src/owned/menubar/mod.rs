@@ -116,6 +116,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         match k.style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => t,
+            #[cfg(feature = "style-nova")]
+            ShadcnStyle::Nova => t,
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t.py(0.8),
         }
