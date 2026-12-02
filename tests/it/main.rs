@@ -142,6 +142,7 @@ mod rules;
 #[cfg(feature = "screenshots")]
 mod screenshot;
 mod scroll;
+mod scroll_extent;
 mod scroll_keys;
 mod scroll_padding;
 mod scrollbar_none;

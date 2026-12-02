@@ -1276,7 +1276,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 description,
                 padding: classes.scroll_padding_points(self.style.tokens.spacing),
                 content,
-                size: egui::Vec2::ZERO,
+                extent: egui::Vec2::ZERO,
             }),
         });
         style.overflow = Point {

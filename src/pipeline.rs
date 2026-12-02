@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use egui::{Id, Rect, Role, Vec2, ViewportId, vec2};
 use taffy::{
-    AvailableSpace, Baselines, Dimension, Display, LayoutInput, LayoutOutput, LengthPercentageAuto,
-    NodeId, Overflow, Point, Position, ResolveOrZero, Size, Style, compute_leaf_layout,
-    style_helpers::length,
+    AvailableSpace, Baselines, Dimension, Display, Layout, LayoutInput, LayoutOutput,
+    LengthPercentageAuto, NodeId, Overflow, Point, Position, ResolveOrZero, Size, Style,
+    compute_leaf_layout, style_helpers::length,
 };
 
 use crate::actions::Action;
@@ -272,8 +272,8 @@ pub(crate) struct ScrollNode {
     pub padding: crate::tw::Sides<f32>,
     /// The root of the content, laid out on its own.
     pub content: NodeId,
-    /// The content root's size, once laid out.
-    pub size: egui::Vec2,
+    /// How far the content reaches, once laid out: what it scrolls over.
+    pub extent: egui::Vec2,
 }
 
 /// Where a node's text colour comes from.
@@ -1510,10 +1510,9 @@ pub(crate) fn reachable(nodes: &Nodes, root: usize, index: usize, clip: Rect) ->
 }
 
 /// Lays out the content of the scroll container `leaf`, whose own size its
-/// tree has solved: at the viewport's size across the axes that do not
-/// scroll and as large as it needs along those that do. Content smaller than
-/// the viewport is laid out again at the viewport's size, so that it can
-/// fill it.
+/// tree has solved, as CSS lays out a scroll container's content: the root at
+/// the viewport's size, with what overflows it along the axes that scroll as
+/// the extent.
 fn solve_content(
     tree: &mut LayoutTree,
     leaf: NodeId,
@@ -1530,46 +1529,62 @@ fn solve_content(
         width: (own.size.width - own.border.left - own.border.right - gutter.x).max(0.0),
         height: (own.size.height - own.border.top - own.border.bottom - gutter.y).max(0.0),
     };
-    let scrolls = axis.enabled();
-    let mut fit = Size {
-        width: (!scrolls.x).then_some(viewport.width),
-        height: (!scrolls.y).then_some(viewport.height),
-    };
-    let mut size = Size::ZERO;
-    for attempt in 0..2 {
-        let mut style = tree.style(root).clone();
-        style.size = Size {
-            width: fit.width.map_or(Dimension::auto(), length),
-            height: fit.height.map_or(Dimension::auto(), length),
-        };
-        tree.set_style(root, style);
-        let available =
-            |fit: Option<f32>| fit.map_or(AvailableSpace::MaxContent, AvailableSpace::Definite);
-        solve(
-            tree,
-            root,
-            Size {
-                width: available(fit.width),
-                height: available(fit.height),
-            },
-        );
-        let laid = tree.layout(root).size;
-        size = laid;
-        let short = Size {
-            width: fit.width.is_none() && laid.width < viewport.width,
-            height: fit.height.is_none() && laid.height < viewport.height,
-        };
-        if attempt == 1 || !(short.width || short.height) {
-            break;
-        }
-        fit = Size {
-            width: fit.width.or(short.width.then_some(viewport.width)),
-            height: fit.height.or(short.height.then_some(viewport.height)),
-        };
-    }
+    let mut style = tree.style(root).clone();
+    style.size = viewport.map(length);
+    tree.set_style(root, style);
+    solve(tree, root, viewport.map(AvailableSpace::Definite));
+    let in_flow: Vec<Layout> = tree
+        .children(root)
+        .into_iter()
+        .filter(|&child| {
+            let style = tree.style(child);
+            style.display != Display::None && style.position != Position::Absolute
+        })
+        .map(|child| tree.layout(child))
+        .collect();
+    let extent = extent(&tree.layout(root), &in_flow, axis.enabled());
     if let Some(scroll) = tree.scroll_mut(leaf) {
-        scroll.size = egui::vec2(size.width, size.height);
+        scroll.extent = extent;
     }
+}
+
+/// How far a scroll container's content reaches, given its root's layout
+/// `root` and its in-flow children's: along an axis in `scrolls`, to the
+/// farthest of taffy's scrollable overflow and the children's margin boxes,
+/// then the root's end padding, and never short of the root; along the
+/// others, the root's size. A child with no area reaches nowhere, as in
+/// taffy's overflow.
+fn extent(root: &Layout, children: &[Layout], scrolls: egui::Vec2b) -> egui::Vec2 {
+    let has_area = |child: &&Layout| child.size.width > 0.0 && child.size.height > 0.0;
+    let margin_end = |end: fn(&Layout) -> f32| {
+        children
+            .iter()
+            .filter(has_area)
+            .map(end)
+            .fold(0.0, f32::max)
+    };
+    let width = root.scrollable_overflow_rect.right.max(margin_end(|child| {
+        child.location.x + child.size.width + child.margin.right
+    })) + root.padding.right;
+    let height = root
+        .scrollable_overflow_rect
+        .bottom
+        .max(margin_end(|child| {
+            child.location.y + child.size.height + child.margin.bottom
+        }))
+        + root.padding.bottom;
+    vec2(
+        if scrolls.x {
+            width.max(root.size.width)
+        } else {
+            root.size.width
+        },
+        if scrolls.y {
+            height.max(root.size.height)
+        } else {
+            root.size.height
+        },
+    )
 }
 
 /// A leaf's layout: taffy's own, which adds padding and border around what
@@ -1773,7 +1788,7 @@ fn collect(
             let scroll = identified.scroll.take().map(|scroll| {
                 let padding_box = crate::draw::inset(rect, border);
                 let viewport = crate::scroll::viewport_in(padding_box, scroll.bars.gutter);
-                let offset = settle.offset(id, scroll.axis, scroll.size, viewport.size());
+                let offset = settle.offset(id, scroll.axis, scroll.extent, viewport.size());
                 content = Some((scroll.content, viewport.min - offset));
                 ScrollPlan {
                     axis: scroll.axis,
@@ -1782,7 +1797,7 @@ fn collect(
                     tab: scroll.tab,
                     description: scroll.description,
                     padding: scroll.padding,
-                    content: scroll.size,
+                    extent: scroll.extent,
                     offset,
                     moved: false,
                 }
