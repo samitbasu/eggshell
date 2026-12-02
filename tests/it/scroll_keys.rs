@@ -89,7 +89,7 @@ impl App {
 
 fn strip(axis: Axis) -> eggshell_ui::Tw {
     match axis {
-        Axis::X => tw().flex(),
+        Axis::X => tw().flex().h_full(),
         _ => tw().flex().flex_col(),
     }
 }

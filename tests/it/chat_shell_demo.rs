@@ -988,10 +988,7 @@ mod scrolling {
             Part::Conversation,
         ];
         let at_rest: Vec<egui::Rect> = fixed.iter().map(|&part| rect(&d, part)).collect();
-        let content = |d: &Driver<App>, part: Part| {
-            d.rect(Target::suffix(&format!("{}/<scrollcontent>", at(part))))
-                .height()
-        };
+        let content = |d: &Driver<App>, part: Part| support::extent(d, at(part)).height();
         assert!(
             content(&d, Part::Conversation) > rect(&d, Part::Conversation).height(),
             "precondition: the conversation overflows"
