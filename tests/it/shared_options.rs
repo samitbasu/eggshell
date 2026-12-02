@@ -5,6 +5,7 @@
 //! terminators, whose handlers get the egui context.
 
 use core::time::Duration;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::overlay::Shown;
 use eggshell_ui::owned::accordion::Single;
@@ -308,7 +309,7 @@ fn driver(app: App) -> Driver<App> {
 
 /// `view` of `app`, with quick tooltips, settled.
 fn rig<A: 'static>(app: A, view: support::View<A>) -> Driver<A> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(500.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -657,7 +658,7 @@ mod with {
     #[test]
     fn every_with_terminator_hands_its_handler_the_context() {
         for terminator in TERMINATORS {
-            let tokens = Tokens::for_theme(Theme::Light);
+            let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
             let mut d = support::driver(
                 vec2(500.0, 400.0),
                 TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -687,7 +688,7 @@ mod with {
             b.div_id("node", tw().size_px(20.0), |_| {})
                 .on_response(|count: &mut Count, _| count.0 += 1);
         }
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(100.0, 100.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -724,7 +725,7 @@ mod others {
     #[test]
     fn a_menu_item_takes_the_shared_options() {
         use egui_kittest::kittest::NodeT as _;
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(400.0, 300.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -759,7 +760,7 @@ mod others {
     #[test]
     fn a_refused_field_box_disables_what_it_holds() {
         use egui_kittest::kittest::NodeT as _;
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(400.0, 200.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -822,11 +822,16 @@ impl Home {
         }
     }
 
-    /// The attribute a sheet of this home takes in the index.
-    pub fn cfg(self) -> String {
-        match self {
-            Self::Core(_) => String::new(),
-            Self::Feature { feature, .. } => format!("#[cfg(feature = \"{feature}\")] "),
+    /// The attribute a sheet of this home takes in the index, also gated on
+    /// `style`, the feature of its style, unless that is empty.
+    pub fn cfg(self, style: &str) -> String {
+        match (self, style) {
+            (Self::Core(_), "") => String::new(),
+            (Self::Core(_), style) => format!("#[cfg(feature = \"{style}\")] "),
+            (Self::Feature { feature, .. }, "") => format!("#[cfg(feature = \"{feature}\")] "),
+            (Self::Feature { feature, .. }, style) => {
+                format!("#[cfg(all(feature = \"{style}\", feature = \"{feature}\"))] ")
+            }
         }
     }
 }

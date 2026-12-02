@@ -4,6 +4,7 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::owned::{Enablement, choice::Choice};
 use eggshell_ui::testing::{Driver, Target};
@@ -111,7 +112,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 }
 
 fn harness_with(app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 900.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -434,7 +435,7 @@ fn a_refused_field_takes_the_disabled_look() {
     let refused = support::text_color(&d, d.rect(Target::suffix("/\"name\"")), "Ada");
     let enabled = support::text_color(&d, d.rect(Target::suffix("/\"open\"")), "Ok");
     assert_ne!(refused, enabled, "not the enabled look");
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     assert_eq!(
         refused,
         tokens.foreground.gamma_multiply(0.5),

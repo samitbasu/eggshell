@@ -2,6 +2,7 @@
 //! keys, the reset, the accessibility tree and how layout squeezes a pane.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use std::time::Duration;
 
 use eggshell_ui::owned::splitter::PaneSize;
@@ -85,7 +86,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         WINDOW,
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -325,12 +326,19 @@ mod keys {
         tab_to(&mut d, LEFT);
         d.frames(12);
         let (_, ring) = ring_around(&d, rect).expect("a ring outside the hit area");
-        let focus = Shadcn::for_theme(Theme::Light).style().tokens.focus();
+        let focus = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+            .style()
+            .tokens
+            .focus();
         assert_eq!(
             (ring.stroke.width, ring.stroke.color),
             (focus.width, focus.color)
         );
-        let hot = Shadcn::for_theme(Theme::Light).style().splitter.hot.band;
+        let hot = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+            .style()
+            .splitter
+            .hot
+            .band;
         assert_ne!(hot, Color32::TRANSPARENT, "precondition: a band when hot");
         assert!(
             support::shapes(&d).into_iter().any(|shape| matches!(
@@ -379,7 +387,7 @@ mod keys {
                 b.div_id("editor", tw().flex_1().bg(EDITOR), |_| {});
             });
         }
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -394,7 +402,10 @@ mod keys {
         d.frames(12);
         let (_, ring) = ring_around(&d, rect).expect("a ring outside the hit area");
         assert_eq!((ring.stroke.width, ring.stroke.color), (2.0, OWN));
-        let focus = Shadcn::for_theme(Theme::Light).style().tokens.focus();
+        let focus = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+            .style()
+            .tokens
+            .focus();
         assert!(
             !support::shapes(&d).into_iter().any(|shape| matches!(
                 shape,
@@ -524,7 +535,7 @@ mod misuse {
 
     #[test]
     fn a_splitter_outside_a_flex_container_is_still_drawn() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -550,7 +561,7 @@ mod misuse {
 
     #[test]
     fn a_range_that_ends_before_it_starts_ends_at_its_start() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -585,7 +596,7 @@ mod example {
 
     #[test]
     fn the_example_resizes_all_three_panes_and_says_their_sizes() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),

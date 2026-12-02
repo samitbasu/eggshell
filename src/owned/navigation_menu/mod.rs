@@ -124,7 +124,9 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::Trigger, |t, k| t.focus(|p| p.bg(k.muted)));
     sheet.rule(Part::Link, |t, k| {
         let inside = match k.style {
+            #[cfg(feature = "style-vega")]
             crate::theme::ShadcnStyle::Vega => k.radius.sm(),
+            #[cfg(feature = "style-lyra")]
             crate::theme::ShadcnStyle::Lyra => 0.0,
         };
         t.focus(|p| p.bg(k.muted)).rounded_px(inside)

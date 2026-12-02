@@ -21,7 +21,7 @@ pub struct Look {
 /// `variant`'s look in `theme`; a button that names no variant is
 /// `secondary`.
 pub fn look(theme: Theme, name: Variant) -> Look {
-    let k = Tokens::for_theme(theme);
+    let k = Tokens::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega);
     let dark = theme == Theme::Dark;
     let clear = Color32::TRANSPARENT;
     let flat = |fill, text, hover_fill, hover_text| Look {

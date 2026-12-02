@@ -1,6 +1,7 @@
 //! Font weights through the real path: the shadcn preset registers its font,
 //! and widgets and weight classes draw with the face of their weight (#13).
 
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::Themed;
@@ -40,8 +41,8 @@ fn harness(fonts: impl Fn(Shadcn) -> Shadcn) -> Driver<()> {
         view,
     )
     .style(&eggshell_ui::SharedStyle::new(Themed {
-        light: half(Shadcn::light()),
-        dark: half(Shadcn::dark()),
+        light: half(Shadcn::light(ShadcnStyle::Vega)),
+        dark: half(Shadcn::dark(ShadcnStyle::Vega)),
     }))
     .build();
     d.frames(3);

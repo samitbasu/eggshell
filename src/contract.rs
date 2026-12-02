@@ -3,8 +3,7 @@
 //! Core defines what its widgets need and a preset (such as the `eggshell-ui-shadcn` crate) fills it, so a design
 //! system is data: an app gives a layout its [`Style`] with
 //! [`LayoutState::new`](crate::LayoutState::new) and the widgets
-//! follow, with no code change. [`Style::default`] is derived from egui's
-//! visuals, so core looks coherent with no preset at all.
+//! follow, with no code change.
 //!
 //! Every field is exact: the owned widgets draw exactly these values. Only the
 //! text input, which stays a wrapped egui `TextEdit`, is approximated (egui
@@ -27,7 +26,7 @@ use crate::{Faces, Opacity, Progress, TextSpec, Weight};
 pub struct Variant(pub &'static str);
 
 impl Variant {
-    /// The name [`Style::default`] gives its one variant.
+    /// The name of a style's default variant.
     pub const DEFAULT: Self = Self("default");
 }
 
@@ -42,7 +41,7 @@ impl std::fmt::Display for Variant {
 pub struct Size(pub &'static str);
 
 impl Size {
-    /// The name [`Style::default`] gives its one size.
+    /// The name of a style's default size.
     pub const DEFAULT: Self = Self("default");
 }
 
@@ -1075,7 +1074,7 @@ pub struct TableStyle {
 /// ```
 /// use eggshell_ui::{Style, Tone};
 ///
-/// let style = Style::default();
+/// let style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
 /// for tone in Tone::ALL {
 ///     let colours = style.tones.get(tone);
 ///     assert_ne!(colours.tone, colours.foreground);
@@ -1329,10 +1328,14 @@ impl Style {
         section.as_ref().unwrap_or(&self.text)
     }
 
-    /// [`Style::default`], built once: the style of a `Ui` that is no node's.
+    /// The light style of the first enabled shadcn style, built once: the
+    /// style of a `Ui` that is no node's.
     pub(crate) fn shared_default() -> Arc<Self> {
-        static DEFAULT: std::sync::LazyLock<Arc<Style>> =
-            std::sync::LazyLock::new(|| Arc::new(Style::default()));
+        static DEFAULT: std::sync::LazyLock<Arc<Style>> = std::sync::LazyLock::new(|| {
+            Arc::new(Style::new(&Tokens::light(
+                crate::theme::ShadcnStyle::first_enabled(),
+            )))
+        });
         DEFAULT.clone()
     }
 
@@ -1892,12 +1895,6 @@ impl Style {
             &mut self.sheet,
             (&self.checkbox, &self.radio, &self.switch),
         );
-    }
-}
-
-impl Default for Style {
-    fn default() -> Self {
-        Self::new(&Tokens::light())
     }
 }
 

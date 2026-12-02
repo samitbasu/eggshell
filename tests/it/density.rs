@@ -32,8 +32,8 @@ fn styled(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Themed<Arc<eggshell_ui::
         Arc::new(preset.style())
     };
     Themed {
-        light: half(Shadcn::light()),
-        dark: half(Shadcn::dark()),
+        light: half(Shadcn::light(ShadcnStyle::Vega)),
+        dark: half(Shadcn::dark(ShadcnStyle::Vega)),
     }
 }
 
@@ -68,7 +68,7 @@ fn controls(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn driver(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Driver<()> {
-    let tokens = Tokens::light().in_style(style);
+    let tokens = Tokens::light(style);
     let mut d = support::driver(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -141,7 +141,7 @@ fn a_dense_small_field_is_a_unit_shorter_and_padded_in_units() {
 fn a_step_left_at_its_default_keeps_its_size() {
     let d = driver(ShadcnStyle::Lyra, |tokens| {
         dense(tokens);
-        tokens.text.xs = Tokens::light().text.xs;
+        tokens.text.xs = Tokens::light(ShadcnStyle::Vega).text.xs;
     });
     let button = rect(&d, "/\"save\"");
     assert_eq!(font_size(&d, button, "Save"), 12.0, "text-xs, untouched");

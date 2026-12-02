@@ -743,7 +743,7 @@ pub(crate) mod tests {
 
     /// The style a test node is built with: egui's default, derived.
     pub(crate) fn style() -> std::sync::Arc<crate::Style> {
-        std::sync::Arc::new(crate::Style::default())
+        std::sync::Arc::new(crate::theme::Shadcn::light(crate::theme::ShadcnStyle::Vega).style())
     }
 
     #[test]

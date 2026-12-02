@@ -105,7 +105,9 @@ pub(crate) fn write_collapsible_exceptions(
     use crate::theme::ShadcnStyle;
     sheet.rule(CollapsiblePart::Trigger, move |t, k| {
         let radius = match k.style {
+            #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => f32::from(k.radius_md()),
+            #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0.0,
         };
         let (ring, accent, focus_border) = (k.focus(), k.accent, k.ring);

@@ -15,7 +15,7 @@ mod example;
 use example::{ROWS, Row, State};
 
 fn harness() -> Driver<State> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(480.0, 640.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -1339,7 +1339,8 @@ mod bars {
             let d = harness(10);
             d.ctx().set_theme(theme);
             let style = d.shell().style().scroll;
-            let tokens = eggshell_ui::theme::Tokens::for_theme(theme);
+            let tokens =
+                eggshell_ui::theme::Tokens::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega);
             assert_eq!(style.thumb, tokens.border, "{theme:?}");
             assert_eq!(style.width, 10.0);
             assert_eq!(style.track, Color32::TRANSPARENT);
