@@ -8,6 +8,7 @@
 //! times include egui's own per-pass work. The allocations a frame makes are
 //! printed before the timings.
 
+use eggshell_ui::theme::ShadcnStyle;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::{Cell, RefCell};
 use std::hint::black_box;
@@ -163,7 +164,7 @@ fn trees(c: &mut Criterion) {
         for nodes in TREE_SIZES {
             let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(
                 eggshell_ui::theme::Shadcn::themed(
-                    eggshell_ui::theme::ShadcnStyle::default(),
+                    ShadcnStyle::Vega,
                     eggshell_ui::theme::Palette::new(),
                 ),
             ));
@@ -182,7 +183,7 @@ fn trees(c: &mut Criterion) {
             for nodes in TREE_SIZES {
                 let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(
                     eggshell_ui::theme::Shadcn::themed(
-                        eggshell_ui::theme::ShadcnStyle::default(),
+                        ShadcnStyle::Vega,
                         eggshell_ui::theme::Palette::new(),
                     ),
                 ));
@@ -247,7 +248,7 @@ fn rules(c: &mut Criterion) {
         for buttons in [100, 1_000] {
             let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(
                 eggshell_ui::theme::Shadcn::themed(
-                    eggshell_ui::theme::ShadcnStyle::default(),
+                    ShadcnStyle::Vega,
                     eggshell_ui::theme::Palette::new(),
                 ),
             ));
@@ -294,7 +295,7 @@ impl Keeping {
     }
 
     fn style(self) -> Themed<Arc<Style>> {
-        let mut style = Style::default();
+        let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
         let mut sheet = Sheet::new();
         sheet.rule(Button, |_, _| button_classes());
         style.sheet = sheet;
@@ -404,7 +405,7 @@ impl Fixture {
             ctx: context(),
             state: LayoutState::new(&eggshell_ui::SharedStyle::new(
                 eggshell_ui::theme::Shadcn::themed(
-                    eggshell_ui::theme::ShadcnStyle::default(),
+                    ShadcnStyle::Vega,
                     eggshell_ui::theme::Palette::new(),
                 ),
             )),
@@ -468,7 +469,7 @@ fn operations(c: &mut Criterion) {
                         context(),
                         LayoutState::new(&eggshell_ui::SharedStyle::new(
                             eggshell_ui::theme::Shadcn::themed(
-                                eggshell_ui::theme::ShadcnStyle::default(),
+                                ShadcnStyle::Vega,
                                 eggshell_ui::theme::Palette::new(),
                             ),
                         )),

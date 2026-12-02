@@ -5,6 +5,7 @@
 use eggshell_ui::owned::table::{self, Column};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, NodeUi as _, Span, Spans, TextStyle, Track, tw};
 use egui::{Color32, Theme, Vec2, vec2};
@@ -88,7 +89,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn harness() -> Driver<()> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         WINDOW,
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -216,7 +217,7 @@ fn tooltips(b: &mut Builder<'_, '_, ()>, _: &()) {
 /// The box of the one tooltip open after resting on `trigger`, the tooltip
 /// offset its content was drawn with, and the context's offset and padding.
 fn tooltip_of(trigger: &str) -> (egui::Rect, Option<f32>, (f32, Vec2)) {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         WINDOW,
         TextStyle::new(tokens.text_role(), tokens.foreground),

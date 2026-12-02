@@ -49,7 +49,7 @@ fn applied(style: ShadcnStyle) -> (String, String, Vec<String>) {
     egui_after(
         |ctx| {
             for theme in [Theme::Light, Theme::Dark] {
-                let half = Shadcn::for_theme(theme).with_style(style).style();
+                let half = Shadcn::for_theme(theme, style).style();
                 ctx.style_mut_of(theme, |egui| half.egui_style(theme, egui));
                 for font in &half.fonts {
                     ctx.add_font(font.clone());
@@ -71,7 +71,7 @@ fn themed(style: ShadcnStyle) -> (String, String, Vec<String>) {
 
 #[test]
 fn a_layout_s_style_gives_egui_the_preset_s_look_in_both_themes() {
-    for style in ShadcnStyle::ALL {
+    for &style in ShadcnStyle::ALL {
         let (light, dark, _) = applied(style);
         let (themed_light, themed_dark, _) = themed(style);
         assert!(light == themed_light, "{style:?} light");
@@ -130,7 +130,7 @@ fn set_style_gives_egui_the_new_look_on_the_next_build() {
 #[test]
 fn the_style_s_tokens_are_the_preset_s() {
     for theme in [Theme::Light, Theme::Dark] {
-        let preset = Shadcn::for_theme(theme);
+        let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega);
         assert_eq!(preset.style().tokens, preset.tokens, "{theme:?}");
     }
     let _: Themed<std::sync::Arc<eggshell_ui::Style>> =
@@ -139,7 +139,8 @@ fn the_style_s_tokens_are_the_preset_s() {
 
 #[test]
 fn each_token_lands_where_egui_reads_it() {
-    let mut style = eggshell_ui::Style::default();
+    let mut style =
+        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
     let mut shade = 0u8;
     let mut next = || {
         shade += 9;

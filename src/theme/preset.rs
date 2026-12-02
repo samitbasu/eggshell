@@ -28,20 +28,20 @@ impl Shadcn {
         self.tokens.theme
     }
 
-    /// The light preset, for egui's light theme.
-    pub fn light() -> Self {
-        Self::for_theme(Theme::Light)
+    /// The light preset in `style`, for egui's light theme.
+    pub fn light(style: ShadcnStyle) -> Self {
+        Self::for_theme(Theme::Light, style)
     }
 
-    /// The dark preset, for egui's dark theme.
-    pub fn dark() -> Self {
-        Self::for_theme(Theme::Dark)
+    /// The dark preset in `style`, for egui's dark theme.
+    pub fn dark(style: ShadcnStyle) -> Self {
+        Self::for_theme(Theme::Dark, style)
     }
 
-    /// The preset that goes with `theme`, in the default style.
-    pub fn for_theme(theme: Theme) -> Self {
+    /// The preset in `style` that goes with `theme`.
+    pub fn for_theme(theme: Theme, style: ShadcnStyle) -> Self {
         Self {
-            tokens: Tokens::for_theme(theme),
+            tokens: Tokens::for_theme(theme, style),
         }
     }
 
@@ -82,12 +82,10 @@ impl Shadcn {
         style: ShadcnStyle,
         palette: Palette,
     ) -> crate::contract::Themed<std::sync::Arc<contract::Style>> {
-        let half = |preset: Self| {
-            std::sync::Arc::new(preset.with_style(style).with_palette(palette).style())
-        };
+        let half = |preset: Self| std::sync::Arc::new(preset.with_palette(palette).style());
         crate::contract::Themed {
-            light: half(Self::light()),
-            dark: half(Self::dark()),
+            light: half(Self::light(style)),
+            dark: half(Self::dark(style)),
         }
     }
 
@@ -150,7 +148,9 @@ impl Shadcn {
         notify.text = t.popover_foreground;
         notify.border_width = 1.0;
         notify.radius = match t.style {
+            #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => contract::corner(t.radius.lg() * 1.8),
+            #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0,
         };
         notify.shadow = Some(egui::Shadow {
@@ -194,7 +194,7 @@ impl Shadcn {
     /// ```
     /// use eggshell_ui::theme::{Shadcn, variant};
     ///
-    /// let shadcn = Shadcn::light();
+    /// let shadcn = Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let badge = shadcn
     ///     .style()
     ///     .badge;
@@ -272,7 +272,9 @@ impl Shadcn {
         badge.padding_x = 8.0;
         badge.gap = 4.0;
         badge.radius = match t.style {
+            #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => u8::MAX,
+            #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0,
         };
         badge.text = TextSpec {
@@ -311,7 +313,7 @@ impl Shadcn {
     /// ```
     /// use eggshell_ui::theme::Shadcn;
     ///
-    /// let shadcn = Shadcn::light();
+    /// let shadcn = Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let disclosure = shadcn
     ///     .style()
     ///     .disclosure;

@@ -2,6 +2,7 @@
 //! the library's primitives drawn with its proportions.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{BaseColor, Palette, Shadcn, ThemeColor, Tokens};
 use eggshell_ui::widget::{Stock, TextEdit};
 use eggshell_ui::{Builder, LayoutState, TextSpec, TextStyle, Weight, Width, tw};
@@ -52,7 +53,7 @@ fn rgb(r: u8, g: u8, b: u8) -> Color32 {
 #[test]
 fn applying_the_light_preset_maps_tokens_onto_egui() {
     let ctx = context(Theme::Light);
-    given(&ctx, &Shadcn::light());
+    given(&ctx, &Shadcn::light(ShadcnStyle::Vega));
     let style = ctx.style_of(Theme::Light);
     let v = &style.visuals;
     let s = &style.spacing;
@@ -119,7 +120,7 @@ fn applying_the_light_preset_maps_tokens_onto_egui() {
 #[test]
 fn applying_the_dark_preset_maps_the_dark_tokens() {
     let ctx = context(Theme::Dark);
-    given(&ctx, &Shadcn::dark());
+    given(&ctx, &Shadcn::dark(ShadcnStyle::Vega));
     let v = &ctx.style_of(Theme::Dark).visuals;
     assert!(v.dark_mode);
     assert_eq!(v.panel_fill, rgb(0x0a, 0x0a, 0x0a));
@@ -142,7 +143,7 @@ fn applying_the_dark_preset_maps_the_dark_tokens() {
 #[test]
 fn every_token_can_be_overridden() {
     let ctx = context(Theme::Light);
-    let mut preset = Shadcn::light();
+    let mut preset = Shadcn::light(ShadcnStyle::Vega);
     preset.tokens.primary = rgb(0x12, 0x34, 0x56);
     preset.tokens.radius = eggshell_ui::contract::Radius::new(6.0);
     preset.tokens.control_units = 10.0;
@@ -165,16 +166,25 @@ fn every_token_can_be_overridden() {
 
 #[test]
 fn the_preset_is_picked_by_theme() {
-    assert_eq!(Shadcn::for_theme(Theme::Light), Shadcn::light());
-    assert_eq!(Shadcn::for_theme(Theme::Dark), Shadcn::dark());
-    assert_ne!(Tokens::light(), Tokens::dark());
+    assert_eq!(
+        Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega),
+        Shadcn::light(ShadcnStyle::Vega)
+    );
+    assert_eq!(
+        Shadcn::for_theme(Theme::Dark, ShadcnStyle::Vega),
+        Shadcn::dark(ShadcnStyle::Vega)
+    );
+    assert_ne!(
+        Tokens::light(ShadcnStyle::Vega),
+        Tokens::dark(ShadcnStyle::Vega)
+    );
 }
 
 #[test]
 fn inputs_take_the_input_proportions() {
     for theme in [Theme::Light, Theme::Dark] {
         let ctx = context(theme);
-        let preset = Shadcn::for_theme(theme);
+        let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega);
         given(&ctx, &preset);
         let text = base_text();
         let field = TextEdit::singleline("").size(
@@ -258,7 +268,7 @@ fn thumb_in(d: &Driver<App>, rect: Rect) -> egui::epaint::CircleShape {
 #[test]
 fn a_switch_follows_its_classes_and_the_thumb_and_travel_scale() {
     let mut d = harness_of(switches);
-    let tokens = Tokens::light();
+    let tokens = Tokens::light(ShadcnStyle::Vega);
     let default = d.rect(Target::suffix("/\"default\"/Track"));
     assert_eq!(default.width(), 32.0, "w-8");
     assert!((default.height() - 18.4).abs() < 0.01, "h-[1.15rem]");
@@ -319,7 +329,7 @@ fn segments(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn raised_cells(d: &Driver<App>) -> Vec<Rect> {
-    let tokens = Tokens::light();
+    let tokens = Tokens::light(ShadcnStyle::Vega);
     let raised = tokens.shadow_sm.color;
     let window = d.ctx().content_rect();
     let shapes: Vec<_> = d
@@ -415,12 +425,14 @@ fn palette(base: BaseColor, theme_color: ThemeColor) -> Palette {
 fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
     for theme in [Theme::Light, Theme::Dark] {
         for base in BaseColor::ALL {
-            let plain = Shadcn::for_theme(theme).with_palette(palette(base, ThemeColor::Base));
+            let plain = Shadcn::for_theme(theme, ShadcnStyle::Vega)
+                .with_palette(palette(base, ThemeColor::Base));
             for accent in ThemeColor::ALL
                 .into_iter()
                 .filter(|a| *a != ThemeColor::Base)
             {
-                let tinted = Shadcn::for_theme(theme).with_palette(palette(base, accent));
+                let tinted =
+                    Shadcn::for_theme(theme, ShadcnStyle::Vega).with_palette(palette(base, accent));
                 let (a, b) = (&plain.tokens, &tinted.tokens);
                 assert_ne!(a.primary, b.primary, "{base:?} {accent:?} {theme:?}");
                 assert_ne!(a.primary_foreground, b.primary_foreground);
@@ -444,7 +456,7 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
         }
     }
     let blue = |theme| {
-        Shadcn::for_theme(theme)
+        Shadcn::for_theme(theme, ShadcnStyle::Vega)
             .with_palette(Palette::new().theme(ThemeColor::Blue))
             .tokens
     };
@@ -456,7 +468,7 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
 #[test]
 fn the_default_palette_is_the_plain_preset() {
     for theme in [Theme::Light, Theme::Dark] {
-        let plain = Shadcn::for_theme(theme);
+        let plain = Shadcn::for_theme(theme, ShadcnStyle::Vega);
         assert_eq!(plain.clone().with_palette(Palette::new()), plain);
         assert_eq!(Palette::new(), Palette::default());
     }
@@ -482,14 +494,16 @@ fn contrast(a: egui::Color32, b: egui::Color32) -> f32 {
 #[test]
 fn a_dark_accent_fills_with_its_bright_shade_and_keeps_its_label_readable() {
     for base in BaseColor::ALL {
-        let plain = Shadcn::dark()
+        let plain = Shadcn::dark(ShadcnStyle::Vega)
             .with_palette(palette(base, ThemeColor::Base))
             .tokens;
         for accent in ThemeColor::ALL
             .into_iter()
             .filter(|a| *a != ThemeColor::Base)
         {
-            let t = Shadcn::dark().with_palette(palette(base, accent)).tokens;
+            let t = Shadcn::dark(ShadcnStyle::Vega)
+                .with_palette(palette(base, accent))
+                .tokens;
             assert!(
                 contrast(t.primary, t.primary_foreground) >= 4.5,
                 "{base:?} {accent:?}: {}",
@@ -501,7 +515,7 @@ fn a_dark_accent_fills_with_its_bright_shade_and_keeps_its_label_readable() {
             );
         }
     }
-    let neutral = Shadcn::dark().tokens;
+    let neutral = Shadcn::dark(ShadcnStyle::Vega).tokens;
     assert_eq!(
         neutral.primary,
         rgb(0xe5, 0xe5, 0xe5),
@@ -516,7 +530,8 @@ fn hyperlinks_are_primary() {
         for base in BaseColor::ALL {
             for accent in ThemeColor::ALL {
                 let ctx = context(theme);
-                let preset = Shadcn::for_theme(theme).with_palette(palette(base, accent));
+                let preset =
+                    Shadcn::for_theme(theme, ShadcnStyle::Vega).with_palette(palette(base, accent));
                 given(&ctx, &preset);
                 assert_eq!(
                     ctx.style_of(theme).visuals.hyperlink_color,
@@ -533,7 +548,7 @@ fn an_accent_reaches_egui_when_applied() {
     let ctx = context(Theme::Light);
     let layout = given(
         &ctx,
-        &Shadcn::light().with_palette(Palette::new().theme(ThemeColor::Violet)),
+        &Shadcn::light(ShadcnStyle::Vega).with_palette(Palette::new().theme(ThemeColor::Violet)),
     );
     assert_eq!(
         ctx.style_of(Theme::Light).visuals.hyperlink_color,
@@ -547,8 +562,8 @@ fn an_accent_reaches_egui_when_applied() {
 
 #[test]
 fn semantic_colours_are_defined_in_both_themes() {
-    let light = Tokens::light();
-    let dark = Tokens::dark();
+    let light = Tokens::light(ShadcnStyle::Vega);
+    let dark = Tokens::dark(ShadcnStyle::Vega);
     assert_eq!(light.success, rgb(0x00, 0x82, 0x36), "green-700");
     assert_eq!(light.warning, rgb(0xbb, 0x4d, 0x00), "amber-700");
     assert_eq!(
@@ -587,13 +602,13 @@ fn semantic_colours_are_defined_in_both_themes() {
 
 #[test]
 fn hover_variants_are_translucent_steps_of_their_token() {
-    let t = Tokens::light();
+    let t = Tokens::light(ShadcnStyle::Vega);
     assert_eq!(t.accent_50(), t.accent.gamma_multiply(0.5));
     assert_ne!(t.accent_50(), t.accent, "hover differs from selected");
     assert_ne!(t.muted_50(), t.muted);
     assert_eq!(t.secondary_80().a(), 204);
     assert_eq!(t.primary_90().a(), 230);
-    let d = Tokens::dark();
+    let d = Tokens::dark(ShadcnStyle::Vega);
     assert!(d.input_30().a() < d.input_50().a() && d.input_50().a() < d.input.a());
 }
 
@@ -652,8 +667,8 @@ fn shadcn_segmented_cells_all_carry_a_one_point_border_and_only_its_colour_varie
         tabs,
     };
     for theme in [Theme::Light, Theme::Dark] {
-        let style = Shadcn::for_theme(theme).style();
-        let tokens = Tokens::for_theme(theme);
+        let style = Shadcn::for_theme(theme, ShadcnStyle::Vega).style();
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let trigger = |cell| {
             crate::support::part_at(
                 &style,
@@ -696,7 +711,7 @@ fn shadcn_segmented_cells_all_carry_a_one_point_border_and_only_its_colour_varie
 #[test]
 fn a_section_set_after_the_preset_keeps_the_presets_look() {
     use eggshell_ui::owned::tooltip;
-    let mut style = Shadcn::for_theme(Theme::Light).style();
+    let mut style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     let before = style
         .sheet
         .resolve(tooltip::Part::Content, &[], &style.tokens)

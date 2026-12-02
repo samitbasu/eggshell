@@ -4,6 +4,7 @@
 //! the faces text is drawn in.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::Themed;
@@ -19,7 +20,7 @@ const LIGHT: f32 = 11.0;
 const DARK: f32 = 22.0;
 
 fn padded(padding: f32) -> Arc<Style> {
-    let mut style = Style::default();
+    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
     style.scroll.width = padding;
     Arc::new(style)
 }
@@ -77,7 +78,10 @@ fn harness(layout: LayoutState) -> Harness<'static, Scene> {
 
 /// The table rule width of the style derived from egui's.
 fn derived() -> f32 {
-    Style::default().scroll.width
+    eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
+        .style()
+        .scroll
+        .width
 }
 
 #[test]
@@ -147,7 +151,7 @@ fn the_shell_reads_the_layout_s_style() {
 #[test]
 fn without_base_text_the_root_text_is_the_layout_s_style_text() {
     fn tall() -> Arc<Style> {
-        let mut style = Style::default();
+        let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
         style.text.line_height = 40.0;
         Arc::new(style)
     }
@@ -180,7 +184,7 @@ fn without_base_text_the_root_text_is_the_layout_s_style_text() {
 #[test]
 fn a_tooltip_waits_as_the_layout_s_style_says() {
     fn delayed(delay: std::time::Duration) -> Arc<Style> {
-        let mut style = Style::default();
+        let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
         let mut tooltip = style.tooltip.clone();
         tooltip.delay = delay;
         style.tooltip = tooltip;
@@ -206,7 +210,11 @@ fn a_tooltip_waits_as_the_layout_s_style_says() {
             })),
         );
     assert!(
-        Style::default().tooltip.delay > std::time::Duration::from_millis(300),
+        eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
+            .style()
+            .tooltip
+            .delay
+            > std::time::Duration::from_millis(300),
         "precondition: the derived style would wait past the six steps"
     );
     harness.run_steps(2);
@@ -223,7 +231,7 @@ fn a_tooltip_waits_as_the_layout_s_style_says() {
 fn fontless() -> Style {
     Style::new(&eggshell_ui::theme::Tokens {
         font: None,
-        ..eggshell_ui::theme::Tokens::light()
+        ..eggshell_ui::theme::Tokens::light(ShadcnStyle::Vega)
     })
 }
 

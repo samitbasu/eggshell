@@ -6,38 +6,15 @@ use egui::vec2;
 
 use super::Tokens;
 
-/// One of shadcn's styles, from `apps/v4/registry/styles/style-*.css`. A
-/// style is a parameter set (radii, control height, text size, ring width and
-/// a few choices of surface); it is independent of the [`Palette`](super::Palette)
-/// and of light or dark.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum ShadcnStyle {
-    /// `style-vega`, the classic look: `rounded-md`, `h-9`, `text-sm`, a 3 pt
-    /// focus ring and `shadow-xs` on inputs.
-    #[default]
-    Vega,
-    /// `style-lyra`: square corners, `h-8`, `text-xs`, a 1 pt focus ring, flat
-    /// controls and a tinted destructive button.
-    Lyra,
-}
+pub use crate::sheets::ShadcnStyle;
 
 impl ShadcnStyle {
-    /// Every style, in the order of the type.
-    pub const ALL: [Self; 2] = [Self::Vega, Self::Lyra];
-
-    /// The style's name, as shadcn spells it.
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Vega => "Vega",
-            Self::Lyra => "Lyra",
-        }
-    }
-
     /// Sets the style-dependent fields of `tokens`; the colours are untouched.
     pub(crate) fn shape(self, tokens: &mut Tokens) {
         let t = tokens;
         t.style = self;
         match self {
+            #[cfg(feature = "style-vega")]
             Self::Vega => {
                 t.radius = Radius::new(10.0);
                 t.control_text = TextStep::Sm;
@@ -63,6 +40,7 @@ impl ShadcnStyle {
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
             }
+            #[cfg(feature = "style-lyra")]
             Self::Lyra => {
                 t.radius = Radius::new(0.0);
                 t.control_text = TextStep::Xs;
