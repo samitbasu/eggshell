@@ -21,7 +21,7 @@ pub enum Command {
     /// Run everything CI runs, in CI's order, and list the failed steps at
     /// the end: fmt --check, the no-wall-clock check, clippy -D warnings
     /// (also of the crates with features, with none of them), tests,
-    /// doctests, rustdoc -D warnings, screenshots (Linux), wasm32 check,
+    /// doctests, rustdoc -D warnings, screenshots, wasm32 check,
     /// fuzz
     Ci {
         /// Leave out the step of this name; repeatable. CI runs `fuzz` as a
@@ -95,6 +95,9 @@ pub enum Command {
         #[arg(long)]
         filter: Option<String>,
     },
+    /// Run the screenshot tests on this OS's renderers: Mesa lavapipe on
+    /// Linux, lavapipe (Homebrew's) and Metal on macOS, WARP on Windows
+    Screenshots,
     /// A spike: map shadcn's Button, Badge and Combobox onto eggshell and
     /// write a report of what maps, what does not, and the generated values
     /// against today's preset. Changes nothing
@@ -183,6 +186,7 @@ impl Command {
                 out,
             }),
             Command::Loc { roots } => loc::run(&roots),
+            Command::Screenshots => steps::run_all(&[steps::screenshots()]),
             Command::Snapshots {
                 update,
                 clean,
@@ -225,6 +229,11 @@ mod tests {
             panic!("expected ci")
         };
         assert_eq!(skip, ["fuzz", "wasm"]);
+    }
+
+    #[test]
+    fn screenshots_parses() {
+        assert!(matches!(parse(&["screenshots"]), Command::Screenshots));
     }
 
     #[test]

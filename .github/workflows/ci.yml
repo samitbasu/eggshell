@@ -68,6 +68,25 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask fuzz
 
+  # The `screenshots` feature on the other OSes' renderers; the Linux one is
+  # the `screenshots` step of `ci`.
+  screenshots:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: screenshots
+      - name: Mesa lavapipe and the Vulkan loader
+        if: runner.os == 'macOS'
+        run: brew install mesa vulkan-loader
+      - run: cargo xtask screenshots
+
   msrv:
     runs-on: ubuntu-latest
     steps:
