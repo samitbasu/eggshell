@@ -11,7 +11,7 @@ use eggshell_ui::testing::{Driver, Target, WindowFocus};
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Distance, TextStyle, tw};
 use egui::accesskit::{Live, Role};
-use egui::{Color32, Key, Theme, vec2};
+use egui::{Key, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support;
@@ -392,70 +392,6 @@ fn the_preset_gives_sonners_notification_look() {
     );
     assert_eq!((notify.role.size, notify.role.line_height), (13.0, 19.5));
     assert_eq!(notify.role.weight, Weight::Medium, "data-title: 500");
-    let style = vega.style();
-    let action = support::part(&style, eggshell_ui::owned::notify::Part::ActionButton);
-    assert_eq!(
-        action.paint_classes().background,
-        Some(vega.tokens.popover_foreground),
-        "--normal-text"
-    );
-    assert_eq!(
-        support::ink(&style, &action),
-        vega.tokens.popover,
-        "--normal-bg"
-    );
-    let laid = action.style_at(vega.tokens.spacing);
-    assert_eq!(
-        (
-            laid.size.height,
-            laid.padding.left,
-            action.paint_classes().radius.nw
-        ),
-        (
-            taffy::Dimension::length(24.0),
-            taffy::LengthPercentage::length(8.0),
-            4
-        )
-    );
-    let role = action
-        .text_classes()
-        .over(&TextStyle::new(style.text.clone(), Color32::BLACK))
-        .spec;
-    assert_eq!((role.size, role.weight), (12.0, Weight::Medium));
-    let close = support::part(&style, eggshell_ui::owned::notify::Part::CloseButton);
-    let laid = close.style_at(vega.tokens.spacing);
-    assert_eq!(
-        (laid.size.width, laid.inset.left),
-        (
-            taffy::Dimension::length(20.0),
-            taffy::LengthPercentageAuto::length(-7.0)
-        ),
-        "20 pt, moved out 35 %"
-    );
-    assert_eq!(
-        close.paint_classes().border_colors.left,
-        Some(Color32::from_gray(237)),
-        "gray4"
-    );
-    let shows = |classes: &eggshell_ui::Tw, colour: Color32| {
-        format!("{classes:?}").contains(&format!("{colour:?}"))
-    };
-    assert!(
-        shows(&close, Color32::from_gray(248)),
-        "gray2 under the pointer"
-    );
-    let dark = Shadcn::dark(ShadcnStyle::Vega);
-    let dark_style = dark.style();
-    let dark_close = support::part(&dark_style, eggshell_ui::owned::notify::Part::CloseButton);
-    assert_eq!(
-        dark_close.paint_classes().border_colors.left,
-        Some(dark.tokens.border),
-        "--normal-border"
-    );
-    assert!(
-        shows(&dark_close, Color32::from_gray(31)),
-        "hsl(0 0% 12%) under the pointer"
-    );
     let lyra = Shadcn::light(ShadcnStyle::Lyra);
     assert_eq!(lyra.style().notify.radius, 0, "rounded-none");
 }
@@ -483,6 +419,63 @@ fn a_card_is_the_styles_width_and_a_stack_shows_only_its_newest() {
 
 /// A notice's card draws from the style's sheet: shadcn's rounding is a
 /// rule over its look (vega `rounded-2xl`), and an App rule restyles it.
+fn action(id: u64) -> String {
+    format!("{}/(\"action\", 0)", card(NOTICES, id))
+}
+
+fn close(id: u64) -> String {
+    format!("{}/\"close\"", card(NOTICES, id))
+}
+
+#[test]
+fn a_notices_buttons_are_the_librarys_small_buttons_in_its_row() {
+    let d = harness(App {
+        notices: vec![notice(1)],
+        ..App::default()
+    });
+    let card = d.rect(Target::suffix(&card(NOTICES, 1)));
+    let action = d.rect(Target::suffix(&action(1)));
+    let close = d.rect(Target::suffix(&close(1)));
+    assert_eq!(action.height(), 24.0, "size xs: h-6");
+    assert_eq!(close.size(), vec2(24.0, 24.0), "size icon-xs: size-6");
+    assert!(action.right() < close.left(), "the × follows the actions");
+    assert!(card.contains_rect(close), "the × sits inside the card");
+    assert_eq!(
+        support::box_at(&d, action).fill,
+        d.shell().style().tokens.primary,
+        "variant primary"
+    );
+}
+
+/// Tabs to `node` and checks that it, and only then, draws the controls'
+/// focus ring: `ring-3 ring-ring/50`.
+fn rings_on_keyboard_focus(node: &str) {
+    let mut d = harness(App {
+        notices: vec![notice(1)],
+        ..App::default()
+    });
+    let tokens = d.shell().style().tokens.clone();
+    let rect = d.rect(Target::suffix(node));
+    assert!(support::ring_at(&d, rect).is_none(), "no ring at rest");
+    d.tab_to(Target::suffix(node));
+    d.advance(Duration::from_millis(300));
+    let focused = support::focused_path(&d).expect("something has focus");
+    assert!(focused.ends_with(node), "focus is on {focused}, not {node}");
+    let ring = support::ring_at(&d, rect).expect("a focus ring");
+    assert_eq!(ring.stroke.width, 3.0);
+    assert_eq!(ring.stroke.color, tokens.ring.gamma_multiply(0.5));
+}
+
+#[test]
+fn an_action_draws_the_focus_ring_on_keyboard_focus() {
+    rings_on_keyboard_focus(&action(1));
+}
+
+#[test]
+fn the_close_button_draws_the_focus_ring_on_keyboard_focus() {
+    rings_on_keyboard_focus(&close(1));
+}
+
 #[test]
 fn a_notice_card_draws_from_the_sheet() {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
