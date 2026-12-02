@@ -1,4 +1,4 @@
-//! How notifications look: the card, the stack and the buttons in it.
+//! How notifications look: the card and the stack.
 
 use crate::{Distance, TextSpec};
 use egui::Color32;
