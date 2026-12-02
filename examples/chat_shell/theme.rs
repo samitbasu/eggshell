@@ -136,7 +136,10 @@ impl Theme {
 
     /// The palette of the preset for `theme`.
     pub fn new(theme: egui::Theme) -> Self {
-        Self::from_preset(&Shadcn::for_theme(theme))
+        Self::from_preset(&Shadcn::for_theme(
+            theme,
+            eggshell_ui::theme::ShadcnStyle::Vega,
+        ))
     }
 
     fn from_preset(preset: &Shadcn) -> Self {

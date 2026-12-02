@@ -33,7 +33,7 @@
 //!     ShadcnStyle::Lyra,
 //!     Palette::new().theme(ThemeColor::Blue),
 //! ));
-//! let background = Shadcn::light().tokens.background;
+//! let background = Shadcn::light(ShadcnStyle::Vega).tokens.background;
 //! # let _ = background;
 //! ```
 //!

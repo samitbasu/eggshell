@@ -8,7 +8,7 @@ description = "The eggshell examples as a library: what their mains, the tests a
 publish = false
 
 [dependencies]
-eggshell-ui = { path = ".." }
+eggshell-ui = { path = "..", features = ["style-vega", "style-lyra"] }
 egui = "0.37"
 eframe = "0.37"
 log = "0.4"

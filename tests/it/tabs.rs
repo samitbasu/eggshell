@@ -3,6 +3,7 @@
 //! which is the segmented control's.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use std::cell::RefCell;
 
 use eggshell_ui::owned::{Enablement, choice::Choice, tabs};
@@ -122,7 +123,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(app: App) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut harness = support::harness(
         vec2(500.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -430,7 +431,7 @@ mod look {
 
     #[test]
     fn the_tab_list_draws_as_the_segmented_control_does() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut harness = support::harness(
             vec2(500.0, 300.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -490,7 +491,7 @@ mod look {
 
     #[test]
     fn an_app_rule_on_a_tabs_part_restyles_the_tabs_and_the_segmented_control() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut harness = support::harness(
             vec2(500.0, 300.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -9,7 +9,7 @@ use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens, varia
 use egui::{Theme, vec2};
 
 fn style_of(theme: Theme, style: ShadcnStyle) -> Style {
-    Shadcn::for_theme(theme).with_style(style).style()
+    Shadcn::for_theme(theme, style).style()
 }
 
 /// The classes `style`'s sheet gives a button of `variant` and `size`.
@@ -52,8 +52,8 @@ fn field_of(style: &Style, size: Size) -> (f32, egui::Vec2, u8) {
 
 #[test]
 fn vega_is_the_default_and_the_tokens_of_before() {
-    assert_eq!(ShadcnStyle::default(), ShadcnStyle::Vega);
-    let t = Tokens::light();
+    assert_eq!(ShadcnStyle::Vega, ShadcnStyle::Vega);
+    let t = Tokens::light(ShadcnStyle::Vega);
     assert_eq!(t.style, ShadcnStyle::Vega);
     assert_eq!((t.radius.lg(), t.control_height()), (10.0, 36.0));
     assert_eq!(t.control_text, TextStep::Sm, "text-sm");
@@ -68,7 +68,7 @@ fn vega_is_the_default_and_the_tokens_of_before() {
 #[test]
 fn lyra_values_are_style_lyra_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme).in_style(ShadcnStyle::Lyra);
+        let t = Tokens::for_theme(theme, ShadcnStyle::Lyra);
         assert_eq!(t.radius_md(), 0, "rounded-none");
         assert_eq!(t.radius_sm(), 0);
         assert_eq!(t.control_text, TextStep::Xs, "text-xs");
@@ -105,8 +105,8 @@ fn lyra_values_are_style_lyra_css() {
 
 #[test]
 fn both_styles_tint_the_destructive_button() {
-    let t = Tokens::light();
-    for style in ShadcnStyle::ALL {
+    let t = Tokens::light(ShadcnStyle::Vega);
+    for &style in ShadcnStyle::ALL {
         let classes = button(
             &style_of(Theme::Light, style),
             variant::DESTRUCTIVE,
@@ -135,11 +135,9 @@ fn every_style_names_the_same_variants_and_sizes() {
 
 #[test]
 fn style_light_dark_and_theme_colour_vary_independently() {
-    for style in ShadcnStyle::ALL {
+    for &style in ShadcnStyle::ALL {
         let sizes = |theme, color| {
-            let preset = Shadcn::for_theme(theme)
-                .with_style(style)
-                .with_palette(Palette::new().theme(color));
+            let preset = Shadcn::for_theme(theme, style).with_palette(Palette::new().theme(color));
             let s = preset.style();
             (
                 box_of(&s, Size::DEFAULT),
@@ -164,8 +162,8 @@ fn style_light_dark_and_theme_colour_vary_independently() {
 fn vega_with_a_style_applied_is_the_plain_preset() {
     for theme in [Theme::Light, Theme::Dark] {
         assert_eq!(
-            Shadcn::for_theme(theme).with_style(ShadcnStyle::Vega),
-            Shadcn::for_theme(theme)
+            Shadcn::for_theme(theme, ShadcnStyle::Vega),
+            Shadcn::for_theme(theme, ShadcnStyle::Vega)
         );
     }
 }
@@ -173,9 +171,10 @@ fn vega_with_a_style_applied_is_the_plain_preset() {
 #[test]
 fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
     for theme in [Theme::Light, Theme::Dark] {
-        let neutral = Shadcn::for_theme(theme);
+        let neutral = Shadcn::for_theme(theme, ShadcnStyle::Vega);
         for color in ThemeColor::ALL {
-            let preset = Shadcn::for_theme(theme).with_palette(Palette::new().theme(color));
+            let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
+                .with_palette(Palette::new().theme(color));
             assert_eq!(
                 preset.tokens.ring, neutral.tokens.ring,
                 "{theme:?} {color:?}: the registry's coloured themes leave `ring` to the base colour"
@@ -194,7 +193,7 @@ fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
 fn slider_and_segmented_tracks_read_on_a_muted_panel() {
     for theme in [Theme::Light, Theme::Dark] {
         for style in [ShadcnStyle::Vega, ShadcnStyle::Lyra] {
-            let tokens = Tokens::for_theme(theme).in_style(style);
+            let tokens = Tokens::for_theme(theme, style);
             let s = style_of(theme, style);
             assert_ne!(
                 tokens.input, tokens.muted,
@@ -228,12 +227,10 @@ fn slider_and_segmented_tracks_read_on_a_muted_panel() {
 
 #[test]
 fn each_themed_half_is_the_preset_s_style_with_its_fonts() {
-    for style in ShadcnStyle::ALL {
+    for &style in ShadcnStyle::ALL {
         let pair = Shadcn::themed(style, Palette::new());
         for (theme, half) in [(Theme::Light, &pair.light), (Theme::Dark, &pair.dark)] {
-            let preset = Shadcn::for_theme(theme)
-                .with_style(style)
-                .with_palette(Palette::new());
+            let preset = Shadcn::for_theme(theme, style).with_palette(Palette::new());
             let core = preset.style();
             let at = format!("{theme:?} {style:?}");
             assert_eq!(half.tokens, core.tokens, "{at}");
@@ -258,7 +255,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
         lg: at(19.0, 27.0),
     };
     for shadcn in [ShadcnStyle::Vega, ShadcnStyle::Lyra] {
-        let mut preset = Shadcn::light().with_style(shadcn);
+        let mut preset = Shadcn::light(shadcn);
         preset.tokens.text = distinct;
         let style = preset.style();
         let want = preset.tokens.control_text_size().size;

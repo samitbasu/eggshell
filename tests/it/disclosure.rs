@@ -430,9 +430,12 @@ fn title_and_chevron(d: &eggshell_ui::testing::Driver<App>) -> (egui::Rect, egui
 #[test]
 fn a_sections_header_keeps_its_gap_and_its_chevrons_nudge() {
     let d = driver_with(|_| {});
-    let style = eggshell_ui::theme::Shadcn::for_theme(egui::Theme::Light)
-        .style()
-        .disclosure;
+    let style = eggshell_ui::theme::Shadcn::for_theme(
+        egui::Theme::Light,
+        eggshell_ui::theme::ShadcnStyle::Vega,
+    )
+    .style()
+    .disclosure;
     let header = d.rect(Target::suffix(HEADER));
     let (title, chevron) = title_and_chevron(&d);
     assert_eq!(chevron.left() - title.right(), style.header.gap, "the gap");

@@ -2,6 +2,7 @@
 //! the size egui uses, ids that follow keys through
 //! reordering, inert subtrees, and a multi-line field that grows to a cap.
 
+use eggshell_ui::theme::ShadcnStyle;
 use std::collections::BTreeMap;
 
 use eggshell_ui::owned::segmented::Cell;
@@ -511,7 +512,7 @@ fn named_primitives_are_found_by_their_accessible_name() {
 
 #[test]
 fn a_bare_field_is_as_tall_as_the_text_it_replaces() {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let placed = Headless::new(vec2(400.0, 300.0))
         .theme(Theme::Light)
         .style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
@@ -546,7 +547,7 @@ fn bare_field_in_a_box(b: &mut Builder<'_, '_, String>, text: &String) {
 
 #[test]
 fn a_bare_field_draws_its_widget_in_its_leaf_not_at_the_input_height() {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let d = support::prepared_driver(
         vec2(400.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

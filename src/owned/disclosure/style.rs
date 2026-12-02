@@ -10,7 +10,7 @@ use crate::{Angle, Icon, TurningIcon, icons};
 /// ```
 /// use eggshell_ui::owned::disclosure::Style;
 ///
-/// let mut style = eggshell_ui::Style::default();
+/// let mut style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
 /// let mut look = style.disclosure.clone();
 /// look.header.gap = 8.0;
 /// style.disclosure = look;

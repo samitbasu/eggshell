@@ -82,7 +82,7 @@
 //!             placed.draw(app, ui);
 //!         },
 //!         (
-//!             LayoutState::new(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(Style::default())))),
+//!             LayoutState::new(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style())))),
 //!             App::default(),
 //!         ),
 //!     );
@@ -153,7 +153,7 @@
 //! #             let view = |b: &mut Builder<'_, '_, ()>| { b.div_id("card", tw().w_px(80.0).h_px(40.0), |_| {}); };
 //! #             layout.build(ui.ctx(), view).layout(ui.max_rect()).draw(&mut (), ui);
 //! #         },
-//! #         LayoutState::new(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(Style::default())))),
+//! #         LayoutState::new(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style())))),
 //! #     );
 //! harness.run_steps(10);
 //! eggshell_ui::testing::Timeline::recorded(&harness.ctx).assert_continuous();
@@ -936,11 +936,11 @@ impl crate::ClipboardSource for FakeClipboard {
     }
 }
 
-/// The style a test harness lays out in when the test gives none: shadcn's
-/// default, light and dark.
+/// The style a test harness lays out in when the test gives none: the first
+/// enabled shadcn style, light and dark.
 pub(crate) fn default_style() -> Themed<Arc<Style>> {
     crate::theme::Shadcn::themed(
-        crate::theme::ShadcnStyle::default(),
+        crate::theme::ShadcnStyle::first_enabled(),
         crate::theme::Palette::new(),
     )
 }

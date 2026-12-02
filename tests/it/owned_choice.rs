@@ -4,6 +4,7 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::{Size, Themed};
@@ -92,7 +93,7 @@ fn harness(theme: Theme) -> Driver<App> {
 }
 
 fn harness_stepping(theme: Theme, step_dt: f32) -> Driver<App> {
-    let tokens = Tokens::for_theme(theme);
+    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(500.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -108,7 +109,7 @@ fn harness_stepping(theme: Theme, step_dt: f32) -> Driver<App> {
 }
 
 fn style(theme: Theme) -> Style {
-    Shadcn::for_theme(theme).style()
+    Shadcn::for_theme(theme, ShadcnStyle::Vega).style()
 }
 
 /// The fills `style` gives an enabled switch's track and thumb, `on` or not.
@@ -172,7 +173,7 @@ fn radio_circles_and_dots_are_shadcns() {
     // style-vega.css `.cn-radio-group-item`, `.cn-radio-group-indicator-icon`.
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let t = Tokens::for_theme(theme);
+        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
         for (unit, _) in UNITS {
             let rect = d.rect(Target::suffix(&circle_path(unit)));
             assert_eq!(rect.size(), vec2(16.0, 16.0), "size-4");
@@ -654,7 +655,7 @@ mod tiling {
 
     #[test]
     fn a_click_in_the_gap_between_cells_chooses_the_nearer() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(500.0, 200.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -726,7 +727,7 @@ mod app_rules {
 
     #[test]
     fn an_app_rule_on_a_choice_part_restyles_it() {
-        let tokens = Tokens::for_theme(Theme::Light);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(500.0, 400.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -766,7 +767,7 @@ mod app_rules {
 fn a_switch_is_shadcns() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let t = Tokens::for_theme(theme);
+        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let (track, knob) = thumb(&d, "/\"air\"/Track");
         assert!(
             (track.size() - vec2(32.0, 18.4)).length() < 0.01,

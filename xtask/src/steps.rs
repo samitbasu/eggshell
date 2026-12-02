@@ -23,6 +23,8 @@ pub enum Expect {
     Success,
     /// A filter that matches nothing passes silently; this fails it.
     SomeTestPassed,
+    /// The step must fail, saying this.
+    FailureSaying(&'static str),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -99,6 +101,23 @@ impl Step {
             return check().with_context(|| format!("{} failed", self.name));
         }
         let (status, output) = process::run_cargo(&self.args, &self.env)?;
+        if let Expect::FailureSaying(message) = self.expect {
+            if status.success() {
+                bail!(
+                    "step `{}` succeeded; it must fail with: {message}",
+                    self.name
+                );
+            }
+            if !output.contains(message) {
+                bail!(
+                    "step `{}` failed, but not with: {message}\n{}",
+                    self.name,
+                    summary::failure_line(self.name, &status.to_string(), &output)
+                );
+            }
+            eprintln!("{}: failed as it must", self.name);
+            return Ok(());
+        }
         if !status.success() {
             bail!(
                 "{}",
@@ -267,21 +286,44 @@ fn portable_screenshots_step() -> Step {
     .expecting_tests()
 }
 
-/// The library built with none of its optional features: what is gated on
-/// a feature must build, and lint, without it.
+/// The library built with none of its optional features but the one style
+/// it needs: what is gated on a feature must build, and lint, without it.
 pub fn features() -> Step {
+    alone("features", "style-vega")
+}
+
+/// The library in Lyra alone: nothing may assume Vega is there.
+pub fn lyra_alone() -> Step {
+    alone("lyra-alone", "style-lyra")
+}
+
+/// The library linted with `style` as its only feature.
+fn alone(name: &'static str, style: &'static str) -> Step {
     Step::cargo(
-        "features",
+        name,
         &[
             "clippy",
             "-p",
             "eggshell-ui",
             "--no-default-features",
+            "--features",
+            style,
             "--",
             "-D",
             "warnings",
         ],
     )
+}
+
+/// The library with no style, which must stop at the compile error that asks
+/// for one.
+pub fn no_style() -> Step {
+    let mut step = Step::cargo(
+        "no-style",
+        &["check", "-p", "eggshell-ui", "--no-default-features"],
+    );
+    step.expect = Expect::FailureSaying(crate::shadcn_import::NO_STYLE);
+    step
 }
 
 /// What CI runs, in order. The test step carries the golden check, which needs
@@ -305,6 +347,8 @@ pub fn ci_steps() -> Vec<Step> {
             ],
         ),
         features(),
+        lyra_alone(),
+        no_style(),
         Step::internal("shadcn-sheets", crate::shadcn_import::check),
         Step::internal("test", snapshots::test_with_goldens),
         Step::cargo("doctest", &["test", "--workspace", "--doc"]),
@@ -407,7 +451,9 @@ mod tests {
                 "built-in clock check",
                 "built-in spacing-units check",
                 "cargo clippy --workspace --all-targets --features eggshell-ui/snapshots -- -D warnings",
-                "cargo clippy -p eggshell-ui --no-default-features -- -D warnings",
+                "cargo clippy -p eggshell-ui --no-default-features --features style-vega -- -D warnings",
+                "cargo clippy -p eggshell-ui --no-default-features --features style-lyra -- -D warnings",
+                "cargo check -p eggshell-ui --no-default-features",
                 "built-in shadcn-sheets check",
                 "built-in test check",
                 "cargo test --workspace --doc",
@@ -467,6 +513,8 @@ mod tests {
                 "spacing-units",
                 "clippy",
                 "features",
+                "lyra-alone",
+                "no-style",
                 "shadcn-sheets",
                 "test",
                 "doctest",
@@ -494,6 +542,14 @@ mod tests {
         assert!(
             integrate_steps().iter().any(|step| step.name == "release"),
             "the release gates are built"
+        );
+    }
+
+    #[test]
+    fn the_style_less_build_must_fail_asking_for_a_style() {
+        assert_eq!(
+            no_style().expect,
+            Expect::FailureSaying(crate::shadcn_import::NO_STYLE)
         );
     }
 

@@ -2,6 +2,7 @@
 //! driven through the real layout, event and draw path.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
 use eggshell_ui::contract::{Keyed, Metrics, Size, Themed};
@@ -86,7 +87,7 @@ fn harness_of(view: support::View<App>) -> Driver<App> {
 }
 
 fn harness_styled(view: support::View<App>, style: Themed<Arc<Style>>) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(500.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -203,7 +204,7 @@ const TALL: f32 = 50.0;
 
 #[test]
 fn group_options_apply_to_every_member_and_a_members_own_override_it_alone() {
-    let mut style = Shadcn::for_theme(Theme::Light).style();
+    let mut style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
     let tall = Metrics {
         height: TALL,
         ..*style.toggle.sizes.get(Size::DEFAULT)
