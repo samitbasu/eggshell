@@ -1487,7 +1487,7 @@ impl<A> Walk<'_, A> {
                 let shown = area.show_viewport(ui, |ui, _| {
                     // The bar's colours are for the bar, not for the content.
                     ui.set_style(outer);
-                    ui.allocate_space(plan.content);
+                    ui.allocate_space(plan.extent);
                     Walk {
                         app: &mut **app,
                         ui,
