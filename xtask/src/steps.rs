@@ -66,11 +66,23 @@ impl Step {
         }
     }
 
-    /// Points Vulkan at the lavapipe driver whose manifest is `icd`.
+    /// Points Vulkan at the lavapipe driver whose manifest is `icd`. On
+    /// macOS the Vulkan loader is Homebrew's too, in the `lib` beside the
+    /// manifest's `share`, which `dlopen` does not search by default.
     pub fn on_lavapipe(self, icd: &Path) -> Self {
-        let icd = icd.display().to_string();
-        self.with_env("VK_ICD_FILENAMES", icd.clone())
-            .with_env("VK_DRIVER_FILES", icd)
+        let manifest = icd.display().to_string();
+        let step = self
+            .with_env("VK_ICD_FILENAMES", manifest.clone())
+            .with_env("VK_DRIVER_FILES", manifest);
+        if cfg!(target_os = "macos")
+            && let Some(lib) = homebrew_lib(icd)
+        {
+            return step.with_env(
+                "DYLD_FALLBACK_LIBRARY_PATH",
+                format!("{}:/usr/local/lib:/usr/lib", lib.display()),
+            );
+        }
+        step
     }
 
     pub fn expecting_tests(mut self) -> Self {
@@ -129,6 +141,12 @@ impl fmt::Display for Step {
         }
         write!(f, "cargo {}", self.args.join(" "))
     }
+}
+
+/// The `lib` of the prefix a manifest at `<prefix>/share/vulkan/icd.d/` was
+/// installed under.
+fn homebrew_lib(icd: &Path) -> Option<PathBuf> {
+    icd.ancestors().nth(4).map(|prefix| prefix.join("lib"))
 }
 
 pub fn fmt(mode: FmtMode) -> Step {
@@ -207,19 +225,30 @@ pub fn wasm() -> Step {
 
 pub const WASM_TARGET: &str = "wasm32-unknown-unknown";
 
-/// The `screenshots` feature's tests and doctests (#337), which render on
-/// lavapipe. The `snapshots` feature carries it, so the build is the test step's.
-#[cfg(target_os = "linux")]
+/// The `screenshots` feature's tests on this OS's routes: lavapipe on Linux,
+/// lavapipe and Metal on macOS, WARP on Windows.
 pub fn screenshots() -> Step {
-    Step::internal("screenshots", || {
-        screenshots_step(&snapshots::lavapipe_icd()?).run()
+    Step::internal("screenshots", || match std::env::consts::OS {
+        "linux" => screenshots_step(&snapshots::lavapipe_icd()?).run(),
+        "macos" => portable_screenshots_step()
+            .on_lavapipe(&snapshots::lavapipe_icd()?)
+            .run(),
+        "windows" => portable_screenshots_step().run(),
+        os => {
+            eprintln!(
+                "screenshots: skipped, the feature renders on Linux, macOS and Windows, not {os}"
+            );
+            Ok(())
+        }
     })
 }
 
+/// The screenshot tests and doctests on Linux. The `snapshots` feature
+/// carries `screenshots`, so the build is the test step's.
+///
 /// The child sees only the lavapipe driver, as the goldens' does: enumerating
 /// every adapter in-process loads the GPU's driver too, which can crash when
 /// runs overlap (#367).
-#[cfg(target_os = "linux")]
 fn screenshots_step(icd: &Path) -> Step {
     Step::cargo(
         "screenshots",
@@ -236,12 +265,25 @@ fn screenshots_step(icd: &Path) -> Step {
     .expecting_tests()
 }
 
-#[cfg(not(target_os = "linux"))]
-pub fn screenshots() -> Step {
-    Step::internal("screenshots", || {
-        eprintln!("screenshots: skipped, the feature is Linux-only for now (#337)");
-        Ok(())
-    })
+/// The screenshot tests on macOS and Windows: the library's and the
+/// integration tests', without the goldens, which are Linux's.
+fn portable_screenshots_step() -> Step {
+    Step::cargo(
+        "screenshots",
+        &[
+            "test",
+            "-p",
+            "eggshell-ui",
+            "--features",
+            "screenshots",
+            "--lib",
+            "--test",
+            "it",
+            "--",
+            "screenshot",
+        ],
+    )
+    .expecting_tests()
 }
 
 /// The library built with none of its optional features but the one style
@@ -424,7 +466,6 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn screenshots_select_lavapipe_for_the_child() {
         let step = screenshots_step(Path::new("/icd/lvp.json"));
@@ -434,6 +475,26 @@ mod tests {
              cargo test --workspace --features eggshell-ui/snapshots -- screenshot"
         );
         assert_eq!(step.expect, Expect::SomeTestPassed);
+    }
+
+    #[test]
+    fn screenshots_elsewhere_leave_the_goldens_out() {
+        let step = portable_screenshots_step();
+        assert_eq!(
+            step.to_string(),
+            "cargo test -p eggshell-ui --features screenshots --lib --test it -- screenshot"
+        );
+        assert_eq!(step.expect, Expect::SomeTestPassed);
+    }
+
+    #[test]
+    fn homebrews_loader_is_beside_its_lavapipe() {
+        assert_eq!(
+            homebrew_lib(Path::new(
+                "/opt/homebrew/share/vulkan/icd.d/lvp_icd.aarch64.json"
+            )),
+            Some(PathBuf::from("/opt/homebrew/lib"))
+        );
     }
 
     #[test]
