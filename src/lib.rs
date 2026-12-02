@@ -408,11 +408,11 @@ mod symbols;
 mod sync;
 pub mod testing;
 pub mod theme;
-#[cfg(all(feature = "screenshots", not(target_os = "linux")))]
-compile_error!(
-    "the `screenshots` feature renders on Mesa lavapipe and is Linux-only for now; \
-     Windows and macOS are tracked in https://github.com/samitbasu/eggshell/issues/337"
-);
+#[cfg(all(
+    feature = "screenshots",
+    not(any(target_os = "linux", target_os = "macos", target_os = "windows"))
+))]
+compile_error!("the `screenshots` feature renders on Linux, macOS and Windows only");
 mod text;
 mod tiling;
 mod touch_path;

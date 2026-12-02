@@ -1,4 +1,4 @@
-use eggshell_ui::testing::screenshot::{self, Scale, ScreenshotError};
+use eggshell_ui::testing::screenshot::{self, Pixels, Scale, ScreenshotError};
 use eggshell_ui::window::{Popped, Window};
 use eggshell_ui::{LayoutState, tw};
 use egui::{Color32, Id, Rect, Theme, vec2};
@@ -14,8 +14,8 @@ struct Scene {
 }
 
 fn harness(scale: Scale, theme: Theme) -> Harness<'static, Scene> {
-    screenshot::builder(scale, theme)
-        .expect("lavapipe is installed")
+    screenshot::builder(scale, theme, Pixels::Native)
+        .expect("a renderer for screenshots")
         .with_size(SIZE)
         .build_ui_state(
             |ui, scene: &mut Scene| {
@@ -79,6 +79,16 @@ fn screenshot_draws_the_swatch_at_both_scales() {
 }
 
 #[test]
+fn screenshot_exact_pixels_are_lavapipes_or_an_error() {
+    let exact = screenshot::builder::<()>(Scale::X1, Theme::Light, Pixels::Exact);
+    if cfg!(target_os = "windows") {
+        assert!(matches!(exact, Err(ScreenshotError::NoRenderer { .. })));
+    } else {
+        assert!(exact.is_ok(), "lavapipe is installed");
+    }
+}
+
+#[test]
 fn screenshot_light_and_dark_differ() {
     let (light, swatch) = shot(Scale::X1, Theme::Light);
     let (dark, _) = shot(Scale::X1, Theme::Dark);
@@ -93,7 +103,7 @@ fn screenshot_light_and_dark_differ() {
 #[test]
 fn screenshot_writes_both_themes_at_both_scales() {
     let dir = std::env::temp_dir().join(format!("eggshell-screenshot-{}", std::process::id()));
-    let written = screenshot::write_shots(&dir, "swatch", |builder, _| {
+    let written = screenshot::write_shots(&dir, "swatch", Pixels::Native, |builder, _| {
         builder.with_size(SIZE).build_ui(|ui| {
             ui.label("shot");
         })
@@ -139,8 +149,8 @@ enum Windows {
 /// an `egui::Window`, whose title bar can widen its content, and a native
 /// window then opens at the size the window was last shown at.
 fn popped_out(scale: Scale, windows: Windows) -> Harness<'static, PopOut> {
-    screenshot::builder(scale, Theme::Light)
-        .expect("lavapipe is installed")
+    screenshot::builder(scale, Theme::Light, Pixels::Native)
+        .expect("a renderer for screenshots")
         .with_size(vec2(300.0, 240.0))
         .build_ui_state(
             move |ui, scene: &mut PopOut| {

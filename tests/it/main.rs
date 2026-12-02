@@ -140,7 +140,7 @@ mod responsive_example;
 mod ring_order;
 mod roving;
 mod rules;
-#[cfg(all(feature = "screenshots", target_os = "linux"))]
+#[cfg(feature = "screenshots")]
 mod screenshot;
 mod scroll;
 mod scroll_extent;
