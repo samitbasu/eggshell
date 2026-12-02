@@ -6,7 +6,7 @@ use eggshell_ui::overlay::Shown;
 use eggshell_ui::owned::accordion::Single;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::{ShadcnStyle, Tokens};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -79,7 +79,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 }
 
 fn driver() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(420.0, 900.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -214,7 +214,7 @@ fn a_culled_groups_members_stay_in_it() {
                 });
             });
     }
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(300.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -250,7 +250,7 @@ fn a_disclosure_sections_body_is_in_its_region() {
                 b.button("inside", "Inside").on_click(|_: &mut App| {});
             });
     }
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(300.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
