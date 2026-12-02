@@ -167,6 +167,17 @@
 //! egui lets the wheel chain to the container around it. The wheel works
 //! while another widget is being dragged.
 //!
+//! # Touch
+//!
+//! On a touch screen a finger dragging the content scrolls the innermost
+//! container under it, unless its first movement runs more across that
+//! container's axes than along them: then the drag goes to the nearest
+//! container around it that scrolls that way, as a vertical swipe on a
+//! horizontal strip of cards scrolls the page. A container that scrolls
+//! both ways, or has none around it that scrolls the way the finger went,
+//! keeps the drag. A drag that starts on a control that takes drags, such as
+//! a slider, is the control's.
+//!
 //! # Drags
 //!
 //! While a drag is live ([`Shell::drag_pointer`]) and the
@@ -747,10 +758,59 @@ pub(crate) fn hands_back(ctx: &Context, node: Id) -> bool {
     rewound || let_go
 }
 
-/// Follows a touch drag on the content of the container `node`: egui moved
-/// its offset from `before` this frame. Takes up the drag's first movement,
-/// and adds each later one to the drag's path.
-pub(crate) fn follow_touch_drag(ctx: &Context, node: Id, before: Option<Vec2>) {
+/// The scroll containers around a node, nearest first along each axis: the
+/// ids their content drags on, of those whose content overflows that way.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Scrollers {
+    x: Option<Id>,
+    y: Option<Id>,
+}
+
+impl Scrollers {
+    /// The containers around the content of the container `node`, which
+    /// scrolls along `scrolls`.
+    pub(crate) fn within(self, node: Id, scrolls: Vec2b) -> Self {
+        let nearest = |scrolls: bool, around: Option<Id>| {
+            if scrolls {
+                Some(content_drag_id(node))
+            } else {
+                around
+            }
+        };
+        Self {
+            x: nearest(scrolls.x, self.x),
+            y: nearest(scrolls.y, self.y),
+        }
+    }
+
+    /// Where a touch drag on a container that scrolls along `scrolls` goes
+    /// on its first `movement`, if not to that container: one that runs
+    /// across it, more one way than the other, goes to the nearest container
+    /// around it that scrolls that way. A container that scrolls both ways,
+    /// or has none around it the way the finger went, keeps the drag.
+    fn taking(self, movement: Vec2, scrolls: Vec2b) -> Option<Id> {
+        let (across, way) = if movement.x.abs() > movement.y.abs() {
+            (!scrolls.x, self.x)
+        } else if movement.y.abs() > movement.x.abs() {
+            (!scrolls.y, self.y)
+        } else {
+            return None;
+        };
+        way.filter(|_| across)
+    }
+}
+
+/// Follows a touch drag on the content of the container `node`, which
+/// scrolls along `scrolls` within the containers `around` it: egui moved its
+/// offset from `before` this frame. On the drag's first movement, hands it to
+/// the container around that the finger goes along, or else takes that
+/// movement up; adds each later one to the drag's path.
+pub(crate) fn follow_touch_drag(
+    ctx: &Context,
+    node: Id,
+    before: Option<Vec2>,
+    (scrolls, around): (Vec2b, Scrollers),
+) {
     let dragging =
         ctx.dragged_id() == Some(content_drag_id(node)) && ctx.input(|input| input.any_touches());
     if !dragging {
@@ -763,11 +823,35 @@ pub(crate) fn follow_touch_drag(ctx: &Context, node: Id, before: Option<Vec2>) {
     };
     let offset = state.unclamped_offset();
     let now = crate::intent::now(ctx);
+    let moved = ctx.input(|input| {
+        input.events.iter().any(|event| {
+            matches!(
+                event,
+                egui::Event::Touch {
+                    phase: egui::TouchPhase::Move,
+                    ..
+                }
+            )
+        })
+    });
     let path = match touch_drag(ctx, node) {
-        None if offset == before => return,
+        None if !moved && offset == before => return,
         None => {
-            ctx.data_mut(|data| data.insert_temp(rewind_id(node), Rewind(before)));
-            ctx.request_repaint();
+            if offset != before {
+                ctx.data_mut(|data| data.insert_temp(rewind_id(node), Rewind(before)));
+                ctx.request_repaint();
+            }
+            let movement = ctx.input(|input| {
+                input
+                    .pointer
+                    .press_origin()
+                    .zip(input.pointer.latest_pos())
+                    .map_or(Vec2::ZERO, |(from, to)| to - from)
+            });
+            if let Some(taker) = around.taking(movement, scrolls) {
+                ctx.set_dragged_id(taker);
+                return;
+            }
             TouchPath::starting(now, before)
         }
         Some(mut path) => {
@@ -777,17 +861,6 @@ pub(crate) fn follow_touch_drag(ctx: &Context, node: Id, before: Option<Vec2>) {
             if followed != before {
                 path = TouchPath::starting(last, before);
             }
-            let moved = ctx.input(|input| {
-                input.events.iter().any(|event| {
-                    matches!(
-                        event,
-                        egui::Event::Touch {
-                            phase: egui::TouchPhase::Move,
-                            ..
-                        }
-                    )
-                })
-            });
             if moved || offset != before {
                 path.push(now, offset);
             }
