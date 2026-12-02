@@ -7,7 +7,7 @@ use eggshell_ui::overlay::{Anchor, DismissOn, Dismissed, Focus, Modal, Nav};
 use eggshell_ui::owned::notify::{self, Notice, NoticeId};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::{ShadcnStyle, Tokens};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::accesskit::Role;
 use egui::{Color32, Key, Theme, vec2};
@@ -146,7 +146,7 @@ fn notice(id: u64) -> Notice {
 /// A driver over `app`, with the notices posted only once the rest has
 /// settled, so that their layer is above any dialog `app` opens.
 fn driver(mut app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light);
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let notices = std::mem::take(&mut app.notices);
     let mut d = support::driver(
         vec2(800.0, 600.0),
