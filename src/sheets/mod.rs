@@ -7,7 +7,7 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-#[cfg(not(any(feature = "style-vega", feature = "style-lyra")))]
+#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-lyra")))]
 compile_error!(
     "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
 );
@@ -28,6 +28,11 @@ pub enum ShadcnStyle {
     /// Designed for the `inter` font (shadcn's `radix-vega` preset).
     #[cfg(feature = "style-vega")]
     Vega,
+    /// `style-nova`: Reduced padding and margins.
+    ///
+    /// Designed for the `geist` font (shadcn's `radix-nova` preset).
+    #[cfg(feature = "style-nova")]
+    Nova,
     /// `style-lyra`: Boxy and sharp. For mono fonts.
     ///
     /// Designed for the `jetbrains-mono` font (shadcn's `radix-lyra` preset).
@@ -40,6 +45,8 @@ impl ShadcnStyle {
     pub const ALL: &'static [Self] = &[
         #[cfg(feature = "style-vega")]
         Self::Vega,
+        #[cfg(feature = "style-nova")]
+        Self::Nova,
         #[cfg(feature = "style-lyra")]
         Self::Lyra,
     ];
@@ -49,6 +56,8 @@ impl ShadcnStyle {
         match self {
             #[cfg(feature = "style-vega")]
             Self::Vega => "Vega",
+            #[cfg(feature = "style-nova")]
+            Self::Nova => "Nova",
             #[cfg(feature = "style-lyra")]
             Self::Lyra => "Lyra",
         }
@@ -61,7 +70,9 @@ impl ShadcnStyle {
     pub(crate) fn first_enabled() -> Self {
         #[cfg(feature = "style-vega")]
         return Self::Vega;
-        #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega"))))]
+        #[cfg(all(feature = "style-nova", not(any(feature = "style-vega"))))]
+        return Self::Nova;
+        #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega", feature = "style-nova"))))]
         return Self::Lyra;
     }
 }
@@ -101,6 +112,38 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-vega", feature = "spinner"))] mod vega_spinner;
 #[cfg(feature = "style-vega")] mod vega_progress;
 #[cfg(feature = "style-vega")] mod vega_tabs;
+#[cfg(feature = "style-nova")] mod nova_button;
+#[cfg(feature = "style-nova")] mod nova_input;
+#[cfg(feature = "style-nova")] mod nova_input_group;
+#[cfg(feature = "style-nova")] mod nova_select;
+#[cfg(all(feature = "style-nova", feature = "command"))] mod nova_combobox;
+#[cfg(all(feature = "style-nova", feature = "command"))] mod nova_command;
+#[cfg(feature = "style-nova")] mod nova_dropdown_menu;
+#[cfg(feature = "style-nova")] mod nova_separator;
+#[cfg(feature = "style-nova")] mod nova_tooltip;
+#[cfg(feature = "style-nova")] mod nova_checkbox;
+#[cfg(feature = "style-nova")] mod nova_radio_group;
+#[cfg(feature = "style-nova")] mod nova_switch;
+#[cfg(feature = "style-nova")] mod nova_field;
+#[cfg(feature = "style-nova")] mod nova_table;
+#[cfg(all(feature = "style-nova", feature = "hover-card"))] mod nova_hover_card;
+#[cfg(all(feature = "style-nova", feature = "dialog"))] mod nova_dialog;
+#[cfg(all(feature = "style-nova", feature = "dialog"))] mod nova_alert_dialog;
+#[cfg(all(feature = "style-nova", feature = "dialog"))] mod nova_sheet;
+#[cfg(all(feature = "style-nova", feature = "dialog"))] mod nova_popover;
+#[cfg(all(feature = "style-nova", feature = "alert"))] mod nova_alert;
+#[cfg(all(feature = "style-nova", feature = "menubar"))] mod nova_menubar;
+#[cfg(all(feature = "style-nova", feature = "navigation-menu"))] mod nova_navigation_menu;
+#[cfg(all(feature = "style-nova", feature = "badge"))] mod nova_badge;
+#[cfg(all(feature = "style-nova", feature = "form"))] mod nova_card;
+#[cfg(all(feature = "style-nova", feature = "form"))] mod nova_item;
+#[cfg(feature = "style-nova")] mod nova_slider;
+#[cfg(all(feature = "style-nova", feature = "disclosure"))] mod nova_accordion;
+#[cfg(all(feature = "style-nova", feature = "notify"))] mod nova_sonner;
+#[cfg(all(feature = "style-nova", feature = "skeleton"))] mod nova_skeleton;
+#[cfg(all(feature = "style-nova", feature = "spinner"))] mod nova_spinner;
+#[cfg(feature = "style-nova")] mod nova_progress;
+#[cfg(feature = "style-nova")] mod nova_tabs;
 #[cfg(feature = "style-lyra")] mod lyra_button;
 #[cfg(feature = "style-lyra")] mod lyra_input;
 #[cfg(feature = "style-lyra")] mod lyra_input_group;
@@ -172,6 +215,41 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (vega_spinner::light, vega_spinner::dark),
             (vega_progress::light, vega_progress::dark),
             (vega_tabs::light, vega_tabs::dark),
+        ],
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => &[
+            (nova_button::light, nova_button::dark),
+            (nova_input::light, nova_input::dark),
+            (nova_input_group::light, nova_input_group::dark),
+            (nova_select::light, nova_select::dark),
+            #[cfg(feature = "command")] (nova_combobox::light, nova_combobox::dark),
+            #[cfg(feature = "command")] (nova_command::light, nova_command::dark),
+            (nova_dropdown_menu::light, nova_dropdown_menu::dark),
+            (nova_separator::light, nova_separator::dark),
+            (nova_tooltip::light, nova_tooltip::dark),
+            (nova_checkbox::light, nova_checkbox::dark),
+            (nova_radio_group::light, nova_radio_group::dark),
+            (nova_switch::light, nova_switch::dark),
+            (nova_field::light, nova_field::dark),
+            (nova_table::light, nova_table::dark),
+            #[cfg(feature = "hover-card")] (nova_hover_card::light, nova_hover_card::dark),
+            #[cfg(feature = "dialog")] (nova_dialog::light, nova_dialog::dark),
+            #[cfg(feature = "dialog")] (nova_alert_dialog::light, nova_alert_dialog::dark),
+            #[cfg(feature = "dialog")] (nova_sheet::light, nova_sheet::dark),
+            #[cfg(feature = "dialog")] (nova_popover::light, nova_popover::dark),
+            #[cfg(feature = "alert")] (nova_alert::light, nova_alert::dark),
+            #[cfg(feature = "menubar")] (nova_menubar::light, nova_menubar::dark),
+            #[cfg(feature = "navigation-menu")] (nova_navigation_menu::light, nova_navigation_menu::dark),
+            #[cfg(feature = "badge")] (nova_badge::light, nova_badge::dark),
+            #[cfg(feature = "form")] (nova_card::light, nova_card::dark),
+            #[cfg(feature = "form")] (nova_item::light, nova_item::dark),
+            (nova_slider::light, nova_slider::dark),
+            #[cfg(feature = "disclosure")] (nova_accordion::light, nova_accordion::dark),
+            #[cfg(feature = "notify")] (nova_sonner::light, nova_sonner::dark),
+            #[cfg(feature = "skeleton")] (nova_skeleton::light, nova_skeleton::dark),
+            #[cfg(feature = "spinner")] (nova_spinner::light, nova_spinner::dark),
+            (nova_progress::light, nova_progress::dark),
+            (nova_tabs::light, nova_tabs::dark),
         ],
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => &[

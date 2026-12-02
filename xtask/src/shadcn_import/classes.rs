@@ -362,10 +362,33 @@ impl Radius {
     }
 }
 
+/// The corners a `rounded-*` class rounds, as the `Tw` methods that set
+/// them, and the rest of the class: `rounded-b-xl` is the bottom-left and
+/// bottom-right corners at `xl`.
+pub fn rounded_corners(utility: &str) -> Option<(&'static [&'static str], &str)> {
+    const CORNERS: [(&str, &[&str]); 8] = [
+        ("tl-", &["rounded_tl_px"]),
+        ("tr-", &["rounded_tr_px"]),
+        ("bl-", &["rounded_bl_px"]),
+        ("br-", &["rounded_br_px"]),
+        ("t-", &["rounded_tl_px", "rounded_tr_px"]),
+        ("b-", &["rounded_bl_px", "rounded_br_px"]),
+        ("l-", &["rounded_tl_px", "rounded_bl_px"]),
+        ("r-", &["rounded_tr_px", "rounded_br_px"]),
+    ];
+    let value = utility.strip_prefix("rounded-")?;
+    Some(
+        CORNERS
+            .iter()
+            .find_map(|(side, methods)| Some((*methods, value.strip_prefix(side)?)))
+            .unwrap_or((&["rounded_px"], value)),
+    )
+}
+
 /// The step of the radius scale a `rounded-*` class names, and the cap a
 /// `min()` puts on it.
 fn radius_step(utility: &str) -> Option<(&str, Option<f32>)> {
-    let value = utility.strip_prefix("rounded-")?;
+    let (_, value) = rounded_corners(utility)?;
     if Radius::of(value, 0.0).is_some() {
         return Some((value, None));
     }

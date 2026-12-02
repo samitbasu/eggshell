@@ -109,7 +109,8 @@ const ACTIVE: [SheetKey; 2] = [
 /// trigger, so its own positioning classes (`absolute top-full left-0 w-full`,
 /// `mt-1.5`) do not apply. `shadow` (Tailwind's, which is its `shadow-sm`)
 /// has no `Tw` method of its own. A link in a panel is `rounded-sm` in Vega
-/// (`in-data-[slot=navigation-menu-content]:rounded-sm`). The `focus:bg-muted`
+/// (`in-data-[slot=navigation-menu-content]:rounded-sm`) and `rounded-md` in
+/// Nova (`style-nova.css` 868). The `focus:bg-muted`
 /// of a trigger and a link is their keyboard focus's.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::Content, |t, k| {
@@ -126,6 +127,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         let inside = match k.style {
             #[cfg(feature = "style-vega")]
             crate::theme::ShadcnStyle::Vega => k.radius.sm(),
+            #[cfg(feature = "style-nova")]
+            crate::theme::ShadcnStyle::Nova => k.radius.md(),
             #[cfg(feature = "style-lyra")]
             crate::theme::ShadcnStyle::Lyra => 0.0,
         };

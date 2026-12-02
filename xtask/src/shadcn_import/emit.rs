@@ -551,13 +551,20 @@ impl Classifier<'_> {
                 }
             }
             Fate::Token { value, paint: None } => {
-                if let Some(points) = super::classes::rounded_expr(utility) {
+                if let Some(points) = super::classes::rounded_expr(utility)
+                    && let Some((corners, _)) = super::classes::rounded_corners(utility)
+                {
                     kinds.insert(if utility.contains('[') {
                         Kind::Constant
                     } else {
                         Kind::Token
                     });
-                    return Ok(Leaf::Call(format!(".rounded_px({points})")));
+                    return Ok(Leaf::Call(
+                        corners
+                            .iter()
+                            .map(|method| format!(".{method}({points})"))
+                            .collect(),
+                    ));
                 }
                 if let Some(step) = super::classes::text_step(utility) {
                     kinds.insert(Kind::Token);
@@ -1499,6 +1506,11 @@ mod tests {
             assert_eq!(one(c, "rounded-md"), ".rounded_px(k.radius.md())");
             assert_eq!(one(c, "rounded-2xl"), ".rounded_px(k.radius.xl2())");
             assert_eq!(one(c, "rounded-none"), ".rounded_px(0.0)");
+            assert_eq!(
+                one(c, "rounded-b-xl"),
+                ".rounded_bl_px(k.radius.xl()).rounded_br_px(k.radius.xl())"
+            );
+            assert_eq!(one(c, "rounded-tr-sm"), ".rounded_tr_px(k.radius.sm())");
             assert_eq!(
                 one(c, "rounded-[min(var(--radius-md),8px)]"),
                 ".rounded_px(k.radius.md().min(8.0))"

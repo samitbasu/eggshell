@@ -184,6 +184,8 @@ pub(crate) fn light(s: &mut Sheet) {
         t
             .from(VEGA, 888, "bg-border")
             .bg(k.border)
+            .from(VEGA, 888, "rounded-tl-sm")
+            .rounded_tl_px(k.radius.sm())
             .from(VEGA, 888, "shadow-md")
             .shadow(k.shadow_md)
             .from(NAVIGATION_MENU, 154, "relative")
@@ -232,7 +234,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:884  data-[state=hidden]:fade-out (no `Tw` method for `fade-out`)
     // unmapped: registry/styles/style-vega.css:884  data-[state=visible]:animate-in (no `Tw` method for `animate-in`)
     // unmapped: registry/styles/style-vega.css:884  data-[state=visible]:fade-in (no `Tw` method for `fade-in`)
-    // unmapped: registry/styles/style-vega.css:888  rounded-tl-sm (no `Tw` method for `rounded-tl-sm`)
 }
 
 /// TODO(prose): shadcn's `navigation-menu` in `style-vega.css`, dark.
@@ -409,6 +410,8 @@ pub(crate) fn dark(s: &mut Sheet) {
         t
             .from(VEGA, 888, "bg-border")
             .bg(k.border)
+            .from(VEGA, 888, "rounded-tl-sm")
+            .rounded_tl_px(k.radius.sm())
             .from(VEGA, 888, "shadow-md")
             .shadow(k.shadow_md)
             .from(NAVIGATION_MENU, 154, "relative")
@@ -457,5 +460,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:884  data-[state=hidden]:fade-out (no `Tw` method for `fade-out`)
     // unmapped: registry/styles/style-vega.css:884  data-[state=visible]:animate-in (no `Tw` method for `animate-in`)
     // unmapped: registry/styles/style-vega.css:884  data-[state=visible]:fade-in (no `Tw` method for `fade-in`)
-    // unmapped: registry/styles/style-vega.css:888  rounded-tl-sm (no `Tw` method for `rounded-tl-sm`)
 }

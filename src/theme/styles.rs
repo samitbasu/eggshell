@@ -39,6 +39,38 @@ impl ShadcnStyle {
                 t.elevation = Elevation::Raised;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
+                t.control_radius = ControlRadius::Md;
+            }
+            // `style-nova.css`: the button 150-206, the input 678, the
+            // checkbox 284, the dropdown menu 538-546, the label 790, the
+            // slider 1233-1241, the tabs 1321-1325 and the toggle 1343-1359.
+            // The button's `py` is not written: 1.5 centres `text-sm` in `h-8`.
+            #[cfg(feature = "style-nova")]
+            Self::Nova => {
+                t.radius = Radius::new(10.0);
+                t.control_text = TextStep::Sm;
+                t.control_units = 8.0;
+                t.button_padding = vec2(2.5, 1.5);
+                t.input_padding = vec2(2.5, 1.0);
+                t.own_input_padding_x = 2.5;
+                t.control_gap = 1.5;
+                t.icon_size = 4.0;
+                t.toggle_padding_x = 2.5;
+                t.ring_width = 3.0;
+                t.checkbox_radius = 4;
+                t.slider_track = 1.0;
+                t.slider_thumb = 3.0;
+                t.slider_radius = u8::MAX;
+                t.slider_halo = 3.0;
+                t.list_padding = 3.0;
+                t.cell_padding = vec2(1.5, 0.5);
+                t.popup_padding = 1.0;
+                t.item_padding = vec2(1.5, 1.0);
+                t.hover_surface = HoverSurface::Muted;
+                t.elevation = Elevation::Flat;
+                t.control_weight = Weight::Medium;
+                t.label_weight = Weight::Medium;
+                t.control_radius = ControlRadius::Lg;
             }
             #[cfg(feature = "style-lyra")]
             Self::Lyra => {
@@ -65,6 +97,7 @@ impl ShadcnStyle {
                 t.elevation = Elevation::Flat;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Normal;
+                t.control_radius = ControlRadius::Md;
             }
         }
     }
@@ -87,6 +120,17 @@ impl Elevation {
             Self::Flat => None,
         }
     }
+}
+
+/// The step of the radius scale a button, toggle, input or select of the
+/// default size is rounded at; the smaller sizes are `rounded-md` in every
+/// style.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ControlRadius {
+    /// `rounded-md`.
+    Md,
+    /// `rounded-lg`.
+    Lg,
 }
 
 /// The surface a ghost or outline button takes under the pointer.

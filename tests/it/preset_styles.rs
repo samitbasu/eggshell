@@ -1,5 +1,5 @@
-//! The shadcn styles as parameter sets: Vega is today's look, Lyra is
-//! `style-lyra.css`, and both fill the same contract.
+//! The shadcn styles as parameter sets: Vega is today's look, Nova and Lyra
+//! are `style-nova.css` and `style-lyra.css`, and all fill the same contract.
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
@@ -104,6 +104,78 @@ fn lyra_values_are_style_lyra_css() {
 }
 
 #[test]
+fn nova_values_are_style_nova_css() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let t = Tokens::for_theme(theme, ShadcnStyle::Nova);
+        assert_eq!(t.radius.lg(), 10.0, "--radius");
+        assert_eq!(t.radius_control(), 10, "rounded-lg, style-nova.css:150");
+        assert_eq!(t.control_text, TextStep::Sm, "text-sm");
+        assert_eq!(t.control_height(), 32.0, "h-8, style-nova.css:186");
+        assert_eq!(t.button_padding.x, 2.5, "px-2.5");
+        assert_eq!(t.control_gap, 1.5, "gap-1.5");
+        assert_eq!(t.ring_width, 3.0, "ring-3");
+        assert_eq!(
+            (t.slider_track, t.slider_thumb),
+            (1.0, 3.0),
+            "h-1, size-3, style-nova.css:1233-1241"
+        );
+        assert_eq!(
+            t.item_padding,
+            vec2(1.5, 1.0),
+            "px-1.5 py-1, style-nova.css:546"
+        );
+        assert_eq!(
+            t.cell_padding,
+            vec2(1.5, 0.5),
+            "px-1.5 py-0.5, style-nova.css:1325"
+        );
+
+        let style = style_of(theme, ShadcnStyle::Nova);
+        assert_eq!(
+            box_of(&style, Size::DEFAULT),
+            (Some(32.0), 10),
+            "h-8 rounded-lg"
+        );
+        assert_eq!(style.tokens.focus().width, 3.0);
+        assert_eq!(style.text.size, 14.0);
+        assert_eq!(style.tokens.checkbox_radius, 4, "rounded-[4px]");
+        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(
+            field_of(&style, Size::DEFAULT),
+            (32.0, vec2(10.0, 4.0), 10),
+            "h-8 px-2.5 py-1 rounded-lg"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(Size::DEFAULT).radius,
+            10,
+            "rounded-lg, style-nova.css:1343"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(eggshell_ui::theme::size::SM).radius,
+            8,
+            "rounded-[min(var(--radius-md),12px)], style-nova.css:1363"
+        );
+        assert!(
+            button(&style, variant::OUTLINE, Size::DEFAULT)
+                .paint_classes()
+                .shadow
+                .is_none(),
+            "Nova's outline has no shadow-xs"
+        );
+        let page = eggshell_ui::TextStyle::new(style.tokens.text_role(), egui::Color32::BLACK);
+        let small = button(&style, Variant::DEFAULT, eggshell_ui::theme::size::SM)
+            .text_classes()
+            .over(&page)
+            .spec;
+        assert_eq!(
+            (small.size, small.line_height),
+            (12.8, 12.8 * 20.0 / 14.0),
+            "text-[0.8rem] on text-sm's leading, style-nova.css:182"
+        );
+    }
+}
+
+#[test]
 fn both_styles_tint_the_destructive_button() {
     let t = Tokens::light(ShadcnStyle::Vega);
     for &style in ShadcnStyle::ALL {
@@ -124,8 +196,13 @@ fn both_styles_tint_the_destructive_button() {
 fn every_style_names_the_same_variants_and_sizes() {
     let keys = |style: &Style| -> Vec<Key> { style.sheet.keys::<button::Part>().collect() };
     let vega = style_of(Theme::Light, ShadcnStyle::Vega);
-    let lyra = style_of(Theme::Light, ShadcnStyle::Lyra);
-    assert_eq!(keys(&vega), keys(&lyra));
+    for &style in ShadcnStyle::ALL {
+        assert_eq!(
+            keys(&vega),
+            keys(&style_of(Theme::Light, style)),
+            "{style:?}"
+        );
+    }
     assert!(keys(&vega).contains(&Key::Variant(variant::LINK)), "link");
     assert!(
         keys(&vega).contains(&Key::Size(eggshell_ui::theme::size::ICON_LG)),
@@ -192,7 +269,7 @@ fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
 #[test]
 fn slider_and_segmented_tracks_read_on_a_muted_panel() {
     for theme in [Theme::Light, Theme::Dark] {
-        for style in [ShadcnStyle::Vega, ShadcnStyle::Lyra] {
+        for &style in ShadcnStyle::ALL {
             let tokens = Tokens::for_theme(theme, style);
             let s = style_of(theme, style);
             assert_ne!(
@@ -254,7 +331,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
         base: at(17.0, 23.0),
         lg: at(19.0, 27.0),
     };
-    for shadcn in [ShadcnStyle::Vega, ShadcnStyle::Lyra] {
+    for &shadcn in ShadcnStyle::ALL {
         let mut preset = Shadcn::light(shadcn);
         preset.tokens.text = distinct;
         let style = preset.style();
