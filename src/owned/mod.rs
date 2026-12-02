@@ -865,12 +865,7 @@ pub(crate) fn fitted_box<'f, A: 'static>(
         Fit::Short { natural } => {
             let height = natural.y - crate::builder::block_insets(&s.layout_of(&classes));
             s.div_id(key, classes.flex().flex_col().min_h_0(), |s| {
-                let viewport = tw()
-                    .flex()
-                    .flex_col()
-                    .h_px(height)
-                    .min_h_0()
-                    .focusable_none();
+                let viewport = tw().h_px(height).min_h_0().focusable_none();
                 s.scroll(scroller, viewport)
                     .axis(Axis::Y)
                     .focusable(Focusable::Auto)

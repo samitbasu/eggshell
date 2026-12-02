@@ -189,12 +189,9 @@ mod layout {
         assert_eq!(tall.rect().max.y, 200.0);
         assert_eq!(tall.rect().height(), 200.0, "clamped to the room above");
         assert_eq!(placed.at("tall").at("list").rect().height(), 200.0);
-        let content = placed
-            .nodes()
-            .find(|node| node.path() == "/\"tall\"/\"list\"/<scrollcontent>")
-            .expect("the list's content");
+        let list = placed.at("tall").at("list");
         assert_eq!(
-            content.rect().height(),
+            list.at(29_u32).rect().max.y - list.at(0_u32).rect().min.y,
             600.0,
             "the content was solved after the clamp, at its own size"
         );
@@ -1357,9 +1354,7 @@ mod menu_example {
             list.width() >= button.width(),
             "at least as wide as the button"
         );
-        let content = d.rect(Target::suffix(
-            "/Page/Bottom/List/Menu/Rows/<scrollcontent>",
-        ));
+        let content = support::extent(&d, "/Page/Bottom/List/Menu/Rows");
         assert_eq!(
             content.height(),
             wanted,

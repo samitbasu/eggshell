@@ -270,7 +270,7 @@ pub(crate) fn apply_keys(ctx: &Context, kept: &Handle, nodes: &Nodes) {
             Move::Page(sign) => sign.of(target.page(axis.of(view))),
             Move::Edge(Sign::Back) => -axis.of(plan.offset),
             Move::Edge(Sign::Forward) => {
-                axis.of((plan.content - view).max(Vec2::ZERO) - plan.offset)
+                axis.of((plan.extent - view).max(Vec2::ZERO) - plan.offset)
             }
         };
         by += axis.vec(amount * presses as f32);

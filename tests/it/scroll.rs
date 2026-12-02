@@ -136,7 +136,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             let strip = if vertical {
                 tw().flex().flex_col()
             } else {
-                tw().flex()
+                tw().flex().h_full()
             };
             s.div(strip, |s| {
                 s.div(tw().h_px(app.lead).shrink_0(), |_| {});
@@ -262,10 +262,7 @@ fn the_content_is_as_wide_as_the_viewport_and_as_tall_as_it_needs_on_the_first_f
     )
     .build();
     d.frames(1);
-    let (content, list) = (
-        d.rect(Target::suffix(CONTENT)),
-        d.rect(Target::suffix(LIST)),
-    );
+    let (content, list) = (support::extent(&d, LIST), d.rect(Target::suffix(LIST)));
     assert_eq!(list.size(), vec2(200.0, VIEWPORT_HEIGHT));
     assert_eq!(content.width(), list.width() - GUTTER);
     assert_eq!(content.height(), 10.0 * ROW);
@@ -290,7 +287,7 @@ fn the_content_height_follows_the_rows_in_the_frame_they_change() {
     let mut d = harness(10);
     d.app_mut().rows = 25;
     d.frames(1);
-    assert_eq!(d.rect(Target::suffix(CONTENT)).height(), 25.0 * ROW);
+    assert_eq!(support::extent(&d, LIST).height(), 25.0 * ROW);
 }
 
 #[test]
@@ -312,7 +309,7 @@ fn a_horizontal_container_is_as_tall_as_the_viewport_and_as_wide_as_it_needs() {
         rows: 10,
         ..App::default()
     });
-    let content = d.rect(Target::suffix(CONTENT));
+    let content = support::extent(&d, LIST);
     assert_eq!(content.height(), VIEWPORT_HEIGHT - GUTTER);
     assert_eq!(content.width(), 10.0 * 80.0);
 }
@@ -336,7 +333,7 @@ fn a_container_that_scrolls_both_ways_is_as_large_as_it_needs_in_both() {
     }
     let mut d = support::driver(SIZE, base(), App::default(), grid).build();
     d.frames(1);
-    assert_eq!(d.rect(Target::suffix(CONTENT)).size(), vec2(800.0, 300.0));
+    assert_eq!(support::extent(&d, LIST).size(), vec2(800.0, 300.0));
 }
 
 #[test]
@@ -361,7 +358,7 @@ fn padding_scrolls_with_the_content_and_the_border_stays_put() {
     d.frames(1);
     let (list, content, first) = (
         d.rect(Target::suffix(LIST)),
-        d.rect(Target::suffix(CONTENT)),
+        support::extent(&d, LIST),
         d.rect(Target::suffix(&row_path(0))),
     );
     assert_eq!(content.min, list.min + vec2(2.0, 2.0), "inside the border");
@@ -682,7 +679,12 @@ fn the_content_origin_and_viewport_are_readable() {
         v.rect,
         Rect::from_min_size(list.min, list.size() - vec2(GUTTER, 0.0))
     );
-    assert_eq!(v.content, d.rect(Target::suffix(CONTENT)));
+    assert_eq!(v.content.min, d.rect(Target::suffix(CONTENT)).min);
+    assert_eq!(
+        v.content.size(),
+        vec2(200.0 - GUTTER, 10.0 * ROW),
+        "the content is what the container scrolls over"
+    );
     assert_eq!(v.content.min, v.rect.min - vec2(0.0, 45.0));
     let row3 = d.rect(Target::suffix(&row_path(3)));
     assert_eq!(
@@ -942,16 +944,8 @@ mod nested {
         let d = harness(Inner::Vertical);
         let (outer, inner) = (d.rect(Target::suffix(OUTER)), d.rect(Target::suffix(INNER)));
         assert_eq!(inner.min, outer.min + vec2(0.0, 40.0));
-        assert_eq!(
-            d.rect(Target::suffix(&format!("{INNER}/<scrollcontent>")))
-                .height(),
-            20.0 * 30.0
-        );
-        assert_eq!(
-            d.rect(Target::suffix(&format!("{OUTER}/<scrollcontent>")))
-                .height(),
-            40.0 + 80.0 + 400.0
-        );
+        assert_eq!(support::extent(&d, INNER).height(), 20.0 * 30.0);
+        assert_eq!(support::extent(&d, OUTER).height(), 40.0 + 80.0 + 400.0);
     }
 
     #[test]
@@ -1179,7 +1173,7 @@ mod bars {
             assert_eq!(viewport(&d).rect.width(), 200.0 - GUTTER);
         }
         assert!(
-            harness(10).rect(Target::suffix(CONTENT)).height() > VIEWPORT_HEIGHT,
+            support::extent(&harness(10), LIST).height() > VIEWPORT_HEIGHT,
             "precondition: ten rows overflow"
         );
     }
@@ -1189,7 +1183,7 @@ mod bars {
         let mut d = harness(2);
         d.frames(5);
         assert!(
-            d.rect(Target::suffix(CONTENT)).height() <= VIEWPORT_HEIGHT,
+            support::extent(&d, LIST).height() <= VIEWPORT_HEIGHT,
             "precondition: it fits"
         );
         assert_eq!(bar_shapes(&d, Some(thumb(&d))), 0, "no bar when it fits");
@@ -1200,7 +1194,7 @@ mod bars {
         d.app_mut().rows = 10;
         d.frames(8);
         assert!(
-            d.rect(Target::suffix(CONTENT)).height() > VIEWPORT_HEIGHT,
+            support::extent(&d, LIST).height() > VIEWPORT_HEIGHT,
             "precondition: it overflows"
         );
         assert!(
@@ -1224,11 +1218,8 @@ mod bars {
             axis: Axis::X,
             ..App::default()
         });
-        assert_eq!(
-            d.rect(Target::suffix(CONTENT)).height(),
-            VIEWPORT_HEIGHT - GUTTER
-        );
-        assert_eq!(d.rect(Target::suffix(CONTENT)).width(), 10.0 * 80.0);
+        assert_eq!(support::extent(&d, LIST).height(), VIEWPORT_HEIGHT - GUTTER);
+        assert_eq!(support::extent(&d, LIST).width(), 10.0 * 80.0);
     }
 
     #[test]
@@ -1511,7 +1502,7 @@ mod container_layout {
             3,
             tw().h_px(20.0).shrink_0(),
         );
-        let content = d.rect(Target::suffix(CONTENT));
+        let content = support::extent(&d, LIST);
         for i in 0..3u32 {
             let row = d.rect(Target::suffix(&row_path(i)));
             assert_eq!(row.min.y - content.min.y, 28.0 * i as f32, "row {i}");
