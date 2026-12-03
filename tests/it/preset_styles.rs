@@ -1,6 +1,6 @@
-//! The shadcn styles as parameter sets: Vega is today's look, Nova, Lyra and
-//! Rhea are `style-nova.css`, `style-lyra.css` and `style-rhea.css`, and all
-//! fill the same contract.
+//! The shadcn styles as parameter sets: Vega is today's look, Nova, Maia,
+//! Lyra and Rhea are `style-nova.css`, `style-maia.css`, `style-lyra.css` and
+//! `style-rhea.css`, and all fill the same contract.
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
@@ -172,6 +172,78 @@ fn nova_values_are_style_nova_css() {
             (small.size, small.line_height),
             (12.8, 12.8 * 20.0 / 14.0),
             "text-[0.8rem] on text-sm's leading, style-nova.css:182"
+        );
+    }
+}
+
+#[test]
+fn maia_values_are_style_maia_css() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let t = Tokens::for_theme(theme, ShadcnStyle::Maia);
+        assert_eq!(t.radius.lg(), 10.0, "--radius");
+        assert_eq!(t.radius_control(), 26, "rounded-4xl, style-maia.css:150");
+        assert_eq!(
+            t.radius_control_small(),
+            26,
+            "no cap, style-maia.css:178-182"
+        );
+        assert_eq!(t.control_text, TextStep::Sm, "text-sm");
+        assert_eq!(t.control_height(), 36.0, "h-9, style-maia.css:186");
+        assert_eq!(t.button_padding.x, 3.0, "px-3, style-maia.css:186");
+        assert_eq!(t.control_gap, 1.5, "gap-1.5");
+        assert_eq!(t.ring_width, 3.0, "ring-[3px]");
+        assert_eq!(
+            (t.slider_track, t.slider_thumb, t.slider_halo),
+            (3.0, 4.0, 4.0),
+            "h-3, size-4, ring-4, style-maia.css:1234-1242"
+        );
+        assert_eq!(
+            t.item_padding,
+            vec2(3.0, 2.0),
+            "px-3 py-2, style-maia.css:547"
+        );
+        assert_eq!(
+            t.cell_padding,
+            vec2(2.0, 1.0),
+            "px-2 py-1, style-maia.css:1326"
+        );
+
+        let style = style_of(theme, ShadcnStyle::Maia);
+        assert_eq!(
+            box_of(&style, Size::DEFAULT),
+            (Some(36.0), 26),
+            "h-9 rounded-4xl"
+        );
+        assert_eq!(
+            box_of(&style, eggshell_ui::theme::size::SM),
+            (Some(32.0), 26),
+            "h-8, the base's rounded-4xl"
+        );
+        assert_eq!(style.tokens.focus().width, 3.0);
+        assert_eq!(style.text.size, 14.0);
+        assert_eq!(style.tokens.checkbox_radius, 6, "rounded-[6px]");
+        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(
+            field_of(&style, Size::DEFAULT),
+            (36.0, vec2(12.0, 4.0), 26),
+            "h-9 px-3 py-1 rounded-4xl"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(Size::DEFAULT).radius,
+            26,
+            "rounded-4xl, style-maia.css:1340"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(eggshell_ui::theme::size::SM).radius,
+            26,
+            "rounded-4xl, style-maia.css:1340"
+        );
+        assert!(
+            button(&style, variant::OUTLINE, Size::DEFAULT)
+                .paint_classes()
+                .shadow
+                .is_none(),
+            "Maia's outline has no shadow-xs"
         );
     }
 }

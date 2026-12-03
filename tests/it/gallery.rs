@@ -158,34 +158,33 @@ fn a_choice_changes_the_hint_and_the_fields_follow() {
     assert_eq!(mismatches(&d), Vec::<String>::new());
 }
 
-/// The border boxes of the section control's segments.
-fn section_cells(d: &Driver<State>) -> Vec<egui::Rect> {
-    support::nodes(d)
-        .into_iter()
-        .filter(|(path, _)| path.starts_with("/\"section\"/"))
-        .map(|(_, rect)| rect)
-        .collect()
-}
-
 #[test]
-fn the_sections_wrap_inside_the_aside() {
-    let d = driver(State::default());
-    let track = d.rect(Target::suffix("/\"section\""));
-    let caption = support::nodes(&d)
-        .into_iter()
-        .find(|(path, _)| path == "/<text>")
-        .expect("the first caption")
-        .1;
-    assert!(track.right() <= caption.right(), "{track:?} in {caption:?}");
-    let cells = section_cells(&d);
-    assert!(cells.len() >= 5, "the five segments exist: {cells:?}");
-    for label in ["text", "button", "choice", "value", "label"] {
-        d.harness().get_by_label(label);
-    }
+fn the_section_select_spans_the_aside_and_the_keyboard_picks_the_next_section() {
+    use controls_gallery::Section;
+    let mut d = driver(State::default());
+    let section = d.rect(Target::suffix("/\"section\""));
+    let base = d.rect(Target::suffix("/\"base\""));
     assert!(
-        cells.iter().all(|cell| track.contains_rect(*cell)),
-        "{cells:?} in {track:?}"
+        (section.left() - base.left()).abs() < 0.01
+            && (section.width() - base.width()).abs() < 0.01,
+        "the section select is as wide as the base select: {section:?}, {base:?}"
     );
+
+    d.click(Target::suffix("/\"section\"")).frames(5);
+    let list = d.rect(Target::suffix("(\"section\", List)/Box"));
+    assert!(
+        egui::Rect::from_min_size(egui::Pos2::ZERO, WINDOW).contains_rect(list),
+        "the list {list:?} opens inside the window"
+    );
+    for label in ["text", "button", "choice", "value", "label"] {
+        assert!(
+            d.harness().query_all_by_label(label).count() > 0,
+            "the list offers {label:?}"
+        );
+    }
+    d.press(egui::Key::ArrowDown).frames(4);
+    d.press(egui::Key::Enter).frames(8);
+    assert_eq!(d.app().section, Section::Buttons);
 }
 
 #[test]

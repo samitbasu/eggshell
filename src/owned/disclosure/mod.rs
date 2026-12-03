@@ -95,8 +95,9 @@ impl crate::sheet::Part for CollapsiblePart {
 /// has no classes, so the look is the one the user chose for it: a 24 pt
 /// box, `rounded-md` (square in Lyra; in Nova, shadcn's 24 pt button,
 /// `icon-xs`, is `rounded-[min(var(--radius-md),10px)]` too, `style-nova.css`
-/// 194; in Rhea it is the base's `rounded-2xl`, `style-rhea.css` 72 and
-/// 116), its state changes over `transition`,
+/// 194; in Maia and Rhea it is the base's `rounded-4xl` and `rounded-2xl`,
+/// `style-maia.css` 150 and 194, `style-rhea.css` 72 and 116), its state
+/// changes over `transition`,
 /// the accent under the pointer, the focus ring with a `ring` border, faded
 /// to half while disabled; a 16 pt chevron in `muted-foreground`. A section
 /// header's face icon is `size-4`, as the accordion's chevron is.
@@ -112,6 +113,8 @@ pub(crate) fn write_collapsible_exceptions(
             ShadcnStyle::Vega => f32::from(k.radius_md()),
             #[cfg(feature = "style-nova")]
             ShadcnStyle::Nova => f32::from(k.radius_md()),
+            #[cfg(feature = "style-maia")]
+            ShadcnStyle::Maia => k.radius.xl4(),
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => 0.0,
             #[cfg(feature = "style-rhea")]

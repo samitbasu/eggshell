@@ -69,11 +69,35 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 }
 
 /// Writes the input's recorded exceptions (#446) over the generated look,
-/// at the sheet's current layer: a disabled group fades as a whole, and the
-/// sizes other than the default keep their metrics.
+/// at the sheet's current layer: a disabled group fades as a whole, the
+/// sizes other than the default keep their metrics, and Maia's group
+/// around a textarea is `rounded-xl`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle) {
     write_disabled_exception(sheet);
     write_size_exceptions(sheet, input);
+    write_textarea_exception(sheet);
+}
+
+/// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395),
+/// whose variant the importer cannot map yet; the group's textarea is its
+/// `input-group-textarea` part.
+fn write_textarea_exception(sheet: &mut Sheet) {
+    use crate::theme::ShadcnStyle;
+    sheet.rule(GroupPart::Root, |t, k| match k.style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => t.has(
+            Match::any().with_slot(crate::sheet::Part::slot(GroupPart::Textarea)),
+            |b| b.rounded_px(k.radius.xl()),
+        ),
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => t,
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => t,
+    });
 }
 
 /// A refused or disabled field takes exactly the disabled look (#385): its

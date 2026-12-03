@@ -7,7 +7,7 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-lyra", feature = "style-rhea")))]
+#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-rhea")))]
 compile_error!(
     "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
 );
@@ -33,6 +33,11 @@ pub enum ShadcnStyle {
     /// Designed for the `geist` font (shadcn's `radix-nova` preset).
     #[cfg(feature = "style-nova")]
     Nova,
+    /// `style-maia`: Rounded, with generous spacing.
+    ///
+    /// Designed for the `figtree` font (shadcn's `radix-maia` preset).
+    #[cfg(feature = "style-maia")]
+    Maia,
     /// `style-lyra`: Boxy and sharp. For mono fonts.
     ///
     /// Designed for the `jetbrains-mono` font (shadcn's `radix-lyra` preset).
@@ -52,6 +57,8 @@ impl ShadcnStyle {
         Self::Vega,
         #[cfg(feature = "style-nova")]
         Self::Nova,
+        #[cfg(feature = "style-maia")]
+        Self::Maia,
         #[cfg(feature = "style-lyra")]
         Self::Lyra,
         #[cfg(feature = "style-rhea")]
@@ -65,6 +72,8 @@ impl ShadcnStyle {
             Self::Vega => "Vega",
             #[cfg(feature = "style-nova")]
             Self::Nova => "Nova",
+            #[cfg(feature = "style-maia")]
+            Self::Maia => "Maia",
             #[cfg(feature = "style-lyra")]
             Self::Lyra => "Lyra",
             #[cfg(feature = "style-rhea")]
@@ -81,9 +90,11 @@ impl ShadcnStyle {
         return Self::Vega;
         #[cfg(all(feature = "style-nova", not(any(feature = "style-vega"))))]
         return Self::Nova;
-        #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega", feature = "style-nova"))))]
+        #[cfg(all(feature = "style-maia", not(any(feature = "style-vega", feature = "style-nova"))))]
+        return Self::Maia;
+        #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia"))))]
         return Self::Lyra;
-        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-lyra"))))]
+        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra"))))]
         return Self::Rhea;
     }
 }
@@ -155,6 +166,38 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-nova", feature = "spinner"))] mod nova_spinner;
 #[cfg(feature = "style-nova")] mod nova_progress;
 #[cfg(feature = "style-nova")] mod nova_tabs;
+#[cfg(feature = "style-maia")] mod maia_button;
+#[cfg(feature = "style-maia")] mod maia_input;
+#[cfg(feature = "style-maia")] mod maia_input_group;
+#[cfg(feature = "style-maia")] mod maia_select;
+#[cfg(all(feature = "style-maia", feature = "command"))] mod maia_combobox;
+#[cfg(all(feature = "style-maia", feature = "command"))] mod maia_command;
+#[cfg(feature = "style-maia")] mod maia_dropdown_menu;
+#[cfg(feature = "style-maia")] mod maia_separator;
+#[cfg(feature = "style-maia")] mod maia_tooltip;
+#[cfg(feature = "style-maia")] mod maia_checkbox;
+#[cfg(feature = "style-maia")] mod maia_radio_group;
+#[cfg(feature = "style-maia")] mod maia_switch;
+#[cfg(feature = "style-maia")] mod maia_field;
+#[cfg(feature = "style-maia")] mod maia_table;
+#[cfg(all(feature = "style-maia", feature = "hover-card"))] mod maia_hover_card;
+#[cfg(all(feature = "style-maia", feature = "dialog"))] mod maia_dialog;
+#[cfg(all(feature = "style-maia", feature = "dialog"))] mod maia_alert_dialog;
+#[cfg(all(feature = "style-maia", feature = "dialog"))] mod maia_sheet;
+#[cfg(all(feature = "style-maia", feature = "dialog"))] mod maia_popover;
+#[cfg(all(feature = "style-maia", feature = "alert"))] mod maia_alert;
+#[cfg(all(feature = "style-maia", feature = "menubar"))] mod maia_menubar;
+#[cfg(all(feature = "style-maia", feature = "navigation-menu"))] mod maia_navigation_menu;
+#[cfg(all(feature = "style-maia", feature = "badge"))] mod maia_badge;
+#[cfg(all(feature = "style-maia", feature = "form"))] mod maia_card;
+#[cfg(all(feature = "style-maia", feature = "form"))] mod maia_item;
+#[cfg(feature = "style-maia")] mod maia_slider;
+#[cfg(all(feature = "style-maia", feature = "disclosure"))] mod maia_accordion;
+#[cfg(all(feature = "style-maia", feature = "notify"))] mod maia_sonner;
+#[cfg(all(feature = "style-maia", feature = "skeleton"))] mod maia_skeleton;
+#[cfg(all(feature = "style-maia", feature = "spinner"))] mod maia_spinner;
+#[cfg(feature = "style-maia")] mod maia_progress;
+#[cfg(feature = "style-maia")] mod maia_tabs;
 #[cfg(feature = "style-lyra")] mod lyra_button;
 #[cfg(feature = "style-lyra")] mod lyra_input;
 #[cfg(feature = "style-lyra")] mod lyra_input_group;
@@ -293,6 +336,41 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (nova_spinner::light, nova_spinner::dark),
             (nova_progress::light, nova_progress::dark),
             (nova_tabs::light, nova_tabs::dark),
+        ],
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => &[
+            (maia_button::light, maia_button::dark),
+            (maia_input::light, maia_input::dark),
+            (maia_input_group::light, maia_input_group::dark),
+            (maia_select::light, maia_select::dark),
+            #[cfg(feature = "command")] (maia_combobox::light, maia_combobox::dark),
+            #[cfg(feature = "command")] (maia_command::light, maia_command::dark),
+            (maia_dropdown_menu::light, maia_dropdown_menu::dark),
+            (maia_separator::light, maia_separator::dark),
+            (maia_tooltip::light, maia_tooltip::dark),
+            (maia_checkbox::light, maia_checkbox::dark),
+            (maia_radio_group::light, maia_radio_group::dark),
+            (maia_switch::light, maia_switch::dark),
+            (maia_field::light, maia_field::dark),
+            (maia_table::light, maia_table::dark),
+            #[cfg(feature = "hover-card")] (maia_hover_card::light, maia_hover_card::dark),
+            #[cfg(feature = "dialog")] (maia_dialog::light, maia_dialog::dark),
+            #[cfg(feature = "dialog")] (maia_alert_dialog::light, maia_alert_dialog::dark),
+            #[cfg(feature = "dialog")] (maia_sheet::light, maia_sheet::dark),
+            #[cfg(feature = "dialog")] (maia_popover::light, maia_popover::dark),
+            #[cfg(feature = "alert")] (maia_alert::light, maia_alert::dark),
+            #[cfg(feature = "menubar")] (maia_menubar::light, maia_menubar::dark),
+            #[cfg(feature = "navigation-menu")] (maia_navigation_menu::light, maia_navigation_menu::dark),
+            #[cfg(feature = "badge")] (maia_badge::light, maia_badge::dark),
+            #[cfg(feature = "form")] (maia_card::light, maia_card::dark),
+            #[cfg(feature = "form")] (maia_item::light, maia_item::dark),
+            (maia_slider::light, maia_slider::dark),
+            #[cfg(feature = "disclosure")] (maia_accordion::light, maia_accordion::dark),
+            #[cfg(feature = "notify")] (maia_sonner::light, maia_sonner::dark),
+            #[cfg(feature = "skeleton")] (maia_skeleton::light, maia_skeleton::dark),
+            #[cfg(feature = "spinner")] (maia_spinner::light, maia_spinner::dark),
+            (maia_progress::light, maia_progress::dark),
+            (maia_tabs::light, maia_tabs::dark),
         ],
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => &[

@@ -66,7 +66,7 @@ impl State {
 /// A stage's padding (`p-1`, 4 points) and border (1 point).
 const STAGE_INSET: f32 = 5.0;
 
-/// Wide enough for the Section control with a border on every cell.
+/// The sidebar's width, `w-64`.
 const PANEL_WIDTH: f32 = 256.0;
 
 /// The rows' name column, `w-34`: wide enough for "destructive, disabled".
@@ -619,15 +619,16 @@ fn cell(b: &mut B<'_, '_>, state: &State, control: Control) {
 ///
 /// ```html
 /// <aside class="flex flex-col gap-3 p-3 w-64">
-///   the section choice, then for the cells section a range input,
+///   the base, theme and section selects, then for the cells section a range input,
 ///   four rows of choices and the legend
 /// </aside>
 /// ```
 fn controls(b: &mut B<'_, '_>, state: &State) {
     palette_controls(b, state);
     common::captioned(b, "Section", |b| {
-        b.segmented("section", state.section, Section::ALL)
-            .wrapping()
+        b.select("section", state.section, Section::ALL)
+            .named("Section")
+            .classes(tw().w_full())
             .on_change(|s: &mut State, section| s.section = section);
     });
     if state.section == Section::Cells {

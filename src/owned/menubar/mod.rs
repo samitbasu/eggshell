@@ -118,6 +118,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             ShadcnStyle::Vega => t,
             #[cfg(feature = "style-nova")]
             ShadcnStyle::Nova => t,
+            #[cfg(feature = "style-maia")]
+            ShadcnStyle::Maia => t,
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t.py(0.8),
             #[cfg(feature = "style-rhea")]

@@ -1065,7 +1065,11 @@ impl<'f, A> Built<'f, A> {
                     };
                     solve(ctx, &frame.measures, &mut st.tree, node, loose);
                     let natural = laid_size(&st.tree, node);
-                    let mut spot = place(anchor, natural, &placement, area);
+                    let window = match home {
+                        Home::Page => ctx.content_rect(),
+                        Home::Window(_) => area,
+                    };
+                    let mut spot = place(anchor, natural, &placement, window);
                     let room = Size {
                         width: (natural.x > spot.available.x).then_some(spot.available.x),
                         height: (natural.y > spot.available.y).then_some(spot.available.y),
@@ -1089,7 +1093,7 @@ impl<'f, A> Built<'f, A> {
                                 height: definite(room.height),
                             },
                         );
-                        spot = spot.refit(anchor, laid_size(&st.tree, node), &placement, area);
+                        spot = spot.refit(anchor, laid_size(&st.tree, node), &placement, window);
                     }
                     if let Some(open) = stack.get_mut(overlay.id) {
                         open.fit = match room.height {
@@ -1104,7 +1108,7 @@ impl<'f, A> Built<'f, A> {
                         lookup,
                         spot.rect,
                         Form::Floating(spot.side),
-                        placement.region(area),
+                        placement.region(window),
                         natural,
                     )
                 }
