@@ -385,6 +385,7 @@ pub struct TextSize {
 impl TextSize {
     /// `text-<size>/relaxed`: this size on `leading-relaxed`'s line, 1.625
     /// times the size.
+    #[cfg(feature = "style-mira")]
     pub(crate) fn relaxed(self) -> Self {
         Self {
             line_height: 1.625 * self.size,
