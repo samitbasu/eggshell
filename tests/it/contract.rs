@@ -126,7 +126,7 @@ fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
         let all = disabled_colours(&style);
         assert!(
             all.len() >= 6,
-            "precondition: the walk reaches the toggles, stepper buttons and slider parts"
+            "precondition: the walk reaches the toggles and slider parts"
         );
         for (name, colors) in all {
             for (part, color) in [

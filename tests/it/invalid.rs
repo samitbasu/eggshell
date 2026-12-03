@@ -51,7 +51,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             for (key, error) in [("ok", None), ("bad", ERROR)] {
                 let container = if error.is_some() { "invalid" } else { "valid" };
                 s.div_id(container, tw().flex().flex_col().gap(2.0), |s| {
-                    s.stepper("age", 3.0, 0.0..=9.0)
+                    s.number_field("age", 3.0, 0.0..=9.0)
                         .named(format!("{key} age"))
                         .invalid(error)
                         .on_change(|_, _| {});

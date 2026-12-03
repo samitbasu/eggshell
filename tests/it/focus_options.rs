@@ -30,7 +30,7 @@ enum Control {
     Segmented,
     Select,
     Slider,
-    Stepper,
+    NumberField,
     TextField,
     Splitter,
     Dropdown,
@@ -53,7 +53,7 @@ const ALL: [Control; 20] = [
     Control::Segmented,
     Control::Select,
     Control::Slider,
-    Control::Stepper,
+    Control::NumberField,
     Control::TextField,
     Control::Splitter,
     Control::Dropdown,
@@ -76,7 +76,7 @@ impl Control {
             Self::RadioGroup => r#""target"/Circle(1)"#,
             Self::Segmented => r#""target"/1"#,
             Self::Slider => r#""target"/Track/Thumb"#,
-            Self::Stepper => r#""target""#,
+            Self::NumberField => r#""target""#,
             Self::Section => r#""target"/Header"#,
             Self::AccordionItem => r#""item"/Header"#,
             Self::Tabs => r#""target"/List/Tab(1)"#,
@@ -172,9 +172,10 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         Control::Slider => {
             ask!(b.slider("target", 4.0, 0.0..=10.0).named("Level")).on_change(|_, _| {});
         }
-        Control::Stepper => {
+        Control::NumberField => {
             ask!(
-                b.stepper("target", app.count, 0.0..=10.0).named("Count"),
+                b.number_field("target", app.count, 0.0..=10.0)
+                    .named("Count"),
                 selecting
             )
             .on_change(|app: &mut App, count| app.count = count);
@@ -430,8 +431,8 @@ fn focus_now_with_select_on_focus_none_types_beside_the_text() {
 }
 
 #[test]
-fn focus_now_with_select_on_focus_all_lets_typing_replace_a_stepper_s_number() {
-    let mut harness = typed_over(Control::Stepper, Select::All, "7");
+fn focus_now_with_select_on_focus_all_lets_typing_replace_a_number_field_s_number() {
+    let mut harness = typed_over(Control::NumberField, Select::All, "7");
     harness.key_press(egui::Key::Enter);
     harness.run_steps(4);
     assert_eq!(harness.state().app.count, 7.0);

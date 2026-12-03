@@ -97,7 +97,7 @@ pub struct Tokens {
     /// TODO(prose): an input's and a select's padding in spacing units (`px-2.5 py-1`).
     pub input_padding: Vec2,
     /// TODO(prose): the inline padding of eggshell's own smaller fields, which
-    /// shadcn does not name, in spacing units: a `sm` field's and a stepper's
+    /// shadcn does not name, in spacing units: a `sm` field's and a number field's
     /// value's, and one unit more than an `xs` field's.
     pub own_input_padding_x: f32,
     /// TODO(prose): the gap between a control's children in spacing units (`gap-2`).

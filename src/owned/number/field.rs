@@ -1,4 +1,4 @@
-//! A number edited as text, shared by the stepper's field and the slider's
+//! A number edited as text, shared by the number field and the slider's
 //! readout: one session from the edit's start to Enter, leaving the field,
 //! or Escape. Enter and leaving commit what was typed; Escape reverts it.
 

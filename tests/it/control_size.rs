@@ -109,7 +109,11 @@ fn controls(s: &mut Builder<'_, '_, Gallery>, explicit: Option<Size>) {
             .named("Select")
     )
     .on_change(|_, _| {});
-    sized!(s.stepper("stepper", 1.0, 0.0..=9.0).named("Stepper")).on_change(|_, _| {});
+    sized!(
+        s.number_field("number_field", 1.0, 0.0..=9.0)
+            .named("Number field")
+    )
+    .on_change(|_, _| {});
     sized!(s.text_field("field", "text").named("Field")).on_change(|_, _| {});
 }
 
@@ -136,7 +140,7 @@ fn heights(app: Gallery) -> Vec<(&'static str, f32)> {
         "segmented",
         "slider/Track/Thumb",
         "select",
-        "stepper",
+        "number_field",
         "field",
     ]
     .map(|control| {
@@ -185,13 +189,13 @@ fn a_control_that_asks_for_a_size_ignores_the_one_its_subtree_inherits() {
     assert_eq!(own, sm);
 }
 
-fn stepper_and_field(b: &mut Builder<'_, '_, Size>, size: &Size) {
+fn number_field_and_field(b: &mut Builder<'_, '_, Size>, size: &Size) {
     b.div_id(
         "Page",
         tw().flex().flex_col().p(2.0).gap(2.0).control_size(*size),
         |s| {
-            s.stepper("stepper", 3.0, 0.0..=9.0)
-                .named("Stepper")
+            s.number_field("number_field", 3.0, 0.0..=9.0)
+                .named("Number field")
                 .on_change(|_, _| {});
             s.text_field("field", "Text")
                 .named("Field")
@@ -206,7 +210,7 @@ fn themed_at(size: Size, theme: egui::Theme) -> Driver<Size> {
         vec2(300.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
         size,
-        stepper_and_field,
+        number_field_and_field,
     )
     .build();
     d.ctx().set_theme(theme);
@@ -214,21 +218,21 @@ fn themed_at(size: Size, theme: egui::Theme) -> Driver<Size> {
     d
 }
 
-/// A stepper is a text field: its value sits where a field's text does, and
+/// A number field is a text field: its value sits where a field's text does, and
 /// it is as tall, at every size.
 #[test]
-fn a_steppers_value_sits_as_a_text_fields_does_at_every_size() {
+fn a_number_fields_value_sits_as_a_text_fields_does_at_every_size() {
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
         for size in [Size::DEFAULT, SM, XS] {
             let d = themed_at(size, theme);
-            let stepper = d.rect(Target::suffix("/\"stepper\""));
+            let number_field = d.rect(Target::suffix("/\"number_field\""));
             let field = d.rect(Target::suffix("/\"field\""));
             assert_eq!(
-                support::text_left(&d, stepper, "3") - stepper.left(),
+                support::text_left(&d, number_field, "3") - number_field.left(),
                 support::text_left(&d, field, "Text") - field.left(),
                 "{theme:?} {size:?}: the value's inset"
             );
-            assert_eq!(stepper.height(), field.height(), "{theme:?} {size:?}");
+            assert_eq!(number_field.height(), field.height(), "{theme:?} {size:?}");
         }
     }
 }

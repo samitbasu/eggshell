@@ -123,7 +123,7 @@
 //! | [`slider`](crate::Builder::slider) | `Slider` |
 //! | [`select`](crate::Builder::select): trigger, list, option | `ComboBox`, `ListBox`, `ListBoxOption` |
 //! | [`dropdown_menu`](crate::Builder::dropdown_menu): menu, items | `Menu`, `MenuItem`, `MenuItemCheckBox`, `MenuItemRadio` |
-//! | [`stepper`](crate::Builder::stepper) | `SpinButton` |
+//! | [`number_field`](crate::Builder::number_field) | `SpinButton` |
 //! | [`progress`](crate::Builder::progress) | `ProgressIndicator` |
 //! | [`text_field`](crate::Builder::text_field) | `TextInput` |
 //! | [`table`](crate::Builder::table): table, rows, header cells, cells | `Table`, `Row`, `ColumnHeader`, `Cell` |

@@ -1,4 +1,4 @@
-//! The owned stepper: a number field that the arrow keys step.
+//! The owned number field: a number edited as text, stepped by the arrow keys.
 
 use std::rc::Rc;
 
@@ -18,7 +18,7 @@ use crate::{Builder, tw};
 /// A number between the ends of a range, edited as text and stepped by the
 /// keyboard, drawn from the [`Style`](crate::Style): shadcn's `Input
 /// type="number"`, a text field with the input's look and no spin buttons.
-/// Start one with [`Builder::stepper`] and finish it with
+/// Start one with [`Builder::number_field`] and finish it with
 /// [`on_change`](Self::on_change).
 ///
 /// With the field focused, ArrowUp and ArrowDown step the value. Typed
@@ -36,7 +36,7 @@ use crate::{Builder, tw};
 /// [`Interactive`] and
 /// [`Respond`], in scope through the
 /// [`prelude`](crate::prelude). Its response is the field's.
-#[must_use = "a stepper is not added until you call `.on_change(..)`"]
+#[must_use = "a number field is not added until you call `.on_change(..)`"]
 pub struct Chain<'a, 'f, A> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
@@ -51,7 +51,7 @@ pub struct Chain<'a, 'f, A> {
 }
 
 impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
-    /// A stepper at `value` within `range`, stepping by [`Step::ONE`].
+    /// A number field at `value` within `range`, stepping by [`Step::ONE`].
     pub(super) fn new<K: crate::Key>(
         b: Builder<'a, 'f, A>,
         key: K,
@@ -99,14 +99,14 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         self
     }
 
-    /// Takes keyboard focus in its field in the first frame the stepper is
+    /// Takes keyboard focus in its field in the first frame the number field is
     /// built after a frame in which it was not.
     pub fn focus_on_appear(mut self) -> Self {
         self.opts.set_autofocus(Autofocus::OnAppear(Select::None));
         self
     }
 
-    /// TODO(prose): what the stepper selects when it takes focus, by any of
+    /// TODO(prose): what the number field selects when it takes focus, by any of
     /// [`focus_now`](Interactive::focus_now), [`focus_on_open`](Interactive::focus_on_open),
     /// [`focus_on_appear`](Self::focus_on_appear): with [`Select::All`], typing
     /// replaces the number, as a browser's `input.select()` arranges.
@@ -122,7 +122,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         self
     }
 
-    /// TODO(prose): marks the stepper invalid while `error` is `Some`, as
+    /// TODO(prose): marks the number field invalid while `error` is `Some`, as
     /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
     /// does: its group's border and ring turn destructive, because its field
     /// is invalid.
@@ -131,7 +131,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         self
     }
 
-    /// Adds the stepper. `set` runs with the new value.
+    /// Adds the number field. `set` runs with the new value.
     #[track_caller]
     pub fn on_change(self, set: impl Fn(&mut A, f64) + 'static) {
         self.on_change_with(move |app, _, value| set(app, value));
@@ -176,7 +176,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
-/// What a stepper's field acts on.
+/// What a number field acts on.
 struct Spec<A> {
     validity: Validity,
     value: f64,
@@ -270,9 +270,9 @@ impl<A> Respond for Chain<'_, '_, A> {
 }
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
-    /// A stepper at `value` within `range`. Assistive technology sees its
+    /// A number field at `value` within `range`. Assistive technology sees its
     /// field as a `Role::SpinButton` with the range's ends.
-    pub fn stepper<K: crate::Key>(
+    pub fn number_field<K: crate::Key>(
         &mut self,
         key: K,
         value: f64,

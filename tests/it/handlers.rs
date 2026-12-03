@@ -61,9 +61,9 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .named("Level")
             .on_change(move |app: &mut App, _| app.log.push(format!("{tag}: slider")));
         let tag = row.clone();
-        b.stepper("stepper", 1.0, 0.0..=10.0)
+        b.number_field("number_field", 1.0, 0.0..=10.0)
             .named("Count")
-            .on_change(move |app: &mut App, _| app.log.push(format!("{tag}: stepper")));
+            .on_change(move |app: &mut App, _| app.log.push(format!("{tag}: number field")));
         let tag = row.clone();
         b.checkbox("check", "Check", false)
             .on_change(move |app: &mut App, _| app.log.push(format!("{tag}: check")));
@@ -118,7 +118,7 @@ fn controls_take_handlers_that_own_data_and_values_without_hash() {
 }
 
 #[test]
-fn a_slider_and_a_stepper_call_a_handler_that_owns_data() {
+fn a_slider_and_a_number_field_call_a_handler_that_owns_data() {
     let mut d = harness();
     d.harness().get_by_label("Level").focus();
     d.frames(2);
@@ -128,7 +128,7 @@ fn a_slider_and_a_stepper_call_a_handler_that_owns_data() {
     d.press(egui::Key::ArrowUp).frames(2);
     let log = &d.app().log;
     assert!(log.contains(&"row-7: slider".to_owned()), "{log:?}");
-    assert!(log.contains(&"row-7: stepper".to_owned()), "{log:?}");
+    assert!(log.contains(&"row-7: number field".to_owned()), "{log:?}");
 }
 
 #[test]

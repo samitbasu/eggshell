@@ -235,10 +235,10 @@ pub struct State {
     pub owned_radio: Unit,
     /// How often an owned button was clicked.
     pub owned_clicks: u32,
-    /// What the owned slider, select and stepper hold.
+    /// What the owned slider, select and number field hold.
     pub owned_slider: f64,
     pub owned_select: usize,
-    pub owned_stepper: f64,
+    pub owned_number_field: f64,
     /// The tags the labels section's removable chips show.
     pub owned_tags: Vec<&'static str>,
     /// The preset's base colour and theme colour, applied to the whole page.
@@ -258,7 +258,7 @@ pub enum Section {
     Buttons,
     /// The owned checkbox, radio group, switch and segmented control.
     Choices,
-    /// The owned slider, select and stepper.
+    /// The owned slider, select and number field.
     Values,
     /// The extras' badges, chips, alerts, spinners and skeletons.
     Labels,
@@ -302,7 +302,7 @@ impl Default for State {
             owned_clicks: 0,
             owned_slider: 40.0,
             owned_select: 0,
-            owned_stepper: 3.0,
+            owned_number_field: 3.0,
             owned_tags: TAGS.to_vec(),
             base: BaseColor::Neutral,
             theme_color: common::ACCENT,
@@ -983,7 +983,7 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
     });
 }
 
-/// The slider and select, enabled and disabled, and the stepper.
+/// The slider and select, enabled and disabled, and the number field.
 fn values_section(s: &mut S<'_, '_>, state: &State) {
     rows(s, |b| {
         for enablement in ENABLEMENTS {
@@ -1011,12 +1011,16 @@ fn values_section(s: &mut S<'_, '_>, state: &State) {
             });
         }
         for enablement in ENABLEMENTS {
-            row(b, &named("stepper", enablement), |b| {
-                b.stepper(("stepper", enablement), state.owned_stepper, 0.0..=10.0)
-                    .named("Count")
-                    .tooltip("How many copies to print")
-                    .enablement(enablement)
-                    .on_change(|s: &mut State, value| s.owned_stepper = value);
+            row(b, &named("number", enablement), |b| {
+                b.number_field(
+                    ("number_field", enablement),
+                    state.owned_number_field,
+                    0.0..=10.0,
+                )
+                .named("Count")
+                .tooltip("How many copies to print")
+                .enablement(enablement)
+                .on_change(|s: &mut State, value| s.owned_number_field = value);
             });
         }
         row(b, "field, refused", |b| {

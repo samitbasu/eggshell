@@ -81,7 +81,7 @@ impl Opening {
     }
 }
 
-/// The selection rule of a field that edits a number, the stepper's and the
+/// The selection rule of a field that edits a number, the number field's and the
 /// slider readout's: focus arriving opens it as `opening` says, and a double
 /// click selects all of it. Returns what it did, for the input trace.
 pub(crate) fn select_number(
@@ -474,7 +474,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
         let invalid = validity.aria(enablement);
         let disabled_frame = enablement == Enablement::Disabled && !field.is_bare();
         // A disabled field takes the input look's disabled colours through the
-        // field box, as the stepper's does; egui's own frame has none.
+        // field box, as the number field's does; egui's own frame has none.
         if field.is_single_line() && (icons || disabled_frame) {
             let size_key = SheetKey::Size(style.input.sizes.key_for(size));
             let field_id = slot.id;

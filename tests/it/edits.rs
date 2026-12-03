@@ -1,4 +1,4 @@
-//! `on_edit` of the slider and the stepper: one Began and one Ended around
+//! `on_edit` of the slider and the number field: one Began and one Ended around
 //! the values a gesture sets, through kittest's real pointer and key events.
 
 use eggshell_ui::owned::number::Edit;
@@ -35,7 +35,7 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 .named("Level")
                 .on_edit(|app: &mut App, edit| app.log.push(Logged::Edit(edit)))
                 .on_change(|app: &mut App, value| app.log.push(Logged::Value(value)));
-            b.stepper("stepper", 5.0, 0.0..=10.0)
+            b.number_field("number_field", 5.0, 0.0..=10.0)
                 .named("Count")
                 .on_edit(|app: &mut App, edit| app.log.push(Logged::Edit(edit)))
                 .on_change(|app: &mut App, value| app.log.push(Logged::Value(value)));
@@ -135,9 +135,9 @@ fn each_key_press_is_one_edit() {
 }
 
 #[test]
-fn typing_in_the_stepper_is_one_edit_until_the_field_loses_focus() {
+fn typing_in_the_number_field_is_one_edit_until_the_field_loses_focus() {
     let mut d = harness();
-    d.click(Target::suffix("/\"stepper\"")).frames(3);
+    d.click(Target::suffix("/\"number_field\"")).frames(3);
     assert!(edits(&d).is_empty(), "focusing is not an edit");
     for text in ["7", "8"] {
         d.event(Event::Text(text.to_owned())).frames(1);

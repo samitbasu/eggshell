@@ -38,7 +38,7 @@ enum Control {
     Segmented,
     Select,
     Slider,
-    Stepper,
+    NumberField,
     TextField,
     Splitter,
     Custom,
@@ -62,7 +62,7 @@ const ALL: [Control; 21] = [
     Control::Segmented,
     Control::Select,
     Control::Slider,
-    Control::Stepper,
+    Control::NumberField,
     Control::TextField,
     Control::Splitter,
     Control::Custom,
@@ -87,7 +87,7 @@ impl Control {
             Self::RadioGroup => r#""target"/Circle(1)"#,
             Self::Segmented => r#""target"/1"#,
             Self::Slider => r#""target"/Track/Thumb"#,
-            Self::Stepper => r#""target""#,
+            Self::NumberField => r#""target""#,
             Self::Number => r#""target"/Readout"#,
             Self::Section => r#""target"/Header"#,
             Self::AccordionItem => r#""item"/Header"#,
@@ -227,8 +227,8 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         Control::Slider => {
             shared(b.slider("target", 4.0, 0.0..=10.0), app).on_change(|_, _| {});
         }
-        Control::Stepper => {
-            shared(b.stepper("target", 4.0, 0.0..=10.0), app).on_change(|_, _| {});
+        Control::NumberField => {
+            shared(b.number_field("target", 4.0, 0.0..=10.0), app).on_change(|_, _| {});
         }
         Control::TextField => {
             shared(b.text_field("target", "Text"), app).on_change(|_, _| {});
@@ -431,7 +431,7 @@ mod with {
         Segmented,
         TextField,
         Slider,
-        Stepper,
+        NumberField,
         Splitter,
         MenuItem,
         MenuCheckbox,
@@ -455,7 +455,7 @@ mod with {
         Terminator::Segmented,
         Terminator::TextField,
         Terminator::Slider,
-        Terminator::Stepper,
+        Terminator::NumberField,
         Terminator::Splitter,
         Terminator::MenuItem,
         Terminator::MenuCheckbox,
@@ -531,8 +531,8 @@ mod with {
                         .focus_now()
                         .on_change_with(|app, ctx, _| ran(app, ctx));
                 }
-                Terminator::Stepper => {
-                    b.stepper("target", 4.0, 0.0..=10.0)
+                Terminator::NumberField => {
+                    b.number_field("target", 4.0, 0.0..=10.0)
                         .named("Count")
                         .focus_now()
                         .on_change_with(|app, ctx, _| ran(app, ctx));
@@ -636,7 +636,7 @@ mod with {
             Terminator::Slider | Terminator::Splitter => {
                 d.press(egui::Key::ArrowRight);
             }
-            Terminator::Stepper => {
+            Terminator::NumberField => {
                 d.press(egui::Key::ArrowUp);
             }
             Terminator::MenuItem | Terminator::MenuCheckbox => {

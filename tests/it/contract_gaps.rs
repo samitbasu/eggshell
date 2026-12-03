@@ -515,7 +515,7 @@ fn classed(b: &mut Builder<'_, '_, App>, _: &App) {
             .named("Mode")
             .classes(wide())
             .on_change(|_: &mut App, _| {});
-        b.stepper("stepper", 1.0, 0.0..=9.0)
+        b.number_field("number_field", 1.0, 0.0..=9.0)
             .named("Count")
             .classes(wide())
             .on_change(|_: &mut App, _| {});
@@ -537,7 +537,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
             "/\"switch\"/<div>",
             "/\"slider\"/Track",
             "/\"select\"",
-            "/\"stepper\"",
+            "/\"number_field\"",
             "/\"segmented\"",
         ] {
             assert_eq!(rect_of(&d, path).width(), 321.0, "{path}");
@@ -551,7 +551,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
             height("/\"select\""),
             style.select.sizes.get(Size::DEFAULT).height
         );
-        assert_eq!(height("/\"stepper\""), style.tokens.control_height());
+        assert_eq!(height("/\"number_field\""), style.tokens.control_height());
         assert_eq!(height("/\"segmented\""), tab_list_height(style));
     }
 }

@@ -4,7 +4,7 @@
 //! The keys act on one container: the innermost that holds the keyboard
 //! focus, or, with nothing focused, the one last pressed in. Not the one
 //! under the pointer. They are read after the frame's widgets have been
-//! drawn, so a widget that uses a key (a slider, a stepper, a list) has
+//! drawn, so a widget that uses a key (a slider, a number field, a list) has
 //! consumed it already; a text field keeps all of them. The scroll goes
 //! through [`Shell::scroll_by`], so the layout and egui agree on the offset.
 //!

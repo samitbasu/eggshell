@@ -1,4 +1,4 @@
-//! The owned slider, select and stepper, through kittest's real pointer and
+//! The owned slider, select and number field, through kittest's real pointer and
 //! key events and the accessibility check the support harness switches on.
 
 use eggshell_ui::contract::Size;
@@ -74,10 +74,10 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .classes(tw().w_px(200.0))
                 .enablement(Enablement::Disabled)
                 .on_change(|_: &mut App, _| {});
-            b.stepper("count", app.count, 0.0..=10.0)
+            b.number_field("count", app.count, 0.0..=10.0)
                 .named("Count")
                 .on_change(|app: &mut App, value| app.count = value);
-            b.stepper("fixed", 5.0, 0.0..=10.0)
+            b.number_field("fixed", 5.0, 0.0..=10.0)
                 .named("Fixed")
                 .enablement(Enablement::Disabled)
                 .on_change(|_: &mut App, _| {});
@@ -595,7 +595,7 @@ const FIELD: &str = "/\"count\"";
 
 /// shadcn's `Input type="number"`: the input's box, with no spin buttons.
 #[test]
-fn stepper_is_a_number_input_with_the_inputs_look() {
+fn number_field_is_a_number_input_with_the_inputs_look() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
         let style = style(theme);
@@ -615,7 +615,7 @@ fn stepper_is_a_number_input_with_the_inputs_look() {
 }
 
 #[test]
-fn a_focused_stepper_rings_its_field() {
+fn a_focused_number_field_rings_its_field() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
         let field = d.rect(Target::suffix(FIELD));
@@ -626,10 +626,10 @@ fn a_focused_stepper_rings_its_field() {
     }
 }
 
-/// A disabled stepper fades as a disabled input does (a refused one looks
+/// A disabled number field fades as a disabled input does (a refused one looks
 /// the same, #385).
 #[test]
-fn a_disabled_stepper_fades() {
+fn a_disabled_number_field_fades() {
     let d = harness(Theme::Light);
     let field = box_at(&d, d.rect(Target::suffix("/\"fixed\"")));
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
@@ -670,7 +670,7 @@ fn type_seven(d: &mut Driver<App>) {
 }
 
 #[test]
-fn a_click_into_the_stepper_field_places_the_caret_and_selects_nothing() {
+fn a_click_into_the_number_field_field_places_the_caret_and_selects_nothing() {
     let mut d = harness(Theme::Light);
     d.click(Target::suffix(FIELD)).frames(3);
     type_seven(&mut d);
@@ -682,7 +682,7 @@ fn a_click_into_the_stepper_field_places_the_caret_and_selects_nothing() {
 }
 
 #[test]
-fn tab_into_the_stepper_field_selects_its_value_so_typing_replaces_it() {
+fn tab_into_the_number_field_field_selects_its_value_so_typing_replaces_it() {
     let mut d = harness(Theme::Light);
     d.click(Target::suffix(FIELD)).frames(3);
     let field = d.ctx().memory(|memory| memory.focused());
@@ -739,7 +739,7 @@ fn typing_commits_on_enter_or_leaving_clamped_and_snapped_and_escape_reverts() {
 }
 
 #[test]
-fn a_stepper_is_a_spin_button_and_its_buttons_are_not_tab_stops() {
+fn a_number_field_is_a_spin_button_and_its_buttons_are_not_tab_stops() {
     let mut d = harness(Theme::Light);
     let node = d.harness().get_by_role_and_label(Role::SpinButton, "Count");
     assert_eq!(node.accesskit_node().numeric_value(), Some(3.0));
