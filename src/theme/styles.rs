@@ -70,6 +70,36 @@ impl ShadcnStyle {
                 t.label_weight = Weight::Medium;
                 t.control_radius = ControlRadius::Lg;
             }
+            // `style-maia.css`: the button 150-206, the checkbox 284, the
+            // dropdown menu 539-547, the input 679, the label 791, the slider
+            // 1234-1242, the tabs 1322-1326 and the toggle 1340-1356. The
+            // button's `py` is not written: 2 centres `text-sm` in `h-9`.
+            #[cfg(feature = "style-maia")]
+            Self::Maia => {
+                t.radius = Radius::new(10.0);
+                t.control_text = TextStep::Sm;
+                t.control_units = 9.0;
+                t.button_padding = vec2(3.0, 2.0);
+                t.input_padding = vec2(3.0, 1.0);
+                t.own_input_padding_x = 3.0;
+                t.control_gap = 1.5;
+                t.icon_size = 4.0;
+                t.toggle_padding_x = 3.0;
+                t.ring_width = 3.0;
+                t.checkbox_radius = 6;
+                t.slider_track = 3.0;
+                t.slider_thumb = 4.0;
+                t.slider_radius = u8::MAX;
+                t.slider_halo = 4.0;
+                t.list_padding = 3.0;
+                t.cell_padding = vec2(2.0, 1.0);
+                t.popup_padding = 1.0;
+                t.item_padding = vec2(3.0, 2.0);
+                t.elevation = Elevation::Flat;
+                t.control_weight = Weight::Medium;
+                t.label_weight = Weight::Medium;
+                t.control_radius = ControlRadius::Xl4;
+            }
             #[cfg(feature = "style-lyra")]
             Self::Lyra => {
                 t.radius = Radius::new(0.0);
@@ -160,4 +190,6 @@ pub enum ControlRadius {
     Lg,
     /// `rounded-2xl`, at every size: the smaller sizes have no cap.
     Xl2,
+    /// `rounded-4xl`, at every size: the smaller sizes have no cap.
+    Xl4,
 }

@@ -1482,3 +1482,42 @@ mod boundary {
         assert_eq!(harness.state().app.dismissed, 1);
     }
 }
+
+/// A layout given a strip of the window, as a top bar is: its overlay is
+/// kept inside the window, not inside the strip.
+#[test]
+fn an_overlay_of_a_layout_in_a_strip_of_the_window_opens_past_the_strip() {
+    const STRIP: f32 = 40.0;
+    let mut layout = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+        .with_base_text(body());
+    let seen = std::rc::Rc::new(std::cell::Cell::new(None));
+    let probe = std::rc::Rc::clone(&seen);
+    let mut harness = Harness::builder()
+        .with_size(vec2(400.0, 300.0))
+        .build_ui(move |ui| {
+            let strip = Rect::from_min_size(ui.max_rect().min, vec2(400.0, STRIP));
+            let placed = layout
+                .build(ui.ctx(), |b| {
+                    b.div_id("trigger", tw().w_px(80.0).h_px(30.0), |_| {});
+                    let anchor = b.id_of("trigger");
+                    b.overlay("pop").anchor(Anchor::Node(anchor)).children(|s| {
+                        s.div_id("panel", tw().w_px(120.0).h_px(100.0), |_| {});
+                    });
+                })
+                .layout(strip);
+            probe.set(Some(placed.expect_overlay("pop").rect()));
+            placed.draw(&mut (), ui);
+        });
+    harness.run_steps(3);
+    let rect = seen.get().expect("laid out");
+    assert!(rect.top() >= 30.0, "below its anchor: {rect:?}");
+    assert_eq!(
+        rect.height(),
+        100.0,
+        "its whole height, past the strip: {rect:?}"
+    );
+    assert!(
+        rect.bottom() > STRIP,
+        "precondition: taller than the strip allows"
+    );
+}

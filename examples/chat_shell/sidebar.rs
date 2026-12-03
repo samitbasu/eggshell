@@ -150,6 +150,7 @@ fn recent(b: &mut B<'_, '_>, k: &Theme, session: &Session, selected: bool) {
 ///     <div class="flex items-center justify-center size-8 rounded-full bg-primary text-primary-foreground">A</div>
 ///     <div class="flex flex-col"><span>Alex Doe</span><span class="text-[11px] text-muted-foreground">Free plan</span></div>
 ///   </div>
+///   <select aria-label="Style">Vega …</select>
 ///   <div class="tab-list">System Light Dark</div>
 /// </div>
 /// ```
@@ -185,7 +186,7 @@ fn account(b: &mut B<'_, '_>, k: &Theme) {
                 });
             });
             b.div(tw().flex().flex_col().gap(2.0), |b| {
-                common::style_toggle(b, Part::Style);
+                common::style_select(b, Part::Style);
                 common::theme_toggle(b, Part::Appearance);
             });
         },
