@@ -1695,6 +1695,24 @@ mod rhea {
     }
 
     #[test]
+    fn toggle_variants_rhea_light() {
+        toggle_variants_in(
+            ShadcnStyle::Rhea,
+            "toggle_variants_rhea_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn toggle_variants_rhea_dark() {
+        toggle_variants_in(
+            ShadcnStyle::Rhea,
+            "toggle_variants_rhea_dark",
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
     fn chat_shell_rhea_light() {
         chat_shell_styled(
             ShadcnStyle::Rhea,
