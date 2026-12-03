@@ -306,4 +306,6 @@ fn the_preset_fills_the_shadow_scale() {
     let tokens = &themed.light.tokens;
     assert_ne!(tokens.shadow_xs, egui::Shadow::NONE);
     assert!(tokens.shadow_lg.offset[1] > tokens.shadow_md.offset[1]);
+    assert!(tokens.shadow_xl.offset[1] > tokens.shadow_lg.offset[1]);
+    assert!(tokens.shadow_2xl.blur > tokens.shadow_xl.blur);
 }

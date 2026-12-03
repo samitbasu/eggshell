@@ -35,11 +35,13 @@ impl Default for Settings {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
-    // shadcn's `FieldGroup`: `gap-6`, `gap-5` in Nova, `gap-4` in Lyra.
+    // shadcn's `FieldGroup`: `gap-6` (Rhea's too, `style-rhea.css` 381),
+    // `gap-5` in Nova, `gap-4` in Lyra.
     let gap = match b.style().tokens.style {
         eggshell_ui::theme::ShadcnStyle::Vega => 6.0,
         eggshell_ui::theme::ShadcnStyle::Nova => 5.0,
         eggshell_ui::theme::ShadcnStyle::Lyra => 4.0,
+        eggshell_ui::theme::ShadcnStyle::Rhea => 6.0,
     };
     b.div_id(
         "Page",

@@ -99,6 +99,37 @@ impl ShadcnStyle {
                 t.label_weight = Weight::Normal;
                 t.control_radius = ControlRadius::Md;
             }
+            // `style-rhea.css`: the slider 8-16, the checkbox 59, the button
+            // 72-112, the input 154, the tabs 426-430, the dropdown menu
+            // 790-798, the label 925 and the toggle 1323-1339. The button's
+            // `py` is not written: 1.5 centres `text-sm` in `h-8`.
+            #[cfg(feature = "style-rhea")]
+            Self::Rhea => {
+                t.radius = Radius::new(10.0);
+                t.control_text = TextStep::Sm;
+                t.control_units = 8.0;
+                t.button_padding = vec2(3.0, 1.5);
+                t.input_padding = vec2(2.5, 1.0);
+                t.own_input_padding_x = 2.5;
+                t.control_gap = 1.5;
+                t.icon_size = 4.0;
+                t.toggle_padding_x = 2.5;
+                t.ring_width = 3.0;
+                t.checkbox_radius = 5;
+                t.slider_track = 1.0;
+                t.slider_thumb = 4.0;
+                t.slider_radius = u8::MAX;
+                t.slider_halo = 4.0;
+                t.list_padding = 3.0;
+                t.cell_padding = vec2(1.5, 0.5);
+                t.popup_padding = 1.0;
+                t.item_padding = vec2(2.0, 1.5);
+                t.hover_surface = HoverSurface::Muted;
+                t.elevation = Elevation::Flat;
+                t.control_weight = Weight::Medium;
+                t.label_weight = Weight::Medium;
+                t.control_radius = ControlRadius::Xl2;
+            }
         }
     }
 }
@@ -123,14 +154,16 @@ impl Elevation {
 }
 
 /// The step of the radius scale a button, toggle, input or select of the
-/// default size is rounded at; the smaller sizes are `rounded-md` in every
-/// style.
+/// default size is rounded at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ControlRadius {
     /// `rounded-md`.
     Md,
-    /// `rounded-lg`.
+    /// `rounded-lg`; the smaller sizes are capped at `rounded-md`
+    /// (`min(var(--radius-md),…)`).
     Lg,
+    /// `rounded-2xl`, at every size: the smaller sizes have no cap.
+    Xl2,
 }
 
 /// The surface a ghost or outline button takes under the pointer.
