@@ -29,6 +29,8 @@ use crate::trigger_group::{Groups, Member, Switch};
 use crate::{Builder, CommandState, Icon, NodeUi as _, TextSpec, Tw, nav, tw};
 use sheet::INSET;
 pub use sheet::Part;
+#[cfg(any(feature = "command", feature = "menubar"))]
+pub(crate) use sheet::shortcut_text;
 pub(crate) use sheet::write_exceptions;
 
 /// The parts of a menu.

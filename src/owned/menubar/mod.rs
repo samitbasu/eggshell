@@ -104,11 +104,14 @@ impl From<menu::Part> for Part {
 
 /// Writes the menu bar's recorded exceptions over its generated look.
 ///
-/// Lyra's trigger is `py-[calc(--spacing(0.8))]`, which the importer cannot
-/// map yet. shadcn's trigger has no focus look (`outline-hidden`); it takes
-/// the controls' keyboard focus ring. An item of the default variant keeps
-/// the generated look, which names only the destructive one; naming it says
-/// so.
+/// Lyra's trigger is `py-[calc(--spacing(0.8))]` and Mira's
+/// `rounded-[calc(var(--radius-md)-2px)] py-[calc(--spacing(0.85))]`
+/// (`style-mira.css` 803), which the importer cannot map yet. shadcn's
+/// trigger has no focus look (`outline-hidden`); it takes the controls'
+/// keyboard focus ring. Its shortcut's text is the menu's
+/// ([`shortcut_text`](crate::owned::menu::shortcut_text)). An item of the
+/// default variant keeps the generated look, which names only the
+/// destructive one; naming it says so.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::Trigger, |t, k| {
         let focus = k.focus();
@@ -122,10 +125,13 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             ShadcnStyle::Maia => t,
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t.py(0.8),
+            #[cfg(feature = "style-mira")]
+            ShadcnStyle::Mira => t.py(0.85).rounded_px(k.radius.md() - 2.0),
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => t,
         }
     });
+    sheet.rule(Part::Shortcut, crate::owned::menu::shortcut_text);
     sheet.rule_when(
         Part::Item,
         When::always().variant(Variant::DEFAULT),

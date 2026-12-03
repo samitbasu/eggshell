@@ -126,6 +126,36 @@ impl ShadcnStyle {
                 t.label_weight = Weight::Normal;
                 t.control_radius = ControlRadius::Md;
             }
+            // `style-mira.css`: the button 150-206, the checkbox 284, the
+            // dropdown menu 538-546, the input 678, the label 790, the slider
+            // 1235-1243, the tabs 1323-1327 and the toggle 1341-1357. The
+            // button's `py` is not written: 1.5 centres `text-xs` in `h-7`.
+            #[cfg(feature = "style-mira")]
+            Self::Mira => {
+                t.radius = Radius::new(10.0);
+                t.control_text = TextStep::Xs;
+                t.control_units = 7.0;
+                t.button_padding = vec2(2.0, 1.5);
+                t.input_padding = vec2(2.0, 0.5);
+                t.own_input_padding_x = 2.0;
+                t.control_gap = 1.0;
+                t.icon_size = 3.5;
+                t.toggle_padding_x = 2.0;
+                t.ring_width = 2.0;
+                t.checkbox_radius = 4;
+                t.slider_track = 1.0;
+                t.slider_thumb = 3.0;
+                t.slider_radius = t.radius_md();
+                t.slider_halo = 2.0;
+                t.list_padding = 3.0;
+                t.cell_padding = vec2(1.5, 0.5);
+                t.popup_padding = 1.0;
+                t.item_padding = vec2(2.0, 1.0);
+                t.elevation = Elevation::Flat;
+                t.control_weight = Weight::Medium;
+                t.label_weight = Weight::Medium;
+                t.control_radius = ControlRadius::Md;
+            }
             // `style-rhea.css`: the slider 8-16, the checkbox 59, the button
             // 72-112, the input 154, the tabs 426-430, the dropdown menu
             // 790-798, the label 925 and the toggle 1323-1339. The button's

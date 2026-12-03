@@ -7,7 +7,7 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-rhea")))]
+#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-rhea")))]
 compile_error!(
     "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
 );
@@ -43,6 +43,11 @@ pub enum ShadcnStyle {
     /// Designed for the `jetbrains-mono` font (shadcn's `radix-lyra` preset).
     #[cfg(feature = "style-lyra")]
     Lyra,
+    /// `style-mira`: Made for compact interfaces.
+    ///
+    /// Designed for the `inter` font (shadcn's `radix-mira` preset).
+    #[cfg(feature = "style-mira")]
+    Mira,
     /// `style-rhea`: Like Luma but compact.
     ///
     /// Designed for the `inter` font (shadcn's `radix-rhea` preset).
@@ -61,6 +66,8 @@ impl ShadcnStyle {
         Self::Maia,
         #[cfg(feature = "style-lyra")]
         Self::Lyra,
+        #[cfg(feature = "style-mira")]
+        Self::Mira,
         #[cfg(feature = "style-rhea")]
         Self::Rhea,
     ];
@@ -76,6 +83,8 @@ impl ShadcnStyle {
             Self::Maia => "Maia",
             #[cfg(feature = "style-lyra")]
             Self::Lyra => "Lyra",
+            #[cfg(feature = "style-mira")]
+            Self::Mira => "Mira",
             #[cfg(feature = "style-rhea")]
             Self::Rhea => "Rhea",
         }
@@ -94,7 +103,9 @@ impl ShadcnStyle {
         return Self::Maia;
         #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia"))))]
         return Self::Lyra;
-        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra"))))]
+        #[cfg(all(feature = "style-mira", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra"))))]
+        return Self::Mira;
+        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira"))))]
         return Self::Rhea;
     }
 }
@@ -230,6 +241,38 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-lyra", feature = "spinner"))] mod lyra_spinner;
 #[cfg(feature = "style-lyra")] mod lyra_progress;
 #[cfg(feature = "style-lyra")] mod lyra_tabs;
+#[cfg(feature = "style-mira")] mod mira_button;
+#[cfg(feature = "style-mira")] mod mira_input;
+#[cfg(feature = "style-mira")] mod mira_input_group;
+#[cfg(feature = "style-mira")] mod mira_select;
+#[cfg(all(feature = "style-mira", feature = "command"))] mod mira_combobox;
+#[cfg(all(feature = "style-mira", feature = "command"))] mod mira_command;
+#[cfg(feature = "style-mira")] mod mira_dropdown_menu;
+#[cfg(feature = "style-mira")] mod mira_separator;
+#[cfg(feature = "style-mira")] mod mira_tooltip;
+#[cfg(feature = "style-mira")] mod mira_checkbox;
+#[cfg(feature = "style-mira")] mod mira_radio_group;
+#[cfg(feature = "style-mira")] mod mira_switch;
+#[cfg(feature = "style-mira")] mod mira_field;
+#[cfg(feature = "style-mira")] mod mira_table;
+#[cfg(all(feature = "style-mira", feature = "hover-card"))] mod mira_hover_card;
+#[cfg(all(feature = "style-mira", feature = "dialog"))] mod mira_dialog;
+#[cfg(all(feature = "style-mira", feature = "dialog"))] mod mira_alert_dialog;
+#[cfg(all(feature = "style-mira", feature = "dialog"))] mod mira_sheet;
+#[cfg(all(feature = "style-mira", feature = "dialog"))] mod mira_popover;
+#[cfg(all(feature = "style-mira", feature = "alert"))] mod mira_alert;
+#[cfg(all(feature = "style-mira", feature = "menubar"))] mod mira_menubar;
+#[cfg(all(feature = "style-mira", feature = "navigation-menu"))] mod mira_navigation_menu;
+#[cfg(all(feature = "style-mira", feature = "badge"))] mod mira_badge;
+#[cfg(all(feature = "style-mira", feature = "form"))] mod mira_card;
+#[cfg(all(feature = "style-mira", feature = "form"))] mod mira_item;
+#[cfg(feature = "style-mira")] mod mira_slider;
+#[cfg(all(feature = "style-mira", feature = "disclosure"))] mod mira_accordion;
+#[cfg(all(feature = "style-mira", feature = "notify"))] mod mira_sonner;
+#[cfg(all(feature = "style-mira", feature = "skeleton"))] mod mira_skeleton;
+#[cfg(all(feature = "style-mira", feature = "spinner"))] mod mira_spinner;
+#[cfg(feature = "style-mira")] mod mira_progress;
+#[cfg(feature = "style-mira")] mod mira_tabs;
 #[cfg(feature = "style-rhea")] mod rhea_button;
 #[cfg(feature = "style-rhea")] mod rhea_input;
 #[cfg(feature = "style-rhea")] mod rhea_input_group;
@@ -406,6 +449,41 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (lyra_spinner::light, lyra_spinner::dark),
             (lyra_progress::light, lyra_progress::dark),
             (lyra_tabs::light, lyra_tabs::dark),
+        ],
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => &[
+            (mira_button::light, mira_button::dark),
+            (mira_input::light, mira_input::dark),
+            (mira_input_group::light, mira_input_group::dark),
+            (mira_select::light, mira_select::dark),
+            #[cfg(feature = "command")] (mira_combobox::light, mira_combobox::dark),
+            #[cfg(feature = "command")] (mira_command::light, mira_command::dark),
+            (mira_dropdown_menu::light, mira_dropdown_menu::dark),
+            (mira_separator::light, mira_separator::dark),
+            (mira_tooltip::light, mira_tooltip::dark),
+            (mira_checkbox::light, mira_checkbox::dark),
+            (mira_radio_group::light, mira_radio_group::dark),
+            (mira_switch::light, mira_switch::dark),
+            (mira_field::light, mira_field::dark),
+            (mira_table::light, mira_table::dark),
+            #[cfg(feature = "hover-card")] (mira_hover_card::light, mira_hover_card::dark),
+            #[cfg(feature = "dialog")] (mira_dialog::light, mira_dialog::dark),
+            #[cfg(feature = "dialog")] (mira_alert_dialog::light, mira_alert_dialog::dark),
+            #[cfg(feature = "dialog")] (mira_sheet::light, mira_sheet::dark),
+            #[cfg(feature = "dialog")] (mira_popover::light, mira_popover::dark),
+            #[cfg(feature = "alert")] (mira_alert::light, mira_alert::dark),
+            #[cfg(feature = "menubar")] (mira_menubar::light, mira_menubar::dark),
+            #[cfg(feature = "navigation-menu")] (mira_navigation_menu::light, mira_navigation_menu::dark),
+            #[cfg(feature = "badge")] (mira_badge::light, mira_badge::dark),
+            #[cfg(feature = "form")] (mira_card::light, mira_card::dark),
+            #[cfg(feature = "form")] (mira_item::light, mira_item::dark),
+            (mira_slider::light, mira_slider::dark),
+            #[cfg(feature = "disclosure")] (mira_accordion::light, mira_accordion::dark),
+            #[cfg(feature = "notify")] (mira_sonner::light, mira_sonner::dark),
+            #[cfg(feature = "skeleton")] (mira_skeleton::light, mira_skeleton::dark),
+            #[cfg(feature = "spinner")] (mira_spinner::light, mira_spinner::dark),
+            (mira_progress::light, mira_progress::dark),
+            (mira_tabs::light, mira_tabs::dark),
         ],
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => &[

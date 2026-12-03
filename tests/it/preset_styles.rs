@@ -1,6 +1,7 @@
 //! The shadcn styles as parameter sets: Vega is today's look, Nova, Maia,
-//! Lyra and Rhea are `style-nova.css`, `style-maia.css`, `style-lyra.css` and
-//! `style-rhea.css`, and all fill the same contract.
+//! Lyra, Mira and Rhea are `style-nova.css`, `style-maia.css`,
+//! `style-lyra.css`, `style-mira.css` and `style-rhea.css`, and all fill the
+//! same contract.
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
@@ -244,6 +245,75 @@ fn maia_values_are_style_maia_css() {
                 .shadow
                 .is_none(),
             "Maia's outline has no shadow-xs"
+        );
+    }
+}
+
+#[test]
+fn mira_values_are_style_mira_css() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let t = Tokens::for_theme(theme, ShadcnStyle::Mira);
+        assert_eq!(t.radius.lg(), 10.0, "--radius");
+        assert_eq!(t.radius_control(), 8, "rounded-md, style-mira.css:150");
+        assert_eq!(t.radius_control_small(), 8, "style-mira.css:182");
+        assert_eq!(t.control_text, TextStep::Xs, "text-xs/relaxed");
+        assert_eq!(t.control_height(), 28.0, "h-7, style-mira.css:186");
+        assert_eq!(t.button_padding.x, 2.0, "px-2, style-mira.css:186");
+        assert_eq!(t.control_gap, 1.0, "gap-1, style-mira.css:186");
+        assert_eq!(t.icon_size, 3.5, "size-3.5, style-mira.css:186");
+        assert_eq!(t.ring_width, 2.0, "ring-2, style-mira.css:150");
+        assert_eq!(
+            (t.slider_track, t.slider_thumb, t.slider_halo),
+            (1.0, 3.0, 2.0),
+            "h-1, size-3, ring-2, style-mira.css:1235-1243"
+        );
+        assert_eq!(t.slider_radius, 8, "rounded-md, style-mira.css:1235-1243");
+        assert_eq!(
+            t.item_padding,
+            vec2(2.0, 1.0),
+            "px-2 py-1, style-mira.css:546"
+        );
+        assert_eq!(
+            t.cell_padding,
+            vec2(1.5, 0.5),
+            "px-1.5 py-0.5, style-mira.css:1327"
+        );
+
+        let style = style_of(theme, ShadcnStyle::Mira);
+        assert_eq!(
+            box_of(&style, Size::DEFAULT),
+            (Some(28.0), 8),
+            "h-7 rounded-md"
+        );
+        assert_eq!(
+            box_of(&style, eggshell_ui::theme::size::SM),
+            (Some(24.0), 8),
+            "h-6, the base's rounded-md"
+        );
+        assert_eq!(
+            box_of(&style, eggshell_ui::theme::size::XS),
+            (Some(20.0), 6),
+            "h-5 rounded-sm, style-mira.css:178"
+        );
+        assert_eq!(style.tokens.focus().width, 2.0);
+        assert_eq!(style.text.size, 12.0);
+        assert_eq!(style.tokens.checkbox_radius, 4, "rounded-[4px]");
+        assert_eq!(
+            field_of(&style, Size::DEFAULT),
+            (28.0, vec2(8.0, 2.0), 8),
+            "h-7 px-2 py-0.5 rounded-md"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(Size::DEFAULT).radius,
+            8,
+            "rounded-md, style-mira.css:1341"
+        );
+        assert!(
+            button(&style, variant::OUTLINE, Size::DEFAULT)
+                .paint_classes()
+                .shadow
+                .is_none(),
+            "Mira's outline has no shadow-xs"
         );
     }
 }

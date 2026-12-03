@@ -85,12 +85,39 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 
 /// Writes the input's recorded exceptions (#446) over the generated look,
 /// at the sheet's current layer: a disabled group fades as a whole, the
-/// sizes other than the default keep their metrics, and Maia's group
-/// around a textarea is `rounded-xl`.
+/// sizes other than the default keep their metrics, Mira's text is
+/// `text-xs/relaxed`, and Maia's group around a textarea is `rounded-xl`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle) {
     write_disabled_exception(sheet);
+    write_text_exception(sheet);
     write_size_exceptions(sheet, input);
     write_textarea_exception(sheet);
+}
+
+/// Mira's field is `text-sm md:text-xs/relaxed` (`style-mira.css` 678, its
+/// textarea 1336), whose `text-xs/relaxed` the importer cannot map yet; the
+/// `md:` width is the one eggshell draws at.
+fn write_text_exception(sheet: &mut Sheet) {
+    use crate::theme::ShadcnStyle;
+    fn text(t: Tw, k: &Tokens) -> Tw {
+        match k.style {
+            #[cfg(feature = "style-vega")]
+            ShadcnStyle::Vega => t,
+            #[cfg(feature = "style-nova")]
+            ShadcnStyle::Nova => t,
+            #[cfg(feature = "style-maia")]
+            ShadcnStyle::Maia => t,
+            #[cfg(feature = "style-lyra")]
+            ShadcnStyle::Lyra => t,
+            #[cfg(feature = "style-mira")]
+            ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+            #[cfg(feature = "style-rhea")]
+            ShadcnStyle::Rhea => t,
+        }
+    }
+    sheet.rule(Part::Root, text);
+    sheet.rule(GroupPart::Input, text);
+    sheet.rule(GroupPart::Textarea, text);
 }
 
 /// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395),
@@ -110,6 +137,8 @@ fn write_textarea_exception(sheet: &mut Sheet) {
         ),
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t,
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });

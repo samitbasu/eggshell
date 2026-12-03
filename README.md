@@ -125,8 +125,9 @@ an application names the ones it ships, and compiles only those.
 eggshell-ui = { version = "0.1", features = ["style-vega"] }
 ```
 
-The features are `style-vega`, `style-nova`, `style-maia`, `style-lyra` and
-`style-rhea`. With none enabled the build stops with an error asking for one.
+The features are `style-vega`, `style-nova`, `style-maia`, `style-lyra`,
+`style-mira` and `style-rhea`. With none enabled the build stops with an error
+asking for one.
 `ShadcnStyle::ALL` lists the enabled styles, and every constructor of the preset (`Shadcn::themed`,
 `Shadcn::light`, `Tokens::for_theme`, …) takes the style to draw in. A style
 does not bring its font: each `ShadcnStyle` variant names the font shadcn
