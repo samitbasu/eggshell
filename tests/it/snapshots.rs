@@ -1649,6 +1649,84 @@ mod nova {
     }
 }
 
+/// shadcn's Maia: "rounded, with generous spacing": `h-9` controls on
+/// `bg-input/30` fills, flat controls and `rounded-4xl` corners at every
+/// size. The same layouts as the Vega goldens, switched with no code change.
+mod maia {
+    use super::*;
+
+    styled_sections! { Maia:
+        controls_gallery_maia_buttons_light, controls_gallery_maia_buttons_dark: Buttons;
+        controls_gallery_maia_choices_light, controls_gallery_maia_choices_dark: Choices;
+        controls_gallery_maia_values_light, controls_gallery_maia_values_dark: Values;
+        controls_gallery_maia_labels_light, controls_gallery_maia_labels_dark: Labels;
+    }
+
+    /// The text edits of the cells section, whose computed and drawn rects
+    /// must agree under Maia.
+    #[test]
+    fn controls_gallery_maia_cells() {
+        gallery_styled(
+            ShadcnStyle::Maia,
+            "controls_gallery_maia_cells",
+            200.0,
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn controls_gallery_maia_cells_dark() {
+        gallery_styled(
+            ShadcnStyle::Maia,
+            "controls_gallery_maia_cells_dark",
+            200.0,
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
+    fn form_maia() {
+        form_styled(ShadcnStyle::Maia, "form_maia", egui::Theme::Light);
+    }
+
+    #[test]
+    fn form_maia_dark() {
+        form_styled(ShadcnStyle::Maia, "form_maia_dark", egui::Theme::Dark);
+    }
+
+    #[test]
+    fn toggle_variants_maia_light() {
+        toggle_variants_in(
+            ShadcnStyle::Maia,
+            "toggle_variants_maia_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn toggle_variants_maia_dark() {
+        toggle_variants_in(
+            ShadcnStyle::Maia,
+            "toggle_variants_maia_dark",
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
+    fn chat_shell_maia_light() {
+        chat_shell_styled(
+            ShadcnStyle::Maia,
+            "chat_shell_maia_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn chat_shell_maia_dark() {
+        chat_shell_styled(ShadcnStyle::Maia, "chat_shell_maia_dark", egui::Theme::Dark);
+    }
+}
+
 /// shadcn's Rhea: "like Luma but compact": `h-8` controls on `bg-input/50`
 /// fills, flat controls and `rounded-2xl` corners at every size. The same
 /// layouts as the Vega goldens, switched with no code change.
@@ -2785,6 +2863,11 @@ fn slider_thumb_halo_nova() {
 }
 
 #[test]
+fn slider_thumb_halo_maia() {
+    slider_thumb_halo(ShadcnStyle::Maia, "slider_thumb_halo_maia");
+}
+
+#[test]
 fn slider_thumb_halo_rhea() {
     slider_thumb_halo(ShadcnStyle::Rhea, "slider_thumb_halo_rhea");
 }
@@ -3646,6 +3729,8 @@ mod alert {
         alert_looks_lyra_dark: looks, Lyra, Dark;
         alert_looks_nova_light: looks, Nova, Light;
         alert_looks_nova_dark: looks, Nova, Dark;
+        alert_looks_maia_light: looks, Maia, Light;
+        alert_looks_maia_dark: looks, Maia, Dark;
         alert_looks_rhea_light: looks, Rhea, Light;
         alert_looks_rhea_dark: looks, Rhea, Dark;
         alert_shapes_vega_light: shapes, Vega, Light;
@@ -3654,6 +3739,8 @@ mod alert {
         alert_shapes_lyra_dark: shapes, Lyra, Dark;
         alert_shapes_nova_light: shapes, Nova, Light;
         alert_shapes_nova_dark: shapes, Nova, Dark;
+        alert_shapes_maia_light: shapes, Maia, Light;
+        alert_shapes_maia_dark: shapes, Maia, Dark;
         alert_shapes_rhea_light: shapes, Rhea, Light;
         alert_shapes_rhea_dark: shapes, Rhea, Dark;
     }
@@ -3773,6 +3860,8 @@ mod menubar {
         menubar_closed_lyra_dark: closed, Lyra, Dark;
         menubar_closed_nova_light: closed, Nova, Light;
         menubar_closed_nova_dark: closed, Nova, Dark;
+        menubar_closed_maia_light: closed, Maia, Light;
+        menubar_closed_maia_dark: closed, Maia, Dark;
         menubar_closed_rhea_light: closed, Rhea, Light;
         menubar_closed_rhea_dark: closed, Rhea, Dark;
         menubar_submenu_vega_light: submenu, Vega, Light;
@@ -3781,6 +3870,8 @@ mod menubar {
         menubar_submenu_lyra_dark: submenu, Lyra, Dark;
         menubar_submenu_nova_light: submenu, Nova, Light;
         menubar_submenu_nova_dark: submenu, Nova, Dark;
+        menubar_submenu_maia_light: submenu, Maia, Light;
+        menubar_submenu_maia_dark: submenu, Maia, Dark;
         menubar_submenu_rhea_light: submenu, Rhea, Light;
         menubar_submenu_rhea_dark: submenu, Rhea, Dark;
         menubar_marks_vega_light: marks, Vega, Light;
@@ -3789,6 +3880,8 @@ mod menubar {
         menubar_marks_lyra_dark: marks, Lyra, Dark;
         menubar_marks_nova_light: marks, Nova, Light;
         menubar_marks_nova_dark: marks, Nova, Dark;
+        menubar_marks_maia_light: marks, Maia, Light;
+        menubar_marks_maia_dark: marks, Maia, Dark;
         menubar_marks_rhea_light: marks, Rhea, Light;
         menubar_marks_rhea_dark: marks, Rhea, Dark;
         menubar_focused_vega_light: focused, Vega, Light;
@@ -3797,6 +3890,8 @@ mod menubar {
         menubar_focused_lyra_dark: focused, Lyra, Dark;
         menubar_focused_nova_light: focused, Nova, Light;
         menubar_focused_nova_dark: focused, Nova, Dark;
+        menubar_focused_maia_light: focused, Maia, Light;
+        menubar_focused_maia_dark: focused, Maia, Dark;
         menubar_focused_rhea_light: focused, Rhea, Light;
         menubar_focused_rhea_dark: focused, Rhea, Dark;
     }
@@ -3981,6 +4076,8 @@ mod navigation_menu {
         navigation_menu_closed_lyra_dark: closed, Lyra, Dark;
         navigation_menu_closed_nova_light: closed, Nova, Light;
         navigation_menu_closed_nova_dark: closed, Nova, Dark;
+        navigation_menu_closed_maia_light: closed, Maia, Light;
+        navigation_menu_closed_maia_dark: closed, Maia, Dark;
         navigation_menu_closed_rhea_light: closed, Rhea, Light;
         navigation_menu_closed_rhea_dark: closed, Rhea, Dark;
         navigation_menu_open_vega_light: open, Vega, Light;
@@ -3989,6 +4086,8 @@ mod navigation_menu {
         navigation_menu_open_lyra_dark: open, Lyra, Dark;
         navigation_menu_open_nova_light: open, Nova, Light;
         navigation_menu_open_nova_dark: open, Nova, Dark;
+        navigation_menu_open_maia_light: open, Maia, Light;
+        navigation_menu_open_maia_dark: open, Maia, Dark;
         navigation_menu_open_rhea_light: open, Rhea, Light;
         navigation_menu_open_rhea_dark: open, Rhea, Dark;
         navigation_menu_icons_vega_light: icons, Vega, Light;
@@ -3997,6 +4096,8 @@ mod navigation_menu {
         navigation_menu_icons_lyra_dark: icons, Lyra, Dark;
         navigation_menu_icons_nova_light: icons, Nova, Light;
         navigation_menu_icons_nova_dark: icons, Nova, Dark;
+        navigation_menu_icons_maia_light: icons, Maia, Light;
+        navigation_menu_icons_maia_dark: icons, Maia, Dark;
         navigation_menu_icons_rhea_light: icons, Rhea, Light;
         navigation_menu_icons_rhea_dark: icons, Rhea, Dark;
         navigation_menu_indicator_vega_light: indicator, Vega, Light;
@@ -4005,6 +4106,8 @@ mod navigation_menu {
         navigation_menu_indicator_lyra_dark: indicator, Lyra, Dark;
         navigation_menu_indicator_nova_light: indicator, Nova, Light;
         navigation_menu_indicator_nova_dark: indicator, Nova, Dark;
+        navigation_menu_indicator_maia_light: indicator, Maia, Light;
+        navigation_menu_indicator_maia_dark: indicator, Maia, Dark;
         navigation_menu_indicator_rhea_light: indicator, Rhea, Light;
         navigation_menu_indicator_rhea_dark: indicator, Rhea, Dark;
     }

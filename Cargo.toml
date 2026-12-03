@@ -55,6 +55,7 @@ snapshots = ["screenshots", "egui_kittest/snapshot"]
 # keep in shadcn's order
 style-vega = []
 style-nova = []
+style-maia = []
 style-lyra = []
 style-rhea = []
 # The widgets beyond core's controls, each its own feature.
@@ -80,6 +81,7 @@ tabs = []
 features = [
     "style-vega",
     "style-nova",
+    "style-maia",
     "style-lyra",
     "style-rhea",
     # keep sorted
@@ -133,6 +135,7 @@ eggshell-ui = { path = ".", features = [
     "driver",
     "style-vega",
     "style-nova",
+    "style-maia",
     "style-lyra",
     "style-rhea",
     # keep sorted
