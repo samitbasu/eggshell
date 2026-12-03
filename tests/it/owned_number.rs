@@ -321,6 +321,7 @@ fn the_halo_is_shadcns_per_style_in_the_ring_colour_at_half() {
         (ShadcnStyle::Nova, 3.0),
         (ShadcnStyle::Maia, 4.0),
         (ShadcnStyle::Lyra, 1.0),
+        (ShadcnStyle::Mira, 2.0),
         (ShadcnStyle::Rhea, 4.0),
     ] {
         let preset = Shadcn::for_theme(Theme::Light, style);

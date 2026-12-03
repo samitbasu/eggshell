@@ -141,7 +141,7 @@ fn harness(theme: Theme, view: support::View<App>) -> Harn {
     harness_with(theme, ShadcnStyle::Vega, |_| {}, view)
 }
 
-const COMBINATIONS: [(Theme, ShadcnStyle); 10] = [
+const COMBINATIONS: [(Theme, ShadcnStyle); 12] = [
     (Theme::Light, ShadcnStyle::Vega),
     (Theme::Dark, ShadcnStyle::Vega),
     (Theme::Light, ShadcnStyle::Nova),
@@ -150,9 +150,28 @@ const COMBINATIONS: [(Theme, ShadcnStyle); 10] = [
     (Theme::Dark, ShadcnStyle::Maia),
     (Theme::Light, ShadcnStyle::Lyra),
     (Theme::Dark, ShadcnStyle::Lyra),
+    (Theme::Light, ShadcnStyle::Mira),
+    (Theme::Dark, ShadcnStyle::Mira),
     (Theme::Light, ShadcnStyle::Rhea),
     (Theme::Dark, ShadcnStyle::Rhea),
 ];
+
+/// The height `style`'s sheet gives a tab list: `h-8` in Mira, whose
+/// controls are `h-7`, and the controls' height in the other styles.
+fn tab_list_height(style: &Style) -> f32 {
+    style
+        .sheet
+        .resolve(
+            tabs::Part::List,
+            &[eggshell_ui::sheet::Key::Size(Size::DEFAULT)],
+            &style.tokens,
+        )
+        .style_at(style.tokens.spacing)
+        .size
+        .height
+        .into_option()
+        .expect("a tab list's height is a length")
+}
 
 fn cell_path(mode: Mode) -> String {
     format!("/\"seg\"/{}", mode as usize)
@@ -438,7 +457,7 @@ fn merged_segmented(b: &mut Builder<'_, '_, App>, app: &App) {
 fn track_and_cell_classes_merge_over_the_styled_ones_and_keep_the_style() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, merged_segmented);
-        let height = d.app().style.tokens.control_height();
+        let height = tab_list_height(&d.app().style);
         let track = d.rect(Target::suffix("/\"seg\""));
         assert_eq!(track.width(), 400.0, "w_full replaced w_fit");
         assert_eq!(track.height(), height, "the styled height stays");
@@ -533,7 +552,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
             style.select.sizes.get(Size::DEFAULT).height
         );
         assert_eq!(height("/\"stepper\"/Box"), style.tokens.control_height());
-        assert_eq!(height("/\"segmented\""), style.tokens.control_height());
+        assert_eq!(height("/\"segmented\""), tab_list_height(style));
     }
 }
 
@@ -729,7 +748,16 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
             "{theme:?} {shadcn:?}: a square control, size-9 or size-8"
         );
         let (tint, glyph) = icon_in(&d, button);
-        assert_eq!(glyph.size(), vec2(16.0, 16.0), "[&_svg]:size-4");
+        let glyph_side = if shadcn == ShadcnStyle::Mira {
+            14.0
+        } else {
+            16.0
+        };
+        assert_eq!(
+            glyph.size(),
+            vec2(glyph_side, glyph_side),
+            "[&_svg]:size-4, size-3.5 in Mira (style-mira.css:202)"
+        );
         assert!(glyph.center().distance(button.center()) <= 0.75, "centred");
         let ghost = support::button::look(theme, eggshell_ui::theme::variant::GHOST);
         assert_eq!(tint, ghost.text);
@@ -741,11 +769,16 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
 
         let labelled = d.rect(Target::suffix("/\"labelled\""));
         let (_, glyph) = icon_in(&d, labelled);
-        assert_eq!(glyph.size(), vec2(16.0, 16.0));
+        assert_eq!(glyph.size(), vec2(glyph_side, glyph_side));
         let text = text_box(&d, labelled, "Add");
+        let gap = if shadcn == ShadcnStyle::Mira {
+            4.0
+        } else {
+            6.0
+        };
         assert!(
-            (text.min.x - glyph.max.x - 6.0).abs() < 0.75,
-            "icon, then gap-1.5, then the label"
+            (text.min.x - glyph.max.x - gap).abs() < 0.75,
+            "icon, then gap-1.5 (gap-1 in Mira, style-mira.css:186), then the label"
         );
 
         d.click(Target::suffix("/\"icon\""));

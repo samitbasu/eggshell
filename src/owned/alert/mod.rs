@@ -68,11 +68,13 @@ const TONES: [(Variant, ToneColor); 3] = [
 ///
 /// The icon's classes, which the importer cannot map yet: the grid gets an
 /// `auto` column for it (`has-[>svg]:grid-cols-[auto_1fr]`), and it spans
-/// the title's and the description's rows at `size-4`, nudged down
-/// `translate-y-0.5` in Vega, Nova, Maia and Rhea (as a top margin;
-/// `style-nova.css` 21, `style-maia.css` 50, `style-rhea.css` 510). The title's `col-start-2` beside an icon is
+/// the title's and the description's rows at `size-4` (`size-3.5` in Mira),
+/// nudged down `translate-y-0.5` in Vega, Nova, Maia, Mira and Rhea (as a top
+/// margin; `style-nova.css` 21, `style-maia.css` 50, `style-mira.css` 50,
+/// `style-rhea.css` 510). The title's `col-start-2` beside an icon is
 /// what auto-placement gives it, so it is not written. Lyra's description is
-/// `text-xs/relaxed`, and its action sits `1.25` in from the corner.
+/// `text-xs/relaxed`, and its action sits `1.25` in from the corner. Mira's
+/// alert and description are `text-xs/relaxed` (`style-mira.css` 50 and 66).
 ///
 /// The tones: [`INFO`](variant::INFO), [`SUCCESS`](variant::SUCCESS) and
 /// [`WARNING`](variant::WARNING) are the destructive look in their tone's
@@ -82,22 +84,38 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::Root, |t, k| {
         // `translate-y-*` has no rest-state class; a top margin moves the
         // icon as far, as nothing grows from it.
-        let nudge = match k.style {
+        let (nudge, icon) = match k.style {
             #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => 0.5,
+            ShadcnStyle::Vega => (0.5, 4.0),
             #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => 0.5,
+            ShadcnStyle::Nova => (0.5, 4.0),
             #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => 0.5,
+            ShadcnStyle::Maia => (0.5, 4.0),
             #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => 0.0,
+            ShadcnStyle::Lyra => (0.0, 4.0),
+            #[cfg(feature = "style-mira")]
+            ShadcnStyle::Mira => (0.5, 3.5),
             #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => 0.5,
+            ShadcnStyle::Rhea => (0.5, 4.0),
         };
         t.has_child(Match::glyph(), |b| {
             b.grid_cols_tracks(&[Track::auto(), Track::fr(1.0)])
         })
-        .children(Match::glyph(), |t| t.row_span(2).size(4.0).mt(nudge))
+        .children(Match::glyph(), |t| t.row_span(2).size(icon).mt(nudge))
+    });
+    sheet.rule(Part::Root, |t, k| match k.style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => t,
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => t,
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => t,
     });
     sheet.rule(Part::Description, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
@@ -108,6 +126,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Maia => t,
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t.text_step(k.text.xs).leading_relaxed(),
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
@@ -120,6 +140,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Maia => t,
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t.top(1.25).right(1.25),
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
