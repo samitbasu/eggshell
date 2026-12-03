@@ -9,7 +9,7 @@ fn dropped_without_a_terminator(b: &mut Builder<'_, '_, ()>) {
     b.segmented("segmented", 0, [(0, "Zero")]);
     b.slider("slider", 0.5, 0.0..=1.0);
     b.select("select", 0, [(0, "Zero")]);
-    b.stepper("stepper", 1.0, 0.0..=9.0);
+    b.number_field("number_field", 1.0, 0.0..=9.0);
     b.text_field("field", "");
     b.toggle("toggle", "Bold", false);
     b.custom("custom", eggshell_ui::tw());

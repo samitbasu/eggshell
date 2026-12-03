@@ -48,8 +48,8 @@ fn slider(b: &mut Builder<'_, '_, App>, app: &App) {
         .on_change(|app: &mut App, value| app.value = value);
 }
 
-fn stepper(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.stepper("n", app.value, app.ends.0..=app.ends.1)
+fn number_field(b: &mut Builder<'_, '_, App>, app: &App) {
+    b.number_field("n", app.value, app.ends.0..=app.ends.1)
         .named("N")
         .on_change(|app: &mut App, value| app.value = value);
 }
@@ -80,13 +80,13 @@ fn a_reversed_slider_range_is_swapped_and_reported() {
 }
 
 #[test]
-fn a_stepper_range_with_a_nan_end_ends_at_its_other_end() {
+fn a_number_field_range_with_a_nan_end_ends_at_its_other_end() {
     let mut d = harness(
         App {
             value: 3.0,
             ends: (0.0, f64::NAN),
         },
-        stepper,
+        number_field,
     );
     d.expect_reported(Problem::BadRange);
     assert_eq!(numeric_range(&d, Role::SpinButton), (Some(0.0), Some(0.0)));
@@ -97,13 +97,13 @@ fn a_stepper_range_with_a_nan_end_ends_at_its_other_end() {
 }
 
 #[test]
-fn an_infinite_stepper_end_is_mended_too() {
+fn an_infinite_number_field_end_is_mended_too() {
     let mut d = harness(
         App {
             value: 3.0,
             ends: (f64::NEG_INFINITY, 10.0),
         },
-        stepper,
+        number_field,
     );
     d.expect_reported(Problem::BadRange);
     assert_eq!(

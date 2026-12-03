@@ -45,7 +45,7 @@ fn main() -> eframe::Result {
   transitions and layout slides.
 - Controls drawn by the library: button, toggle and toggle group,
   checkbox, switch, radio group, segmented control, slider, select,
-  stepper, progress bar, text field, dropdown and context menus, tooltips.
+  number field, progress bar, text field, dropdown and context menus, tooltips.
 - Scroll containers, virtual lists, regions and collapsibles.
 - Overlays: popovers, menus, selects, tooltips, modal dialogs and sheets,
   with dismissal, focus handling and arrow-key navigation (menus, listboxes,

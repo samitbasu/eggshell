@@ -1,4 +1,4 @@
-//! What sliders and steppers share: the step between their values, and the
+//! What sliders and number fields share: the step between their values, and the
 //! keys that move them.
 
 pub(crate) mod field;
@@ -15,12 +15,12 @@ use crate::Problem;
 use crate::finite::clamp;
 use crate::report::report;
 
-/// The start or the end of an edit of a slider or a stepper, for what the
+/// The start or the end of an edit of a slider or a number field, for what the
 /// application does while a value is being changed (not re-syncing a draft
 /// from live state) or only when the change is done (sending an intent).
 ///
 /// One edit is one gesture: a press on the thumb or the track to its release;
-/// one key press, which begins and ends at once; for a stepper's field, the
+/// one key press, which begins and ends at once; for a number field, the
 /// typing from the first change to the field losing focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Edit {
@@ -30,7 +30,7 @@ pub enum Edit {
     Ended,
 }
 
-/// The `on_edit` handler of a slider or a stepper, if it has one.
+/// The `on_edit` handler of a slider or a number field, if it has one.
 pub(super) struct Edits<A>(Option<Rc<EditFn<A>>>);
 
 type EditFn<A> = dyn Fn(&mut A, Edit);
@@ -89,7 +89,7 @@ impl<A> Edits<A> {
     }
 }
 
-/// TODO(prose): the values a slider or a stepper takes, from its start to its end; both are finite and the start is not past the end.
+/// TODO(prose): the values a slider or a number field takes, from its start to its end; both are finite and the start is not past the end.
 ///
 /// A range converted from `start..=end` that is not one is mended: an end
 /// that is not finite becomes the other end (both, `0.0`), and reversed ends
@@ -238,7 +238,7 @@ impl From<&RangeInclusive<f64>> for ValueRange {
     }
 }
 
-/// The distance between the values of a slider or a stepper, always positive.
+/// The distance between the values of a slider or a number field, always positive.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Step(f64);
 

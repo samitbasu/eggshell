@@ -1,4 +1,4 @@
-//! Port of hello_egui's signup form: a centred form of text fields, a stepper
+//! Port of hello_egui's signup form: a centred form of text fields, a number field
 //! and checkboxes, with a validation error under each field that has
 //! one.
 //!
@@ -354,7 +354,7 @@ fn form(s: &mut S<'_, '_>, state: &State) {
     });
     field(s, state.visible_error(Part::Age), tw(), |b| {
         b.text(tw(), "Age");
-        b.stepper(Part::Age, state.fields.age, 0.0..=150.0)
+        b.number_field(Part::Age, state.fields.age, 0.0..=150.0)
             .named("Age")
             .classes(tw().w_px(112.0).self_start())
             .invalid(state.visible_error(Part::Age))

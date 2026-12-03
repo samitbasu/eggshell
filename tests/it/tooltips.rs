@@ -165,9 +165,9 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 .tooltip("Tip for select")
                 .classes(tw().w_px(120.0))
                 .on_change(|_, _| {});
-            b.stepper("stepper", 3.0, 0.0..=10.0)
+            b.number_field("number_field", 3.0, 0.0..=10.0)
                 .named("Count")
-                .tooltip("Tip for stepper")
+                .tooltip("Tip for number field")
                 .on_change(|_, _| {});
             b.span("crumb", tw(), "Settings").tooltip("Tip for a span");
             b.div_id("tile", tw().w_px(40.0).h_px(20.0), |_| {})
@@ -203,13 +203,12 @@ fn a_disabled_button_still_shows_its_tooltip() {
 }
 
 #[test]
-fn checkbox_switch_slider_select_and_stepper_show_theirs() {
+fn checkbox_switch_slider_select_and_number_field_show_theirs() {
     hover_shows("/\"check\"/Box", "Tip for check");
     hover_shows("/\"switch\"/Track", "Tip for switch");
     hover_shows("/\"slider\"/Track", "Tip for slider");
     hover_shows("/\"select\"", "Tip for select");
-    hover_shows("/\"stepper\"/Box/Field", "Tip for stepper");
-    hover_shows("/\"stepper\"/Box/Buttons/Up", "Tip for stepper");
+    hover_shows("/\"number_field\"", "Tip for number field");
 }
 
 #[test]
@@ -1449,20 +1448,6 @@ fn stays_put(d: &mut Driver<App>, from: egui::Pos2, to: egui::Pos2, tip: &str) {
 }
 
 #[test]
-fn a_steppers_tooltip_stays_put_from_its_field_to_its_buttons() {
-    let mut d = driver();
-    let field = d.rect(Target::suffix("/\"stepper\"/Box/Field")).center();
-    let up = d
-        .rect(Target::suffix("/\"stepper\"/Box/Buttons/Up"))
-        .center();
-    let down = d
-        .rect(Target::suffix("/\"stepper\"/Box/Buttons/Down"))
-        .center();
-    stays_put(&mut d, field, up, "Tip for stepper");
-    stays_put(&mut d, up, down, "Tip for stepper");
-}
-
-#[test]
 fn a_sliders_tooltip_stays_put_from_its_track_to_its_thumb() {
     let mut d = driver();
     let track = d.rect(Target::suffix("/\"slider\"/Track"));
@@ -1516,8 +1501,8 @@ fn a_part_is_described_by_its_controls_tooltip() {
     assert!(described("Beta", "Tip for cell"), "a cell of its own");
     assert!(described("Level", "Tip for slider"), "the slider's thumb");
     assert!(
-        described("Increase Count", "Tip for stepper"),
-        "the stepper's button"
+        described("Count", "Tip for number field"),
+        "the number field"
     );
 }
 

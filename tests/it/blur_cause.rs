@@ -10,7 +10,7 @@ use crate::support::{self, focused_path};
 
 const FIELD: &str = r#"/"Page"/"name""#;
 const CANVAS: &str = r#"/"Page"/"canvas""#;
-const STEPPER: &str = r#"/"Page"/"count"/Box/Field"#;
+const NUMBER_FIELD: &str = r#"/"Page"/"count""#;
 const READOUT: &str = r#"/"Page"/"levels"/"level"/Box/Header/Readout"#;
 
 #[derive(Default)]
@@ -60,7 +60,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .named("Other")
             .classes(tw().w_px(160.0))
             .on_change(|app: &mut App, text| app.other = text);
-        s.stepper("count", app.count, 0.0..=100.0)
+        s.number_field("count", app.count, 0.0..=100.0)
             .named("Count")
             .when_blurred(|app: &mut App, cause| app.count_causes.push(cause))
             .on_change(|app: &mut App, count| app.count = count);
@@ -117,14 +117,14 @@ fn the_window_losing_focus_blurs_a_text_field_as_elsewhere() {
 }
 
 #[test]
-fn the_window_losing_focus_blurs_a_steppers_field_as_elsewhere() {
+fn the_window_losing_focus_blurs_a_number_field_as_elsewhere() {
     let mut d = driver();
     d.frames(4);
-    d.click(Target::suffix(STEPPER)).frames(6);
+    d.click(Target::suffix(NUMBER_FIELD)).frames(6);
     assert_eq!(
         focused_path(&d).as_deref(),
         Some("<widget>"),
-        "precondition: the stepper's field has focus"
+        "precondition: the number field has focus"
     );
     d.type_text("7").frames(3);
     blur_the_window(&mut d);

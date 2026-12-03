@@ -515,7 +515,7 @@ fn classed(b: &mut Builder<'_, '_, App>, _: &App) {
             .named("Mode")
             .classes(wide())
             .on_change(|_: &mut App, _| {});
-        b.stepper("stepper", 1.0, 0.0..=9.0)
+        b.number_field("number_field", 1.0, 0.0..=9.0)
             .named("Count")
             .classes(wide())
             .on_change(|_: &mut App, _| {});
@@ -537,7 +537,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
             "/\"switch\"/<div>",
             "/\"slider\"/Track",
             "/\"select\"",
-            "/\"stepper\"/Box",
+            "/\"number_field\"",
             "/\"segmented\"",
         ] {
             assert_eq!(rect_of(&d, path).width(), 321.0, "{path}");
@@ -551,7 +551,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
             height("/\"select\""),
             style.select.sizes.get(Size::DEFAULT).height
         );
-        assert_eq!(height("/\"stepper\"/Box"), style.tokens.control_height());
+        assert_eq!(height("/\"number_field\""), style.tokens.control_height());
         assert_eq!(height("/\"segmented\""), tab_list_height(style));
     }
 }
@@ -1039,38 +1039,6 @@ fn a_toggle_paints_its_icon_before_its_label_in_its_on_and_off_looks() {
                 .accesskit_node()
                 .toggled(),
             Some(egui::accesskit::Toggled::True)
-        );
-    }
-}
-// ----- #44: the stepper's number text fits its box -----
-
-fn stepper(b: &mut Builder<'_, '_, App>, _: &App) {
-    b.stepper("stepper", 3.0, 0.0..=9.0)
-        .named("Count")
-        .on_change(|_: &mut App, _| {});
-}
-
-#[test]
-fn the_steppers_number_field_fits_inside_the_group_border() {
-    for (theme, shadcn) in COMBINATIONS {
-        let d = harness_with(theme, shadcn, |_| {}, stepper);
-        let style = &d.app().style;
-        let group = d.rect(Target::suffix("/\"stepper\"/Box"));
-        let inside = group.shrink(support::input_border(style).0);
-        let field_box = d.rect(Target::suffix("/\"stepper\"/Box/<div>"));
-        let field = d.rect(Target::suffix("/\"stepper\"/Box/Field"));
-        assert_eq!(
-            group.height(),
-            style.tokens.control_height(),
-            "precondition"
-        );
-        assert!(
-            field_box.height() <= inside.height() + 0.01,
-            "{theme:?} {shadcn:?}: the box is inside the border"
-        );
-        assert!(
-            field.top() >= field_box.top() - 0.01 && field.bottom() <= field_box.bottom() + 0.01,
-            "{theme:?} {shadcn:?}: the field {field:?} is inside its box {field_box:?}"
         );
     }
 }

@@ -48,8 +48,8 @@ pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                     s.select("select", 0, [(0, "One"), (1, "Two")])
                         .named("Select")
                         .on_change(|_, _| {});
-                    s.stepper("stepper", 3.0, 0.0..=9.0)
-                        .named("Stepper")
+                    s.number_field("number_field", 3.0, 0.0..=9.0)
+                        .named("Number field")
                         .on_change(|_, _| {});
                     s.text_field("field", "Text")
                         .named("Field")

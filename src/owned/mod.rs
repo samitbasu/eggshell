@@ -26,7 +26,7 @@
 //! ```
 //!
 //! Configuration and hooks (`on_response`, and `when_submitted` and
-//! `when_blurred` on a text field and a stepper) come before the terminating
+//! `when_blurred` on a text field and a number field) come before the terminating
 //! call. A control that is started and dropped without one is not added, and
 //! the compiler warns. Anything that only triggers finishes with `on_click` (a button), and
 //! anything that holds a value with `on_change`: it is passed the value
@@ -99,6 +99,7 @@ pub mod navigation_menu;
 #[cfg(feature = "notify")]
 pub mod notify;
 pub mod number;
+pub mod number_field;
 pub mod options;
 pub mod progress;
 pub mod radio;
@@ -111,7 +112,6 @@ pub mod slider;
 #[cfg(feature = "spinner")]
 pub mod spinner;
 pub mod splitter;
-pub mod stepper;
 #[cfg(any(
     feature = "badge",
     feature = "command",
@@ -705,7 +705,6 @@ fn check() -> Icon {
 /// Which way a chevron points.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Chevron {
-    Up,
     Down,
     Right,
 }
@@ -714,7 +713,6 @@ impl Chevron {
     fn icon(self) -> Icon {
         Icon::new(match self {
             Self::Down => icons::CHEVRON_DOWN,
-            Self::Up => icons::CHEVRON_UP,
             Self::Right => icons::CHEVRON_RIGHT,
         })
     }

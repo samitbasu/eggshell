@@ -1126,36 +1126,40 @@ owned_section_goldens! {
     controls_gallery_labels_light, controls_gallery_labels_dark: Labels;
 }
 
-/// The enabled stepper with its text field focused: the ring surrounds the
-/// whole group and stops short of the buttons.
-fn focused_stepper(name: &str, theme: egui::Theme) {
+/// The enabled number field with its field focused: the ring surrounds the field.
+fn focused_number_field(name: &str, theme: egui::Theme) {
     owned_section_after(name, controls_gallery::Section::Values, theme, |harness| {
         let field = harness
             .state()
             .nodes
             .iter()
             .map(|(path, _)| path.clone())
-            .find(|path| path.contains("stepper") && path.ends_with("/Box/Field"))
-            .expect("the stepper's field");
+            .find(|path| path.ends_with(r#"("number_field", Enabled)"#))
+            .expect("the number field");
         support::click_node(harness, &field);
         harness.run_steps(12);
-        let group = field.trim_end_matches("/Field");
-        let group = support::rect_of(harness, group);
+        let rect = support::rect_of(harness, &field);
         assert!(
-            support::ring_at(harness, group).is_some(),
-            "the focused stepper is ringed"
+            support::ring_at(harness, rect).is_some(),
+            "the focused number field is ringed"
         );
     });
 }
 
 #[test]
-fn controls_gallery_stepper_focused_light() {
-    focused_stepper("controls_gallery_stepper_focused_light", egui::Theme::Light);
+fn controls_gallery_number_field_focused_light() {
+    focused_number_field(
+        "controls_gallery_number_field_focused_light",
+        egui::Theme::Light,
+    );
 }
 
 #[test]
-fn controls_gallery_stepper_focused_dark() {
-    focused_stepper("controls_gallery_stepper_focused_dark", egui::Theme::Dark);
+fn controls_gallery_number_field_focused_dark() {
+    focused_number_field(
+        "controls_gallery_number_field_focused_dark",
+        egui::Theme::Dark,
+    );
 }
 
 /// The values section with the enabled select's list open: the chosen
@@ -3568,7 +3572,7 @@ mod child_rules {
                     .leading(Icon::new(icons::SEARCH))
                     .invalid(error)
                     .on_change(|_, _| {});
-                s.stepper("age", 17.0, 0.0..=150.0)
+                s.number_field("age", 17.0, 0.0..=150.0)
                     .named("Age")
                     .invalid(error)
                     .on_change(|_, _| {});
@@ -3597,14 +3601,27 @@ mod child_rules {
 
     /// Every control `.invalid`: its own `aria-invalid:` rules, and the
     /// input group's and the combobox's `has-[[aria-invalid=true]]`, which
-    /// turn the box because its field is invalid.
+    /// turn the box because its field is invalid. The number field is a field.
     fn invalid_controls_every_control(theme: egui::Theme) {
         let mut h = harness(Vec2::new(300.0, 460.0), ((), invalid_controls), theme);
         let destructive = Tokens::for_theme(theme, ShadcnStyle::Vega).destructive;
-        for path in [r#"/"Page"/"search""#, r#"/"Page"/"age"/Box"#] {
-            let border = support::box_at(&h, support::rect_of(&h, path)).stroke.color;
-            assert_eq!(border, destructive, "{path}: the group turns by its child");
-        }
+        let search = support::rect_of(&h, r#"/"Page"/"search""#);
+        assert_eq!(
+            support::box_at(&h, search).stroke.color,
+            destructive,
+            "the input group turns by its child"
+        );
+        // The number field is an input: `dark:aria-invalid:border-destructive/50`.
+        let age = support::rect_of(&h, r#"/"Page"/"age""#);
+        let field = match theme {
+            egui::Theme::Light => destructive,
+            egui::Theme::Dark => destructive.gamma_multiply(0.5),
+        };
+        assert_eq!(
+            support::box_at(&h, age).stroke.color,
+            field,
+            "the number field"
+        );
         let combobox = h
             .state()
             .nodes

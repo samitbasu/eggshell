@@ -35,7 +35,6 @@ impl ShadcnStyle {
                 t.cell_padding = vec2(2.0, 1.0);
                 t.popup_padding = 1.0;
                 t.item_padding = vec2(2.0, 1.5);
-                t.hover_surface = HoverSurface::Accent;
                 t.elevation = Elevation::Raised;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
@@ -66,7 +65,6 @@ impl ShadcnStyle {
                 t.cell_padding = vec2(1.5, 0.5);
                 t.popup_padding = 1.0;
                 t.item_padding = vec2(1.5, 1.0);
-                t.hover_surface = HoverSurface::Muted;
                 t.elevation = Elevation::Flat;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
@@ -97,7 +95,6 @@ impl ShadcnStyle {
                 t.cell_padding = vec2(2.0, 1.0);
                 t.popup_padding = 1.0;
                 t.item_padding = vec2(3.0, 2.0);
-                t.hover_surface = HoverSurface::Muted;
                 t.elevation = Elevation::Flat;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
@@ -124,7 +121,6 @@ impl ShadcnStyle {
                 t.cell_padding = vec2(1.5, 0.5);
                 t.popup_padding = 1.0;
                 t.item_padding = vec2(2.0, 2.0);
-                t.hover_surface = HoverSurface::Muted;
                 t.elevation = Elevation::Flat;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Normal;
@@ -155,7 +151,6 @@ impl ShadcnStyle {
                 t.cell_padding = vec2(1.5, 0.5);
                 t.popup_padding = 1.0;
                 t.item_padding = vec2(2.0, 1.0);
-                t.hover_surface = HoverSurface::Muted;
                 t.elevation = Elevation::Flat;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
@@ -186,7 +181,6 @@ impl ShadcnStyle {
                 t.cell_padding = vec2(1.5, 0.5);
                 t.popup_padding = 1.0;
                 t.item_padding = vec2(2.0, 1.5);
-                t.hover_surface = HoverSurface::Muted;
                 t.elevation = Elevation::Flat;
                 t.control_weight = Weight::Medium;
                 t.label_weight = Weight::Medium;
@@ -228,13 +222,4 @@ pub enum ControlRadius {
     Xl2,
     /// `rounded-4xl`, at every size: the smaller sizes have no cap.
     Xl4,
-}
-
-/// The surface a ghost or outline button takes under the pointer.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum HoverSurface {
-    /// `hover:bg-accent hover:text-accent-foreground`.
-    Accent,
-    /// `hover:bg-muted hover:text-foreground`.
-    Muted,
 }

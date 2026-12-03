@@ -51,7 +51,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             for (key, error) in [("ok", None), ("bad", ERROR)] {
                 let container = if error.is_some() { "invalid" } else { "valid" };
                 s.div_id(container, tw().flex().flex_col().gap(2.0), |s| {
-                    s.stepper("age", 3.0, 0.0..=9.0)
+                    s.number_field("age", 3.0, 0.0..=9.0)
                         .named(format!("{key} age"))
                         .invalid(error)
                         .on_change(|_, _| {});
@@ -193,7 +193,7 @@ fn assistive_technology_hears_invalid_and_the_error() {
 /// The look boxes of the controls in the container `container`.
 fn looks(container: &str) -> [String; 6] {
     [
-        format!("/\"{container}\"/\"age\"/Box"),
+        format!("/\"{container}\"/\"age\""),
         format!("/\"{container}\"/\"role\""),
         format!("/\"{container}\"/\"terms\"/Box"),
         format!("/\"{container}\"/\"plan\"/Circle(0)"),
