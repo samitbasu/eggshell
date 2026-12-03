@@ -631,9 +631,10 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     Mark::Off => &toggles.off,
                     Mark::On => &toggles.on,
                 };
+                let variant = variant.unwrap_or(looks.default_key());
                 let look = looks
-                    .lookup(ctx, variant.unwrap_or(looks.default_key()))
-                    .bordered(toggles.border_width);
+                    .lookup(ctx, variant)
+                    .bordered(*toggles.border_width.get(variant));
                 let metrics = *toggles.sizes.lookup(ctx, size);
                 let mut classes =
                     look.classes(&style, metrics.radius, enablement, toggles.transition);

@@ -472,7 +472,7 @@ mod signup {
             Part::Password,
             Part::Repeat,
         ]
-        .map(|part| format!("/Form/{part:?}/\"field\""))
+        .map(|part| format!("/Form/{part:?}"))
         .into_iter()
         .chain(
             [

@@ -38,9 +38,8 @@ fn track_path(part: Notifications) -> String {
     format!("/Notifications/{part:?}/Track")
 }
 
-/// The leaf of a text field, which sits inside the box named `part`.
 fn field_path(part: Profile) -> String {
-    format!("/Profile/{part:?}/\"field\"")
+    path(Section::Profile, part)
 }
 
 /// Clicks the field `part` and types `text` into it.
@@ -300,7 +299,7 @@ fn rings(d: &Driver<State>, node: &str) -> bool {
 }
 
 #[test]
-fn a_focused_field_rings_its_box_and_a_focused_toggle_rings_itself() {
+fn a_focused_field_and_a_focused_toggle_ring_themselves() {
     let mut d = harness();
     let (email, bold) = (
         path(Section::Profile, Profile::Email),
@@ -310,7 +309,7 @@ fn a_focused_field_rings_its_box_and_a_focused_toggle_rings_itself() {
 
     d.click(Target::suffix(&email)).frames(3);
     assert_eq!(focused_node(&d), Some(field_path(Profile::Email)));
-    assert!(rings(&d, &email), "the box rings while its field has focus");
+    assert!(rings(&d, &email), "the field rings while it has focus");
     assert!(!rings(&d, &bold));
 
     for _ in 0..40 {
@@ -321,5 +320,5 @@ fn a_focused_field_rings_its_box_and_a_focused_toggle_rings_itself() {
     }
     assert_eq!(focused_node(&d), Some(bold.clone()), "precondition");
     assert!(rings(&d, &bold));
-    assert!(!rings(&d, &email), "the field's box let go");
+    assert!(!rings(&d, &email), "the field let go");
 }
