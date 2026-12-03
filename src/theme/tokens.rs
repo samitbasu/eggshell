@@ -3,7 +3,7 @@ use crate::{TextSpec, Weight};
 use egui::{Color32, Shadow, Theme, Vec2, vec2};
 
 use super::palette::{Palette, Scheme};
-use super::styles::{ControlRadius, Elevation, HoverSurface, ShadcnStyle};
+use super::styles::{ControlRadius, Elevation, ShadcnStyle};
 use super::{ContrastPair, FontSet};
 
 /// A colour from `0xRRGGBB`.
@@ -123,8 +123,6 @@ pub struct Tokens {
     pub popup_padding: f32,
     /// TODO(prose): the padding of an item in a popup in spacing units (`px-2 py-1.5`).
     pub item_padding: Vec2,
-    /// The surface of a ghost or outline button under the pointer.
-    pub hover_surface: HoverSurface,
     /// Whether controls are shadowed.
     pub elevation: Elevation,
     /// The step of [`radius`](Self::radius) controls of the default size
@@ -272,7 +270,6 @@ impl Tokens {
             cell_padding: Vec2::ZERO,
             popup_padding: 0.0,
             item_padding: Vec2::ZERO,
-            hover_surface: HoverSurface::Accent,
             elevation: Elevation::Raised,
             control_radius: ControlRadius::Md,
             switch_track: vec2(32.0, 18.4),

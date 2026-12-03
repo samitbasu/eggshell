@@ -705,7 +705,6 @@ fn check() -> Icon {
 /// Which way a chevron points.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Chevron {
-    Up,
     Down,
     Right,
 }
@@ -714,7 +713,6 @@ impl Chevron {
     fn icon(self) -> Icon {
         Icon::new(match self {
             Self::Down => icons::CHEVRON_DOWN,
-            Self::Up => icons::CHEVRON_UP,
             Self::Right => icons::CHEVRON_RIGHT,
         })
     }

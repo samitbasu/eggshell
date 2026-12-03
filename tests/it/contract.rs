@@ -70,7 +70,6 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
     for key in style.toggle.on.keys() {
         look(&format!("toggle on {key:?}"), style.toggle.on.get(key));
     }
-    look("stepper button", &style.stepper.button.paint);
     let item = crate::support::part_at(
         style,
         eggshell_ui::owned::menu::Part::Item,

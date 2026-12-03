@@ -18,7 +18,7 @@ use std::time::Duration;
 use egui::{Color32, Context, FontFamily, Id, Shadow, Theme, Vec2};
 
 pub use crate::presence::{Entry, KindMotion, MotionStyle};
-use crate::theme::{HoverSurface, Tokens};
+use crate::theme::Tokens;
 use crate::{Faces, Opacity, Progress, TextSpec, Weight};
 
 /// A button variant, named by the style that defines it.
@@ -851,29 +851,24 @@ impl From<Em> for f32 {
     }
 }
 
-/// A stepper's dimensions at one size.
+/// A stepper's dimensions at one size. The default size's buttons are the
+/// input group's `icon-xs` buttons; the smaller sizes are eggshell's own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StepperMetrics {
-    /// Corner radius of the group; the buttons round their outer corners to
-    /// fit inside its border.
-    pub radius: u8,
-    /// Width of the buttons.
-    pub button_width: f32,
-    /// Side of the chevron glyph.
+    /// Side of a button at a size other than the default.
+    pub button: f32,
+    /// Side of a button's glyph at a size other than the default.
     pub glyph: f32,
     /// The text's size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
 
-/// Steppers: a number field and two buttons, one above the other, in a single
-/// bordered group.
+/// Steppers: a number field and two buttons in an input group.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct StepperStyle {
     /// The group's dimensions per size.
     pub sizes: Keyed<Size, StepperMetrics>,
-    /// The two buttons, which have no border of their own.
-    pub button: Look,
 }
 
 /// A text field's dimensions at one size.
@@ -1361,16 +1356,7 @@ impl Style {
             focused: focused(rest),
             ..States::new(rest, hover, t.background)
         };
-        let filled = |rest: Colors, hover: Colors| Look::new(states(rest, hover));
 
-        let (hover_fill, hover_text, hover_fill_dark) = match t.hover_surface {
-            HoverSurface::Accent => (t.accent, t.accent_foreground, t.accent_50()),
-            HoverSurface::Muted => (t.muted, t.foreground, t.muted_50()),
-        };
-        let ghost_button = filled(
-            flat(clear, t.foreground),
-            flat(if dark { hover_fill_dark } else { hover_fill }, hover_text),
-        );
         let control = Metrics {
             height: t.control_height(),
             min_width: 0.0,
@@ -1534,17 +1520,15 @@ impl Style {
             }
         };
         let stepper = {
-            let group_at = |(button_width, glyph): (f32, f32), text| StepperMetrics {
-                radius: t.radius_control(),
-                button_width,
+            let group_at = |(button, glyph): (f32, f32), text| StepperMetrics {
+                button,
                 glyph,
                 text,
             };
             StepperStyle {
-                sizes: Keyed::new(Size::DEFAULT, group_at((u(6.0), u(3.0)), None))
+                sizes: Keyed::new(Size::DEFAULT, group_at((u(6.0), u(3.5)), None))
                     .with(size::SM, group_at((u(5.0), u(3.0)), None))
                     .with(size::XS, group_at((u(4.0), u(2.5)), xs_text)),
-                button: ghost_button,
             }
         };
         let input = {

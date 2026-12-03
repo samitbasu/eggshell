@@ -202,15 +202,13 @@ fn a_steppers_buttons_fit_inside_its_group_at_every_size() {
     for size in [Size::DEFAULT, SM, XS] {
         let d = support::driver(vec2(300.0, 300.0), base_text(), size, stepper_at).build();
         let group = d.rect(Target::suffix("/\"stepper\"/Box"));
-        let column = d.rect(Target::suffix("/\"stepper\"/Box/Buttons"));
+        let column = d.rect(Target::suffix("/\"stepper\"/Box/Addon"));
         assert!(
             group.contains_rect(column),
             "{size:?}: {column:?} outside {group:?}"
         );
-        for button in ["Up", "Down"] {
-            let rect = d.rect(Target::suffix(&format!(
-                "/\"stepper\"/Box/Buttons/{button}"
-            )));
+        for button in ["Decrease", "Increase"] {
+            let rect = d.rect(Target::suffix(&format!("/\"stepper\"/Box/Addon/{button}")));
             assert!(
                 column.contains_rect(rect),
                 "{size:?}: {button} {rect:?} outside its column {column:?}"
@@ -249,7 +247,7 @@ fn themed_at(size: Size, theme: egui::Theme) -> Driver<Size> {
 }
 
 #[test]
-fn a_steppers_value_and_chevrons_keep_its_own_metrics_and_colour_at_every_size() {
+fn a_steppers_value_and_icons_keep_its_own_metrics_and_colour_at_every_size() {
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
         let style = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega).style();
         let stepper = &style.stepper;
@@ -268,15 +266,23 @@ fn a_steppers_value_and_chevrons_keep_its_own_metrics_and_colour_at_every_size()
                 border + padding,
                 "{theme:?} {size:?}: the value's inset"
             );
-            for button in ["Up", "Down"] {
+            for button in ["Decrease", "Increase"] {
                 let glyph = d.rect(Target::suffix(&format!(
-                    "/\"stepper\"/Box/Buttons/{button}/<glyph>"
+                    "/\"stepper\"/Box/Addon/{button}/<glyph>"
                 )));
                 assert_eq!(
                     support::glyph_color(&d, glyph),
-                    stepper.button.paint.states.rest.text,
-                    "{theme:?} {size:?}: the {button} chevron's colour"
+                    style.tokens.muted_foreground,
+                    "{theme:?} {size:?}: the {button} icon takes the addon's text-muted-foreground"
                 );
+                if size != Size::DEFAULT {
+                    let side = stepper.sizes.get(size).glyph;
+                    assert_eq!(
+                        glyph.size(),
+                        vec2(side, side),
+                        "{theme:?} {size:?}: eggshell's own"
+                    );
+                }
             }
         }
     }

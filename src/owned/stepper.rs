@@ -1,4 +1,4 @@
-//! The owned stepper: a number field with two stacked buttons that step it.
+//! The owned stepper: a number field with two buttons that step it.
 
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -10,8 +10,8 @@ use super::number::field::Session;
 use super::number::{Edit, Edits, Step, ValueRange, pressed};
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Chevron, Enablement, FieldHooks, OnResponse, Tip, button, centered, described, input,
-    text_sized, tip_describes, tipped_whole,
+    Enablement, FieldHooks, OnResponse, Tip, centered, described, input, text_sized, tip_describes,
+    tipped_whole,
 };
 use crate::builder::Slot;
 use crate::contract::{Size, StepperStyle};
@@ -19,19 +19,23 @@ use crate::focus::{Autofocus, Select};
 use crate::overlay_input::Blur;
 use crate::owned::text_field::{self, Field};
 use crate::sheet::Key as SheetKey;
-use crate::{Builder, Tw, tw};
+use crate::{Builder, Icon, icons, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]
 enum Node {
     Box,
     Field,
-    Buttons,
-    Up,
-    Down,
+    Addon,
+    Decrease,
+    Increase,
 }
 
 /// A number between the ends of a range, edited as text and stepped by two
-/// buttons, drawn from the [`Style`](crate::Style). Start one with [`Builder::stepper`] and
+/// buttons, drawn from the [`Style`](crate::Style). shadcn has no number
+/// field: this is its `InputGroup` with the field as its input and the
+/// buttons as `InputGroupButton`s (`ghost`, `icon-xs`) in an addon at its
+/// end, decrease then increase, as shadcn's button group example puts minus
+/// and plus after a field. Start one with [`Builder::stepper`] and
 /// finish it with [`on_change`](Self::on_change).
 ///
 /// With the field focused, ArrowUp and ArrowDown step the value. Typed
@@ -43,11 +47,11 @@ enum Node {
 /// selects the whole value, as the slider's readout does.
 ///
 /// ```html
-/// <div class="flex items-stretch gap-px divide-x divide-input w-28 h-9 rounded-md border border-input shadow-xs
-///   focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
-///   <div class="flex items-center grow px-3"><input inputmode="decimal"></div>
-///   <div class="flex flex-col gap-px divide-y divide-input w-6">
-///     <button class="grow rounded-tr-[5px]">▲</button><button class="grow rounded-br-[5px]">▼</button>
+/// <div data-slot="input-group" class="w-28">
+///   <input data-slot="input-group-control" inputmode="decimal">
+///   <div data-slot="input-group-addon" data-align="inline-end">
+///     <button data-slot="input-group-button" data-size="icon-xs">−</button>
+///     <button data-slot="input-group-button" data-size="icon-xs">+</button>
 ///   </div>
 /// </div>
 /// ```
@@ -206,9 +210,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         if enablement == Enablement::Disabled {
             keys.push(SheetKey::Aria(crate::Aria::Disabled));
         }
-        // The group's look is the input group's; the dividers are the
-        // stepper's own.
-        let own = tw().items_stretch().w_px(112.0);
+        let own = tw().items_center().w_px(112.0);
         let own = match enablement {
             Enablement::Enabled => own,
             Enablement::Disabled => own.inert(),
@@ -218,60 +220,49 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let field_box = centered(text_sized(&b, metrics.text))
             .justify_start()
             .grow()
-            .min_w_0();
-        let mut control_keys =
-            super::input::keys(style.input.sizes.key_for(b.size_of(size)), false);
-        control_keys.push(SheetKey::Attr("addon", "inline-end"));
+            .min_w_0()
+            .h_full();
+        let input_size = style.input.sizes.key_for(b.size_of(size));
+        let own_button = (input_size != Size::DEFAULT).then_some((metrics.button, metrics.glyph));
+        let mut control_keys = super::input::keys(input_size, false);
+        control_keys.push(SheetKey::Attr("addon", input::INLINE_END));
         control_keys.push(SheetKey::Attr(STEPPER.0, STEPPER.1));
         control_keys.extend(invalid);
         let control = b.part(
             input::GroupPart::Input,
             &control_keys,
-            tw().w_full().h_full(),
+            tw().w_full().min_w_0().h_full(),
         );
-        let inner_radius =
-            f32::from(metrics.radius) - super::input_frame(&style, b.size_of(size)).border_width;
-        let button = |b: &mut Builder<'_, '_, A>, at_end: bool, corner: fn(Tw, f32) -> Tw| {
-            let enablement = if at_end {
-                Enablement::Disabled
-            } else {
-                enablement
+        let mut addon_keys = vec![
+            SheetKey::Size(input_size),
+            SheetKey::Attr("align", input::INLINE_END),
+            SheetKey::Attr(STEPPER.0, STEPPER.1),
+        ];
+        if enablement == Enablement::Disabled {
+            addon_keys.push(SheetKey::Aria(crate::Aria::Disabled));
+        }
+        let addon = b.part(
+            input::GroupPart::Addon,
+            &addon_keys,
+            tw().attr("align", input::INLINE_END),
+        );
+        let button = |b: &mut Builder<'_, '_, A>, at_end: bool| {
+            let disabled = at_end || enablement == Enablement::Disabled;
+            let keys: Vec<SheetKey> = match disabled {
+                true => vec![SheetKey::Aria(crate::Aria::Disabled)],
+                false => Vec::new(),
             };
-            let mut keys = vec![
-                SheetKey::Variant(crate::contract::Variant("ghost")),
-                SheetKey::Size(Size::DEFAULT),
-            ];
-            if enablement == Enablement::Disabled {
-                keys.push(SheetKey::Aria(crate::Aria::Disabled));
-            }
-            // shadcn's `InputGroupButton` is a ghost `Button`; the stepper's
-            // buttons fill its column, without a button's padding and border,
-            // each rounding its outer corner.
-            let own = centered(tw())
-                .p(0.0)
-                .border(0.0)
-                .sense_click()
-                .focusable_none()
-                .grow()
-                .h_auto()
-                .w_full();
-            let own = match enablement {
-                Enablement::Enabled => own,
-                Enablement::Disabled => own.inert(),
+            let own = tw().sense_click().focusable_none();
+            let own = if disabled { own.inert() } else { own };
+            let own = match own_button {
+                Some((side, glyph)) => own
+                    .size_px(side)
+                    .descendants(crate::Match::glyph(), |g| g.size_px(glyph)),
+                None => own,
             };
-            // Square but the outer corner, which egui cannot clip to the group's.
-            let own = corner(own.rounded_px(0.0), inner_radius);
-            b.part(button::Part::Root, &keys, tw()).merge(b.part(
-                input::GroupPart::Button,
-                &[],
-                own,
-            ))
+            input::group_button(b, &keys).merge(own)
         };
-        let (up, down) = (
-            button(&mut b, value >= high, Tw::rounded_tr_px),
-            button(&mut b, value <= low, Tw::rounded_br_px),
-        );
-        let glyph = metrics.glyph;
+        let (decrease, increase) = (button(&mut b, value <= low), button(&mut b, value >= high));
         let field = Field::singleline("").bare();
         let measured = field.clone();
         b.claim(&slot);
@@ -287,41 +278,27 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     .open_focus(autofocus.open_focus())
                     .draw_widgets(move |app, ui| spec.run_field(app, ui, &field, editing, &*set));
                 });
-                let buttons = b.part(
-                    input::GroupPart::Addon,
-                    &[
-                        SheetKey::Attr("align", "inline-end"),
-                        SheetKey::Attr(STEPPER.0, STEPPER.1),
-                    ],
-                    tw().flex()
-                        .flex_col()
-                        .items_stretch()
-                        .w_px(metrics.button_width)
-                        .shrink_0()
-                        .attr("align", "inline-end"),
-                );
-                b.div_id(Node::Buttons, buttons, |b| {
-                    for (part, classes, chevron, steps, label) in [
-                        (Node::Up, up, Chevron::Up, 1, "Increase"),
-                        (Node::Down, down, Chevron::Down, -1, "Decrease"),
+                b.div_id(Node::Addon, addon, |b| {
+                    for (part, classes, icon, steps, label) in [
+                        (Node::Decrease, decrease, icons::MINUS, -1, "Decrease"),
+                        (Node::Increase, increase, icons::PLUS, 1, "Increase"),
                     ] {
                         let spec = spec.clone();
                         let set = set.clone();
                         let name = format!("{label} {}", spec.name);
-                        b.div_id(part, classes, |b| {
-                            b.glyph(tw().size_px(glyph), chevron.icon())
-                        })
-                        .announces(Role::Button)
-                        .draw(move |app, ui| {
-                            let response = described(ui, Role::Button, None, name.trim(), &None);
-                            tip_describes(&response, &spec.tooltip);
-                            if response.clicked() {
-                                spec.edits.once(app, |app| {
-                                    let value = spec.step.moved(spec.value, steps, spec.range);
-                                    set(app, ui.ctx(), value);
-                                });
-                            }
-                        });
+                        b.div_id(part, classes, |b| b.glyph(tw(), Icon::new(icon)))
+                            .announces(Role::Button)
+                            .draw(move |app, ui| {
+                                let response =
+                                    described(ui, Role::Button, None, name.trim(), &None);
+                                tip_describes(&response, &spec.tooltip);
+                                if response.clicked() {
+                                    spec.edits.once(app, |app| {
+                                        let value = spec.step.moved(spec.value, steps, spec.range);
+                                        set(app, ui.ctx(), value);
+                                    });
+                                }
+                            });
                     }
                 });
             })
@@ -331,28 +308,19 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
-/// The key a stepper's group and its buttons' addon carry, for its
-/// recorded exceptions.
+/// The key a stepper's group, input and addon carry, for its recorded
+/// exceptions.
 const STEPPER: (&str, &str) = ("stepper", "true");
 
-/// Writes the stepper's recorded exceptions over a preset's input group
-/// (#22, ed7ec6c): 1pt dividers between its field and its buttons and
-/// between the buttons, its buttons stacked in a column that fills the
-/// group's height, where shadcn's addon is a padded row, its chevrons in its
-/// buttons' colour, where shadcn's addon is muted, and its value inset by
-/// its own metrics at each size (#446).
+/// Writes the stepper's recorded exceptions over a preset's input group: its
+/// value inset by its own metrics at each size (#446), and an addon as tall
+/// as its buttons. shadcn's addon is `py-1.5` around an `icon-xs` button,
+/// 36 pt in an `h-9` group's 34 pt inside its border; CSS lets that overflow
+/// unseen, and eggshell's smaller fields are shorter still.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, stepper: &StepperStyle) {
     use crate::sheet::When;
     let marked = || When::always().attr(STEPPER.0, STEPPER.1);
-    sheet.rule_when(input::GroupPart::Root, marked(), |t, k| {
-        t.gap_px(1.0).divide_x(1.0, k.input)
-    });
-    sheet.rule_when(input::GroupPart::Addon, marked(), |t, k| {
-        t.p(0.0)
-            .gap_px(1.0)
-            .divide_y(1.0, k.input)
-            .text(k.foreground)
-    });
+    sheet.rule_when(input::GroupPart::Addon, marked(), |t, _| t.py(0.0));
     for size in stepper.sizes.keys() {
         sheet.rule_when(input::GroupPart::Input, marked().size(size), move |t, k| {
             t.pl_px(value_inset(k, size))

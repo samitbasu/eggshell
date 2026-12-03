@@ -592,16 +592,18 @@ fn a_disabled_select_cannot_be_opened_or_focused() {
 }
 
 const FIELD: &str = "/\"count\"/Box/Field";
-const UP: &str = "/\"count\"/Box/Buttons/Up";
-const DOWN: &str = "/\"count\"/Box/Buttons/Down";
+const UP: &str = "/\"count\"/Box/Addon/Increase";
+const DOWN: &str = "/\"count\"/Box/Addon/Decrease";
 
+/// shadcn's `InputGroup` with its `InputGroupButton`s (`ghost`, `icon-xs`)
+/// in an addon at its end: minus, then plus.
 #[test]
-fn stepper_is_one_bordered_group_with_a_column_of_buttons() {
+fn stepper_is_an_input_group_with_two_icon_buttons_at_its_end() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let stepper = style(theme).stepper;
+        let style = style(theme);
         let group = d.rect(Target::suffix("/\"count\"/Box"));
-        assert_eq!(group.height(), style(theme).tokens.control_height());
+        assert_eq!(group.height(), style.tokens.control_height());
         // An input group (input-group.tsx, the stepper's one source).
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let shape = box_at(&d, group);
@@ -616,31 +618,37 @@ fn stepper_is_one_bordered_group_with_a_column_of_buttons() {
         assert_eq!(shape.stroke.color, tokens.input, "border-input");
         assert_eq!(
             shape.corner_radius,
-            egui::CornerRadius::same(stepper.sizes.get(Size::DEFAULT).radius)
+            egui::CornerRadius::same(tokens.radius_control()),
+            "rounded-md"
         );
-        let (up, down) = (d.rect(Target::suffix(UP)), d.rect(Target::suffix(DOWN)));
-        assert_eq!(up.width(), stepper.sizes.get(Size::DEFAULT).button_width);
-        assert_eq!(down.width(), stepper.sizes.get(Size::DEFAULT).button_width);
-        assert_eq!(down.top() - up.bottom(), 1.0, "a divider between");
-        let border = shape.stroke.width;
-        assert_eq!(up.top() - group.top(), border, "inside the border");
-        assert_eq!(group.bottom() - down.bottom(), border);
-        assert_eq!(group.right() - up.right(), border);
-        assert!(group.contains_rect(d.rect(Target::suffix(FIELD))));
-        assert!(d.rect(Target::suffix(FIELD)).right() <= up.left() - 1.0);
-        assert!(
-            try_box_at(&d, up).is_none(),
-            "a ghost button with no border paints nothing at rest"
+        let (down, up) = (d.rect(Target::suffix(DOWN)), d.rect(Target::suffix(UP)));
+        let side = tokens.points(6.0);
+        for button in [down, up] {
+            assert_eq!(button.size(), vec2(side, side), "size-6 (icon-xs)");
+            assert!(group.contains_rect(button));
+            assert!(
+                (button.center().y - group.center().y).abs() < 0.5,
+                "centred in the group"
+            );
+        }
+        assert!(down.right() <= up.left(), "minus, then plus");
+        assert!(d.rect(Target::suffix(FIELD)).right() <= down.left());
+        let fill_of = |d: &Driver<App>| {
+            try_box_at(d, up).map_or(egui::Color32::TRANSPARENT, |shape| shape.fill)
+        };
+        assert_eq!(
+            fill_of(&d),
+            egui::Color32::TRANSPARENT,
+            "a ghost has no fill at rest"
         );
-        assert!(chevron_in(&d, up).is_some());
+        assert!(chevron_in(&d, down).is_some() && chevron_in(&d, up).is_some());
         assert!(d.painted().shows("3"));
-        let inner = f32::from(stepper.sizes.get(Size::DEFAULT).radius) - border;
         d.hover(Target::suffix(UP)).frames(8);
-        let up_corners = box_at(&d, up).corner_radius;
-        assert_eq!((up_corners.ne, up_corners.se), (inner as u8, 0));
-        d.hover(Target::suffix(DOWN)).frames(8);
-        let down_corners = box_at(&d, down).corner_radius;
-        assert_eq!((down_corners.ne, down_corners.se), (0, inner as u8));
+        assert_ne!(
+            fill_of(&d),
+            egui::Color32::TRANSPARENT,
+            "the ghost's hover fill"
+        );
     }
 }
 
@@ -719,10 +727,13 @@ fn the_buttons_step_the_value_and_disable_at_the_limits() {
             .accesskit_node()
             .is_disabled()
     );
-    let stepper = style(Theme::Light).stepper;
     let fill = try_box_at(&d, d.rect(Target::suffix(DOWN)))
         .map_or(egui::Color32::TRANSPARENT, |shape| shape.fill);
-    assert_eq!(fill, stepper.button.paint.states.disabled.fill);
+    assert_eq!(
+        fill,
+        egui::Color32::TRANSPARENT,
+        "a disabled ghost has no fill"
+    );
     d.click(Target::suffix(DOWN));
     assert_eq!(d.app().count, 0.0);
 

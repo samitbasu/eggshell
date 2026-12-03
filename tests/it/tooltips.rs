@@ -209,7 +209,7 @@ fn checkbox_switch_slider_select_and_stepper_show_theirs() {
     hover_shows("/\"slider\"/Track", "Tip for slider");
     hover_shows("/\"select\"", "Tip for select");
     hover_shows("/\"stepper\"/Box/Field", "Tip for stepper");
-    hover_shows("/\"stepper\"/Box/Buttons/Up", "Tip for stepper");
+    hover_shows("/\"stepper\"/Box/Addon/Increase", "Tip for stepper");
 }
 
 #[test]
@@ -1453,10 +1453,10 @@ fn a_steppers_tooltip_stays_put_from_its_field_to_its_buttons() {
     let mut d = driver();
     let field = d.rect(Target::suffix("/\"stepper\"/Box/Field")).center();
     let up = d
-        .rect(Target::suffix("/\"stepper\"/Box/Buttons/Up"))
+        .rect(Target::suffix("/\"stepper\"/Box/Addon/Increase"))
         .center();
     let down = d
-        .rect(Target::suffix("/\"stepper\"/Box/Buttons/Down"))
+        .rect(Target::suffix("/\"stepper\"/Box/Addon/Decrease"))
         .center();
     stays_put(&mut d, field, up, "Tip for stepper");
     stays_put(&mut d, up, down, "Tip for stepper");

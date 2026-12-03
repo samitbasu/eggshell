@@ -137,7 +137,7 @@ fn each_key_press_is_one_edit() {
 #[test]
 fn stepper_buttons_are_one_edit_each() {
     let mut d = harness();
-    d.click(Target::suffix("/\"stepper\"/Box/Buttons/Up"))
+    d.click(Target::suffix("/\"stepper\"/Box/Addon/Increase"))
         .frames(3);
     assert_bracketed(&d);
 }

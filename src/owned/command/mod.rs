@@ -829,18 +829,9 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
 /// `InputGroupButton size="icon-xs"`, a ghost `Button`, under the part's
 /// own rules, with `keys` for every rule.
 fn end_button<A>(s: &mut Builder<'_, '_, A>, part: ComboboxPart, keys: &[SheetKey]) -> Tw {
-    use crate::contract::Size;
-    use crate::theme::{size, variant};
-    let button = [
-        &[
-            SheetKey::Variant(variant::GHOST),
-            SheetKey::Size(Size::DEFAULT),
-        ][..],
+    crate::owned::input::group_button(s, keys).merge(s.part(
+        part,
         keys,
-    ]
-    .concat();
-    let group = [&[SheetKey::Size(size::ICON_XS)][..], keys].concat();
-    s.part(crate::owned::button::Part::Root, &button, tw())
-        .merge(s.part(crate::owned::input::GroupPart::Button, &group, tw()))
-        .merge(s.part(part, keys, tw().sense_click().focusable_none()))
+        tw().sense_click().focusable_none(),
+    ))
 }
