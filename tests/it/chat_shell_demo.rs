@@ -1279,3 +1279,40 @@ mod splitter_glow {
         assert_eq!(line_color(&d), Some(accent));
     }
 }
+
+mod style_select {
+    use super::*;
+    use eggshell_ui::theme::ShadcnStyle;
+    use egui::Key;
+
+    const STYLE: &str = "/Frame/Sidebar/Account/Style";
+    const LIST_BOX: &str = "/Frame/Sidebar/Account/(Style, List)/Box";
+
+    #[test]
+    fn the_style_select_opens_inside_the_window_and_the_keyboard_picks_the_next_style() {
+        let mut d = driver();
+        let all = ShadcnStyle::ALL;
+        let from = chat_shell::common::style_of(d.ctx());
+        let at = all.iter().position(|&s| s == from).expect("a built style");
+        assert!(
+            at + 1 < all.len(),
+            "precondition: a style after the current one"
+        );
+
+        d.click(Target::suffix(STYLE)).frames(5);
+        let list = d.rect(Target::suffix(LIST_BOX));
+        let trigger = d.rect(Target::suffix(STYLE));
+        assert!(
+            egui::Rect::from_min_size(egui::Pos2::ZERO, WINDOW).contains_rect(list),
+            "the list {list:?} stays inside the window"
+        );
+        assert!(
+            list.bottom() <= trigger.top(),
+            "near the window's bottom the list opens upward: {list:?} over {trigger:?}"
+        );
+
+        d.press(Key::ArrowDown).frames(4);
+        d.press(Key::Enter).frames(8);
+        assert_eq!(chat_shell::common::style_of(d.ctx()), all[at + 1]);
+    }
+}
