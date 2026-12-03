@@ -29,7 +29,7 @@ struct Tweak {
     preset: Option<(Theme, ShadcnStyle)>,
 }
 
-const TWEAKS: [Tweak; 12] = [
+const TWEAKS: [Tweak; 14] = [
     Tweak {
         name: "shadcn vega light",
         apply: |_| {},
@@ -59,6 +59,16 @@ const TWEAKS: [Tweak; 12] = [
         name: "shadcn lyra dark",
         apply: |_| {},
         preset: Some((Theme::Dark, ShadcnStyle::Lyra)),
+    },
+    Tweak {
+        name: "shadcn rhea light",
+        apply: |_| {},
+        preset: Some((Theme::Light, ShadcnStyle::Rhea)),
+    },
+    Tweak {
+        name: "shadcn rhea dark",
+        apply: |_| {},
+        preset: Some((Theme::Dark, ShadcnStyle::Rhea)),
     },
     Tweak {
         name: "default",

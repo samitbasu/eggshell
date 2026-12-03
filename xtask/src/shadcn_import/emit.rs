@@ -141,7 +141,7 @@ fn color_mix(utility: &str) -> Option<String> {
 }
 
 /// The shadows the preset's tokens name.
-const SHADOWS: [&str; 4] = ["xs", "sm", "md", "lg"];
+const SHADOWS: [&str; 6] = ["xs", "sm", "md", "lg", "xl", "2xl"];
 
 /// `Tw` methods whose argument is a count, not a length.
 const COUNTS: [&str; 1] = [".line_clamp("];
@@ -1518,7 +1518,8 @@ mod tests {
             assert_eq!(one(c, "text-sm"), ".text_step(k.text.sm)");
             assert_eq!(one(c, "border"), ".border(1.0)");
             assert_eq!(one(c, "shadow-xs"), ".shadow(k.shadow_xs)");
-            assert!(c.translate("shadow-2xl").is_err());
+            assert_eq!(one(c, "shadow-2xl"), ".shadow(k.shadow_2xl)");
+            assert!(c.translate("shadow-3xl").is_err());
             assert!(
                 c.translate("translate-x-0").is_err(),
                 "a value the method has no spelling of"

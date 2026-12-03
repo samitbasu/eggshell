@@ -154,6 +154,10 @@ pub struct Tokens {
     pub shadow_md: Shadow,
     /// `shadow-lg`, without its negative spread.
     pub shadow_lg: Shadow,
+    /// `shadow-xl`, without its negative spread.
+    pub shadow_xl: Shadow,
+    /// `shadow-2xl`, without its negative spread.
+    pub shadow_2xl: Shadow,
     /// TODO(prose): `--font-sans`: the font a [`LayoutState`](crate::LayoutState) given these tokens
     /// registers, or `None` to leave egui's fonts alone.
     pub font: Option<FontSet>,
@@ -303,6 +307,18 @@ impl Tokens {
                 spread: 0,
                 color: Color32::from_black_alpha(26),
             },
+            shadow_xl: Shadow {
+                offset: [0, 20],
+                blur: 25,
+                spread: 0,
+                color: Color32::from_black_alpha(26),
+            },
+            shadow_2xl: Shadow {
+                offset: [0, 25],
+                blur: 50,
+                spread: 0,
+                color: Color32::from_black_alpha(64),
+            },
             font: FontSet::bundled(),
             control_weight: Weight::Normal,
             label_weight: Weight::Normal,
@@ -355,6 +371,15 @@ impl Tokens {
         match self.control_radius {
             ControlRadius::Md => self.radius_md(),
             ControlRadius::Lg => self.radius_lg(),
+            ControlRadius::Xl2 => corner(self.radius.xl2()),
+        }
+    }
+
+    /// The radius of buttons and toggles smaller than the default.
+    pub fn radius_control_small(&self) -> u8 {
+        match self.control_radius {
+            ControlRadius::Md | ControlRadius::Lg => self.radius_md(),
+            ControlRadius::Xl2 => self.radius_control(),
         }
     }
 

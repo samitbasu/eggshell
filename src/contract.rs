@@ -1391,7 +1391,7 @@ impl Style {
             },
             padding_x: (m.padding_x - u(1.0)).max(0.0),
             gap: m.gap.min(u(1.5)),
-            radius: t.radius_md(),
+            radius: t.radius_control_small(),
             ..m
         };
         let tiny = |m: Metrics| Metrics {
@@ -1403,7 +1403,7 @@ impl Style {
             },
             padding_x: (m.padding_x - u(2.0)).max(0.0),
             gap: m.gap.min(u(1.0)),
-            radius: t.radius_md(),
+            radius: t.radius_control_small(),
             glyph: u(3.0),
             text: xs_text,
         };
