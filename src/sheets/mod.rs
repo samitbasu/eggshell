@@ -7,7 +7,7 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-lyra")))]
+#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-lyra", feature = "style-rhea")))]
 compile_error!(
     "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
 );
@@ -38,6 +38,11 @@ pub enum ShadcnStyle {
     /// Designed for the `jetbrains-mono` font (shadcn's `radix-lyra` preset).
     #[cfg(feature = "style-lyra")]
     Lyra,
+    /// `style-rhea`: Like Luma but compact.
+    ///
+    /// Designed for the `inter` font (shadcn's `radix-rhea` preset).
+    #[cfg(feature = "style-rhea")]
+    Rhea,
 }
 
 impl ShadcnStyle {
@@ -49,6 +54,8 @@ impl ShadcnStyle {
         Self::Nova,
         #[cfg(feature = "style-lyra")]
         Self::Lyra,
+        #[cfg(feature = "style-rhea")]
+        Self::Rhea,
     ];
 
     /// The style's name, as shadcn spells it.
@@ -60,6 +67,8 @@ impl ShadcnStyle {
             Self::Nova => "Nova",
             #[cfg(feature = "style-lyra")]
             Self::Lyra => "Lyra",
+            #[cfg(feature = "style-rhea")]
+            Self::Rhea => "Rhea",
         }
     }
 
@@ -74,6 +83,8 @@ impl ShadcnStyle {
         return Self::Nova;
         #[cfg(all(feature = "style-lyra", not(any(feature = "style-vega", feature = "style-nova"))))]
         return Self::Lyra;
+        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-lyra"))))]
+        return Self::Rhea;
     }
 }
 
@@ -176,6 +187,38 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-lyra", feature = "spinner"))] mod lyra_spinner;
 #[cfg(feature = "style-lyra")] mod lyra_progress;
 #[cfg(feature = "style-lyra")] mod lyra_tabs;
+#[cfg(feature = "style-rhea")] mod rhea_button;
+#[cfg(feature = "style-rhea")] mod rhea_input;
+#[cfg(feature = "style-rhea")] mod rhea_input_group;
+#[cfg(feature = "style-rhea")] mod rhea_select;
+#[cfg(all(feature = "style-rhea", feature = "command"))] mod rhea_combobox;
+#[cfg(all(feature = "style-rhea", feature = "command"))] mod rhea_command;
+#[cfg(feature = "style-rhea")] mod rhea_dropdown_menu;
+#[cfg(feature = "style-rhea")] mod rhea_separator;
+#[cfg(feature = "style-rhea")] mod rhea_tooltip;
+#[cfg(feature = "style-rhea")] mod rhea_checkbox;
+#[cfg(feature = "style-rhea")] mod rhea_radio_group;
+#[cfg(feature = "style-rhea")] mod rhea_switch;
+#[cfg(feature = "style-rhea")] mod rhea_field;
+#[cfg(feature = "style-rhea")] mod rhea_table;
+#[cfg(all(feature = "style-rhea", feature = "hover-card"))] mod rhea_hover_card;
+#[cfg(all(feature = "style-rhea", feature = "dialog"))] mod rhea_dialog;
+#[cfg(all(feature = "style-rhea", feature = "dialog"))] mod rhea_alert_dialog;
+#[cfg(all(feature = "style-rhea", feature = "dialog"))] mod rhea_sheet;
+#[cfg(all(feature = "style-rhea", feature = "dialog"))] mod rhea_popover;
+#[cfg(all(feature = "style-rhea", feature = "alert"))] mod rhea_alert;
+#[cfg(all(feature = "style-rhea", feature = "menubar"))] mod rhea_menubar;
+#[cfg(all(feature = "style-rhea", feature = "navigation-menu"))] mod rhea_navigation_menu;
+#[cfg(all(feature = "style-rhea", feature = "badge"))] mod rhea_badge;
+#[cfg(all(feature = "style-rhea", feature = "form"))] mod rhea_card;
+#[cfg(all(feature = "style-rhea", feature = "form"))] mod rhea_item;
+#[cfg(feature = "style-rhea")] mod rhea_slider;
+#[cfg(all(feature = "style-rhea", feature = "disclosure"))] mod rhea_accordion;
+#[cfg(all(feature = "style-rhea", feature = "notify"))] mod rhea_sonner;
+#[cfg(all(feature = "style-rhea", feature = "skeleton"))] mod rhea_skeleton;
+#[cfg(all(feature = "style-rhea", feature = "spinner"))] mod rhea_spinner;
+#[cfg(feature = "style-rhea")] mod rhea_progress;
+#[cfg(feature = "style-rhea")] mod rhea_tabs;
 
 /// Writes the rules of `style` for `theme` into `sheet`. Their colours are
 /// the style's core tokens, which the sheet is resolved with.
@@ -285,6 +328,41 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (lyra_spinner::light, lyra_spinner::dark),
             (lyra_progress::light, lyra_progress::dark),
             (lyra_tabs::light, lyra_tabs::dark),
+        ],
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => &[
+            (rhea_button::light, rhea_button::dark),
+            (rhea_input::light, rhea_input::dark),
+            (rhea_input_group::light, rhea_input_group::dark),
+            (rhea_select::light, rhea_select::dark),
+            #[cfg(feature = "command")] (rhea_combobox::light, rhea_combobox::dark),
+            #[cfg(feature = "command")] (rhea_command::light, rhea_command::dark),
+            (rhea_dropdown_menu::light, rhea_dropdown_menu::dark),
+            (rhea_separator::light, rhea_separator::dark),
+            (rhea_tooltip::light, rhea_tooltip::dark),
+            (rhea_checkbox::light, rhea_checkbox::dark),
+            (rhea_radio_group::light, rhea_radio_group::dark),
+            (rhea_switch::light, rhea_switch::dark),
+            (rhea_field::light, rhea_field::dark),
+            (rhea_table::light, rhea_table::dark),
+            #[cfg(feature = "hover-card")] (rhea_hover_card::light, rhea_hover_card::dark),
+            #[cfg(feature = "dialog")] (rhea_dialog::light, rhea_dialog::dark),
+            #[cfg(feature = "dialog")] (rhea_alert_dialog::light, rhea_alert_dialog::dark),
+            #[cfg(feature = "dialog")] (rhea_sheet::light, rhea_sheet::dark),
+            #[cfg(feature = "dialog")] (rhea_popover::light, rhea_popover::dark),
+            #[cfg(feature = "alert")] (rhea_alert::light, rhea_alert::dark),
+            #[cfg(feature = "menubar")] (rhea_menubar::light, rhea_menubar::dark),
+            #[cfg(feature = "navigation-menu")] (rhea_navigation_menu::light, rhea_navigation_menu::dark),
+            #[cfg(feature = "badge")] (rhea_badge::light, rhea_badge::dark),
+            #[cfg(feature = "form")] (rhea_card::light, rhea_card::dark),
+            #[cfg(feature = "form")] (rhea_item::light, rhea_item::dark),
+            (rhea_slider::light, rhea_slider::dark),
+            #[cfg(feature = "disclosure")] (rhea_accordion::light, rhea_accordion::dark),
+            #[cfg(feature = "notify")] (rhea_sonner::light, rhea_sonner::dark),
+            #[cfg(feature = "skeleton")] (rhea_skeleton::light, rhea_skeleton::dark),
+            #[cfg(feature = "spinner")] (rhea_spinner::light, rhea_spinner::dark),
+            (rhea_progress::light, rhea_progress::dark),
+            (rhea_tabs::light, rhea_tabs::dark),
         ],
     };
     for (light, dark) in halves {
