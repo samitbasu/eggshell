@@ -1222,6 +1222,11 @@ fn form() {
     );
 }
 
+#[test]
+fn form_dark() {
+    form_styled(ShadcnStyle::Vega, "form_dark", egui::Theme::Dark);
+}
+
 fn signup_snapshot(name: &str, size: Vec2, state: signup_form::State) {
     snapshot_themed(
         name,

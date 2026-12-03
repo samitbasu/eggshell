@@ -18,10 +18,8 @@ use eggshell_ui::owned::{menu, segmented::Cell};
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::Key as SheetKey;
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens};
-use eggshell_ui::{
-    Aria, Builder, LayoutState, Match, SharedStyle, TextSpec, TextStyle, Tw, Weight, tw,
-};
-use egui::{Color32, Context, FontFamily, Key, Role, Theme, ThemePreference, WidgetInfo};
+use eggshell_ui::{Builder, LayoutState, SharedStyle, TextSpec, TextStyle, Tw, Weight, tw};
+use egui::{Color32, Context, FontFamily, Key, Role, Theme, ThemePreference};
 
 pub mod dnd;
 pub mod glyphs;
@@ -661,20 +659,13 @@ pub fn choice<S, K, T>(
     group.on_change(move |state, value| *lens(state) = value);
 }
 
-/// A frameless text field filling its row, in shadcn's input box: `h-9`,
-/// bordered, with a ring while the field has focus; the box is the field's
-/// only frame. `name` is its accessible name. The box is the node `key`; the
-/// leaf inside it is `"field"`. While `error` is `Some` the field is invalid,
-/// and the box turns destructive because its child is, as shadcn's input
-/// group does.
+/// A text field filling its row, in the style's input look: the library's
+/// own field, so its height, border, radius and focus ring follow the
+/// style. `name` is its accessible name. While `error` is `Some` the field
+/// is invalid, and takes the style's destructive border and ring.
 ///
 /// ```html
-/// <div class="flex items-center w-full min-h-9 px-3 py-1 border border-input rounded-md shadow-xs bg-background dark:bg-input/30
-///   focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50
-///   has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-[3px]
-///   has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40">
-///   <input class="w-full bg-transparent outline-none" placeholder="Your name" aria-invalid="true">
-/// </div>
+/// <input class="w-full" placeholder="Your name" aria-invalid="true">
 /// ```
 pub fn text_box<S, K>(
     b: &mut Builder<'_, '_, S>,
@@ -686,40 +677,11 @@ pub fn text_box<S, K>(
     S: 'static,
     K: eggshell_ui::Key,
 {
-    let t = tokens(b.ctx());
-    let fill = b.ctx().global_style().visuals.text_edit_bg_color();
-    let field = field.bare();
-    let invalid_ring = match b.ctx().theme() {
-        Theme::Light => t.destructive.gamma_multiply(0.2),
-        Theme::Dark => t.destructive.gamma_multiply(0.4),
-    };
-    b.div_id(
-        key,
-        tw().flex()
-            .items_center()
-            .w_full()
-            .min_h(t.control_units)
-            .px(t.input_padding.x)
-            .py(t.input_padding.y)
-            .border(1.0)
-            .border_color(t.input)
-            .rounded_px(f32::from(t.radius_md()))
-            .bg(fill)
-            .shadow(t.control_shadow())
-            .focus_within(|p| p.border_color(t.ring).ring(t.ring_width, ring(&t)))
-            .has(Match::aria(Aria::Invalid), |p| {
-                p.border_color(t.destructive).ring(3.0, invalid_ring)
-            }),
-        |b| {
-            b.text_field_with("field", field)
-                .invalid(error)
-                .classes(tw().w_full().min_h(t.control_units))
-                .on_response(move |_, response| {
-                    response.widget_info(|| WidgetInfo::labeled(role, response.enabled(), name));
-                })
-                .on_change(move |state, text| *lens(state) = text);
-        },
-    );
+    b.text_field_with(key, field.role(role))
+        .named(name)
+        .invalid(error)
+        .classes(tw().w_full())
+        .on_change(move |state, text| *lens(state) = text);
 }
 
 /// The radius the style's sheet gives a menu's `part`.
