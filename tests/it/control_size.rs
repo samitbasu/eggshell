@@ -136,7 +136,7 @@ fn heights(app: Gallery) -> Vec<(&'static str, f32)> {
         "segmented",
         "slider/Track/Thumb",
         "select",
-        "stepper/Box",
+        "stepper",
         "field",
     ]
     .map(|control| {
@@ -185,38 +185,6 @@ fn a_control_that_asks_for_a_size_ignores_the_one_its_subtree_inherits() {
     assert_eq!(own, sm);
 }
 
-fn stepper_at(b: &mut Builder<'_, '_, Size>, size: &Size) {
-    b.div_id(
-        "Page",
-        tw().flex().flex_col().p(2.0).control_size(*size),
-        |s| {
-            s.stepper("stepper", 3.0, 0.0..=9.0)
-                .named("Stepper")
-                .on_change(|_, _| {});
-        },
-    );
-}
-
-#[test]
-fn a_steppers_buttons_fit_inside_its_group_at_every_size() {
-    for size in [Size::DEFAULT, SM, XS] {
-        let d = support::driver(vec2(300.0, 300.0), base_text(), size, stepper_at).build();
-        let group = d.rect(Target::suffix("/\"stepper\"/Box"));
-        let column = d.rect(Target::suffix("/\"stepper\"/Box/Addon"));
-        assert!(
-            group.contains_rect(column),
-            "{size:?}: {column:?} outside {group:?}"
-        );
-        for button in ["Decrease", "Increase"] {
-            let rect = d.rect(Target::suffix(&format!("/\"stepper\"/Box/Addon/{button}")));
-            assert!(
-                column.contains_rect(rect),
-                "{size:?}: {button} {rect:?} outside its column {column:?}"
-            );
-        }
-    }
-}
-
 fn stepper_and_field(b: &mut Builder<'_, '_, Size>, size: &Size) {
     b.div_id(
         "Page",
@@ -246,44 +214,21 @@ fn themed_at(size: Size, theme: egui::Theme) -> Driver<Size> {
     d
 }
 
+/// A stepper is a text field: its value sits where a field's text does, and
+/// it is as tall, at every size.
 #[test]
-fn a_steppers_value_and_icons_keep_its_own_metrics_and_colour_at_every_size() {
+fn a_steppers_value_sits_as_a_text_fields_does_at_every_size() {
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
-        let style = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega).style();
-        let stepper = &style.stepper;
         for size in [Size::DEFAULT, SM, XS] {
             let d = themed_at(size, theme);
-            let group = d.rect(Target::suffix("/\"stepper\"/Box"));
-            let border = support::input_border(&style).0;
-            // The input's own inset at the default, eggshell's smaller fields' below.
-            let padding = if size == Size::DEFAULT {
-                style.tokens.points(style.tokens.input_padding.x)
-            } else {
-                style.tokens.points(style.tokens.own_input_padding_x)
-            };
+            let stepper = d.rect(Target::suffix("/\"stepper\""));
+            let field = d.rect(Target::suffix("/\"field\""));
             assert_eq!(
-                support::text_left(&d, group, "3") - group.left(),
-                border + padding,
+                support::text_left(&d, stepper, "3") - stepper.left(),
+                support::text_left(&d, field, "Text") - field.left(),
                 "{theme:?} {size:?}: the value's inset"
             );
-            for button in ["Decrease", "Increase"] {
-                let glyph = d.rect(Target::suffix(&format!(
-                    "/\"stepper\"/Box/Addon/{button}/<glyph>"
-                )));
-                assert_eq!(
-                    support::glyph_color(&d, glyph),
-                    style.tokens.muted_foreground,
-                    "{theme:?} {size:?}: the {button} icon takes the addon's text-muted-foreground"
-                );
-                if size != Size::DEFAULT {
-                    let side = stepper.sizes.get(size).glyph;
-                    assert_eq!(
-                        glyph.size(),
-                        vec2(side, side),
-                        "{theme:?} {size:?}: eggshell's own"
-                    );
-                }
-            }
+            assert_eq!(stepper.height(), field.height(), "{theme:?} {size:?}");
         }
     }
 }

@@ -59,21 +59,6 @@ impl crate::sheet::Part for GroupPart {
     }
 }
 
-/// The classes of a button in an input group's addon: shadcn's
-/// `InputGroupButton size="icon-xs"`, a ghost `Button` of the default size
-/// under the group button's `icon-xs` rules, with `keys` for every rule.
-pub(crate) fn group_button<A>(b: &mut crate::Builder<'_, '_, A>, keys: &[Key]) -> Tw {
-    use crate::theme::{size, variant};
-    let button = [
-        &[Key::Variant(variant::GHOST), Key::Size(Size::DEFAULT)][..],
-        keys,
-    ]
-    .concat();
-    let group = [&[Key::Size(size::ICON_XS)][..], keys].concat();
-    b.part(crate::owned::button::Part::Root, &button, crate::tw())
-        .merge(b.part(GroupPart::Button, &group, crate::tw()))
-}
-
 /// The keys of a field or group of `size`, disabled or not.
 pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
     let mut keys = vec![Key::Size(size)];

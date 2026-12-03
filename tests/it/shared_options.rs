@@ -87,7 +87,7 @@ impl Control {
             Self::RadioGroup => r#""target"/Circle(1)"#,
             Self::Segmented => r#""target"/1"#,
             Self::Slider => r#""target"/Track/Thumb"#,
-            Self::Stepper => r#""target"/Box/Field"#,
+            Self::Stepper => r#""target""#,
             Self::Number => r#""target"/Readout"#,
             Self::Section => r#""target"/Header"#,
             Self::AccordionItem => r#""item"/Header"#,

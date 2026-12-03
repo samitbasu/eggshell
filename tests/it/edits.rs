@@ -135,17 +135,9 @@ fn each_key_press_is_one_edit() {
 }
 
 #[test]
-fn stepper_buttons_are_one_edit_each() {
-    let mut d = harness();
-    d.click(Target::suffix("/\"stepper\"/Box/Addon/Increase"))
-        .frames(3);
-    assert_bracketed(&d);
-}
-
-#[test]
 fn typing_in_the_stepper_is_one_edit_until_the_field_loses_focus() {
     let mut d = harness();
-    d.click(Target::suffix("/\"stepper\"/Box/Field")).frames(3);
+    d.click(Target::suffix("/\"stepper\"")).frames(3);
     assert!(edits(&d).is_empty(), "focusing is not an edit");
     for text in ["7", "8"] {
         d.event(Event::Text(text.to_owned())).frames(1);

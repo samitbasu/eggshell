@@ -1,59 +1,35 @@
-//! The owned stepper: a number field with two buttons that step it.
+//! The owned stepper: a number field that the arrow keys step.
 
-use std::fmt::Debug;
-use std::hash::Hash;
 use std::rc::Rc;
 
-use egui::{Key, Role, WidgetInfo};
+use egui::{Key, WidgetInfo};
 
 use super::number::field::Session;
 use super::number::{Edit, Edits, Step, ValueRange, pressed};
-use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
-use super::{
-    Enablement, FieldHooks, OnResponse, Tip, centered, described, input, text_sized, tip_describes,
-    tipped_whole,
-};
+use super::options::{Configure, Interactive, Options, Respond, Validity};
+use super::{FieldHooks, OnResponse, Tip, tip_describes, tipped};
 use crate::builder::Slot;
-use crate::contract::{Size, StepperStyle};
+use crate::contract::Size;
 use crate::focus::{Autofocus, Select};
 use crate::overlay_input::Blur;
-use crate::owned::text_field::{self, Field};
-use crate::sheet::Key as SheetKey;
-use crate::{Builder, Icon, icons, tw};
+use crate::owned::text_field::{self, Field, TextFieldChain};
+use crate::{Builder, tw};
 
-#[derive(Clone, Copy, Debug, Hash)]
-enum Node {
-    Box,
-    Field,
-    Addon,
-    Decrease,
-    Increase,
-}
-
-/// A number between the ends of a range, edited as text and stepped by two
-/// buttons, drawn from the [`Style`](crate::Style). shadcn has no number
-/// field: this is its `InputGroup` with the field as its input and the
-/// buttons as `InputGroupButton`s (`ghost`, `icon-xs`) in an addon at its
-/// end, decrease then increase, as shadcn's button group example puts minus
-/// and plus after a field. Start one with [`Builder::stepper`] and
-/// finish it with [`on_change`](Self::on_change).
+/// A number between the ends of a range, edited as text and stepped by the
+/// keyboard, drawn from the [`Style`](crate::Style): shadcn's `Input
+/// type="number"`, a text field with the input's look and no spin buttons.
+/// Start one with [`Builder::stepper`] and finish it with
+/// [`on_change`](Self::on_change).
 ///
 /// With the field focused, ArrowUp and ArrowDown step the value. Typed
 /// numbers apply as they parse, are clamped to the range, and snap to the
-/// step when the field loses focus. A button is disabled at its end of the
-/// range. The buttons are not Tab stops: the keyboard steps in the field.
+/// step when the field loses focus.
 ///
 /// TODO(prose): a click in the field places the caret; a double click or Tab
 /// selects the whole value, as the slider's readout does.
 ///
 /// ```html
-/// <div data-slot="input-group" class="w-28">
-///   <input data-slot="input-group-control" inputmode="decimal">
-///   <div data-slot="input-group-addon" data-align="inline-end">
-///     <button data-slot="input-group-button" data-size="icon-xs">−</button>
-///     <button data-slot="input-group-button" data-size="icon-xs">+</button>
-///   </div>
-/// </div>
+/// <input data-slot="input" type="number" inputmode="decimal" class="w-28">
 /// ```
 ///
 /// Its shared options come from [`Configure`],
@@ -167,7 +143,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     pub fn on_change_with(self, set: impl Fn(&mut A, &egui::Context, f64) + 'static) {
         let set = Rc::new(set);
         let Self {
-            mut b,
+            b,
             slot,
             value,
             range,
@@ -179,166 +155,28 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             validity,
         } = self;
         let value = range.checked(b.ctx(), slot.id, value);
-        let Resolved {
-            name,
-            classes,
-            enablement,
-            tooltip,
-            autofocus,
-            ..
-        } = opts.resolve(&mut b, slot.id);
-        let style = b.style().clone();
-        let stepper = &style.stepper;
-        let metrics = *stepper.sizes.lookup(b.ctx(), b.size_of(size));
-        let (low, high) = (range.start(), range.end());
-        let invalid = validity.key(enablement);
-        let spec = Spec {
-            validity,
-            value,
-            range,
-            step,
-            name: name.unwrap_or_default(),
-            tooltip,
-            hooks,
-            edits,
-            autofocus,
-        };
-        // shadcn has no number field: the stepper is an input group (its
-        // one source), the field its input and the buttons its addon's.
-        let mut keys = super::input::keys(style.input.sizes.key_for(b.size_of(size)), false);
-        keys.push(SheetKey::Attr(STEPPER.0, STEPPER.1));
-        if enablement == Enablement::Disabled {
-            keys.push(SheetKey::Aria(crate::Aria::Disabled));
-        }
-        let own = tw().items_center().w_px(112.0);
-        let own = match enablement {
-            Enablement::Enabled => own,
-            Enablement::Disabled => own.inert(),
-        };
-        let group = b.part(input::GroupPart::Root, &keys, own.merge(classes));
-        let tooltip = spec.tooltip.clone();
-        let field_box = centered(text_sized(&b, metrics.text))
-            .justify_start()
-            .grow()
-            .min_w_0()
-            .h_full();
-        let input_size = style.input.sizes.key_for(b.size_of(size));
-        let own_button = (input_size != Size::DEFAULT).then_some((metrics.button, metrics.glyph));
-        let mut control_keys = super::input::keys(input_size, false);
-        control_keys.push(SheetKey::Attr("addon", input::INLINE_END));
-        control_keys.push(SheetKey::Attr(STEPPER.0, STEPPER.1));
-        control_keys.extend(invalid);
-        let control = b.part(
-            input::GroupPart::Input,
-            &control_keys,
-            tw().w_full().min_w_0().h_full(),
+        let opts = Options::with_classes(tw().w_px(112.0)).merge(opts);
+        let editing = slot.id.with("editing");
+        TextFieldChain::of(b, slot, Field::singleline(""), (opts, size, validity)).place(
+            move |resolved, _, _, validity, _| {
+                let spec = Spec {
+                    validity,
+                    value,
+                    range,
+                    step,
+                    name: resolved.name.clone().unwrap_or_default(),
+                    tooltip: resolved.tooltip.clone(),
+                    hooks,
+                    edits,
+                    autofocus: resolved.autofocus,
+                };
+                Box::new(move |app, ui, field| spec.run_field(app, ui, field, editing, &*set))
+            },
         );
-        let mut addon_keys = vec![
-            SheetKey::Size(input_size),
-            SheetKey::Attr("align", input::INLINE_END),
-            SheetKey::Attr(STEPPER.0, STEPPER.1),
-        ];
-        if enablement == Enablement::Disabled {
-            addon_keys.push(SheetKey::Aria(crate::Aria::Disabled));
-        }
-        let addon = b.part(
-            input::GroupPart::Addon,
-            &addon_keys,
-            tw().attr("align", input::INLINE_END),
-        );
-        let button = |b: &mut Builder<'_, '_, A>, at_end: bool| {
-            let disabled = at_end || enablement == Enablement::Disabled;
-            let keys: Vec<SheetKey> = match disabled {
-                true => vec![SheetKey::Aria(crate::Aria::Disabled)],
-                false => Vec::new(),
-            };
-            let own = tw().sense_click().focusable_none();
-            let own = if disabled { own.inert() } else { own };
-            let own = match own_button {
-                Some((side, glyph)) => own
-                    .size_px(side)
-                    .descendants(crate::Match::glyph(), |g| g.size_px(glyph)),
-                None => own,
-            };
-            input::group_button(b, &keys).merge(own)
-        };
-        let (decrease, increase) = (button(&mut b, value <= low), button(&mut b, value >= high));
-        let field = Field::singleline("").bare();
-        let measured = field.clone();
-        b.claim(&slot);
-        b.scope_with(&slot, |b| {
-            let editing = b.id_of(Node::Field).with("editing");
-            b.div_id(Node::Box, group, |b| {
-                b.div(field_box, |b| {
-                    let spec = spec.clone();
-                    let set = set.clone();
-                    b.leaf(Node::Field, control, move |m| {
-                        text_field::measure(m, &measured)
-                    })
-                    .open_focus(autofocus.open_focus())
-                    .draw_widgets(move |app, ui| spec.run_field(app, ui, &field, editing, &*set));
-                });
-                b.div_id(Node::Addon, addon, |b| {
-                    for (part, classes, icon, steps, label) in [
-                        (Node::Decrease, decrease, icons::MINUS, -1, "Decrease"),
-                        (Node::Increase, increase, icons::PLUS, 1, "Increase"),
-                    ] {
-                        let spec = spec.clone();
-                        let set = set.clone();
-                        let name = format!("{label} {}", spec.name);
-                        b.div_id(part, classes, |b| b.glyph(tw(), Icon::new(icon)))
-                            .announces(Role::Button)
-                            .draw(move |app, ui| {
-                                let response =
-                                    described(ui, Role::Button, None, name.trim(), &None);
-                                tip_describes(&response, &spec.tooltip);
-                                if response.clicked() {
-                                    spec.edits.once(app, |app| {
-                                        let value = spec.step.moved(spec.value, steps, spec.range);
-                                        set(app, ui.ctx(), value);
-                                    });
-                                }
-                            });
-                    }
-                });
-            })
-            .senses_for(&tooltip)
-            .draw(move |_, ui| tipped_whole(ui, &tooltip));
-        });
     }
 }
 
-/// The key a stepper's group, input and addon carry, for its recorded
-/// exceptions.
-const STEPPER: (&str, &str) = ("stepper", "true");
-
-/// Writes the stepper's recorded exceptions over a preset's input group: its
-/// value inset by its own metrics at each size (#446), and an addon as tall
-/// as its buttons. shadcn's addon is `py-1.5` around an `icon-xs` button,
-/// 36 pt in an `h-9` group's 34 pt inside its border; CSS lets that overflow
-/// unseen, and eggshell's smaller fields are shorter still.
-pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, stepper: &StepperStyle) {
-    use crate::sheet::When;
-    let marked = || When::always().attr(STEPPER.0, STEPPER.1);
-    sheet.rule_when(input::GroupPart::Addon, marked(), |t, _| t.py(0.0));
-    for size in stepper.sizes.keys() {
-        sheet.rule_when(input::GroupPart::Input, marked().size(size), move |t, k| {
-            t.pl_px(value_inset(k, size))
-        });
-    }
-}
-
-/// The inset of a stepper's value at a size: the input's at the default,
-/// eggshell's own smaller fields' at the others.
-fn value_inset(k: &crate::theme::Tokens, size: Size) -> f32 {
-    if size == Size::DEFAULT {
-        k.points(k.input_padding.x)
-    } else {
-        k.points(k.own_input_padding_x)
-    }
-}
-
-/// What a stepper's field and buttons act on.
+/// What a stepper's field acts on.
 struct Spec<A> {
     validity: Validity,
     value: f64,
@@ -349,22 +187,6 @@ struct Spec<A> {
     hooks: FieldHooks<A>,
     edits: Edits<A>,
     autofocus: Autofocus,
-}
-
-impl<A> Clone for Spec<A> {
-    fn clone(&self) -> Self {
-        Self {
-            validity: self.validity.clone(),
-            value: self.value,
-            range: self.range,
-            step: self.step,
-            name: self.name.clone(),
-            tooltip: self.tooltip.clone(),
-            hooks: self.hooks.clone(),
-            edits: self.edits.clone(),
-            autofocus: self.autofocus,
-        }
-    }
 }
 
 impl<A> Spec<A> {
@@ -402,7 +224,8 @@ impl<A> Spec<A> {
             }
         }
         let mut text = typed.unwrap_or_else(|| format!("{value:.*}", self.step.decimals()));
-        let response = text_field::show(ui, &mut text, field);
+        let shown = text_field::show(ui, &mut text, field);
+        let response = tipped(ui, shown, &self.tooltip);
         tip_describes(&response, &self.tooltip);
         self.validity.describe(ui.ctx(), response.id);
         let asked = self.autofocus.apply(ui.ctx(), &response);
@@ -448,8 +271,7 @@ impl<A> Respond for Chain<'_, '_, A> {
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     /// A stepper at `value` within `range`. Assistive technology sees its
-    /// field as a `Role::SpinButton`, and its buttons as `Role::Button`s named
-    /// `"Increase <name>"` and `"Decrease <name>"`.
+    /// field as a `Role::SpinButton` with the range's ends.
     pub fn stepper<K: crate::Key>(
         &mut self,
         key: K,

@@ -863,26 +863,6 @@ impl From<Em> for f32 {
     }
 }
 
-/// A stepper's dimensions at one size. The default size's buttons are the
-/// input group's `icon-xs` buttons; the smaller sizes are eggshell's own.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct StepperMetrics {
-    /// Side of a button at a size other than the default.
-    pub button: f32,
-    /// Side of a button's glyph at a size other than the default.
-    pub glyph: f32,
-    /// The text's size, or `None` for the text role's own.
-    pub text: Option<TextSize>,
-}
-
-/// Steppers: a number field and two buttons in an input group.
-#[derive(Clone, Debug, PartialEq)]
-#[non_exhaustive]
-pub struct StepperStyle {
-    /// The group's dimensions per size.
-    pub sizes: Keyed<Size, StepperMetrics>,
-}
-
 /// A text field's dimensions at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct InputMetrics {
@@ -1262,8 +1242,6 @@ pub struct Style {
     pub mount: MountStyle,
     /// Rich text: links and inline code.
     pub rich: RichTextStyle,
-    /// Steppers.
-    pub stepper: StepperStyle,
     /// Text fields.
     pub input: InputStyle,
     /// Selected text.
@@ -1531,18 +1509,6 @@ impl Style {
                 readout: States::still(flat(clear, t.muted_foreground), t.background),
             }
         };
-        let stepper = {
-            let group_at = |(button, glyph): (f32, f32), text| StepperMetrics {
-                button,
-                glyph,
-                text,
-            };
-            StepperStyle {
-                sizes: Keyed::new(Size::DEFAULT, group_at((u(6.0), u(3.5)), None))
-                    .with(size::SM, group_at((u(5.0), u(3.0)), None))
-                    .with(size::XS, group_at((u(4.0), u(2.5)), xs_text)),
-            }
-        };
         let input = {
             let field_at = |text| InputMetrics { text };
             InputStyle {
@@ -1733,7 +1699,6 @@ impl Style {
                 selected_ring: t.primary,
             },
             rich,
-            stepper,
             input,
             selection: Selection {
                 fill: t.primary.gamma_multiply(0.3),
@@ -1907,7 +1872,6 @@ impl Style {
         // A disabled slider's blends go over its track's.
         crate::owned::write_track_exceptions(&mut self.sheet);
         crate::owned::slider::write_exceptions(&mut self.sheet);
-        crate::owned::stepper::write_exceptions(&mut self.sheet, &self.stepper);
         crate::owned::table::write_exceptions(&mut self.sheet);
         crate::owned::field::write_exceptions(
             &mut self.sheet,

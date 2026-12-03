@@ -193,7 +193,7 @@ fn assistive_technology_hears_invalid_and_the_error() {
 /// The look boxes of the controls in the container `container`.
 fn looks(container: &str) -> [String; 6] {
     [
-        format!("/\"{container}\"/\"age\"/Box"),
+        format!("/\"{container}\"/\"age\""),
         format!("/\"{container}\"/\"role\""),
         format!("/\"{container}\"/\"terms\"/Box"),
         format!("/\"{container}\"/\"plan\"/Circle(0)"),

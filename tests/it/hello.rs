@@ -284,11 +284,10 @@ mod signup {
         d
     }
 
-    /// The box whose border shows `part`'s validity: a text box, the
-    /// stepper's group, the checkbox's box.
+    /// The box whose border shows `part`'s validity: a text box or the
+    /// checkbox's box.
     fn look_of(part: Part) -> String {
         match part {
-            Part::Age => format!("/Form/{part:?}/Box"),
             Part::Terms | Part::Newsletter => format!("/Form/{part:?}/Box"),
             _ => format!("/Form/{part:?}"),
         }
@@ -350,7 +349,7 @@ mod signup {
         fill(d, Part::Password, "Sup3r-secret");
         fill(d, Part::Repeat, "Sup3r-secret");
         d.click(Target::suffix("/Form/Terms/Box")).frames(2);
-        d.click(Target::suffix("/Form/Age/Box/Field")).frames(2);
+        d.click(Target::suffix("/Form/Age")).frames(2);
         d.type_text("30").frames(2);
         d.press(egui::Key::Enter).frames(1);
     }
@@ -476,7 +475,7 @@ mod signup {
         .into_iter()
         .chain(
             [
-                "/Form/Age/Box/Field",
+                "/Form/Age",
                 "/Form/Terms/Box",
                 "/Form/Newsletter/Box",
                 "/Form/Submit",

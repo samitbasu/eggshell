@@ -10,7 +10,7 @@ use crate::support::{self, focused_path};
 
 const FIELD: &str = r#"/"Page"/"name""#;
 const CANVAS: &str = r#"/"Page"/"canvas""#;
-const STEPPER: &str = r#"/"Page"/"count"/Box/Field"#;
+const STEPPER: &str = r#"/"Page"/"count""#;
 const READOUT: &str = r#"/"Page"/"levels"/"level"/Box/Header/Readout"#;
 
 #[derive(Default)]

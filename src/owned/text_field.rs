@@ -23,6 +23,9 @@ use crate::{Builder, Icon, Key, Measure, tw};
 
 pub use crate::widget::{Enter, Lines, TextEdit as Field};
 
+/// What a placed field's leaf draws each frame, given the field it shows.
+pub(crate) type Draw<A> = Box<dyn FnOnce(&mut A, &mut Ui, &Field)>;
+
 /// A leaf's measure for `field`: its width from the leaf, its height from
 /// its text at that width.
 pub fn measure(m: &Measure<'_>, field: &Field) -> Size<f32> {
@@ -178,7 +181,7 @@ pub struct TextFieldChain<'a, 'f, A> {
     validity: Validity,
 }
 
-impl<A: 'static> TextFieldChain<'_, '_, A> {
+impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
     /// Greyed text shown while the field is empty.
     pub fn hint(mut self, hint: impl Into<String>) -> Self {
         self.field = self.field.hint(hint);
@@ -367,6 +370,56 @@ impl<A: 'static> TextFieldChain<'_, '_, A> {
     /// the egui context, for an effect the context performs.
     #[track_caller]
     pub fn on_change_with(self, on_change: impl Fn(&mut A, &egui::Context, String) + 'static) {
+        self.place(|resolved, text, hooks, validity, field_id| {
+            let (tooltip, autofocus) = (resolved.tooltip.clone(), resolved.autofocus);
+            Box::new(move |app, ui, field| {
+                let mut edited = text;
+                let shown = show(ui, &mut edited, field);
+                let response = tipped(ui, shown, &tooltip);
+                input::focus_from_addon(ui, field_id, &response);
+                validity.describe(ui.ctx(), response.id);
+                if let Some(select) = autofocus.apply(ui.ctx(), &response) {
+                    Opening::from(select).open(ui, &response, &edited);
+                }
+                if response.changed() {
+                    on_change(app, ui.ctx(), edited);
+                }
+                hooks.run(app, ui, &response, field.enter());
+            })
+        });
+    }
+
+    /// A chain of a control that is a field, with its own `opts`, `size`
+    /// and `validity`: the number field.
+    pub(crate) fn of(
+        b: Builder<'a, 'f, A>,
+        slot: Slot,
+        field: Field,
+        (opts, size, validity): (Options, Option<ControlSize>, Validity),
+    ) -> Self {
+        Self {
+            b,
+            slot,
+            text: field.text().to_owned(),
+            field,
+            opts,
+            hooks: FieldHooks::default(),
+            size,
+            leading: None,
+            trailing: None,
+            validity,
+        }
+    }
+
+    /// Places the field in the input's look at its size, enabled, disabled
+    /// or invalid, with its icons. `draw` makes what its leaf draws each
+    /// frame from the resolved options, the text, the hooks, the validity
+    /// and the field's id.
+    #[track_caller]
+    pub(crate) fn place(
+        self,
+        draw: impl FnOnce(&Resolved, String, FieldHooks<A>, Validity, egui::Id) -> Draw<A>,
+    ) {
         let Self {
             mut b,
             slot,
@@ -379,14 +432,15 @@ impl<A: 'static> TextFieldChain<'_, '_, A> {
             trailing,
             validity,
         } = self;
+        let resolved = opts.resolve(&mut b, slot.id);
+        let draw = draw(&resolved, text, hooks, validity.clone(), slot.id);
         let Resolved {
             name,
             classes,
             enablement,
-            tooltip,
             autofocus,
             ..
-        } = opts.resolve(&mut b, slot.id);
+        } = resolved;
         let field = match name {
             Some(name) => field.named(name),
             None => field,
@@ -436,8 +490,6 @@ impl<A: 'static> TextFieldChain<'_, '_, A> {
             };
             let field = field.inset();
             let measured = field.clone();
-            let tip = tooltip.clone();
-            let validity = validity.clone();
             field_box::Chain::new(b, slot)
                 .size(size)
                 .enablement(enablement)
@@ -454,20 +506,7 @@ impl<A: 'static> TextFieldChain<'_, '_, A> {
                         );
                         b.leaf(Node::Field, control, move |m| measure(m, &measured))
                             .open_focus(autofocus.open_focus())
-                            .draw_widgets(move |app, ui| {
-                                let mut edited = text;
-                                let shown = show(ui, &mut edited, &field);
-                                let response = tipped(ui, shown, &tip);
-                                input::focus_from_addon(ui, field_id, &response);
-                                validity.describe(ui.ctx(), response.id);
-                                if let Some(select) = autofocus.apply(ui.ctx(), &response) {
-                                    Opening::from(select).open(ui, &response, &edited);
-                                }
-                                if response.changed() {
-                                    on_change(app, ui.ctx(), edited);
-                                }
-                                hooks.run(app, ui, &response, field.enter());
-                            });
+                            .draw_widgets(move |app, ui| draw(app, ui, &field));
                     });
                     if let Some(icon) = trailing {
                         put(s, (Node::TrailingAddon, Node::Trailing), INLINE_END, icon);
@@ -493,23 +532,9 @@ impl<A: 'static> TextFieldChain<'_, '_, A> {
         };
         let field = field.aria(invalid);
         let classes = enablement.apply(classes);
-        let field_id = slot.id;
         b.leaf_with(&slot, classes, move |m| measure(m, &measured))
             .open_focus(autofocus.open_focus())
-            .draw_widgets(move |app, ui| {
-                let mut edited = text;
-                let shown = show(ui, &mut edited, &field);
-                let response = tipped(ui, shown, &tooltip);
-                input::focus_from_addon(ui, field_id, &response);
-                validity.describe(ui.ctx(), response.id);
-                if let Some(select) = autofocus.apply(ui.ctx(), &response) {
-                    Opening::from(select).open(ui, &response, &edited);
-                }
-                if response.changed() {
-                    on_change(app, ui.ctx(), edited);
-                }
-                hooks.run(app, ui, &response, field.enter());
-            });
+            .draw_widgets(move |app, ui| draw(app, ui, &field));
     }
 }
 
