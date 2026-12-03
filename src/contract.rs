@@ -571,8 +571,9 @@ pub struct ToggleStyle {
     // #497 stage 5: each size's text is read nowhere (the type is shared with the select's).
     /// Metrics of a toggle per size.
     pub sizes: Keyed<Size, Metrics>,
-    /// Border width of a toggle, off or on.
-    pub border_width: f32,
+    /// Border width of a toggle, off or on, by variant. A variant with no
+    /// entry takes the default variant's.
+    pub border_width: Keyed<Variant, f32>,
     /// The looks of a toggle that is off, by variant. Variants are chosen
     /// with [`button::Chain::variant`](crate::owned::button::Chain::variant) for toggles as
     /// for buttons.
@@ -1343,7 +1344,7 @@ impl Style {
     /// it, in the tokens' theme, and the widgets' look in the sheet: the
     /// generated sheets of the tokens' style and the recorded exceptions.
     pub fn new(tokens: &Tokens) -> Self {
-        use crate::theme::size;
+        use crate::theme::{size, variant};
         let t = tokens;
         let dark = t.theme == Theme::Dark;
         let clear = Color32::TRANSPARENT;
@@ -1427,20 +1428,38 @@ impl Style {
         let accented = flat(t.accent, t.accent_foreground);
         let transition = Duration::from_millis(150);
 
-        let toggle = ToggleStyle {
-            sizes: sized(toggle_metrics),
-            border_width: 0.0,
-            off: Keyed::new(
-                Variant::DEFAULT,
-                Paint::new(states(
-                    flat(clear, t.foreground),
-                    flat(t.muted, t.muted_foreground),
-                )),
-            ),
-            on: Keyed::new(Variant::DEFAULT, Paint::new(states(accented, accented))),
-            text: Some(t.text_role_at(t.control_weight)),
-            press_shift: 1.0,
-            transition,
+        let toggle = {
+            let toggle_hover = flat(t.muted, t.muted_foreground);
+            let outlined = |colors: Colors| Colors {
+                border: t.input,
+                ..colors
+            };
+            let outline = |paint: Paint| match t.elevation.shadow(t.shadow_xs) {
+                Some(shadow) => paint.shadowed(shadow),
+                None => paint,
+            };
+            ToggleStyle {
+                sizes: sized(toggle_metrics),
+                border_width: Keyed::new(Variant::DEFAULT, 0.0).with(variant::OUTLINE, 1.0),
+                off: Keyed::new(
+                    Variant::DEFAULT,
+                    Paint::new(states(flat(clear, t.foreground), toggle_hover)),
+                )
+                .with(
+                    variant::OUTLINE,
+                    outline(Paint::new(states(
+                        outlined(flat(clear, t.foreground)),
+                        outlined(toggle_hover),
+                    ))),
+                ),
+                on: Keyed::new(Variant::DEFAULT, Paint::new(states(accented, accented))).with(
+                    variant::OUTLINE,
+                    outline(Paint::new(states(outlined(accented), outlined(accented)))),
+                ),
+                text: Some(t.text_role_at(t.control_weight)),
+                press_shift: 1.0,
+                transition,
+            }
         };
         let checkbox = {
             let box_at = |gap: f32, text| CheckboxMetrics { gap, text };

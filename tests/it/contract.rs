@@ -241,3 +241,35 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
         Color32::from_rgb(4, 5, 6)
     );
 }
+
+/// shadcn's `toggle-variant-outline`: a one-point `border-input` off and on,
+/// `shadow-xs` where the style raises its controls (Vega), while the default
+/// variant stays borderless.
+#[test]
+fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
+    use eggshell_ui::theme::variant::OUTLINE;
+    for &shadcn in ShadcnStyle::ALL {
+        for theme in [Theme::Light, Theme::Dark] {
+            let style = Shadcn::for_theme(theme, shadcn).style();
+            let toggle = &style.toggle;
+            let what = format!("{shadcn:?} {theme:?}");
+            assert_eq!(*toggle.border_width.get(Variant::DEFAULT), 0.0, "{what}");
+            assert_eq!(*toggle.border_width.get(OUTLINE), 1.0, "{what}");
+            for looks in [&toggle.off, &toggle.on] {
+                let outline = looks.get(OUTLINE);
+                assert_eq!(outline.states.rest.border, style.tokens.input, "{what}");
+                assert_eq!(outline.states.focused.border, style.tokens.ring, "{what}");
+                assert_eq!(
+                    outline.shadow.is_some(),
+                    shadcn == ShadcnStyle::Vega,
+                    "{what}: shadow-xs is Vega's alone"
+                );
+                assert_eq!(
+                    outline.states.rest.fill,
+                    looks.get(Variant::DEFAULT).states.rest.fill,
+                    "{what}: the outline fills as the default does"
+                );
+            }
+        }
+    }
+}

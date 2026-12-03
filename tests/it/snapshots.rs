@@ -1227,6 +1227,66 @@ fn form_dark() {
     form_styled(ShadcnStyle::Vega, "form_dark", egui::Theme::Dark);
 }
 
+/// A toggle of the default and of the outline variant, off and on.
+///
+/// ```html
+/// <div class="flex flex-col gap-3 p-4 size-full bg-background text-foreground">
+///   <div class="flex gap-2"><button data-variant="default">Off</button><button aria-pressed="true">On</button></div>
+///   <div class="flex gap-2"><button data-variant="outline">Off</button><button data-variant="outline" aria-pressed="true">On</button></div>
+/// </div>
+/// ```
+fn toggle_variants(b: &mut Builder<'_, '_, ()>, _: &()) {
+    use eggshell_ui::contract::Variant;
+    use eggshell_ui::theme::variant;
+    let t = common::tokens(b.ctx());
+    b.div(
+        tw().flex()
+            .flex_col()
+            .gap(3.0)
+            .p(4.0)
+            .size_full()
+            .bg(t.background)
+            .text(t.foreground),
+        |b| {
+            for kind in [Variant::DEFAULT, variant::OUTLINE] {
+                b.div(tw().flex().gap(2.0), |b| {
+                    for (on, label) in [(false, "Off"), (true, "On")] {
+                        b.toggle((kind.0, on), label, on)
+                            .variant(kind)
+                            .on_change(|_: &mut (), _| {});
+                    }
+                });
+            }
+        },
+    );
+}
+
+/// The toggle variants in `style` and `theme`.
+fn toggle_variants_in(style: ShadcnStyle, name: &str, theme: egui::Theme) {
+    snapshot_themed_in(
+        style,
+        name,
+        Vec2::new(200.0, 120.0),
+        ((), toggle_variants, common::base_text_styled(theme, style)),
+        None,
+        (theme, |_, _| {}),
+    );
+}
+
+#[test]
+fn toggle_variants_light() {
+    toggle_variants_in(
+        ShadcnStyle::Vega,
+        "toggle_variants_light",
+        egui::Theme::Light,
+    );
+}
+
+#[test]
+fn toggle_variants_dark() {
+    toggle_variants_in(ShadcnStyle::Vega, "toggle_variants_dark", egui::Theme::Dark);
+}
+
 fn signup_snapshot(name: &str, size: Vec2, state: signup_form::State) {
     snapshot_themed(
         name,
@@ -1479,6 +1539,24 @@ mod lyra {
     }
 
     #[test]
+    fn toggle_variants_lyra_light() {
+        toggle_variants_in(
+            ShadcnStyle::Lyra,
+            "toggle_variants_lyra_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn toggle_variants_lyra_dark() {
+        toggle_variants_in(
+            ShadcnStyle::Lyra,
+            "toggle_variants_lyra_dark",
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
     fn chat_shell_lyra_light() {
         chat_shell_styled(
             ShadcnStyle::Lyra,
@@ -1536,6 +1614,24 @@ mod nova {
     #[test]
     fn form_nova_dark() {
         form_styled(ShadcnStyle::Nova, "form_nova_dark", egui::Theme::Dark);
+    }
+
+    #[test]
+    fn toggle_variants_nova_light() {
+        toggle_variants_in(
+            ShadcnStyle::Nova,
+            "toggle_variants_nova_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn toggle_variants_nova_dark() {
+        toggle_variants_in(
+            ShadcnStyle::Nova,
+            "toggle_variants_nova_dark",
+            egui::Theme::Dark,
+        );
     }
 
     #[test]

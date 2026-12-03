@@ -266,6 +266,7 @@ fn toggle(b: &mut B<'_, '_>, state: &State, mark: Mark) {
         Face::Empty(mark.name().to_owned()),
         state.marks.contains(&mark),
     )
+    .variant(variant::OUTLINE)
     .children(move |s| s.text(mark.styled(), mark.letter()))
     .on_change(move |state: &mut State, _| state.toggle(mark));
 }
