@@ -80,14 +80,46 @@ impl Part {
     }
 }
 
-/// Writes the menu's names over the rules at the sheet's current layer: an
-/// item of the default variant keeps the generated look, which names only
-/// the destructive one. Naming it says so, for the check that a variant its
-/// parts' rules leave out is a mistake.
+/// Writes the menu's names over the rules at the sheet's current layer: the
+/// shortcut's text ([`shortcut_text`]), and an item of the default variant
+/// keeps the generated look, which names only the destructive one. Naming it
+/// says so, for the check that a variant its parts' rules leave out is a
+/// mistake.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
+    sheet.rule(Part::Shortcut, shortcut_text);
     sheet.rule_when(
         Part::Item,
         When::always().variant(Variant::DEFAULT),
         |t, _| t,
     );
+}
+
+/// A menu shortcut's text over its generated look: Mira's is
+/// `text-[0.625rem]` (`style-mira.css` 406, 570 and 843) on its item's
+/// `relaxed` line, which the importer cannot map yet.
+pub(crate) fn shortcut_text(t: crate::Tw, k: &crate::theme::Tokens) -> crate::Tw {
+    use crate::theme::ShadcnStyle;
+    match k.style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => t,
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => t,
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => {
+            let size = 0.625 * k.text.base.size;
+            t.text_step(
+                crate::contract::TextSize {
+                    size,
+                    line_height: size,
+                }
+                .relaxed(),
+            )
+        }
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => t,
+    }
 }
