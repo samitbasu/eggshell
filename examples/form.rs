@@ -1,9 +1,9 @@
-//! A settings-style form: text fields, switches, selects and a segmented
-//! control, then a toggle-button row and a swatch grid, the patterns that
-//! are built from sensing nodes rather than widgets.
+//! A settings-style form: text fields, switches, selects, a segmented
+//! control and toggle buttons, then a swatch grid, a pattern built from
+//! sensing nodes rather than widgets.
 //!
-//! The controls are the owned ones of `eggshell_ui::owned` (select, switch,
-//! button), and the text fields are `text_field` leaves. A control marked
+//! The controls are the owned ones of `eggshell_ui::owned` (text field,
+//! select, switch, toggle, button), so they take the selected style's look. A control marked
 //! disabled is drawn in the style's disabled colours: the beta switch, the
 //! region select and Save until the form can be saved.
 //! Tab visits the controls top to bottom, skipping what is inert; Enter or
@@ -12,6 +12,7 @@
 use eggshell_examples::common;
 
 use eggshell_ui::owned::Enablement;
+use eggshell_ui::owned::button::Face;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::variant;
@@ -183,18 +184,26 @@ impl State {
     }
 }
 
-/// A form row: the label on the left, the control beside it.
+/// A form row: the label on the left, centred on the first line of
+/// controls beside it, which are as tall as the style's controls.
 ///
 /// ```html
 /// <div class="flex items-start gap-4">
-///   <label class="w-28 shrink-0 pt-1 text-muted-foreground">Name</label>
+///   <label class="flex items-center h-(--control-height) w-28 shrink-0 text-muted-foreground">Name</label>
 ///   <div class="grow min-w-0">…</div>
 /// </div>
 /// ```
 fn row<'f>(b: &mut B<'_, 'f>, label: &str, control: impl FnOnce(&mut B<'_, 'f>)) {
-    let muted = common::tokens(b.ctx()).muted_foreground;
+    let t = common::tokens(b.ctx());
     b.div(tw().flex().items_start().gap(4.0), |b| {
-        b.text(tw().w_px(112.0).shrink_0().pt(1.0).text(muted), label);
+        b.div(
+            tw().flex()
+                .items_center()
+                .h_px(t.control_height())
+                .w_px(112.0)
+                .shrink_0(),
+            |b| b.text(tw().text(t.muted_foreground), label),
+        );
         b.div(tw().grow().min_w_0(), control);
     });
 }
@@ -249,43 +258,23 @@ fn switch(
 /// A toggle button: pressed while its mark is on, independent of the others.
 ///
 /// ```html
-/// <button aria-pressed="true" class="flex items-center justify-center size-8 rounded-md border border-input
-///   bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50">B</button>
+/// <button data-slot="toggle" aria-pressed="true">B</button>
 /// ```
 fn toggle(b: &mut B<'_, '_>, state: &State, mark: Mark) {
-    let on = state.marks.contains(&mark);
-    let t = common::tokens(b.ctx());
-    let look = tw()
-        .flex()
-        .items_center()
-        .justify_center()
-        .size_px(32.0)
-        .rounded_px(f32::from(t.radius_md()))
-        .border(1.0)
-        .border_color(t.input)
-        .focus(|p| p.ring(3.0, common::ring(&t)));
-    let look = if on {
-        look.bg(t.accent).text(t.accent_foreground)
-    } else {
-        look.hover(|p| p.bg(t.accent))
-    };
-    b.div_id(Preferences::Mark(mark), look, |b| {
-        b.text(mark.styled(), mark.letter())
-    })
-    .draw(move |state: &mut State, ui| {
-        let response = ui.node_response();
-        if response.clicked() {
-            state.toggle(mark);
-        }
-        response
-            .widget_info(|| WidgetInfo::selected(Role::CheckBox, ui.is_enabled(), on, mark.name()));
-    });
+    b.toggle(
+        Preferences::Mark(mark),
+        Face::Empty(mark.name().to_owned()),
+        state.marks.contains(&mark),
+    )
+    .variant(variant::OUTLINE)
+    .children(move |s| s.text(mark.styled(), mark.letter()))
+    .on_change(move |state: &mut State, _| state.toggle(mark));
 }
 
 /// A swatch: a coloured square that is ringed while it is the accent.
 ///
 /// ```html
-/// <div role="radio" aria-checked="true" class="h-8 rounded-md border-2 border-foreground bg-[#7fa8d0]
+/// <div role="radio" aria-checked="true" class="h-8 rounded-(--control-radius) border-2 border-foreground bg-[#7fa8d0]
 ///   focus-visible:ring-[3px] focus-visible:ring-ring/50"></div>
 /// ```
 fn swatch(b: &mut B<'_, '_>, state: &State, swatch: Swatch) {
@@ -299,11 +288,11 @@ fn swatch(b: &mut B<'_, '_>, state: &State, swatch: Swatch) {
     b.div_id(
         Preferences::Accent(swatch.name),
         tw().h_px(32.0)
-            .rounded_px(f32::from(t.radius_md()))
+            .rounded_px(f32::from(t.radius_control()))
             .bg(swatch.color)
             .border(2.0)
             .border_color(edge)
-            .focus(|p| p.ring(3.0, common::ring(&t))),
+            .focus(|p| p.ring(t.ring_width, common::ring(&t))),
         |_| {},
     )
     .draw(move |state: &mut State, ui| {
