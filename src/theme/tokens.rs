@@ -372,6 +372,7 @@ impl Tokens {
             ControlRadius::Md => self.radius_md(),
             ControlRadius::Lg => self.radius_lg(),
             ControlRadius::Xl2 => corner(self.radius.xl2()),
+            ControlRadius::Xl4 => corner(self.radius.xl4()),
         }
     }
 
@@ -379,7 +380,7 @@ impl Tokens {
     pub fn radius_control_small(&self) -> u8 {
         match self.control_radius {
             ControlRadius::Md | ControlRadius::Lg => self.radius_md(),
-            ControlRadius::Xl2 => self.radius_control(),
+            ControlRadius::Xl2 | ControlRadius::Xl4 => self.radius_control(),
         }
     }
 

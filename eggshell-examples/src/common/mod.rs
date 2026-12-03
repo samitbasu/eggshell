@@ -56,7 +56,7 @@ pub fn tokens(ctx: &Context) -> Tokens {
 }
 
 /// The shadcn style and palette the examples are drawn in, kept in the
-/// context so that [`style_toggle`] can change the style while they run. Stored
+/// context so that [`style_select`] can change the style while they run. Stored
 /// as a tuple of the preset crate's types so that every copy of this module
 /// (each example includes it) shares one entry.
 #[derive(Clone, Copy)]
@@ -438,18 +438,24 @@ where
         .on_change_with(|_: &mut A, ctx, preference| ctx.set_theme(preference));
 }
 
-/// The Vega and Lyra choices as the preset's tab list. The choice lives in
+/// The enabled styles as a select showing the current one, named "Style": a
+/// select keeps its width however many styles there are. The choice lives in
 /// the context, where [`style`] reads it.
-pub fn style_toggle<A, K>(b: &mut Builder<'_, '_, A>, key: K)
+///
+/// ```html
+/// <select class="cn-select-trigger" aria-label="Style"><option>Vega</option> …</select>
+/// ```
+pub fn style_select<A, K>(b: &mut Builder<'_, '_, A>, key: K)
 where
     A: 'static,
     K: eggshell_ui::Key,
 {
-    b.segmented(
+    b.select(
         key,
         style_of(b.ctx()),
         ShadcnStyle::ALL.iter().map(|&style| (style, style.name())),
     )
+    .named("Style")
     .on_change_with(|_: &mut A, ctx, style| {
         choose(
             ctx,
@@ -461,11 +467,12 @@ where
     });
 }
 
-/// The strip every example shows along its top edge, with the style and
-/// theme toggles at its right: for examples that run their own eframe loop.
+/// The strip every example shows along its top edge, with the style select
+/// and the theme toggle at its right: for examples that run their own eframe
+/// loop.
 ///
 /// ```html
-/// <header class="flex items-center justify-end h-11 px-3 bg-background border-b border-border">…toggle…</header>
+/// <header class="flex items-center justify-end h-11 px-3 bg-background border-b border-border">…select, toggle…</header>
 /// ```
 pub struct ThemeBar {
     layout: LayoutState,
@@ -508,7 +515,7 @@ impl ThemeBar {
                                 .text(t.foreground),
                             |b| {
                                 b.div(tw().flex().items_center().gap(3.0), |b| {
-                                    style_toggle(b, "style");
+                                    style_select(b, "style");
                                     theme_toggle(b, "theme");
                                 });
                             },

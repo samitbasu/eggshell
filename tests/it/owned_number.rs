@@ -319,6 +319,7 @@ fn the_halo_is_shadcns_per_style_in_the_ring_colour_at_half() {
     for (style, width) in [
         (ShadcnStyle::Vega, 4.0),
         (ShadcnStyle::Nova, 3.0),
+        (ShadcnStyle::Maia, 4.0),
         (ShadcnStyle::Lyra, 1.0),
         (ShadcnStyle::Rhea, 4.0),
     ] {
