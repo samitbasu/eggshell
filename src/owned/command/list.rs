@@ -747,8 +747,9 @@ fn combobox_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
     });
 }
 
-/// Writes the command palette's recorded exceptions: its dialog's box and
-/// its group headings, which shadcn draws through classes the generated
+/// Writes the command palette's recorded exceptions: its dialog's box, its
+/// shortcut's text ([`shortcut_text`](crate::owned::menu::shortcut_text))
+/// and its group headings, which shadcn draws through classes the generated
 /// look does not carry, in the palette's colours from `style`.
 pub(crate) fn write_exceptions(style: &mut crate::Style) {
     let popover = Popover::of(style);
@@ -759,5 +760,6 @@ pub(crate) fn write_exceptions(style: &mut crate::Style) {
         .rule_under(Part::Dialog, move |_, _| dialog_box(&popover))
         .rule_under(Part::GroupHeading, move |_, _| {
             heading_from(padding_x, role.clone(), &rows, Place::First)
-        });
+        })
+        .rule(Part::Shortcut, crate::owned::menu::shortcut_text);
 }

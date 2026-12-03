@@ -382,6 +382,17 @@ pub struct TextSize {
     pub line_height: f32,
 }
 
+impl TextSize {
+    /// `text-<size>/relaxed`: this size on `leading-relaxed`'s line, 1.625
+    /// times the size.
+    pub(crate) fn relaxed(self) -> Self {
+        Self {
+            line_height: 1.625 * self.size,
+            ..self
+        }
+    }
+}
+
 /// TODO(prose): the points one spacing unit is, Tailwind's `--spacing`: `p-4` is four of them.
 ///
 /// Construction clamps to zero and above; NaN becomes [`Spacing::DEFAULT`].
@@ -1902,7 +1913,7 @@ impl Style {
 
     /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
-        #[cfg(feature = "style-nova")]
+        #[cfg(any(feature = "style-nova", feature = "style-mira"))]
         crate::owned::button::write_exceptions(&mut self.sheet);
         crate::owned::input::write_exceptions(&mut self.sheet, &self.input);
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
