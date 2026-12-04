@@ -973,9 +973,15 @@ impl<A> Walk<'_, A> {
                 State::Highlighted => node.is_item() && hovering == Some(Hovering::Over),
                 State::Focus => response.is_some_and(Response::has_focus),
                 State::FocusWithin => node.id().is_some_and(|id| self.shell.focus_within(id)),
-                State::Active => {
-                    response.is_some_and(|r| r.hovered() && r.is_pointer_button_down_on())
-                }
+                // Not `hovered()`: egui reports no hover while another widget
+                // holds the drag, and a touch's press inside a scroll container
+                // gives the drag to the container from the start. As `:active`
+                // on a phone, the press shows until the touch becomes a scroll.
+                State::Active => response.is_some_and(|r| {
+                    r.is_pointer_button_down_on()
+                        && r.contains_pointer()
+                        && !scroll::touch_scrolling(self.ui.ctx())
+                }),
                 State::DragAccepts => stakes.accepts,
                 State::DragOver => stakes.over,
                 State::DragLifted => stakes.lifted,

@@ -12,6 +12,8 @@ use crate::support::{self, Rig, rect_of};
 const VIEWPORT: Vec2 = vec2(200.0, 300.0);
 const LEAD: f32 = 220.0;
 const CONTENT: f32 = 2000.0;
+const IDLE: Color32 = Color32::from_rgb(20, 20, 20);
+const PRESSED: Color32 = Color32::from_rgb(220, 20, 20);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Start {
@@ -19,6 +21,8 @@ enum Start {
     Button,
     Field,
     Slider,
+    /// A box that paints `active:` while pressed.
+    Pressable,
 }
 
 struct App {
@@ -43,6 +47,14 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         s.text_field("ctl", app.text.clone())
                             .named("Field")
                             .on_change(|app: &mut App, text| app.text = text);
+                    }
+                    Start::Pressable => {
+                        s.div_id(
+                            "ctl",
+                            tw().h_px(40.0).bg(IDLE).active(|p| p.bg(PRESSED)),
+                            |_| {},
+                        )
+                        .on_click(|app: &mut App| app.clicks += 1);
                     }
                     Start::Slider => {
                         s.slider("ctl", app.value, 0.0..=100.0)
@@ -238,15 +250,17 @@ fn drag_pressed(
     }
 }
 
-fn rect_of_control(h: &H) -> egui::Rect {
-    let path = h
-        .state()
+fn control_path(h: &H) -> String {
+    h.state()
         .nodes
         .iter()
         .map(|(path, _)| path.clone())
         .find(|path| path.ends_with("\"ctl\"") || path.contains("\"ctl\"/"))
-        .expect("the control was laid out");
-    rect_of(h, &path)
+        .expect("the control was laid out")
+}
+
+fn rect_of_control(h: &H) -> egui::Rect {
+    rect_of(h, &control_path(h))
 }
 
 const DISTANCES: [f32; 3] = [10.0, 50.0, 200.0];
@@ -344,6 +358,65 @@ fn a_tap_on_a_button_with_the_first_touch_of_a_session_clicks_it() {
     finger_down(&mut h, at);
     finger_up(&mut h, at);
     h.run_steps(2);
+    assert_eq!(h.state().app.clicks, 1);
+}
+
+fn fill_of_control(h: &H) -> Option<Color32> {
+    support::fill_of(h, &control_path(h))
+}
+
+#[test]
+fn a_held_touch_on_a_control_in_a_scroll_container_paints_it_pressed() {
+    for warm in [false, true] {
+        let mut h = harness(Start::Pressable);
+        if warm {
+            let tap = Pos2::new(150.0, 100.0);
+            finger_down(&mut h, tap);
+            finger_up(&mut h, tap);
+            h.run_steps(4);
+        }
+        let at = rect_of_control(&h).center();
+        assert_eq!(fill_of_control(&h), Some(IDLE), "warm: {warm}");
+        finger_down(&mut h, at);
+        h.run_steps(3);
+        assert_eq!(fill_of_control(&h), Some(PRESSED), "warm: {warm}");
+        finger_up(&mut h, at);
+        h.run_steps(2);
+        assert_eq!(fill_of_control(&h), Some(IDLE), "warm: {warm}");
+        assert_eq!(h.state().app.clicks, 1, "warm: {warm}");
+    }
+}
+
+#[test]
+fn a_touch_that_scrolls_from_a_control_drops_its_pressed_look() {
+    let mut h = harness(Start::Pressable);
+    let at = rect_of_control(&h).center();
+    finger_down(&mut h, at);
+    h.run_steps(2);
+    assert_eq!(fill_of_control(&h), Some(PRESSED), "precondition: pressed");
+    for travelled in [10.0, 20.0, 30.0] {
+        finger_move(&mut h, Pos2::new(at.x, at.y - travelled));
+    }
+    h.step();
+    assert!(offset(&h) > 0.0, "precondition: the content scrolled");
+    assert_eq!(fill_of_control(&h), Some(IDLE));
+    finger_up(&mut h, Pos2::new(at.x, at.y - 30.0));
+    h.run_steps(2);
+    assert_eq!(h.state().app.clicks, 0);
+}
+
+#[test]
+fn a_mouse_press_on_a_control_in_a_scroll_container_paints_it_pressed() {
+    let mut h = harness(Start::Pressable);
+    let at = rect_of_control(&h).center();
+    h.input_mut().events.push(Event::PointerMoved(at));
+    h.step();
+    frame(&mut h, [primary(at, true)]);
+    h.run_steps(2);
+    assert_eq!(fill_of_control(&h), Some(PRESSED));
+    frame(&mut h, [primary(at, false)]);
+    h.run_steps(2);
+    assert_eq!(fill_of_control(&h), Some(IDLE));
     assert_eq!(h.state().app.clicks, 1);
 }
 
