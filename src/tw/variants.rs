@@ -233,7 +233,7 @@ impl super::BoxTw {
 pub struct Paint {
     background: Option<Color32>,
     text: Option<Color32>,
-    border: Option<Color32>,
+    border: Sides<Option<Color32>>,
     ring: Option<Ring>,
     ring_placement: Option<RingPlacement>,
     shadow: Option<Shadow>,
@@ -257,7 +257,45 @@ impl Paint {
 
     /// `border-<color>`: every side.
     pub fn border_color(mut self, color: impl Into<Color32>) -> Self {
-        self.border = Some(color.into());
+        self.border = Sides::all(Some(color.into()));
+        self
+    }
+
+    /// `border-x-<color>`: left and right.
+    pub fn border_x_color(mut self, color: impl Into<Color32>) -> Self {
+        let color = Some(color.into());
+        (self.border.left, self.border.right) = (color, color);
+        self
+    }
+
+    /// `border-y-<color>`: top and bottom.
+    pub fn border_y_color(mut self, color: impl Into<Color32>) -> Self {
+        let color = Some(color.into());
+        (self.border.top, self.border.bottom) = (color, color);
+        self
+    }
+
+    /// `border-t-<color>`.
+    pub fn border_t_color(mut self, color: impl Into<Color32>) -> Self {
+        self.border.top = Some(color.into());
+        self
+    }
+
+    /// `border-r-<color>`.
+    pub fn border_r_color(mut self, color: impl Into<Color32>) -> Self {
+        self.border.right = Some(color.into());
+        self
+    }
+
+    /// `border-b-<color>`.
+    pub fn border_b_color(mut self, color: impl Into<Color32>) -> Self {
+        self.border.bottom = Some(color.into());
+        self
+    }
+
+    /// `border-l-<color>`.
+    pub fn border_l_color(mut self, color: impl Into<Color32>) -> Self {
+        self.border.left = Some(color.into());
         self
     }
 
@@ -327,7 +365,12 @@ impl Paint {
         Self {
             background: other.background.or(self.background),
             text: other.text.or(self.text),
-            border: other.border.or(self.border),
+            border: Sides {
+                top: other.border.top.or(self.border.top),
+                right: other.border.right.or(self.border.right),
+                bottom: other.border.bottom.or(self.border.bottom),
+                left: other.border.left.or(self.border.left),
+            },
             ring: other.ring.or(self.ring),
             ring_placement: other.ring_placement.or(self.ring_placement),
             shadow: other.shadow.or(self.shadow),
@@ -350,14 +393,13 @@ impl Paint {
             (from, None) => from,
         };
         let sides = look.paint.border_colors;
-        let border = |side: Option<Color32>| blend(side, self.border);
         let paint = BoxPaint {
             background: blend(look.paint.background, self.background),
             border_colors: Sides {
-                top: border(sides.top),
-                right: border(sides.right),
-                bottom: border(sides.bottom),
-                left: border(sides.left),
+                top: blend(sides.top, self.border.top),
+                right: blend(sides.right, self.border.right),
+                bottom: blend(sides.bottom, self.border.bottom),
+                left: blend(sides.left, self.border.left),
             },
             ring: self.ring.filter(|_| switched).or(look.paint.ring),
             ring_placement: self
@@ -618,9 +660,12 @@ impl VariantData {
 }
 
 impl Tw {
-    /// The border colour the `state` variant gives, if it does.
-    pub(crate) fn variant_border(&self, state: State) -> Option<Color32> {
-        self.variants.get(state)?.border
+    /// The border colour of each side the `state` variant gives, where it
+    /// does.
+    pub(crate) fn variant_border(&self, state: State) -> Sides<Option<Color32>> {
+        self.variants
+            .get(state)
+            .map_or_else(Sides::default, |paint| paint.border)
     }
 
     /// The ring the `state` variant gives, if it does.

@@ -549,6 +549,10 @@ impl Classifier<'_> {
                     "fill" => Ok(Leaf::Call(format!(".bg({c})"))),
                     "text" => Ok(Leaf::Call(format!(".text({c})"))),
                     "border" => Ok(Leaf::Call(format!(".border_color({c})"))),
+                    side if side.starts_with("border-") => Ok(Leaf::Call(format!(
+                        ".{}_color({c})",
+                        side.replace('-', "_")
+                    ))),
                     "ring" => Ok(Leaf::RingColor(c)),
                     other => Err(format!("no `Tw` method for the {other}")),
                 }
@@ -1541,6 +1545,11 @@ mod tests {
             assert_eq!(one(c, "tracking-wider"), ".tracking(Tracking::em(0.05))");
             assert_eq!(one(c, "tracking-wide"), ".tracking(Tracking::em(0.025))");
             assert_eq!(one(c, "tracking-normal"), ".tracking(Tracking::ZERO)");
+            assert_eq!(one(c, "border-b-ring"), ".border_b_color(k.ring)");
+            assert_eq!(
+                one(c, "focus-visible:border-b-ring"),
+                ".focus(|p| p.border_b_color(k.ring))"
+            );
         });
     }
 

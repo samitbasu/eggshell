@@ -25,8 +25,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 995, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 995, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 995, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 995, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 995, "gap-1.5")
             .gap(1.5)
             .from(SERA, 995, "rounded-none")
@@ -71,6 +75,11 @@ pub(crate) fn light(s: &mut Sheet) {
         t
             .from(SERA, 995, "data-placeholder:text-muted-foreground")
             .text(k.muted_foreground)
+    });
+    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 995, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
     });
     s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
         t
@@ -200,10 +209,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1023  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-sera.css:1023  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-sera.css:1035  scroll-my-1.5 (no `Tw` method for `scroll-my-1.5`)
-    // unmapped: registry/styles/style-sera.css:995  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:995  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:995  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
-    // unmapped: registry/styles/style-sera.css:995  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:995  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }
 
@@ -221,8 +226,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 995, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 995, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 995, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 995, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 995, "gap-1.5")
             .gap(1.5)
             .from(SERA, 995, "rounded-none")
@@ -267,6 +276,13 @@ pub(crate) fn dark(s: &mut Sheet) {
         t
             .from(SERA, 995, "data-placeholder:text-muted-foreground")
             .text(k.muted_foreground)
+    });
+    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 995, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+            .from(SERA, 995, "dark:aria-invalid:border-b-destructive/50")
+            .border_b_color(k.destructive.gamma_multiply(0.5))
     });
     s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
         t
@@ -396,9 +412,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1023  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-sera.css:1023  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-sera.css:1035  scroll-my-1.5 (no `Tw` method for `scroll-my-1.5`)
-    // unmapped: registry/styles/style-sera.css:995  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:995  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:995  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
-    // unmapped: registry/styles/style-sera.css:995  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:995  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }

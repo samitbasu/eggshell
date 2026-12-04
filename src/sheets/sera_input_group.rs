@@ -23,8 +23,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 669, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 669, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 669, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 669, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 669, "h-10")
             .h(10.0)
             .from(SERA, 669, "border")
@@ -53,6 +57,13 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 121, "flex-1")
             .flex_1()
     });
+    s.rule_when(Input, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 669, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+            .from(SERA, 1429, "aria-invalid:ring-0")
+            .ring(0.0, k.ring) /* no ring colour */
+    });
     s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
@@ -60,19 +71,18 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT, 10, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Input, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 1429, "aria-invalid:ring-0")
-            .ring(0.0, k.ring) /* no ring colour */
-    });
     s.replace(Textarea, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
             .from(SERA, 1325, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 1325, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 1325, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 1325, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 1325, "rounded-none")
             .rounded_px(0.0)
             .from(SERA, 1325, "border")
@@ -105,15 +115,17 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 134, "flex-1")
             .flex_1()
     });
+    s.rule_when(Textarea, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 1325, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+            .from(SERA, 1433, "aria-invalid:ring-0")
+            .ring(0.0, k.ring) /* no ring colour */
+    });
     s.rule_when(Textarea, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(TEXTAREA, 9, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Textarea, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 1433, "aria-invalid:ring-0")
-            .ring(0.0, k.ring) /* no ring colour */
     });
     s.replace(Addon, |t, k| {
         t
@@ -225,8 +237,16 @@ pub(crate) fn light(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 1385, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 1385, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 1385, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
+            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_b_color(k.ring))
+            .from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
+            .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_b_color(k.ring))
+            .from(SERA, 1385, "has-[[data-slot][aria-invalid=true]]:border-b-destructive")
+            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive))
             .from(SERA, 1385, "h-10")
             .h(10.0)
             .from(SERA, 1385, "rounded-none")
@@ -290,18 +310,10 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  field-sizing-content (no `Tw` method for `field-sizing-content`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  placeholder:text-muted-foreground (variant `placeholder:`)
-    // unmapped: registry/styles/style-sera.css:1325  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:1325  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:1325  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
-    // unmapped: registry/styles/style-sera.css:1325  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:1325  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/styles/style-sera.css:1325  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
-    // unmapped: registry/styles/style-sera.css:1385  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:1385  dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
     // unmapped: registry/styles/style-sera.css:1385  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`*:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-sera.css:1385  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`*:`) under `has`, which sets box classes only)
-    // unmapped: registry/styles/style-sera.css:1385  has-[[data-slot=input-group-control]:focus-visible]:border-b-ring (no `Tw` method for `border-b-ring`)
-    // unmapped: registry/styles/style-sera.css:1385  has-[[data-slot][aria-invalid=true]]:border-b-destructive (no `Tw` method for `border-b-destructive`)
     // unmapped: registry/styles/style-sera.css:1385  has-[textarea]:rounded-none (variant `has-[textarea]:`)
     // unmapped: registry/styles/style-sera.css:1385  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-sera.css:1385  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
@@ -316,13 +328,9 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1405  group-has-[>input]/input-group:pb-3.5 (variant `group-has-[>input]/input-group:`)
     // unmapped: registry/styles/style-sera.css:1429  group-has-[>[data-align=inline-end]]/input-group:pr-2 (variant `group-has-[>[data-align=inline-end]]/input-group:`)
     // unmapped: registry/styles/style-sera.css:1429  group-has-[>[data-align=inline-start]]/input-group:pl-2 (variant `group-has-[>[data-align=inline-start]]/input-group:`)
-    // unmapped: registry/styles/style-sera.css:669  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:669  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:669  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
     // unmapped: registry/styles/style-sera.css:669  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:h-7 (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:text-sm (variant `file:`)
-    // unmapped: registry/styles/style-sera.css:669  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:669  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }
 
@@ -335,8 +343,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 669, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 669, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 669, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 669, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 669, "h-10")
             .h(10.0)
             .from(SERA, 669, "border")
@@ -367,6 +379,15 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 1429, "dark:bg-transparent")
             .bg(Color32::TRANSPARENT)
     });
+    s.rule_when(Input, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 669, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+            .from(SERA, 1429, "aria-invalid:ring-0")
+            .ring(0.0, k.ring) /* no ring colour */
+            .from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
+            .border_b_color(k.destructive.gamma_multiply(0.5))
+    });
     s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
@@ -374,19 +395,18 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(INPUT, 10, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Input, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 1429, "aria-invalid:ring-0")
-            .ring(0.0, k.ring) /* no ring colour */
-    });
     s.replace(Textarea, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
             .from(SERA, 1325, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 1325, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 1325, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 1325, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 1325, "rounded-none")
             .rounded_px(0.0)
             .from(SERA, 1325, "border")
@@ -421,15 +441,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 1433, "dark:bg-transparent")
             .bg(Color32::TRANSPARENT)
     });
+    s.rule_when(Textarea, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 1325, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+            .from(SERA, 1433, "aria-invalid:ring-0")
+            .ring(0.0, k.ring) /* no ring colour */
+            .from(SERA, 1325, "dark:aria-invalid:border-b-destructive/50")
+            .border_b_color(k.destructive.gamma_multiply(0.5))
+    });
     s.rule_when(Textarea, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(TEXTAREA, 9, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Textarea, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 1433, "aria-invalid:ring-0")
-            .ring(0.0, k.ring) /* no ring colour */
     });
     s.replace(Addon, |t, k| {
         t
@@ -541,8 +565,16 @@ pub(crate) fn dark(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 1385, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 1385, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 1385, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
+            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_b_color(k.ring))
+            .from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
+            .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_b_color(k.ring))
+            .from(SERA, 1385, "has-[[data-slot][aria-invalid=true]]:border-b-destructive")
+            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive))
             .from(SERA, 1385, "h-10")
             .h(10.0)
             .from(SERA, 1385, "rounded-none")
@@ -572,6 +604,8 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(INPUT_GROUP, 17, "items-center")
             .items_center()
         // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+            .from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
+            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
     });
     s.replace(Text, |t, k| {
         t
@@ -606,18 +640,10 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  field-sizing-content (no `Tw` method for `field-sizing-content`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  placeholder:text-muted-foreground (variant `placeholder:`)
-    // unmapped: registry/styles/style-sera.css:1325  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:1325  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:1325  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
-    // unmapped: registry/styles/style-sera.css:1325  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:1325  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/styles/style-sera.css:1325  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
-    // unmapped: registry/styles/style-sera.css:1385  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:1385  dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
     // unmapped: registry/styles/style-sera.css:1385  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`*:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-sera.css:1385  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`*:`) under `has`, which sets box classes only)
-    // unmapped: registry/styles/style-sera.css:1385  has-[[data-slot=input-group-control]:focus-visible]:border-b-ring (no `Tw` method for `border-b-ring`)
-    // unmapped: registry/styles/style-sera.css:1385  has-[[data-slot][aria-invalid=true]]:border-b-destructive (no `Tw` method for `border-b-destructive`)
     // unmapped: registry/styles/style-sera.css:1385  has-[textarea]:rounded-none (variant `has-[textarea]:`)
     // unmapped: registry/styles/style-sera.css:1385  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-sera.css:1385  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
@@ -632,12 +658,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1405  group-has-[>input]/input-group:pb-3.5 (variant `group-has-[>input]/input-group:`)
     // unmapped: registry/styles/style-sera.css:1429  group-has-[>[data-align=inline-end]]/input-group:pr-2 (variant `group-has-[>[data-align=inline-end]]/input-group:`)
     // unmapped: registry/styles/style-sera.css:1429  group-has-[>[data-align=inline-start]]/input-group:pl-2 (variant `group-has-[>[data-align=inline-start]]/input-group:`)
-    // unmapped: registry/styles/style-sera.css:669  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:669  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:669  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
     // unmapped: registry/styles/style-sera.css:669  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:h-7 (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:text-sm (variant `file:`)
-    // unmapped: registry/styles/style-sera.css:669  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:669  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }

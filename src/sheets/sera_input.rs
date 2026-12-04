@@ -19,8 +19,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 669, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 669, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 669, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 669, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 669, "h-10")
             .h(10.0)
             .from(SERA, 669, "border")
@@ -39,6 +43,11 @@ pub(crate) fn light(s: &mut Sheet) {
             .min_w_0()
         // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     });
+    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 669, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+    });
     s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
@@ -52,13 +61,9 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:inline-flex (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:text-foreground (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  placeholder:text-muted-foreground (variant `placeholder:`)
-    // unmapped: registry/styles/style-sera.css:669  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:669  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:669  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
     // unmapped: registry/styles/style-sera.css:669  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:h-7 (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:text-sm (variant `file:`)
-    // unmapped: registry/styles/style-sera.css:669  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:669  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }
 
@@ -71,8 +76,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .border_color(k.border)
             .from(SERA, 669, "border-transparent")
             .border_color(Color32::TRANSPARENT)
+            .from(SERA, 669, "border-b-input")
+            .border_b_color(k.input)
             .from(SERA, 669, "bg-transparent")
             .bg(Color32::TRANSPARENT)
+            .from(SERA, 669, "focus-visible:border-b-ring")
+            .focus(|p| p.border_b_color(k.ring))
             .from(SERA, 669, "h-10")
             .h(10.0)
             .from(SERA, 669, "border")
@@ -91,6 +100,13 @@ pub(crate) fn dark(s: &mut Sheet) {
             .min_w_0()
         // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     });
+    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+        t
+            .from(SERA, 669, "aria-invalid:border-b-destructive")
+            .border_b_color(k.destructive)
+            .from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
+            .border_b_color(k.destructive.gamma_multiply(0.5))
+    });
     s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
@@ -104,12 +120,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:inline-flex (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:text-foreground (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  placeholder:text-muted-foreground (variant `placeholder:`)
-    // unmapped: registry/styles/style-sera.css:669  aria-invalid:border-b-destructive (no `Tw` method for `border-b-destructive`)
-    // unmapped: registry/styles/style-sera.css:669  border-b-input (no `Tw` method for `border-b-input`)
-    // unmapped: registry/styles/style-sera.css:669  dark:aria-invalid:border-b-destructive/50 (no `Tw` method for `border-b-destructive/50`)
     // unmapped: registry/styles/style-sera.css:669  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:h-7 (variant `file:`)
     // unmapped: registry/styles/style-sera.css:669  file:text-sm (variant `file:`)
-    // unmapped: registry/styles/style-sera.css:669  focus-visible:border-b-ring (no `Tw` method for `border-b-ring`)
     // unmapped: registry/styles/style-sera.css:669  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }

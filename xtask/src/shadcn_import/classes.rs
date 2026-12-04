@@ -521,6 +521,12 @@ impl Classifier<'_> {
         for (prefix, what) in [
             ("bg-", "fill"),
             ("text-", "text"),
+            ("border-t-", "border-t"),
+            ("border-r-", "border-r"),
+            ("border-b-", "border-b"),
+            ("border-l-", "border-l"),
+            ("border-x-", "border-x"),
+            ("border-y-", "border-y"),
             ("border-", "border"),
             ("ring-", "ring"),
             ("fill-", "icon fill"),

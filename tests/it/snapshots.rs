@@ -1098,7 +1098,7 @@ fn owned_section_in(
         .map(|(_, rect)| rect.bottom())
         .fold(0.0, f32::max);
     // Sera's `h-10` buttons outgrow the window, as they do in shadcn's
-    // reference at the same size.
+    // reference at the same size (#566).
     let fits = bottom <= controls_gallery::WINDOW.y
         || (style == ShadcnStyle::Sera && section == controls_gallery::Section::Buttons);
     assert!(

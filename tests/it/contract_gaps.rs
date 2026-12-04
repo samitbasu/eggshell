@@ -1126,3 +1126,51 @@ fn the_selected_cell_draws_its_own_weight_and_the_others_keep_the_base() {
         "Light is the selected cell"
     );
 }
+
+fn underlined_field(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().w_px(200.0), |b| {
+        b.text_field("field", "Text")
+            .named("Field")
+            .on_change(|_: &mut App, _| {});
+    });
+}
+
+/// The colour of the one-point rule painted along `field`'s top or bottom
+/// edge, if one is.
+fn rule_along(d: &Harn, field: Rect, bottom: bool) -> Option<Color32> {
+    let edge = if bottom {
+        field.max.y
+    } else {
+        field.min.y + 1.0
+    };
+    shapes(d).into_iter().find_map(|shape| match shape {
+        Shape::Rect(r)
+            if (r.rect.height() - 1.0).abs() < 0.01
+                && (r.rect.max.y - edge).abs() < 0.01
+                && r.rect.width() > field.width() / 2.0
+                && field.expand(1.0).contains_rect(r.rect) =>
+        {
+            Some(r.fill)
+        }
+        _ => None,
+    })
+}
+
+/// shadcn's Sera field: `border-transparent border-b-input
+/// focus-visible:border-b-ring` (`style-sera.css` 669), a rule under the
+/// text that takes the ring colour with focus, and none over it.
+#[test]
+fn a_sera_field_is_an_underline_that_takes_the_ring_colour_with_focus() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let mut d = harness_with(theme, ShadcnStyle::Sera, |_| {}, underlined_field);
+        let tokens = d.app().style.tokens.clone();
+        assert_ne!(tokens.input, tokens.ring, "precondition");
+        let field = d.rect(Target::suffix("/\"field\""));
+        assert_eq!(rule_along(&d, field, true), Some(tokens.input), "{theme:?}");
+        assert_eq!(rule_along(&d, field, false), None, "{theme:?}");
+        d.click(Target::suffix("/\"field\""));
+        d.frames(14);
+        assert_eq!(rule_along(&d, field, true), Some(tokens.ring), "{theme:?}");
+        assert_eq!(rule_along(&d, field, false), None, "{theme:?}");
+    }
+}

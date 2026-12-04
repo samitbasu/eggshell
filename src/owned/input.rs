@@ -10,7 +10,7 @@ use egui::{Color32, Vec2};
 use crate::contract::{InputStyle, Size, Spacing};
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::Tokens;
-use crate::{Aria, Match, Tw};
+use crate::{Aria, Match, Sides, Tw};
 
 /// TODO(prose): the anatomy of a text field: shadcn's `input`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -244,12 +244,12 @@ pub(crate) const INLINE_START: &str = "inline-start";
 pub(crate) const INLINE_END: &str = "inline-end";
 
 /// What a text field's own frame is drawn with, read from the sheet. A
-/// state the sheet gives no border keeps the rest border.
+/// side a state's border leaves out keeps its rest colour.
 pub(crate) struct Frame {
     pub fill: Option<Color32>,
-    pub rest: Option<Color32>,
-    pub hover: Option<Color32>,
-    pub focused: Option<Color32>,
+    pub rest: Sides<Option<Color32>>,
+    pub hover: Sides<Option<Color32>>,
+    pub focused: Sides<Option<Color32>>,
     pub text: Option<Color32>,
     pub border_width: f32,
     pub radius: u8,
@@ -264,7 +264,13 @@ impl Frame {
         use crate::tw::State;
         let width = classes.style().border.left.into_raw();
         let layout = classes.style_at(spacing);
-        let rest = classes.paint.border_colors.top;
+        let rest = classes.paint.border_colors;
+        let over = |state: Sides<Option<Color32>>| Sides {
+            top: state.top.or(rest.top),
+            right: state.right.or(rest.right),
+            bottom: state.bottom.or(rest.bottom),
+            left: state.left.or(rest.left),
+        };
         Self {
             height: length_px(layout.size.height.into_raw()),
             padding: Vec2::new(
@@ -273,11 +279,53 @@ impl Frame {
             ),
             fill: classes.paint.background,
             rest,
-            hover: classes.variant_border(State::Hover).or(rest),
-            focused: classes.variant_border(State::Focus).or(rest),
+            hover: over(classes.variant_border(State::Hover)),
+            focused: over(classes.variant_border(State::Focus)),
             text: classes.text.color,
             border_width: width.value(),
             radius: classes.paint.radius.nw,
+        }
+    }
+
+    /// Whether some state's sides differ in colour, as an underlined
+    /// field's do. egui strokes its frame in one colour, so such a frame
+    /// is painted by [`paint_sides`](Self::paint_sides) instead.
+    pub(crate) fn sided(&self) -> bool {
+        [self.rest, self.hover, self.focused].iter().any(|sides| {
+            sides.right != sides.top || sides.bottom != sides.top || sides.left != sides.top
+        })
+    }
+
+    /// Paints the border of `rect` in the colours of the state `response`
+    /// is in, side by side.
+    pub(crate) fn paint_sides(
+        &self,
+        painter: &egui::Painter,
+        rect: egui::Rect,
+        response: &egui::Response,
+    ) {
+        use egui::{Rect, pos2};
+        let sides = if response.has_focus() {
+            self.focused
+        } else if response.hovered() {
+            self.hover
+        } else {
+            self.rest
+        };
+        let w = self.border_width;
+        let (min, max) = (rect.min, rect.max);
+        for (strip, color) in [
+            (Rect::from_min_max(min, pos2(max.x, min.y + w)), sides.top),
+            (Rect::from_min_max(pos2(max.x - w, min.y), max), sides.right),
+            (
+                Rect::from_min_max(pos2(min.x, max.y - w), max),
+                sides.bottom,
+            ),
+            (Rect::from_min_max(min, pos2(min.x + w, max.y)), sides.left),
+        ] {
+            if let Some(color) = color.filter(|color| color.a() > 0) {
+                painter.rect_filled(strip, 0.0, color);
+            }
         }
     }
 }
