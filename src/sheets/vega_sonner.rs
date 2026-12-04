@@ -2,26 +2,25 @@
 //! (`registry/bases/radix/ui/sonner.tsx`, `registry/styles/style-vega.css`). Do not edit.
 
 use crate::owned::notify;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const VEGA: &str = "registry/styles/style-vega.css";
+
+static TOAST_1: Table = rule_table! {
+    from(VEGA, 1246, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+};
 
 /// TODO(prose): shadcn's `sonner` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule_fn(Toast, |t, k| {
-        t
-            .from(VEGA, 1246, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }
 
 /// TODO(prose): shadcn's `sonner` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule_fn(Toast, |t, k| {
-        t
-            .from(VEGA, 1246, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }

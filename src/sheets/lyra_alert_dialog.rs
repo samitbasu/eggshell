@@ -2,79 +2,87 @@
 //! (`registry/bases/radix/ui/alert-dialog.tsx`, `registry/styles/style-lyra.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Match};
 
+#[cfg(debug_assertions)]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(LYRA, 50, "bg-popover")
+        .bg(k.popover)
+    from(LYRA, 50, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(LYRA, 50, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 50, "gap-4")
+        .gap(4.0)
+    from(LYRA, 50, "rounded-none")
+        .rounded_px(0.0)
+    from(LYRA, 50, "p-4")
+        .p(4.0)
+    from(LYRA, 50, "data-[size=default]:max-w-xs")
+        .max_w_px(320.0)
+    from(LYRA, 50, "data-[size=default]:sm:max-w-sm")
+        .max_w_px(384.0)
+    from(ALERT_DIALOG, 58, "z-50")
+        .z(50)
+    from(ALERT_DIALOG, 58, "grid")
+        .grid()
+    from(ALERT_DIALOG, 58, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
+};
+
+static HEADER_1: Table = rule_table! {
+    from(LYRA, 54, "grid")
+        .grid()
+    from(LYRA, 54, "gap-1.5")
+        .gap(1.5)
+    from(LYRA, 54, "text-center")
+        .text_center()
+    from(LYRA, 54, "has-data-[slot=alert-dialog-media]:gap-x-4")
+        .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(4.0))
+    from(LYRA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
+        .text_left()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(ALERT_DIALOG, 88, "flex")
+        .flex()
+    from(ALERT_DIALOG, 88, "flex-col-reverse")
+        .flex_col_reverse()
+    from(ALERT_DIALOG, 88, "gap-2")
+        .gap(2.0)
+    from(ALERT_DIALOG, 88, "sm:flex-row")
+        .flex_row()
+    from(ALERT_DIALOG, 88, "sm:justify-end")
+        .justify_end()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(LYRA, 62, "text-sm")
+        .text_step(k.text.sm)
+    from(LYRA, 62, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(LYRA, 66, "text-muted-foreground")
+        .text(k.muted_foreground)
+};
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(LYRA, 50, "bg-popover")
-            .bg(k.popover)
-            .from(LYRA, 50, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(LYRA, 50, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(LYRA, 50, "gap-4")
-            .gap(4.0)
-            .from(LYRA, 50, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 50, "p-4")
-            .p(4.0)
-            .from(LYRA, 50, "data-[size=default]:max-w-xs")
-            .max_w_px(320.0)
-            .from(LYRA, 50, "data-[size=default]:sm:max-w-sm")
-            .max_w_px(384.0)
-            .from(ALERT_DIALOG, 58, "z-50")
-            .z(50)
-            .from(ALERT_DIALOG, 58, "grid")
-            .grid()
-            .from(ALERT_DIALOG, 58, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(LYRA, 54, "grid")
-            .grid()
-            .from(LYRA, 54, "gap-1.5")
-            .gap(1.5)
-            .from(LYRA, 54, "text-center")
-            .text_center()
-            .from(LYRA, 54, "has-data-[slot=alert-dialog-media]:gap-x-4")
-            .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(4.0))
-            .from(LYRA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
-            .text_left()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(ALERT_DIALOG, 88, "flex")
-            .flex()
-            .from(ALERT_DIALOG, 88, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(ALERT_DIALOG, 88, "gap-2")
-            .gap(2.0)
-            .from(ALERT_DIALOG, 88, "sm:flex-row")
-            .flex_row()
-            .from(ALERT_DIALOG, 88, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(LYRA, 62, "text-sm")
-            .text_step(k.text.sm)
-            .from(LYRA, 62, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(LYRA, 66, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)
@@ -104,70 +112,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(LYRA, 50, "bg-popover")
-            .bg(k.popover)
-            .from(LYRA, 50, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(LYRA, 50, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(LYRA, 50, "gap-4")
-            .gap(4.0)
-            .from(LYRA, 50, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 50, "p-4")
-            .p(4.0)
-            .from(LYRA, 50, "data-[size=default]:max-w-xs")
-            .max_w_px(320.0)
-            .from(LYRA, 50, "data-[size=default]:sm:max-w-sm")
-            .max_w_px(384.0)
-            .from(ALERT_DIALOG, 58, "z-50")
-            .z(50)
-            .from(ALERT_DIALOG, 58, "grid")
-            .grid()
-            .from(ALERT_DIALOG, 58, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(LYRA, 54, "grid")
-            .grid()
-            .from(LYRA, 54, "gap-1.5")
-            .gap(1.5)
-            .from(LYRA, 54, "text-center")
-            .text_center()
-            .from(LYRA, 54, "has-data-[slot=alert-dialog-media]:gap-x-4")
-            .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(4.0))
-            .from(LYRA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
-            .text_left()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(ALERT_DIALOG, 88, "flex")
-            .flex()
-            .from(ALERT_DIALOG, 88, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(ALERT_DIALOG, 88, "gap-2")
-            .gap(2.0)
-            .from(ALERT_DIALOG, 88, "sm:flex-row")
-            .flex_row()
-            .from(ALERT_DIALOG, 88, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(LYRA, 62, "text-sm")
-            .text_step(k.text.sm)
-            .from(LYRA, 62, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(LYRA, 66, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)

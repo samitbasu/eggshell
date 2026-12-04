@@ -3,341 +3,377 @@
 
 use crate::contract::{Variant};
 use crate::owned::menu;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Tracking};
 
+#[cfg(debug_assertions)]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(SERA, 529, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(SERA, 529, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 529, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(SERA, 529, "min-w-48")
+        .min_w(48.0)
+    from(SERA, 529, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 529, "p-1.5")
+        .p(1.5)
+    from(SERA, 529, "shadow-md")
+        .shadow(k.shadow_md)
+    from(DROPDOWN_MENU, 47, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 47, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(SERA, 537, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(SERA, 537, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(SERA, 537, "gap-2.5")
+        .gap(2.5)
+    from(SERA, 537, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 537, "px-3")
+        .px(3.0)
+    from(SERA, 537, "py-2")
+        .py(2.0)
+    from(SERA, 537, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 537, "font-medium")
+        .font_medium()
+    from(SERA, 537, "uppercase")
+        .uppercase()
+    from(SERA, 537, "tracking-wider")
+        .tracking(Tracking::em(0.05))
+    from(SERA, 537, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+    from(DROPDOWN_MENU, 79, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 79, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 79, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 79, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2_LIGHT: Table = rule_table! {
+    from(SERA, 537, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(SERA, 537, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(SERA, 537, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(SERA, 537, "data-[variant=destructive]:*:[svg]:text-destructive")
+        .children(Match::glyph(), |t| t.text(k.destructive))
+};
+
+static ITEM_2_DARK: Table = rule_table! {
+    from(SERA, 537, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(SERA, 537, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(SERA, 537, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(SERA, 537, "data-[variant=destructive]:*:[svg]:text-destructive")
+        .children(Match::glyph(), |t| t.text(k.destructive))
+    from(SERA, 537, "dark:data-[variant=destructive]:focus:bg-destructive/20")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+};
+
+static ITEM_3: Table = rule_table! {
+    from(SERA, 537, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static ITEM_4: Table = rule_table! {
+    from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static CHECKBOX_ITEM_1: Table = rule_table! {
+    from(SERA, 541, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(SERA, 541, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(SERA, 541, "gap-2.5")
+        .gap(2.5)
+    from(SERA, 541, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 541, "py-2")
+        .py(2.0)
+    from(SERA, 541, "pr-8")
+        .pr(8.0)
+    from(SERA, 541, "pl-3")
+        .pl(3.0)
+    from(SERA, 541, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 541, "font-medium")
+        .font_medium()
+    from(SERA, 541, "uppercase")
+        .uppercase()
+    from(SERA, 541, "tracking-wider")
+        .tracking(Tracking::em(0.05))
+    from(SERA, 541, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+    from(DROPDOWN_MENU, 101, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 101, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 101, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 101, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static CHECKBOX_ITEM_2: Table = rule_table! {
+    from(SERA, 541, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static CHECKBOX_ITEM_3: Table = rule_table! {
+    from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(SERA, 549, "absolute")
+        .absolute()
+    from(SERA, 549, "right-2")
+        .right(2.0)
+    from(SERA, 549, "flex")
+        .flex()
+    from(SERA, 549, "items-center")
+        .items_center()
+    from(SERA, 549, "justify-center")
+        .justify_center()
+    from(DROPDOWN_MENU, 108, "pointer-events-none")
+        .pointer_events_none()
+    from(SERA, 549, "absolute")
+        .absolute()
+    from(SERA, 549, "right-2")
+        .right(2.0)
+    from(SERA, 549, "flex")
+        .flex()
+    from(SERA, 549, "items-center")
+        .items_center()
+    from(SERA, 549, "justify-center")
+        .justify_center()
+    from(DROPDOWN_MENU, 156, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static RADIO_ITEM_1: Table = rule_table! {
+    from(SERA, 545, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(SERA, 545, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(SERA, 545, "gap-2.5")
+        .gap(2.5)
+    from(SERA, 545, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 545, "py-2")
+        .py(2.0)
+    from(SERA, 545, "pr-8")
+        .pr(8.0)
+    from(SERA, 545, "pl-3")
+        .pl(3.0)
+    from(SERA, 545, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 545, "font-medium")
+        .font_medium()
+    from(SERA, 545, "uppercase")
+        .uppercase()
+    from(SERA, 545, "tracking-wider")
+        .tracking(Tracking::em(0.05))
+    from(SERA, 545, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+    from(DROPDOWN_MENU, 150, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 150, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 150, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 150, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static RADIO_ITEM_2: Table = rule_table! {
+    from(SERA, 545, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static RADIO_ITEM_3: Table = rule_table! {
+    from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static LABEL_1: Table = rule_table! {
+    from(SERA, 553, "px-3")
+        .px(3.0)
+    from(SERA, 553, "py-2")
+        .py(2.0)
+    from(SERA, 553, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 553, "uppercase")
+        .uppercase()
+    from(SERA, 553, "tracking-wider")
+        .tracking(Tracking::em(0.05))
+    from(SERA, 553, "font-semibold")
+        .font_semibold()
+    from(SERA, 553, "text-muted-foreground")
+        .text(k.muted_foreground)
+};
+
+static LABEL_2: Table = rule_table! {
+    from(SERA, 553, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static SEPARATOR_1: Table = rule_table! {
+    from(SERA, 557, "bg-border/50")
+        .bg(k.border.gamma_multiply(0.5))
+    from(SERA, 557, "-mx-1.5")
+        .mx(-1.5)
+    from(SERA, 557, "my-1.5")
+        .my(1.5)
+    from(SERA, 557, "h-px")
+        .h(0.25)
+};
+
+static SHORTCUT_1: Table = rule_table! {
+    from(SERA, 561, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(SERA, 561, "ml-auto")
+        .ml_auto()
+    from(SERA, 561, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 561, "tracking-widest")
+        .tracking(Tracking::em(0.1))
+};
+
+static SUB_TRIGGER_1: Table = rule_table! {
+    from(SERA, 565, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(SERA, 565, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(SERA, 565, "gap-2")
+        .gap(2.0)
+    from(SERA, 565, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 565, "px-3")
+        .px(3.0)
+    from(SERA, 565, "py-2")
+        .py(2.0)
+    from(SERA, 565, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 565, "font-medium")
+        .font_medium()
+    from(SERA, 565, "uppercase")
+        .uppercase()
+    from(SERA, 565, "tracking-wider")
+        .tracking(Tracking::em(0.05))
+    from(SERA, 565, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+    from(DROPDOWN_MENU, 236, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 236, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 236, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static SUB_TRIGGER_2: Table = rule_table! {
+    from(SERA, 565, "data-open:bg-accent")
+        .bg(k.accent)
+    from(SERA, 565, "data-open:text-accent-foreground")
+        .text(k.accent_foreground)
+};
+
+static SUB_TRIGGER_3: Table = rule_table! {
+    from(SERA, 565, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static SUB_CONTENT_1: Table = rule_table! {
+    from(SERA, 569, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(SERA, 569, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 569, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(SERA, 569, "min-w-36")
+        .min_w(36.0)
+    from(SERA, 569, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 569, "p-1.5")
+        .p(1.5)
+    from(SERA, 569, "shadow-md")
+        .shadow(k.shadow_md)
+    from(DROPDOWN_MENU, 262, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 262, "overflow-hidden")
+        .overflow_hidden()
+};
 
 /// TODO(prose): shadcn's `dropdown-menu` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(SERA, 529, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(SERA, 529, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 529, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 529, "min-w-48")
-            .min_w(48.0)
-            .from(SERA, 529, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 529, "p-1.5")
-            .p(1.5)
-            .from(SERA, 529, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(DROPDOWN_MENU, 47, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(SERA, 537, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 537, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 537, "gap-2.5")
-            .gap(2.5)
-            .from(SERA, 537, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 537, "px-3")
-            .px(3.0)
-            .from(SERA, 537, "py-2")
-            .py(2.0)
-            .from(SERA, 537, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 537, "font-medium")
-            .font_medium()
-            .from(SERA, 537, "uppercase")
-            .uppercase()
-            .from(SERA, 537, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 537, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 79, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 79, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 79, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 79, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(SERA, 537, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(SERA, 537, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(SERA, 537, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(SERA, 537, "data-[variant=destructive]:*:[svg]:text-destructive")
-            .children(Match::glyph(), |t| t.text(k.destructive))
-    });
-    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 537, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(CheckboxItem, |t, k| {
-        t
-            .from(SERA, 541, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 541, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 541, "gap-2.5")
-            .gap(2.5)
-            .from(SERA, 541, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 541, "py-2")
-            .py(2.0)
-            .from(SERA, 541, "pr-8")
-            .pr(8.0)
-            .from(SERA, 541, "pl-3")
-            .pl(3.0)
-            .from(SERA, 541, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 541, "font-medium")
-            .font_medium()
-            .from(SERA, 541, "uppercase")
-            .uppercase()
-            .from(SERA, 541, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 541, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 101, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 101, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 101, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 101, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 541, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(ItemIndicator, |t, _| {
-        t
-            .from(SERA, 549, "absolute")
-            .absolute()
-            .from(SERA, 549, "right-2")
-            .right(2.0)
-            .from(SERA, 549, "flex")
-            .flex()
-            .from(SERA, 549, "items-center")
-            .items_center()
-            .from(SERA, 549, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 108, "pointer-events-none")
-            .pointer_events_none()
-            .from(SERA, 549, "absolute")
-            .absolute()
-            .from(SERA, 549, "right-2")
-            .right(2.0)
-            .from(SERA, 549, "flex")
-            .flex()
-            .from(SERA, 549, "items-center")
-            .items_center()
-            .from(SERA, 549, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 156, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(RadioItem, |t, k| {
-        t
-            .from(SERA, 545, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 545, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 545, "gap-2.5")
-            .gap(2.5)
-            .from(SERA, 545, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 545, "py-2")
-            .py(2.0)
-            .from(SERA, 545, "pr-8")
-            .pr(8.0)
-            .from(SERA, 545, "pl-3")
-            .pl(3.0)
-            .from(SERA, 545, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 545, "font-medium")
-            .font_medium()
-            .from(SERA, 545, "uppercase")
-            .uppercase()
-            .from(SERA, 545, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 545, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 150, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 150, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 150, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 150, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 545, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Label, |t, k| {
-        t
-            .from(SERA, 553, "px-3")
-            .px(3.0)
-            .from(SERA, 553, "py-2")
-            .py(2.0)
-            .from(SERA, 553, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 553, "uppercase")
-            .uppercase()
-            .from(SERA, 553, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 553, "font-semibold")
-            .font_semibold()
-            .from(SERA, 553, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
-    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 553, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace_fn(Separator, |t, k| {
-        t
-            .from(SERA, 557, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(SERA, 557, "-mx-1.5")
-            .mx(-1.5)
-            .from(SERA, 557, "my-1.5")
-            .my(1.5)
-            .from(SERA, 557, "h-px")
-            .h(0.25)
-    });
-    s.replace_fn(Shortcut, |t, k| {
-        t
-            .from(SERA, 561, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(SERA, 561, "ml-auto")
-            .ml_auto()
-            .from(SERA, 561, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 561, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
-    s.replace_fn(SubTrigger, |t, k| {
-        t
-            .from(SERA, 565, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 565, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 565, "gap-2")
-            .gap(2.0)
-            .from(SERA, 565, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 565, "px-3")
-            .px(3.0)
-            .from(SERA, 565, "py-2")
-            .py(2.0)
-            .from(SERA, 565, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 565, "font-medium")
-            .font_medium()
-            .from(SERA, 565, "uppercase")
-            .uppercase()
-            .from(SERA, 565, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 565, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 236, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 236, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 236, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(SERA, 565, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(SERA, 565, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 565, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace_fn(SubContent, |t, k| {
-        t
-            .from(SERA, 569, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(SERA, 569, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 569, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 569, "min-w-36")
-            .min_w(36.0)
-            .from(SERA, 569, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 569, "p-1.5")
-            .p(1.5)
-            .from(SERA, 569, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(DROPDOWN_MENU, 262, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 262, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)
@@ -379,334 +415,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(SERA, 529, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(SERA, 529, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 529, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 529, "min-w-48")
-            .min_w(48.0)
-            .from(SERA, 529, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 529, "p-1.5")
-            .p(1.5)
-            .from(SERA, 529, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(DROPDOWN_MENU, 47, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(SERA, 537, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 537, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 537, "gap-2.5")
-            .gap(2.5)
-            .from(SERA, 537, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 537, "px-3")
-            .px(3.0)
-            .from(SERA, 537, "py-2")
-            .py(2.0)
-            .from(SERA, 537, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 537, "font-medium")
-            .font_medium()
-            .from(SERA, 537, "uppercase")
-            .uppercase()
-            .from(SERA, 537, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 537, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 79, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 79, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 79, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 79, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(SERA, 537, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(SERA, 537, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(SERA, 537, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(SERA, 537, "data-[variant=destructive]:*:[svg]:text-destructive")
-            .children(Match::glyph(), |t| t.text(k.destructive))
-            .from(SERA, 537, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-    });
-    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 537, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(CheckboxItem, |t, k| {
-        t
-            .from(SERA, 541, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 541, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 541, "gap-2.5")
-            .gap(2.5)
-            .from(SERA, 541, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 541, "py-2")
-            .py(2.0)
-            .from(SERA, 541, "pr-8")
-            .pr(8.0)
-            .from(SERA, 541, "pl-3")
-            .pl(3.0)
-            .from(SERA, 541, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 541, "font-medium")
-            .font_medium()
-            .from(SERA, 541, "uppercase")
-            .uppercase()
-            .from(SERA, 541, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 541, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 101, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 101, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 101, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 101, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 541, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(ItemIndicator, |t, _| {
-        t
-            .from(SERA, 549, "absolute")
-            .absolute()
-            .from(SERA, 549, "right-2")
-            .right(2.0)
-            .from(SERA, 549, "flex")
-            .flex()
-            .from(SERA, 549, "items-center")
-            .items_center()
-            .from(SERA, 549, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 108, "pointer-events-none")
-            .pointer_events_none()
-            .from(SERA, 549, "absolute")
-            .absolute()
-            .from(SERA, 549, "right-2")
-            .right(2.0)
-            .from(SERA, 549, "flex")
-            .flex()
-            .from(SERA, 549, "items-center")
-            .items_center()
-            .from(SERA, 549, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 156, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(RadioItem, |t, k| {
-        t
-            .from(SERA, 545, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 545, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 545, "gap-2.5")
-            .gap(2.5)
-            .from(SERA, 545, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 545, "py-2")
-            .py(2.0)
-            .from(SERA, 545, "pr-8")
-            .pr(8.0)
-            .from(SERA, 545, "pl-3")
-            .pl(3.0)
-            .from(SERA, 545, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 545, "font-medium")
-            .font_medium()
-            .from(SERA, 545, "uppercase")
-            .uppercase()
-            .from(SERA, 545, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 545, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 150, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 150, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 150, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 150, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 545, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Label, |t, k| {
-        t
-            .from(SERA, 553, "px-3")
-            .px(3.0)
-            .from(SERA, 553, "py-2")
-            .py(2.0)
-            .from(SERA, 553, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 553, "uppercase")
-            .uppercase()
-            .from(SERA, 553, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 553, "font-semibold")
-            .font_semibold()
-            .from(SERA, 553, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
-    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 553, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace_fn(Separator, |t, k| {
-        t
-            .from(SERA, 557, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(SERA, 557, "-mx-1.5")
-            .mx(-1.5)
-            .from(SERA, 557, "my-1.5")
-            .my(1.5)
-            .from(SERA, 557, "h-px")
-            .h(0.25)
-    });
-    s.replace_fn(Shortcut, |t, k| {
-        t
-            .from(SERA, 561, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(SERA, 561, "ml-auto")
-            .ml_auto()
-            .from(SERA, 561, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 561, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
-    s.replace_fn(SubTrigger, |t, k| {
-        t
-            .from(SERA, 565, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(SERA, 565, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(SERA, 565, "gap-2")
-            .gap(2.0)
-            .from(SERA, 565, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 565, "px-3")
-            .px(3.0)
-            .from(SERA, 565, "py-2")
-            .py(2.0)
-            .from(SERA, 565, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 565, "font-medium")
-            .font_medium()
-            .from(SERA, 565, "uppercase")
-            .uppercase()
-            .from(SERA, 565, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-            .from(SERA, 565, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(DROPDOWN_MENU, 236, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 236, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 236, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(SERA, 565, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(SERA, 565, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(SERA, 565, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace_fn(SubContent, |t, k| {
-        t
-            .from(SERA, 569, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(SERA, 569, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 569, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 569, "min-w-36")
-            .min_w(36.0)
-            .from(SERA, 569, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 569, "p-1.5")
-            .p(1.5)
-            .from(SERA, 569, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(DROPDOWN_MENU, 262, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 262, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)

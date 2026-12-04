@@ -4,8 +4,6 @@
 //!
 //! This file is generated too. Do not edit.
 
-#![allow(deprecated, reason = "the importer writes rules as data from #570 on")]
-
 use crate::sheet::Sheet;
 use egui::Theme;
 

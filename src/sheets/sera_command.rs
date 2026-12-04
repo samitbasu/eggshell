@@ -3,260 +3,336 @@
 
 use egui::Color32;
 use crate::owned::command;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Tracking};
 
+#[cfg(debug_assertions)]
 const COMMAND: &str = "registry/bases/radix/ui/command.tsx";
+#[cfg(debug_assertions)]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+
+static INPUT_GROUP_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(SERA, 1385, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(SERA, 1385, "border-b-input")
+        .border_b_color(k.input)
+    from(SERA, 1385, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_b_color(k.ring))
+    from(SERA, 1385, "has-[[data-slot][aria-invalid=true]]:border-b-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive))
+    from(SERA, 1385, "h-10")
+        .h(10.0)
+    from(SERA, 1385, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 1385, "border")
+        .border(1.0)
+    from(SERA, 1385, "has-data-[align=block-end]:rounded-none")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(0.0))
+    from(SERA, 1385, "has-data-[align=block-start]:rounded-none")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(0.0))
+    from(SERA, 1385, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(SERA, 1385, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(SERA, 1385, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(SERA, 1385, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(SERA, 361, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(SERA, 361, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(SERA, 361, "border-b-input")
+        .border_b_color(k.input)
+    from(SERA, 361, "px-3")
+        .px(3.0)
+};
+
+static INPUT_GROUP_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(SERA, 1385, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(SERA, 1385, "border-b-input")
+        .border_b_color(k.input)
+    from(SERA, 1385, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_b_color(k.ring))
+    from(SERA, 1385, "has-[[data-slot][aria-invalid=true]]:border-b-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive))
+    from(SERA, 1385, "h-10")
+        .h(10.0)
+    from(SERA, 1385, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 1385, "border")
+        .border(1.0)
+    from(SERA, 1385, "has-data-[align=block-end]:rounded-none")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(0.0))
+    from(SERA, 1385, "has-data-[align=block-start]:rounded-none")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(0.0))
+    from(SERA, 1385, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(SERA, 1385, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(SERA, 1385, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(SERA, 1385, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(SERA, 361, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(SERA, 361, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(SERA, 361, "border-b-input")
+        .border_b_color(k.input)
+    from(SERA, 361, "px-3")
+        .px(3.0)
+    from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
+};
+
+static ROOT_1: Table = rule_table! {
+    from(SERA, 349, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 349, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(COMMAND, 28, "flex")
+        .flex()
+    from(COMMAND, 28, "size-full")
+        .size_full()
+    from(COMMAND, 28, "flex-col")
+        .flex_col()
+    from(COMMAND, 28, "overflow-hidden")
+        .overflow_hidden()
+};
+
+static DIALOG_1: Table = rule_table! {
+    from(SERA, 353, "p-0")
+        .p(0.0)
+    from(COMMAND, 57, "overflow-hidden")
+        .overflow_hidden()
+    from(COMMAND, 57, "p-0")
+        .p(0.0)
+};
+
+static INPUT_WRAPPER_1: Table = rule_table! {
+    from(SERA, 357, "p-1")
+        .p(1.0)
+};
+
+static INPUT_1: Table = rule_table! {
+    from(SERA, 369, "w-full")
+        .w_full()
+    from(SERA, 369, "text-sm")
+        .text_step(k.text.sm)
+    from(SERA, 369, "px-2")
+        .px(2.0)
+    // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
+};
+
+static INPUT_2: Table = rule_table! {
+    from(COMMAND, 78, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static INPUT_ICON_1: Table = rule_table! {
+    from(SERA, 365, "size-3.5")
+        .size(3.5)
+    from(SERA, 365, "shrink-0")
+        .shrink_0()
+    from(SERA, 365, "opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static LIST_1: Table = rule_table! {
+    from(SERA, 373, "no-scrollbar")
+        .scrollbar_none()
+    from(SERA, 373, "max-h-72")
+        .max_h(72.0)
+    // registry/styles/style-sera.css:373  outline-none: nothing to do
+    from(COMMAND, 106, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static LIST_2: Table = rule_table! {
+    from(SERA, 381, "text-foreground")
+        .text(k.foreground)
+    from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+    from(SERA, 381, "overflow-hidden")
+        .overflow_hidden()
+    from(SERA, 381, "p-1.5")
+        .p(1.5)
+    from(SERA, 381, "**:[[cmdk-group-heading]]:px-3")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
+    from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
+    from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+    from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
+    from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.uppercase())
+    from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
+};
+
+static EMPTY_1: Table = rule_table! {
+    from(SERA, 377, "py-6")
+        .py(6.0)
+    from(SERA, 377, "text-center")
+        .text_center()
+    from(SERA, 377, "text-sm")
+        .text_step(k.text.sm)
+};
+
+static GROUP_1: Table = rule_table! {
+    from(SERA, 381, "text-foreground")
+        .text(k.foreground)
+    from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+    from(SERA, 381, "overflow-hidden")
+        .overflow_hidden()
+    from(SERA, 381, "p-1.5")
+        .p(1.5)
+    from(SERA, 381, "**:[[cmdk-group-heading]]:px-3")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
+    from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
+    from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+    from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
+    from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.uppercase())
+    from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
+};
+
+static SEPARATOR_1: Table = rule_table! {
+    from(SERA, 385, "bg-border/50")
+        .bg(k.border.gamma_multiply(0.5))
+    from(SERA, 385, "-mx-1.5")
+        .mx(-1.5)
+    from(SERA, 385, "my-1.5")
+        .my(1.5)
+    from(SERA, 385, "h-px")
+        .h(0.25)
+};
+
+static ITEM_1: Table = rule_table! {
+    from(SERA, 389, "data-selected:bg-muted")
+        .highlighted(|p| p.bg(k.muted))
+    from(SERA, 389, "data-selected:text-foreground")
+        .highlighted(|p| p.text(k.foreground))
+    from(SERA, 389, "relative")
+        .relative()
+    from(SERA, 389, "flex")
+        .flex()
+    from(SERA, 389, "items-center")
+        .items_center()
+    from(SERA, 389, "gap-2")
+        .gap(2.0)
+    from(SERA, 389, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 389, "px-3")
+        .px(3.0)
+    from(SERA, 389, "py-2")
+        .py(2.0)
+    from(SERA, 389, "text-sm")
+        .text_step(k.text.sm)
+    // registry/styles/style-sera.css:389  outline-hidden: nothing to do
+    from(SERA, 389, "select-none")
+        .select_none()
+    from(SERA, 389, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+    from(COMMAND, 162, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(COMMAND, 162, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2: Table = rule_table! {
+    from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
+        .pointer_events_none()
+    from(COMMAND, 162, "data-[disabled=true]:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(COMMAND, 174, "ml-auto")
+        .ml_auto()
+    from(COMMAND, 174, "opacity-0")
+        .opacity(Opacity::new(0.0))
+};
+
+static ITEM_INDICATOR_2: Table = rule_table! {
+    from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
+        .opacity(Opacity::new(1.0))
+};
+
+static SHORTCUT_1: Table = rule_table! {
+    from(SERA, 397, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(SERA, 397, "ml-auto")
+        .ml_auto()
+    from(SERA, 397, "text-xs")
+        .text_step(k.text.xs)
+    from(SERA, 397, "tracking-widest")
+        .tracking(Tracking::em(0.1))
+};
 
 /// TODO(prose): shadcn's `command` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
-    s.replace_fn(InputGroup, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 1385, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(SERA, 1385, "border-b-input")
-            .border_b_color(k.input)
-            .from(SERA, 1385, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_b_color(k.ring))
-            .from(SERA, 1385, "has-[[data-slot][aria-invalid=true]]:border-b-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive))
-            .from(SERA, 1385, "h-10")
-            .h(10.0)
-            .from(SERA, 1385, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 1385, "border")
-            .border(1.0)
-            .from(SERA, 1385, "has-data-[align=block-end]:rounded-none")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(0.0))
-            .from(SERA, 1385, "has-data-[align=block-start]:rounded-none")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(0.0))
-            .from(SERA, 1385, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(SERA, 1385, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(SERA, 1385, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(SERA, 1385, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(SERA, 361, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(SERA, 361, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(SERA, 361, "border-b-input")
-            .border_b_color(k.input)
-            .from(SERA, 361, "px-3")
-            .px(3.0)
-    });
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(SERA, 349, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 349, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(COMMAND, 28, "flex")
-            .flex()
-            .from(COMMAND, 28, "size-full")
-            .size_full()
-            .from(COMMAND, 28, "flex-col")
-            .flex_col()
-            .from(COMMAND, 28, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.rule_fn(Dialog, |t, _| {
-        t
-            .from(SERA, 353, "p-0")
-            .p(0.0)
-            .from(COMMAND, 57, "overflow-hidden")
-            .overflow_hidden()
-            .from(COMMAND, 57, "p-0")
-            .p(0.0)
-    });
-    s.replace_fn(InputWrapper, |t, _| {
-        t
-            .from(SERA, 357, "p-1")
-            .p(1.0)
-    });
-    s.replace_fn(Input, |t, k| {
-        t
-            .from(SERA, 369, "w-full")
-            .w_full()
-            .from(SERA, 369, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 369, "px-2")
-            .px(2.0)
-        // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
-    });
-    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMMAND, 78, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(InputIcon, |t, _| {
-        t
-            .from(SERA, 365, "size-3.5")
-            .size(3.5)
-            .from(SERA, 365, "shrink-0")
-            .shrink_0()
-            .from(SERA, 365, "opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(List, |t, _| {
-        t
-            .from(SERA, 373, "no-scrollbar")
-            .scrollbar_none()
-            .from(SERA, 373, "max-h-72")
-            .max_h(72.0)
-        // registry/styles/style-sera.css:373  outline-none: nothing to do
-            .from(COMMAND, 106, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.rule_fn(List, |t, k| {
-        t
-            .from(SERA, 381, "text-foreground")
-            .text(k.foreground)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(SERA, 381, "overflow-hidden")
-            .overflow_hidden()
-            .from(SERA, 381, "p-1.5")
-            .p(1.5)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.uppercase())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
-    });
-    s.replace_fn(Empty, |t, k| {
-        t
-            .from(SERA, 377, "py-6")
-            .py(6.0)
-            .from(SERA, 377, "text-center")
-            .text_center()
-            .from(SERA, 377, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace_fn(Group, |t, k| {
-        t
-            .from(SERA, 381, "text-foreground")
-            .text(k.foreground)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(SERA, 381, "overflow-hidden")
-            .overflow_hidden()
-            .from(SERA, 381, "p-1.5")
-            .p(1.5)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.uppercase())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
-    });
-    s.replace_fn(Separator, |t, k| {
-        t
-            .from(SERA, 385, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(SERA, 385, "-mx-1.5")
-            .mx(-1.5)
-            .from(SERA, 385, "my-1.5")
-            .my(1.5)
-            .from(SERA, 385, "h-px")
-            .h(0.25)
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(SERA, 389, "data-selected:bg-muted")
-            .highlighted(|p| p.bg(k.muted))
-            .from(SERA, 389, "data-selected:text-foreground")
-            .highlighted(|p| p.text(k.foreground))
-            .from(SERA, 389, "relative")
-            .relative()
-            .from(SERA, 389, "flex")
-            .flex()
-            .from(SERA, 389, "items-center")
-            .items_center()
-            .from(SERA, 389, "gap-2")
-            .gap(2.0)
-            .from(SERA, 389, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 389, "px-3")
-            .px(3.0)
-            .from(SERA, 389, "py-2")
-            .py(2.0)
-            .from(SERA, 389, "text-sm")
-            .text_step(k.text.sm)
-        // registry/styles/style-sera.css:389  outline-hidden: nothing to do
-            .from(SERA, 389, "select-none")
-            .select_none()
-            .from(SERA, 389, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(COMMAND, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMMAND, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().attr("disabled", "true"), |t, _| {
-        t
-            .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
-            .pointer_events_none()
-            .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(ItemIndicator, |t, _| {
-        t
-            .from(COMMAND, 174, "ml-auto")
-            .ml_auto()
-            .from(COMMAND, 174, "opacity-0")
-            .opacity(Opacity::new(0.0))
-    });
-    s.rule_when_fn(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
-        t
-            .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
-            .opacity(Opacity::new(1.0))
-    });
-    s.replace_fn(Shortcut, |t, k| {
-        t
-            .from(SERA, 397, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(SERA, 397, "ml-auto")
-            .ml_auto()
-            .from(SERA, 397, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 397, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
+    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_LIGHT);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
+    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)
@@ -278,251 +354,23 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `command` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
-    s.replace_fn(InputGroup, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 1385, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(SERA, 1385, "border-b-input")
-            .border_b_color(k.input)
-            .from(SERA, 1385, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(SERA, 1385, "has-[[data-slot=input-group-control]:focus-visible]:border-b-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_b_color(k.ring))
-            .from(SERA, 1385, "has-[[data-slot][aria-invalid=true]]:border-b-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive))
-            .from(SERA, 1385, "h-10")
-            .h(10.0)
-            .from(SERA, 1385, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 1385, "border")
-            .border(1.0)
-            .from(SERA, 1385, "has-data-[align=block-end]:rounded-none")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(0.0))
-            .from(SERA, 1385, "has-data-[align=block-start]:rounded-none")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(0.0))
-            .from(SERA, 1385, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(SERA, 1385, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(SERA, 1385, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(SERA, 1385, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(SERA, 361, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(SERA, 361, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(SERA, 361, "border-b-input")
-            .border_b_color(k.input)
-            .from(SERA, 361, "px-3")
-            .px(3.0)
-            .from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
-    });
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(SERA, 349, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 349, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(COMMAND, 28, "flex")
-            .flex()
-            .from(COMMAND, 28, "size-full")
-            .size_full()
-            .from(COMMAND, 28, "flex-col")
-            .flex_col()
-            .from(COMMAND, 28, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.rule_fn(Dialog, |t, _| {
-        t
-            .from(SERA, 353, "p-0")
-            .p(0.0)
-            .from(COMMAND, 57, "overflow-hidden")
-            .overflow_hidden()
-            .from(COMMAND, 57, "p-0")
-            .p(0.0)
-    });
-    s.replace_fn(InputWrapper, |t, _| {
-        t
-            .from(SERA, 357, "p-1")
-            .p(1.0)
-    });
-    s.replace_fn(Input, |t, k| {
-        t
-            .from(SERA, 369, "w-full")
-            .w_full()
-            .from(SERA, 369, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 369, "px-2")
-            .px(2.0)
-        // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
-    });
-    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMMAND, 78, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(InputIcon, |t, _| {
-        t
-            .from(SERA, 365, "size-3.5")
-            .size(3.5)
-            .from(SERA, 365, "shrink-0")
-            .shrink_0()
-            .from(SERA, 365, "opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(List, |t, _| {
-        t
-            .from(SERA, 373, "no-scrollbar")
-            .scrollbar_none()
-            .from(SERA, 373, "max-h-72")
-            .max_h(72.0)
-        // registry/styles/style-sera.css:373  outline-none: nothing to do
-            .from(COMMAND, 106, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.rule_fn(List, |t, k| {
-        t
-            .from(SERA, 381, "text-foreground")
-            .text(k.foreground)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(SERA, 381, "overflow-hidden")
-            .overflow_hidden()
-            .from(SERA, 381, "p-1.5")
-            .p(1.5)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.uppercase())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
-    });
-    s.replace_fn(Empty, |t, k| {
-        t
-            .from(SERA, 377, "py-6")
-            .py(6.0)
-            .from(SERA, 377, "text-center")
-            .text_center()
-            .from(SERA, 377, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace_fn(Group, |t, k| {
-        t
-            .from(SERA, 381, "text-foreground")
-            .text(k.foreground)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(SERA, 381, "overflow-hidden")
-            .overflow_hidden()
-            .from(SERA, 381, "p-1.5")
-            .p(1.5)
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.uppercase())
-            .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
-    });
-    s.replace_fn(Separator, |t, k| {
-        t
-            .from(SERA, 385, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(SERA, 385, "-mx-1.5")
-            .mx(-1.5)
-            .from(SERA, 385, "my-1.5")
-            .my(1.5)
-            .from(SERA, 385, "h-px")
-            .h(0.25)
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(SERA, 389, "data-selected:bg-muted")
-            .highlighted(|p| p.bg(k.muted))
-            .from(SERA, 389, "data-selected:text-foreground")
-            .highlighted(|p| p.text(k.foreground))
-            .from(SERA, 389, "relative")
-            .relative()
-            .from(SERA, 389, "flex")
-            .flex()
-            .from(SERA, 389, "items-center")
-            .items_center()
-            .from(SERA, 389, "gap-2")
-            .gap(2.0)
-            .from(SERA, 389, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 389, "px-3")
-            .px(3.0)
-            .from(SERA, 389, "py-2")
-            .py(2.0)
-            .from(SERA, 389, "text-sm")
-            .text_step(k.text.sm)
-        // registry/styles/style-sera.css:389  outline-hidden: nothing to do
-            .from(SERA, 389, "select-none")
-            .select_none()
-            .from(SERA, 389, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(COMMAND, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMMAND, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().attr("disabled", "true"), |t, _| {
-        t
-            .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
-            .pointer_events_none()
-            .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(ItemIndicator, |t, _| {
-        t
-            .from(COMMAND, 174, "ml-auto")
-            .ml_auto()
-            .from(COMMAND, 174, "opacity-0")
-            .opacity(Opacity::new(0.0))
-    });
-    s.rule_when_fn(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
-        t
-            .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
-            .opacity(Opacity::new(1.0))
-    });
-    s.replace_fn(Shortcut, |t, k| {
-        t
-            .from(SERA, 397, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(SERA, 397, "ml-auto")
-            .ml_auto()
-            .from(SERA, 397, "text-xs")
-            .text_step(k.text.xs)
-            .from(SERA, 397, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
+    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_DARK);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
+    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)

@@ -3,114 +3,138 @@
 
 use egui::Color32;
 use crate::owned::radio;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const RADIO_GROUP: &str = "registry/bases/radix/ui/radio-group.tsx";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+
+static ROOT_1: Table = rule_table! {
+    from(SERA, 960, "grid")
+        .grid()
+    from(SERA, 960, "gap-3")
+        .gap(3.0)
+    from(RADIO_GROUP, 14, "w-full")
+        .w_full()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(SERA, 964, "border-input")
+        .border_color(k.input)
+    from(SERA, 964, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(SERA, 964, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(SERA, 964, "focus-visible:ring-ring/30 focus-visible:ring-2")
+        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 964, "flex")
+        .flex()
+    from(SERA, 964, "size-4.5")
+        .size(4.5)
+    from(SERA, 964, "rounded-full")
+        .rounded_full()
+    from(SERA, 964, "border")
+        .border(1.0)
+    from(RADIO_GROUP, 28, "relative")
+        .relative()
+    from(RADIO_GROUP, 28, "aspect-square")
+        .aspect_square()
+    from(RADIO_GROUP, 28, "shrink-0")
+        .shrink_0()
+    from(RADIO_GROUP, 28, "border")
+        .border(1.0)
+    // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
+};
+
+static ITEM_2: Table = rule_table! {
+    from(SERA, 964, "data-checked:border-foreground")
+        .border_color(k.foreground)
+};
+
+static ITEM_3: Table = rule_table! {
+    from(SERA, 964, "aria-invalid:aria-checked:border-foreground")
+        .border_color(k.foreground)
+};
+
+static ITEM_4_LIGHT: Table = rule_table! {
+    from(SERA, 964, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
+        .ring(2.0, k.destructive.gamma_multiply(0.2))
+};
+
+static ITEM_4_DARK: Table = rule_table! {
+    from(SERA, 964, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
+        .ring(2.0, k.destructive.gamma_multiply(0.4))
+    from(SERA, 964, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ITEM_5: Table = rule_table! {
+    from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
+        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+};
+
+static ITEM_6: Table = rule_table! {
+    from(SERA, 964, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
+        .focus(|p| p.border_color(k.input))
+};
+
+static ITEM_7: Table = rule_table! {
+    from(SERA, 964, "group-has-[:focus-visible]/field-label:data-checked:border-foreground")
+        .focus(|p| p.border_color(k.foreground))
+};
+
+static ITEM_8: Table = rule_table! {
+    from(RADIO_GROUP, 28, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static INDICATOR_1: Table = rule_table! {
+    from(SERA, 972, "flex")
+        .flex()
+    from(SERA, 972, "size-4.5")
+        .size(4.5)
+    from(SERA, 972, "items-center")
+        .items_center()
+    from(SERA, 972, "justify-center")
+        .justify_center()
+};
+
+static INDICATOR_ICON_1: Table = rule_table! {
+    from(SERA, 976, "bg-foreground")
+        .bg(k.foreground)
+    from(SERA, 976, "absolute")
+        .absolute()
+    from(SERA, 976, "size-2")
+        .size(2.0)
+    from(SERA, 976, "rounded-full")
+        .rounded_full()
+};
 
 /// TODO(prose): shadcn's `radio-group` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(SERA, 960, "grid")
-            .grid()
-            .from(SERA, 960, "gap-3")
-            .gap(3.0)
-            .from(RADIO_GROUP, 14, "w-full")
-            .w_full()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 964, "border-input")
-            .border_color(k.input)
-            .from(SERA, 964, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(SERA, 964, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(SERA, 964, "focus-visible:ring-ring/30 focus-visible:ring-2")
-            .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
-            .from(SERA, 964, "flex")
-            .flex()
-            .from(SERA, 964, "size-4.5")
-            .size(4.5)
-            .from(SERA, 964, "rounded-full")
-            .rounded_full()
-            .from(SERA, 964, "border")
-            .border(1.0)
-            .from(RADIO_GROUP, 28, "relative")
-            .relative()
-            .from(RADIO_GROUP, 28, "aspect-square")
-            .aspect_square()
-            .from(RADIO_GROUP, 28, "shrink-0")
-            .shrink_0()
-            .from(RADIO_GROUP, 28, "border")
-            .border(1.0)
-        // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "data-checked:border-foreground")
-            .border_color(k.foreground)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "aria-invalid:aria-checked:border-foreground")
-            .border_color(k.foreground)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 964, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
-            .ring(2.0, k.destructive.gamma_multiply(0.2))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
-            .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
-            .focus(|p| p.border_color(k.input))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "group-has-[:focus-visible]/field-label:data-checked:border-foreground")
-            .focus(|p| p.border_color(k.foreground))
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(RADIO_GROUP, 28, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Indicator, |t, _| {
-        t
-            .from(SERA, 972, "flex")
-            .flex()
-            .from(SERA, 972, "size-4.5")
-            .size(4.5)
-            .from(SERA, 972, "items-center")
-            .items_center()
-            .from(SERA, 972, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(IndicatorIcon, |t, k| {
-        t
-            .from(SERA, 976, "bg-foreground")
-            .bg(k.foreground)
-            .from(SERA, 976, "absolute")
-            .absolute()
-            .from(SERA, 976, "size-2")
-            .size(2.0)
-            .from(SERA, 976, "rounded-full")
-            .rounded_full()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2);
+    s.set_static(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_4_LIGHT);
+    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_5);
+    s.set_static(Item, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
+    s.set_static(Item, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
+    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)
@@ -125,106 +149,17 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `radio-group` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(SERA, 960, "grid")
-            .grid()
-            .from(SERA, 960, "gap-3")
-            .gap(3.0)
-            .from(RADIO_GROUP, 14, "w-full")
-            .w_full()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 964, "border-input")
-            .border_color(k.input)
-            .from(SERA, 964, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(SERA, 964, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(SERA, 964, "focus-visible:ring-ring/30 focus-visible:ring-2")
-            .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
-            .from(SERA, 964, "flex")
-            .flex()
-            .from(SERA, 964, "size-4.5")
-            .size(4.5)
-            .from(SERA, 964, "rounded-full")
-            .rounded_full()
-            .from(SERA, 964, "border")
-            .border(1.0)
-            .from(RADIO_GROUP, 28, "relative")
-            .relative()
-            .from(RADIO_GROUP, 28, "aspect-square")
-            .aspect_square()
-            .from(RADIO_GROUP, 28, "shrink-0")
-            .shrink_0()
-            .from(RADIO_GROUP, 28, "border")
-            .border(1.0)
-        // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "data-checked:border-foreground")
-            .border_color(k.foreground)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "aria-invalid:aria-checked:border-foreground")
-            .border_color(k.foreground)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 964, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
-            .ring(2.0, k.destructive.gamma_multiply(0.4))
-            .from(SERA, 964, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
-            .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
-            .focus(|p| p.border_color(k.input))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 964, "group-has-[:focus-visible]/field-label:data-checked:border-foreground")
-            .focus(|p| p.border_color(k.foreground))
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(RADIO_GROUP, 28, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Indicator, |t, _| {
-        t
-            .from(SERA, 972, "flex")
-            .flex()
-            .from(SERA, 972, "size-4.5")
-            .size(4.5)
-            .from(SERA, 972, "items-center")
-            .items_center()
-            .from(SERA, 972, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(IndicatorIcon, |t, k| {
-        t
-            .from(SERA, 976, "bg-foreground")
-            .bg(k.foreground)
-            .from(SERA, 976, "absolute")
-            .absolute()
-            .from(SERA, 976, "size-2")
-            .size(2.0)
-            .from(SERA, 976, "rounded-full")
-            .rounded_full()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2);
+    s.set_static(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_4_DARK);
+    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_5);
+    s.set_static(Item, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
+    s.set_static(Item, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
+    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)

@@ -8,8 +8,9 @@
 use egui::{Color32, Vec2};
 
 use crate::contract::{InputStyle, Size, Spacing};
+use crate::rule::{RuleTw, Value, k};
 use crate::sheet::{Key, Sheet, When};
-use crate::theme::Tokens;
+use crate::theme::ShadcnStyle;
 use crate::{Aria, Match, Sides, Tw};
 
 /// TODO(prose): the anatomy of a text field: shadcn's `input`.
@@ -73,21 +74,19 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 /// sizes other than the default keep their metrics, Mira's text is
 /// `text-xs/relaxed`, and Maia's and Luma's groups around a textarea are
 /// `rounded-xl` and `rounded-2xl`.
-pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle) {
+pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle, style: ShadcnStyle) {
     write_disabled_exception(sheet);
-    write_text_exception(sheet);
+    write_text_exception(sheet, style);
     write_size_exceptions(sheet, input);
-    write_textarea_exception(sheet);
+    write_textarea_exception(sheet, style);
 }
 
 /// Mira's field is `text-sm md:text-xs/relaxed` (`style-mira.css` 678, its
 /// textarea 1336), whose `text-xs/relaxed` the importer cannot map yet; the
 /// `md:` width is the one eggshell draws at.
-#[allow(deprecated, reason = "converted in #571")]
-fn write_text_exception(sheet: &mut Sheet) {
-    use crate::theme::ShadcnStyle;
-    fn text(t: Tw, k: &Tokens) -> Tw {
-        match k.style {
+fn write_text_exception(sheet: &mut Sheet, style: ShadcnStyle) {
+    let text = |t: RuleTw| -> RuleTw {
+        match style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => t,
             #[cfg(feature = "style-nova")]
@@ -97,7 +96,7 @@ fn write_text_exception(sheet: &mut Sheet) {
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t,
             #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+            ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
             #[cfg(feature = "style-luma")]
             ShadcnStyle::Luma => t,
             #[cfg(feature = "style-sera")]
@@ -105,20 +104,18 @@ fn write_text_exception(sheet: &mut Sheet) {
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => t,
         }
-    }
-    sheet.rule_fn(Part::Root, text);
-    sheet.rule_fn(GroupPart::Input, text);
-    sheet.rule_fn(GroupPart::Textarea, text);
+    };
+    sheet.rule(Part::Root, text);
+    sheet.rule(GroupPart::Input, text);
+    sheet.rule(GroupPart::Textarea, text);
 }
 
 /// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395) and
 /// Luma's `has-[textarea]:rounded-2xl` (`style-luma.css` 299), whose variant
 /// the importer cannot map yet; the group's textarea is its
 /// `input-group-textarea` part.
-#[allow(deprecated, reason = "converted in #571")]
-fn write_textarea_exception(sheet: &mut Sheet) {
-    use crate::theme::ShadcnStyle;
-    sheet.rule_fn(GroupPart::Root, |t, k| match k.style {
+fn write_textarea_exception(sheet: &mut Sheet, style: ShadcnStyle) {
+    sheet.rule(GroupPart::Root, |t| match style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -126,7 +123,7 @@ fn write_textarea_exception(sheet: &mut Sheet) {
         #[cfg(feature = "style-maia")]
         ShadcnStyle::Maia => t.has(
             Match::any().with_slot(crate::sheet::Part::slot(GroupPart::Textarea)),
-            |b| b.rounded_px(k.radius.xl()),
+            |b| b.rounded_px(k::radius.xl()),
         ),
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t,
@@ -135,7 +132,7 @@ fn write_textarea_exception(sheet: &mut Sheet) {
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t.has(
             Match::any().with_slot(crate::sheet::Part::slot(GroupPart::Textarea)),
-            |b| b.rounded_px(k.radius.xl2()),
+            |b| b.rounded_px(k::radius.xl2()),
         ),
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => t,
@@ -162,7 +159,6 @@ fn write_disabled_exception(sheet: &mut Sheet) {
 /// its own (a recorded exception, #446). Their control's text, their addons'
 /// icons and the `icon_gap` between an icon and the text follow each size's
 /// metrics; their height and padding are the preset's.
-#[allow(deprecated, reason = "converted in #571")]
 fn write_size_exceptions(sheet: &mut Sheet, input: &InputStyle) {
     let default = input.sizes.default_key();
     // The default size keeps the generated look. Naming it says so, for the
@@ -180,28 +176,27 @@ fn write_size_exceptions(sheet: &mut Sheet, input: &InputStyle) {
                 t.text_size(text.size, text.line_height)
             });
         }
-        sheet.rule_when_fn(GroupPart::Addon, when, move |t, k| {
-            t.children(Match::glyph(), |g| g.size_px(addon_icon(k, size).0))
+        let (icon, gap) = addon_icon(size);
+        sheet.rule_when(GroupPart::Addon, when, |t| {
+            t.children(Match::glyph(), |g| g.size_px(icon))
         });
-        for (side, pad) in [
-            (INLINE_START, Tw::pl_px as fn(Tw, f32) -> Tw),
-            (INLINE_END, Tw::pr_px),
-        ] {
-            sheet.rule_when_fn(GroupPart::Input, when.attr("addon", side), move |t, k| {
-                pad(t, addon_icon(k, size).1)
-            });
-        }
+        sheet.rule_when(GroupPart::Input, when.attr("addon", INLINE_START), |t| {
+            t.pl_px(&gap)
+        });
+        sheet.rule_when(GroupPart::Input, when.attr("addon", INLINE_END), |t| {
+            t.pr_px(gap)
+        });
     }
 }
 
 /// The side of an addon's icon and its gap to the control's text at a size
 /// other than the default: eggshell's own smaller fields.
-fn addon_icon(k: &Tokens, size: Size) -> (f32, f32) {
+fn addon_icon(size: Size) -> (Value<f32>, Value<f32>) {
     use crate::theme::size;
     match size {
-        s if s == size::XS => (k.points(3.0), k.points(1.5)),
-        s if s == size::SM => (k.points(3.5), k.points(1.5)),
-        _ => (k.points(4.0), k.points(2.0)),
+        s if s == size::XS => (k::points(3.0), k::points(1.5)),
+        s if s == size::SM => (k::points(3.5), k::points(1.5)),
+        _ => (k::points(4.0), k::points(2.0)),
     }
 }
 
@@ -345,27 +340,30 @@ impl Frame {
 /// TODO(prose): eggshell's smaller fields, which shadcn does not draw: a `sm`
 /// field a unit shorter than the preset's controls and a `xs` one three, each
 /// with its own inline padding, over the generated look.
-pub(crate) fn write_field_sizes(sheet: &mut Sheet, t: &Tokens) {
+pub(crate) fn write_field_sizes(sheet: &mut Sheet) {
     use crate::theme::size;
-    let own = t.own_input_padding_x;
     for (size, height, padding_x) in [
-        (size::SM, t.control_units - 1.0, own),
-        (size::XS, t.control_units - 3.0, (own - 1.0).max(0.0)),
+        (
+            size::SM,
+            k::control_units.offset(-1.0),
+            k::own_input_padding_x,
+        ),
+        (
+            size::XS,
+            k::control_units.offset(-3.0),
+            k::own_input_padding_x.offset(-1.0).max(0.0),
+        ),
     ] {
         let when = When::always().size(size);
-        sheet.rule_when(Part::Root, when, move |c| c.h(height).px(padding_x));
-        sheet.rule_when(GroupPart::Root, when, move |c| c.h(height));
-        sheet.rule_when(GroupPart::Input, when, move |c| c.px(padding_x));
-        sheet.rule_when(
-            GroupPart::Addon,
-            when.attr("align", "inline-start"),
-            move |c| c.pl(padding_x),
-        );
-        sheet.rule_when(
-            GroupPart::Addon,
-            when.attr("align", "inline-end"),
-            move |c| c.pr(padding_x),
-        );
+        sheet.rule_when(Part::Root, when, |c| c.h(&height).px(&padding_x));
+        sheet.rule_when(GroupPart::Root, when, |c| c.h(&height));
+        sheet.rule_when(GroupPart::Input, when, |c| c.px(&padding_x));
+        sheet.rule_when(GroupPart::Addon, when.attr("align", "inline-start"), |c| {
+            c.pl(&padding_x)
+        });
+        sheet.rule_when(GroupPart::Addon, when.attr("align", "inline-end"), |c| {
+            c.pr(&padding_x)
+        });
     }
     sheet.rule_when(Part::Root, When::always().size(size::XS), |c| c.py(0.5));
 }

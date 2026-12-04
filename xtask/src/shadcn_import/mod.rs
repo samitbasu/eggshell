@@ -1041,7 +1041,6 @@ fn index(styles: &[Style], components: &[(&str, Home)]) -> String {
          //! (`--check`). Each rule's classes carry the shadcn class they came from.\n\
          //!\n\
          //! This file is generated too. Do not edit.\n\n\
-         #![allow(deprecated, reason = \"the importer writes rules as data from #570 on\")]\n\n\
          use crate::sheet::Sheet;\n\
          use egui::Theme;\n",
     );

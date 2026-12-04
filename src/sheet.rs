@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::contract::{Size, Variant};
-use crate::rule::{Rule, RuleTw, content_hash};
+use crate::rule::{Rule, RuleTw, Table, content_hash};
 use crate::theme::Tokens;
 use crate::{Aria, Tw};
 
@@ -218,7 +218,7 @@ impl PartialEq for Body {
 
 /// Whether a rule adds to the rules below it or drops them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-enum Replace {
+pub(crate) enum Replace {
     Keep,
     Below,
 }
@@ -281,6 +281,9 @@ type Rules = HashMap<PartKey, Vec<Stored>>;
 #[derive(Clone, Debug)]
 pub struct Sheet {
     layer: Layer,
+    /// Maps shared with other sheets, the earliest written first, that
+    /// `rules` is written over: a write never copies a shared map.
+    under: Vec<Arc<Rules>>,
     rules: Arc<Rules>,
     /// The hash of the rules, in the order they were written, folded in as
     /// each is written: what a build's memo is keyed by.
@@ -297,15 +300,13 @@ impl Default for Sheet {
 /// they set, and rules written as closures by the write that added them.
 impl PartialEq for Sheet {
     fn eq(&self, other: &Self) -> bool {
-        self.layer == other.layer
-            && self.hash == other.hash
-            && same_rules(&self.rules, &other.rules)
+        self.layer == other.layer && self.hash == other.hash && self.same_rules(other)
     }
 }
 
 impl Eq for Sheet {}
 
-fn same_rules(one: &Arc<Rules>, other: &Arc<Rules>) -> bool {
+fn same_map(one: &Arc<Rules>, other: &Arc<Rules>) -> bool {
     Arc::ptr_eq(one, other) || one == other
 }
 
@@ -314,6 +315,7 @@ impl Sheet {
     pub fn new() -> Self {
         Self {
             layer: Layer::Base,
+            under: Vec::new(),
             rules: Arc::default(),
             hash: 0,
         }
@@ -456,6 +458,17 @@ impl Sheet {
         self.add(part, when, Replace::Below, Body::closure(body))
     }
 
+    /// A generated sheet's rule: its body a `static` table.
+    pub(crate) fn set_static<P: Part>(
+        &mut self,
+        part: P,
+        when: When,
+        replace: Replace,
+        body: &'static Table,
+    ) -> &mut Self {
+        self.add(part, when, replace, Body::Data(Rule::of_static(body)))
+    }
+
     fn add<P: Part>(&mut self, part: P, when: When, replace: Replace, body: Body) -> &mut Self {
         self.write(part, when, replace, body, Order::After)
     }
@@ -503,21 +516,103 @@ impl Sheet {
             replace,
             body,
         };
-        let rules = Arc::make_mut(&mut self.rules)
-            .entry(part_key(part))
-            .or_default();
         match order {
-            Order::After => rules.push(stored),
+            Order::After => self.own().entry(part_key(part)).or_default().push(stored),
             #[cfg(any(feature = "command", feature = "notify"))]
-            Order::Under => rules.insert(0, stored),
+            Order::Under => {
+                self.flatten();
+                Arc::make_mut(&mut self.rules)
+                    .entry(part_key(part))
+                    .or_default()
+                    .insert(0, stored);
+            }
         }
         self
+    }
+
+    /// The most maps a sheet keeps under its own. Nested scopes are a few
+    /// deep, and a lookup through eight maps is still cheap; a sheet written
+    /// again and again while shared copies once in every nine writes instead.
+    const DEPTH: usize = 8;
+
+    /// The map this sheet writes to, laid over the one it shared.
+    fn own(&mut self) -> &mut Rules {
+        if Arc::get_mut(&mut self.rules).is_none() {
+            if self.under.len() >= Self::DEPTH {
+                self.rules = Arc::new(self.merged());
+                self.under.clear();
+            } else {
+                let shared = std::mem::take(&mut self.rules);
+                if !shared.is_empty() {
+                    self.under.push(shared);
+                }
+            }
+        }
+        Arc::make_mut(&mut self.rules)
+    }
+
+    /// Copies the maps under this sheet's into it, so that a rule can be
+    /// written under all of them.
+    #[cfg(any(feature = "command", feature = "notify"))]
+    fn flatten(&mut self) {
+        if !self.under.is_empty() {
+            self.rules = Arc::new(self.merged());
+            self.under.clear();
+        }
+    }
+
+    /// Every map's rules in one map.
+    fn merged(&self) -> Rules {
+        self.parts()
+            .into_iter()
+            .map(|at| (at, self.stored(at).cloned().collect()))
+            .collect()
+    }
+
+    fn maps(&self) -> impl Iterator<Item = &Arc<Rules>> {
+        self.under.iter().chain(std::iter::once(&self.rules))
+    }
+
+    /// The rules of the part at `at`, in the order they were written.
+    fn stored(&self, at: PartKey) -> impl Iterator<Item = &Stored> {
+        self.maps().flat_map(move |rules| rules.get(&at)).flatten()
+    }
+
+    /// The parts that have rules.
+    fn parts(&self) -> Vec<PartKey> {
+        let mut seen = std::collections::HashSet::new();
+        self.maps()
+            .flat_map(|rules| rules.keys().copied())
+            .filter(|at| seen.insert(*at))
+            .collect()
+    }
+
+    fn shares_maps(&self, other: &Self) -> bool {
+        self.under.len() == other.under.len()
+            && self
+                .maps()
+                .zip(other.maps())
+                .all(|(a, b)| Arc::ptr_eq(a, b))
+    }
+
+    /// Whether the rules are equal, found by the maps' pointers when
+    /// the sheets share them.
+    fn same_rules(&self, other: &Self) -> bool {
+        let shaped_alike = self.under.len() == other.under.len()
+            && self.maps().zip(other.maps()).all(|(a, b)| same_map(a, b));
+        shaped_alike || {
+            let parts = self.parts();
+            parts.len() == other.parts().len()
+                && parts
+                    .into_iter()
+                    .all(|at| self.stored(at).eq(other.stored(at)))
+        }
     }
 
     /// The rules of the part at `at` that a later rule replacing all of
     /// its nodes leaves standing, the lowest layer's first.
     fn live(&self, at: PartKey) -> impl Iterator<Item = &Stored> {
-        let mut rules: Vec<&Stored> = self.rules.get(&at).into_iter().flatten().collect();
+        let mut rules: Vec<&Stored> = self.stored(at).collect();
         rules.sort_by_key(|rule| rule.layer);
         let from = rules
             .iter()
@@ -535,10 +630,7 @@ impl Sheet {
 
     fn resolved<P: Part>(&self, part: P, at: PartKey, keys: &[Key], tokens: &Tokens) -> Tw {
         let mut holding: Vec<&Stored> = self
-            .rules
-            .get(&at)
-            .into_iter()
-            .flatten()
+            .stored(at)
             .filter(|rule| rule.when.holds(keys))
             .collect();
         holding.sort_by_key(|rule| rule.layer);
@@ -560,10 +652,10 @@ impl Sheet {
         let widget = TypeId::of::<P>();
         let mut named = Vec::new();
         let rules = self
-            .rules
-            .keys()
+            .parts()
+            .into_iter()
             .filter(|at| at.0 == widget)
-            .flat_map(|at| self.live(*at));
+            .flat_map(|at| self.live(at));
         for key in rules.flat_map(|rule| rule.when.named()) {
             if matches!(key, Key::Variant(_) | Key::Size(_)) && !named.contains(&key) {
                 named.push(key);
@@ -607,7 +699,7 @@ pub(crate) struct Memo {
 /// tokens it was resolved with: a scope that changes the tokens and not the
 /// sheet resolves again.
 struct Kept {
-    rules: Arc<Rules>,
+    sheet: Sheet,
     tokens: Tokens,
     parts: HashMap<PartKey, Resolved>,
 }
@@ -634,16 +726,18 @@ impl Memo {
         }
         let at = part_key(part);
         let kept = self.sheets.entry(sheet.hash).or_insert_with(|| Kept {
-            rules: sheet.rules.clone(),
+            sheet: sheet.clone(),
             tokens: tokens.clone(),
             parts: HashMap::new(),
         });
-        if !same_rules(&kept.rules, &sheet.rules) {
-            kept.parts.clear();
+        if !kept.sheet.shares_maps(sheet) {
+            if !kept.sheet.same_rules(sheet) {
+                kept.parts.clear();
+            }
+            // Equal rules are taken as the sheet's, so that the next part
+            // of the same sheet is found by pointer.
+            kept.sheet = sheet.clone();
         }
-        // Equal rules are taken as the sheet's, so that the next part of
-        // the same sheet is found by pointer.
-        kept.rules = sheet.rules.clone();
         if kept.tokens != *tokens {
             kept.tokens = tokens.clone();
             kept.parts.clear();
@@ -914,5 +1008,246 @@ mod tests {
         let keys: Vec<Key> = sheet().keys::<Test>().collect();
         assert_eq!(keys.len(), 2);
         assert!(keys.contains(&Key::Variant(WIDE)) && keys.contains(&Key::Variant(NARROW)));
+    }
+
+    /// `parent` with `edit` written in a scope over it, as
+    /// [`Builder::styled`](crate::Builder::styled) writes it, and the same
+    /// rules written into one map of their own.
+    fn scoped(parent: &Sheet, edit: impl Fn(&mut Sheet)) -> (Sheet, Sheet) {
+        let mut scope = parent.clone();
+        scope.as_scope();
+        edit(&mut scope);
+        let mut flat = Sheet {
+            under: Vec::new(),
+            rules: Arc::new(parent.merged()),
+            ..parent.clone()
+        };
+        flat.as_scope();
+        edit(&mut flat);
+        assert!(flat.under.is_empty(), "precondition: one map");
+        (scope, flat)
+    }
+
+    /// Asserts that `scope` resolves as `flat`: every part for every set of
+    /// keys, the keys the parts name, and the ones they leave out.
+    fn assert_resolves_alike(scope: &Sheet, flat: &Sheet) {
+        let k = tokens();
+        let sets: [&[Key]; 5] = [
+            &[],
+            &[Key::Variant(WIDE)],
+            &[Key::Variant(NARROW)],
+            &[Key::Variant(WIDE), Key::Aria(Aria::Invalid)],
+            &[Key::Variant(Variant("missing"))],
+        ];
+        for keys in sets {
+            for part in [Test::Root, Test::Icon] {
+                assert_eq!(
+                    format!("{:?}", scope.resolve(part, keys, &k)),
+                    format!("{:?}", flat.resolve(part, keys, &k)),
+                    "{part:?} {keys:?}"
+                );
+                assert_eq!(scope.unnamed(part, keys), flat.unnamed(part, keys));
+            }
+        }
+        let mut named: Vec<String> = scope.keys::<Test>().map(|key| format!("{key:?}")).collect();
+        let mut flat_named: Vec<String> =
+            flat.keys::<Test>().map(|key| format!("{key:?}")).collect();
+        named.sort();
+        flat_named.sort();
+        assert_eq!(named, flat_named);
+    }
+
+    /// [`assert_resolves_alike`], and the sheets are equal.
+    fn assert_alike(scope: &Sheet, flat: &Sheet) {
+        assert_resolves_alike(scope, flat);
+        assert_eq!(scope.hash, flat.hash);
+        assert_eq!(scope, flat, "equal whatever maps hold the rules");
+    }
+
+    #[test]
+    fn a_scopes_rule_applies_over_the_parents() {
+        let (scope, flat) = scoped(&sheet(), |s| {
+            s.rule(Test::Root, |t| t.py(5.0)).rule_when(
+                Test::Root,
+                When::always().variant(WIDE),
+                |t| t.px(6.0),
+            );
+        });
+        assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
+        let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
+        assert_eq!(wide.style(), tw().px(6.0).gap(1.0).py(5.0).style());
+        assert_alike(&scope, &flat);
+    }
+
+    #[test]
+    fn a_scopes_replace_hides_the_parents_rules_for_its_part() {
+        let (scope, flat) = scoped(&sheet(), |s| {
+            s.replace(Test::Root, |t| t.py(5.0)).rule_when(
+                Test::Root,
+                When::always().variant(NARROW),
+                |t| t.px(1.0),
+            );
+        });
+        assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
+        let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
+        assert_eq!(wide.style(), tw().py(5.0).style());
+        let icon = scope.resolve(Test::Icon, &[], &tokens());
+        assert_eq!(
+            icon.style(),
+            tw().size(4.0).style(),
+            "other parts keep theirs"
+        );
+        assert_eq!(
+            scope.unnamed(Test::Root, &[Key::Variant(WIDE)]),
+            Some(Key::Variant(WIDE)),
+            "a variant only the hidden rules named is left out"
+        );
+        assert_alike(&scope, &flat);
+    }
+
+    #[test]
+    fn nested_scopes_resolve_as_their_rules_written_in_one_map() {
+        let mut parent = sheet();
+        parent.as_app().rule(Test::Root, |t| t.gap(2.0));
+        let (outer, outer_flat) = scoped(&parent, |s| {
+            s.rule(Test::Root, |t| t.py(5.0));
+        });
+        let inner_edit = |s: &mut Sheet| {
+            s.replace_when(Test::Root, When::always().variant(NARROW), |t| t.py(7.0))
+                .rule(Test::Icon, |t| t.size(6.0));
+        };
+        let (inner, inner_flat) = scoped(&outer, inner_edit);
+        assert_eq!(inner.under.len(), 2, "precondition: two maps under");
+        assert!(Arc::ptr_eq(&inner.under[0], &parent.rules));
+        assert!(Arc::ptr_eq(&inner.under[1], &outer.rules));
+        let mut flat_from_flat = outer_flat.clone();
+        flat_from_flat.rules = Arc::new(Rules::clone(&outer_flat.rules));
+        inner_edit(&mut flat_from_flat);
+        assert_eq!(inner_flat, flat_from_flat, "precondition");
+        let narrow = inner.resolve(Test::Root, &[Key::Variant(NARROW)], &tokens());
+        assert_eq!(narrow.style(), tw().py(7.0).style());
+        let wide = inner.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
+        assert_eq!(wide.style(), tw().px(4.0).gap(2.0).py(5.0).style());
+        assert_alike(&inner, &inner_flat);
+        assert_alike(&outer, &outer_flat);
+    }
+
+    #[test]
+    fn a_scope_leaves_its_parent_as_it_was_and_copies_only_what_it_adds() {
+        let parent = sheet();
+        let (rules, hash) = (parent.rules.clone(), parent.hash);
+        let before = format!("{:?}", parent.resolve(Test::Root, &[], &tokens()));
+        let (scope, _) = scoped(&parent, |s| {
+            s.replace(Test::Root, |t| t.py(5.0));
+        });
+        assert!(Arc::ptr_eq(&parent.rules, &rules) && parent.under.is_empty());
+        assert_eq!(parent.hash, hash);
+        assert_eq!(
+            format!("{:?}", parent.resolve(Test::Root, &[], &tokens())),
+            before
+        );
+        assert!(Arc::ptr_eq(&scope.under[0], &parent.rules), "shared");
+        assert_eq!(scope.rules.values().map(Vec::len).sum::<usize>(), 1);
+    }
+
+    #[test]
+    fn a_scope_that_writes_nothing_is_its_parent() {
+        let parent = sheet();
+        let (scope, _) = scoped(&parent, |_| {});
+        assert!(scope.shares_maps(&parent));
+    }
+
+    #[test]
+    fn the_memo_finds_a_scope_written_again_over_the_same_parent() {
+        let parent = sheet();
+        let write = |s: &mut Sheet| {
+            s.rule(Test::Root, |t| t.py(5.0));
+        };
+        let (one, _) = scoped(&parent, write);
+        let (other, _) = scoped(&parent, write);
+        assert!(!Arc::ptr_eq(&one.rules, &other.rules), "precondition");
+        let mut memo = Memo::default();
+        assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
+        assert!(!memo.resolve(&other, Test::Root, &[], &tokens()).1);
+    }
+
+    #[test]
+    fn a_sheet_written_while_shared_keeps_its_depth_bounded() {
+        let write = |sheet: &mut Sheet, i: u16| {
+            let px = f32::from(i % 7);
+            match i % 3 {
+                0 => sheet.rule(Test::Root, |t| t.px(px)),
+                1 => sheet.rule_when(Test::Root, When::always().variant(WIDE), |t| t.py(px)),
+                _ => sheet.replace_when(Test::Icon, When::always().variant(NARROW), |t| t.size(px)),
+            };
+        };
+        let (mut shared, mut flat) = (sheet(), sheet());
+        let mut deepest = 0;
+        for i in 0..1000 {
+            let held = shared.clone();
+            write(&mut shared, i);
+            write(&mut flat, i);
+            assert!(
+                !Arc::ptr_eq(&held.rules, &shared.rules),
+                "precondition: shared"
+            );
+            deepest = deepest.max(shared.under.len());
+            assert!(shared.under.len() <= Sheet::DEPTH, "write {i}");
+        }
+        assert_eq!(deepest, Sheet::DEPTH, "precondition: the cap was reached");
+        assert!(flat.under.is_empty(), "precondition: one map");
+        assert_alike(&shared, &flat);
+    }
+
+    #[cfg(any(feature = "command", feature = "notify"))]
+    #[test]
+    fn a_rule_written_under_a_scope_goes_under_its_parents_rules() {
+        let (scope, flat) = scoped(&sheet(), |s| {
+            s.as_base().rule_under(Test::Root, |t, _| t.px(9.0).py(9.0));
+        });
+        let root = scope.resolve(Test::Root, &[], &tokens());
+        assert_eq!(root.style(), tw().px(2.0).gap(1.0).py(9.0).style());
+        assert_resolves_alike(&scope, &flat);
+    }
+
+    /// The per-frame cost of a [`Builder::styled`](crate::Builder::styled)
+    /// scope that writes one rule over a whole style, against copying the
+    /// style's rules as the scope once did.
+    ///
+    /// Run with `cargo test --release --lib -- --ignored --nocapture scope_cost`.
+    #[test]
+    #[ignore = "timing report, not a correctness test"]
+    fn scope_cost() {
+        use std::time::Instant;
+        let style = crate::theme::Shadcn::themed(
+            crate::theme::ShadcnStyle::Vega,
+            crate::theme::Palette::new(),
+        )
+        .light;
+        let sheet = &style.sheet;
+        let rules: usize = sheet.maps().flat_map(|m| m.values()).map(Vec::len).sum();
+        let runs = 2000;
+        let scope = || {
+            let mut scoped = crate::Style::clone(&style);
+            scoped.sheet.as_scope();
+            scoped.sheet.rule(Test::Root, |t| t.px(6.0));
+            scoped
+        };
+        let start = Instant::now();
+        for _ in 0..runs {
+            std::hint::black_box(scope());
+        }
+        let overlay = start.elapsed() / runs;
+        let start = Instant::now();
+        for _ in 0..runs {
+            let scoped = scope();
+            let copied: Vec<Rules> = sheet.maps().map(|m| Rules::clone(m)).collect();
+            std::hint::black_box((scoped, copied));
+        }
+        let copying = start.elapsed() / runs;
+        println!(
+            "scope over {} maps, {rules} rules: overlay {overlay:?}, with the copy {copying:?}",
+            sheet.maps().count()
+        );
     }
 }

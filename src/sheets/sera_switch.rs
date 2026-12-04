@@ -5,116 +5,152 @@ use std::time::Duration;
 
 use crate::contract::{Size};
 use crate::owned::switch;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+#[cfg(debug_assertions)]
 const SWITCH: &str = "registry/bases/radix/ui/switch.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(SERA, 1242, "border")
+        .border(1.0)
+    from(SERA, 1242, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(SERA, 1242, "focus-visible:ring-ring/30 focus-visible:ring-2")
+        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 1242, "shrink-0")
+        .shrink_0()
+    from(SERA, 1242, "rounded-none")
+        .rounded_px(0.0)
+    from(SWITCH, 19, "relative")
+        .relative()
+    from(SWITCH, 19, "inline-flex")
+        .flex()
+    from(SWITCH, 19, "items-center")
+        .items_center()
+    from(SWITCH, 19, "transition-all")
+        .transition(Duration::from_millis(150))
+    // registry/bases/radix/ui/switch.tsx:19  outline-none: nothing to do
+};
+
+static ROOT_2: Table = rule_table! {
+    from(SERA, 1242, "data-checked:bg-primary")
+        .bg(k.primary)
+    from(SERA, 1242, "data-checked:border-primary")
+        .border_color(k.primary)
+};
+
+static ROOT_3: Table = rule_table! {
+    from(SERA, 1242, "data-unchecked:bg-input")
+        .bg(k.input)
+    from(SERA, 1242, "data-unchecked:border-input/50")
+        .border_color(k.input.gamma_multiply(0.5))
+};
+
+static ROOT_4_LIGHT: Table = rule_table! {
+    from(SERA, 1242, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
+        .ring(2.0, k.destructive.gamma_multiply(0.2))
+    from(SERA, 1242, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+};
+
+static ROOT_4_DARK: Table = rule_table! {
+    from(SERA, 1242, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
+        .ring(2.0, k.destructive.gamma_multiply(0.4))
+    from(SERA, 1242, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(SERA, 1242, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ROOT_5: Table = rule_table! {
+    from(SERA, 1242, "group-has-[:focus-visible]/field-label:ring-0")
+        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+};
+
+static ROOT_6: Table = rule_table! {
+    from(SERA, 1242, "group-has-[:focus-visible]/field-label:data-unchecked:border-input/50")
+        .focus(|p| p.border_color(k.input.gamma_multiply(0.5)))
+};
+
+static ROOT_7: Table = rule_table! {
+    from(SERA, 1242, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
+        .focus(|p| p.border_color(k.primary))
+};
+
+static ROOT_8: Table = rule_table! {
+    from(SERA, 1242, "data-[size=default]:h-4.5")
+        .h(4.5)
+    from(SERA, 1242, "data-[size=default]:w-8.25")
+        .w(8.25)
+};
+
+static ROOT_9: Table = rule_table! {
+    from(SERA, 1242, "data-[size=sm]:h-3.5")
+        .h(3.5)
+    from(SERA, 1242, "data-[size=sm]:w-6.25")
+        .w(6.25)
+};
+
+static ROOT_10: Table = rule_table! {
+    from(SWITCH, 19, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static THUMB_1: Table = rule_table! {
+    from(SERA, 1250, "bg-background")
+        .bg(k.background)
+    from(SWITCH, 26, "pointer-events-none")
+        .pointer_events_none()
+    from(SWITCH, 26, "block")
+        .block()
+    from(SWITCH, 26, "ring-0")
+        .ring(0.0, k.ring) /* no ring colour */
+};
+
+static THUMB_2: Table = rule_table! {
+    from(SERA, 1250, "dark:data-unchecked:bg-foreground")
+        .bg(k.foreground)
+};
+
+static THUMB_3: Table = rule_table! {
+    from(SERA, 1250, "dark:data-checked:bg-primary-foreground")
+        .bg(k.primary_foreground)
+};
+
+static THUMB_4: Table = rule_table! {
+    from(SERA, 1250, "group-data-[size=default]/switch:size-3.5")
+        .size(3.5)
+};
+
+static THUMB_5: Table = rule_table! {
+    from(SERA, 1250, "group-data-[size=sm]/switch:size-2.5")
+        .size(2.5)
+};
 
 /// TODO(prose): shadcn's `switch` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use switch::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 1242, "border")
-            .border(1.0)
-            .from(SERA, 1242, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(SERA, 1242, "focus-visible:ring-ring/30 focus-visible:ring-2")
-            .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
-            .from(SERA, 1242, "shrink-0")
-            .shrink_0()
-            .from(SERA, 1242, "rounded-none")
-            .rounded_px(0.0)
-            .from(SWITCH, 19, "relative")
-            .relative()
-            .from(SWITCH, 19, "inline-flex")
-            .flex()
-            .from(SWITCH, 19, "items-center")
-            .items_center()
-            .from(SWITCH, 19, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/switch.tsx:19  outline-none: nothing to do
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "data-checked:bg-primary")
-            .bg(k.primary)
-            .from(SERA, 1242, "data-checked:border-primary")
-            .border_color(k.primary)
-    });
-    s.rule_when_fn(Root, When::always().not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "data-unchecked:bg-input")
-            .bg(k.input)
-            .from(SERA, 1242, "data-unchecked:border-input/50")
-            .border_color(k.input.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 1242, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
-            .ring(2.0, k.destructive.gamma_multiply(0.2))
-            .from(SERA, 1242, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-    });
-    s.rule_when_fn(Root, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(SERA, 1242, "group-has-[:focus-visible]/field-label:ring-0")
-            .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
-    });
-    s.rule_when_fn(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "group-has-[:focus-visible]/field-label:data-unchecked:border-input/50")
-            .focus(|p| p.border_color(k.input.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
-            .focus(|p| p.border_color(k.primary))
-    });
-    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(SERA, 1242, "data-[size=default]:h-4.5")
-            .h(4.5)
-            .from(SERA, 1242, "data-[size=default]:w-8.25")
-            .w(8.25)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(SERA, 1242, "data-[size=sm]:h-3.5")
-            .h(3.5)
-            .from(SERA, 1242, "data-[size=sm]:w-6.25")
-            .w(6.25)
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SWITCH, 19, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Thumb, |t, k| {
-        t
-            .from(SERA, 1250, "bg-background")
-            .bg(k.background)
-            .from(SWITCH, 26, "pointer-events-none")
-            .pointer_events_none()
-            .from(SWITCH, 26, "block")
-            .block()
-            .from(SWITCH, 26, "ring-0")
-            .ring(0.0, k.ring) /* no ring colour */
-    });
-    s.rule_when_fn(Thumb, When::always().size(Size("default")), |t, _| {
-        t
-            .from(SERA, 1250, "group-data-[size=default]/switch:size-3.5")
-            .size(3.5)
-    });
-    s.rule_when_fn(Thumb, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(SERA, 1250, "group-data-[size=sm]/switch:size-2.5")
-            .size(2.5)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Checked), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().not_aria(Aria::Checked), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_4_LIGHT);
+    s.set_static(Root, When::always().attr("card", "true"), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ROOT_6);
+    s.set_static(Root, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ROOT_7);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_10);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Thumb, When::always().size(Size("default")), Replace::Keep, &THUMB_4);
+    s.set_static(Thumb, When::always().size(Size("sm")), Replace::Keep, &THUMB_5);
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:absolute (variant `after:`)
@@ -128,118 +164,21 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `switch` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use switch::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 1242, "border")
-            .border(1.0)
-            .from(SERA, 1242, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(SERA, 1242, "focus-visible:ring-ring/30 focus-visible:ring-2")
-            .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
-            .from(SERA, 1242, "shrink-0")
-            .shrink_0()
-            .from(SERA, 1242, "rounded-none")
-            .rounded_px(0.0)
-            .from(SWITCH, 19, "relative")
-            .relative()
-            .from(SWITCH, 19, "inline-flex")
-            .flex()
-            .from(SWITCH, 19, "items-center")
-            .items_center()
-            .from(SWITCH, 19, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/switch.tsx:19  outline-none: nothing to do
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "data-checked:bg-primary")
-            .bg(k.primary)
-            .from(SERA, 1242, "data-checked:border-primary")
-            .border_color(k.primary)
-    });
-    s.rule_when_fn(Root, When::always().not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "data-unchecked:bg-input")
-            .bg(k.input)
-            .from(SERA, 1242, "data-unchecked:border-input/50")
-            .border_color(k.input.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(SERA, 1242, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
-            .ring(2.0, k.destructive.gamma_multiply(0.4))
-            .from(SERA, 1242, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(SERA, 1242, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Root, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(SERA, 1242, "group-has-[:focus-visible]/field-label:ring-0")
-            .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
-    });
-    s.rule_when_fn(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "group-has-[:focus-visible]/field-label:data-unchecked:border-input/50")
-            .focus(|p| p.border_color(k.input.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1242, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
-            .focus(|p| p.border_color(k.primary))
-    });
-    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(SERA, 1242, "data-[size=default]:h-4.5")
-            .h(4.5)
-            .from(SERA, 1242, "data-[size=default]:w-8.25")
-            .w(8.25)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(SERA, 1242, "data-[size=sm]:h-3.5")
-            .h(3.5)
-            .from(SERA, 1242, "data-[size=sm]:w-6.25")
-            .w(6.25)
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SWITCH, 19, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Thumb, |t, k| {
-        t
-            .from(SERA, 1250, "bg-background")
-            .bg(k.background)
-            .from(SWITCH, 26, "pointer-events-none")
-            .pointer_events_none()
-            .from(SWITCH, 26, "block")
-            .block()
-            .from(SWITCH, 26, "ring-0")
-            .ring(0.0, k.ring) /* no ring colour */
-    });
-    s.rule_when_fn(Thumb, When::always().not_aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1250, "dark:data-unchecked:bg-foreground")
-            .bg(k.foreground)
-    });
-    s.rule_when_fn(Thumb, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(SERA, 1250, "dark:data-checked:bg-primary-foreground")
-            .bg(k.primary_foreground)
-    });
-    s.rule_when_fn(Thumb, When::always().size(Size("default")), |t, _| {
-        t
-            .from(SERA, 1250, "group-data-[size=default]/switch:size-3.5")
-            .size(3.5)
-    });
-    s.rule_when_fn(Thumb, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(SERA, 1250, "group-data-[size=sm]/switch:size-2.5")
-            .size(2.5)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Checked), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().not_aria(Aria::Checked), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_4_DARK);
+    s.set_static(Root, When::always().attr("card", "true"), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ROOT_6);
+    s.set_static(Root, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ROOT_7);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_10);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Thumb, When::always().not_aria(Aria::Checked), Replace::Keep, &THUMB_2);
+    s.set_static(Thumb, When::always().aria(Aria::Checked), Replace::Keep, &THUMB_3);
+    s.set_static(Thumb, When::always().size(Size("default")), Replace::Keep, &THUMB_4);
+    s.set_static(Thumb, When::always().size(Size("sm")), Replace::Keep, &THUMB_5);
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:absolute (variant `after:`)

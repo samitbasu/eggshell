@@ -23,8 +23,9 @@ use egui::accesskit::Live;
 
 use crate::contract::Variant;
 use crate::owned::button;
+use crate::rule::{Value, k};
 use crate::sheet::{Key as SheetKey, Part as _, Sheet, When};
-use crate::theme::{ShadcnStyle, Tokens, size, variant};
+use crate::theme::{ShadcnStyle, size, variant};
 use crate::{Builder, Icon, Key, Match, Track, Tw, icons, tw};
 
 /// TODO(prose): an alert's anatomy for the style's sheet: shadcn's `alert`.
@@ -54,14 +55,12 @@ impl crate::sheet::Part for Part {
     }
 }
 
-type ToneColor = fn(&Tokens) -> egui::Color32;
-
 /// The tones' looks, which shadcn's alert does not have: each is the
 /// destructive look in its tone's colour.
-const TONES: [(Variant, ToneColor); 3] = [
-    (variant::INFO, |k| k.info),
-    (variant::SUCCESS, |k| k.success),
-    (variant::WARNING, |k| k.warning),
+const TONES: [(Variant, Value<egui::Color32>); 3] = [
+    (variant::INFO, k::info),
+    (variant::SUCCESS, k::success),
+    (variant::WARNING, k::warning),
 ];
 
 /// Writes the alert's recorded exceptions over its generated look.
@@ -84,12 +83,11 @@ const TONES: [(Variant, ToneColor); 3] = [
 /// [`WARNING`](variant::WARNING) are the destructive look in their tone's
 /// colour: the text and icon in the tone, the description at 90%, the card's
 /// fill and the normal border.
-#[allow(deprecated, reason = "converted in #571")]
-pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule_fn(Part::Root, |t, k| {
+pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
+    sheet.rule(Part::Root, |t| {
         // `translate-y-*` has no rest-state class; a top margin moves the
         // icon as far, as nothing grows from it.
-        let (nudge, icon) = match k.style {
+        let (nudge, icon) = match style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => (0.5, 4.0),
             #[cfg(feature = "style-nova")]
@@ -112,7 +110,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         })
         .children(Match::glyph(), |t| t.row_span(2).size(icon).mt(nudge))
     });
-    sheet.rule_fn(Part::Root, |t, k| match k.style {
+    sheet.rule(Part::Root, |t| match style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -122,7 +120,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
-        ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+        ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
@@ -130,7 +128,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
-    sheet.rule_fn(Part::Description, |t, k| match k.style {
+    sheet.rule(Part::Description, |t| match style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -138,9 +136,9 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         #[cfg(feature = "style-maia")]
         ShadcnStyle::Maia => t,
         #[cfg(feature = "style-lyra")]
-        ShadcnStyle::Lyra => t.text_step(k.text.xs).leading_relaxed(),
+        ShadcnStyle::Lyra => t.text_step(k::text.xs).leading_relaxed(),
         #[cfg(feature = "style-mira")]
-        ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+        ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
@@ -148,7 +146,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
-    sheet.rule_fn(Part::Action, |t, k| match k.style {
+    sheet.rule(Part::Action, |t| match style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -167,36 +165,31 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Rhea => t,
     });
     #[cfg(feature = "style-sera")]
-    write_sera_bar(sheet);
+    write_sera_bar(sheet, style);
     for (tone, color) in TONES {
-        sheet.rule_when_fn(Part::Root, When::always().variant(tone), move |t, k| {
-            let tone = color(k);
-            t.text(tone)
-                .bg(k.card)
+        sheet.rule_when(Part::Root, When::always().variant(tone), |t| {
+            t.text(&color)
+                .bg(k::card)
                 .children(Match::any().with_slot(Part::Description.slot()), |t| {
-                    t.text(tone.gamma_multiply(0.9))
+                    t.text(color.gamma_multiply(0.9))
                 })
         });
     }
 }
 
 #[cfg(feature = "style-sera")]
-#[allow(deprecated, reason = "converted in #571")]
-fn write_sera_bar(sheet: &mut Sheet) {
-    fn bar(t: Tw, k: &Tokens, color: egui::Color32) -> Tw {
-        if k.style == ShadcnStyle::Sera {
-            t.border_l(2.0).border_l_color(color).pl(3.75)
-        } else {
-            t
-        }
-    }
-    let looks: [(Variant, ToneColor); 2] = [
-        (Variant::DEFAULT, |k| k.foreground),
-        (variant::DESTRUCTIVE, |k| k.destructive),
+fn write_sera_bar(sheet: &mut Sheet, style: ShadcnStyle) {
+    let looks = [
+        (Variant::DEFAULT, k::foreground),
+        (variant::DESTRUCTIVE, k::destructive),
     ];
     for (look, color) in looks.into_iter().chain(TONES) {
-        sheet.rule_when_fn(Part::Root, When::always().variant(look), move |t, k| {
-            bar(t, k, color(k))
+        sheet.rule_when(Part::Root, When::always().variant(look), |t| {
+            if style == ShadcnStyle::Sera {
+                t.border_l(2.0).border_l_color(color).pl(3.75)
+            } else {
+                t
+            }
         });
     }
 }

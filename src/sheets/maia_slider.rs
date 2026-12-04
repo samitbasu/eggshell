@@ -5,181 +5,115 @@ use std::time::Duration;
 
 use egui::Color32;
 use crate::owned::slider;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(SLIDER, 33, "relative")
+        .relative()
+    from(SLIDER, 33, "flex")
+        .flex()
+    from(SLIDER, 33, "w-full")
+        .w_full()
+    from(SLIDER, 33, "items-center")
+        .items_center()
+    from(SLIDER, 33, "select-none")
+        .select_none()
+};
+
+static ROOT_2: Table = rule_table! {
+    from(SLIDER, 33, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static TRACK_1: Table = rule_table! {
+    from(MAIA, 1234, "bg-muted")
+        .bg(k.muted)
+    from(MAIA, 1234, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 1234, "data-horizontal:h-3")
+        .h(3.0)
+    from(MAIA, 1234, "data-horizontal:w-full")
+        .w_full()
+    from(SLIDER, 40, "relative")
+        .relative()
+    from(SLIDER, 40, "grow")
+        .grow()
+    from(SLIDER, 40, "overflow-hidden")
+        .overflow_hidden()
+    from(SLIDER, 40, "data-horizontal:w-full")
+        .w_full()
+};
+
+static RANGE_1: Table = rule_table! {
+    from(MAIA, 1238, "bg-primary")
+        .bg(k.primary)
+    from(SLIDER, 44, "absolute")
+        .absolute()
+    from(SLIDER, 44, "select-none")
+        .select_none()
+    from(SLIDER, 44, "data-horizontal:h-full")
+        .h_full()
+};
+
+static THUMB_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 1242, "border-primary")
+        .border_color(k.primary)
+    from(MAIA, 1242, "ring-ring/50")
+        .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
+    from(MAIA, 1242, "size-4")
+        .size(4.0)
+    from(MAIA, 1242, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 1242, "border")
+        .border(1.0)
+    from(MAIA, 1242, "bg-white")
+        .bg(Color32::WHITE)
+    from(MAIA, 1242, "shadow-sm")
+        .shadow(k.shadow_sm)
+    from(MAIA, 1242, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 1242, "hover:ring-4")
+        .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1242, "focus-visible:ring-4")
+        .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+    // registry/styles/style-maia.css:1242  focus-visible:outline-hidden: nothing to do
+    from(SLIDER, 51, "block")
+        .block()
+    from(SLIDER, 51, "shrink-0")
+        .shrink_0()
+    from(SLIDER, 51, "select-none")
+        .select_none()
+};
 
 /// TODO(prose): shadcn's `slider` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(SLIDER, 33, "relative")
-            .relative()
-            .from(SLIDER, 33, "flex")
-            .flex()
-            .from(SLIDER, 33, "w-full")
-            .w_full()
-            .from(SLIDER, 33, "items-center")
-            .items_center()
-            .from(SLIDER, 33, "select-none")
-            .select_none()
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SLIDER, 33, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Track, |t, k| {
-        t
-            .from(MAIA, 1234, "bg-muted")
-            .bg(k.muted)
-            .from(MAIA, 1234, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1234, "data-horizontal:h-3")
-            .h(3.0)
-            .from(MAIA, 1234, "data-horizontal:w-full")
-            .w_full()
-            .from(SLIDER, 40, "relative")
-            .relative()
-            .from(SLIDER, 40, "grow")
-            .grow()
-            .from(SLIDER, 40, "overflow-hidden")
-            .overflow_hidden()
-            .from(SLIDER, 40, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.replace_fn(Range, |t, k| {
-        t
-            .from(MAIA, 1238, "bg-primary")
-            .bg(k.primary)
-            .from(SLIDER, 44, "absolute")
-            .absolute()
-            .from(SLIDER, 44, "select-none")
-            .select_none()
-            .from(SLIDER, 44, "data-horizontal:h-full")
-            .h_full()
-    });
-    s.replace_fn(Thumb, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 1242, "border-primary")
-            .border_color(k.primary)
-            .from(MAIA, 1242, "ring-ring/50")
-            .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
-            .from(MAIA, 1242, "size-4")
-            .size(4.0)
-            .from(MAIA, 1242, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1242, "border")
-            .border(1.0)
-            .from(MAIA, 1242, "bg-white")
-            .bg(Color32::WHITE)
-            .from(MAIA, 1242, "shadow-sm")
-            .shadow(k.shadow_sm)
-            .from(MAIA, 1242, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 1242, "hover:ring-4")
-            .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 1242, "focus-visible:ring-4")
-            .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
-        // registry/styles/style-maia.css:1242  focus-visible:outline-hidden: nothing to do
-            .from(SLIDER, 51, "block")
-            .block()
-            .from(SLIDER, 51, "shrink-0")
-            .shrink_0()
-            .from(SLIDER, 51, "select-none")
-            .select_none()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
+    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
 }
 
 /// TODO(prose): shadcn's `slider` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(SLIDER, 33, "relative")
-            .relative()
-            .from(SLIDER, 33, "flex")
-            .flex()
-            .from(SLIDER, 33, "w-full")
-            .w_full()
-            .from(SLIDER, 33, "items-center")
-            .items_center()
-            .from(SLIDER, 33, "select-none")
-            .select_none()
-    });
-    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SLIDER, 33, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Track, |t, k| {
-        t
-            .from(MAIA, 1234, "bg-muted")
-            .bg(k.muted)
-            .from(MAIA, 1234, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1234, "data-horizontal:h-3")
-            .h(3.0)
-            .from(MAIA, 1234, "data-horizontal:w-full")
-            .w_full()
-            .from(SLIDER, 40, "relative")
-            .relative()
-            .from(SLIDER, 40, "grow")
-            .grow()
-            .from(SLIDER, 40, "overflow-hidden")
-            .overflow_hidden()
-            .from(SLIDER, 40, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.replace_fn(Range, |t, k| {
-        t
-            .from(MAIA, 1238, "bg-primary")
-            .bg(k.primary)
-            .from(SLIDER, 44, "absolute")
-            .absolute()
-            .from(SLIDER, 44, "select-none")
-            .select_none()
-            .from(SLIDER, 44, "data-horizontal:h-full")
-            .h_full()
-    });
-    s.replace_fn(Thumb, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 1242, "border-primary")
-            .border_color(k.primary)
-            .from(MAIA, 1242, "ring-ring/50")
-            .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
-            .from(MAIA, 1242, "size-4")
-            .size(4.0)
-            .from(MAIA, 1242, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1242, "border")
-            .border(1.0)
-            .from(MAIA, 1242, "bg-white")
-            .bg(Color32::WHITE)
-            .from(MAIA, 1242, "shadow-sm")
-            .shadow(k.shadow_sm)
-            .from(MAIA, 1242, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 1242, "hover:ring-4")
-            .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 1242, "focus-visible:ring-4")
-            .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
-        // registry/styles/style-maia.css:1242  focus-visible:outline-hidden: nothing to do
-            .from(SLIDER, 51, "block")
-            .block()
-            .from(SLIDER, 51, "shrink-0")
-            .shrink_0()
-            .from(SLIDER, 51, "select-none")
-            .select_none()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
+    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
 }

@@ -4,94 +4,105 @@
 use std::time::Duration;
 
 use crate::owned::table;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match};
 
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const TABLE: &str = "registry/bases/radix/ui/table.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(LUMA, 1278, "w-full")
+        .w_full()
+    // registry/styles/style-luma.css:1278  caption-bottom: nothing to do
+    from(LUMA, 1278, "text-sm")
+        .text_step(k.text.sm)
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 1290, "bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+    from(LUMA, 1290, "border-t")
+        .border_t(1.0)
+    from(LUMA, 1290, "font-medium")
+        .font_medium()
+};
+
+static ROW_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 1294, "hover:bg-muted/50")
+        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+    from(LUMA, 1294, "border-b")
+        .border_b(1.0)
+    from(LUMA, 1294, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(TABLE, 52, "has-aria-expanded:bg-muted/50")
+        .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
+};
+
+static ROW_2: Table = rule_table! {
+    from(LUMA, 1294, "data-[state=selected]:bg-muted")
+        .bg(k.muted)
+};
+
+static HEAD_1: Table = rule_table! {
+    from(LUMA, 1302, "text-foreground")
+        .text(k.foreground)
+    from(LUMA, 1302, "h-12")
+        .h(12.0)
+    from(LUMA, 1302, "px-3")
+        .px(3.0)
+    from(LUMA, 1302, "text-left")
+        .text_left()
+    from(LUMA, 1302, "align-middle")
+        .flex().items_center()
+    from(LUMA, 1302, "font-medium")
+        .font_medium()
+    from(LUMA, 1302, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(LUMA, 1302, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
+
+static CELL_1: Table = rule_table! {
+    from(LUMA, 1310, "p-3")
+        .p(3.0)
+    from(LUMA, 1310, "align-middle")
+        .flex().items_center()
+    from(LUMA, 1310, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(LUMA, 1310, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
+
+static FOOTER_CELL_1: Table = rule_table! {
+    from(LUMA, 1310, "p-3")
+        .p(3.0)
+    from(LUMA, 1310, "align-middle")
+        .flex().items_center()
+    from(LUMA, 1310, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(LUMA, 1310, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
 
 /// TODO(prose): shadcn's `table` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(LUMA, 1278, "w-full")
-            .w_full()
-        // registry/styles/style-luma.css:1278  caption-bottom: nothing to do
-            .from(LUMA, 1278, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace_fn(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 1290, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(LUMA, 1290, "border-t")
-            .border_t(1.0)
-            .from(LUMA, 1290, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Row, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 1294, "hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-            .from(LUMA, 1294, "border-b")
-            .border_b(1.0)
-            .from(LUMA, 1294, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-            .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Row, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(LUMA, 1294, "data-[state=selected]:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Head, |t, k| {
-        t
-            .from(LUMA, 1302, "text-foreground")
-            .text(k.foreground)
-            .from(LUMA, 1302, "h-12")
-            .h(12.0)
-            .from(LUMA, 1302, "px-3")
-            .px(3.0)
-            .from(LUMA, 1302, "text-left")
-            .text_left()
-            .from(LUMA, 1302, "align-middle")
-            .flex().items_center()
-            .from(LUMA, 1302, "font-medium")
-            .font_medium()
-            .from(LUMA, 1302, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LUMA, 1302, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(Cell, |t, _| {
-        t
-            .from(LUMA, 1310, "p-3")
-            .p(3.0)
-            .from(LUMA, 1310, "align-middle")
-            .flex().items_center()
-            .from(LUMA, 1310, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LUMA, 1310, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(FooterCell, |t, _| {
-        t
-            .from(LUMA, 1310, "p-3")
-            .p(3.0)
-            .from(LUMA, 1310, "align-middle")
-            .flex().items_center()
-            .from(LUMA, 1310, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LUMA, 1310, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
+    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-luma.css:1282  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-luma.css:1286  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-luma.css:1290  [&>tr]:last:border-b-0 (variant `[&>tr]:`)
@@ -100,84 +111,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `table` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(LUMA, 1278, "w-full")
-            .w_full()
-        // registry/styles/style-luma.css:1278  caption-bottom: nothing to do
-            .from(LUMA, 1278, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace_fn(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 1290, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(LUMA, 1290, "border-t")
-            .border_t(1.0)
-            .from(LUMA, 1290, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Row, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 1294, "hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-            .from(LUMA, 1294, "border-b")
-            .border_b(1.0)
-            .from(LUMA, 1294, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-            .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Row, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(LUMA, 1294, "data-[state=selected]:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Head, |t, k| {
-        t
-            .from(LUMA, 1302, "text-foreground")
-            .text(k.foreground)
-            .from(LUMA, 1302, "h-12")
-            .h(12.0)
-            .from(LUMA, 1302, "px-3")
-            .px(3.0)
-            .from(LUMA, 1302, "text-left")
-            .text_left()
-            .from(LUMA, 1302, "align-middle")
-            .flex().items_center()
-            .from(LUMA, 1302, "font-medium")
-            .font_medium()
-            .from(LUMA, 1302, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LUMA, 1302, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(Cell, |t, _| {
-        t
-            .from(LUMA, 1310, "p-3")
-            .p(3.0)
-            .from(LUMA, 1310, "align-middle")
-            .flex().items_center()
-            .from(LUMA, 1310, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LUMA, 1310, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(FooterCell, |t, _| {
-        t
-            .from(LUMA, 1310, "p-3")
-            .p(3.0)
-            .from(LUMA, 1310, "align-middle")
-            .flex().items_center()
-            .from(LUMA, 1310, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LUMA, 1310, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
+    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-luma.css:1282  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-luma.css:1286  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-luma.css:1290  [&>tr]:last:border-b-0 (variant `[&>tr]:`)

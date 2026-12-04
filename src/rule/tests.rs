@@ -354,6 +354,27 @@ fn ops_compute_from_their_values() {
     );
     assert_eq!(k::control_text_size.get(&k), k.control_text_size());
     assert_eq!(k::control_shadow.get(&k), k.control_shadow());
+    let (lg, sm) = (k.radius.lg(), k.radius.sm());
+    assert_eq!(get(k::radius.lg().add(k::radius.sm())), lg + sm);
+    assert_eq!(get(k::radius.lg().sub(k::radius.sm())), lg - sm);
+    assert_eq!(get(k::radius.lg().mul(k::spacing)), lg * k.points(1.0));
+    assert_eq!(get(k::radius.lg().div(k::radius.sm())), lg / sm);
+    assert_eq!(get(k::points(3.5)), k.points(3.5));
+    assert_eq!(get(k::text.sm.size()), k.text.sm.size);
+    assert_eq!(get(k::text.sm.line_height()), k.text.sm.line_height);
+    assert_eq!(k::text.xs.relaxed().get(&k), k.text.xs.relaxed());
+    assert_eq!(get(k::focus.width), k.focus().width);
+    assert_eq!(k::focus.color.get(&k), k.focus().color);
+    let faded = crate::contract::Colors {
+        fill: k.input,
+        border: Color32::WHITE,
+        text: Color32::TRANSPARENT,
+    }
+    .faded_over(crate::Opacity::new(0.5), k.background);
+    let fade = |color: Value<Color32>| color.faded_over(0.5, k::background).get(&k);
+    assert_eq!(fade(k::input), faded.fill);
+    assert_eq!(fade(Color32::WHITE.into()), faded.border);
+    assert_eq!(fade(Color32::TRANSPARENT.into()), faded.text);
 }
 
 #[test]
@@ -452,4 +473,134 @@ fn where_a_rule_was_written_is_not_part_of_it() {
     assert_ne!(one.body.sources, other.body.sources, "precondition");
     assert_eq!(one, other);
     assert_eq!(one.content_hash(), other.content_hash());
+}
+
+static INPUT_ROOT: Table = crate::rule::rule_table! {
+    from("style.css", 154, "bg-input/50")
+        .bg(k.input.gamma_multiply(0.5))
+    from("style.css", 154, "focus-visible:ring-ring/30 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+    from("style.css", 154, "h-8 rounded-md ring-black/10")
+        .h(8.0)
+        .rounded_px(k.radius.md().min(10.0))
+        .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
+    from("style.css", 154, "text-sm opacity-50 w-1/2")
+        .text_step(k.text.sm)
+        .opacity(Opacity::new(0.5))
+        .w_frac(1.0, 2.0)
+        .transition(Duration::from_millis(150))
+        .important()
+};
+
+/// [`INPUT_ROOT`], recorded.
+fn input_root() -> Rule {
+    Rule::record(|t| {
+        t.from("style.css", 154, "bg-input/50")
+            .bg(k::input.gamma_multiply(0.5))
+            .from(
+                "style.css",
+                154,
+                "focus-visible:ring-ring/30 focus-visible:ring-3",
+            )
+            .focus(|p| p.ring(3.0, k::ring.gamma_multiply(0.3)))
+            .from("style.css", 154, "h-8 rounded-md ring-black/10")
+            .h(8.0)
+            .rounded_px(k::radius.md().min(10.0))
+            .ring(1.0, Value::from(Color32::BLACK).gamma_multiply(0.1))
+            .from("style.css", 154, "text-sm opacity-50 w-1/2")
+            .text_step(&k::text.sm)
+            .opacity(Opacity::new(0.5))
+            .w_frac(1.0, 2.0)
+            .transition(Duration::from_millis(150))
+            .important()
+    })
+}
+
+static NESTED: Table = crate::rule::rule_table! {
+    from("style.css", 154, "[&_svg]:size-4 has-[>svg]:px-2")
+        .descendants(Match::glyph(), |t| t.size(4.0).shrink_0())
+        .has_child(Match::any().with_slot("icon"), |b| b.px(2.0).hover(|s| s.bg(Color32::TRANSPARENT)))
+};
+
+/// [`NESTED`], recorded.
+fn nested() -> Rule {
+    Rule::record(|t| {
+        t.from("style.css", 154, "[&_svg]:size-4 has-[>svg]:px-2")
+            .descendants(Match::glyph(), |t| t.size(4.0).shrink_0())
+            .has_child(Match::any().with_slot("icon"), |b| {
+                b.px(2.0).hover(|s| s.bg(Color32::TRANSPARENT))
+            })
+    })
+}
+
+static OPS: Table = crate::rule::rule_table! {
+    from("style.css", 3, "ops")
+        .bg(k.muted.faded_over(0.5, k.background))
+        .ring(k.focus().width, k.focus().color)
+        .h(k.text.sm.line_height().add(2.0).sub(k.points(1.0)))
+        .w(k.text.sm.size().mul(2.0).div(k.control_height))
+        .text_step(k.text.sm.relaxed())
+};
+
+/// [`OPS`], recorded.
+fn ops() -> Rule {
+    Rule::record(|t| {
+        t.from("style.css", 3, "ops")
+            .bg(k::muted.faded_over(0.5, k::background))
+            .ring(&k::focus.width, &k::focus.color)
+            .h(k::text.sm.line_height().add(2.0).sub(k::points(1.0)))
+            .w(k::text.sm.size().mul(2.0).div(k::control_height))
+            .text_step(k::text.sm.relaxed())
+    })
+}
+
+#[test]
+fn a_static_table_equals_and_hashes_as_the_rule_recorded_from_it() {
+    for (table, recorded) in [
+        (&INPUT_ROOT, input_root()),
+        (&NESTED, nested()),
+        (&OPS, ops()),
+    ] {
+        let table = Rule::of_static(table);
+        assert_eq!(table, recorded);
+        assert_eq!(table.content_hash(), recorded.content_hash());
+    }
+}
+
+#[test]
+fn a_static_table_resolves_as_its_recorded_rule_does() {
+    let k = tokens();
+    assert_eq!(
+        without_locations(format!(
+            "{:?}",
+            Rule::of_static(&INPUT_ROOT).apply(tw(), &k)
+        )),
+        without_locations(format!("{:?}", input_root().apply(tw(), &k))),
+    );
+}
+
+#[cfg(debug_assertions)]
+#[test]
+fn a_static_tables_classes_are_from_their_shadcn_class_nested_ones_too() {
+    use crate::tw::Property;
+    let k = tokens();
+    let shadcn = |classes: &Tw, property| match classes.origin_of(property).map(|o| o.source) {
+        Some(Source::Shadcn { class, .. }) => Some(class),
+        _ => None,
+    };
+    let classes = Rule::of_static(&INPUT_ROOT).apply(tw(), &k);
+    assert_eq!(shadcn(&classes, Property::Background), Some("bg-input/50"));
+    assert_eq!(
+        shadcn(&classes, Property::Opacity),
+        Some("text-sm opacity-50 w-1/2")
+    );
+    let debug = format!("{:?}", Rule::of_static(&NESTED).apply(tw(), &k));
+    assert!(
+        !debug.contains("Rust("),
+        "a nested body's classes are its group's class, not a line of `rule.rs`: {debug}"
+    );
+    assert!(
+        format!("{:?}", nested().apply(tw(), &k)).contains("Rust("),
+        "precondition: a recorded nested body's classes are where they were written"
+    );
 }

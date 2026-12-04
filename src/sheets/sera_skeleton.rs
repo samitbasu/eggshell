@@ -2,28 +2,27 @@
 //! (`registry/bases/radix/ui/skeleton.tsx`, `registry/styles/style-sera.css`). Do not edit.
 
 use crate::owned::skeleton;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+
+static ROOT_1: Table = rule_table! {
+    from(SERA, 1215, "bg-muted")
+        .bg(k.muted)
+};
 
 /// TODO(prose): shadcn's `skeleton` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(SERA, 1215, "bg-muted")
-            .bg(k.muted)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }
 
 /// TODO(prose): shadcn's `skeleton` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(SERA, 1215, "bg-muted")
-            .bg(k.muted)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }

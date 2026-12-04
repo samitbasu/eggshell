@@ -2,148 +2,162 @@
 //! (`registry/bases/radix/ui/sheet.tsx`, `registry/styles/style-sera.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Tracking};
 
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+#[cfg(debug_assertions)]
 const SHEET: &str = "registry/bases/radix/ui/sheet.tsx";
+
+static CONTENT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(SERA, 1077, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 1077, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(SERA, 1077, "z-50")
+        .z(50)
+    from(SERA, 1077, "flex")
+        .flex()
+    from(SERA, 1077, "flex-col")
+        .flex_col()
+    from(SERA, 1077, "text-sm")
+        .text_step(k.text.sm)
+    from(SERA, 1077, "shadow-md")
+        .shadow(k.shadow_md)
+    from(SERA, 1077, "ease-in-out")
+        .ease_in_out()
+};
+
+static CONTENT_2: Table = rule_table! {
+    from(SERA, 1077, "data-[side=bottom]:inset-x-0")
+        .inset_x(0.0)
+    from(SERA, 1077, "data-[side=bottom]:bottom-0")
+        .bottom(0.0)
+    from(SERA, 1077, "data-[side=bottom]:h-auto")
+        .h_auto()
+    from(SERA, 1077, "data-[side=bottom]:border-t")
+        .border_t(1.0)
+};
+
+static CONTENT_3: Table = rule_table! {
+    from(SERA, 1077, "data-[side=left]:inset-y-0")
+        .inset_y(0.0)
+    from(SERA, 1077, "data-[side=left]:left-0")
+        .left(0.0)
+    from(SERA, 1077, "data-[side=left]:h-full")
+        .h_full()
+    from(SERA, 1077, "data-[side=left]:w-3/4")
+        .w_frac(3.0, 4.0)
+    from(SERA, 1077, "data-[side=left]:border-r")
+        .border_r(1.0)
+    from(SERA, 1077, "data-[side=left]:sm:max-w-sm")
+        .max_w_px(384.0)
+};
+
+static CONTENT_4: Table = rule_table! {
+    from(SERA, 1077, "data-[side=right]:inset-y-0")
+        .inset_y(0.0)
+    from(SERA, 1077, "data-[side=right]:right-0")
+        .right(0.0)
+    from(SERA, 1077, "data-[side=right]:h-full")
+        .h_full()
+    from(SERA, 1077, "data-[side=right]:w-3/4")
+        .w_frac(3.0, 4.0)
+    from(SERA, 1077, "data-[side=right]:border-l")
+        .border_l(1.0)
+    from(SERA, 1077, "data-[side=right]:sm:max-w-sm")
+        .max_w_px(384.0)
+};
+
+static CONTENT_5: Table = rule_table! {
+    from(SERA, 1077, "data-[side=top]:inset-x-0")
+        .inset_x(0.0)
+    from(SERA, 1077, "data-[side=top]:top-0")
+        .top(0.0)
+    from(SERA, 1077, "data-[side=top]:h-auto")
+        .h_auto()
+    from(SERA, 1077, "data-[side=top]:border-b")
+        .border_b(1.0)
+};
+
+static CLOSE_1: Table = rule_table! {
+    from(SERA, 1081, "absolute")
+        .absolute()
+    from(SERA, 1081, "top-4")
+        .top(4.0)
+    from(SERA, 1081, "right-4")
+        .right(4.0)
+    from(SERA, 1081, "bg-secondary")
+        .bg(k.secondary)
+};
+
+static HEADER_1: Table = rule_table! {
+    from(SERA, 1085, "gap-1.5")
+        .gap(1.5)
+    from(SERA, 1085, "p-8")
+        .p(8.0)
+    from(SHEET, 94, "flex")
+        .flex()
+    from(SHEET, 94, "flex-col")
+        .flex_col()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(SERA, 1089, "gap-2")
+        .gap(2.0)
+    from(SERA, 1089, "p-8")
+        .p(8.0)
+    from(SHEET, 104, "mt-auto")
+        .mt_auto()
+    from(SHEET, 104, "flex")
+        .flex()
+    from(SHEET, 104, "flex-col")
+        .flex_col()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(SERA, 1093, "text-foreground")
+        .text(k.foreground)
+    from(SERA, 1093, "text-lg")
+        .text_step(k.text.lg)
+    from(SERA, 1093, "font-semibold")
+        .font_semibold()
+    from(SERA, 1093, "uppercase")
+        .uppercase()
+    from(SERA, 1093, "tracking-wider")
+        .tracking(Tracking::em(0.05))
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(SERA, 1097, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(SERA, 1097, "text-sm")
+        .text_step(k.text.sm)
+    from(SERA, 1097, "leading-relaxed")
+        .leading_relaxed()
+    from(SERA, 1097, "mt-0.5")
+        .mt(0.5)
+};
 
 /// TODO(prose): shadcn's `sheet` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 1077, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 1077, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 1077, "z-50")
-            .z(50)
-            .from(SERA, 1077, "flex")
-            .flex()
-            .from(SERA, 1077, "flex-col")
-            .flex_col()
-            .from(SERA, 1077, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 1077, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(SERA, 1077, "ease-in-out")
-            .ease_in_out()
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "bottom"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=bottom]:inset-x-0")
-            .inset_x(0.0)
-            .from(SERA, 1077, "data-[side=bottom]:bottom-0")
-            .bottom(0.0)
-            .from(SERA, 1077, "data-[side=bottom]:h-auto")
-            .h_auto()
-            .from(SERA, 1077, "data-[side=bottom]:border-t")
-            .border_t(1.0)
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "left"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=left]:inset-y-0")
-            .inset_y(0.0)
-            .from(SERA, 1077, "data-[side=left]:left-0")
-            .left(0.0)
-            .from(SERA, 1077, "data-[side=left]:h-full")
-            .h_full()
-            .from(SERA, 1077, "data-[side=left]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(SERA, 1077, "data-[side=left]:border-r")
-            .border_r(1.0)
-            .from(SERA, 1077, "data-[side=left]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "right"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=right]:inset-y-0")
-            .inset_y(0.0)
-            .from(SERA, 1077, "data-[side=right]:right-0")
-            .right(0.0)
-            .from(SERA, 1077, "data-[side=right]:h-full")
-            .h_full()
-            .from(SERA, 1077, "data-[side=right]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(SERA, 1077, "data-[side=right]:border-l")
-            .border_l(1.0)
-            .from(SERA, 1077, "data-[side=right]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "top"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=top]:inset-x-0")
-            .inset_x(0.0)
-            .from(SERA, 1077, "data-[side=top]:top-0")
-            .top(0.0)
-            .from(SERA, 1077, "data-[side=top]:h-auto")
-            .h_auto()
-            .from(SERA, 1077, "data-[side=top]:border-b")
-            .border_b(1.0)
-    });
-    s.replace_fn(Close, |t, k| {
-        t
-            .from(SERA, 1081, "absolute")
-            .absolute()
-            .from(SERA, 1081, "top-4")
-            .top(4.0)
-            .from(SERA, 1081, "right-4")
-            .right(4.0)
-            .from(SERA, 1081, "bg-secondary")
-            .bg(k.secondary)
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(SERA, 1085, "gap-1.5")
-            .gap(1.5)
-            .from(SERA, 1085, "p-8")
-            .p(8.0)
-            .from(SHEET, 94, "flex")
-            .flex()
-            .from(SHEET, 94, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(SERA, 1089, "gap-2")
-            .gap(2.0)
-            .from(SERA, 1089, "p-8")
-            .p(8.0)
-            .from(SHEET, 104, "mt-auto")
-            .mt_auto()
-            .from(SHEET, 104, "flex")
-            .flex()
-            .from(SHEET, 104, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(SERA, 1093, "text-foreground")
-            .text(k.foreground)
-            .from(SERA, 1093, "text-lg")
-            .text_step(k.text.lg)
-            .from(SERA, 1093, "font-semibold")
-            .font_semibold()
-            .from(SERA, 1093, "uppercase")
-            .uppercase()
-            .from(SERA, 1093, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(SERA, 1097, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(SERA, 1097, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 1097, "leading-relaxed")
-            .leading_relaxed()
-            .from(SERA, 1097, "mt-0.5")
-            .mt(0.5)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, When::always().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
+    s.set_static(Content, When::always().attr("side", "left"), Replace::Keep, &CONTENT_3);
+    s.set_static(Content, When::always().attr("side", "right"), Replace::Keep, &CONTENT_4);
+    s.set_static(Content, When::always().attr("side", "top"), Replace::Keep, &CONTENT_5);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-closed:slide-out-to-bottom-10 (no `Tw` method for `slide-out-to-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-open:slide-in-from-bottom-10 (no `Tw` method for `slide-in-from-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=left]:data-closed:slide-out-to-left-10 (no `Tw` method for `slide-out-to-left-10`)
@@ -165,138 +179,16 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sheet` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(SERA, 1077, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 1077, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 1077, "z-50")
-            .z(50)
-            .from(SERA, 1077, "flex")
-            .flex()
-            .from(SERA, 1077, "flex-col")
-            .flex_col()
-            .from(SERA, 1077, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 1077, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(SERA, 1077, "ease-in-out")
-            .ease_in_out()
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "bottom"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=bottom]:inset-x-0")
-            .inset_x(0.0)
-            .from(SERA, 1077, "data-[side=bottom]:bottom-0")
-            .bottom(0.0)
-            .from(SERA, 1077, "data-[side=bottom]:h-auto")
-            .h_auto()
-            .from(SERA, 1077, "data-[side=bottom]:border-t")
-            .border_t(1.0)
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "left"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=left]:inset-y-0")
-            .inset_y(0.0)
-            .from(SERA, 1077, "data-[side=left]:left-0")
-            .left(0.0)
-            .from(SERA, 1077, "data-[side=left]:h-full")
-            .h_full()
-            .from(SERA, 1077, "data-[side=left]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(SERA, 1077, "data-[side=left]:border-r")
-            .border_r(1.0)
-            .from(SERA, 1077, "data-[side=left]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "right"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=right]:inset-y-0")
-            .inset_y(0.0)
-            .from(SERA, 1077, "data-[side=right]:right-0")
-            .right(0.0)
-            .from(SERA, 1077, "data-[side=right]:h-full")
-            .h_full()
-            .from(SERA, 1077, "data-[side=right]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(SERA, 1077, "data-[side=right]:border-l")
-            .border_l(1.0)
-            .from(SERA, 1077, "data-[side=right]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when_fn(Content, When::always().attr("side", "top"), |t, _| {
-        t
-            .from(SERA, 1077, "data-[side=top]:inset-x-0")
-            .inset_x(0.0)
-            .from(SERA, 1077, "data-[side=top]:top-0")
-            .top(0.0)
-            .from(SERA, 1077, "data-[side=top]:h-auto")
-            .h_auto()
-            .from(SERA, 1077, "data-[side=top]:border-b")
-            .border_b(1.0)
-    });
-    s.replace_fn(Close, |t, k| {
-        t
-            .from(SERA, 1081, "absolute")
-            .absolute()
-            .from(SERA, 1081, "top-4")
-            .top(4.0)
-            .from(SERA, 1081, "right-4")
-            .right(4.0)
-            .from(SERA, 1081, "bg-secondary")
-            .bg(k.secondary)
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(SERA, 1085, "gap-1.5")
-            .gap(1.5)
-            .from(SERA, 1085, "p-8")
-            .p(8.0)
-            .from(SHEET, 94, "flex")
-            .flex()
-            .from(SHEET, 94, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(SERA, 1089, "gap-2")
-            .gap(2.0)
-            .from(SERA, 1089, "p-8")
-            .p(8.0)
-            .from(SHEET, 104, "mt-auto")
-            .mt_auto()
-            .from(SHEET, 104, "flex")
-            .flex()
-            .from(SHEET, 104, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(SERA, 1093, "text-foreground")
-            .text(k.foreground)
-            .from(SERA, 1093, "text-lg")
-            .text_step(k.text.lg)
-            .from(SERA, 1093, "font-semibold")
-            .font_semibold()
-            .from(SERA, 1093, "uppercase")
-            .uppercase()
-            .from(SERA, 1093, "tracking-wider")
-            .tracking(Tracking::em(0.05))
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(SERA, 1097, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(SERA, 1097, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 1097, "leading-relaxed")
-            .leading_relaxed()
-            .from(SERA, 1097, "mt-0.5")
-            .mt(0.5)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, When::always().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
+    s.set_static(Content, When::always().attr("side", "left"), Replace::Keep, &CONTENT_3);
+    s.set_static(Content, When::always().attr("side", "right"), Replace::Keep, &CONTENT_4);
+    s.set_static(Content, When::always().attr("side", "top"), Replace::Keep, &CONTENT_5);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-closed:slide-out-to-bottom-10 (no `Tw` method for `slide-out-to-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-open:slide-in-from-bottom-10 (no `Tw` method for `slide-in-from-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=left]:data-closed:slide-out-to-left-10 (no `Tw` method for `slide-out-to-left-10`)

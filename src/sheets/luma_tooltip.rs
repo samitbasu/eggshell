@@ -2,50 +2,54 @@
 //! (`registry/bases/radix/ui/tooltip.tsx`, `registry/styles/style-luma.css`). Do not edit.
 
 use crate::owned::tooltip;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Match};
 
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const TOOLTIP: &str = "registry/bases/radix/ui/tooltip.tsx";
+
+static CONTENT_1: Table = rule_table! {
+    from(LUMA, 1361, "inline-flex")
+        .flex()
+    from(LUMA, 1361, "items-center")
+        .items_center()
+    from(LUMA, 1361, "gap-1.5")
+        .gap(1.5)
+    from(LUMA, 1361, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(LUMA, 1361, "px-3")
+        .px(3.0)
+    from(LUMA, 1361, "py-1.5")
+        .py(1.5)
+    from(LUMA, 1361, "text-xs")
+        .text_step(k.text.xs)
+    from(LUMA, 1361, "has-data-[slot=kbd]:pr-1.5")
+        .has(Match::any().with_slot("kbd"), |b| b.pr(1.5))
+    from(LUMA, 1361, "**:data-[slot=kbd]:relative")
+        .descendants(Match::any().with_slot("kbd"), |t| t.relative())
+    from(LUMA, 1361, "**:data-[slot=kbd]:z-50")
+        .descendants(Match::any().with_slot("kbd"), |t| t.z(50))
+    from(LUMA, 1361, "**:data-[slot=kbd]:rounded-lg")
+        .descendants(Match::any().with_slot("kbd"), |t| t.rounded_px(k.radius.lg()))
+    from(TOOLTIP, 44, "z-50")
+        .z(50)
+    from(TOOLTIP, 44, "w-fit")
+        .w_fit()
+    from(TOOLTIP, 44, "max-w-xs")
+        .max_w_px(320.0)
+    from(TOOLTIP, 44, "bg-foreground")
+        .bg(k.foreground)
+    from(TOOLTIP, 44, "text-background")
+        .text(k.background)
+};
 
 /// TODO(prose): shadcn's `tooltip` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(LUMA, 1361, "inline-flex")
-            .flex()
-            .from(LUMA, 1361, "items-center")
-            .items_center()
-            .from(LUMA, 1361, "gap-1.5")
-            .gap(1.5)
-            .from(LUMA, 1361, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(LUMA, 1361, "px-3")
-            .px(3.0)
-            .from(LUMA, 1361, "py-1.5")
-            .py(1.5)
-            .from(LUMA, 1361, "text-xs")
-            .text_step(k.text.xs)
-            .from(LUMA, 1361, "has-data-[slot=kbd]:pr-1.5")
-            .has(Match::any().with_slot("kbd"), |b| b.pr(1.5))
-            .from(LUMA, 1361, "**:data-[slot=kbd]:relative")
-            .descendants(Match::any().with_slot("kbd"), |t| t.relative())
-            .from(LUMA, 1361, "**:data-[slot=kbd]:z-50")
-            .descendants(Match::any().with_slot("kbd"), |t| t.z(50))
-            .from(LUMA, 1361, "**:data-[slot=kbd]:rounded-lg")
-            .descendants(Match::any().with_slot("kbd"), |t| t.rounded_px(k.radius.lg()))
-            .from(TOOLTIP, 44, "z-50")
-            .z(50)
-            .from(TOOLTIP, 44, "w-fit")
-            .w_fit()
-            .from(TOOLTIP, 44, "max-w-xs")
-            .max_w_px(320.0)
-            .from(TOOLTIP, 44, "bg-foreground")
-            .bg(k.foreground)
-            .from(TOOLTIP, 44, "text-background")
-            .text(k.background)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tooltip.tsx:44  origin-(--radix-tooltip-content-transform-origin) (no `Tw` method for `origin-(--radix-tooltip-content-transform-origin)`)
     // unmapped: registry/styles/style-luma.css:1361  **:data-[slot=kbd]:isolate (no `Tw` method for `isolate`)
     // unmapped: registry/styles/style-luma.css:1361  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
@@ -66,41 +70,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tooltip` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(LUMA, 1361, "inline-flex")
-            .flex()
-            .from(LUMA, 1361, "items-center")
-            .items_center()
-            .from(LUMA, 1361, "gap-1.5")
-            .gap(1.5)
-            .from(LUMA, 1361, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(LUMA, 1361, "px-3")
-            .px(3.0)
-            .from(LUMA, 1361, "py-1.5")
-            .py(1.5)
-            .from(LUMA, 1361, "text-xs")
-            .text_step(k.text.xs)
-            .from(LUMA, 1361, "has-data-[slot=kbd]:pr-1.5")
-            .has(Match::any().with_slot("kbd"), |b| b.pr(1.5))
-            .from(LUMA, 1361, "**:data-[slot=kbd]:relative")
-            .descendants(Match::any().with_slot("kbd"), |t| t.relative())
-            .from(LUMA, 1361, "**:data-[slot=kbd]:z-50")
-            .descendants(Match::any().with_slot("kbd"), |t| t.z(50))
-            .from(LUMA, 1361, "**:data-[slot=kbd]:rounded-lg")
-            .descendants(Match::any().with_slot("kbd"), |t| t.rounded_px(k.radius.lg()))
-            .from(TOOLTIP, 44, "z-50")
-            .z(50)
-            .from(TOOLTIP, 44, "w-fit")
-            .w_fit()
-            .from(TOOLTIP, 44, "max-w-xs")
-            .max_w_px(320.0)
-            .from(TOOLTIP, 44, "bg-foreground")
-            .bg(k.foreground)
-            .from(TOOLTIP, 44, "text-background")
-            .text(k.background)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tooltip.tsx:44  origin-(--radix-tooltip-content-transform-origin) (no `Tw` method for `origin-(--radix-tooltip-content-transform-origin)`)
     // unmapped: registry/styles/style-luma.css:1361  **:data-[slot=kbd]:isolate (no `Tw` method for `isolate`)
     // unmapped: registry/styles/style-luma.css:1361  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)

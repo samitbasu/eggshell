@@ -2,42 +2,46 @@
 //! (`registry/bases/radix/ui/popover.tsx`, `registry/styles/style-sera.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
+#[cfg(debug_assertions)]
 const SERA: &str = "registry/styles/style-sera.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(SERA, 918, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 918, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(SERA, 918, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(SERA, 918, "flex")
+        .flex()
+    from(SERA, 918, "flex-col")
+        .flex_col()
+    from(SERA, 918, "gap-4")
+        .gap(4.0)
+    from(SERA, 918, "rounded-none")
+        .rounded_px(0.0)
+    from(SERA, 918, "p-4")
+        .p(4.0)
+    from(SERA, 918, "text-sm")
+        .text_step(k.text.sm)
+    from(SERA, 918, "shadow-md")
+        .shadow(k.shadow_md)
+    from(POPOVER, 32, "z-50")
+        .z(50)
+    from(POPOVER, 32, "w-72")
+        .w(72.0)
+    // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
+};
 
 /// TODO(prose): shadcn's `popover` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(SERA, 918, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 918, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 918, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(SERA, 918, "flex")
-            .flex()
-            .from(SERA, 918, "flex-col")
-            .flex_col()
-            .from(SERA, 918, "gap-4")
-            .gap(4.0)
-            .from(SERA, 918, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 918, "p-4")
-            .p(4.0)
-            .from(SERA, 918, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 918, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(POPOVER, 32, "z-50")
-            .z(50)
-            .from(POPOVER, 32, "w-72")
-            .w(72.0)
-        // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-sera.css:918  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-sera.css:918  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -55,34 +59,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(SERA, 918, "bg-popover")
-            .bg(k.popover)
-            .from(SERA, 918, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(SERA, 918, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(SERA, 918, "flex")
-            .flex()
-            .from(SERA, 918, "flex-col")
-            .flex_col()
-            .from(SERA, 918, "gap-4")
-            .gap(4.0)
-            .from(SERA, 918, "rounded-none")
-            .rounded_px(0.0)
-            .from(SERA, 918, "p-4")
-            .p(4.0)
-            .from(SERA, 918, "text-sm")
-            .text_step(k.text.sm)
-            .from(SERA, 918, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(POPOVER, 32, "z-50")
-            .z(50)
-            .from(POPOVER, 32, "w-72")
-            .w(72.0)
-        // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-sera.css:918  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-sera.css:918  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
