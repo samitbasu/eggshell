@@ -429,6 +429,14 @@ impl Tracking {
         }
     }
 
+    /// The tracking, bit for bit: what a recorded rule compares and hashes.
+    pub(crate) fn bits(self) -> (bool, u32) {
+        match self.0 {
+            Spacing::Points(points) => (false, points.to_bits()),
+            Spacing::Em(em) => (true, em.to_bits()),
+        }
+    }
+
     /// TODO(prose): the extra space in points, for text of `size` points.
     pub fn at(self, size: f32) -> f32 {
         match self.0 {

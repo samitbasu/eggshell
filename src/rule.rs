@@ -6,30 +6,43 @@
 //! Each argument of a table's setter has a *kind*, which says how the
 //! recorder takes it, how a [`Setting`] stores it, and how it is passed back:
 //!
-//! - `Len`: a length or other number, `f32`.
-//! - `Color`: a colour, taken as `impl Into<Color32>`.
-//! - `TextSize`: a step of the text scale.
-//! - `Shadow`: a box shadow.
+//! - `Len`: a length or other number, a [`Value<f32>`].
+//! - `Color`: a colour, a [`Value<Color32>`].
+//! - `TextSize`: a step of the text scale, a [`Value<TextSize>`].
+//! - `Shadow`: a box shadow, a [`Value<Shadow>`].
 //! - `Tracks`: a grid track list, taken as `&[Track]`.
 //! - `[T]`: any other `Copy` value, as is.
 //! - `{T}`: any other `Clone` value, as is.
+//!
+//! A [`Value`] is a literal, a token, or an op over values; it is resolved
+//! against the [`Tokens`] when the rule is applied, so a rule written once
+//! follows the tokens of the style it is resolved in.
 
 #![allow(dead_code, reason = "the sheet records rules from #569 on")]
 
 use std::time::Duration;
 
+use std::hash::{Hash, Hasher};
+
 use egui::{Color32, FontFamily, Shadow};
 
-use crate::contract::Size;
+use crate::contract::{Size, TextSize};
+use crate::theme::Tokens;
 use crate::tw::{BoxState, BoxTw, Paint, Reserve, State, Track};
 use crate::{Aria, Match, Opacity, TextSpec, Tracking, Tw, Weight};
 
+mod hash;
+mod value;
+
+pub(crate) use hash::content_hash;
+pub(crate) use value::{F32, Value};
+
 /// The recorder's parameter type for a kind.
 macro_rules! rule_param {
-    (Len) => { f32 };
-    (Color) => { impl Into<Color32> };
-    (TextSize) => { crate::contract::TextSize };
-    (Shadow) => { Shadow };
+    (Len) => { impl Into<Value<f32>> };
+    (Color) => { impl Into<Value<Color32>> };
+    (TextSize) => { impl Into<Value<TextSize>> };
+    (Shadow) => { impl Into<Value<Shadow>> };
     (Tracks) => { &[Track] };
     ([$t:ty]) => { $t };
     ({$t:ty}) => { $t };
@@ -37,38 +50,45 @@ macro_rules! rule_param {
 
 /// How a [`Setting`] stores a kind.
 macro_rules! rule_store {
-    (Len) => { f32 };
-    (Color) => { Color32 };
-    (TextSize) => { crate::contract::TextSize };
-    (Shadow) => { Shadow };
-    (Tracks) => { Vec<Track> };
-    ([$t:ty]) => { $t };
-    ({$t:ty}) => { $t };
+    (Len) => { Value<f32> };
+    (Color) => { Value<Color32> };
+    (TextSize) => { Value<TextSize> };
+    (Shadow) => { Value<Shadow> };
+    (Tracks) => { Plain<TrackList> };
+    ([$t:ty]) => { Plain<$t> };
+    ({$t:ty}) => { Plain<$t> };
 }
 
 /// The recorder's parameter, as stored.
 macro_rules! rule_save {
-    (Color, $v:expr) => {
-        $v.into()
-    };
     (Tracks, $v:expr) => {
-        $v.to_vec()
+        Plain(TrackList($v.to_vec()))
+    };
+    ([$t:ty], $v:expr) => {
+        Plain($v)
+    };
+    ({$t:ty}, $v:expr) => {
+        Plain($v)
     };
     ($kind:tt, $v:expr) => {
-        $v
+        $v.into()
     };
 }
 
-/// A stored value, by reference, as the setter takes it.
+/// A stored value, by reference, as the setter takes it, resolved against
+/// the tokens `$k`.
 macro_rules! rule_pass {
-    (Tracks, $v:expr) => {
-        $v
+    (Tracks, $v:expr, $k:expr) => {
+        &$v.0.0
     };
-    ({$t:ty}, $v:expr) => {
-        $v.clone()
+    ([$t:ty], $v:expr, $k:expr) => {
+        $v.0
     };
-    ($kind:tt, $v:expr) => {
-        *$v
+    ({$t:ty}, $v:expr, $k:expr) => {
+        $v.0.clone()
+    };
+    ($kind:tt, $v:expr, $k:expr) => {
+        $v.get($k)
     };
 }
 
@@ -135,7 +155,7 @@ macro_rules! rule_setters {
             )*
         }
     ) => {
-        #[derive(Clone, Debug, PartialEq)]
+        #[derive(Clone, Debug, PartialEq, Eq, Hash)]
         pub(crate) enum $E {
             $($($kcamel,)*)?
             $($($tcamel,)*)?
@@ -166,28 +186,29 @@ macro_rules! rule_setters {
             )*
         }
     ) => {
-        fn $f(t: $T, setting: &$E) -> $T {
+        #[allow(unused_variables, reason = "a table without values reads no token")]
+        fn $f(t: $T, setting: &$E, k: &Tokens) -> $T {
             match setting {
                 $($($E::$kcamel => t.$kname(),)*)?
                 $($($E::$tcamel => t.$tname(),)*)?
                 $($($E::$rcamel => t.$rname(),)*)?
-                $($($E::$ccamel(color) => t.$cname(*color),)*)?
+                $($($E::$ccamel(color) => t.$cname(color.get(k)),)*)?
                 $($(
-                    $E::$scamel(Unit::Units, units) => t.$sname(rule_pass!(Len, units)),
-                    $E::$scamel(Unit::Points, points) => t.$spx(rule_pass!(Len, points)),
+                    $E::$scamel(Unit::Units, units) => t.$sname(rule_pass!(Len, units, k)),
+                    $E::$scamel(Unit::Points, points) => t.$spx(rule_pass!(Len, points, k)),
                 )*)?
                 $($(
                     $E::$lcamel(length) => match length {
-                        Length::Units(units) => t.$lname(rule_pass!(Len, units)),
-                        Length::Points(points) => t.$lpx(rule_pass!(Len, points)),
+                        Length::Units(units) => t.$lname(rule_pass!(Len, units, k)),
+                        Length::Points(points) => t.$lpx(rule_pass!(Len, points, k)),
                         Length::Frac(numerator, denominator) => {
-                            t.$lfrac(rule_pass!(Len, numerator), rule_pass!(Len, denominator))
+                            t.$lfrac(rule_pass!(Len, numerator, k), rule_pass!(Len, denominator, k))
                         }
                         Length::Full => t.$lfull(),
                         Length::Auto => t.$lauto(),
                     },
                 )*)?
-                $($E::$camel($($arg),*) => t.$name($(rule_pass!($kind, $arg)),*),)*
+                $($E::$camel($($arg),*) => t.$name($(rule_pass!($kind, $arg, k)),*),)*
             }
         }
     };
@@ -359,7 +380,7 @@ macro_rules! rule_setters {
 }
 
 /// Which of a spacing setter's twins wrote a length.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Unit {
     /// Spacing units: `p`.
     Units,
@@ -368,7 +389,7 @@ pub(crate) enum Unit {
 }
 
 /// Which of a length setter's five spellings wrote a length.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Length {
     Units(rule_store!(Len)),
     Points(rule_store!(Len)),
@@ -388,7 +409,7 @@ crate::tw::state_paint_table!(rule_setters, enum, StatePaint);
 crate::tw::box_state_table!(rule_setters, enum, BoxStatePaint);
 
 /// One call of a rule body.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Setting {
     Layout(LayoutSetting),
     Grid(GridSetting),
@@ -406,7 +427,7 @@ pub(crate) enum Setting {
 }
 
 /// One call of a `has` rule's body: [`BoxTw`]'s setters.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum BoxSetting {
     Layout(LayoutSetting),
     Grid(GridSetting),
@@ -428,17 +449,17 @@ crate::tw::state_paint_table!(rule_setters, apply, state_paint, Paint, StatePain
 crate::tw::box_state_table!(rule_setters, apply, box_state, BoxState, BoxStatePaint);
 
 impl Setting {
-    fn apply(&self, t: Tw) -> Tw {
+    fn apply(&self, t: Tw, k: &Tokens) -> Tw {
         match self {
-            Self::Layout(setting) => layout(t, setting),
-            Self::Grid(setting) => grid(t, setting),
-            Self::Paint(setting) => paint(t, setting),
-            Self::Text(setting) => text(t, setting),
-            Self::Node(setting) => node(t, setting),
-            Self::Behavior(setting) => behavior(t, setting),
-            Self::Fact(setting) => fact(t, setting),
+            Self::Layout(setting) => layout(t, setting, k),
+            Self::Grid(setting) => grid(t, setting, k),
+            Self::Paint(setting) => paint(t, setting, k),
+            Self::Text(setting) => text(t, setting, k),
+            Self::Node(setting) => node(t, setting, k),
+            Self::Behavior(setting) => behavior(t, setting, k),
+            Self::Fact(setting) => fact(t, setting, k),
             Self::State(state, settings) => {
-                let style = |p: Paint| settings.iter().fold(p, state_paint);
+                let style = |p: Paint| settings.iter().fold(p, |p, s| state_paint(p, s, k));
                 match state {
                     State::GroupHover => t.group_hover(style),
                     State::Hover => t.hover(style),
@@ -451,48 +472,174 @@ impl Setting {
                     State::DragLifted => t.drag_lifted(style),
                 }
             }
-            Self::Descendants(when, body) => t.descendants(*when, |t| replay(t, body)),
-            Self::Children(when, body) => t.children(*when, |t| replay(t, body)),
-            Self::Has(when, body) => t.has(*when, |b| body.iter().fold(b, BoxSetting::apply)),
-            Self::HasChild(when, body) => {
-                t.has_child(*when, |b| body.iter().fold(b, BoxSetting::apply))
-            }
+            Self::Descendants(when, body) => t.descendants(*when, |t| replay(t, body, k)),
+            Self::Children(when, body) => t.children(*when, |t| replay(t, body, k)),
+            Self::Has(when, body) => t.has(*when, |b| replay_box(b, body, k)),
+            Self::HasChild(when, body) => t.has_child(*when, |b| replay_box(b, body, k)),
         }
     }
 }
 
 impl BoxSetting {
-    fn apply(b: BoxTw, setting: &Self) -> BoxTw {
-        match setting {
-            Self::Layout(setting) => layout_box(b, setting),
-            Self::Grid(setting) => grid_box(b, setting),
-            Self::Paint(setting) => paint_box(b, setting),
-            Self::Hover(settings) => b.hover(|s| settings.iter().fold(s, box_state)),
+    fn apply(&self, b: BoxTw, k: &Tokens) -> BoxTw {
+        match self {
+            Self::Layout(setting) => layout_box(b, setting, k),
+            Self::Grid(setting) => grid_box(b, setting, k),
+            Self::Paint(setting) => paint_box(b, setting, k),
+            Self::Hover(settings) => b.hover(|s| {
+                settings
+                    .iter()
+                    .fold(s, |s, setting| box_state(s, setting, k))
+            }),
         }
     }
 }
 
-fn replay(t: Tw, settings: &[Setting]) -> Tw {
-    settings.iter().fold(t, |t, setting| setting.apply(t))
+fn replay(t: Tw, settings: &[Setting], k: &Tokens) -> Tw {
+    settings.iter().fold(t, |t, setting| setting.apply(t, k))
 }
 
-/// A rule body as data: what it sets, in the order it was written.
-#[derive(Clone, Debug, PartialEq)]
+fn replay_box(b: BoxTw, settings: &[BoxSetting], k: &Tokens) -> BoxTw {
+    settings.iter().fold(b, |b, setting| setting.apply(b, k))
+}
+
+/// A rule body as data: what it sets, in the order it was written, and the
+/// hash of that, taken once.
+#[derive(Clone, Debug)]
 pub(crate) struct Rule {
     settings: Vec<Setting>,
+    hash: u64,
+}
+
+impl PartialEq for Rule {
+    fn eq(&self, other: &Self) -> bool {
+        self.hash == other.hash && self.settings == other.settings
+    }
+}
+
+impl Eq for Rule {}
+
+impl Hash for Rule {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.hash.hash(state);
+    }
 }
 
 impl Rule {
     /// What `body` sets, recorded now.
     pub(crate) fn record(body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
+        let settings = body(RuleTw::default()).settings;
         Self {
-            settings: body(RuleTw::default()).settings,
+            hash: content_hash(&settings),
+            settings,
         }
     }
 
-    /// `t` with the settings made on it through `Tw`'s own setters, in order.
-    pub(crate) fn apply(&self, t: Tw) -> Tw {
-        replay(t, &self.settings)
+    /// The hash of what the rule sets, the same in every build and on every
+    /// target.
+    pub(crate) fn content_hash(&self) -> u64 {
+        self.hash
+    }
+
+    /// `t` with the settings made on it through `Tw`'s own setters, in order,
+    /// each value resolved against `k`.
+    pub(crate) fn apply(&self, t: Tw, k: &Tokens) -> Tw {
+        replay(t, &self.settings, k)
+    }
+}
+
+/// A value stored as given, compared and hashed exactly: a type whose
+/// equality is not `Eq` (it holds floats) says how by [`Exact`].
+#[derive(Clone, Debug)]
+pub(crate) struct Plain<T>(pub(crate) T);
+
+impl<T: Exact> PartialEq for Plain<T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.same(&other.0)
+    }
+}
+
+impl<T: Exact> Eq for Plain<T> {}
+
+impl<T: Exact> Hash for Plain<T> {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.0.key(state);
+    }
+}
+
+/// Equality and a hash that agree, for a stored value: bit for bit where the
+/// value holds floats.
+pub(crate) trait Exact {
+    fn same(&self, other: &Self) -> bool;
+    fn key<H: Hasher>(&self, state: &mut H);
+}
+
+impl<T: Eq + Hash> Exact for T {
+    fn same(&self, other: &Self) -> bool {
+        self == other
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        self.hash(state);
+    }
+}
+
+impl Exact for Opacity {
+    fn same(&self, other: &Self) -> bool {
+        F32(f32::from(*self)) == F32(f32::from(*other))
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        F32(f32::from(*self)).hash(state);
+    }
+}
+
+impl Exact for Tracking {
+    fn same(&self, other: &Self) -> bool {
+        self.bits() == other.bits()
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        self.bits().hash(state);
+    }
+}
+
+impl Exact for TextSpec {
+    fn same(&self, other: &Self) -> bool {
+        F32(self.size) == F32(other.size)
+            && F32(self.line_height) == F32(other.line_height)
+            && self.family == other.family
+            && self.weight == other.weight
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        (
+            F32(self.size),
+            F32(self.line_height),
+            &self.family,
+            self.weight,
+        )
+            .hash(state);
+    }
+}
+
+/// A grid track list, as a setting stores it.
+#[derive(Clone, Debug)]
+pub(crate) struct TrackList(Vec<Track>);
+
+impl Exact for TrackList {
+    fn same(&self, other: &Self) -> bool {
+        self.0
+            .iter()
+            .map(Track::bits)
+            .eq(other.0.iter().map(Track::bits))
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        self.0.len().hash(state);
+        for track in &self.0 {
+            track.bits().hash(state);
+        }
     }
 }
 

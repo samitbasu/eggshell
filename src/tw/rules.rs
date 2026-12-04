@@ -159,7 +159,7 @@ impl Tw {
 }
 
 /// What a node is, for [`Match`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Kind {
     Glyph,
     Text,
@@ -184,7 +184,7 @@ impl Kind {
 /// use eggshell_ui::{Match, tw};
 /// let rule = tw().descendants(Match::slot("icon").attr("side", "start"), |t| t.size(4.0));
 /// ```
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Match {
     kind: Option<Kind>,
     slot: Option<&'static str>,
