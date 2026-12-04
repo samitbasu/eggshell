@@ -132,7 +132,8 @@ pub struct Tokens {
     pub switch_track: Vec2,
     /// TODO(prose): a switch's thumb diameter at the default track in spacing units (`size-4`).
     pub switch_thumb: f32,
-    /// TODO(prose): the slider thumb's diameter in spacing units: shadcn's `size-4`.
+    /// TODO(prose): the slider thumb's height in spacing units: shadcn's `size-4`. Its
+    /// width keeps the sheet's ratio, so Luma's `h-4 w-6` thumb is a pill.
     pub slider_thumb: f32,
     /// The track of a checked switch.
     pub switch_track_on: Color32,
