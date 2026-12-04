@@ -9,7 +9,7 @@ const MIRA: &str = "registry/styles/style-mira.css";
 /// TODO(prose): shadcn's `skeleton` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(MIRA, 1226, "bg-muted")
             .bg(k.muted)
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `skeleton` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(MIRA, 1226, "bg-muted")
             .bg(k.muted)

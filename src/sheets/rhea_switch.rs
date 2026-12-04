@@ -16,7 +16,7 @@ const SWITCH: &str = "registry/bases/radix/ui/switch.tsx";
 /// TODO(prose): shadcn's `switch` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use switch::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -40,62 +40,62 @@ pub(crate) fn light(s: &mut Sheet) {
             .transition(Duration::from_millis(150))
         // registry/bases/radix/ui/switch.tsx:19  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 21, "data-checked:bg-primary")
             .bg(k.primary)
             .from(RHEA, 21, "data-checked:border-primary")
             .border_color(k.primary)
     });
-    s.rule_when(Root, When::always().not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().not_aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 21, "data-unchecked:bg-input/90")
             .bg(k.input.gamma_multiply(0.9))
             .from(RHEA, 21, "data-unchecked:border-transparent")
             .border_color(Color32::TRANSPARENT)
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 21, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
             .ring(3.0, k.destructive.gamma_multiply(0.2))
             .from(RHEA, 21, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Root, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true"), |t, k| {
         t
             .from(RHEA, 21, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
     });
-    s.rule_when(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, _| {
         t
             .from(RHEA, 21, "group-has-[:focus-visible]/field-label:data-unchecked:border-transparent")
             .focus(|p| p.border_color(Color32::TRANSPARENT))
     });
-    s.rule_when(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 21, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
             .focus(|p| p.border_color(k.primary))
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(RHEA, 21, "data-[size=default]:h-5")
             .h(5.0)
             .from(RHEA, 21, "data-[size=default]:w-8")
             .w(8.0)
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(RHEA, 21, "data-[size=sm]:h-4")
             .h(4.0)
             .from(RHEA, 21, "data-[size=sm]:w-6")
             .w(6.0)
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SWITCH, 19, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Thumb, |t, k| {
+    s.replace_fn(Thumb, |t, k| {
         t
             .from(RHEA, 29, "bg-background")
             .bg(k.background)
@@ -110,12 +110,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SWITCH, 26, "ring-0")
             .ring(0.0, k.ring) /* no ring colour */
     });
-    s.rule_when(Thumb, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Thumb, When::always().size(Size("default")), |t, _| {
         t
             .from(RHEA, 29, "group-data-[size=default]/switch:size-4")
             .size(4.0)
     });
-    s.rule_when(Thumb, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Thumb, When::always().size(Size("sm")), |t, _| {
         t
             .from(RHEA, 29, "group-data-[size=sm]/switch:size-3")
             .size(3.0)
@@ -134,7 +134,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `switch` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use switch::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -158,21 +158,21 @@ pub(crate) fn dark(s: &mut Sheet) {
             .transition(Duration::from_millis(150))
         // registry/bases/radix/ui/switch.tsx:19  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 21, "data-checked:bg-primary")
             .bg(k.primary)
             .from(RHEA, 21, "data-checked:border-primary")
             .border_color(k.primary)
     });
-    s.rule_when(Root, When::always().not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().not_aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 21, "data-unchecked:bg-input/90")
             .bg(k.input.gamma_multiply(0.9))
             .from(RHEA, 21, "data-unchecked:border-transparent")
             .border_color(Color32::TRANSPARENT)
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 21, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
             .ring(3.0, k.destructive.gamma_multiply(0.4))
@@ -181,41 +181,41 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 21, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Root, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true"), |t, k| {
         t
             .from(RHEA, 21, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
     });
-    s.rule_when(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, _| {
         t
             .from(RHEA, 21, "group-has-[:focus-visible]/field-label:data-unchecked:border-transparent")
             .focus(|p| p.border_color(Color32::TRANSPARENT))
     });
-    s.rule_when(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 21, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
             .focus(|p| p.border_color(k.primary))
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(RHEA, 21, "data-[size=default]:h-5")
             .h(5.0)
             .from(RHEA, 21, "data-[size=default]:w-8")
             .w(8.0)
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(RHEA, 21, "data-[size=sm]:h-4")
             .h(4.0)
             .from(RHEA, 21, "data-[size=sm]:w-6")
             .w(6.0)
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SWITCH, 19, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Thumb, |t, k| {
+    s.replace_fn(Thumb, |t, k| {
         t
             .from(RHEA, 29, "bg-background")
             .bg(k.background)
@@ -230,22 +230,22 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SWITCH, 26, "ring-0")
             .ring(0.0, k.ring) /* no ring colour */
     });
-    s.rule_when(Thumb, When::always().not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Thumb, When::always().not_aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 29, "dark:data-unchecked:bg-foreground")
             .bg(k.foreground)
     });
-    s.rule_when(Thumb, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Thumb, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 29, "dark:data-checked:bg-primary-foreground")
             .bg(k.primary_foreground)
     });
-    s.rule_when(Thumb, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Thumb, When::always().size(Size("default")), |t, _| {
         t
             .from(RHEA, 29, "group-data-[size=default]/switch:size-4")
             .size(4.0)
     });
-    s.rule_when(Thumb, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Thumb, When::always().size(Size("sm")), |t, _| {
         t
             .from(RHEA, 29, "group-data-[size=sm]/switch:size-3")
             .size(3.0)

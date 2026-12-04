@@ -13,7 +13,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `field` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use field::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(LUMA, 385, "gap-3")
             .gap(3.0)
@@ -22,19 +22,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(FIELD, 48, "w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().attr("invalid", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("invalid", "true"), |t, k| {
         t
             .from(LUMA, 385, "data-[invalid=true]:text-destructive")
             .text(k.destructive)
     });
-    s.rule_when(Root, When::always().attr("orientation", "vertical"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "vertical"), |t, _| {
         t
             .from(FIELD, 52, "flex-col")
             .flex_col()
             .from(FIELD, 52, "*:w-full")
             .children(Match::any(), |t| t.w_full())
     });
-    s.rule_when(Root, When::always().attr("orientation", "horizontal"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "horizontal"), |t, _| {
         t
             .from(FIELD, 54, "flex-row")
             .flex_row()
@@ -45,31 +45,31 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(FIELD, 54, "*:data-[slot=field-label]:flex-auto")
             .children(Match::any().with_slot("field-label"), |t| t.flex_auto())
     });
-    s.rule_when(Root, When::always().attr("orientation", "responsive"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "responsive"), |t, _| {
         t
             .from(FIELD, 56, "flex-col")
             .flex_col()
             .from(FIELD, 56, "*:w-full")
             .children(Match::any(), |t| t.w_full())
     });
-    s.replace(Legend, |t, _| {
+    s.replace_fn(Legend, |t, _| {
         t
             .from(LUMA, 377, "mb-3")
             .mb(3.0)
             .from(LUMA, 377, "font-medium")
             .font_medium()
     });
-    s.rule_when(Legend, When::always().variant(Variant("label")), |t, k| {
+    s.rule_when_fn(Legend, When::always().variant(Variant("label")), |t, k| {
         t
             .from(LUMA, 377, "data-[variant=label]:text-sm")
             .text_step(k.text.sm)
     });
-    s.rule_when(Legend, When::always().variant(Variant("legend")), |t, k| {
+    s.rule_when_fn(Legend, When::always().variant(Variant("legend")), |t, k| {
         t
             .from(LUMA, 377, "data-[variant=legend]:text-base")
             .text_step(k.text.base)
     });
-    s.replace(Content, |t, _| {
+    s.replace_fn(Content, |t, _| {
         t
             .from(LUMA, 389, "gap-1")
             .gap(1.0)
@@ -82,7 +82,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(FIELD, 85, "leading-snug")
             .leading_snug()
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -99,12 +99,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(FIELD, 101, "w-fit")
             .w_fit()
     });
-    s.rule_when(Label, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Label, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(LUMA, 393, "group-data-[disabled=true]/field:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Label, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Label, When::always().attr("card", "true"), |t, k| {
         t
             .from(LUMA, 393, "has-[>[data-slot=field]]:rounded-2xl")
             .rounded_px(k.radius.xl2())
@@ -119,12 +119,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(FIELD, 102, "has-[>[data-slot=field]]:flex-col")
             .flex_col()
     });
-    s.rule_when(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), |t, k| {
+    s.rule_when_fn(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), |t, k| {
         t
             .from(LUMA, 393, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40")
             .hover(|p| p.bg(k.input.gamma_multiply(0.4)))
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(LUMA, 401, "gap-2")
             .gap(2.0)
@@ -141,12 +141,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(FIELD, 114, "items-center")
             .items_center()
     });
-    s.rule_when(Title, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Title, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(LUMA, 401, "group-data-[disabled=true]/field:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(LUMA, 405, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -181,7 +181,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `field` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use field::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(LUMA, 385, "gap-3")
             .gap(3.0)
@@ -190,19 +190,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(FIELD, 48, "w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().attr("invalid", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("invalid", "true"), |t, k| {
         t
             .from(LUMA, 385, "data-[invalid=true]:text-destructive")
             .text(k.destructive)
     });
-    s.rule_when(Root, When::always().attr("orientation", "vertical"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "vertical"), |t, _| {
         t
             .from(FIELD, 52, "flex-col")
             .flex_col()
             .from(FIELD, 52, "*:w-full")
             .children(Match::any(), |t| t.w_full())
     });
-    s.rule_when(Root, When::always().attr("orientation", "horizontal"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "horizontal"), |t, _| {
         t
             .from(FIELD, 54, "flex-row")
             .flex_row()
@@ -213,31 +213,31 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(FIELD, 54, "*:data-[slot=field-label]:flex-auto")
             .children(Match::any().with_slot("field-label"), |t| t.flex_auto())
     });
-    s.rule_when(Root, When::always().attr("orientation", "responsive"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "responsive"), |t, _| {
         t
             .from(FIELD, 56, "flex-col")
             .flex_col()
             .from(FIELD, 56, "*:w-full")
             .children(Match::any(), |t| t.w_full())
     });
-    s.replace(Legend, |t, _| {
+    s.replace_fn(Legend, |t, _| {
         t
             .from(LUMA, 377, "mb-3")
             .mb(3.0)
             .from(LUMA, 377, "font-medium")
             .font_medium()
     });
-    s.rule_when(Legend, When::always().variant(Variant("label")), |t, k| {
+    s.rule_when_fn(Legend, When::always().variant(Variant("label")), |t, k| {
         t
             .from(LUMA, 377, "data-[variant=label]:text-sm")
             .text_step(k.text.sm)
     });
-    s.rule_when(Legend, When::always().variant(Variant("legend")), |t, k| {
+    s.rule_when_fn(Legend, When::always().variant(Variant("legend")), |t, k| {
         t
             .from(LUMA, 377, "data-[variant=legend]:text-base")
             .text_step(k.text.base)
     });
-    s.replace(Content, |t, _| {
+    s.replace_fn(Content, |t, _| {
         t
             .from(LUMA, 389, "gap-1")
             .gap(1.0)
@@ -250,7 +250,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(FIELD, 85, "leading-snug")
             .leading_snug()
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -267,12 +267,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(FIELD, 101, "w-fit")
             .w_fit()
     });
-    s.rule_when(Label, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Label, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(LUMA, 393, "group-data-[disabled=true]/field:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Label, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Label, When::always().attr("card", "true"), |t, k| {
         t
             .from(LUMA, 393, "has-[>[data-slot=field]]:rounded-2xl")
             .rounded_px(k.radius.xl2())
@@ -287,12 +287,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(FIELD, 102, "has-[>[data-slot=field]]:flex-col")
             .flex_col()
     });
-    s.rule_when(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), |t, k| {
+    s.rule_when_fn(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), |t, k| {
         t
             .from(LUMA, 393, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40")
             .hover(|p| p.bg(k.input.gamma_multiply(0.4)))
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(LUMA, 401, "gap-2")
             .gap(2.0)
@@ -309,12 +309,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(FIELD, 114, "items-center")
             .items_center()
     });
-    s.rule_when(Title, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Title, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(LUMA, 401, "group-data-[disabled=true]/field:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(LUMA, 405, "text-muted-foreground")
             .text(k.muted_foreground)

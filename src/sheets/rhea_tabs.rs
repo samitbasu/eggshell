@@ -16,7 +16,7 @@ const TABS: &str = "registry/bases/radix/ui/tabs.tsx";
 /// TODO(prose): shadcn's `tabs` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tabs::Part::*;
-    s.replace(List, |t, k| {
+    s.replace_fn(List, |t, k| {
         t
             .from(RHEA, 426, "rounded-2xl")
             .rounded_px(k.radius.xl2())
@@ -35,12 +35,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(TABS, 27, "text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(List, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(List, When::always().variant(Variant("default")), |t, k| {
         t
             .from(TABS, 31, "bg-muted")
             .bg(k.muted)
     });
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(RHEA, 422, "gap-2")
             .gap(2.0)
@@ -49,7 +49,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(TABS, 18, "data-horizontal:flex-col")
             .flex_col()
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -98,21 +98,21 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(TABS, 65, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(TABS, 65, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(TABS, 65, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Selected), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Selected), |t, k| {
         t
             .from(TABS, 67, "data-active:bg-background")
             .bg(k.background)
             .from(TABS, 67, "data-active:text-foreground")
             .text(k.foreground)
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 434, "text-sm")
             .text_step(k.text.sm)
@@ -135,7 +135,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tabs` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tabs::Part::*;
-    s.replace(List, |t, k| {
+    s.replace_fn(List, |t, k| {
         t
             .from(RHEA, 426, "rounded-2xl")
             .rounded_px(k.radius.xl2())
@@ -154,12 +154,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(TABS, 27, "text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(List, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(List, When::always().variant(Variant("default")), |t, k| {
         t
             .from(TABS, 31, "bg-muted")
             .bg(k.muted)
     });
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(RHEA, 422, "gap-2")
             .gap(2.0)
@@ -168,7 +168,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(TABS, 18, "data-horizontal:flex-col")
             .flex_col()
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -221,14 +221,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(TABS, 65, "dark:hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(TABS, 65, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(TABS, 65, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Selected), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Selected), |t, k| {
         t
             .from(TABS, 67, "data-active:bg-background")
             .bg(k.background)
@@ -241,7 +241,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(TABS, 67, "dark:data-active:text-foreground")
             .text(k.foreground)
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 434, "text-sm")
             .text_step(k.text.sm)

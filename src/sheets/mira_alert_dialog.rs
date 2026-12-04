@@ -11,7 +11,7 @@ const MIRA: &str = "registry/styles/style-mira.css";
 /// TODO(prose): shadcn's `alert-dialog` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 29, "bg-popover")
             .bg(k.popover)
@@ -37,7 +37,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(MIRA, 33, "grid")
             .grid()
@@ -50,7 +50,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 33, "sm:group-data-[size=default]/alert-dialog-content:text-left")
             .text_left()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(ALERT_DIALOG, 88, "flex")
             .flex()
@@ -63,14 +63,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ALERT_DIALOG, 88, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(MIRA, 41, "text-sm")
             .text_step(k.text.sm)
             .from(MIRA, 41, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(MIRA, 45, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -104,7 +104,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 29, "bg-popover")
             .bg(k.popover)
@@ -130,7 +130,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(MIRA, 33, "grid")
             .grid()
@@ -143,7 +143,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 33, "sm:group-data-[size=default]/alert-dialog-content:text-left")
             .text_left()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(ALERT_DIALOG, 88, "flex")
             .flex()
@@ -156,14 +156,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ALERT_DIALOG, 88, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(MIRA, 41, "text-sm")
             .text_step(k.text.sm)
             .from(MIRA, 41, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(MIRA, 45, "text-muted-foreground")
             .text(k.muted_foreground)

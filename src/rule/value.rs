@@ -11,7 +11,7 @@ use crate::theme::Tokens;
 
 /// An `f32` compared and hashed by its bits.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct F32(pub(crate) f32);
+pub struct F32(pub(crate) f32);
 
 impl PartialEq for F32 {
     fn eq(&self, other: &Self) -> bool {
@@ -30,7 +30,7 @@ impl Hash for F32 {
 /// Data a recorded value shares: a `'static` table's, or one recorded at run
 /// time. Compared and hashed by what it holds.
 #[derive(Debug)]
-pub(crate) enum Shared<T: ?Sized + 'static> {
+pub enum Shared<T: ?Sized + 'static> {
     Static(&'static T),
     Owned(Arc<T>),
 }
@@ -77,7 +77,7 @@ impl<T: ?Sized + Hash> Hash for Shared<T> {
 
 /// A type a [`Value`] can hold: its tokens, its ops, and an exact equality and
 /// hash for its literals.
-pub(crate) trait Kind: Copy + std::fmt::Debug + 'static {
+pub trait Kind: Copy + std::fmt::Debug + 'static {
     type Token: Copy + std::fmt::Debug + Eq + Hash;
     type Op: std::fmt::Debug + Eq + Hash + 'static;
     fn token(token: Self::Token, k: &Tokens) -> Self;
@@ -86,9 +86,16 @@ pub(crate) trait Kind: Copy + std::fmt::Debug + 'static {
     fn key<H: Hasher>(&self, state: &mut H);
 }
 
-/// What a setting is given: a literal, a token, or an op over values.
+/// What a rule's setter is given: a literal, a token of the style the rule
+/// is resolved in, such as [`k::primary`], or an op over values, such as
+/// `k::ring.gamma_multiply(0.5)`. A literal converts into one, so a setter
+/// takes `2.0` or `Color32::RED` as well.
 #[derive(Debug)]
-pub(crate) enum Value<T: Kind> {
+pub struct Value<T: Kind>(pub(crate) Spec<T>);
+
+/// What a [`Value`] holds.
+#[derive(Debug)]
+pub(crate) enum Spec<T: Kind> {
     Lit(T),
     Token(T::Token),
     Op(Shared<T::Op>),
@@ -97,34 +104,38 @@ pub(crate) enum Value<T: Kind> {
 impl<T: Kind> Value<T> {
     /// The value, given the tokens `k`.
     pub(crate) fn get(&self, k: &Tokens) -> T {
-        match self {
-            Self::Lit(value) => *value,
-            Self::Token(token) => T::token(*token, k),
-            Self::Op(op) => T::op(op, k),
+        match &self.0 {
+            Spec::Lit(value) => *value,
+            Spec::Token(token) => T::token(*token, k),
+            Spec::Op(op) => T::op(op, k),
         }
     }
 
+    pub(crate) const fn token(token: T::Token) -> Self {
+        Self(Spec::Token(token))
+    }
+
     fn op(op: T::Op) -> Self {
-        Self::Op(Shared::new(op))
+        Self(Spec::Op(Shared::new(op)))
     }
 }
 
 impl<T: Kind> Clone for Value<T> {
     fn clone(&self) -> Self {
-        match self {
-            Self::Lit(value) => Self::Lit(*value),
-            Self::Token(token) => Self::Token(*token),
-            Self::Op(op) => Self::Op(op.clone()),
-        }
+        Self(match &self.0 {
+            Spec::Lit(value) => Spec::Lit(*value),
+            Spec::Token(token) => Spec::Token(*token),
+            Spec::Op(op) => Spec::Op(op.clone()),
+        })
     }
 }
 
 impl<T: Kind> PartialEq for Value<T> {
     fn eq(&self, other: &Self) -> bool {
-        match (self, other) {
-            (Self::Lit(a), Self::Lit(b)) => a.same(b),
-            (Self::Token(a), Self::Token(b)) => a == b,
-            (Self::Op(a), Self::Op(b)) => a == b,
+        match (&self.0, &other.0) {
+            (Spec::Lit(a), Spec::Lit(b)) => a.same(b),
+            (Spec::Token(a), Spec::Token(b)) => a == b,
+            (Spec::Op(a), Spec::Op(b)) => a == b,
             _ => false,
         }
     }
@@ -134,18 +145,18 @@ impl<T: Kind> Eq for Value<T> {}
 
 impl<T: Kind> Hash for Value<T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        std::mem::discriminant(self).hash(state);
-        match self {
-            Self::Lit(value) => value.key(state),
-            Self::Token(token) => token.hash(state),
-            Self::Op(op) => op.hash(state),
+        std::mem::discriminant(&self.0).hash(state);
+        match &self.0 {
+            Spec::Lit(value) => value.key(state),
+            Spec::Token(token) => token.hash(state),
+            Spec::Op(op) => op.hash(state),
         }
     }
 }
 
 impl<T: Kind> From<T> for Value<T> {
     fn from(value: T) -> Self {
-        Self::Lit(value)
+        Self(Spec::Lit(value))
     }
 }
 
@@ -157,7 +168,7 @@ impl<T: Kind> From<&Value<T>> for Value<T> {
 
 /// No ops: a kind whose values are literals and tokens only.
 #[derive(Debug, PartialEq, Eq, Hash)]
-pub(crate) enum NoOp {}
+pub enum NoOp {}
 
 /// The length tokens: each `name: Camel => how it is read from k`.
 macro_rules! length_tokens {
@@ -197,13 +208,16 @@ macro_rules! length_tokens {
         }
     };
     (consts $($name:ident: $camel:ident => |$k:ident| $get:expr,)*) => {
-        $(pub(crate) const $name: Value<f32> = Value::Token(LenToken::$camel);)*
+        $(
+            #[doc = concat!("`k.", stringify!($name), "`, a length of the style's tokens.")]
+            pub const $name: Value<f32> = Value::token(LenToken::$camel);
+        )*
     };
     (types $($name:ident: $camel:ident => |$k:ident| $get:expr,)*) => {
         /// A length of [`Tokens`]: a number field, a component of a size, a
         /// step of the radius scale, or one derived from them.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-        pub(crate) enum LenToken {
+        pub enum LenToken {
             RadiusSm,
             RadiusMd,
             RadiusLg,
@@ -235,7 +249,7 @@ macro_rules! length_tokens {
 macro_rules! colour_tokens {
     ($($field:ident: $camel:ident,)*) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-        pub(crate) enum ColorToken {
+        pub enum ColorToken {
             $($camel,)*
         }
 
@@ -250,33 +264,42 @@ macro_rules! colour_tokens {
         /// The tokens, to write rules with: `k::ring.gamma_multiply(0.3)`,
         /// `k::radius.md()`, `k::text.sm`.
         #[allow(non_upper_case_globals, reason = "named as the fields of `Tokens` are")]
-        pub(crate) mod k {
+        pub mod k {
             use super::*;
 
-            $(pub(crate) const $field: Value<Color32> = Value::Token(ColorToken::$camel);)*
+            $(
+                #[doc = concat!("`k.", stringify!($field), "`, a colour of the style's tokens.")]
+                pub const $field: Value<Color32> = Value::token(ColorToken::$camel);
+            )*
 
             /// `k.radius`'s steps: `k::radius.md()`.
-            pub(crate) const radius: Radius = Radius;
+            pub const radius: Radius = Radius;
 
             /// `k.text`'s steps: `k::text.sm`.
-            pub(crate) const text: Text = Text {
-                xs: Value::Token(TextToken::Xs),
-                sm: Value::Token(TextToken::Sm),
-                base: Value::Token(TextToken::Base),
-                lg: Value::Token(TextToken::Lg),
+            pub const text: Text = Text {
+                xs: Value::token(TextToken::Xs),
+                sm: Value::token(TextToken::Sm),
+                base: Value::token(TextToken::Base),
+                lg: Value::token(TextToken::Lg),
             };
 
             /// `k.control_text_size()`.
-            pub(crate) const control_text_size: Value<TextSize> = Value::Token(TextToken::Control);
+            pub const control_text_size: Value<TextSize> = Value::token(TextToken::Control);
 
-            pub(crate) const shadow_xs: Value<Shadow> = Value::Token(ShadowToken::Xs);
-            pub(crate) const shadow_sm: Value<Shadow> = Value::Token(ShadowToken::Sm);
-            pub(crate) const shadow_md: Value<Shadow> = Value::Token(ShadowToken::Md);
-            pub(crate) const shadow_lg: Value<Shadow> = Value::Token(ShadowToken::Lg);
-            pub(crate) const shadow_xl: Value<Shadow> = Value::Token(ShadowToken::Xl);
-            pub(crate) const shadow_2xl: Value<Shadow> = Value::Token(ShadowToken::Xl2);
+            /// `k.shadow_xs`.
+            pub const shadow_xs: Value<Shadow> = Value::token(ShadowToken::Xs);
+            /// `k.shadow_sm`.
+            pub const shadow_sm: Value<Shadow> = Value::token(ShadowToken::Sm);
+            /// `k.shadow_md`.
+            pub const shadow_md: Value<Shadow> = Value::token(ShadowToken::Md);
+            /// `k.shadow_lg`.
+            pub const shadow_lg: Value<Shadow> = Value::token(ShadowToken::Lg);
+            /// `k.shadow_xl`.
+            pub const shadow_xl: Value<Shadow> = Value::token(ShadowToken::Xl);
+            /// `k.shadow_2xl`.
+            pub const shadow_2xl: Value<Shadow> = Value::token(ShadowToken::Xl2);
             /// `k.control_shadow()`: `shadow-xs` on a raised style's controls, none on a flat one's.
-            pub(crate) const control_shadow: Value<Shadow> = Value::Token(ShadowToken::Control);
+            pub const control_shadow: Value<Shadow> = Value::token(ShadowToken::Control);
 
             length_tokens!(@consts);
         }
@@ -324,50 +347,61 @@ length_tokens!(@each types);
 
 /// `k.radius`'s steps, as `k::radius.md()`.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct Radius;
+pub struct Radius;
 
 impl Radius {
-    pub(crate) fn sm(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusSm)
+    /// `k.radius.sm()`: `rounded-sm`.
+    pub fn sm(self) -> Value<f32> {
+        Value::token(LenToken::RadiusSm)
     }
 
-    pub(crate) fn md(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusMd)
+    /// `k.radius.md()`: `rounded-md`.
+    pub fn md(self) -> Value<f32> {
+        Value::token(LenToken::RadiusMd)
     }
 
-    pub(crate) fn lg(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusLg)
+    /// `k.radius.lg()`: `rounded-lg`.
+    pub fn lg(self) -> Value<f32> {
+        Value::token(LenToken::RadiusLg)
     }
 
-    pub(crate) fn xl(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusXl)
+    /// `k.radius.xl()`: `rounded-xl`.
+    pub fn xl(self) -> Value<f32> {
+        Value::token(LenToken::RadiusXl)
     }
 
-    pub(crate) fn xl2(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusXl2)
+    /// `k.radius.xl2()`: `rounded-2xl`.
+    pub fn xl2(self) -> Value<f32> {
+        Value::token(LenToken::RadiusXl2)
     }
 
-    pub(crate) fn xl3(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusXl3)
+    /// `k.radius.xl3()`: `rounded-3xl`.
+    pub fn xl3(self) -> Value<f32> {
+        Value::token(LenToken::RadiusXl3)
     }
 
-    pub(crate) fn xl4(self) -> Value<f32> {
-        Value::Token(LenToken::RadiusXl4)
+    /// `k.radius.xl4()`: `rounded-4xl`.
+    pub fn xl4(self) -> Value<f32> {
+        Value::token(LenToken::RadiusXl4)
     }
 }
 
 /// `k.text`'s steps, as `k::text.sm`.
 #[derive(Debug)]
-pub(crate) struct Text {
-    pub(crate) xs: Value<TextSize>,
-    pub(crate) sm: Value<TextSize>,
-    pub(crate) base: Value<TextSize>,
-    pub(crate) lg: Value<TextSize>,
+pub struct Text {
+    /// `k.text.xs`.
+    pub xs: Value<TextSize>,
+    /// `k.text.sm`.
+    pub sm: Value<TextSize>,
+    /// `k.text.base`.
+    pub base: Value<TextSize>,
+    /// `k.text.lg`.
+    pub lg: Value<TextSize>,
 }
 
 /// The ops that make a colour.
 #[derive(Debug, PartialEq, Eq, Hash)]
-pub(crate) enum ColorOp {
+pub enum ColorOp {
     /// `color/<n>`: [`Color32::gamma_multiply`].
     Alpha(Value<Color32>, F32),
     /// `color-mix(…)`: [`Color32::lerp_to_gamma`] from the first to the second.
@@ -400,19 +434,19 @@ impl Kind for Color32 {
 
 impl Value<Color32> {
     /// `color/<n>`, named as [`Color32::gamma_multiply`] is.
-    pub(crate) fn gamma_multiply(&self, alpha: f32) -> Self {
+    pub fn gamma_multiply(&self, alpha: f32) -> Self {
         Self::op(ColorOp::Alpha(self.clone(), F32(alpha)))
     }
 
     /// Mixed `t` of the way towards `to`, as [`Color32::lerp_to_gamma`].
-    pub(crate) fn lerp_to_gamma(&self, to: impl Into<Self>, t: f32) -> Self {
+    pub fn lerp_to_gamma(&self, to: impl Into<Self>, t: f32) -> Self {
         Self::op(ColorOp::Mix(self.clone(), to.into(), F32(t)))
     }
 }
 
 /// The ops that make a length.
 #[derive(Debug, PartialEq, Eq, Hash)]
-pub(crate) enum LenOp {
+pub enum LenOp {
     Scale(Value<f32>, F32),
     Offset(Value<f32>, F32),
     Min(Value<f32>, Value<f32>),
@@ -450,34 +484,34 @@ impl Kind for f32 {
 
 impl Value<f32> {
     /// Times `by`.
-    pub(crate) fn scale(&self, by: f32) -> Self {
+    pub fn scale(&self, by: f32) -> Self {
         Self::op(LenOp::Scale(self.clone(), F32(by)))
     }
 
     /// Plus `by`.
-    pub(crate) fn offset(&self, by: f32) -> Self {
+    pub fn offset(&self, by: f32) -> Self {
         Self::op(LenOp::Offset(self.clone(), F32(by)))
     }
 
     /// The smaller of this and `other`, as CSS's `min()`.
-    pub(crate) fn min(&self, other: impl Into<Self>) -> Self {
+    pub fn min(&self, other: impl Into<Self>) -> Self {
         Self::op(LenOp::Min(self.clone(), other.into()))
     }
 
     /// The larger of this and `other`, as CSS's `max()`.
-    pub(crate) fn max(&self, other: impl Into<Self>) -> Self {
+    pub fn max(&self, other: impl Into<Self>) -> Self {
         Self::op(LenOp::Max(self.clone(), other.into()))
     }
 
     /// Rounded as a corner radius is.
-    pub(crate) fn corner(&self) -> Self {
+    pub fn corner(&self) -> Self {
         Self::op(LenOp::Corner(self.clone()))
     }
 }
 
 /// A step of [`Tokens`]'s text scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(crate) enum TextToken {
+pub enum TextToken {
     Xs,
     Sm,
     Base,
@@ -515,7 +549,7 @@ impl Kind for TextSize {
 
 /// A shadow of [`Tokens`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(crate) enum ShadowToken {
+pub enum ShadowToken {
     Xs,
     Sm,
     Md,

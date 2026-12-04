@@ -8,6 +8,7 @@ mod widget;
 pub use widget::{Chain, Changes, Ext, Unset};
 
 use crate::contract::{Keyed, Size, Variant};
+use crate::rule::k;
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::{Tokens, size};
 use crate::{Aria, Builder, Match};
@@ -183,31 +184,32 @@ fn metrics(k: &Tokens, size: Size) -> Metrics {
 /// own padding; the sizes other than the default keep their metrics; and
 /// wrapping lists, eggshell's own, keep their rows, with each trigger growing
 /// from its content's width where `flex-1` would share a row equally.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::List, |t, k| t.bg(k.input));
+    sheet.rule(Part::List, |t| t.bg(k::input));
     let one_row = When::always().not_attr(WRAPPING.0, WRAPPING.1);
     let wrapping = When::always().attr(WRAPPING.0, WRAPPING.1);
     let sizes = sizes();
     let default = sizes.default_key();
     for size in sizes.keys() {
         let when = When::always().size(size);
-        sheet.rule_when(Part::Trigger, when, move |t, k| {
+        sheet.rule_when_fn(Part::Trigger, when, move |t, k| {
             t.py_px(metrics(k, size).cell_padding.y)
         });
-        sheet.rule_when(Part::List, one_row.size(size), move |t, k| {
+        sheet.rule_when_fn(Part::List, one_row.size(size), move |t, k| {
             t.py_px(metrics(k, size).track_padding + CELL_TRIM / 2.0)
         });
-        sheet.rule_when(Part::List, wrapping.size(size), move |t, k| {
+        sheet.rule_when_fn(Part::List, wrapping.size(size), move |t, k| {
             t.flex_wrap().h_auto().gap_px(metrics(k, size).row_gap)
         });
         if size == default {
-            sheet.rule_when(Part::List, when, |t, _| t);
+            sheet.rule_when(Part::List, when, |t| t);
             continue;
         }
-        sheet.rule_when(Part::List, one_row.size(size), move |t, k| {
+        sheet.rule_when_fn(Part::List, one_row.size(size), move |t, k| {
             t.h_px(metrics(k, size).height)
         });
-        sheet.rule_when(Part::Trigger, when, move |t, k| {
+        sheet.rule_when_fn(Part::Trigger, when, move |t, k| {
             let m = metrics(k, size);
             let t = t
                 .px_px(m.cell_padding.x)
@@ -218,6 +220,6 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             }
         });
     }
-    sheet.rule_when(Part::Trigger, one_row, |t, _| t.h_full());
-    sheet.rule_when(Part::Trigger, wrapping, |t, _| t.h_auto().basis_auto());
+    sheet.rule_when(Part::Trigger, one_row, |t| t.h_full());
+    sheet.rule_when(Part::Trigger, wrapping, |t| t.h_auto().basis_auto());
 }

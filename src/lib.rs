@@ -393,7 +393,7 @@ mod relation;
 mod report;
 mod roots;
 mod roving;
-mod rule;
+pub mod rule;
 pub mod scroll;
 mod scroll_keys;
 mod shadow_corners;

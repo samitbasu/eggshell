@@ -9,7 +9,7 @@ const MIRA: &str = "registry/styles/style-mira.css";
 /// TODO(prose): shadcn's `sonner` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
+    s.rule_fn(Toast, |t, k| {
         t
             .from(MIRA, 1248, "rounded-md")
             .rounded_px(k.radius.md())
@@ -19,7 +19,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sonner` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
+    s.rule_fn(Toast, |t, k| {
         t
             .from(MIRA, 1248, "rounded-md")
             .rounded_px(k.radius.md())

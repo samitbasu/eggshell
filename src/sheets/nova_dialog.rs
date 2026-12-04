@@ -11,7 +11,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `dialog` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(NOVA, 468, "bg-popover")
             .bg(k.popover)
@@ -37,7 +37,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, _| {
+    s.replace_fn(Close, |t, _| {
         t
             .from(NOVA, 472, "absolute")
             .absolute()
@@ -46,7 +46,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NOVA, 472, "right-2")
             .right(2.0)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(NOVA, 476, "gap-2")
             .gap(2.0)
@@ -55,7 +55,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, k| {
+    s.replace_fn(Footer, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -82,7 +82,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(NOVA, 484, "text-base")
             .text_step(k.text.base)
@@ -91,7 +91,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NOVA, 484, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(NOVA, 488, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -119,7 +119,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(NOVA, 468, "bg-popover")
             .bg(k.popover)
@@ -145,7 +145,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, _| {
+    s.replace_fn(Close, |t, _| {
         t
             .from(NOVA, 472, "absolute")
             .absolute()
@@ -154,7 +154,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 472, "right-2")
             .right(2.0)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(NOVA, 476, "gap-2")
             .gap(2.0)
@@ -163,7 +163,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, k| {
+    s.replace_fn(Footer, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -190,7 +190,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(NOVA, 484, "text-base")
             .text_step(k.text.base)
@@ -199,7 +199,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 484, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(NOVA, 488, "text-muted-foreground")
             .text(k.muted_foreground)

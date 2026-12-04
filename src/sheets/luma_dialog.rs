@@ -10,7 +10,7 @@ const LUMA: &str = "registry/styles/style-luma.css";
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(LUMA, 720, "bg-popover")
             .bg(k.popover)
@@ -38,7 +38,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, k| {
+    s.replace_fn(Close, |t, k| {
         t
             .from(LUMA, 724, "absolute")
             .absolute()
@@ -49,7 +49,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LUMA, 724, "bg-secondary")
             .bg(k.secondary)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(LUMA, 728, "gap-1.5")
             .gap(1.5)
@@ -58,7 +58,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(LUMA, 732, "gap-2")
             .gap(2.0)
@@ -73,7 +73,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(LUMA, 736, "text-base")
             .text_step(k.text.base)
@@ -82,7 +82,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LUMA, 736, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(LUMA, 740, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -110,7 +110,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(LUMA, 720, "bg-popover")
             .bg(k.popover)
@@ -138,7 +138,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, k| {
+    s.replace_fn(Close, |t, k| {
         t
             .from(LUMA, 724, "absolute")
             .absolute()
@@ -149,7 +149,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LUMA, 724, "bg-secondary")
             .bg(k.secondary)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(LUMA, 728, "gap-1.5")
             .gap(1.5)
@@ -158,7 +158,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(LUMA, 732, "gap-2")
             .gap(2.0)
@@ -173,7 +173,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(LUMA, 736, "text-base")
             .text_step(k.text.base)
@@ -182,7 +182,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LUMA, 736, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(LUMA, 740, "text-muted-foreground")
             .text(k.muted_foreground)

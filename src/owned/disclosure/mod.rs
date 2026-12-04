@@ -29,6 +29,7 @@ mod section;
 mod style;
 
 use crate::owned::accordion;
+use crate::rule::k;
 use std::rc::Rc;
 
 use crate::overlay::Shown;
@@ -60,10 +61,10 @@ type ChangeFn<A> = Rc<dyn Fn(&mut A, &egui::Context, Shown)>;
 /// lines between its items with `divide-y`, which, unlike a border, takes no
 /// room, as the separator has always been drawn.
 pub fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: &Style) {
-    sheet.rule(accordion::Part::Root, |t, k| t.divide_y(1.0, k.border));
+    sheet.rule(accordion::Part::Root, |t| t.divide_y(1.0, k::border));
     let (gap, nudge) = (style.header.gap, style.nudge);
-    sheet.rule(accordion::Part::Trigger, move |t, _| t.gap_px(gap));
-    sheet.rule(accordion::Part::TriggerIcon, move |t, _| {
+    sheet.rule(accordion::Part::Trigger, move |t| t.gap_px(gap));
+    sheet.rule(accordion::Part::TriggerIcon, move |t| {
         t.mt_px(nudge).mb_px(-nudge)
     });
 }
@@ -103,13 +104,14 @@ impl crate::sheet::Part for CollapsiblePart {
 /// the accent under the pointer, the focus ring with a `ring` border, faded
 /// to half while disabled; a 16 pt chevron in `muted-foreground`. A section
 /// header's face icon is `size-4`, as the accordion's chevron is.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_collapsible_exceptions(
     sheet: &mut crate::sheet::Sheet,
     transition: std::time::Duration,
 ) {
     use crate::sheet::When;
     use crate::theme::ShadcnStyle;
-    sheet.rule(CollapsiblePart::Trigger, move |t, k| {
+    sheet.rule_fn(CollapsiblePart::Trigger, move |t, k| {
         let radius = match k.style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => f32::from(k.radius_md()),
@@ -142,12 +144,12 @@ pub(crate) fn write_collapsible_exceptions(
     sheet.rule_when(
         CollapsiblePart::Trigger,
         When::always().aria(crate::Aria::Disabled),
-        |t, _| t.opacity(crate::Opacity::new(0.5)),
+        |t| t.opacity(crate::Opacity::new(0.5)),
     );
-    sheet.rule(CollapsiblePart::TriggerIcon, |t, k| {
-        t.size_px(16.0).text(k.muted_foreground)
+    sheet.rule(CollapsiblePart::TriggerIcon, |t| {
+        t.size_px(16.0).text(k::muted_foreground)
     });
-    sheet.rule(accordion::Part::Trigger, |t, _| {
+    sheet.rule(accordion::Part::Trigger, |t| {
         t.descendants(crate::Match::glyph(), |glyph| glyph.size(4.0))
     });
 }

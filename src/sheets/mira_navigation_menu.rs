@@ -13,7 +13,7 @@ const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
 /// TODO(prose): shadcn's `navigation-menu` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use navigation_menu::Part::*;
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(MIRA, 864, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -41,21 +41,21 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 73, "group")
             .group()
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 864, "data-open:hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(MIRA, 864, "data-open:bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(MIRA, 864, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(NAVIGATION_MENU, 62, "disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(NAVIGATION_MENU, 21, "relative")
             .relative()
@@ -68,7 +68,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 21, "justify-center")
             .justify_center()
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(MIRA, 860, "gap-0")
             .gap(0.0)
@@ -83,12 +83,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 40, "justify-center")
             .justify_center()
     });
-    s.replace(Item, |t, _| {
+    s.replace_fn(Item, |t, _| {
         t
             .from(NAVIGATION_MENU, 55, "relative")
             .relative()
     });
-    s.replace(TriggerIcon, |t, _| {
+    s.replace_fn(TriggerIcon, |t, _| {
         t
             .from(MIRA, 872, "relative")
             .relative()
@@ -99,7 +99,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 872, "size-3")
             .size(3.0)
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 876, "group-data-[viewport=false]/navigation-menu:bg-popover")
             .bg(k.popover)
@@ -130,7 +130,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 98, "md:w-auto")
             .w_auto()
     });
-    s.replace(Link, |t, k| {
+    s.replace_fn(Link, |t, k| {
         t
             .from(MIRA, 868, "focus-visible:ring-ring/30 focus-visible:ring-2")
             .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
@@ -152,14 +152,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 868, "[&_svg:not([class*='size-'])]:size-4")
             .descendants(Match::glyph(), |t| t.size(4.0))
     });
-    s.rule_when(Link, When::always().attr("active", "true"), |t, k| {
+    s.rule_when_fn(Link, When::always().attr("active", "true"), |t, k| {
         t
             .from(MIRA, 868, "data-[active=true]:hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(MIRA, 868, "data-[active=true]:bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(NAVIGATION_MENU, 149, "top-full")
             .top_full()
@@ -176,7 +176,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 149, "overflow-hidden")
             .overflow_hidden()
     });
-    s.replace(IndicatorArrow, |t, k| {
+    s.replace_fn(IndicatorArrow, |t, k| {
         t
             .from(MIRA, 888, "bg-border")
             .bg(k.border)
@@ -236,7 +236,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `navigation-menu` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use navigation_menu::Part::*;
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(MIRA, 864, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -264,21 +264,21 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 73, "group")
             .group()
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 864, "data-open:hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(MIRA, 864, "data-open:bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(MIRA, 864, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(NAVIGATION_MENU, 62, "disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(NAVIGATION_MENU, 21, "relative")
             .relative()
@@ -291,7 +291,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 21, "justify-center")
             .justify_center()
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(MIRA, 860, "gap-0")
             .gap(0.0)
@@ -306,12 +306,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 40, "justify-center")
             .justify_center()
     });
-    s.replace(Item, |t, _| {
+    s.replace_fn(Item, |t, _| {
         t
             .from(NAVIGATION_MENU, 55, "relative")
             .relative()
     });
-    s.replace(TriggerIcon, |t, _| {
+    s.replace_fn(TriggerIcon, |t, _| {
         t
             .from(MIRA, 872, "relative")
             .relative()
@@ -322,7 +322,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 872, "size-3")
             .size(3.0)
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 876, "group-data-[viewport=false]/navigation-menu:bg-popover")
             .bg(k.popover)
@@ -353,7 +353,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 98, "md:w-auto")
             .w_auto()
     });
-    s.replace(Link, |t, k| {
+    s.replace_fn(Link, |t, k| {
         t
             .from(MIRA, 868, "focus-visible:ring-ring/30 focus-visible:ring-2")
             .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
@@ -375,14 +375,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 868, "[&_svg:not([class*='size-'])]:size-4")
             .descendants(Match::glyph(), |t| t.size(4.0))
     });
-    s.rule_when(Link, When::always().attr("active", "true"), |t, k| {
+    s.rule_when_fn(Link, When::always().attr("active", "true"), |t, k| {
         t
             .from(MIRA, 868, "data-[active=true]:hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(MIRA, 868, "data-[active=true]:bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(NAVIGATION_MENU, 149, "top-full")
             .top_full()
@@ -399,7 +399,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NAVIGATION_MENU, 149, "overflow-hidden")
             .overflow_hidden()
     });
-    s.replace(IndicatorArrow, |t, k| {
+    s.replace_fn(IndicatorArrow, |t, k| {
         t
             .from(MIRA, 888, "bg-border")
             .bg(k.border)

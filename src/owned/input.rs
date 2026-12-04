@@ -83,6 +83,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle) {
 /// Mira's field is `text-sm md:text-xs/relaxed` (`style-mira.css` 678, its
 /// textarea 1336), whose `text-xs/relaxed` the importer cannot map yet; the
 /// `md:` width is the one eggshell draws at.
+#[allow(deprecated, reason = "converted in #571")]
 fn write_text_exception(sheet: &mut Sheet) {
     use crate::theme::ShadcnStyle;
     fn text(t: Tw, k: &Tokens) -> Tw {
@@ -103,18 +104,19 @@ fn write_text_exception(sheet: &mut Sheet) {
             ShadcnStyle::Rhea => t,
         }
     }
-    sheet.rule(Part::Root, text);
-    sheet.rule(GroupPart::Input, text);
-    sheet.rule(GroupPart::Textarea, text);
+    sheet.rule_fn(Part::Root, text);
+    sheet.rule_fn(GroupPart::Input, text);
+    sheet.rule_fn(GroupPart::Textarea, text);
 }
 
 /// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395) and
 /// Luma's `has-[textarea]:rounded-2xl` (`style-luma.css` 299), whose variant
 /// the importer cannot map yet; the group's textarea is its
 /// `input-group-textarea` part.
+#[allow(deprecated, reason = "converted in #571")]
 fn write_textarea_exception(sheet: &mut Sheet) {
     use crate::theme::ShadcnStyle;
-    sheet.rule(GroupPart::Root, |t, k| match k.style {
+    sheet.rule_fn(GroupPart::Root, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -143,11 +145,11 @@ fn write_textarea_exception(sheet: &mut Sheet) {
 /// control and the addon, so those take back their own fade inside it.
 fn write_disabled_exception(sheet: &mut Sheet) {
     let disabled = When::always().aria(Aria::Disabled);
-    sheet.rule_when(GroupPart::Root, disabled, |t, _| {
+    sheet.rule_when(GroupPart::Root, disabled, |t| {
         t.opacity(crate::Opacity::new(0.5))
     });
     for part in [GroupPart::Input, GroupPart::Textarea, GroupPart::Addon] {
-        sheet.rule_when(part, disabled, |t, _| t.opacity(crate::Opacity::new(1.0)));
+        sheet.rule_when(part, disabled, |t| t.opacity(crate::Opacity::new(1.0)));
     }
 }
 
@@ -156,31 +158,32 @@ fn write_disabled_exception(sheet: &mut Sheet) {
 /// its own (a recorded exception, #446). Their control's text, their addons'
 /// icons and the `icon_gap` between an icon and the text follow each size's
 /// metrics; their height and padding are the preset's.
+#[allow(deprecated, reason = "converted in #571")]
 fn write_size_exceptions(sheet: &mut Sheet, input: &InputStyle) {
     let default = input.sizes.default_key();
     // The default size keeps the generated look. Naming it says so, for the
     // check that a size its parts' rules leave out is a mistake.
     let keeps = When::always().size(default);
-    sheet.rule_when(Part::Root, keeps, |t, _| t);
-    sheet.rule_when(GroupPart::Root, keeps, |t, _| t);
-    sheet.rule_when(GroupPart::Input, keeps, |t, _| t);
-    sheet.rule_when(GroupPart::Addon, keeps, |t, _| t);
+    sheet.rule_when(Part::Root, keeps, |t| t);
+    sheet.rule_when(GroupPart::Root, keeps, |t| t);
+    sheet.rule_when(GroupPart::Input, keeps, |t| t);
+    sheet.rule_when(GroupPart::Addon, keeps, |t| t);
     for size in input.sizes.keys().filter(|size| *size != default) {
         let m = *input.sizes.get(size);
         let when = When::always().size(size);
         if let Some(text) = m.text {
-            sheet.rule_when(GroupPart::Input, when, move |t, _| {
+            sheet.rule_when(GroupPart::Input, when, move |t| {
                 t.text_size(text.size, text.line_height)
             });
         }
-        sheet.rule_when(GroupPart::Addon, when, move |t, k| {
+        sheet.rule_when_fn(GroupPart::Addon, when, move |t, k| {
             t.children(Match::glyph(), |g| g.size_px(addon_icon(k, size).0))
         });
         for (side, pad) in [
             (INLINE_START, Tw::pl_px as fn(Tw, f32) -> Tw),
             (INLINE_END, Tw::pr_px),
         ] {
-            sheet.rule_when(GroupPart::Input, when.attr("addon", side), move |t, k| {
+            sheet.rule_when_fn(GroupPart::Input, when.attr("addon", side), move |t, k| {
                 pad(t, addon_icon(k, size).1)
             });
         }
@@ -298,19 +301,19 @@ pub(crate) fn write_field_sizes(sheet: &mut Sheet, t: &Tokens) {
         (size::XS, t.control_units - 3.0, (own - 1.0).max(0.0)),
     ] {
         let when = When::always().size(size);
-        sheet.rule_when(Part::Root, when, move |c, _| c.h(height).px(padding_x));
-        sheet.rule_when(GroupPart::Root, when, move |c, _| c.h(height));
-        sheet.rule_when(GroupPart::Input, when, move |c, _| c.px(padding_x));
+        sheet.rule_when(Part::Root, when, move |c| c.h(height).px(padding_x));
+        sheet.rule_when(GroupPart::Root, when, move |c| c.h(height));
+        sheet.rule_when(GroupPart::Input, when, move |c| c.px(padding_x));
         sheet.rule_when(
             GroupPart::Addon,
             when.attr("align", "inline-start"),
-            move |c, _| c.pl(padding_x),
+            move |c| c.pl(padding_x),
         );
         sheet.rule_when(
             GroupPart::Addon,
             when.attr("align", "inline-end"),
-            move |c, _| c.pr(padding_x),
+            move |c| c.pr(padding_x),
         );
     }
-    sheet.rule_when(Part::Root, When::always().size(size::XS), |c, _| c.py(0.5));
+    sheet.rule_when(Part::Root, When::always().size(size::XS), |c| c.py(0.5));
 }

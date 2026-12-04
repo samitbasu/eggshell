@@ -14,7 +14,7 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `command` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
-    s.replace(InputGroup, |t, k| {
+    s.replace_fn(InputGroup, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -68,7 +68,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 370, "*:data-[slot=input-group-addon]:pl-2!")
             .children(Match::any().with_slot("input-group-addon"), |t| t.pl(2.0).important())
     });
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(VEGA, 358, "bg-popover")
             .bg(k.popover)
@@ -87,7 +87,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 28, "overflow-hidden")
             .overflow_hidden()
     });
-    s.rule(Dialog, |t, k| {
+    s.rule_fn(Dialog, |t, k| {
         t
             .from(VEGA, 362, "rounded-xl!")
             .rounded_px(k.radius.xl())
@@ -96,14 +96,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 57, "p-0")
             .p(0.0)
     });
-    s.replace(InputWrapper, |t, _| {
+    s.replace_fn(InputWrapper, |t, _| {
         t
             .from(VEGA, 366, "p-1")
             .p(1.0)
             .from(VEGA, 366, "pb-0")
             .pb(0.0)
     });
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(VEGA, 378, "w-full")
             .w_full()
@@ -111,12 +111,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .text_step(k.text.sm)
         // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
     });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMMAND, 78, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(InputIcon, |t, _| {
+    s.replace_fn(InputIcon, |t, _| {
         t
             .from(VEGA, 374, "size-4")
             .size(4.0)
@@ -125,7 +125,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 374, "opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(VEGA, 382, "no-scrollbar")
             .scrollbar_none()
@@ -135,7 +135,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 106, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.rule(List, |t, k| {
+    s.rule_fn(List, |t, k| {
         t
             .from(VEGA, 390, "text-foreground")
             .text(k.foreground)
@@ -154,7 +154,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 390, "**:[[cmdk-group-heading]]:font-medium")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(VEGA, 386, "py-6")
             .py(6.0)
@@ -163,7 +163,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 386, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Group, |t, k| {
+    s.replace_fn(Group, |t, k| {
         t
             .from(VEGA, 390, "text-foreground")
             .text(k.foreground)
@@ -182,7 +182,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 390, "**:[[cmdk-group-heading]]:font-medium")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(VEGA, 394, "bg-border")
             .bg(k.border)
@@ -193,7 +193,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 394, "w-auto")
             .w_auto()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(VEGA, 398, "data-selected:bg-muted")
             .highlighted(|p| p.bg(k.muted))
@@ -225,26 +225,26 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().attr("disabled", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("disabled", "true"), |t, _| {
         t
             .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
             .pointer_events_none()
             .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(COMMAND, 174, "ml-auto")
             .ml_auto()
             .from(COMMAND, 174, "opacity-0")
             .opacity(Opacity::new(0.0))
     });
-    s.rule_when(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
+    s.rule_when_fn(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
         t
             .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
             .opacity(Opacity::new(1.0))
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(VEGA, 406, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -277,7 +277,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `command` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
-    s.replace(InputGroup, |t, k| {
+    s.replace_fn(InputGroup, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -333,7 +333,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 1398, "dark:bg-input/30")
             .bg(k.input.gamma_multiply(0.3))
     });
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(VEGA, 358, "bg-popover")
             .bg(k.popover)
@@ -352,7 +352,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 28, "overflow-hidden")
             .overflow_hidden()
     });
-    s.rule(Dialog, |t, k| {
+    s.rule_fn(Dialog, |t, k| {
         t
             .from(VEGA, 362, "rounded-xl!")
             .rounded_px(k.radius.xl())
@@ -361,14 +361,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 57, "p-0")
             .p(0.0)
     });
-    s.replace(InputWrapper, |t, _| {
+    s.replace_fn(InputWrapper, |t, _| {
         t
             .from(VEGA, 366, "p-1")
             .p(1.0)
             .from(VEGA, 366, "pb-0")
             .pb(0.0)
     });
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(VEGA, 378, "w-full")
             .w_full()
@@ -376,12 +376,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .text_step(k.text.sm)
         // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
     });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMMAND, 78, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(InputIcon, |t, _| {
+    s.replace_fn(InputIcon, |t, _| {
         t
             .from(VEGA, 374, "size-4")
             .size(4.0)
@@ -390,7 +390,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 374, "opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(VEGA, 382, "no-scrollbar")
             .scrollbar_none()
@@ -400,7 +400,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 106, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.rule(List, |t, k| {
+    s.rule_fn(List, |t, k| {
         t
             .from(VEGA, 390, "text-foreground")
             .text(k.foreground)
@@ -419,7 +419,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 390, "**:[[cmdk-group-heading]]:font-medium")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(VEGA, 386, "py-6")
             .py(6.0)
@@ -428,7 +428,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 386, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Group, |t, k| {
+    s.replace_fn(Group, |t, k| {
         t
             .from(VEGA, 390, "text-foreground")
             .text(k.foreground)
@@ -447,7 +447,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 390, "**:[[cmdk-group-heading]]:font-medium")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(VEGA, 394, "bg-border")
             .bg(k.border)
@@ -458,7 +458,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 394, "w-auto")
             .w_auto()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(VEGA, 398, "data-selected:bg-muted")
             .highlighted(|p| p.bg(k.muted))
@@ -490,26 +490,26 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().attr("disabled", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("disabled", "true"), |t, _| {
         t
             .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
             .pointer_events_none()
             .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(COMMAND, 174, "ml-auto")
             .ml_auto()
             .from(COMMAND, 174, "opacity-0")
             .opacity(Opacity::new(0.0))
     });
-    s.rule_when(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
+    s.rule_when_fn(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
         t
             .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
             .opacity(Opacity::new(1.0))
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(VEGA, 406, "text-muted-foreground")
             .text(k.muted_foreground)

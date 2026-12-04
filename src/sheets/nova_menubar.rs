@@ -13,7 +13,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `menubar` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menubar::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -32,7 +32,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 16, "items-center")
             .items_center()
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(NOVA, 803, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -54,12 +54,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 56, "select-none")
             .select_none()
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(NOVA, 803, "aria-expanded:bg-muted")
             .bg(k.muted)
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(NOVA, 807, "bg-popover")
             .bg(k.popover)
@@ -80,7 +80,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 79, "overflow-hidden")
             .overflow_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(NOVA, 815, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -112,7 +112,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 103, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(NOVA, 815, "data-[variant=destructive]:text-destructive")
             .text(k.destructive)
@@ -123,19 +123,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NOVA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
             .children(Match::glyph(), |t| t.text(k.destructive).important())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(NOVA, 815, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(MENUBAR, 103, "data-disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 815, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(CheckboxItem, |t, k| {
+    s.replace_fn(CheckboxItem, |t, k| {
         t
             .from(NOVA, 819, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -167,17 +167,17 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 125, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 819, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(MENUBAR, 125, "data-disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(CheckboxItemIndicator, |t, _| {
+    s.replace_fn(CheckboxItemIndicator, |t, _| {
         t
             .from(NOVA, 823, "left-1.5")
             .left(1.5)
@@ -196,7 +196,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 131, "justify-center")
             .justify_center()
     });
-    s.replace(RadioItem, |t, k| {
+    s.replace_fn(RadioItem, |t, k| {
         t
             .from(NOVA, 827, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -230,19 +230,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 160, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(NOVA, 827, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(MENUBAR, 160, "data-disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 827, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(NOVA, 835, "px-1.5")
             .px(1.5)
@@ -253,12 +253,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NOVA, 835, "font-medium")
             .font_medium()
     });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 835, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(NOVA, 839, "bg-border")
             .bg(k.border)
@@ -269,7 +269,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 205, "h-px")
             .h(0.25)
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(NOVA, 843, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -280,7 +280,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 218, "ml-auto")
             .ml_auto()
     });
-    s.replace(SubTrigger, |t, k| {
+    s.replace_fn(SubTrigger, |t, k| {
         t
             .from(NOVA, 847, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -306,19 +306,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MENUBAR, 243, "select-none")
             .select_none()
     });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(NOVA, 847, "data-open:bg-accent")
             .bg(k.accent)
             .from(NOVA, 847, "data-open:text-accent-foreground")
             .text(k.accent_foreground)
     });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 847, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(SubContent, |t, k| {
+    s.replace_fn(SubContent, |t, k| {
         t
             .from(NOVA, 851, "bg-popover")
             .bg(k.popover)
@@ -373,7 +373,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `menubar` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menubar::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -392,7 +392,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 16, "items-center")
             .items_center()
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(NOVA, 803, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -414,12 +414,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 56, "select-none")
             .select_none()
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(NOVA, 803, "aria-expanded:bg-muted")
             .bg(k.muted)
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(NOVA, 807, "bg-popover")
             .bg(k.popover)
@@ -440,7 +440,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 79, "overflow-hidden")
             .overflow_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(NOVA, 815, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -472,7 +472,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 103, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(NOVA, 815, "data-[variant=destructive]:text-destructive")
             .text(k.destructive)
@@ -485,19 +485,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 815, "dark:data-[variant=destructive]:focus:bg-destructive/20")
             .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(NOVA, 815, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(MENUBAR, 103, "data-disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 815, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(CheckboxItem, |t, k| {
+    s.replace_fn(CheckboxItem, |t, k| {
         t
             .from(NOVA, 819, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -529,17 +529,17 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 125, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 819, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(MENUBAR, 125, "data-disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(CheckboxItemIndicator, |t, _| {
+    s.replace_fn(CheckboxItemIndicator, |t, _| {
         t
             .from(NOVA, 823, "left-1.5")
             .left(1.5)
@@ -558,7 +558,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 131, "justify-center")
             .justify_center()
     });
-    s.replace(RadioItem, |t, k| {
+    s.replace_fn(RadioItem, |t, k| {
         t
             .from(NOVA, 827, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -592,19 +592,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 160, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(NOVA, 827, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(MENUBAR, 160, "data-disabled:pointer-events-none")
             .pointer_events_none()
     });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 827, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(NOVA, 835, "px-1.5")
             .px(1.5)
@@ -615,12 +615,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 835, "font-medium")
             .font_medium()
     });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 835, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(NOVA, 839, "bg-border")
             .bg(k.border)
@@ -631,7 +631,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 205, "h-px")
             .h(0.25)
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(NOVA, 843, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -642,7 +642,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 218, "ml-auto")
             .ml_auto()
     });
-    s.replace(SubTrigger, |t, k| {
+    s.replace_fn(SubTrigger, |t, k| {
         t
             .from(NOVA, 847, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -668,19 +668,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MENUBAR, 243, "select-none")
             .select_none()
     });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(NOVA, 847, "data-open:bg-accent")
             .bg(k.accent)
             .from(NOVA, 847, "data-open:text-accent-foreground")
             .text(k.accent_foreground)
     });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
         t
             .from(NOVA, 847, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(SubContent, |t, k| {
+    s.replace_fn(SubContent, |t, k| {
         t
             .from(NOVA, 851, "bg-popover")
             .bg(k.popover)

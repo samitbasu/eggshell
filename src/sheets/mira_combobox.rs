@@ -16,7 +16,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `combobox` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -66,12 +66,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 78, "w-auto")
             .w_auto()
     });
-    s.replace(Trigger, |t, _| {
+    s.replace_fn(Trigger, |t, _| {
         t
             .from(MIRA, 337, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(MIRA, 341, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -80,12 +80,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 40, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(ClearIcon, |t, _| {
+    s.replace_fn(ClearIcon, |t, _| {
         t
             .from(COMBOBOX, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 297, "bg-popover")
             .bg(k.popover)
@@ -116,19 +116,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 130, "relative")
             .relative()
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(MIRA, 325, "no-scrollbar")
             .scrollbar_none()
             .from(MIRA, 325, "p-1")
             .p(1.0)
     });
-    s.rule_when(List, When::always().attr("empty", "true"), |t, _| {
+    s.rule_when_fn(List, When::always().attr("empty", "true"), |t, _| {
         t
             .from(MIRA, 325, "data-empty:p-0")
             .p(0.0)
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(MIRA, 309, "data-highlighted:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -162,14 +162,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(COMBOBOX, 162, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(MIRA, 317, "pointer-events-none")
             .pointer_events_none()
@@ -184,12 +184,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 317, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(COMBOBOX, 177, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(MIRA, 305, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -200,7 +200,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 305, "text-xs")
             .text_step(k.text.xs)
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(MIRA, 321, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -259,7 +259,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -311,12 +311,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 1396, "dark:bg-input/30")
             .bg(k.input.gamma_multiply(0.3))
     });
-    s.replace(Trigger, |t, _| {
+    s.replace_fn(Trigger, |t, _| {
         t
             .from(MIRA, 337, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(MIRA, 341, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -325,12 +325,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMBOBOX, 40, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(ClearIcon, |t, _| {
+    s.replace_fn(ClearIcon, |t, _| {
         t
             .from(COMBOBOX, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 297, "bg-popover")
             .bg(k.popover)
@@ -363,19 +363,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 297, "dark:bg-popover")
             .bg(k.popover)
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(MIRA, 325, "no-scrollbar")
             .scrollbar_none()
             .from(MIRA, 325, "p-1")
             .p(1.0)
     });
-    s.rule_when(List, When::always().attr("empty", "true"), |t, _| {
+    s.rule_when_fn(List, When::always().attr("empty", "true"), |t, _| {
         t
             .from(MIRA, 325, "data-empty:p-0")
             .p(0.0)
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(MIRA, 309, "data-highlighted:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -409,14 +409,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMBOBOX, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(COMBOBOX, 162, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(MIRA, 317, "pointer-events-none")
             .pointer_events_none()
@@ -431,12 +431,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 317, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(COMBOBOX, 177, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(MIRA, 305, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -447,7 +447,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 305, "text-xs")
             .text_step(k.text.xs)
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(MIRA, 321, "text-muted-foreground")
             .text(k.muted_foreground)

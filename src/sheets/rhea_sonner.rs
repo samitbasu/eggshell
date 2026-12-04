@@ -9,7 +9,7 @@ const RHEA: &str = "registry/styles/style-rhea.css";
 /// TODO(prose): shadcn's `sonner` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
+    s.rule_fn(Toast, |t, k| {
         t
             .from(RHEA, 1269, "rounded-2xl!")
             .rounded_px(k.radius.xl2())
@@ -19,7 +19,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sonner` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
+    s.rule_fn(Toast, |t, k| {
         t
             .from(RHEA, 1269, "rounded-2xl!")
             .rounded_px(k.radius.xl2())

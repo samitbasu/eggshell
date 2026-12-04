@@ -9,7 +9,7 @@ const MAIA: &str = "registry/styles/style-maia.css";
 /// TODO(prose): shadcn's `skeleton` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(MAIA, 1225, "bg-muted")
             .bg(k.muted)
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `skeleton` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(MAIA, 1225, "bg-muted")
             .bg(k.muted)

@@ -110,7 +110,7 @@ fn an_app_rule_restyles_an_option() {
     style
         .sheet
         .as_app()
-        .rule(ComboboxPart::Item, |t, _| t.bg(Color32::RED));
+        .rule(ComboboxPart::Item, |t| t.bg(Color32::RED));
     let d = opened(Some(style));
     let red = support::shapes(&d)
         .into_iter()

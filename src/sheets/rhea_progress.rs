@@ -10,7 +10,7 @@ const RHEA: &str = "registry/styles/style-rhea.css";
 /// TODO(prose): shadcn's `progress` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(RHEA, 1187, "bg-muted")
             .bg(k.muted)
@@ -34,7 +34,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `progress` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(RHEA, 1187, "bg-muted")
             .bg(k.muted)

@@ -1,24 +1,46 @@
-//! A rule body as data: the setter calls it makes, recorded once by
-//! [`RuleTw`] and replayed onto a [`Tw`] by [`Rule::apply`] through `Tw`'s own
-//! setters. Every setter, its recorded form and its replay come from the
-//! tables in `src/tw` (see `tw::table`), so the three cannot drift.
+//! A sheet rule's body as data: [`Sheet::rule`](crate::sheet::Sheet::rule)
+//! hands it a [`RuleTw`], which has [`Tw`]'s setters and records the calls
+//! made on it, once, when the rule is written. Where the part is resolved,
+//! the calls are made again on a `Tw`, through its own setters.
 //!
-//! Each argument of a table's setter has a *kind*, which says how the
-//! recorder takes it, how a [`Setting`] stores it, and how it is passed back:
+//! A setter takes a [`Value`]: a literal, a token of the [`k`] module, such as
+//! `k::primary` or `k::radius.md()`, or an op over values, such as
+//! `k::ring.gamma_multiply(0.5)`. Tokens are read when the rule is resolved,
+//! so a rule written once follows the tokens of the style it is resolved in.
 //!
-//! - `Len`: a length or other number, a [`Value<f32>`].
-//! - `Color`: a colour, a [`Value<Color32>`].
-//! - `TextSize`: a step of the text scale, a [`Value<TextSize>`].
-//! - `Shadow`: a box shadow, a [`Value<Shadow>`].
-//! - `Tracks`: a grid track list, taken as `&[Track]`.
-//! - `[T]`: any other `Copy` value, as is.
-//! - `{T}`: any other `Clone` value, as is.
+//! A sheet compares rules by what they record. A build keeps what it resolved
+//! for a sheet, so a [`Builder::styled`](crate::Builder::styled) scope that
+//! writes the same rule each frame resolves its parts once.
 //!
-//! A [`Value`] is a literal, a token, or an op over values; it is resolved
-//! against the [`Tokens`] when the rule is applied, so a rule written once
-//! follows the tokens of the style it is resolved in.
+//! ```
+//! use eggshell_ui::rule::k;
+//! use eggshell_ui::sheet::{Part, Sheet};
+//!
+//! #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+//! struct Chip;
+//!
+//! impl Part for Chip {
+//!     const SOURCE: &'static str = "badge.tsx";
+//!
+//!     fn slot(self) -> &'static str {
+//!         "badge"
+//!     }
+//! }
+//!
+//! let mut sheet = Sheet::new();
+//! sheet.rule(Chip, |t| t.px(2.0).bg(k::muted.gamma_multiply(0.5)).rounded_px(k::radius.md()));
+//! ```
 
-#![allow(dead_code, reason = "the sheet records rules from #569 on")]
+// Each argument of a table's setter has a *kind*, which says how the recorder
+// takes it, how a `Setting` stores it, and how it is passed back:
+//
+// - `Len`: a length or other number, a `Value<f32>`.
+// - `Color`: a colour, a `Value<Color32>`.
+// - `TextSize`: a step of the text scale, a `Value<TextSize>`.
+// - `Shadow`: a box shadow, a `Value<Shadow>`.
+// - `Tracks`: a grid track list, taken as `&[Track]`.
+// - `[T]`: any other `Copy` value, as is.
+// - `{T}`: any other `Clone` value, as is.
 
 use std::time::Duration;
 
@@ -29,13 +51,14 @@ use egui::{Color32, FontFamily, Shadow};
 use crate::contract::{Size, TextSize};
 use crate::theme::Tokens;
 use crate::tw::{BoxState, BoxTw, Paint, Reserve, State, Track};
-use crate::{Aria, Match, Opacity, TextSpec, Tracking, Tw, Weight};
+use crate::{Aria, Match, Opacity, Source, TextSpec, Tracking, Tw, Weight};
 
 mod hash;
 mod value;
 
 pub(crate) use hash::content_hash;
-pub(crate) use value::{F32, Value};
+pub(crate) use value::F32;
+pub use value::{Value, k};
 
 /// The recorder's parameter type for a kind.
 macro_rules! rule_param {
@@ -235,52 +258,61 @@ macro_rules! rule_setters {
         impl $Rec {
             $($(
                 #[doc = $kdoc]
-                pub(crate) fn $kname(self) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $kname(self) -> Self {
                     self.push($wrap($E::$kcamel))
                 }
             )*)?
             $($(
                 #[doc = $tdoc]
-                pub(crate) fn $tname(self) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $tname(self) -> Self {
                     self.push($wrap($E::$tcamel))
                 }
             )*)?
             $($(
                 #[doc = $rdoc]
-                pub(crate) fn $rname(self) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $rname(self) -> Self {
                     self.push($wrap($E::$rcamel))
                 }
             )*)?
             $($(
                 #[doc = $cdoc]
-                pub(crate) fn $cname(self, color: rule_param!(Color)) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $cname(self, color: rule_param!(Color)) -> Self {
                     self.push($wrap($E::$ccamel(rule_save!(Color, color))))
                 }
             )*)?
             $($(
                 #[doc = $sdoc]
-                pub(crate) fn $sname(self, units: rule_param!(Len)) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $sname(self, units: rule_param!(Len)) -> Self {
                     self.push($wrap($E::$scamel(Unit::Units, rule_save!(Len, units))))
                 }
 
                 #[doc = concat!("[`", stringify!($sname), "`](Self::", stringify!($sname), ") in points.")]
-                pub(crate) fn $spx(self, points: rule_param!(Len)) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $spx(self, points: rule_param!(Len)) -> Self {
                     self.push($wrap($E::$scamel(Unit::Points, rule_save!(Len, points))))
                 }
             )*)?
             $($(
                 #[doc = concat!("Sets ", $lwhat, " in spacing units.")]
-                pub(crate) fn $lname(self, units: rule_param!(Len)) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $lname(self, units: rule_param!(Len)) -> Self {
                     self.push($wrap($E::$lcamel(Length::Units(rule_save!(Len, units)))))
                 }
 
                 #[doc = concat!("Sets ", $lwhat, " in points.")]
-                pub(crate) fn $lpx(self, points: rule_param!(Len)) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $lpx(self, points: rule_param!(Len)) -> Self {
                     self.push($wrap($E::$lcamel(Length::Points(rule_save!(Len, points)))))
                 }
 
                 #[doc = concat!("Sets ", $lwhat, " to the fraction `numerator / denominator` of the parent.")]
-                pub(crate) fn $lfrac(self, numerator: rule_param!(Len), denominator: rule_param!(Len)) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $lfrac(self, numerator: rule_param!(Len), denominator: rule_param!(Len)) -> Self {
                     self.push($wrap($E::$lcamel(Length::Frac(
                         rule_save!(Len, numerator),
                         rule_save!(Len, denominator),
@@ -288,18 +320,20 @@ macro_rules! rule_setters {
                 }
 
                 #[doc = concat!("Sets ", $lwhat, " to 100% of the parent.")]
-                pub(crate) fn $lfull(self) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $lfull(self) -> Self {
                     self.push($wrap($E::$lcamel(Length::Full)))
                 }
 
                 #[doc = concat!("Sets ", $lwhat, " to `auto`.")]
-                pub(crate) fn $lauto(self) -> Self {
+                #[cfg_attr(debug_assertions, track_caller)]
+                pub fn $lauto(self) -> Self {
                     self.push($wrap($E::$lcamel(Length::Auto)))
                 }
             )*)?
             $(
                 $(#[$m])*
-                pub(crate) fn $name(self $(, $arg: rule_param!($kind))*) -> Self {
+                pub fn $name(self $(, $arg: rule_param!($kind))*) -> Self {
                     self.push($wrap($E::$camel($(rule_save!($kind, $arg)),*)))
                 }
             )*
@@ -420,10 +454,10 @@ pub(crate) enum Setting {
     Fact(FactSetting),
     /// `hover(|p| …)` and the other states: the paint the state changes.
     State(State, Vec<StatePaint>),
-    Descendants(Match, Vec<Setting>),
-    Children(Match, Vec<Setting>),
-    Has(Match, Vec<BoxSetting>),
-    HasChild(Match, Vec<BoxSetting>),
+    Descendants(Match, Recorded<Setting>),
+    Children(Match, Recorded<Setting>),
+    Has(Match, Recorded<BoxSetting>),
+    HasChild(Match, Recorded<BoxSetting>),
 }
 
 /// One call of a `has` rule's body: [`BoxTw`]'s setters.
@@ -433,6 +467,122 @@ pub(crate) enum BoxSetting {
     Grid(GridSetting),
     Paint(PaintSetting),
     Hover(Vec<BoxStatePaint>),
+}
+
+/// A body's settings, in order, and where they were written. Two bodies are
+/// equal, and hash the same, by their settings alone: where they were written
+/// is not part of them, so debug and release builds hash alike.
+#[derive(Clone, Debug)]
+pub(crate) struct Recorded<S> {
+    settings: Vec<S>,
+    /// The source in force from a setting on: a `from`'s, until the next, or
+    /// the call that wrote a setting no `from` covers, for it alone. Empty in
+    /// release builds.
+    sources: Vec<(usize, Source)>,
+}
+
+impl<S> Default for Recorded<S> {
+    fn default() -> Self {
+        Self {
+            settings: Vec::new(),
+            sources: Vec::new(),
+        }
+    }
+}
+
+impl<S: PartialEq> PartialEq for Recorded<S> {
+    fn eq(&self, other: &Self) -> bool {
+        self.settings == other.settings
+    }
+}
+
+impl<S: Eq> Eq for Recorded<S> {}
+
+impl<S: Hash> Hash for Recorded<S> {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.settings.hash(state);
+    }
+}
+
+impl<S> Recorded<S> {
+    #[cfg_attr(debug_assertions, track_caller)]
+    fn push(&mut self, setting: S, covered: Covered) {
+        #[cfg(debug_assertions)]
+        if covered == Covered::Not {
+            let at = Source::Rust(std::panic::Location::caller());
+            self.sources.push((self.settings.len(), at));
+        }
+        #[cfg(not(debug_assertions))]
+        let _ = covered;
+        self.settings.push(setting);
+    }
+
+    /// `t` with each setting made on it by `set`, each from where it was
+    /// written.
+    fn replay<T: Noted>(&self, t: T, set: impl Fn(T, &S) -> T) -> T {
+        #[cfg(debug_assertions)]
+        {
+            let mut sources = self.sources.iter().peekable();
+            let mut t = t;
+            for (at, setting) in self.settings.iter().enumerate() {
+                let mut call = None;
+                while let Some((_, source)) = sources.next_if(|(from, _)| *from == at) {
+                    match source {
+                        Source::Rust(_) => call = Some(*source),
+                        Source::Shadcn { .. } => t = t.sourced_from(*source),
+                    }
+                }
+                t = match call {
+                    Some(call) => t.noted_at(call, |t| set(t, setting)),
+                    None => set(t, setting),
+                };
+            }
+            sources.fold(t, |t, (_, source)| t.sourced_from(*source))
+        }
+        #[cfg(not(debug_assertions))]
+        self.settings.iter().fold(t, set)
+    }
+}
+
+/// Whether a `from` covers the settings a recorder writes next.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Covered {
+    #[default]
+    Not,
+    ByFrom,
+}
+
+/// What a body is replayed on: its sources set as a body's calls set them.
+trait Noted: Sized {
+    #[cfg(debug_assertions)]
+    fn sourced_from(self, source: Source) -> Self;
+    #[cfg(debug_assertions)]
+    fn noted_at(self, at: Source, set: impl FnOnce(Self) -> Self) -> Self;
+}
+
+impl Noted for Tw {
+    #[cfg(debug_assertions)]
+    fn sourced_from(self, source: Source) -> Self {
+        Tw::sourced_from(self, source)
+    }
+
+    #[cfg(debug_assertions)]
+    fn noted_at(self, at: Source, set: impl FnOnce(Self) -> Self) -> Self {
+        Tw::noted_at(self, at, set)
+    }
+}
+
+impl Noted for BoxTw {
+    #[cfg(debug_assertions)]
+    fn sourced_from(self, _: Source) -> Self {
+        // A `has` body has no `from`: it is covered by its rule's.
+        self
+    }
+
+    #[cfg(debug_assertions)]
+    fn noted_at(self, at: Source, set: impl FnOnce(Self) -> Self) -> Self {
+        BoxTw::noted_at(self, at, set)
+    }
 }
 
 crate::tw::layout_table!(rule_setters, apply, layout, Tw, LayoutSetting);
@@ -474,8 +624,10 @@ impl Setting {
             }
             Self::Descendants(when, body) => t.descendants(*when, |t| replay(t, body, k)),
             Self::Children(when, body) => t.children(*when, |t| replay(t, body, k)),
-            Self::Has(when, body) => t.has(*when, |b| replay_box(b, body, k)),
-            Self::HasChild(when, body) => t.has_child(*when, |b| replay_box(b, body, k)),
+            Self::Has(when, body) => t.has(*when, |b| body.replay(b, |b, s| s.apply(b, k))),
+            Self::HasChild(when, body) => {
+                t.has_child(*when, |b| body.replay(b, |b, s| s.apply(b, k)))
+            }
         }
     }
 }
@@ -495,25 +647,21 @@ impl BoxSetting {
     }
 }
 
-fn replay(t: Tw, settings: &[Setting], k: &Tokens) -> Tw {
-    settings.iter().fold(t, |t, setting| setting.apply(t, k))
-}
-
-fn replay_box(b: BoxTw, settings: &[BoxSetting], k: &Tokens) -> BoxTw {
-    settings.iter().fold(b, |b, setting| setting.apply(b, k))
+fn replay(t: Tw, body: &Recorded<Setting>, k: &Tokens) -> Tw {
+    body.replay(t, |t, setting| setting.apply(t, k))
 }
 
 /// A rule body as data: what it sets, in the order it was written, and the
 /// hash of that, taken once.
 #[derive(Clone, Debug)]
 pub(crate) struct Rule {
-    settings: Vec<Setting>,
+    body: Recorded<Setting>,
     hash: u64,
 }
 
 impl PartialEq for Rule {
     fn eq(&self, other: &Self) -> bool {
-        self.hash == other.hash && self.settings == other.settings
+        self.hash == other.hash && self.body == other.body
     }
 }
 
@@ -528,10 +676,10 @@ impl Hash for Rule {
 impl Rule {
     /// What `body` sets, recorded now.
     pub(crate) fn record(body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
-        let settings = body(RuleTw::default()).settings;
+        let body = body(RuleTw::default()).body;
         Self {
-            hash: content_hash(&settings),
-            settings,
+            hash: content_hash(&body),
+            body,
         }
     }
 
@@ -544,7 +692,7 @@ impl Rule {
     /// `t` with the settings made on it through `Tw`'s own setters, in order,
     /// each value resolved against `k`.
     pub(crate) fn apply(&self, t: Tw, k: &Tokens) -> Tw {
-        replay(t, &self.settings, k)
+        replay(t, &self.body, k)
     }
 }
 
@@ -647,107 +795,141 @@ impl Exact for TrackList {
 
 /// Records a rule body: `Tw`'s setters.
 #[derive(Debug, Default)]
-pub(crate) struct RuleTw {
-    settings: Vec<Setting>,
+pub struct RuleTw {
+    body: Recorded<Setting>,
+    from: Covered,
 }
 
 impl RuleTw {
+    #[cfg_attr(debug_assertions, track_caller)]
     fn push(mut self, setting: Setting) -> Self {
-        self.settings.push(setting);
+        self.body.push(setting, self.from);
         self
     }
 
+    #[cfg_attr(debug_assertions, track_caller)]
     fn state(self, state: State, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.push(Setting::State(state, style(RulePaint::default()).settings))
     }
 
+    /// As [`Tw::from`]: the settings after this, up to the next `from`, were
+    /// written for `class` at `file:line` of a shadcn sheet. Kept in debug
+    /// builds only, and never part of what the rule is.
+    #[must_use]
+    pub fn from(mut self, file: &'static str, line: u32, class: &'static str) -> Self {
+        #[cfg(debug_assertions)]
+        {
+            let at = Source::Shadcn { file, line, class };
+            self.body.sources.push((self.body.settings.len(), at));
+        }
+        #[cfg(not(debug_assertions))]
+        let _ = (file, line, class);
+        self.from = Covered::ByFrom;
+        self
+    }
+
     /// As [`Tw::group_hover`].
-    pub(crate) fn group_hover(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn group_hover(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::GroupHover, style)
     }
 
     /// As [`Tw::hover`].
-    pub(crate) fn hover(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn hover(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::Hover, style)
     }
 
     /// As [`Tw::focus_within`].
-    pub(crate) fn focus_within(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn focus_within(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::FocusWithin, style)
     }
 
     /// As [`Tw::focus`].
-    pub(crate) fn focus(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn focus(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::Focus, style)
     }
 
     /// As [`Tw::highlighted`].
-    pub(crate) fn highlighted(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn highlighted(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::Highlighted, style)
     }
 
     /// As [`Tw::active`].
-    pub(crate) fn active(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn active(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::Active, style)
     }
 
     /// As [`Tw::drag_accepts`].
-    pub(crate) fn drag_accepts(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn drag_accepts(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::DragAccepts, style)
     }
 
     /// As [`Tw::drag_over`].
-    pub(crate) fn drag_over(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn drag_over(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::DragOver, style)
     }
 
     /// As [`Tw::drag_lifted`].
-    pub(crate) fn drag_lifted(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn drag_lifted(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.state(State::DragLifted, style)
     }
 
     /// As [`Tw::descendants`].
-    pub(crate) fn descendants(self, when: Match, body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
-        self.push(Setting::Descendants(when, body(RuleTw::default()).settings))
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn descendants(self, when: Match, body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
+        self.push(Setting::Descendants(when, body(RuleTw::default()).body))
     }
 
     /// As [`Tw::children`].
-    pub(crate) fn children(self, when: Match, body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
-        self.push(Setting::Children(when, body(RuleTw::default()).settings))
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn children(self, when: Match, body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
+        self.push(Setting::Children(when, body(RuleTw::default()).body))
     }
 
     /// As [`Tw::has`].
-    pub(crate) fn has(self, when: Match, body: impl FnOnce(RuleBox) -> RuleBox) -> Self {
-        self.push(Setting::Has(when, body(RuleBox::default()).settings))
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn has(self, when: Match, body: impl FnOnce(RuleBox) -> RuleBox) -> Self {
+        self.push(Setting::Has(when, body(RuleBox::default()).body))
     }
 
     /// As [`Tw::has_child`].
-    pub(crate) fn has_child(self, when: Match, body: impl FnOnce(RuleBox) -> RuleBox) -> Self {
-        self.push(Setting::HasChild(when, body(RuleBox::default()).settings))
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn has_child(self, when: Match, body: impl FnOnce(RuleBox) -> RuleBox) -> Self {
+        self.push(Setting::HasChild(when, body(RuleBox::default()).body))
     }
 }
 
 /// Records a `has` rule's body: [`BoxTw`]'s setters.
 #[derive(Debug, Default)]
-pub(crate) struct RuleBox {
-    settings: Vec<BoxSetting>,
+pub struct RuleBox {
+    body: Recorded<BoxSetting>,
 }
 
 impl RuleBox {
+    #[cfg_attr(debug_assertions, track_caller)]
     fn push(mut self, setting: BoxSetting) -> Self {
-        self.settings.push(setting);
+        self.body.push(setting, Covered::Not);
         self
     }
 
     /// As [`BoxTw::hover`].
-    pub(crate) fn hover(self, style: impl FnOnce(RuleBoxState) -> RuleBoxState) -> Self {
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn hover(self, style: impl FnOnce(RuleBoxState) -> RuleBoxState) -> Self {
         self.push(BoxSetting::Hover(style(RuleBoxState::default()).settings))
     }
 }
 
 /// Records a state's paint: [`Paint`]'s setters.
 #[derive(Debug, Default)]
-pub(crate) struct RulePaint {
+pub struct RulePaint {
     settings: Vec<StatePaint>,
 }
 
@@ -760,7 +942,7 @@ impl RulePaint {
 
 /// Records a `has` rule's hover: [`BoxState`]'s setters.
 #[derive(Debug, Default)]
-pub(crate) struct RuleBoxState {
+pub struct RuleBoxState {
     settings: Vec<BoxStatePaint>,
 }
 

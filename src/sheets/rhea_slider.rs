@@ -12,7 +12,7 @@ const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
 /// TODO(prose): shadcn's `slider` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(SLIDER, 33, "relative")
             .relative()
@@ -25,12 +25,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SLIDER, 33, "select-none")
             .select_none()
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SLIDER, 33, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Track, |t, k| {
+    s.replace_fn(Track, |t, k| {
         t
             .from(RHEA, 8, "bg-input/90")
             .bg(k.input.gamma_multiply(0.9))
@@ -49,7 +49,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SLIDER, 40, "data-horizontal:w-full")
             .w_full()
     });
-    s.replace(Range, |t, k| {
+    s.replace_fn(Range, |t, k| {
         t
             .from(RHEA, 12, "bg-primary")
             .bg(k.primary)
@@ -60,7 +60,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SLIDER, 44, "data-horizontal:h-full")
             .h_full()
     });
-    s.replace(Thumb, |t, k| {
+    s.replace_fn(Thumb, |t, k| {
         t
             .from(RHEA, 16, "ring-black/10 ring-1")
             .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
@@ -93,7 +93,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `slider` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(SLIDER, 33, "relative")
             .relative()
@@ -106,12 +106,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SLIDER, 33, "select-none")
             .select_none()
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SLIDER, 33, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Track, |t, k| {
+    s.replace_fn(Track, |t, k| {
         t
             .from(RHEA, 8, "bg-input/90")
             .bg(k.input.gamma_multiply(0.9))
@@ -130,7 +130,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SLIDER, 40, "data-horizontal:w-full")
             .w_full()
     });
-    s.replace(Range, |t, k| {
+    s.replace_fn(Range, |t, k| {
         t
             .from(RHEA, 12, "bg-primary")
             .bg(k.primary)
@@ -141,7 +141,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SLIDER, 44, "data-horizontal:h-full")
             .h_full()
     });
-    s.replace(Thumb, |t, k| {
+    s.replace_fn(Thumb, |t, k| {
         t
             .from(RHEA, 16, "ring-black/10 ring-1")
             .ring(1.0, Color32::BLACK.gamma_multiply(0.1))

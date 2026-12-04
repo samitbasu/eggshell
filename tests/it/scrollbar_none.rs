@@ -55,7 +55,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         Bar::None => list(b, classes.scrollbar_none()),
         Bar::FromSheet => b.styled(
             |style| {
-                style.sheet.rule(Lane, |t, _| t.scrollbar_none());
+                style.sheet.rule(Lane, |t| t.scrollbar_none());
             },
             |b| {
                 let classes = b.part(Lane, &[], classes);
