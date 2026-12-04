@@ -64,11 +64,11 @@ impl crate::sheet::Part for Part {
 /// badge's own icon is (`size-2.5` in Mira, `style-mira.css` 96); Mira's
 /// text is `text-[0.625rem]` (96) on the page's `leading-normal` line, which
 /// the importer cannot map yet.
-#[allow(deprecated, reason = "converted in #571")]
-pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
+pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
+    use crate::rule::k;
     use crate::theme::ShadcnStyle;
-    sheet.rule_fn(Part::Remove, |t, k| {
-        let side = match k.style {
+    sheet.rule(Part::Remove, |t| {
+        let side = match style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => 3.0,
             #[cfg(feature = "style-nova")]
@@ -86,7 +86,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
         };
         t.children(crate::Match::glyph(), |glyph| glyph.size(side))
     });
-    sheet.rule_fn(Part::Root, |t, k| match k.style {
+    sheet.rule(Part::Root, |t| match style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -97,8 +97,8 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => {
-            let size = 0.625 * k.text.base.size;
-            t.text_size(size, 1.5 * size)
+            let size = k::text.base.size().scale(0.625);
+            t.text_size(&size, size.scale(1.5))
         }
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,

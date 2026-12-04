@@ -294,11 +294,10 @@ impl Keeping {
         }
     }
 
-    #[allow(deprecated, reason = "converted in #571")]
     fn style(self) -> Themed<Arc<Style>> {
         let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
         let mut sheet = Sheet::new();
-        sheet.rule_fn(Button, |_, _| button_classes());
+        sheet.rule(Button, |t| t.flex().items_center().gap(1.0).px(2.0));
         style.sheet = sheet;
         let style = Arc::new(style);
         Themed {
