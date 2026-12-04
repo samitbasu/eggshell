@@ -122,77 +122,50 @@ fn full(line: &mut Line<GridPlacement>) {
     line.end = GridPlacement::from_line_index(-1);
 }
 
-macro_rules! placement {
-    ($($span:ident, $span_full:ident, $start:ident, $end:ident, $field:ident, $axis:literal;)*) => {$(
-        #[doc = concat!("Spans `count` ", $axis, "s (`", stringify!($span), "-<count>`).")]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $span(self, count: u16) -> Self {
-            self.styled(|s| span(s.$field(), count))
-        }
-
-        #[doc = concat!("Spans every ", $axis, " of the explicit grid.")]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $span_full(self) -> Self {
-            self.styled(|s| full(s.$field()))
-        }
-
-        #[doc = concat!("Starts at grid line `line` (negative counts from the end).")]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $start(self, line: i16) -> Self {
-            self.styled(|s| s.$field().start = GridPlacement::from_line_index(line))
-        }
-
-        #[doc = concat!("Ends at grid line `line` (negative counts from the end).")]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $end(self, line: i16) -> Self {
-            self.styled(|s| s.$field().end = GridPlacement::from_line_index(line))
-        }
-    )*};
-}
-
-/// The methods of `Tw` that are layout or box paint, once for `Tw` and once for
-/// [`BoxTw`], so that one list names them.
-macro_rules! grid_methods {
-    () => {
+/// The grid setters, on [`Tw`] and on [`BoxTw`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! grid_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        methods {
         /// `grid-cols-<count>`: `count` columns of `minmax(0, 1fr)`.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_cols(self, count: u16) -> Self {
+        pub fn grid_cols(self, count: u16) -> Self as GridCols([u16]) {
             self.styled(|s| *s.grid_template_columns() = even(count))
         }
 
         /// `grid-rows-<count>`: `count` rows of `minmax(0, 1fr)`.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_rows(self, count: u16) -> Self {
+        pub fn grid_rows(self, count: u16) -> Self as GridRows([u16]) {
             self.styled(|s| *s.grid_template_rows() = even(count))
         }
 
         /// An arbitrary column track list, as in `grid-cols-[48px_minmax(0,1fr)_...]`.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_cols_tracks(self, tracks: &[Track]) -> Self {
+        pub fn grid_cols_tracks(self, tracks: &[Track]) -> Self as GridColsTracks(Tracks) {
             self.styled(|s| *s.grid_template_columns() = template(tracks))
         }
 
         /// An arbitrary row track list.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_rows_tracks(self, tracks: &[Track]) -> Self {
+        pub fn grid_rows_tracks(self, tracks: &[Track]) -> Self as GridRowsTracks(Tracks) {
             self.styled(|s| *s.grid_template_rows() = template(tracks))
         }
 
         /// `grid-flow-row`: auto-placed items fill rows.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_flow_row(self) -> Self {
+        pub fn grid_flow_row(self) -> Self as GridFlowRow() {
             self.styled(|s| *s.grid_auto_flow() = taffy::GridAutoFlow::Row)
         }
 
         /// `grid-flow-col`: auto-placed items fill columns.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_flow_col(self) -> Self {
+        pub fn grid_flow_col(self) -> Self as GridFlowCol() {
             self.styled(|s| *s.grid_auto_flow() = taffy::GridAutoFlow::Column)
         }
 
         /// `grid-flow-dense`: back-fills holes, keeping the flow direction.
         #[cfg_attr(debug_assertions, track_caller)]
-        pub fn grid_flow_dense(self) -> Self {
+        pub fn grid_flow_dense(self) -> Self as GridFlowDense() {
             self.styled(|s| {
                 let flow = s.grid_auto_flow();
                 *flow = match *flow {
@@ -206,19 +179,65 @@ macro_rules! grid_methods {
             })
         }
 
-        placement! {
-            col_span, col_span_full, col_start, col_end, grid_column, "column";
-            row_span, row_span_full, row_start, row_end, grid_row, "row";
+        #[doc = "Spans `count` columns (`col_span-<count>`)."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn col_span(self, count: u16) -> Self as ColSpan([u16]) {
+            self.styled(|s| span(s.grid_column(), count))
         }
-    };
+
+        #[doc = "Spans every column of the explicit grid."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn col_span_full(self) -> Self as ColSpanFull() {
+            self.styled(|s| full(s.grid_column()))
+        }
+
+        #[doc = "Starts at grid line `line` (negative counts from the end)."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn col_start(self, line: i16) -> Self as ColStart([i16]) {
+            self.styled(|s| s.grid_column().start = GridPlacement::from_line_index(line))
+        }
+
+        #[doc = "Ends at grid line `line` (negative counts from the end)."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn col_end(self, line: i16) -> Self as ColEnd([i16]) {
+            self.styled(|s| s.grid_column().end = GridPlacement::from_line_index(line))
+        }
+
+        #[doc = "Spans `count` rows (`row_span-<count>`)."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn row_span(self, count: u16) -> Self as RowSpan([u16]) {
+            self.styled(|s| span(s.grid_row(), count))
+        }
+
+        #[doc = "Spans every row of the explicit grid."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn row_span_full(self) -> Self as RowSpanFull() {
+            self.styled(|s| full(s.grid_row()))
+        }
+
+        #[doc = "Starts at grid line `line` (negative counts from the end)."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn row_start(self, line: i16) -> Self as RowStart([i16]) {
+            self.styled(|s| s.grid_row().start = GridPlacement::from_line_index(line))
+        }
+
+        #[doc = "Ends at grid line `line` (negative counts from the end)."]
+        #[cfg_attr(debug_assertions, track_caller)]
+        pub fn row_end(self, line: i16) -> Self as RowEnd([i16]) {
+            self.styled(|s| s.grid_row().end = GridPlacement::from_line_index(line))
+        }
+        }
+    } };
 }
 
+pub(crate) use grid_table;
+
 impl Tw {
-    grid_methods!();
+    grid_table!(super::table::tw_setters);
 }
 
 impl BoxTw {
-    grid_methods!();
+    grid_table!(super::table::tw_setters);
 }
 
 use taffy::style_helpers::TaffyGridLine as _;
