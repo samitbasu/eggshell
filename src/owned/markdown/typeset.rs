@@ -7,8 +7,8 @@
 //! that `em` resolved to points.
 
 use crate::contract::Em;
-use crate::rule::k;
-use crate::{TextSpec, Tracking, Tw, Weight};
+use crate::rule::{RuleTw, k};
+use crate::{TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
 use super::style::{HeadingFlow, RichLook, Style};
@@ -349,29 +349,25 @@ impl Typeset {
     /// every row, and typeset.css's `thead th { padding: 0.65em 1em }`,
     /// `td { padding: 0.75em 1em }`, `th:first-child, td:first-child {
     /// padding-inline-start: 0 }` and `table { line-height: 1.5 }`.
-    #[allow(deprecated, reason = "converted in #571")]
     fn write_tables(&self, sheet: &mut Sheet, viewport: Viewport) {
         let base = self.size;
         let ours = viewport.when(When::always()).attr(TABLE.0, TABLE.1);
-        let ruled = |t: Tw, k: &Tokens| t.border_b(1.0).border_b_color(k.border);
+        let ruled = |t: RuleTw| t.border_b(1.0).border_b_color(k::border);
         sheet.replace_when(table::Part::Root, ours, |t| t.grid().w_full());
-        sheet.replace_when_fn(table::Part::Header, ours, ruled);
-        sheet.replace_when_fn(table::Part::Row, ours, ruled);
+        sheet.replace_when(table::Part::Header, ours, ruled);
+        sheet.replace_when(table::Part::Row, ours, ruled);
         let text = self.text(1.0, 1.5, &self.body, Weight::Normal);
-        let cell = move |t: Tw, k: &Tokens| {
+        let cell = |t: RuleTw| {
             t.flex()
                 .items_center()
                 .px_px(base)
                 .role(text.clone())
-                .text(k.foreground)
+                .text(k::foreground)
                 .tabular_nums()
         };
-        let body = cell.clone();
-        sheet.replace_when_fn(table::Part::Cell, ours, move |t, k| {
-            body(t, k).py_px(0.75 * base)
-        });
-        sheet.replace_when_fn(table::Part::Head, ours, move |t, k| {
-            cell(t, k).font_weight(Weight::Medium).py_px(0.65 * base)
+        sheet.replace_when(table::Part::Cell, ours, |t| cell(t).py_px(0.75 * base));
+        sheet.replace_when(table::Part::Head, ours, |t| {
+            cell(t).font_weight(Weight::Medium).py_px(0.65 * base)
         });
         for part in [table::Part::Head, table::Part::Cell] {
             let first = viewport.when(table::Part::first_column().attr(TABLE.0, TABLE.1));

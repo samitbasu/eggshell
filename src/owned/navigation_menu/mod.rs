@@ -117,8 +117,7 @@ const ACTIVE: [SheetKey; 2] = [
 /// (`style-rhea.css` 1003), whose links outside a panel are `px-2.5 py-1.5
 /// font-medium`; a link in the row takes the trigger's classes over these. The `focus:bg-muted`
 /// of a trigger and a link is their keyboard focus's.
-#[allow(deprecated, reason = "converted in #571")]
-pub(crate) fn write_exceptions(sheet: &mut Sheet) {
+pub(crate) fn write_exceptions(sheet: &mut Sheet, style: crate::theme::ShadcnStyle) {
     sheet.rule(Part::Content, |t| {
         t.relative()
             .top(0.0)
@@ -129,24 +128,24 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             .flex_col()
     });
     sheet.rule(Part::Trigger, |t| t.focus(|p| p.bg(k::muted)));
-    sheet.rule_fn(Part::Link, |t, k| {
-        let t = t.focus(|p| p.bg(k.muted));
-        match k.style {
+    sheet.rule(Part::Link, |t| {
+        let t = t.focus(|p| p.bg(k::muted));
+        match style {
             #[cfg(feature = "style-vega")]
-            crate::theme::ShadcnStyle::Vega => t.rounded_px(k.radius.sm()),
+            crate::theme::ShadcnStyle::Vega => t.rounded_px(k::radius.sm()),
             #[cfg(feature = "style-nova")]
-            crate::theme::ShadcnStyle::Nova => t.rounded_px(k.radius.md()),
+            crate::theme::ShadcnStyle::Nova => t.rounded_px(k::radius.md()),
             #[cfg(feature = "style-maia")]
-            crate::theme::ShadcnStyle::Maia => t.rounded_px(k.radius.xl()),
+            crate::theme::ShadcnStyle::Maia => t.rounded_px(k::radius.xl()),
             #[cfg(feature = "style-lyra")]
             crate::theme::ShadcnStyle::Lyra => t.rounded_px(0.0),
             #[cfg(feature = "style-mira")]
-            crate::theme::ShadcnStyle::Mira => t.rounded_px(k.radius.md()),
+            crate::theme::ShadcnStyle::Mira => t.rounded_px(k::radius.md()),
             #[cfg(feature = "style-luma")]
-            crate::theme::ShadcnStyle::Luma => t.rounded_px(k.radius.xl2()),
+            crate::theme::ShadcnStyle::Luma => t.rounded_px(k::radius.xl2()),
             #[cfg(feature = "style-rhea")]
             crate::theme::ShadcnStyle::Rhea => t
-                .rounded_px(k.radius.xl())
+                .rounded_px(k::radius.xl())
                 .p(2.0)
                 .font_weight(crate::Weight::Normal),
         }
