@@ -11,7 +11,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `dialog` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 459, "bg-popover")
             .bg(k.popover)
@@ -39,7 +39,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, k| {
+    s.replace_fn(Close, |t, k| {
         t
             .from(SERA, 463, "absolute")
             .absolute()
@@ -50,7 +50,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 463, "bg-secondary")
             .bg(k.secondary)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(SERA, 467, "gap-2")
             .gap(2.0)
@@ -59,7 +59,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(SERA, 471, "gap-2")
             .gap(2.0)
@@ -74,7 +74,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(SERA, 475, "text-lg")
             .text_step(k.text.lg)
@@ -87,7 +87,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 475, "tracking-wider")
             .tracking(Tracking::em(0.05))
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(SERA, 479, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -119,7 +119,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 459, "bg-popover")
             .bg(k.popover)
@@ -147,7 +147,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, k| {
+    s.replace_fn(Close, |t, k| {
         t
             .from(SERA, 463, "absolute")
             .absolute()
@@ -158,7 +158,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 463, "bg-secondary")
             .bg(k.secondary)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(SERA, 467, "gap-2")
             .gap(2.0)
@@ -167,7 +167,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(SERA, 471, "gap-2")
             .gap(2.0)
@@ -182,7 +182,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(SERA, 475, "text-lg")
             .text_step(k.text.lg)
@@ -195,7 +195,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 475, "tracking-wider")
             .tracking(Tracking::em(0.05))
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(SERA, 479, "text-muted-foreground")
             .text(k.muted_foreground)

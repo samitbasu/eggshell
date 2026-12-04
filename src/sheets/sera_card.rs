@@ -10,7 +10,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `card` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SERA, 245, "bg-card")
             .bg(k.card)
@@ -41,7 +41,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SERA, 245, "bg-card")
             .bg(k.card)

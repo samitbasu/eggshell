@@ -17,7 +17,7 @@ const TEXTAREA: &str = "registry/bases/radix/ui/textarea.tsx";
 /// TODO(prose): shadcn's `input-group` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::GroupPart::*;
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -61,31 +61,31 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 121, "flex-1")
             .flex_1()
     });
-    s.rule_when(Input, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 154, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0")
             .ring(0.0, k.destructive.gamma_multiply(0.2))
             .from(RHEA, 154, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(INPUT, 10, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Input, When::always().attr("addon", "inline-end"), |t, _| {
+    s.rule_when_fn(Input, When::always().attr("addon", "inline-end"), |t, _| {
         t
             .from(RHEA, 299, "has-[>[data-align=inline-end]]:[&>input]:pr-1.5")
             .pr(1.5)
     });
-    s.rule_when(Input, When::always().attr("addon", "inline-start"), |t, _| {
+    s.rule_when_fn(Input, When::always().attr("addon", "inline-start"), |t, _| {
         t
             .from(RHEA, 299, "has-[>[data-align=inline-start]]:[&>input]:pl-1.5")
             .pl(1.5)
     });
-    s.replace(Textarea, |t, k| {
+    s.replace_fn(Textarea, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -131,19 +131,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 134, "flex-1")
             .flex_1()
     });
-    s.rule_when(Textarea, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Textarea, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 159, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0")
             .ring(0.0, k.destructive.gamma_multiply(0.2))
             .from(RHEA, 159, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Textarea, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Textarea, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(TEXTAREA, 9, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Addon, |t, k| {
+    s.replace_fn(Addon, |t, k| {
         t
             .from(RHEA, 303, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -174,22 +174,22 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 26, "select-none")
             .select_none()
     });
-    s.rule_when(Addon, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Addon, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(RHEA, 303, "group-data-[disabled=true]/input-group:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Addon, When::always().attr("align", "inline-start"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "inline-start"), |t, _| {
         t
             .from(RHEA, 307, "pl-2")
             .pl(2.0)
     });
-    s.rule_when(Addon, When::always().attr("align", "inline-end"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "inline-end"), |t, _| {
         t
             .from(RHEA, 311, "pr-2")
             .pr(2.0)
     });
-    s.rule_when(Addon, When::always().attr("align", "block-start"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "block-start"), |t, _| {
         t
             .from(RHEA, 315, "px-2.5")
             .px(2.5)
@@ -200,7 +200,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 33, "justify-start")
             .justify_start()
     });
-    s.rule_when(Addon, When::always().attr("align", "block-end"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "block-end"), |t, _| {
         t
             .from(RHEA, 319, "px-2.5")
             .px(2.5)
@@ -211,7 +211,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 35, "justify-start")
             .justify_start()
     });
-    s.replace(Button, |t, k| {
+    s.replace_fn(Button, |t, k| {
         t
             .from(RHEA, 323, "gap-2")
             .gap(2.0)
@@ -226,7 +226,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(INPUT_GROUP, 67, "shadow-none")
             .shadow(Shadow::NONE)
     });
-    s.rule_when(Button, When::always().size(Size("xs")), |t, k| {
+    s.rule_when_fn(Button, When::always().size(Size("xs")), |t, k| {
         t
             .from(RHEA, 327, "h-6")
             .h(6.0)
@@ -239,7 +239,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 327, "[&>svg:not([class*='size-'])]:size-3.5")
             .children(Match::glyph(), |t| t.size(3.5))
     });
-    s.rule_when(Button, When::always().size(Size("icon-xs")), |t, k| {
+    s.rule_when_fn(Button, When::always().size(Size("icon-xs")), |t, k| {
         t
             .from(RHEA, 331, "size-6")
             .size(6.0)
@@ -250,7 +250,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 331, "has-[>svg]:p-0")
             .has_child(Match::glyph(), |b| b.p(0.0))
     });
-    s.rule_when(Button, When::always().size(Size("icon-sm")), |t, _| {
+    s.rule_when_fn(Button, When::always().size(Size("icon-sm")), |t, _| {
         t
             .from(RHEA, 335, "size-8")
             .size(8.0)
@@ -259,7 +259,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 335, "has-[>svg]:p-0")
             .has_child(Match::glyph(), |b| b.p(0.0))
     });
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -305,7 +305,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .items_center()
         // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     });
-    s.replace(Text, |t, k| {
+    s.replace_fn(Text, |t, k| {
         t
             .from(RHEA, 339, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -365,7 +365,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input-group` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::GroupPart::*;
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -411,7 +411,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 343, "dark:bg-transparent")
             .bg(Color32::TRANSPARENT)
     });
-    s.rule_when(Input, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 154, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0 dark:aria-invalid:ring-destructive/40")
             .ring(0.0, k.destructive.gamma_multiply(0.4))
@@ -420,24 +420,24 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 154, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(INPUT, 10, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Input, When::always().attr("addon", "inline-end"), |t, _| {
+    s.rule_when_fn(Input, When::always().attr("addon", "inline-end"), |t, _| {
         t
             .from(RHEA, 299, "has-[>[data-align=inline-end]]:[&>input]:pr-1.5")
             .pr(1.5)
     });
-    s.rule_when(Input, When::always().attr("addon", "inline-start"), |t, _| {
+    s.rule_when_fn(Input, When::always().attr("addon", "inline-start"), |t, _| {
         t
             .from(RHEA, 299, "has-[>[data-align=inline-start]]:[&>input]:pl-1.5")
             .pl(1.5)
     });
-    s.replace(Textarea, |t, k| {
+    s.replace_fn(Textarea, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -485,7 +485,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 347, "dark:bg-transparent")
             .bg(Color32::TRANSPARENT)
     });
-    s.rule_when(Textarea, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Textarea, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 159, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0 dark:aria-invalid:ring-destructive/40")
             .ring(0.0, k.destructive.gamma_multiply(0.4))
@@ -494,12 +494,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 159, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Textarea, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Textarea, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(TEXTAREA, 9, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Addon, |t, k| {
+    s.replace_fn(Addon, |t, k| {
         t
             .from(RHEA, 303, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -530,22 +530,22 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(INPUT_GROUP, 26, "select-none")
             .select_none()
     });
-    s.rule_when(Addon, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Addon, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(RHEA, 303, "group-data-[disabled=true]/input-group:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Addon, When::always().attr("align", "inline-start"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "inline-start"), |t, _| {
         t
             .from(RHEA, 307, "pl-2")
             .pl(2.0)
     });
-    s.rule_when(Addon, When::always().attr("align", "inline-end"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "inline-end"), |t, _| {
         t
             .from(RHEA, 311, "pr-2")
             .pr(2.0)
     });
-    s.rule_when(Addon, When::always().attr("align", "block-start"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "block-start"), |t, _| {
         t
             .from(RHEA, 315, "px-2.5")
             .px(2.5)
@@ -556,7 +556,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(INPUT_GROUP, 33, "justify-start")
             .justify_start()
     });
-    s.rule_when(Addon, When::always().attr("align", "block-end"), |t, _| {
+    s.rule_when_fn(Addon, When::always().attr("align", "block-end"), |t, _| {
         t
             .from(RHEA, 319, "px-2.5")
             .px(2.5)
@@ -567,7 +567,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(INPUT_GROUP, 35, "justify-start")
             .justify_start()
     });
-    s.replace(Button, |t, k| {
+    s.replace_fn(Button, |t, k| {
         t
             .from(RHEA, 323, "gap-2")
             .gap(2.0)
@@ -582,7 +582,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(INPUT_GROUP, 67, "shadow-none")
             .shadow(Shadow::NONE)
     });
-    s.rule_when(Button, When::always().size(Size("xs")), |t, k| {
+    s.rule_when_fn(Button, When::always().size(Size("xs")), |t, k| {
         t
             .from(RHEA, 327, "h-6")
             .h(6.0)
@@ -595,7 +595,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 327, "[&>svg:not([class*='size-'])]:size-3.5")
             .children(Match::glyph(), |t| t.size(3.5))
     });
-    s.rule_when(Button, When::always().size(Size("icon-xs")), |t, k| {
+    s.rule_when_fn(Button, When::always().size(Size("icon-xs")), |t, k| {
         t
             .from(RHEA, 331, "size-6")
             .size(6.0)
@@ -606,7 +606,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 331, "has-[>svg]:p-0")
             .has_child(Match::glyph(), |b| b.p(0.0))
     });
-    s.rule_when(Button, When::always().size(Size("icon-sm")), |t, _| {
+    s.rule_when_fn(Button, When::always().size(Size("icon-sm")), |t, _| {
         t
             .from(RHEA, 335, "size-8")
             .size(8.0)
@@ -615,7 +615,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 335, "has-[>svg]:p-0")
             .has_child(Match::glyph(), |b| b.p(0.0))
     });
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -661,7 +661,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .items_center()
         // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     });
-    s.replace(Text, |t, k| {
+    s.replace_fn(Text, |t, k| {
         t
             .from(RHEA, 339, "text-muted-foreground")
             .text(k.muted_foreground)

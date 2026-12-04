@@ -9,7 +9,7 @@ const NOVA: &str = "registry/styles/style-nova.css";
 /// TODO(prose): shadcn's `skeleton` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(NOVA, 1224, "bg-muted")
             .bg(k.muted)
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `skeleton` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(NOVA, 1224, "bg-muted")
             .bg(k.muted)

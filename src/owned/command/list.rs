@@ -751,6 +751,7 @@ fn combobox_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
 /// shortcut's text ([`shortcut_text`](crate::owned::menu::shortcut_text))
 /// and its group headings, which shadcn draws through classes the generated
 /// look does not carry, in the palette's colours from `style`.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(style: &mut crate::Style) {
     let popover = Popover::of(style);
     let (padding_x, rows) = (style.menu.item_padding.x, Rows::of(style));
@@ -761,5 +762,5 @@ pub(crate) fn write_exceptions(style: &mut crate::Style) {
         .rule_under(Part::GroupHeading, move |_, _| {
             heading_from(padding_x, role.clone(), &rows, Place::First)
         })
-        .rule(Part::Shortcut, crate::owned::menu::shortcut_text);
+        .rule_fn(Part::Shortcut, crate::owned::menu::shortcut_text);
 }

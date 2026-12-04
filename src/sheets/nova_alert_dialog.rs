@@ -12,7 +12,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(NOVA, 50, "bg-popover")
             .bg(k.popover)
@@ -38,7 +38,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(NOVA, 54, "grid")
             .grid()
@@ -51,7 +51,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NOVA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
             .text_left()
     });
-    s.replace(Footer, |t, k| {
+    s.replace_fn(Footer, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -78,14 +78,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ALERT_DIALOG, 88, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(NOVA, 62, "text-base")
             .text_step(k.text.base)
             .from(NOVA, 62, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(NOVA, 66, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -120,7 +120,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(NOVA, 50, "bg-popover")
             .bg(k.popover)
@@ -146,7 +146,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(NOVA, 54, "grid")
             .grid()
@@ -159,7 +159,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
             .text_left()
     });
-    s.replace(Footer, |t, k| {
+    s.replace_fn(Footer, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -186,14 +186,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ALERT_DIALOG, 88, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(NOVA, 62, "text-base")
             .text_step(k.text.base)
             .from(NOVA, 62, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(NOVA, 66, "text-muted-foreground")
             .text(k.muted_foreground)

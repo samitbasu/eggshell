@@ -13,7 +13,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `radio-group` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(SERA, 960, "grid")
             .grid()
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RADIO_GROUP, 14, "w-full")
             .w_full()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -52,44 +52,44 @@ pub(crate) fn light(s: &mut Sheet) {
             .border(1.0)
         // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
     });
-    s.rule_when(Item, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "data-checked:border-foreground")
             .border_color(k.foreground)
     });
-    s.rule_when(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "aria-invalid:aria-checked:border-foreground")
             .border_color(k.foreground)
     });
-    s.rule_when(Item, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(SERA, 964, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
             .ring(2.0, k.destructive.gamma_multiply(0.2))
     });
-    s.rule_when(Item, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
         t
             .from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
     });
-    s.rule_when(Item, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
             .focus(|p| p.border_color(k.input))
     });
-    s.rule_when(Item, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "group-has-[:focus-visible]/field-label:data-checked:border-foreground")
             .focus(|p| p.border_color(k.foreground))
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(RADIO_GROUP, 28, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(SERA, 972, "flex")
             .flex()
@@ -100,7 +100,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 972, "justify-center")
             .justify_center()
     });
-    s.replace(IndicatorIcon, |t, k| {
+    s.replace_fn(IndicatorIcon, |t, k| {
         t
             .from(SERA, 976, "bg-foreground")
             .bg(k.foreground)
@@ -125,7 +125,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `radio-group` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(SERA, 960, "grid")
             .grid()
@@ -134,7 +134,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RADIO_GROUP, 14, "w-full")
             .w_full()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -164,17 +164,17 @@ pub(crate) fn dark(s: &mut Sheet) {
             .border(1.0)
         // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
     });
-    s.rule_when(Item, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "data-checked:border-foreground")
             .border_color(k.foreground)
     });
-    s.rule_when(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "aria-invalid:aria-checked:border-foreground")
             .border_color(k.foreground)
     });
-    s.rule_when(Item, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(SERA, 964, "aria-invalid:border-destructive")
             .border_color(k.destructive)
@@ -183,27 +183,27 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 964, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Item, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
         t
             .from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
     });
-    s.rule_when(Item, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
             .focus(|p| p.border_color(k.input))
     });
-    s.rule_when(Item, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
         t
             .from(SERA, 964, "group-has-[:focus-visible]/field-label:data-checked:border-foreground")
             .focus(|p| p.border_color(k.foreground))
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(RADIO_GROUP, 28, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(SERA, 972, "flex")
             .flex()
@@ -214,7 +214,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 972, "justify-center")
             .justify_center()
     });
-    s.replace(IndicatorIcon, |t, k| {
+    s.replace_fn(IndicatorIcon, |t, k| {
         t
             .from(SERA, 976, "bg-foreground")
             .bg(k.foreground)

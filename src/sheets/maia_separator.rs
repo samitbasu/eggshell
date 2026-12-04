@@ -9,21 +9,21 @@ const SEPARATOR: &str = "registry/bases/radix/ui/separator.tsx";
 /// TODO(prose): shadcn's `separator` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use separator::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SEPARATOR, 19, "shrink-0")
             .shrink_0()
             .from(SEPARATOR, 19, "bg-border")
             .bg(k.border)
     });
-    s.rule_when(Root, When::always().attr("orientation", "horizontal"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "horizontal"), |t, _| {
         t
             .from(SEPARATOR, 19, "data-horizontal:h-px")
             .h(0.25)
             .from(SEPARATOR, 19, "data-horizontal:w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().attr("orientation", "vertical"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "vertical"), |t, _| {
         t
             .from(SEPARATOR, 19, "data-vertical:w-px")
             .w(0.25)
@@ -35,21 +35,21 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `separator` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use separator::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SEPARATOR, 19, "shrink-0")
             .shrink_0()
             .from(SEPARATOR, 19, "bg-border")
             .bg(k.border)
     });
-    s.rule_when(Root, When::always().attr("orientation", "horizontal"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "horizontal"), |t, _| {
         t
             .from(SEPARATOR, 19, "data-horizontal:h-px")
             .h(0.25)
             .from(SEPARATOR, 19, "data-horizontal:w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().attr("orientation", "vertical"), |t, _| {
+    s.rule_when_fn(Root, When::always().attr("orientation", "vertical"), |t, _| {
         t
             .from(SEPARATOR, 19, "data-vertical:w-px")
             .w(0.25)

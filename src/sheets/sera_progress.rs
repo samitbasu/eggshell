@@ -10,7 +10,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `progress` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SERA, 939, "bg-muted")
             .bg(k.muted)
@@ -34,7 +34,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `progress` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SERA, 939, "bg-muted")
             .bg(k.muted)

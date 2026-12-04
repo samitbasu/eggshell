@@ -10,7 +10,7 @@ const LUMA: &str = "registry/styles/style-luma.css";
 /// TODO(prose): shadcn's `card` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(LUMA, 439, "bg-card")
             .bg(k.card)
@@ -43,7 +43,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(LUMA, 439, "bg-card")
             .bg(k.card)

@@ -13,7 +13,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `input` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -45,14 +45,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .min_w_0()
         // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(LUMA, 154, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
             .ring(3.0, k.destructive.gamma_multiply(0.2))
             .from(LUMA, 154, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
             .pointer_events_none()
@@ -74,7 +74,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -106,7 +106,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .min_w_0()
         // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(LUMA, 154, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
             .ring(3.0, k.destructive.gamma_multiply(0.4))
@@ -115,7 +115,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LUMA, 154, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
             .pointer_events_none()

@@ -10,7 +10,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `hover-card` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 660, "ring-foreground/10 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.1))
@@ -47,7 +47,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 660, "ring-foreground/10 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.1))

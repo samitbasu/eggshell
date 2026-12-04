@@ -49,7 +49,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         table(b, "plain");
         b.styled(
             |style| {
-                style.sheet.rule(table::Part::Cell, |t, _| t.py_px(PADDING));
+                style.sheet.rule(table::Part::Cell, |t| t.py_px(PADDING));
             },
             |b| {
                 table(b, "styled");
@@ -58,7 +58,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                         // Only the bottom: the top is the scope around's.
                         style
                             .sheet
-                            .rule(table::Part::Cell, |t, _| t.pb_px(PADDING + 2.0 * MORE));
+                            .rule(table::Part::Cell, |t| t.pb_px(PADDING + 2.0 * MORE));
                     },
                     |b| table(b, "nested"),
                 );
@@ -203,7 +203,7 @@ fn tooltips(b: &mut Builder<'_, '_, ()>, _: &()) {
                 style.tooltip = tooltip;
                 style
                     .sheet
-                    .rule(eggshell_ui::owned::tooltip::Part::Content, |t, _| {
+                    .rule(eggshell_ui::owned::tooltip::Part::Content, |t| {
                         t.px_px(TIP_PADDING.x).py_px(TIP_PADDING.y)
                     });
             },

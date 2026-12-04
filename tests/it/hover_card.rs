@@ -188,7 +188,7 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_restyles_it() {
             style
                 .sheet
                 .as_app()
-                .rule(hover_card::Part::Content, |t, _| t.bg(egui::Color32::RED));
+                .rule(hover_card::Part::Content, |t| t.bg(egui::Color32::RED));
         },
     )))
     .build();

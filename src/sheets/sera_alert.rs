@@ -13,7 +13,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `alert` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -46,14 +46,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ALERT, 5, "w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(SERA, 25, "bg-card")
             .bg(k.card)
             .from(SERA, 25, "text-card-foreground")
             .text(k.card_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(SERA, 29, "text-destructive")
             .text(k.destructive)
@@ -62,21 +62,21 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 29, "*:data-[slot=alert-description]:text-destructive/90")
             .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(SERA, 33, "font-semibold")
             .font_semibold()
             .from(SERA, 33, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(SERA, 37, "text-muted-foreground")
             .text(k.muted_foreground)
             .from(SERA, 37, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Action, |t, _| {
+    s.replace_fn(Action, |t, _| {
         t
             .from(SERA, 41, "absolute")
             .absolute()
@@ -112,7 +112,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -145,14 +145,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ALERT, 5, "w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(SERA, 25, "bg-card")
             .bg(k.card)
             .from(SERA, 25, "text-card-foreground")
             .text(k.card_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(SERA, 29, "text-destructive")
             .text(k.destructive)
@@ -161,21 +161,21 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 29, "*:data-[slot=alert-description]:text-destructive/90")
             .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(SERA, 33, "font-semibold")
             .font_semibold()
             .from(SERA, 33, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(SERA, 37, "text-muted-foreground")
             .text(k.muted_foreground)
             .from(SERA, 37, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Action, |t, _| {
+    s.replace_fn(Action, |t, _| {
         t
             .from(SERA, 41, "absolute")
             .absolute()

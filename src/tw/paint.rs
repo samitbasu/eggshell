@@ -141,103 +141,84 @@ fn radius(points: u8) -> CornerRadius {
     CornerRadius::same(points)
 }
 
-macro_rules! rounded {
-    ($($name:ident, $doc:literal, $points:expr;)*) => {$(
-        #[doc = $doc]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $name(self) -> Self {
-            self.shaped(|p| p.set_radius(radius($points)))
+/// The box paint setters, on [`Tw`] and on [`BoxTw`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! paint_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        rounded {
+                rounded_none, "`rounded-none`.", RoundedNone, 0;
+                rounded_sm, "`rounded-sm`: 2 points.", RoundedSm, 2;
+                rounded, "`rounded`: 4 points.", Rounded, 4;
+                rounded_md, "`rounded-md`: 6 points.", RoundedMd, 6;
+                rounded_lg, "`rounded-lg`: 8 points.", RoundedLg, 8;
+                rounded_xl, "`rounded-xl`: 12 points.", RoundedXl, 12;
+                rounded_2xl, "`rounded-2xl`: 16 points.", Rounded2xl, 16;
+                rounded_3xl, "`rounded-3xl`: 24 points.", Rounded3xl, 24;
+                rounded_full, "`rounded-full`: as round as the box allows.", RoundedFull, u8::MAX;
         }
-    )*};
-}
-
-macro_rules! side_colors {
-    ($($name:ident, $doc:literal, |$p:ident, $c:ident| $set:expr;)*) => {$(
-        #[doc = $doc]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $name(self, color: impl Into<Color32>) -> Self {
-            self.painted(|$p| { let $c = Some(color.into()); $set })
+        side_colors {
+                border_color, "`border-<color>`: every side.", BorderColor, |p, c| p.border_colors = Sides { top: c, right: c, bottom: c, left: c };
+                border_x_color, "`border-x-<color>`: left and right.", BorderXColor, |p, c| { p.border_colors.left = c; p.border_colors.right = c };
+                border_y_color, "`border-y-<color>`: top and bottom.", BorderYColor, |p, c| { p.border_colors.top = c; p.border_colors.bottom = c };
+                border_t_color, "`border-t-<color>`.", BorderTColor, |p, c| p.border_colors.top = c;
+                border_r_color, "`border-r-<color>`.", BorderRColor, |p, c| p.border_colors.right = c;
+                border_b_color, "`border-b-<color>`.", BorderBColor, |p, c| p.border_colors.bottom = c;
+                border_l_color, "`border-l-<color>`.", BorderLColor, |p, c| p.border_colors.left = c;
         }
-    )*};
-}
-
-/// The methods of `Tw` that are layout or box paint, once for `Tw` and once for
-/// [`BoxTw`], so that one list names them.
-macro_rules! paint_methods {
-    () => {
+        methods {
             /// `bg-<color>`.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn bg(self, color: impl Into<Color32>) -> Self {
+            pub fn bg(self, color: impl Into<Color32>) -> Self as Bg(Color) {
                 self.painted(|p| p.background = Some(color.into()))
             }
 
-            side_colors! {
-                border_color, "`border-<color>`: every side.", |p, c| p.border_colors = Sides { top: c, right: c, bottom: c, left: c };
-                border_x_color, "`border-x-<color>`: left and right.", |p, c| { p.border_colors.left = c; p.border_colors.right = c };
-                border_y_color, "`border-y-<color>`: top and bottom.", |p, c| { p.border_colors.top = c; p.border_colors.bottom = c };
-                border_t_color, "`border-t-<color>`.", |p, c| p.border_colors.top = c;
-                border_r_color, "`border-r-<color>`.", |p, c| p.border_colors.right = c;
-                border_b_color, "`border-b-<color>`.", |p, c| p.border_colors.bottom = c;
-                border_l_color, "`border-l-<color>`.", |p, c| p.border_colors.left = c;
-            }
 
             /// `divide-x-<width>`: hairlines between children laid out in a row.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn divide_x(self, width: f32, color: impl Into<Color32>) -> Self {
+            pub fn divide_x(self, width: f32, color: impl Into<Color32>) -> Self as DivideX(Len, Color) {
                 let color = color.into();
                 self.painted(|p| p.divide_x = Some(Divide { width, color }))
             }
 
             /// `divide-y-<width>`: hairlines between children laid out in a column.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn divide_y(self, width: f32, color: impl Into<Color32>) -> Self {
+            pub fn divide_y(self, width: f32, color: impl Into<Color32>) -> Self as DivideY(Len, Color) {
                 let color = color.into();
                 self.painted(|p| p.divide_y = Some(Divide { width, color }))
             }
 
-            rounded! {
-                rounded_none, "`rounded-none`.", 0;
-                rounded_sm, "`rounded-sm`: 2 points.", 2;
-                rounded, "`rounded`: 4 points.", 4;
-                rounded_md, "`rounded-md`: 6 points.", 6;
-                rounded_lg, "`rounded-lg`: 8 points.", 8;
-                rounded_xl, "`rounded-xl`: 12 points.", 12;
-                rounded_2xl, "`rounded-2xl`: 16 points.", 16;
-                rounded_3xl, "`rounded-3xl`: 24 points.", 24;
-                rounded_full, "`rounded-full`: as round as the box allows.", u8::MAX;
-            }
 
             /// `rounded-[<r>px]`: corner radius in points, rounded to whole points.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn rounded_px(self, points: f32) -> Self {
+            pub fn rounded_px(self, points: f32) -> Self as RoundedPx(Len) {
                 self.shaped(|p| p.set_radius(radius(crate::contract::corner(points))))
             }
 
             /// `rounded-tr-[<r>px]`: top-right corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn rounded_tr_px(self, points: f32) -> Self {
+            pub fn rounded_tr_px(self, points: f32) -> Self as RoundedTrPx(Len) {
                 self.shaped(|p| *p.radius_ne() = crate::contract::corner(points))
             }
 
             /// `rounded-br-[<r>px]`: bottom-right corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn rounded_br_px(self, points: f32) -> Self {
+            pub fn rounded_br_px(self, points: f32) -> Self as RoundedBrPx(Len) {
                 self.shaped(|p| *p.radius_se() = crate::contract::corner(points))
             }
 
             /// `rounded-tl-[<r>px]`: top-left corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn rounded_tl_px(self, points: f32) -> Self {
+            pub fn rounded_tl_px(self, points: f32) -> Self as RoundedTlPx(Len) {
                 self.shaped(|p| *p.radius_nw() = crate::contract::corner(points))
             }
 
             /// `rounded-bl-[<r>px]`: bottom-left corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn rounded_bl_px(self, points: f32) -> Self {
+            pub fn rounded_bl_px(self, points: f32) -> Self as RoundedBlPx(Len) {
                 self.shaped(|p| *p.radius_sw() = crate::contract::corner(points))
             }
 
@@ -246,7 +227,7 @@ macro_rules! paint_methods {
             /// `overflow_hidden`) cuts off the ring of a child flush with its edge:
             /// leave at least the ring's width as padding inside one.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn ring(self, width: f32, color: impl Into<Color32>) -> Self {
+            pub fn ring(self, width: f32, color: impl Into<Color32>) -> Self as Ring(Len, Color) {
                 let color = color.into();
                 self.painted(|p| p.ring = Some(Ring { width, color }))
             }
@@ -259,23 +240,26 @@ macro_rules! paint_methods {
             /// <div class="ring-2 ring-inset ring-blue-500"></div>
             /// ```
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn ring_inset(self) -> Self {
+            pub fn ring_inset(self) -> Self as RingInset() {
                 self.painted(|p| p.ring_placement = RingPlacement::Inside)
             }
 
             /// `shadow-*`.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn shadow(self, shadow: Shadow) -> Self {
+            pub fn shadow(self, shadow: Shadow) -> Self as Shadow(Shadow) {
                 self.painted(|p| p.shadow = Some(shadow))
             }
 
             /// `opacity-*`.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn opacity(self, opacity: Opacity) -> Self {
+            pub fn opacity(self, opacity: Opacity) -> Self as Opacity([Opacity]) {
                 self.shaped(|p| p.set_opacity(opacity))
             }
-    };
+        }
+    } };
 }
+
+pub(crate) use paint_table;
 
 impl Tw {
     #[cfg_attr(debug_assertions, track_caller)]
@@ -301,7 +285,7 @@ impl Tw {
         self
     }
 
-    paint_methods!();
+    paint_table!(super::table::tw_setters);
 }
 
 impl BoxTw {
@@ -315,7 +299,7 @@ impl BoxTw {
         Self(self.0.shaped(set))
     }
 
-    paint_methods!();
+    paint_table!(super::table::tw_setters);
 }
 
 #[cfg(test)]

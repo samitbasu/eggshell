@@ -31,7 +31,7 @@ fn small_buttons(style: &mut Style) {
     style
         .sheet
         .as_app()
-        .rule_when(button::Part::Root, When::always().size(SM), |t, _| {
+        .rule_when(button::Part::Root, When::always().size(SM), |t| {
             t.h_px(18.0)
         });
 }

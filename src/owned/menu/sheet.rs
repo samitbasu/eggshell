@@ -85,13 +85,10 @@ impl Part {
 /// keeps the generated look, which names only the destructive one. Naming it
 /// says so, for the check that a variant its parts' rules leave out is a
 /// mistake.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Shortcut, shortcut_text);
-    sheet.rule_when(
-        Part::Item,
-        When::always().variant(Variant::DEFAULT),
-        |t, _| t,
-    );
+    sheet.rule_fn(Part::Shortcut, shortcut_text);
+    sheet.rule_when(Part::Item, When::always().variant(Variant::DEFAULT), |t| t);
 }
 
 /// A menu shortcut's text over its generated look: Mira's is

@@ -65,9 +65,10 @@ impl crate::sheet::Part for Part {
 /// and Sera's text is `text-[0.625rem]` (`style-mira.css` 96,
 /// `style-sera.css` 92) on the page's `leading-normal` line, which the
 /// importer cannot map yet.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::theme::ShadcnStyle;
-    sheet.rule(Part::Remove, |t, k| {
+    sheet.rule_fn(Part::Remove, |t, k| {
         let side = match k.style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => 3.0,
@@ -88,7 +89,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
         };
         t.children(crate::Match::glyph(), |glyph| glyph.size(side))
     });
-    sheet.rule(Part::Root, |t, k| match k.style {
+    sheet.rule_fn(Part::Root, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]

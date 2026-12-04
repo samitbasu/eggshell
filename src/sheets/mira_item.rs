@@ -16,7 +16,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `item` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -40,24 +40,24 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
             .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, _| {
         t
             .from(MIRA, 708, "border-transparent")
             .border_color(Color32::TRANSPARENT)
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(MIRA, 712, "border-border")
             .border_color(k.border)
     });
-    s.rule_when(Root, When::always().variant(Variant("muted")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("muted")), |t, k| {
         t
             .from(MIRA, 716, "bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
             .from(MIRA, 716, "border-transparent")
             .border_color(Color32::TRANSPARENT)
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(MIRA, 720, "gap-2.5")
             .gap(2.5)
@@ -66,7 +66,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 720, "py-2.5")
             .py(2.5)
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(MIRA, 724, "gap-2.5")
             .gap(2.5)
@@ -75,7 +75,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 724, "py-2.5")
             .py(2.5)
     });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, _| {
         t
             .from(MIRA, 728, "gap-2.5")
             .gap(2.5)
@@ -84,7 +84,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 728, "py-2")
             .py(2.0)
     });
-    s.replace(Content, |t, _| {
+    s.replace_fn(Content, |t, _| {
         t
             .from(MIRA, 748, "gap-1")
             .gap(1.0)
@@ -95,7 +95,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ITEM, 114, "flex-col")
             .flex_col()
     });
-    s.replace(Title, |t, _| {
+    s.replace_fn(Title, |t, _| {
         t
             .from(MIRA, 752, "gap-2")
             .gap(2.0)
@@ -112,7 +112,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ITEM, 127, "items-center")
             .items_center()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(MIRA, 756, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -123,7 +123,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ITEM, 140, "font-normal")
             .font_weight(Weight::Normal)
     });
-    s.replace(Actions, |t, _| {
+    s.replace_fn(Actions, |t, _| {
         t
             .from(MIRA, 760, "gap-2")
             .gap(2.0)
@@ -150,7 +150,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `item` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -174,24 +174,24 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
             .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, _| {
         t
             .from(MIRA, 708, "border-transparent")
             .border_color(Color32::TRANSPARENT)
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(MIRA, 712, "border-border")
             .border_color(k.border)
     });
-    s.rule_when(Root, When::always().variant(Variant("muted")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("muted")), |t, k| {
         t
             .from(MIRA, 716, "bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
             .from(MIRA, 716, "border-transparent")
             .border_color(Color32::TRANSPARENT)
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(MIRA, 720, "gap-2.5")
             .gap(2.5)
@@ -200,7 +200,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 720, "py-2.5")
             .py(2.5)
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(MIRA, 724, "gap-2.5")
             .gap(2.5)
@@ -209,7 +209,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 724, "py-2.5")
             .py(2.5)
     });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, _| {
         t
             .from(MIRA, 728, "gap-2.5")
             .gap(2.5)
@@ -218,7 +218,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 728, "py-2")
             .py(2.0)
     });
-    s.replace(Content, |t, _| {
+    s.replace_fn(Content, |t, _| {
         t
             .from(MIRA, 748, "gap-1")
             .gap(1.0)
@@ -229,7 +229,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ITEM, 114, "flex-col")
             .flex_col()
     });
-    s.replace(Title, |t, _| {
+    s.replace_fn(Title, |t, _| {
         t
             .from(MIRA, 752, "gap-2")
             .gap(2.0)
@@ -246,7 +246,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ITEM, 127, "items-center")
             .items_center()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(MIRA, 756, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -257,7 +257,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ITEM, 140, "font-normal")
             .font_weight(Weight::Normal)
     });
-    s.replace(Actions, |t, _| {
+    s.replace_fn(Actions, |t, _| {
         t
             .from(MIRA, 760, "gap-2")
             .gap(2.0)

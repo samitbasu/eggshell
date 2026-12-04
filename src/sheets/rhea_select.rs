@@ -14,12 +14,12 @@ const SELECT: &str = "registry/bases/radix/ui/select.tsx";
 /// TODO(prose): shadcn's `select` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
-    s.replace(Group, |t, _| {
+    s.replace_fn(Group, |t, _| {
         t
             .from(RHEA, 204, "p-1")
             .p(1.0)
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -71,34 +71,34 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 47, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Trigger, When::always().attr("placeholder", "true"), |t, k| {
+    s.rule_when_fn(Trigger, When::always().attr("placeholder", "true"), |t, k| {
         t
             .from(RHEA, 164, "data-placeholder:text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 164, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
             .ring(3.0, k.destructive.gamma_multiply(0.2))
             .from(RHEA, 164, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("default")), |t, _| {
         t
             .from(RHEA, 164, "data-[size=default]:h-8")
             .h(8.0)
     });
-    s.rule_when(Trigger, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("sm")), |t, _| {
         t
             .from(RHEA, 164, "data-[size=sm]:h-7")
             .h(7.0)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 47, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(RHEA, 176, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -107,7 +107,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 180, "bg-popover")
             .bg(k.popover)
@@ -128,7 +128,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 80, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(RHEA, 192, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -166,14 +166,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 127, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 127, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(SELECT, 127, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(RHEA, 200, "pointer-events-none")
             .pointer_events_none()
@@ -190,7 +190,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 200, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(SELECT, 140, "pointer-events-none")
             .pointer_events_none()
@@ -220,12 +220,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `select` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
-    s.replace(Group, |t, _| {
+    s.replace_fn(Group, |t, _| {
         t
             .from(RHEA, 204, "p-1")
             .p(1.0)
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -277,12 +277,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 47, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Trigger, When::always().attr("placeholder", "true"), |t, k| {
+    s.rule_when_fn(Trigger, When::always().attr("placeholder", "true"), |t, k| {
         t
             .from(RHEA, 164, "data-placeholder:text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 164, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
             .ring(3.0, k.destructive.gamma_multiply(0.4))
@@ -291,22 +291,22 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 164, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("default")), |t, _| {
         t
             .from(RHEA, 164, "data-[size=default]:h-8")
             .h(8.0)
     });
-    s.rule_when(Trigger, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("sm")), |t, _| {
         t
             .from(RHEA, 164, "data-[size=sm]:h-7")
             .h(7.0)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 47, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(RHEA, 176, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -315,7 +315,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 180, "bg-popover")
             .bg(k.popover)
@@ -336,7 +336,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 80, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(RHEA, 192, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -374,14 +374,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 127, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 127, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(SELECT, 127, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(RHEA, 200, "pointer-events-none")
             .pointer_events_none()
@@ -398,7 +398,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 200, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(SELECT, 140, "pointer-events-none")
             .pointer_events_none()

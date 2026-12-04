@@ -16,7 +16,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `button` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -60,26 +60,26 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(BUTTON, 7, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(SERA, 146, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
             .ring(2.0, k.destructive.gamma_multiply(0.2))
             .from(SERA, 146, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
+    s.rule_when_fn(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
         t
             .from(SERA, 146, "active:not-aria-[haspopup]:translate-y-px")
             .active(|p| p.translate_y(1.0))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(BUTTON, 7, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(BUTTON, 7, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(SERA, 150, "bg-primary")
             .bg(k.primary)
@@ -88,7 +88,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 150, "hover:bg-primary/80")
             .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(SERA, 154, "border-border")
             .border_color(k.border)
@@ -99,14 +99,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 154, "hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 154, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(SERA, 154, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(SERA, 158, "bg-secondary")
             .bg(k.secondary)
@@ -115,7 +115,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 158, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(SERA, 158, "bg-secondary")
             .bg(k.secondary)
@@ -124,35 +124,35 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 158, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 158, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(SERA, 158, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 158, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(SERA, 158, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(SERA, 162, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(SERA, 162, "hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 162, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(SERA, 162, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(SERA, 166, "bg-destructive/10")
             .bg(k.destructive.gamma_multiply(0.1))
@@ -165,7 +165,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 166, "focus-visible:border-destructive/40")
             .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(SERA, 170, "text-primary")
             .text(k.primary)
@@ -174,7 +174,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 170, "underline")
             .underline()
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(SERA, 182, "h-10")
             .h(10.0)
@@ -187,7 +187,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 182, "has-data-[icon=inline-start]:pl-4")
             .has(Match::any().attr("icon", "inline-start"), |b| b.pl(4.0))
     });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, _| {
         t
             .from(SERA, 174, "h-7")
             .h(7.0)
@@ -202,7 +202,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 174, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(SERA, 178, "h-9")
             .h(9.0)
@@ -215,7 +215,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 178, "has-data-[icon=inline-start]:pl-3")
             .has(Match::any().attr("icon", "inline-start"), |b| b.pl(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("lg")), |t, _| {
         t
             .from(SERA, 186, "h-11")
             .h(11.0)
@@ -228,24 +228,24 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 186, "has-data-[icon=inline-start]:pl-5")
             .has(Match::any().attr("icon", "inline-start"), |b| b.pl(5.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon")), |t, _| {
         t
             .from(SERA, 198, "size-10")
             .size(10.0)
     });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-xs")), |t, _| {
         t
             .from(SERA, 190, "size-7")
             .size(7.0)
             .from(SERA, 190, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-sm")), |t, _| {
         t
             .from(SERA, 194, "size-9")
             .size(9.0)
     });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-lg")), |t, _| {
         t
             .from(SERA, 202, "size-11")
             .size(11.0)
@@ -257,7 +257,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `button` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -301,7 +301,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(BUTTON, 7, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(SERA, 146, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
             .ring(2.0, k.destructive.gamma_multiply(0.4))
@@ -310,19 +310,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 146, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
+    s.rule_when_fn(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
         t
             .from(SERA, 146, "active:not-aria-[haspopup]:translate-y-px")
             .active(|p| p.translate_y(1.0))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(BUTTON, 7, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(BUTTON, 7, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(SERA, 150, "bg-primary")
             .bg(k.primary)
@@ -331,7 +331,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 150, "hover:bg-primary/80")
             .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(SERA, 154, "border-border")
             .border_color(k.border)
@@ -344,14 +344,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 154, "dark:hover:bg-input/30")
             .hover(|p| p.bg(k.input.gamma_multiply(0.3)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 154, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(SERA, 154, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(SERA, 158, "bg-secondary")
             .bg(k.secondary)
@@ -360,7 +360,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 158, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(SERA, 158, "bg-secondary")
             .bg(k.secondary)
@@ -369,21 +369,21 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 158, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 158, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(SERA, 158, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 158, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(SERA, 158, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(SERA, 162, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -392,14 +392,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 162, "dark:hover:bg-muted/50")
             .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
         t
             .from(SERA, 162, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(SERA, 162, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(SERA, 166, "bg-destructive/10")
             .bg(k.destructive.gamma_multiply(0.1))
@@ -416,7 +416,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 166, "dark:hover:bg-destructive/30")
             .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(SERA, 170, "text-primary")
             .text(k.primary)
@@ -425,7 +425,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 170, "underline")
             .underline()
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(SERA, 182, "h-10")
             .h(10.0)
@@ -438,7 +438,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 182, "has-data-[icon=inline-start]:pl-4")
             .has(Match::any().attr("icon", "inline-start"), |b| b.pl(4.0))
     });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, _| {
         t
             .from(SERA, 174, "h-7")
             .h(7.0)
@@ -453,7 +453,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 174, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(SERA, 178, "h-9")
             .h(9.0)
@@ -466,7 +466,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 178, "has-data-[icon=inline-start]:pl-3")
             .has(Match::any().attr("icon", "inline-start"), |b| b.pl(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("lg")), |t, _| {
         t
             .from(SERA, 186, "h-11")
             .h(11.0)
@@ -479,24 +479,24 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 186, "has-data-[icon=inline-start]:pl-5")
             .has(Match::any().attr("icon", "inline-start"), |b| b.pl(5.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon")), |t, _| {
         t
             .from(SERA, 198, "size-10")
             .size(10.0)
     });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-xs")), |t, _| {
         t
             .from(SERA, 190, "size-7")
             .size(7.0)
             .from(SERA, 190, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-sm")), |t, _| {
         t
             .from(SERA, 194, "size-9")
             .size(9.0)
     });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-lg")), |t, _| {
         t
             .from(SERA, 202, "size-11")
             .size(11.0)

@@ -16,7 +16,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `badge` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use badge::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -67,63 +67,63 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(BADGE, 7, "[&>svg]:pointer-events-none")
             .children(Match::glyph(), |t| t.pointer_events_none())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(BADGE, 7, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(BADGE, 7, "aria-invalid:ring-destructive/20")
             .ring(0.0, k.destructive.gamma_multiply(0.2)) /* no ring width */
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(SERA, 96, "text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 96, "[a]:hover:text-foreground/70")
             .hover(|p| p.text(k.foreground.gamma_multiply(0.7)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(SERA, 100, "text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 100, "[a]:hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(SERA, 108, "text-destructive")
             .text(k.destructive)
             .from(SERA, 108, "focus-visible:ring-destructive/20")
             .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 108, "[a]:hover:text-destructive/70")
             .hover(|p| p.text(k.destructive.gamma_multiply(0.7)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(SERA, 104, "text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 104, "[a]:hover:text-foreground/70")
             .hover(|p| p.text(k.foreground.gamma_multiply(0.7)))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(SERA, 112, "text-muted-foreground")
             .text(k.muted_foreground)
             .from(SERA, 112, "hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(SERA, 116, "text-foreground")
             .text(k.foreground)
@@ -137,7 +137,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `badge` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use badge::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -188,63 +188,63 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(BADGE, 7, "[&>svg]:pointer-events-none")
             .children(Match::glyph(), |t| t.pointer_events_none())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(BADGE, 7, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(BADGE, 7, "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40")
             .ring(0.0, k.destructive.gamma_multiply(0.4)) /* no ring width */
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(SERA, 96, "text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 96, "[a]:hover:text-foreground/70")
             .hover(|p| p.text(k.foreground.gamma_multiply(0.7)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(SERA, 100, "text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 100, "[a]:hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(SERA, 108, "text-destructive")
             .text(k.destructive)
             .from(SERA, 108, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40")
             .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.4)))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 108, "[a]:hover:text-destructive/70")
             .hover(|p| p.text(k.destructive.gamma_multiply(0.7)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(SERA, 104, "text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
         t
             .from(SERA, 104, "[a]:hover:text-foreground/70")
             .hover(|p| p.text(k.foreground.gamma_multiply(0.7)))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(SERA, 112, "text-muted-foreground")
             .text(k.muted_foreground)
             .from(SERA, 112, "hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(SERA, 116, "text-foreground")
             .text(k.foreground)

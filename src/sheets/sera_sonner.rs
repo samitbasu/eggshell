@@ -9,7 +9,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `sonner` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, _| {
+    s.rule_fn(Toast, |t, _| {
         t
             .from(SERA, 1237, "rounded-none!")
             .rounded_px(0.0)
@@ -19,7 +19,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sonner` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, _| {
+    s.rule_fn(Toast, |t, _| {
         t
             .from(SERA, 1237, "rounded-none!")
             .rounded_px(0.0)

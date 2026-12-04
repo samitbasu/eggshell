@@ -11,7 +11,7 @@ const SHEET: &str = "registry/bases/radix/ui/sheet.tsx";
 /// TODO(prose): shadcn's `sheet` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -30,7 +30,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1061, "ease-in-out")
             .ease_in_out()
     });
-    s.rule_when(Content, When::always().attr("side", "bottom"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "bottom"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=bottom]:inset-x-0")
             .inset_x(0.0)
@@ -41,7 +41,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=bottom]:border-t")
             .border_t(1.0)
     });
-    s.rule_when(Content, When::always().attr("side", "left"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "left"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=left]:inset-y-0")
             .inset_y(0.0)
@@ -56,7 +56,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=left]:sm:max-w-sm")
             .max_w_px(384.0)
     });
-    s.rule_when(Content, When::always().attr("side", "right"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "right"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=right]:inset-y-0")
             .inset_y(0.0)
@@ -71,7 +71,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=right]:sm:max-w-sm")
             .max_w_px(384.0)
     });
-    s.rule_when(Content, When::always().attr("side", "top"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "top"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=top]:inset-x-0")
             .inset_x(0.0)
@@ -82,7 +82,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=top]:border-b")
             .border_b(1.0)
     });
-    s.replace(Close, |t, _| {
+    s.replace_fn(Close, |t, _| {
         t
             .from(LYRA, 1065, "absolute")
             .absolute()
@@ -91,7 +91,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1065, "right-3")
             .right(3.0)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(LYRA, 1069, "gap-0.5")
             .gap(0.5)
@@ -102,7 +102,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SHEET, 94, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(LYRA, 1073, "gap-2")
             .gap(2.0)
@@ -115,7 +115,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SHEET, 104, "flex-col")
             .flex_col()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(LYRA, 1077, "text-foreground")
             .text(k.foreground)
@@ -124,7 +124,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(LYRA, 1077, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(LYRA, 1081, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -152,7 +152,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sheet` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -171,7 +171,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1061, "ease-in-out")
             .ease_in_out()
     });
-    s.rule_when(Content, When::always().attr("side", "bottom"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "bottom"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=bottom]:inset-x-0")
             .inset_x(0.0)
@@ -182,7 +182,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=bottom]:border-t")
             .border_t(1.0)
     });
-    s.rule_when(Content, When::always().attr("side", "left"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "left"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=left]:inset-y-0")
             .inset_y(0.0)
@@ -197,7 +197,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=left]:sm:max-w-sm")
             .max_w_px(384.0)
     });
-    s.rule_when(Content, When::always().attr("side", "right"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "right"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=right]:inset-y-0")
             .inset_y(0.0)
@@ -212,7 +212,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=right]:sm:max-w-sm")
             .max_w_px(384.0)
     });
-    s.rule_when(Content, When::always().attr("side", "top"), |t, _| {
+    s.rule_when_fn(Content, When::always().attr("side", "top"), |t, _| {
         t
             .from(LYRA, 1061, "data-[side=top]:inset-x-0")
             .inset_x(0.0)
@@ -223,7 +223,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1061, "data-[side=top]:border-b")
             .border_b(1.0)
     });
-    s.replace(Close, |t, _| {
+    s.replace_fn(Close, |t, _| {
         t
             .from(LYRA, 1065, "absolute")
             .absolute()
@@ -232,7 +232,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1065, "right-3")
             .right(3.0)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(LYRA, 1069, "gap-0.5")
             .gap(0.5)
@@ -243,7 +243,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SHEET, 94, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(LYRA, 1073, "gap-2")
             .gap(2.0)
@@ -256,7 +256,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SHEET, 104, "flex-col")
             .flex_col()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(LYRA, 1077, "text-foreground")
             .text(k.foreground)
@@ -265,7 +265,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(LYRA, 1077, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(LYRA, 1081, "text-muted-foreground")
             .text(k.muted_foreground)

@@ -14,7 +14,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `command` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
-    s.replace(InputGroup, |t, k| {
+    s.replace_fn(InputGroup, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -66,7 +66,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 361, "px-3")
             .px(3.0)
     });
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SERA, 349, "bg-popover")
             .bg(k.popover)
@@ -81,7 +81,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 28, "overflow-hidden")
             .overflow_hidden()
     });
-    s.rule(Dialog, |t, _| {
+    s.rule_fn(Dialog, |t, _| {
         t
             .from(SERA, 353, "p-0")
             .p(0.0)
@@ -90,12 +90,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 57, "p-0")
             .p(0.0)
     });
-    s.replace(InputWrapper, |t, _| {
+    s.replace_fn(InputWrapper, |t, _| {
         t
             .from(SERA, 357, "p-1")
             .p(1.0)
     });
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(SERA, 369, "w-full")
             .w_full()
@@ -105,12 +105,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .px(2.0)
         // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
     });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMMAND, 78, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(InputIcon, |t, _| {
+    s.replace_fn(InputIcon, |t, _| {
         t
             .from(SERA, 365, "size-3.5")
             .size(3.5)
@@ -119,7 +119,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 365, "opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(SERA, 373, "no-scrollbar")
             .scrollbar_none()
@@ -129,7 +129,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 106, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.rule(List, |t, k| {
+    s.rule_fn(List, |t, k| {
         t
             .from(SERA, 381, "text-foreground")
             .text(k.foreground)
@@ -152,7 +152,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(SERA, 377, "py-6")
             .py(6.0)
@@ -161,7 +161,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 377, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Group, |t, k| {
+    s.replace_fn(Group, |t, k| {
         t
             .from(SERA, 381, "text-foreground")
             .text(k.foreground)
@@ -184,7 +184,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(SERA, 385, "bg-border/50")
             .bg(k.border.gamma_multiply(0.5))
@@ -195,7 +195,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 385, "h-px")
             .h(0.25)
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(SERA, 389, "data-selected:bg-muted")
             .highlighted(|p| p.bg(k.muted))
@@ -227,26 +227,26 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMMAND, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().attr("disabled", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("disabled", "true"), |t, _| {
         t
             .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
             .pointer_events_none()
             .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(COMMAND, 174, "ml-auto")
             .ml_auto()
             .from(COMMAND, 174, "opacity-0")
             .opacity(Opacity::new(0.0))
     });
-    s.rule_when(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
+    s.rule_when_fn(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
         t
             .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
             .opacity(Opacity::new(1.0))
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(SERA, 397, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -278,7 +278,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `command` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
-    s.replace(InputGroup, |t, k| {
+    s.replace_fn(InputGroup, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -332,7 +332,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
             .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
     });
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(SERA, 349, "bg-popover")
             .bg(k.popover)
@@ -347,7 +347,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 28, "overflow-hidden")
             .overflow_hidden()
     });
-    s.rule(Dialog, |t, _| {
+    s.rule_fn(Dialog, |t, _| {
         t
             .from(SERA, 353, "p-0")
             .p(0.0)
@@ -356,12 +356,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 57, "p-0")
             .p(0.0)
     });
-    s.replace(InputWrapper, |t, _| {
+    s.replace_fn(InputWrapper, |t, _| {
         t
             .from(SERA, 357, "p-1")
             .p(1.0)
     });
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(SERA, 369, "w-full")
             .w_full()
@@ -371,12 +371,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .px(2.0)
         // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
     });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Input, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMMAND, 78, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(InputIcon, |t, _| {
+    s.replace_fn(InputIcon, |t, _| {
         t
             .from(SERA, 365, "size-3.5")
             .size(3.5)
@@ -385,7 +385,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 365, "opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(SERA, 373, "no-scrollbar")
             .scrollbar_none()
@@ -395,7 +395,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 106, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.rule(List, |t, k| {
+    s.rule_fn(List, |t, k| {
         t
             .from(SERA, 381, "text-foreground")
             .text(k.foreground)
@@ -418,7 +418,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(SERA, 377, "py-6")
             .py(6.0)
@@ -427,7 +427,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 377, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Group, |t, k| {
+    s.replace_fn(Group, |t, k| {
         t
             .from(SERA, 381, "text-foreground")
             .text(k.foreground)
@@ -450,7 +450,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 381, "**:[[cmdk-group-heading]]:tracking-wider")
             .descendants(Match::any().with_slot("command-group-heading"), |t| t.tracking(Tracking::em(0.05)))
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(SERA, 385, "bg-border/50")
             .bg(k.border.gamma_multiply(0.5))
@@ -461,7 +461,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 385, "h-px")
             .h(0.25)
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(SERA, 389, "data-selected:bg-muted")
             .highlighted(|p| p.bg(k.muted))
@@ -493,26 +493,26 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMMAND, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().attr("disabled", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("disabled", "true"), |t, _| {
         t
             .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
             .pointer_events_none()
             .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(COMMAND, 174, "ml-auto")
             .ml_auto()
             .from(COMMAND, 174, "opacity-0")
             .opacity(Opacity::new(0.0))
     });
-    s.rule_when(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
+    s.rule_when_fn(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
         t
             .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
             .opacity(Opacity::new(1.0))
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(SERA, 397, "text-muted-foreground")
             .text(k.muted_foreground)

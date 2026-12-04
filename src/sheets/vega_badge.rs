@@ -16,7 +16,7 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `badge` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use badge::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -67,38 +67,38 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(BADGE, 7, "[&>svg]:pointer-events-none")
             .children(Match::glyph(), |t| t.pointer_events_none())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(BADGE, 7, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(BADGE, 7, "aria-invalid:ring-destructive/20")
             .ring(0.0, k.destructive.gamma_multiply(0.2)) /* no ring width */
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(VEGA, 96, "bg-primary")
             .bg(k.primary)
             .from(VEGA, 96, "text-primary-foreground")
             .text(k.primary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 96, "[a]:hover:bg-primary/80")
             .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(VEGA, 100, "bg-secondary")
             .bg(k.secondary)
             .from(VEGA, 100, "text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 100, "[a]:hover:bg-secondary/80")
             .hover(|p| p.bg(k.secondary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(VEGA, 108, "bg-destructive/10")
             .bg(k.destructive.gamma_multiply(0.1))
@@ -107,33 +107,33 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 108, "text-destructive")
             .text(k.destructive)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 108, "[a]:hover:bg-destructive/20")
             .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(VEGA, 104, "border-border")
             .border_color(k.border)
             .from(VEGA, 104, "text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 104, "[a]:hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(VEGA, 104, "[a]:hover:text-muted-foreground")
             .hover(|p| p.text(k.muted_foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(VEGA, 112, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(VEGA, 112, "hover:text-muted-foreground")
             .hover(|p| p.text(k.muted_foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(VEGA, 116, "text-primary")
             .text(k.primary)
@@ -146,7 +146,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `badge` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use badge::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -197,38 +197,38 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(BADGE, 7, "[&>svg]:pointer-events-none")
             .children(Match::glyph(), |t| t.pointer_events_none())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(BADGE, 7, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(BADGE, 7, "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40")
             .ring(0.0, k.destructive.gamma_multiply(0.4)) /* no ring width */
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(VEGA, 96, "bg-primary")
             .bg(k.primary)
             .from(VEGA, 96, "text-primary-foreground")
             .text(k.primary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 96, "[a]:hover:bg-primary/80")
             .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(VEGA, 100, "bg-secondary")
             .bg(k.secondary)
             .from(VEGA, 100, "text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 100, "[a]:hover:bg-secondary/80")
             .hover(|p| p.bg(k.secondary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(VEGA, 108, "bg-destructive/10")
             .bg(k.destructive.gamma_multiply(0.1))
@@ -239,26 +239,26 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 108, "dark:bg-destructive/20")
             .bg(k.destructive.gamma_multiply(0.2))
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 108, "[a]:hover:bg-destructive/20")
             .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(VEGA, 104, "border-border")
             .border_color(k.border)
             .from(VEGA, 104, "text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).attr("link", "true"), |t, k| {
         t
             .from(VEGA, 104, "[a]:hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(VEGA, 104, "[a]:hover:text-muted-foreground")
             .hover(|p| p.text(k.muted_foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(VEGA, 112, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -267,7 +267,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 112, "dark:hover:bg-muted/50")
             .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(VEGA, 116, "text-primary")
             .text(k.primary)

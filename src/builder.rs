@@ -324,7 +324,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// fn view(b: &mut Builder<'_, '_, ()>) {
     ///     b.styled(
     ///         |style| {
-    ///             style.sheet.rule(table::Part::Cell, |t, _| t.p(4.0));
+    ///             style.sheet.rule(table::Part::Cell, |t| t.p(4.0));
     ///         },
     ///         |b| {
     ///             b.text(tw(), "Tables built here are roomier.");

@@ -10,7 +10,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `popover` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 918, "bg-popover")
             .bg(k.popover)
@@ -55,7 +55,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 918, "bg-popover")
             .bg(k.popover)

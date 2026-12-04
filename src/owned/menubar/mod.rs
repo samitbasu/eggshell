@@ -112,8 +112,9 @@ impl From<menu::Part> for Part {
 /// ([`shortcut_text`](crate::owned::menu::shortcut_text)). An item of the
 /// default variant keeps the generated look, which names only the
 /// destructive one; naming it says so.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Trigger, |t, k| {
+    sheet.rule_fn(Part::Trigger, |t, k| {
         let focus = k.focus();
         let t = t.focus(|p| p.ring(focus.width, focus.color));
         match k.style {
@@ -135,12 +136,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             ShadcnStyle::Rhea => t,
         }
     });
-    sheet.rule(Part::Shortcut, crate::owned::menu::shortcut_text);
-    sheet.rule_when(
-        Part::Item,
-        When::always().variant(Variant::DEFAULT),
-        |t, _| t,
-    );
+    sheet.rule_fn(Part::Shortcut, crate::owned::menu::shortcut_text);
+    sheet.rule_when(Part::Item, When::always().variant(Variant::DEFAULT), |t| t);
 }
 
 /// Where a bar's menu opens: shadcn's `MenubarContent` defaults,

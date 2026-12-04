@@ -27,6 +27,7 @@
 //! ```
 
 use crate::owned::field;
+use crate::rule::k;
 use crate::sheet::{Key as SheetKey, Part};
 use crate::{Builder, Key, Match, tw};
 use egui::Role;
@@ -114,11 +115,11 @@ const DIVIDED: (&str, &str) = ("divided", "true");
 /// rules its rows off with `divide-y` in `border`.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::sheet::When;
-    sheet.rule(CardPart::Root, |t, _| t.py_px(8.0));
+    sheet.rule(CardPart::Root, |t| t.py_px(8.0));
     sheet.rule_when(
         CardPart::Root,
         When::always().attr(DIVIDED.0, DIVIDED.1),
-        |t, k| t.divide_y(1.0, k.border),
+        |t| t.divide_y(1.0, k::border),
     );
 }
 

@@ -13,7 +13,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `input` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -43,12 +43,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .min_w_0()
         // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(SERA, 669, "aria-invalid:border-b-destructive")
             .border_b_color(k.destructive)
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
             .pointer_events_none()
@@ -70,7 +70,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -100,14 +100,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .min_w_0()
         // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(SERA, 669, "aria-invalid:border-b-destructive")
             .border_b_color(k.destructive)
             .from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
             .border_b_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(INPUT, 10, "disabled:pointer-events-none")
             .pointer_events_none()

@@ -14,7 +14,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `checkbox` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use checkbox::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -44,7 +44,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .shrink_0()
         // registry/bases/radix/ui/checkbox.tsx:17  outline-none: nothing to do
     });
-    s.rule_when(Root, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "data-checked:bg-primary")
             .bg(k.primary)
@@ -53,41 +53,41 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(NOVA, 284, "data-checked:border-primary")
             .border_color(k.primary)
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "aria-invalid:aria-checked:border-primary")
             .border_color(k.primary)
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(NOVA, 284, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(NOVA, 284, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
             .ring(3.0, k.destructive.gamma_multiply(0.2))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(NOVA, 284, "group-has-disabled/field:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(CHECKBOX, 17, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Root, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true"), |t, k| {
         t
             .from(NOVA, 284, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
             .focus(|p| p.border_color(k.input))
     });
-    s.rule_when(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
             .focus(|p| p.border_color(k.primary))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(NOVA, 292, "[&>svg]:size-3.5")
             .children(Match::glyph(), |t| t.size(3.5))
@@ -107,7 +107,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `checkbox` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use checkbox::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -139,7 +139,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 284, "dark:bg-input/30")
             .bg(k.input.gamma_multiply(0.3))
     });
-    s.rule_when(Root, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "data-checked:bg-primary")
             .bg(k.primary)
@@ -150,12 +150,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 284, "dark:data-checked:bg-primary")
             .bg(k.primary)
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid).aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "aria-invalid:aria-checked:border-primary")
             .border_color(k.primary)
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(NOVA, 284, "aria-invalid:border-destructive")
             .border_color(k.destructive)
@@ -164,29 +164,29 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(NOVA, 284, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(NOVA, 284, "group-has-disabled/field:opacity-50")
             .opacity(Opacity::new(0.5))
             .from(CHECKBOX, 17, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Root, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true"), |t, k| {
         t
             .from(NOVA, 284, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").not_aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "group-has-[:focus-visible]/field-label:not-data-checked:border-input")
             .focus(|p| p.border_color(k.input))
     });
-    s.rule_when(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Root, When::always().attr("card", "true").aria(Aria::Checked), |t, k| {
         t
             .from(NOVA, 284, "group-has-[:focus-visible]/field-label:data-checked:border-primary")
             .focus(|p| p.border_color(k.primary))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(NOVA, 292, "[&>svg]:size-3.5")
             .children(Match::glyph(), |t| t.size(3.5))

@@ -9,7 +9,7 @@ const RHEA: &str = "registry/styles/style-rhea.css";
 /// TODO(prose): shadcn's `skeleton` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(RHEA, 1264, "bg-muted")
             .bg(k.muted)
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `skeleton` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(RHEA, 1264, "bg-muted")
             .bg(k.muted)

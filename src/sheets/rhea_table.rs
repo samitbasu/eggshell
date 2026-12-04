@@ -14,7 +14,7 @@ const TABLE: &str = "registry/bases/radix/ui/table.tsx";
 /// TODO(prose): shadcn's `table` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(RHEA, 1278, "w-full")
             .w_full()
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 1278, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Footer, |t, k| {
+    s.replace_fn(Footer, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -33,7 +33,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 1290, "font-medium")
             .font_medium()
     });
-    s.replace(Row, |t, k| {
+    s.replace_fn(Row, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -46,12 +46,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
             .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
     });
-    s.rule_when(Row, When::always().aria(Aria::Selected), |t, k| {
+    s.rule_when_fn(Row, When::always().aria(Aria::Selected), |t, k| {
         t
             .from(RHEA, 1294, "data-[state=selected]:bg-muted")
             .bg(k.muted)
     });
-    s.replace(Head, |t, k| {
+    s.replace_fn(Head, |t, k| {
         t
             .from(RHEA, 1302, "text-foreground")
             .text(k.foreground)
@@ -70,7 +70,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 1302, "[&:has([role=checkbox])]:pr-0")
             .has(Match::slot("checkbox"), |b| b.pr(0.0))
     });
-    s.replace(Cell, |t, _| {
+    s.replace_fn(Cell, |t, _| {
         t
             .from(RHEA, 1310, "p-2")
             .p(2.0)
@@ -81,7 +81,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 1310, "[&:has([role=checkbox])]:pr-0")
             .has(Match::slot("checkbox"), |b| b.pr(0.0))
     });
-    s.replace(FooterCell, |t, _| {
+    s.replace_fn(FooterCell, |t, _| {
         t
             .from(RHEA, 1310, "p-2")
             .p(2.0)
@@ -100,7 +100,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `table` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(RHEA, 1278, "w-full")
             .w_full()
@@ -108,7 +108,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 1278, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Footer, |t, k| {
+    s.replace_fn(Footer, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -119,7 +119,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 1290, "font-medium")
             .font_medium()
     });
-    s.replace(Row, |t, k| {
+    s.replace_fn(Row, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -132,12 +132,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
             .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
     });
-    s.rule_when(Row, When::always().aria(Aria::Selected), |t, k| {
+    s.rule_when_fn(Row, When::always().aria(Aria::Selected), |t, k| {
         t
             .from(RHEA, 1294, "data-[state=selected]:bg-muted")
             .bg(k.muted)
     });
-    s.replace(Head, |t, k| {
+    s.replace_fn(Head, |t, k| {
         t
             .from(RHEA, 1302, "text-foreground")
             .text(k.foreground)
@@ -156,7 +156,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 1302, "[&:has([role=checkbox])]:pr-0")
             .has(Match::slot("checkbox"), |b| b.pr(0.0))
     });
-    s.replace(Cell, |t, _| {
+    s.replace_fn(Cell, |t, _| {
         t
             .from(RHEA, 1310, "p-2")
             .p(2.0)
@@ -167,7 +167,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 1310, "[&:has([role=checkbox])]:pr-0")
             .has(Match::slot("checkbox"), |b| b.pr(0.0))
     });
-    s.replace(FooterCell, |t, _| {
+    s.replace_fn(FooterCell, |t, _| {
         t
             .from(RHEA, 1310, "p-2")
             .p(2.0)

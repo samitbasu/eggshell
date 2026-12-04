@@ -2,6 +2,7 @@
 //! and the rules written from [`TableStyle`].
 
 use crate::Aria;
+use crate::rule::k;
 use crate::sheet::{Key, Sheet, When};
 use egui::Color32;
 
@@ -115,25 +116,25 @@ impl Part {
 /// pointer, as `data-[state=selected]:` follows `hover:` in Tailwind's
 /// order. Stripes are eggshell's own: `muted/30`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Header, |t, k| {
+    sheet.rule(Part::Header, |t| {
         t.bg(Color32::TRANSPARENT)
             .border_b(1.0)
-            .border_b_color(k.border)
+            .border_b_color(k::border)
     });
-    sheet.rule(Part::Group, |t, k| t.border_b(1.0).border_b_color(k.border));
-    sheet.rule(Part::GroupCell, |t, _| {
+    sheet.rule(Part::Group, |t| t.border_b(1.0).border_b_color(k::border));
+    sheet.rule(Part::GroupCell, |t| {
         t.flex()
             .items_center()
             .px_px(GROUP_CELL_PADDING)
             .py_px(GROUP_CELL_PADDING)
             .whitespace_nowrap()
     });
-    sheet.rule_when(Part::Row, Part::last_row(), |t, _| t.border_b(0.0));
-    sheet.rule_when(Part::Row, When::always().aria(Aria::Selected), |t, k| {
-        t.hover(|p| p.bg(k.muted))
+    sheet.rule_when(Part::Row, Part::last_row(), |t| t.border_b(0.0));
+    sheet.rule_when(Part::Row, When::always().aria(Aria::Selected), |t| {
+        t.hover(|p| p.bg(k::muted))
     });
-    sheet.rule_when(Part::Row, Part::striped_row(), |t, k| {
-        t.bg(k.muted.gamma_multiply(0.3))
+    sheet.rule_when(Part::Row, Part::striped_row(), |t| {
+        t.bg(k::muted.gamma_multiply(0.3))
     });
 }
 
@@ -144,6 +145,6 @@ const GROUP_CELL_PADDING: f32 = 8.0;
 /// A table's group rows, which are eggshell's own: shadcn's footer band.
 pub(crate) fn write_group_band(sheet: &mut Sheet) {
     sheet
-        .rule(Part::Group, |t, k| t.bg(k.muted.gamma_multiply(0.5)))
-        .rule(Part::GroupCell, |t, k| t.text(k.muted_foreground));
+        .rule(Part::Group, |t| t.bg(k::muted.gamma_multiply(0.5)))
+        .rule(Part::GroupCell, |t| t.text(k::muted_foreground));
 }

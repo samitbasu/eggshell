@@ -13,7 +13,7 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `alert` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -44,14 +44,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ALERT, 5, "w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(VEGA, 50, "bg-card")
             .bg(k.card)
             .from(VEGA, 50, "text-card-foreground")
             .text(k.card_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(VEGA, 54, "text-destructive")
             .text(k.destructive)
@@ -60,19 +60,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 54, "*:data-[slot=alert-description]:text-destructive/90")
             .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
     });
-    s.replace(Title, |t, _| {
+    s.replace_fn(Title, |t, _| {
         t
             .from(VEGA, 58, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(VEGA, 62, "text-muted-foreground")
             .text(k.muted_foreground)
             .from(VEGA, 62, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Action, |t, _| {
+    s.replace_fn(Action, |t, _| {
         t
             .from(VEGA, 66, "absolute")
             .absolute()
@@ -102,7 +102,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -133,14 +133,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ALERT, 5, "w-full")
             .w_full()
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(VEGA, 50, "bg-card")
             .bg(k.card)
             .from(VEGA, 50, "text-card-foreground")
             .text(k.card_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(VEGA, 54, "text-destructive")
             .text(k.destructive)
@@ -149,19 +149,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 54, "*:data-[slot=alert-description]:text-destructive/90")
             .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
     });
-    s.replace(Title, |t, _| {
+    s.replace_fn(Title, |t, _| {
         t
             .from(VEGA, 58, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(VEGA, 62, "text-muted-foreground")
             .text(k.muted_foreground)
             .from(VEGA, 62, "text-sm")
             .text_step(k.text.sm)
     });
-    s.replace(Action, |t, _| {
+    s.replace_fn(Action, |t, _| {
         t
             .from(VEGA, 66, "absolute")
             .absolute()

@@ -10,7 +10,7 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `dialog` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 468, "bg-popover")
             .bg(k.popover)
@@ -36,7 +36,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, _| {
+    s.replace_fn(Close, |t, _| {
         t
             .from(VEGA, 472, "absolute")
             .absolute()
@@ -45,7 +45,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 472, "right-4")
             .right(4.0)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(VEGA, 476, "gap-2")
             .gap(2.0)
@@ -54,7 +54,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(VEGA, 480, "gap-2")
             .gap(2.0)
@@ -69,14 +69,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, _| {
+    s.replace_fn(Title, |t, _| {
         t
             .from(VEGA, 484, "leading-none")
             .leading_none()
             .from(VEGA, 484, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(VEGA, 488, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -104,7 +104,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 468, "bg-popover")
             .bg(k.popover)
@@ -130,7 +130,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     });
-    s.replace(Close, |t, _| {
+    s.replace_fn(Close, |t, _| {
         t
             .from(VEGA, 472, "absolute")
             .absolute()
@@ -139,7 +139,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 472, "right-4")
             .right(4.0)
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(VEGA, 476, "gap-2")
             .gap(2.0)
@@ -148,7 +148,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 90, "flex-col")
             .flex_col()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(VEGA, 480, "gap-2")
             .gap(2.0)
@@ -163,14 +163,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DIALOG, 108, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, _| {
+    s.replace_fn(Title, |t, _| {
         t
             .from(VEGA, 484, "leading-none")
             .leading_none()
             .from(VEGA, 484, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(VEGA, 488, "text-muted-foreground")
             .text(k.muted_foreground)

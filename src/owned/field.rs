@@ -9,6 +9,7 @@
 //! `cn-field*` replace them.
 
 use crate::contract::{CheckboxStyle, RadioStyle, Size, SwitchStyle};
+use crate::rule::k;
 use crate::sheet::Part as _;
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::{Tokens, size};
@@ -127,15 +128,16 @@ pub(crate) fn choice_keys(size: Size, mark: Mark, enablement: Enablement) -> Vec
 /// says so of its fields), it fills the line, as shadcn's `Field` does. A size the controls' rules leave out keeps
 /// its section's metrics: shadcn's checkbox and radio have one size, and
 /// its switch two.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(
     sheet: &mut Sheet,
     (checkbox, radio, switch): (&CheckboxStyle, &RadioStyle, &SwitchStyle),
 ) {
-    sheet.rule(radio::Part::Indicator, |t, _| t.size_full());
-    sheet.rule(checkbox::Part::Indicator, |t, _| centered(t.size_full()));
-    sheet.rule(Part::Root, |t, _| t.w_auto());
+    sheet.rule(radio::Part::Indicator, |t| t.size_full());
+    sheet.rule_fn(checkbox::Part::Indicator, |t, _| centered(t.size_full()));
+    sheet.rule(Part::Root, |t| t.w_auto());
     let card = When::always().attr(CARD.0, CARD.1);
-    sheet.rule_when(Part::Label, card, |t, _| {
+    sheet.rule_when(Part::Label, card, |t| {
         ["checkbox", "radio-group-item"]
             .into_iter()
             .fold(t, |t, control| {
@@ -143,33 +145,33 @@ pub(crate) fn write_exceptions(
             })
             .children(Match::slot(Part::Root.slot()), |f| f.w_full())
     });
-    sheet.rule(radio::Part::IndicatorIcon, |t, _| t.relative());
+    sheet.rule(radio::Part::IndicatorIcon, |t| t.relative());
     let default = checkbox.sizes.default_key();
     // The default size keeps the generated look; naming it says so.
     for part in [checkbox::Part::Root, checkbox::Part::Indicator] {
-        sheet.rule_when(part, When::always().size(default), |t, _| t);
+        sheet.rule_when(part, When::always().size(default), |t| t);
     }
     for size in checkbox.sizes.keys().filter(|size| *size != default) {
         let when = When::always().size(size);
-        sheet.rule_when(checkbox::Part::Root, when, move |t, k| {
+        sheet.rule_when_fn(checkbox::Part::Root, when, move |t, k| {
             let m = checkbox_box(k, size);
             t.size_px(m.side).rounded_px(f32::from(m.radius))
         });
-        sheet.rule_when(checkbox::Part::Indicator, when, move |t, k| {
+        sheet.rule_when_fn(checkbox::Part::Indicator, when, move |t, k| {
             let m = checkbox_box(k, size);
             t.children(Match::glyph(), |g| g.size_px(m.glyph))
         });
     }
     let default = radio.sizes.default_key();
     for part in [radio::Part::Item, radio::Part::IndicatorIcon] {
-        sheet.rule_when(part, When::always().size(default), |t, _| t);
+        sheet.rule_when(part, When::always().size(default), |t| t);
     }
     for size in radio.sizes.keys().filter(|size| *size != default) {
         let when = When::always().size(size);
-        sheet.rule_when(radio::Part::Item, when, move |t, k| {
+        sheet.rule_when_fn(radio::Part::Item, when, move |t, k| {
             t.size_px(radio_circle(k, size).0)
         });
-        sheet.rule_when(radio::Part::IndicatorIcon, when, move |t, k| {
+        sheet.rule_when_fn(radio::Part::IndicatorIcon, when, move |t, k| {
             t.size_px(radio_circle(k, size).1)
         });
     }
@@ -181,7 +183,7 @@ pub(crate) fn write_exceptions(
             continue;
         }
         let when = When::always().size(size);
-        sheet.rule_when(switch::Part::Root, when, move |t, k| {
+        sheet.rule_when_fn(switch::Part::Root, when, move |t, k| {
             let track = switch_track(k, size);
             t.w_px(track.x).h_px(track.y)
         });
@@ -190,7 +192,7 @@ pub(crate) fn write_exceptions(
                 Mark::Off => when.not_aria(Aria::Checked),
                 Mark::On => when.aria(Aria::Checked),
             };
-            sheet.rule_when(switch::Part::Thumb, when, move |t, k| {
+            sheet.rule_when_fn(switch::Part::Thumb, when, move |t, k| {
                 t.size_px(switch_thumb(k, size))
             });
         }
@@ -254,10 +256,10 @@ fn switch_thumb(k: &Tokens, size: Size) -> f32 {
 /// field.tsx, a choice card's label in the dark theme:
 /// `dark:has-data-checked:bg-primary/10 dark:has-data-checked:border-primary/20`.
 pub(crate) fn write_dark_card_label(sheet: &mut Sheet) {
-    sheet.rule(Part::Label, |t, k| {
+    sheet.rule(Part::Label, |t| {
         t.has(Match::aria(Aria::Checked), |b| {
-            b.bg(k.primary.gamma_multiply(0.1))
-                .border_color(k.primary.gamma_multiply(0.2))
+            b.bg(k::primary.gamma_multiply(0.1))
+                .border_color(k::primary.gamma_multiply(0.2))
         })
     });
 }

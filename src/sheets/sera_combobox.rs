@@ -14,7 +14,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 /// TODO(prose): shadcn's `combobox` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -60,12 +60,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 78, "w-auto")
             .w_auto()
     });
-    s.replace(Trigger, |t, _| {
+    s.replace_fn(Trigger, |t, _| {
         t
             .from(SERA, 328, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(SERA, 332, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -74,12 +74,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 40, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(ClearIcon, |t, _| {
+    s.replace_fn(ClearIcon, |t, _| {
         t
             .from(COMBOBOX, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 288, "bg-popover")
             .bg(k.popover)
@@ -114,19 +114,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 130, "relative")
             .relative()
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(SERA, 316, "no-scrollbar")
             .scrollbar_none()
             .from(SERA, 316, "p-1.5")
             .p(1.5)
     });
-    s.rule_when(List, When::always().attr("empty", "true"), |t, _| {
+    s.rule_when_fn(List, When::always().attr("empty", "true"), |t, _| {
         t
             .from(SERA, 316, "data-empty:p-0")
             .p(0.0)
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(SERA, 300, "data-highlighted:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -162,14 +162,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(COMBOBOX, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(COMBOBOX, 162, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(SERA, 308, "pointer-events-none")
             .pointer_events_none()
@@ -186,12 +186,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 308, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(COMBOBOX, 177, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(SERA, 296, "px-3")
             .px(3.0)
@@ -208,7 +208,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SERA, 296, "text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(SERA, 312, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -266,7 +266,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace(Input, |t, k| {
+    s.replace_fn(Input, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -314,12 +314,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
             .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
     });
-    s.replace(Trigger, |t, _| {
+    s.replace_fn(Trigger, |t, _| {
         t
             .from(SERA, 328, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(SERA, 332, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -328,12 +328,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMBOBOX, 40, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(ClearIcon, |t, _| {
+    s.replace_fn(ClearIcon, |t, _| {
         t
             .from(COMBOBOX, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(SERA, 288, "bg-popover")
             .bg(k.popover)
@@ -368,19 +368,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMBOBOX, 130, "relative")
             .relative()
     });
-    s.replace(List, |t, _| {
+    s.replace_fn(List, |t, _| {
         t
             .from(SERA, 316, "no-scrollbar")
             .scrollbar_none()
             .from(SERA, 316, "p-1.5")
             .p(1.5)
     });
-    s.rule_when(List, When::always().attr("empty", "true"), |t, _| {
+    s.rule_when_fn(List, When::always().attr("empty", "true"), |t, _| {
         t
             .from(SERA, 316, "data-empty:p-0")
             .p(0.0)
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(SERA, 300, "data-highlighted:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -416,14 +416,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(COMBOBOX, 162, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(COMBOBOX, 162, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(SERA, 308, "pointer-events-none")
             .pointer_events_none()
@@ -440,12 +440,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 308, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(COMBOBOX, 177, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(SERA, 296, "px-3")
             .px(3.0)
@@ -462,7 +462,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SERA, 296, "text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.replace(Empty, |t, k| {
+    s.replace_fn(Empty, |t, k| {
         t
             .from(SERA, 312, "text-muted-foreground")
             .text(k.muted_foreground)
