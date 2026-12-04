@@ -2,28 +2,27 @@
 //! (`registry/bases/radix/ui/spinner.tsx`, `registry/styles/style-vega.css`). Do not edit.
 
 use crate::owned::spinner;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const SPINNER: &str = "registry/bases/radix/ui/spinner.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(SPINNER, 16, "size-4")
+        .size(4.0)
+};
 
 /// TODO(prose): shadcn's `spinner` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use spinner::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(SPINNER, 16, "size-4")
-            .size(4.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/spinner.tsx:16  animate-spin (no `Tw` method for `animate-spin`)
 }
 
 /// TODO(prose): shadcn's `spinner` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use spinner::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(SPINNER, 16, "size-4")
-            .size(4.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/spinner.tsx:16  animate-spin (no `Tw` method for `animate-spin`)
 }

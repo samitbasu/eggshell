@@ -3,103 +3,146 @@
 
 use egui::Color32;
 use crate::owned::radio;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const RADIO_GROUP: &str = "registry/bases/radix/ui/radio-group.tsx";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(LUMA, 38, "grid")
+        .grid()
+    from(LUMA, 38, "gap-3")
+        .gap(3.0)
+    from(RADIO_GROUP, 14, "w-full")
+        .w_full()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 42, "bg-input/90")
+        .bg(k.input.gamma_multiply(0.9))
+    from(LUMA, 42, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(LUMA, 42, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(LUMA, 42, "focus-visible:ring-ring/30 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+    from(LUMA, 42, "flex")
+        .flex()
+    from(LUMA, 42, "size-4")
+        .size(4.0)
+    from(LUMA, 42, "rounded-full")
+        .rounded_full()
+    from(LUMA, 42, "border")
+        .border(1.0)
+    from(RADIO_GROUP, 28, "relative")
+        .relative()
+    from(RADIO_GROUP, 28, "aspect-square")
+        .aspect_square()
+    from(RADIO_GROUP, 28, "shrink-0")
+        .shrink_0()
+    from(RADIO_GROUP, 28, "border")
+        .border(1.0)
+    // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
+};
+
+static ITEM_2_LIGHT: Table = rule_table! {
+    from(LUMA, 42, "data-checked:bg-primary")
+        .bg(k.primary)
+    from(LUMA, 42, "data-checked:text-primary-foreground")
+        .text(k.primary_foreground)
+};
+
+static ITEM_2_DARK: Table = rule_table! {
+    from(LUMA, 42, "data-checked:bg-primary")
+        .bg(k.primary)
+    from(LUMA, 42, "data-checked:text-primary-foreground")
+        .text(k.primary_foreground)
+    from(LUMA, 42, "dark:data-checked:bg-primary")
+        .bg(k.primary)
+};
+
+static ITEM_3_LIGHT: Table = rule_table! {
+    from(LUMA, 42, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(LUMA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
+        .ring(3.0, k.destructive.gamma_multiply(0.2))
+};
+
+static ITEM_3_DARK: Table = rule_table! {
+    from(LUMA, 42, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(LUMA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
+        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(LUMA, 42, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ITEM_4: Table = rule_table! {
+    from(LUMA, 42, "group-has-[:focus-visible]/field-label:ring-0")
+        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+    from(LUMA, 42, "group-has-[:focus-visible]/field-label:border-transparent")
+        .focus(|p| p.border_color(Color32::TRANSPARENT))
+};
+
+static ITEM_5: Table = rule_table! {
+    from(RADIO_GROUP, 28, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static INDICATOR_1: Table = rule_table! {
+    from(LUMA, 50, "flex")
+        .flex()
+    from(LUMA, 50, "size-4")
+        .size(4.0)
+    from(LUMA, 50, "items-center")
+        .items_center()
+    from(LUMA, 50, "justify-center")
+        .justify_center()
+};
+
+static INDICATOR_ICON_1_LIGHT: Table = rule_table! {
+    from(LUMA, 54, "bg-primary-foreground")
+        .bg(k.primary_foreground)
+    from(LUMA, 54, "absolute")
+        .absolute()
+    from(LUMA, 54, "size-2")
+        .size(2.0)
+    from(LUMA, 54, "rounded-full")
+        .rounded_full()
+};
+
+static INDICATOR_ICON_1_DARK: Table = rule_table! {
+    from(LUMA, 54, "bg-primary-foreground")
+        .bg(k.primary_foreground)
+    from(LUMA, 54, "absolute")
+        .absolute()
+    from(LUMA, 54, "size-2")
+        .size(2.0)
+    from(LUMA, 54, "rounded-full")
+        .rounded_full()
+    from(LUMA, 54, "dark:size-2.5")
+        .size(2.5)
+};
 
 /// TODO(prose): shadcn's `radio-group` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(LUMA, 38, "grid")
-            .grid()
-            .from(LUMA, 38, "gap-3")
-            .gap(3.0)
-            .from(RADIO_GROUP, 14, "w-full")
-            .w_full()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 42, "bg-input/90")
-            .bg(k.input.gamma_multiply(0.9))
-            .from(LUMA, 42, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(LUMA, 42, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LUMA, 42, "focus-visible:ring-ring/30 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 42, "flex")
-            .flex()
-            .from(LUMA, 42, "size-4")
-            .size(4.0)
-            .from(LUMA, 42, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 42, "border")
-            .border(1.0)
-            .from(RADIO_GROUP, 28, "relative")
-            .relative()
-            .from(RADIO_GROUP, 28, "aspect-square")
-            .aspect_square()
-            .from(RADIO_GROUP, 28, "shrink-0")
-            .shrink_0()
-            .from(RADIO_GROUP, 28, "border")
-            .border(1.0)
-        // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(LUMA, 42, "data-checked:bg-primary")
-            .bg(k.primary)
-            .from(LUMA, 42, "data-checked:text-primary-foreground")
-            .text(k.primary_foreground)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(LUMA, 42, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(LUMA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-            .ring(3.0, k.destructive.gamma_multiply(0.2))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(LUMA, 42, "group-has-[:focus-visible]/field-label:ring-0")
-            .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 42, "group-has-[:focus-visible]/field-label:border-transparent")
-            .focus(|p| p.border_color(Color32::TRANSPARENT))
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(RADIO_GROUP, 28, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Indicator, |t, _| {
-        t
-            .from(LUMA, 50, "flex")
-            .flex()
-            .from(LUMA, 50, "size-4")
-            .size(4.0)
-            .from(LUMA, 50, "items-center")
-            .items_center()
-            .from(LUMA, 50, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(IndicatorIcon, |t, k| {
-        t
-            .from(LUMA, 54, "bg-primary-foreground")
-            .bg(k.primary_foreground)
-            .from(LUMA, 54, "absolute")
-            .absolute()
-            .from(LUMA, 54, "size-2")
-            .size(2.0)
-            .from(LUMA, 54, "rounded-full")
-            .rounded_full()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_3_LIGHT);
+    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_4);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_5);
+    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1_LIGHT);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)
@@ -114,99 +157,14 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `radio-group` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(LUMA, 38, "grid")
-            .grid()
-            .from(LUMA, 38, "gap-3")
-            .gap(3.0)
-            .from(RADIO_GROUP, 14, "w-full")
-            .w_full()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 42, "bg-input/90")
-            .bg(k.input.gamma_multiply(0.9))
-            .from(LUMA, 42, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(LUMA, 42, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LUMA, 42, "focus-visible:ring-ring/30 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 42, "flex")
-            .flex()
-            .from(LUMA, 42, "size-4")
-            .size(4.0)
-            .from(LUMA, 42, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 42, "border")
-            .border(1.0)
-            .from(RADIO_GROUP, 28, "relative")
-            .relative()
-            .from(RADIO_GROUP, 28, "aspect-square")
-            .aspect_square()
-            .from(RADIO_GROUP, 28, "shrink-0")
-            .shrink_0()
-            .from(RADIO_GROUP, 28, "border")
-            .border(1.0)
-        // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
-        t
-            .from(LUMA, 42, "data-checked:bg-primary")
-            .bg(k.primary)
-            .from(LUMA, 42, "data-checked:text-primary-foreground")
-            .text(k.primary_foreground)
-            .from(LUMA, 42, "dark:data-checked:bg-primary")
-            .bg(k.primary)
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(LUMA, 42, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(LUMA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-            .ring(3.0, k.destructive.gamma_multiply(0.4))
-            .from(LUMA, 42, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(LUMA, 42, "group-has-[:focus-visible]/field-label:ring-0")
-            .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 42, "group-has-[:focus-visible]/field-label:border-transparent")
-            .focus(|p| p.border_color(Color32::TRANSPARENT))
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(RADIO_GROUP, 28, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(Indicator, |t, _| {
-        t
-            .from(LUMA, 50, "flex")
-            .flex()
-            .from(LUMA, 50, "size-4")
-            .size(4.0)
-            .from(LUMA, 50, "items-center")
-            .items_center()
-            .from(LUMA, 50, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(IndicatorIcon, |t, k| {
-        t
-            .from(LUMA, 54, "bg-primary-foreground")
-            .bg(k.primary_foreground)
-            .from(LUMA, 54, "absolute")
-            .absolute()
-            .from(LUMA, 54, "size-2")
-            .size(2.0)
-            .from(LUMA, 54, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 54, "dark:size-2.5")
-            .size(2.5)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_3_DARK);
+    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_4);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_5);
+    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1_DARK);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)

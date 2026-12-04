@@ -18,11 +18,11 @@ impl Opacity {
     pub const OPAQUE: Self = Self(1.0);
 
     /// Clamps `value` to `0.0..=1.0`; NaN becomes [`Opacity::TRANSPARENT`].
-    pub fn new(value: f32) -> Self {
+    pub const fn new(value: f32) -> Self {
         if value.is_nan() {
             Self::TRANSPARENT
         } else {
-            Self(clamp(value, 0.0, 1.0))
+            Self(value.max(0.0).min(1.0))
         }
     }
 }

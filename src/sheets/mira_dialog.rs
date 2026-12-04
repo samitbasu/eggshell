@@ -2,83 +2,92 @@
 //! (`registry/bases/radix/ui/dialog.tsx`, `registry/styles/style-mira.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
+#[cfg(debug_assertions)]
 const MIRA: &str = "registry/styles/style-mira.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(MIRA, 468, "bg-popover")
+        .bg(k.popover)
+    from(MIRA, 468, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MIRA, 468, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MIRA, 468, "grid")
+        .grid()
+    from(MIRA, 468, "gap-4")
+        .gap(4.0)
+    from(MIRA, 468, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(MIRA, 468, "p-4")
+        .p(4.0)
+    from(MIRA, 468, "sm:max-w-sm")
+        .max_w_px(384.0)
+    from(DIALOG, 61, "z-50")
+        .z(50)
+    from(DIALOG, 61, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
+};
+
+static CLOSE_1: Table = rule_table! {
+    from(MIRA, 472, "absolute")
+        .absolute()
+    from(MIRA, 472, "top-2")
+        .top(2.0)
+    from(MIRA, 472, "right-2")
+        .right(2.0)
+};
+
+static HEADER_1: Table = rule_table! {
+    from(MIRA, 476, "gap-1")
+        .gap(1.0)
+    from(DIALOG, 90, "flex")
+        .flex()
+    from(DIALOG, 90, "flex-col")
+        .flex_col()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(MIRA, 480, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 108, "flex")
+        .flex()
+    from(DIALOG, 108, "flex-col-reverse")
+        .flex_col_reverse()
+    from(DIALOG, 108, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 108, "sm:flex-row")
+        .flex_row()
+    from(DIALOG, 108, "sm:justify-end")
+        .justify_end()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(MIRA, 484, "text-sm")
+        .text_step(k.text.sm)
+    from(MIRA, 484, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(MIRA, 488, "text-muted-foreground")
+        .text(k.muted_foreground)
+};
 
 /// TODO(prose): shadcn's `dialog` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(MIRA, 468, "bg-popover")
-            .bg(k.popover)
-            .from(MIRA, 468, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MIRA, 468, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(MIRA, 468, "grid")
-            .grid()
-            .from(MIRA, 468, "gap-4")
-            .gap(4.0)
-            .from(MIRA, 468, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MIRA, 468, "p-4")
-            .p(4.0)
-            .from(MIRA, 468, "sm:max-w-sm")
-            .max_w_px(384.0)
-            .from(DIALOG, 61, "z-50")
-            .z(50)
-            .from(DIALOG, 61, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
-    });
-    s.replace_fn(Close, |t, _| {
-        t
-            .from(MIRA, 472, "absolute")
-            .absolute()
-            .from(MIRA, 472, "top-2")
-            .top(2.0)
-            .from(MIRA, 472, "right-2")
-            .right(2.0)
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(MIRA, 476, "gap-1")
-            .gap(1.0)
-            .from(DIALOG, 90, "flex")
-            .flex()
-            .from(DIALOG, 90, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(MIRA, 480, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "flex")
-            .flex()
-            .from(DIALOG, 108, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(DIALOG, 108, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "sm:flex-row")
-            .flex_row()
-            .from(DIALOG, 108, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(MIRA, 484, "text-sm")
-            .text_step(k.text.sm)
-            .from(MIRA, 484, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(MIRA, 488, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -102,75 +111,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(MIRA, 468, "bg-popover")
-            .bg(k.popover)
-            .from(MIRA, 468, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MIRA, 468, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(MIRA, 468, "grid")
-            .grid()
-            .from(MIRA, 468, "gap-4")
-            .gap(4.0)
-            .from(MIRA, 468, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MIRA, 468, "p-4")
-            .p(4.0)
-            .from(MIRA, 468, "sm:max-w-sm")
-            .max_w_px(384.0)
-            .from(DIALOG, 61, "z-50")
-            .z(50)
-            .from(DIALOG, 61, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
-    });
-    s.replace_fn(Close, |t, _| {
-        t
-            .from(MIRA, 472, "absolute")
-            .absolute()
-            .from(MIRA, 472, "top-2")
-            .top(2.0)
-            .from(MIRA, 472, "right-2")
-            .right(2.0)
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(MIRA, 476, "gap-1")
-            .gap(1.0)
-            .from(DIALOG, 90, "flex")
-            .flex()
-            .from(DIALOG, 90, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(MIRA, 480, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "flex")
-            .flex()
-            .from(DIALOG, 108, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(DIALOG, 108, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "sm:flex-row")
-            .flex_row()
-            .from(DIALOG, 108, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(MIRA, 484, "text-sm")
-            .text_step(k.text.sm)
-            .from(MIRA, 484, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(MIRA, 488, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

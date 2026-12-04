@@ -2,35 +2,39 @@
 //! (`registry/bases/radix/ui/card.tsx`, `registry/styles/style-vega.css`). Do not edit.
 
 use crate::owned::form;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
+#[cfg(debug_assertions)]
 const VEGA: &str = "registry/styles/style-vega.css";
+
+static ROOT_1: Table = rule_table! {
+    from(VEGA, 241, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(VEGA, 241, "bg-card")
+        .bg(k.card)
+    from(VEGA, 241, "text-card-foreground")
+        .text(k.card_foreground)
+    from(VEGA, 241, "overflow-hidden")
+        .overflow_hidden()
+    from(VEGA, 241, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(VEGA, 241, "text-sm")
+        .text_step(k.text.sm)
+    from(VEGA, 241, "shadow-xs")
+        .shadow(k.shadow_xs)
+    from(CARD, 13, "flex")
+        .flex()
+    from(CARD, 13, "flex-col")
+        .flex_col()
+};
 
 /// TODO(prose): shadcn's `card` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(VEGA, 241, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(VEGA, 241, "bg-card")
-            .bg(k.card)
-            .from(VEGA, 241, "text-card-foreground")
-            .text(k.card_foreground)
-            .from(VEGA, 241, "overflow-hidden")
-            .overflow_hidden()
-            .from(VEGA, 241, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(VEGA, 241, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 241, "shadow-xs")
-            .shadow(k.shadow_xs)
-            .from(CARD, 13, "flex")
-            .flex()
-            .from(CARD, 13, "flex-col")
-            .flex_col()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/styles/style-vega.css:241  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-vega.css:241  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-vega.css:241  [--card-spacing:--spacing(6)] (arbitrary value `[--card-spacing:--spacing(6)]`)
@@ -43,27 +47,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(VEGA, 241, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(VEGA, 241, "bg-card")
-            .bg(k.card)
-            .from(VEGA, 241, "text-card-foreground")
-            .text(k.card_foreground)
-            .from(VEGA, 241, "overflow-hidden")
-            .overflow_hidden()
-            .from(VEGA, 241, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(VEGA, 241, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 241, "shadow-xs")
-            .shadow(k.shadow_xs)
-            .from(CARD, 13, "flex")
-            .flex()
-            .from(CARD, 13, "flex-col")
-            .flex_col()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/styles/style-vega.css:241  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-vega.css:241  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-vega.css:241  [--card-spacing:--spacing(6)] (arbitrary value `[--card-spacing:--spacing(6)]`)

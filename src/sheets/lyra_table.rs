@@ -4,94 +4,105 @@
 use std::time::Duration;
 
 use crate::owned::table;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match};
 
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const TABLE: &str = "registry/bases/radix/ui/table.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(LYRA, 1247, "w-full")
+        .w_full()
+    // registry/styles/style-lyra.css:1247  caption-bottom: nothing to do
+    from(LYRA, 1247, "text-xs")
+        .text_step(k.text.xs)
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LYRA, 1259, "bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+    from(LYRA, 1259, "border-t")
+        .border_t(1.0)
+    from(LYRA, 1259, "font-medium")
+        .font_medium()
+};
+
+static ROW_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LYRA, 1263, "hover:bg-muted/50")
+        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+    from(LYRA, 1263, "border-b")
+        .border_b(1.0)
+    from(LYRA, 1263, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(TABLE, 52, "has-aria-expanded:bg-muted/50")
+        .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
+};
+
+static ROW_2: Table = rule_table! {
+    from(LYRA, 1263, "data-[state=selected]:bg-muted")
+        .bg(k.muted)
+};
+
+static HEAD_1: Table = rule_table! {
+    from(LYRA, 1271, "text-foreground")
+        .text(k.foreground)
+    from(LYRA, 1271, "h-10")
+        .h(10.0)
+    from(LYRA, 1271, "px-2")
+        .px(2.0)
+    from(LYRA, 1271, "text-left")
+        .text_left()
+    from(LYRA, 1271, "align-middle")
+        .flex().items_center()
+    from(LYRA, 1271, "font-medium")
+        .font_medium()
+    from(LYRA, 1271, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(LYRA, 1271, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
+
+static CELL_1: Table = rule_table! {
+    from(LYRA, 1279, "p-2")
+        .p(2.0)
+    from(LYRA, 1279, "align-middle")
+        .flex().items_center()
+    from(LYRA, 1279, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(LYRA, 1279, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
+
+static FOOTER_CELL_1: Table = rule_table! {
+    from(LYRA, 1279, "p-2")
+        .p(2.0)
+    from(LYRA, 1279, "align-middle")
+        .flex().items_center()
+    from(LYRA, 1279, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(LYRA, 1279, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
 
 /// TODO(prose): shadcn's `table` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(LYRA, 1247, "w-full")
-            .w_full()
-        // registry/styles/style-lyra.css:1247  caption-bottom: nothing to do
-            .from(LYRA, 1247, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.replace_fn(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 1259, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(LYRA, 1259, "border-t")
-            .border_t(1.0)
-            .from(LYRA, 1259, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Row, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 1263, "hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-            .from(LYRA, 1263, "border-b")
-            .border_b(1.0)
-            .from(LYRA, 1263, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-            .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Row, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(LYRA, 1263, "data-[state=selected]:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Head, |t, k| {
-        t
-            .from(LYRA, 1271, "text-foreground")
-            .text(k.foreground)
-            .from(LYRA, 1271, "h-10")
-            .h(10.0)
-            .from(LYRA, 1271, "px-2")
-            .px(2.0)
-            .from(LYRA, 1271, "text-left")
-            .text_left()
-            .from(LYRA, 1271, "align-middle")
-            .flex().items_center()
-            .from(LYRA, 1271, "font-medium")
-            .font_medium()
-            .from(LYRA, 1271, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LYRA, 1271, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(Cell, |t, _| {
-        t
-            .from(LYRA, 1279, "p-2")
-            .p(2.0)
-            .from(LYRA, 1279, "align-middle")
-            .flex().items_center()
-            .from(LYRA, 1279, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LYRA, 1279, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(FooterCell, |t, _| {
-        t
-            .from(LYRA, 1279, "p-2")
-            .p(2.0)
-            .from(LYRA, 1279, "align-middle")
-            .flex().items_center()
-            .from(LYRA, 1279, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LYRA, 1279, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
+    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-lyra.css:1251  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-lyra.css:1255  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-lyra.css:1259  [&>tr]:last:border-b-0 (variant `[&>tr]:`)
@@ -100,84 +111,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `table` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(LYRA, 1247, "w-full")
-            .w_full()
-        // registry/styles/style-lyra.css:1247  caption-bottom: nothing to do
-            .from(LYRA, 1247, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.replace_fn(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 1259, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(LYRA, 1259, "border-t")
-            .border_t(1.0)
-            .from(LYRA, 1259, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Row, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 1263, "hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-            .from(LYRA, 1263, "border-b")
-            .border_b(1.0)
-            .from(LYRA, 1263, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-            .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Row, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(LYRA, 1263, "data-[state=selected]:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Head, |t, k| {
-        t
-            .from(LYRA, 1271, "text-foreground")
-            .text(k.foreground)
-            .from(LYRA, 1271, "h-10")
-            .h(10.0)
-            .from(LYRA, 1271, "px-2")
-            .px(2.0)
-            .from(LYRA, 1271, "text-left")
-            .text_left()
-            .from(LYRA, 1271, "align-middle")
-            .flex().items_center()
-            .from(LYRA, 1271, "font-medium")
-            .font_medium()
-            .from(LYRA, 1271, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LYRA, 1271, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(Cell, |t, _| {
-        t
-            .from(LYRA, 1279, "p-2")
-            .p(2.0)
-            .from(LYRA, 1279, "align-middle")
-            .flex().items_center()
-            .from(LYRA, 1279, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LYRA, 1279, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace_fn(FooterCell, |t, _| {
-        t
-            .from(LYRA, 1279, "p-2")
-            .p(2.0)
-            .from(LYRA, 1279, "align-middle")
-            .flex().items_center()
-            .from(LYRA, 1279, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(LYRA, 1279, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
+    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-lyra.css:1251  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-lyra.css:1255  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-lyra.css:1259  [&>tr]:last:border-b-0 (variant `[&>tr]:`)

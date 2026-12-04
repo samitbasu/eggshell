@@ -2,35 +2,60 @@
 //! (`registry/bases/radix/ui/card.tsx`, `registry/styles/style-rhea.css`). Do not edit.
 
 use crate::owned::form;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
+#[cfg(debug_assertions)]
 const RHEA: &str = "registry/styles/style-rhea.css";
+
+static ROOT_1_LIGHT: Table = rule_table! {
+    from(RHEA, 439, "bg-card")
+        .bg(k.card)
+    from(RHEA, 439, "text-card-foreground")
+        .text(k.card_foreground)
+    from(RHEA, 439, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 439, "overflow-hidden")
+        .overflow_hidden()
+    from(RHEA, 439, "rounded-[min(var(--radius-4xl),24px)]")
+        .rounded_px(k.radius.xl4().min(24.0))
+    from(RHEA, 439, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 439, "shadow-sm")
+        .shadow(k.shadow_sm)
+    from(CARD, 13, "flex")
+        .flex()
+    from(CARD, 13, "flex-col")
+        .flex_col()
+};
+
+static ROOT_1_DARK: Table = rule_table! {
+    from(RHEA, 439, "bg-card")
+        .bg(k.card)
+    from(RHEA, 439, "text-card-foreground")
+        .text(k.card_foreground)
+    from(RHEA, 439, "ring-foreground/5 ring-1 dark:ring-foreground/10")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 439, "overflow-hidden")
+        .overflow_hidden()
+    from(RHEA, 439, "rounded-[min(var(--radius-4xl),24px)]")
+        .rounded_px(k.radius.xl4().min(24.0))
+    from(RHEA, 439, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 439, "shadow-sm")
+        .shadow(k.shadow_sm)
+    from(CARD, 13, "flex")
+        .flex()
+    from(CARD, 13, "flex-col")
+        .flex_col()
+};
 
 /// TODO(prose): shadcn's `card` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(RHEA, 439, "bg-card")
-            .bg(k.card)
-            .from(RHEA, 439, "text-card-foreground")
-            .text(k.card_foreground)
-            .from(RHEA, 439, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(RHEA, 439, "overflow-hidden")
-            .overflow_hidden()
-            .from(RHEA, 439, "rounded-[min(var(--radius-4xl),24px)]")
-            .rounded_px(k.radius.xl4().min(24.0))
-            .from(RHEA, 439, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 439, "shadow-sm")
-            .shadow(k.shadow_sm)
-            .from(CARD, 13, "flex")
-            .flex()
-            .from(CARD, 13, "flex-col")
-            .flex_col()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_LIGHT);
     // unmapped: registry/styles/style-rhea.css:439  *:[img:first-child]:rounded-t-[min(var(--radius-4xl),24px)] (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-rhea.css:439  *:[img:last-child]:rounded-b-[min(var(--radius-4xl),24px)] (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-rhea.css:439  [--card-spacing:--spacing(5)] (arbitrary value `[--card-spacing:--spacing(5)]`)
@@ -43,27 +68,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(RHEA, 439, "bg-card")
-            .bg(k.card)
-            .from(RHEA, 439, "text-card-foreground")
-            .text(k.card_foreground)
-            .from(RHEA, 439, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(RHEA, 439, "overflow-hidden")
-            .overflow_hidden()
-            .from(RHEA, 439, "rounded-[min(var(--radius-4xl),24px)]")
-            .rounded_px(k.radius.xl4().min(24.0))
-            .from(RHEA, 439, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 439, "shadow-sm")
-            .shadow(k.shadow_sm)
-            .from(CARD, 13, "flex")
-            .flex()
-            .from(CARD, 13, "flex-col")
-            .flex_col()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_DARK);
     // unmapped: registry/styles/style-rhea.css:439  *:[img:first-child]:rounded-t-[min(var(--radius-4xl),24px)] (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-rhea.css:439  *:[img:last-child]:rounded-b-[min(var(--radius-4xl),24px)] (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-rhea.css:439  [--card-spacing:--spacing(5)] (arbitrary value `[--card-spacing:--spacing(5)]`)

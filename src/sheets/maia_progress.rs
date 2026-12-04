@@ -2,55 +2,41 @@
 //! (`registry/bases/radix/ui/progress.tsx`, `registry/styles/style-maia.css`). Do not edit.
 
 use crate::owned::progress;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+#[cfg(debug_assertions)]
 const PROGRESS: &str = "registry/bases/radix/ui/progress.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(MAIA, 949, "bg-muted")
+        .bg(k.muted)
+    from(MAIA, 949, "h-3")
+        .h(3.0)
+    from(MAIA, 949, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(PROGRESS, 16, "relative")
+        .relative()
+    from(PROGRESS, 16, "flex")
+        .flex()
+    from(PROGRESS, 16, "w-full")
+        .w_full()
+    from(PROGRESS, 16, "items-center")
+        .items_center()
+    from(PROGRESS, 16, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
 
 /// TODO(prose): shadcn's `progress` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(MAIA, 949, "bg-muted")
-            .bg(k.muted)
-            .from(MAIA, 949, "h-3")
-            .h(3.0)
-            .from(MAIA, 949, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(PROGRESS, 16, "relative")
-            .relative()
-            .from(PROGRESS, 16, "flex")
-            .flex()
-            .from(PROGRESS, 16, "w-full")
-            .w_full()
-            .from(PROGRESS, 16, "items-center")
-            .items_center()
-            .from(PROGRESS, 16, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
 }
 
 /// TODO(prose): shadcn's `progress` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(MAIA, 949, "bg-muted")
-            .bg(k.muted)
-            .from(MAIA, 949, "h-3")
-            .h(3.0)
-            .from(MAIA, 949, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(PROGRESS, 16, "relative")
-            .relative()
-            .from(PROGRESS, 16, "flex")
-            .flex()
-            .from(PROGRESS, 16, "w-full")
-            .w_full()
-            .from(PROGRESS, 16, "items-center")
-            .items_center()
-            .from(PROGRESS, 16, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
 }

@@ -2,58 +2,45 @@
 //! (`registry/bases/radix/ui/separator.tsx`, `registry/styles/style-lyra.css`). Do not edit.
 
 use crate::owned::separator;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const SEPARATOR: &str = "registry/bases/radix/ui/separator.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(SEPARATOR, 19, "shrink-0")
+        .shrink_0()
+    from(SEPARATOR, 19, "bg-border")
+        .bg(k.border)
+};
+
+static ROOT_2: Table = rule_table! {
+    from(SEPARATOR, 19, "data-horizontal:h-px")
+        .h(0.25)
+    from(SEPARATOR, 19, "data-horizontal:w-full")
+        .w_full()
+};
+
+static ROOT_3: Table = rule_table! {
+    from(SEPARATOR, 19, "data-vertical:w-px")
+        .w(0.25)
+    from(SEPARATOR, 19, "data-vertical:self-stretch")
+        .self_stretch()
+};
 
 /// TODO(prose): shadcn's `separator` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use separator::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(SEPARATOR, 19, "shrink-0")
-            .shrink_0()
-            .from(SEPARATOR, 19, "bg-border")
-            .bg(k.border)
-    });
-    s.rule_when_fn(Root, When::always().attr("orientation", "horizontal"), |t, _| {
-        t
-            .from(SEPARATOR, 19, "data-horizontal:h-px")
-            .h(0.25)
-            .from(SEPARATOR, 19, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.rule_when_fn(Root, When::always().attr("orientation", "vertical"), |t, _| {
-        t
-            .from(SEPARATOR, 19, "data-vertical:w-px")
-            .w(0.25)
-            .from(SEPARATOR, 19, "data-vertical:self-stretch")
-            .self_stretch()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
 }
 
 /// TODO(prose): shadcn's `separator` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use separator::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(SEPARATOR, 19, "shrink-0")
-            .shrink_0()
-            .from(SEPARATOR, 19, "bg-border")
-            .bg(k.border)
-    });
-    s.rule_when_fn(Root, When::always().attr("orientation", "horizontal"), |t, _| {
-        t
-            .from(SEPARATOR, 19, "data-horizontal:h-px")
-            .h(0.25)
-            .from(SEPARATOR, 19, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.rule_when_fn(Root, When::always().attr("orientation", "vertical"), |t, _| {
-        t
-            .from(SEPARATOR, 19, "data-vertical:w-px")
-            .w(0.25)
-            .from(SEPARATOR, 19, "data-vertical:self-stretch")
-            .self_stretch()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
 }

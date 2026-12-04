@@ -5,218 +5,321 @@ use std::time::Duration;
 
 use egui::Shadow;
 use crate::owned::command;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
+#[cfg(debug_assertions)]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
+#[cfg(debug_assertions)]
 const MIRA: &str = "registry/styles/style-mira.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static INPUT_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MIRA, 1396, "border-input")
+        .border_color(k.input)
+    from(MIRA, 1396, "bg-input/20")
+        .bg(k.input.gamma_multiply(0.2))
+    from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
+    from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot=input-group-control]:focus-visible]:ring-2")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-2")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(2.0, k.destructive.gamma_multiply(0.2)))
+    from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:border-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
+    from(MIRA, 1396, "h-7")
+        .h(7.0)
+    from(MIRA, 1396, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(MIRA, 1396, "border")
+        .border(1.0)
+    from(MIRA, 1396, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MIRA, 1396, "has-data-[align=block-end]:rounded-md")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.md()))
+    from(MIRA, 1396, "has-data-[align=block-start]:rounded-md")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.md()))
+    from(MIRA, 1396, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(MIRA, 1396, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(MIRA, 1396, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(MIRA, 1396, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(COMBOBOX, 78, "w-auto")
+        .w_auto()
+};
+
+static INPUT_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MIRA, 1396, "border-input")
+        .border_color(k.input)
+    from(MIRA, 1396, "bg-input/20")
+        .bg(k.input.gamma_multiply(0.2))
+    from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
+    from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot=input-group-control]:focus-visible]:ring-2")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-2 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(2.0, k.destructive.gamma_multiply(0.4)))
+    from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:border-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
+    from(MIRA, 1396, "h-7")
+        .h(7.0)
+    from(MIRA, 1396, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(MIRA, 1396, "border")
+        .border(1.0)
+    from(MIRA, 1396, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MIRA, 1396, "has-data-[align=block-end]:rounded-md")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.md()))
+    from(MIRA, 1396, "has-data-[align=block-start]:rounded-md")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.md()))
+    from(MIRA, 1396, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(MIRA, 1396, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(MIRA, 1396, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(MIRA, 1396, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(COMBOBOX, 78, "w-auto")
+        .w_auto()
+    from(MIRA, 1396, "dark:bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+};
+
+static TRIGGER_1: Table = rule_table! {
+    from(MIRA, 337, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+};
+
+static TRIGGER_ICON_1: Table = rule_table! {
+    from(MIRA, 341, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MIRA, 341, "size-3.5")
+        .size(3.5)
+    from(COMBOBOX, 40, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static CLEAR_ICON_1: Table = rule_table! {
+    from(COMBOBOX, 60, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static CONTENT_1_LIGHT: Table = rule_table! {
+    from(MIRA, 297, "bg-popover")
+        .bg(k.popover)
+    from(MIRA, 297, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MIRA, 297, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MIRA, 297, "*:data-[slot=input-group]:bg-input/20")
+        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.2)))
+    from(MIRA, 297, "max-h-72")
+        .max_h(72.0)
+    from(MIRA, 297, "min-w-32")
+        .min_w(32.0)
+    from(MIRA, 297, "overflow-hidden")
+        .overflow_hidden()
+    from(MIRA, 297, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(MIRA, 297, "shadow-md")
+        .shadow(k.shadow_md)
+    from(MIRA, 297, "*:data-[slot=input-group]:m-1")
+        .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
+    from(MIRA, 297, "*:data-[slot=input-group]:mb-0")
+        .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
+    from(MIRA, 297, "*:data-[slot=input-group]:h-7")
+        .children(Match::any().with_slot("input-group"), |t| t.h(7.0))
+    from(MIRA, 297, "*:data-[slot=input-group]:shadow-none")
+        .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
+    from(COMBOBOX, 130, "relative")
+        .relative()
+};
+
+static CONTENT_1_DARK: Table = rule_table! {
+    from(MIRA, 297, "bg-popover")
+        .bg(k.popover)
+    from(MIRA, 297, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MIRA, 297, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MIRA, 297, "*:data-[slot=input-group]:bg-input/20")
+        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.2)))
+    from(MIRA, 297, "max-h-72")
+        .max_h(72.0)
+    from(MIRA, 297, "min-w-32")
+        .min_w(32.0)
+    from(MIRA, 297, "overflow-hidden")
+        .overflow_hidden()
+    from(MIRA, 297, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(MIRA, 297, "shadow-md")
+        .shadow(k.shadow_md)
+    from(MIRA, 297, "*:data-[slot=input-group]:m-1")
+        .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
+    from(MIRA, 297, "*:data-[slot=input-group]:mb-0")
+        .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
+    from(MIRA, 297, "*:data-[slot=input-group]:h-7")
+        .children(Match::any().with_slot("input-group"), |t| t.h(7.0))
+    from(MIRA, 297, "*:data-[slot=input-group]:shadow-none")
+        .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
+    from(COMBOBOX, 130, "relative")
+        .relative()
+    from(MIRA, 297, "dark:bg-popover")
+        .bg(k.popover)
+};
+
+static LIST_1: Table = rule_table! {
+    from(MIRA, 325, "no-scrollbar")
+        .scrollbar_none()
+    from(MIRA, 325, "p-1")
+        .p(1.0)
+};
+
+static LIST_2: Table = rule_table! {
+    from(MIRA, 325, "data-empty:p-0")
+        .p(0.0)
+};
+
+static ITEM_1: Table = rule_table! {
+    from(MIRA, 309, "data-highlighted:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(MIRA, 309, "data-highlighted:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(MIRA, 309, "min-h-7")
+        .min_h(7.0)
+    from(MIRA, 309, "gap-2")
+        .gap(2.0)
+    from(MIRA, 309, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(MIRA, 309, "px-2")
+        .px(2.0)
+    from(MIRA, 309, "py-1")
+        .py(1.0)
+    from(MIRA, 309, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+    from(COMBOBOX, 162, "relative")
+        .relative()
+    from(COMBOBOX, 162, "flex")
+        .flex()
+    from(COMBOBOX, 162, "w-full")
+        .w_full()
+    from(COMBOBOX, 162, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/combobox.tsx:162  outline-hidden: nothing to do
+    from(COMBOBOX, 162, "select-none")
+        .select_none()
+    from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(COMBOBOX, 162, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2: Table = rule_table! {
+    from(COMBOBOX, 162, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(COMBOBOX, 162, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(MIRA, 317, "pointer-events-none")
+        .pointer_events_none()
+    from(MIRA, 317, "absolute")
+        .absolute()
+    from(MIRA, 317, "right-2")
+        .right(2.0)
+    from(MIRA, 317, "flex")
+        .flex()
+    from(MIRA, 317, "items-center")
+        .items_center()
+    from(MIRA, 317, "justify-center")
+        .justify_center()
+};
+
+static ITEM_INDICATOR_ICON_1: Table = rule_table! {
+    from(COMBOBOX, 177, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static LABEL_1: Table = rule_table! {
+    from(MIRA, 305, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MIRA, 305, "px-2")
+        .px(2.0)
+    from(MIRA, 305, "py-1.5")
+        .py(1.5)
+    from(MIRA, 305, "text-xs")
+        .text_step(k.text.xs)
+};
+
+static EMPTY_1: Table = rule_table! {
+    from(MIRA, 321, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MIRA, 321, "hidden")
+        .hidden()
+    from(MIRA, 321, "w-full")
+        .w_full()
+    from(MIRA, 321, "justify-center")
+        .justify_center()
+    from(MIRA, 321, "py-2")
+        .py(2.0)
+    from(MIRA, 321, "text-center")
+        .text_center()
+    from(MIRA, 321, "group-data-empty/combobox-content:flex")
+        .flex()
+};
 
 /// TODO(prose): shadcn's `combobox` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace_fn(Input, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MIRA, 1396, "border-input")
-            .border_color(k.input)
-            .from(MIRA, 1396, "bg-input/20")
-            .bg(k.input.gamma_multiply(0.2))
-            .from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-            .from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot=input-group-control]:focus-visible]:ring-2")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(2.0, k.ring.gamma_multiply(0.3)))
-            .from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-2")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(2.0, k.destructive.gamma_multiply(0.2)))
-            .from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:border-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
-            .from(MIRA, 1396, "h-7")
-            .h(7.0)
-            .from(MIRA, 1396, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(MIRA, 1396, "border")
-            .border(1.0)
-            .from(MIRA, 1396, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MIRA, 1396, "has-data-[align=block-end]:rounded-md")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.md()))
-            .from(MIRA, 1396, "has-data-[align=block-start]:rounded-md")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.md()))
-            .from(MIRA, 1396, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(MIRA, 1396, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(MIRA, 1396, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(MIRA, 1396, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(COMBOBOX, 78, "w-auto")
-            .w_auto()
-    });
-    s.replace_fn(Trigger, |t, _| {
-        t
-            .from(MIRA, 337, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-    });
-    s.replace_fn(TriggerIcon, |t, k| {
-        t
-            .from(MIRA, 341, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MIRA, 341, "size-3.5")
-            .size(3.5)
-            .from(COMBOBOX, 40, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(ClearIcon, |t, _| {
-        t
-            .from(COMBOBOX, 60, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(MIRA, 297, "bg-popover")
-            .bg(k.popover)
-            .from(MIRA, 297, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MIRA, 297, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(MIRA, 297, "*:data-[slot=input-group]:bg-input/20")
-            .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.2)))
-            .from(MIRA, 297, "max-h-72")
-            .max_h(72.0)
-            .from(MIRA, 297, "min-w-32")
-            .min_w(32.0)
-            .from(MIRA, 297, "overflow-hidden")
-            .overflow_hidden()
-            .from(MIRA, 297, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(MIRA, 297, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(MIRA, 297, "*:data-[slot=input-group]:m-1")
-            .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
-            .from(MIRA, 297, "*:data-[slot=input-group]:mb-0")
-            .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
-            .from(MIRA, 297, "*:data-[slot=input-group]:h-7")
-            .children(Match::any().with_slot("input-group"), |t| t.h(7.0))
-            .from(MIRA, 297, "*:data-[slot=input-group]:shadow-none")
-            .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
-            .from(COMBOBOX, 130, "relative")
-            .relative()
-    });
-    s.replace_fn(List, |t, _| {
-        t
-            .from(MIRA, 325, "no-scrollbar")
-            .scrollbar_none()
-            .from(MIRA, 325, "p-1")
-            .p(1.0)
-    });
-    s.rule_when_fn(List, When::always().attr("empty", "true"), |t, _| {
-        t
-            .from(MIRA, 325, "data-empty:p-0")
-            .p(0.0)
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(MIRA, 309, "data-highlighted:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MIRA, 309, "data-highlighted:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MIRA, 309, "min-h-7")
-            .min_h(7.0)
-            .from(MIRA, 309, "gap-2")
-            .gap(2.0)
-            .from(MIRA, 309, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(MIRA, 309, "px-2")
-            .px(2.0)
-            .from(MIRA, 309, "py-1")
-            .py(1.0)
-            .from(MIRA, 309, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(COMBOBOX, 162, "relative")
-            .relative()
-            .from(COMBOBOX, 162, "flex")
-            .flex()
-            .from(COMBOBOX, 162, "w-full")
-            .w_full()
-            .from(COMBOBOX, 162, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/combobox.tsx:162  outline-hidden: nothing to do
-            .from(COMBOBOX, 162, "select-none")
-            .select_none()
-            .from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMBOBOX, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(COMBOBOX, 162, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(ItemIndicator, |t, _| {
-        t
-            .from(MIRA, 317, "pointer-events-none")
-            .pointer_events_none()
-            .from(MIRA, 317, "absolute")
-            .absolute()
-            .from(MIRA, 317, "right-2")
-            .right(2.0)
-            .from(MIRA, 317, "flex")
-            .flex()
-            .from(MIRA, 317, "items-center")
-            .items_center()
-            .from(MIRA, 317, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(ItemIndicatorIcon, |t, _| {
-        t
-            .from(COMBOBOX, 177, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(Label, |t, k| {
-        t
-            .from(MIRA, 305, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MIRA, 305, "px-2")
-            .px(2.0)
-            .from(MIRA, 305, "py-1.5")
-            .py(1.5)
-            .from(MIRA, 305, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.replace_fn(Empty, |t, k| {
-        t
-            .from(MIRA, 321, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MIRA, 321, "hidden")
-            .hidden()
-            .from(MIRA, 321, "w-full")
-            .w_full()
-            .from(MIRA, 321, "justify-center")
-            .justify_center()
-            .from(MIRA, 321, "py-2")
-            .py(2.0)
-            .from(MIRA, 321, "text-center")
-            .text_center()
-            .from(MIRA, 321, "group-data-empty/combobox-content:flex")
-            .flex()
-    });
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)
@@ -259,211 +362,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace_fn(Input, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MIRA, 1396, "border-input")
-            .border_color(k.input)
-            .from(MIRA, 1396, "bg-input/20")
-            .bg(k.input.gamma_multiply(0.2))
-            .from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-            .from(MIRA, 1396, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot=input-group-control]:focus-visible]:ring-2")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(2.0, k.ring.gamma_multiply(0.3)))
-            .from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-2 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(2.0, k.destructive.gamma_multiply(0.4)))
-            .from(MIRA, 1396, "has-[[data-slot][aria-invalid=true]]:border-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
-            .from(MIRA, 1396, "h-7")
-            .h(7.0)
-            .from(MIRA, 1396, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(MIRA, 1396, "border")
-            .border(1.0)
-            .from(MIRA, 1396, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MIRA, 1396, "has-data-[align=block-end]:rounded-md")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.md()))
-            .from(MIRA, 1396, "has-data-[align=block-start]:rounded-md")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.md()))
-            .from(MIRA, 1396, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(MIRA, 1396, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(MIRA, 1396, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(MIRA, 1396, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(COMBOBOX, 78, "w-auto")
-            .w_auto()
-            .from(MIRA, 1396, "dark:bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-    });
-    s.replace_fn(Trigger, |t, _| {
-        t
-            .from(MIRA, 337, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-    });
-    s.replace_fn(TriggerIcon, |t, k| {
-        t
-            .from(MIRA, 341, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MIRA, 341, "size-3.5")
-            .size(3.5)
-            .from(COMBOBOX, 40, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(ClearIcon, |t, _| {
-        t
-            .from(COMBOBOX, 60, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(MIRA, 297, "bg-popover")
-            .bg(k.popover)
-            .from(MIRA, 297, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MIRA, 297, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(MIRA, 297, "*:data-[slot=input-group]:bg-input/20")
-            .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.2)))
-            .from(MIRA, 297, "max-h-72")
-            .max_h(72.0)
-            .from(MIRA, 297, "min-w-32")
-            .min_w(32.0)
-            .from(MIRA, 297, "overflow-hidden")
-            .overflow_hidden()
-            .from(MIRA, 297, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(MIRA, 297, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(MIRA, 297, "*:data-[slot=input-group]:m-1")
-            .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
-            .from(MIRA, 297, "*:data-[slot=input-group]:mb-0")
-            .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
-            .from(MIRA, 297, "*:data-[slot=input-group]:h-7")
-            .children(Match::any().with_slot("input-group"), |t| t.h(7.0))
-            .from(MIRA, 297, "*:data-[slot=input-group]:shadow-none")
-            .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
-            .from(COMBOBOX, 130, "relative")
-            .relative()
-            .from(MIRA, 297, "dark:bg-popover")
-            .bg(k.popover)
-    });
-    s.replace_fn(List, |t, _| {
-        t
-            .from(MIRA, 325, "no-scrollbar")
-            .scrollbar_none()
-            .from(MIRA, 325, "p-1")
-            .p(1.0)
-    });
-    s.rule_when_fn(List, When::always().attr("empty", "true"), |t, _| {
-        t
-            .from(MIRA, 325, "data-empty:p-0")
-            .p(0.0)
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(MIRA, 309, "data-highlighted:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MIRA, 309, "data-highlighted:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MIRA, 309, "min-h-7")
-            .min_h(7.0)
-            .from(MIRA, 309, "gap-2")
-            .gap(2.0)
-            .from(MIRA, 309, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(MIRA, 309, "px-2")
-            .px(2.0)
-            .from(MIRA, 309, "py-1")
-            .py(1.0)
-            .from(MIRA, 309, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-            .from(COMBOBOX, 162, "relative")
-            .relative()
-            .from(COMBOBOX, 162, "flex")
-            .flex()
-            .from(COMBOBOX, 162, "w-full")
-            .w_full()
-            .from(COMBOBOX, 162, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/combobox.tsx:162  outline-hidden: nothing to do
-            .from(COMBOBOX, 162, "select-none")
-            .select_none()
-            .from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMBOBOX, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(COMBOBOX, 162, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace_fn(ItemIndicator, |t, _| {
-        t
-            .from(MIRA, 317, "pointer-events-none")
-            .pointer_events_none()
-            .from(MIRA, 317, "absolute")
-            .absolute()
-            .from(MIRA, 317, "right-2")
-            .right(2.0)
-            .from(MIRA, 317, "flex")
-            .flex()
-            .from(MIRA, 317, "items-center")
-            .items_center()
-            .from(MIRA, 317, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(ItemIndicatorIcon, |t, _| {
-        t
-            .from(COMBOBOX, 177, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(Label, |t, k| {
-        t
-            .from(MIRA, 305, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MIRA, 305, "px-2")
-            .px(2.0)
-            .from(MIRA, 305, "py-1.5")
-            .py(1.5)
-            .from(MIRA, 305, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.replace_fn(Empty, |t, k| {
-        t
-            .from(MIRA, 321, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MIRA, 321, "hidden")
-            .hidden()
-            .from(MIRA, 321, "w-full")
-            .w_full()
-            .from(MIRA, 321, "justify-center")
-            .justify_center()
-            .from(MIRA, 321, "py-2")
-            .py(2.0)
-            .from(MIRA, 321, "text-center")
-            .text_center()
-            .from(MIRA, 321, "group-data-empty/combobox-content:flex")
-            .flex()
-    });
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)
