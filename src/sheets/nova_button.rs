@@ -262,6 +262,8 @@ static ROOT_18: Table = rule_table! {
         .rounded_px(k.radius.md().min(12.0))
     from(NOVA, 182, "px-2.5")
         .px(2.5)
+    from(NOVA, 182, "text-[0.8rem]")
+        .font_size(12.8)
     from(NOVA, 182, "has-data-[icon=inline-end]:pr-1.5")
         .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
     from(NOVA, 182, "has-data-[icon=inline-start]:pl-1.5")
@@ -339,7 +341,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
     // unmapped: registry/styles/style-nova.css:178  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:182  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:182  text-[0.8rem] (arbitrary value `text-[0.8rem]`)
     // unmapped: registry/styles/style-nova.css:194  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:198  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
 }
@@ -374,7 +375,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
     // unmapped: registry/styles/style-nova.css:178  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:182  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:182  text-[0.8rem] (arbitrary value `text-[0.8rem]`)
     // unmapped: registry/styles/style-nova.css:194  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:198  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
 }

@@ -128,6 +128,12 @@ macro_rules! text_table {
         })
     }
 
+    /// `text-[<n>px]`: the font size in points alone, as Tailwind's arbitrary
+    /// `text-[0.625rem]` (10). The line height stays the inherited one.
+    pub fn font_size(self, size: f32) -> Self as FontSize(Len) {
+        self.texted(|t| t.size = Some(size))
+    }
+
     /// TODO(prose): a step of the theme's text scale, its size and line height:
     /// `text-sm` is `text_step(k.text.sm)`.
     pub fn text_step(self, step: crate::contract::TextSize) -> Self as TextStep(TextSize) {

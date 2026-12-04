@@ -46,7 +46,8 @@ pub(crate) fn wants_trace(ctx: &Context) -> bool {
 }
 
 /// The Computed-style table of `node`: each property a class set, its
-/// winner, and each class it beat.
+/// winner, and each class it beat, each with its value and, for a data
+/// rule's, the tokens it was written with.
 pub(crate) fn table(node: &PlacedNode) -> String {
     let mut out = format!("{}  ({:?})\n", node.path(), node.kind());
     let why = node.why_all();
@@ -55,10 +56,14 @@ pub(crate) fn table(node: &PlacedNode) -> String {
     }
     for (property, why) in why {
         let value = |step: &crate::Step| {
-            if step.value.is_empty() {
-                "-".to_owned()
+            let value = if step.value.is_empty() {
+                "-"
             } else {
-                step.value.clone()
+                &step.value
+            };
+            match step.written.as_str() {
+                "" => value.to_owned(),
+                written => format!("{value} = {written}"),
             }
         };
         let name = format!("{property:?}");

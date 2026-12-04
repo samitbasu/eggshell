@@ -1513,6 +1513,8 @@ mod tests {
     pub fn translate_x(self, x: f32) -> Self {
     /// `line-clamp-<lines>`: at most so many lines.
     pub fn line_clamp(self, lines: u32) -> Self {
+    /// `text-[<n>px]`: the font size alone.
+    pub fn font_size(self, size: f32) -> Self {
 "#
         .to_owned()])
     }
@@ -1594,6 +1596,21 @@ mod tests {
                 one(c, "focus-visible:border-b-ring"),
                 ".focus(|p| p.border_b_color(k.ring))"
             );
+        });
+    }
+
+    #[test]
+    fn arbitrary_text_sizes_set_the_font_size_in_points_alone() {
+        with(|c| {
+            assert_eq!(one(c, "text-[0.625rem]"), ".font_size(10.0)");
+            assert_eq!(one(c, "text-[0.8rem]"), ".font_size(12.8)");
+            assert_eq!(one(c, "text-[11px]"), ".font_size(11.0)");
+            assert_eq!(one(c, "text-[length:0.75rem]"), ".font_size(12.0)");
+            assert_eq!(
+                one(c, "**:data-[slot=kbd]:text-[0.625rem]"),
+                ".descendants(Match::any().with_slot(\"kbd\"), |t| t.font_size(10.0))"
+            );
+            assert!(c.translate("text-[calc(1rem+2px)]").is_err());
         });
     }
 

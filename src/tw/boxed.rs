@@ -37,6 +37,12 @@ impl BoxTw {
         Self(self.0.noted_at(at, |t| set(Self(t)).0))
     }
 
+    /// [`Tw::written`], for a `has` rule's body.
+    #[cfg(debug_assertions)]
+    pub(crate) fn written(self, written: String, set: impl FnOnce(Self) -> Self) -> Self {
+        Self(self.0.written(written, |t| set(Self(t)).0))
+    }
+
     #[cfg_attr(debug_assertions, track_caller)]
     pub(super) fn styled(self, set: impl FnOnce(&mut super::Layout<'_>)) -> Self {
         Self(self.0.styled(set))

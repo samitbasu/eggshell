@@ -90,6 +90,16 @@ pub trait Kind: Copy + std::fmt::Debug + 'static {
     fn op(op: &Self::Op, k: &Tokens) -> Self;
     fn same(&self, other: &Self) -> bool;
     fn key<H: Hasher>(&self, state: &mut H);
+    #[cfg(debug_assertions)]
+    fn describe_literal(&self, out: &mut String) {
+        out.push_str(&format!("{self:?}"));
+    }
+    #[cfg(debug_assertions)]
+    fn token_name(token: Self::Token) -> &'static str;
+    /// Writes `op`, in brackets if it is an `operand` of an op written
+    /// between its operands.
+    #[cfg(debug_assertions)]
+    fn describe_op(op: &Self::Op, out: &mut String, operand: bool);
 }
 
 /// What a rule's setter is given: a literal, a token of the style the rule
@@ -124,6 +134,69 @@ impl<T: Kind> Value<T> {
     fn op(op: T::Op) -> Self {
         Self(Spec::Op(Shared::new(op)))
     }
+
+    /// Whether this is a literal, which names no token.
+    #[cfg(debug_assertions)]
+    pub(crate) fn is_literal(&self) -> bool {
+        matches!(self.0, Spec::Lit(_))
+    }
+
+    /// The value as a rule wrote it, for the inspector: a token by its name
+    /// in [`k`], such as `radius.md`, an op in short, such as `muted / 50%`
+    /// or `mix(primary, background, 0.2)`, and a literal as the inspector
+    /// writes a resolved value. Debug builds only.
+    #[cfg(debug_assertions)]
+    pub fn describe(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out, false);
+        out
+    }
+
+    #[cfg(debug_assertions)]
+    fn write(&self, out: &mut String, operand: bool) {
+        match &self.0 {
+            Spec::Lit(value) => value.describe_literal(out),
+            Spec::Token(token) => out.push_str(T::token_name(*token)),
+            Spec::Op(op) => T::describe_op(op, out, operand),
+        }
+    }
+}
+
+/// `x` to three places, without a trailing `.0`.
+#[cfg(debug_assertions)]
+fn number(x: f32) -> String {
+    format!("{}", (x * 1000.0).round() / 1000.0)
+}
+
+/// Writes `parts` in turn, each a value or `[text]`. An `infix` op is in
+/// brackets if it is itself an operand, and brackets an `infix` operand, as
+/// a `postfix` op does; a `call` op's arguments need none.
+#[cfg(debug_assertions)]
+macro_rules! describe {
+    (@infix $out:expr, $operand:expr; $($part:tt)*) => {{
+        if $operand {
+            $out.push('(');
+        }
+        describe!(@parts $out, true; $($part)*);
+        if $operand {
+            $out.push(')');
+        }
+    }};
+    (@postfix $out:expr; $($part:tt)*) => {
+        describe!(@parts $out, true; $($part)*)
+    };
+    (@call $out:expr; $($part:tt)*) => {
+        describe!(@parts $out, false; $($part)*)
+    };
+    (@parts $out:expr, $inner:expr;) => {};
+    (@parts $out:expr, $inner:expr; [$text:expr] $($rest:tt)*) => {{
+        $out.push_str(&$text);
+        describe!(@parts $out, $inner; $($rest)*);
+    }};
+    (@parts $out:expr, $inner:expr; $value:ident $($rest:tt)*) => {{
+        $value.write($out, $inner);
+        describe!(@parts $out, $inner; $($rest)*);
+    }};
 }
 
 impl<T: Kind> Clone for Value<T> {
@@ -247,6 +320,20 @@ macro_rules! length_tokens {
                     $(Self::$camel => { let $k = k; $get })*
                 }
             }
+
+            #[cfg(debug_assertions)]
+            fn name(self) -> &'static str {
+                match self {
+                    Self::RadiusSm => "radius.sm",
+                    Self::RadiusMd => "radius.md",
+                    Self::RadiusLg => "radius.lg",
+                    Self::RadiusXl => "radius.xl",
+                    Self::RadiusXl2 => "radius.xl2",
+                    Self::RadiusXl3 => "radius.xl3",
+                    Self::RadiusXl4 => "radius.xl4",
+                    $(Self::$camel => stringify!($name),)*
+                }
+            }
         }
     };
 }
@@ -266,6 +353,14 @@ macro_rules! colour_tokens {
                 match self {
                     $(Self::$camel => k.$field,)*
                     Self::Focus => k.focus().color,
+                }
+            }
+
+            #[cfg(debug_assertions)]
+            fn name(self) -> &'static str {
+                match self {
+                    $(Self::$camel => stringify!($field),)*
+                    Self::Focus => "focus.color",
                 }
             }
         }
@@ -477,6 +572,27 @@ impl Kind for Color32 {
     fn key<H: Hasher>(&self, state: &mut H) {
         self.hash(state);
     }
+
+    #[cfg(debug_assertions)]
+    fn token_name(token: ColorToken) -> &'static str {
+        token.name()
+    }
+
+    #[cfg(debug_assertions)]
+    fn describe_op(op: &ColorOp, out: &mut String, operand: bool) {
+        match op {
+            ColorOp::Alpha(color, alpha) => {
+                describe!(@infix out, operand; color [format!(" / {}%", number(alpha.0 * 100.0))]);
+            }
+            ColorOp::Mix(from, to, t) => {
+                describe!(@call out; ["mix("] from [", "] to [format!(", {})", number(t.0))]);
+            }
+            ColorOp::FadeOver(color, surface, opacity) => {
+                let at = format!(" / {}% over ", number(opacity.0 * 100.0));
+                describe!(@infix out, operand; color [at] surface);
+            }
+        }
+    }
 }
 
 impl Value<Color32> {
@@ -551,6 +667,40 @@ impl Kind for f32 {
 
     fn key<H: Hasher>(&self, state: &mut H) {
         F32(*self).hash(state);
+    }
+
+    #[cfg(debug_assertions)]
+    fn describe_literal(&self, out: &mut String) {
+        out.push_str(&number(*self));
+    }
+
+    #[cfg(debug_assertions)]
+    fn token_name(token: LenToken) -> &'static str {
+        token.name()
+    }
+
+    #[cfg(debug_assertions)]
+    fn describe_op(op: &LenOp, out: &mut String, operand: bool) {
+        match op {
+            LenOp::Scale(value, by) => {
+                describe!(@infix out, operand; value [format!(" * {}", number(by.0))])
+            }
+            LenOp::Offset(value, by) if by.0 < 0.0 => {
+                describe!(@infix out, operand; value [format!(" - {}", number(-by.0))]);
+            }
+            LenOp::Offset(value, by) => {
+                describe!(@infix out, operand; value [format!(" + {}", number(by.0))])
+            }
+            LenOp::Min(a, b) => describe!(@call out; ["min("] a [", "] b [")"]),
+            LenOp::Max(a, b) => describe!(@call out; ["max("] a [", "] b [")"]),
+            LenOp::Corner(value) => describe!(@call out; ["corner("] value [")"]),
+            LenOp::Add(a, b) => describe!(@infix out, operand; a [" + "] b),
+            LenOp::Sub(a, b) => describe!(@infix out, operand; a [" - "] b),
+            LenOp::Mul(a, b) => describe!(@infix out, operand; a [" * "] b),
+            LenOp::Div(a, b) => describe!(@infix out, operand; a [" / "] b),
+            LenOp::TextSize(text) => describe!(@postfix out; text [" size"]),
+            LenOp::LineHeight(text) => describe!(@postfix out; text [" line height"]),
+        }
     }
 }
 
@@ -664,6 +814,24 @@ impl Kind for TextSize {
     fn key<H: Hasher>(&self, state: &mut H) {
         (F32(self.size), F32(self.line_height)).hash(state);
     }
+
+    #[cfg(debug_assertions)]
+    fn token_name(token: TextToken) -> &'static str {
+        match token {
+            TextToken::Xs => "text.xs",
+            TextToken::Sm => "text.sm",
+            TextToken::Base => "text.base",
+            TextToken::Lg => "text.lg",
+            TextToken::Control => "control_text_size",
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    fn describe_op(op: &TextOp, out: &mut String, _: bool) {
+        match op {
+            TextOp::Relaxed(text) => describe!(@postfix out; text [" relaxed"]),
+        }
+    }
 }
 
 /// A shadow of [`Tokens`].
@@ -705,5 +873,23 @@ impl Kind for Shadow {
 
     fn key<H: Hasher>(&self, state: &mut H) {
         (self.offset, self.blur, self.spread, self.color).hash(state);
+    }
+
+    #[cfg(debug_assertions)]
+    fn token_name(token: ShadowToken) -> &'static str {
+        match token {
+            ShadowToken::Xs => "shadow_xs",
+            ShadowToken::Sm => "shadow_sm",
+            ShadowToken::Md => "shadow_md",
+            ShadowToken::Lg => "shadow_lg",
+            ShadowToken::Xl => "shadow_xl",
+            ShadowToken::Xl2 => "shadow_2xl",
+            ShadowToken::Control => "control_shadow",
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    fn describe_op(op: &NoOp, _: &mut String, _: bool) {
+        match *op {}
     }
 }
