@@ -48,16 +48,20 @@ use std::hash::{Hash, Hasher};
 
 use egui::{Color32, FontFamily, Shadow};
 
+#[cfg(debug_assertions)]
+use crate::Source;
 use crate::contract::{Size, TextSize};
 use crate::theme::Tokens;
 use crate::tw::{BoxState, BoxTw, Paint, Reserve, State, Track};
-use crate::{Aria, Match, Opacity, Source, TextSpec, Tracking, Tw, Weight};
+use crate::{Aria, Match, Opacity, TextSpec, Tracking, Tw, Weight};
 
 mod hash;
-mod value;
+pub(crate) mod table;
+pub(crate) mod value;
 
 pub(crate) use hash::content_hash;
-pub(crate) use value::F32;
+pub(crate) use table::rule_table;
+pub(crate) use value::{F32, Shared};
 pub use value::{Value, k};
 
 /// The recorder's parameter type for a kind.
@@ -77,21 +81,49 @@ macro_rules! rule_store {
     (Color) => { Value<Color32> };
     (TextSize) => { Value<TextSize> };
     (Shadow) => { Value<Shadow> };
-    (Tracks) => { Plain<TrackList> };
+    (Tracks) => { Plain<Shared<TrackList>> };
     ([$t:ty]) => { Plain<$t> };
-    ({$t:ty}) => { Plain<$t> };
+    ({$t:ty}) => { Plain<Shared<$t>> };
+}
+
+/// How a [`Setting`] stores a setter's arguments: alone, or more than one
+/// behind a [`Shared`], so that the settings stay narrow.
+macro_rules! rule_fields {
+    () => { () };
+    ($kind:tt) => { rule_store!($kind) };
+    ($($kind:tt),+) => { Shared<($(rule_store!($kind)),+)> };
+}
+
+/// A setter's stored arguments, as [`rule_fields`] stores them.
+macro_rules! rule_pack {
+    () => { () };
+    ($v:expr) => { $v };
+    ($($v:expr),+) => { Shared::new(($($v),+)) };
+}
+
+/// Binds each of a setter's stored arguments, from `$fields`, by reference.
+macro_rules! rule_unpack {
+    ($fields:ident;) => {
+        let () = $fields;
+    };
+    ($fields:ident; $arg:ident) => {
+        let $arg = $fields;
+    };
+    ($fields:ident; $($arg:ident)+) => {
+        let ($($arg),+) = &**$fields;
+    };
 }
 
 /// The recorder's parameter, as stored.
 macro_rules! rule_save {
     (Tracks, $v:expr) => {
-        Plain(TrackList($v.to_vec()))
+        Plain(Shared::new(TrackList($v.to_vec().into())))
     };
     ([$t:ty], $v:expr) => {
         Plain($v)
     };
     ({$t:ty}, $v:expr) => {
-        Plain($v)
+        Plain(Shared::new($v))
     };
     ($kind:tt, $v:expr) => {
         $v.into()
@@ -102,13 +134,13 @@ macro_rules! rule_save {
 /// the tokens `$k`.
 macro_rules! rule_pass {
     (Tracks, $v:expr, $k:expr) => {
-        &$v.0.0
+        &*$v.0.0
     };
     ([$t:ty], $v:expr, $k:expr) => {
         $v.0
     };
     ({$t:ty}, $v:expr, $k:expr) => {
-        $v.0.clone()
+        (*$v.0).clone()
     };
     ($kind:tt, $v:expr, $k:expr) => {
         $v.get($k)
@@ -158,6 +190,10 @@ macro_rules! rule_sample {
 ///   `wrap(Name::…)`.
 /// - `(sample, name, (start), Recorder, check)`: a test calling each setter on
 ///   `start` and on the recorder, and handing both to `check`.
+/// - `(table, name, Name, $)`: the macro `name!((wrap), next; setter(args))`,
+///   which writes a setter's call as a constant `wrap(Name::…)`, or hands it
+///   to the macro `next` if the table has no such setter. `$` is passed in
+///   for the macro's own metavariables.
 macro_rules! rule_setters {
     (
         (enum, $E:ident)
@@ -186,7 +222,7 @@ macro_rules! rule_setters {
             $($($ccamel(rule_store!(Color)),)*)?
             $($($scamel(Unit, rule_store!(Len)),)*)?
             $($($lcamel(Length),)*)?
-            $($camel($(rule_store!($kind)),*),)*
+            $($camel(rule_fields!($($kind),*)),)*
         }
     };
 
@@ -224,14 +260,18 @@ macro_rules! rule_setters {
                     $E::$lcamel(length) => match length {
                         Length::Units(units) => t.$lname(rule_pass!(Len, units, k)),
                         Length::Points(points) => t.$lpx(rule_pass!(Len, points, k)),
-                        Length::Frac(numerator, denominator) => {
+                        Length::Frac(fraction) => {
+                            let (numerator, denominator) = &**fraction;
                             t.$lfrac(rule_pass!(Len, numerator, k), rule_pass!(Len, denominator, k))
                         }
                         Length::Full => t.$lfull(),
                         Length::Auto => t.$lauto(),
                     },
                 )*)?
-                $($E::$camel($($arg),*) => t.$name($(rule_pass!($kind, $arg, k)),*),)*
+                $($E::$camel(fields) => {
+                    rule_unpack!(fields; $($arg)*);
+                    t.$name($(rule_pass!($kind, $arg, k)),*)
+                })*
             }
         }
     };
@@ -313,9 +353,10 @@ macro_rules! rule_setters {
                 #[doc = concat!("Sets ", $lwhat, " to the fraction `numerator / denominator` of the parent.")]
                 #[cfg_attr(debug_assertions, track_caller)]
                 pub fn $lfrac(self, numerator: rule_param!(Len), denominator: rule_param!(Len)) -> Self {
-                    self.push($wrap($E::$lcamel(Length::Frac(
+                    self.push($wrap($E::$lcamel(Length::Frac(Shared::new((
                         rule_save!(Len, numerator),
                         rule_save!(Len, denominator),
+                    ))
                     ))))
                 }
 
@@ -334,10 +375,88 @@ macro_rules! rule_setters {
             $(
                 $(#[$m])*
                 pub fn $name(self $(, $arg: rule_param!($kind))*) -> Self {
-                    self.push($wrap($E::$camel($(rule_save!($kind, $arg)),*)))
+                    self.push($wrap($E::$camel(rule_pack!($(rule_save!($kind, $arg)),*))))
                 }
             )*
         }
+    };
+
+    (
+        (table, $mac:ident, $E:ident, $d:tt)
+        $(keywords { $($kname:ident, $kdoc:literal, $kcamel:ident, |$ks:ident| $kset:expr;)* })?
+        $(text_flags { $($tname:ident, $tdoc:literal, $tcamel:ident, |$tt:ident| $tset:expr;)* })?
+        $(rounded { $($rname:ident, $rdoc:literal, $rcamel:ident, $rpoints:expr;)* })?
+        $(side_colors { $($cname:ident, $cdoc:literal, $ccamel:ident, |$cp:ident, $cc:ident| $cset:expr;)* })?
+        $(spacing { $($sname:ident, $spx:ident, $sdoc:literal, $scamel:ident, |$ss:ident, $sv:ident| $sset:expr;)* })?
+        $(lengths {
+            $($lname:ident, $lpx:ident, $lfrac:ident, $lfull:ident, $lauto:ident, $lwhat:literal, $lcamel:ident,
+              |$ls:ident, $ll:ident| $lset:expr;)*
+        })?
+        methods {
+            $(
+                $(#[$m:meta])*
+                pub fn $name:ident ($($recv:ident)+ $(, $arg:ident : $ty:ty)* $(,)?) -> Self
+                    as $camel:ident ($($kind:tt),*) $body:block
+            )*
+        }
+    ) => {
+        #[allow(unused_macros, reason = "a table may have no setter the generated sheets use")]
+        macro_rules! $mac {
+            $($((($d($d w:tt)*), $d next:ident; $kname ()) => { $d($d w)*(crate::rule::$E::$kcamel) };)*)?
+            $($((($d($d w:tt)*), $d next:ident; $tname ()) => { $d($d w)*(crate::rule::$E::$tcamel) };)*)?
+            $($((($d($d w:tt)*), $d next:ident; $rname ()) => { $d($d w)*(crate::rule::$E::$rcamel) };)*)?
+            $($(
+                (($d($d w:tt)*), $d next:ident; $cname ($d($d v:tt)+)) => {
+                    $d($d w)*(crate::rule::$E::$ccamel(crate::rule::table::static_value!(Color; $d($d v)+)))
+                };
+            )*)?
+            $($(
+                (($d($d w:tt)*), $d next:ident; $sname ($d($d v:tt)+)) => {
+                    $d($d w)*(crate::rule::$E::$scamel(
+                        crate::rule::Unit::Units,
+                        crate::rule::table::static_value!(Len; $d($d v)+),
+                    ))
+                };
+                (($d($d w:tt)*), $d next:ident; $spx ($d($d v:tt)+)) => {
+                    $d($d w)*(crate::rule::$E::$scamel(
+                        crate::rule::Unit::Points,
+                        crate::rule::table::static_value!(Len; $d($d v)+),
+                    ))
+                };
+            )*)?
+            $($(
+                (($d($d w:tt)*), $d next:ident; $lname ($d($d v:tt)+)) => {
+                    $d($d w)*(crate::rule::$E::$lcamel(crate::rule::Length::Units(
+                        crate::rule::table::static_value!(Len; $d($d v)+),
+                    )))
+                };
+                (($d($d w:tt)*), $d next:ident; $lpx ($d($d v:tt)+)) => {
+                    $d($d w)*(crate::rule::$E::$lcamel(crate::rule::Length::Points(
+                        crate::rule::table::static_value!(Len; $d($d v)+),
+                    )))
+                };
+                (($d($d w:tt)*), $d next:ident; $lfrac ($d($d v:tt)+)) => {
+                    $d($d w)*(crate::rule::$E::$lcamel(
+                        crate::rule::table::static_args!((crate::rule::Length::Frac) [Len Len] [] [] $d($d v)+)
+                    ))
+                };
+                (($d($d w:tt)*), $d next:ident; $lfull ()) => {
+                    $d($d w)*(crate::rule::$E::$lcamel(crate::rule::Length::Full))
+                };
+                (($d($d w:tt)*), $d next:ident; $lauto ()) => {
+                    $d($d w)*(crate::rule::$E::$lcamel(crate::rule::Length::Auto))
+                };
+            )*)?
+            $(
+                (($d($d w:tt)*), $d next:ident; $name ($d($d v:tt)*)) => {
+                    $d($d w)*(crate::rule::table::static_args!((crate::rule::$E::$camel) [$($kind)*] [] [] $d($d v)*))
+                };
+            )*
+            (($d($d w:tt)*), $d next:ident; $d($d t:tt)*) => { crate::rule::table::$d next!($d($d t)*) };
+        }
+
+        #[allow(unused_imports, reason = "a table may have no setter the generated sheets use")]
+        pub(crate) use $mac;
     };
 
     (
@@ -427,7 +546,7 @@ pub(crate) enum Unit {
 pub(crate) enum Length {
     Units(rule_store!(Len)),
     Points(rule_store!(Len)),
-    Frac(rule_store!(Len), rule_store!(Len)),
+    Frac(Shared<(rule_store!(Len), rule_store!(Len))>),
     Full,
     Auto,
 }
@@ -453,11 +572,11 @@ pub(crate) enum Setting {
     Behavior(BehaviorSetting),
     Fact(FactSetting),
     /// `hover(|p| …)` and the other states: the paint the state changes.
-    State(State, Vec<StatePaint>),
-    Descendants(Match, Recorded<Setting>),
-    Children(Match, Recorded<Setting>),
-    Has(Match, Recorded<BoxSetting>),
-    HasChild(Match, Recorded<BoxSetting>),
+    State(State, Shared<[StatePaint]>),
+    Descendants(Shared<(Match, Recorded<Setting>)>),
+    Children(Shared<(Match, Recorded<Setting>)>),
+    Has(Shared<(Match, Recorded<BoxSetting>)>),
+    HasChild(Shared<(Match, Recorded<BoxSetting>)>),
 }
 
 /// One call of a `has` rule's body: `BoxTw`'s setters.
@@ -466,28 +585,21 @@ pub(crate) enum BoxSetting {
     Layout(LayoutSetting),
     Grid(GridSetting),
     Paint(PaintSetting),
-    Hover(Vec<BoxStatePaint>),
+    Hover(Shared<[BoxStatePaint]>),
 }
 
 /// A body's settings, in order, and where they were written. Two bodies are
 /// equal, and hash the same, by their settings alone: where they were written
 /// is not part of them, so debug and release builds hash alike.
+///
+/// A generated sheet's bodies are `static` tables, which [`rule_table!`] writes.
 #[derive(Clone, Debug)]
-pub(crate) struct Recorded<S> {
-    settings: Vec<S>,
+pub(crate) struct Recorded<S: 'static> {
+    pub(crate) settings: Shared<[S]>,
     /// The source in force from a setting on: a `from`'s, until the next, or
-    /// the call that wrote a setting no `from` covers, for it alone. Empty in
-    /// release builds.
-    sources: Vec<(usize, Source)>,
-}
-
-impl<S> Default for Recorded<S> {
-    fn default() -> Self {
-        Self {
-            settings: Vec::new(),
-            sources: Vec::new(),
-        }
-    }
+    /// the call that wrote a setting no `from` covers, for it alone.
+    #[cfg(debug_assertions)]
+    pub(crate) sources: Shared<[(usize, Source)]>,
 }
 
 impl<S: PartialEq> PartialEq for Recorded<S> {
@@ -504,7 +616,25 @@ impl<S: Hash> Hash for Recorded<S> {
     }
 }
 
-impl<S> Recorded<S> {
+/// A body being recorded.
+#[derive(Debug)]
+struct Recording<S> {
+    settings: Vec<S>,
+    #[cfg(debug_assertions)]
+    sources: Vec<(usize, Source)>,
+}
+
+impl<S> Default for Recording<S> {
+    fn default() -> Self {
+        Self {
+            settings: Vec::new(),
+            #[cfg(debug_assertions)]
+            sources: Vec::new(),
+        }
+    }
+}
+
+impl<S> Recording<S> {
     #[cfg_attr(debug_assertions, track_caller)]
     fn push(&mut self, setting: S, covered: Covered) {
         #[cfg(debug_assertions)]
@@ -517,6 +647,16 @@ impl<S> Recorded<S> {
         self.settings.push(setting);
     }
 
+    fn done(self) -> Recorded<S> {
+        Recorded {
+            settings: self.settings.into(),
+            #[cfg(debug_assertions)]
+            sources: self.sources.into(),
+        }
+    }
+}
+
+impl<S> Recorded<S> {
     /// `t` with each setting made on it by `set`, each from where it was
     /// written.
     fn replay<T: Noted>(&self, t: T, set: impl Fn(T, &S) -> T) -> T {
@@ -574,9 +714,8 @@ impl Noted for Tw {
 
 impl Noted for BoxTw {
     #[cfg(debug_assertions)]
-    fn sourced_from(self, _: Source) -> Self {
-        // A `has` body has no `from`: it is covered by its rule's.
-        self
+    fn sourced_from(self, source: Source) -> Self {
+        BoxTw::sourced_from(self, source)
     }
 
     #[cfg(debug_assertions)]
@@ -622,10 +761,20 @@ impl Setting {
                     State::DragLifted => t.drag_lifted(style),
                 }
             }
-            Self::Descendants(when, body) => t.descendants(*when, |t| replay(t, body, k)),
-            Self::Children(when, body) => t.children(*when, |t| replay(t, body, k)),
-            Self::Has(when, body) => t.has(*when, |b| body.replay(b, |b, s| s.apply(b, k))),
-            Self::HasChild(when, body) => {
+            Self::Descendants(rule) => {
+                let (when, body) = &**rule;
+                t.descendants(*when, |t| replay(t, body, k))
+            }
+            Self::Children(rule) => {
+                let (when, body) = &**rule;
+                t.children(*when, |t| replay(t, body, k))
+            }
+            Self::Has(rule) => {
+                let (when, body) = &**rule;
+                t.has(*when, |b| body.replay(b, |b, s| s.apply(b, k)))
+            }
+            Self::HasChild(rule) => {
+                let (when, body) = &**rule;
                 t.has_child(*when, |b| body.replay(b, |b, s| s.apply(b, k)))
             }
         }
@@ -650,6 +799,9 @@ impl BoxSetting {
 fn replay(t: Tw, body: &Recorded<Setting>, k: &Tokens) -> Tw {
     body.replay(t, |t, setting| setting.apply(t, k))
 }
+
+/// A generated sheet's rule body.
+pub(crate) type Table = Recorded<Setting>;
 
 /// A rule body as data: what it sets, in the order it was written, and the
 /// hash of that, taken once.
@@ -676,7 +828,15 @@ impl Hash for Rule {
 impl Rule {
     /// What `body` sets, recorded now.
     pub(crate) fn record(body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
-        let body = body(RuleTw::default()).body;
+        Self::of(body(RuleTw::default()).body.done())
+    }
+
+    /// What a generated sheet's table sets.
+    pub(crate) fn of_static(table: &'static Table) -> Self {
+        Self::of(table.clone())
+    }
+
+    fn of(body: Recorded<Setting>) -> Self {
         Self {
             hash: content_hash(&body),
             body,
@@ -754,6 +914,16 @@ impl Exact for Tracking {
     }
 }
 
+impl Exact for Shared<TextSpec> {
+    fn same(&self, other: &Self) -> bool {
+        (**self).same(other)
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        (**self).key(state);
+    }
+}
+
 impl Exact for TextSpec {
     fn same(&self, other: &Self) -> bool {
         F32(self.size) == F32(other.size)
@@ -775,7 +945,17 @@ impl Exact for TextSpec {
 
 /// A grid track list, as a setting stores it.
 #[derive(Clone, Debug)]
-pub(crate) struct TrackList(Vec<Track>);
+pub(crate) struct TrackList(pub(crate) Shared<[Track]>);
+
+impl Exact for Shared<TrackList> {
+    fn same(&self, other: &Self) -> bool {
+        (**self).same(other)
+    }
+
+    fn key<H: Hasher>(&self, state: &mut H) {
+        (**self).key(state);
+    }
+}
 
 impl Exact for TrackList {
     fn same(&self, other: &Self) -> bool {
@@ -787,7 +967,7 @@ impl Exact for TrackList {
 
     fn key<H: Hasher>(&self, state: &mut H) {
         self.0.len().hash(state);
-        for track in &self.0 {
+        for track in self.0.iter() {
             track.bits().hash(state);
         }
     }
@@ -796,7 +976,7 @@ impl Exact for TrackList {
 /// Records a rule body: `Tw`'s setters.
 #[derive(Debug, Default)]
 pub struct RuleTw {
-    body: Recorded<Setting>,
+    body: Recording<Setting>,
     from: Covered,
 }
 
@@ -809,7 +989,10 @@ impl RuleTw {
 
     #[cfg_attr(debug_assertions, track_caller)]
     fn state(self, state: State, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.push(Setting::State(state, style(RulePaint::default()).settings))
+        self.push(Setting::State(
+            state,
+            style(RulePaint::default()).settings.into(),
+        ))
     }
 
     /// As [`Tw::from`]: the settings after this, up to the next `from`, were
@@ -885,32 +1068,44 @@ impl RuleTw {
     /// As [`Tw::descendants`].
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn descendants(self, when: Match, body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
-        self.push(Setting::Descendants(when, body(RuleTw::default()).body))
+        self.push(Setting::Descendants(Shared::new((
+            when,
+            body(RuleTw::default()).body.done(),
+        ))))
     }
 
     /// As [`Tw::children`].
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn children(self, when: Match, body: impl FnOnce(RuleTw) -> RuleTw) -> Self {
-        self.push(Setting::Children(when, body(RuleTw::default()).body))
+        self.push(Setting::Children(Shared::new((
+            when,
+            body(RuleTw::default()).body.done(),
+        ))))
     }
 
     /// As [`Tw::has`].
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn has(self, when: Match, body: impl FnOnce(RuleBox) -> RuleBox) -> Self {
-        self.push(Setting::Has(when, body(RuleBox::default()).body))
+        self.push(Setting::Has(Shared::new((
+            when,
+            body(RuleBox::default()).body.done(),
+        ))))
     }
 
     /// As [`Tw::has_child`].
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn has_child(self, when: Match, body: impl FnOnce(RuleBox) -> RuleBox) -> Self {
-        self.push(Setting::HasChild(when, body(RuleBox::default()).body))
+        self.push(Setting::HasChild(Shared::new((
+            when,
+            body(RuleBox::default()).body.done(),
+        ))))
     }
 }
 
 /// Records a [`has`](Tw::has) rule's body: the box classes it may set.
 #[derive(Debug, Default)]
 pub struct RuleBox {
-    body: Recorded<BoxSetting>,
+    body: Recording<BoxSetting>,
 }
 
 impl RuleBox {
@@ -923,7 +1118,9 @@ impl RuleBox {
     /// `hover:`, for the node the `has` rule is on: [`BoxState`]'s setters.
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn hover(self, style: impl FnOnce(RuleBoxState) -> RuleBoxState) -> Self {
-        self.push(BoxSetting::Hover(style(RuleBoxState::default()).settings))
+        self.push(BoxSetting::Hover(
+            style(RuleBoxState::default()).settings.into(),
+        ))
     }
 }
 
@@ -1008,5 +1205,25 @@ crate::tw::box_state_table!(
     (std::convert::identity)
 );
 
+crate::tw::layout_table!(rule_setters, table, layout_static, LayoutSetting, $);
+crate::tw::grid_table!(rule_setters, table, grid_static, GridSetting, $);
+crate::tw::paint_table!(rule_setters, table, paint_static, PaintSetting, $);
+crate::tw::text_table!(rule_setters, table, text_static, TextSetting, $);
+crate::tw::node_table!(rule_setters, table, node_static, NodeSetting, $);
+crate::tw::behavior_table!(rule_setters, table, behavior_static, BehaviorSetting, $);
+crate::tw::facts_table!(rule_setters, table, fact_static, FactSetting, $);
+crate::tw::state_paint_table!(rule_setters, table, state_paint_static, StatePaint, $);
+crate::tw::box_state_table!(rule_setters, table, box_state_static, BoxStatePaint, $);
+
 #[cfg(test)]
 mod tests;
+
+// A generated sheet's tables hold one `Setting` per class: each byte of it is
+// thousands in the release wasm. 48 bytes before the wide payloads moved
+// behind `Shared`.
+#[cfg(target_arch = "wasm32")]
+#[allow(
+    clippy::disallowed_macros,
+    reason = "evaluated when compiling: it cannot panic"
+)]
+const _: () = assert!(std::mem::size_of::<Setting>() <= 20);

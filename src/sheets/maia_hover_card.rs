@@ -2,36 +2,40 @@
 //! (`registry/bases/radix/ui/hover-card.tsx`, `registry/styles/style-maia.css`). Do not edit.
 
 use crate::owned::hover_card;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(MAIA, 670, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 670, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 670, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 670, "w-72")
+        .w(72.0)
+    from(MAIA, 670, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(MAIA, 670, "p-4")
+        .p(4.0)
+    from(MAIA, 670, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 670, "shadow-2xl")
+        .shadow(k.shadow_2xl)
+    from(HOVER_CARD, 34, "z-50")
+        .z(50)
+    // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
+};
 
 /// TODO(prose): shadcn's `hover-card` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(MAIA, 670, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 670, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 670, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 670, "w-72")
-            .w(72.0)
-            .from(MAIA, 670, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 670, "p-4")
-            .p(4.0)
-            .from(MAIA, 670, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 670, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(HOVER_CARD, 34, "z-50")
-            .z(50)
-        // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -49,28 +53,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(MAIA, 670, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 670, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 670, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 670, "w-72")
-            .w(72.0)
-            .from(MAIA, 670, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 670, "p-4")
-            .p(4.0)
-            .from(MAIA, 670, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 670, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(HOVER_CARD, 34, "z-50")
-            .z(50)
-        // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

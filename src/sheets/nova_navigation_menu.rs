@@ -4,195 +4,210 @@
 use std::time::Duration;
 
 use crate::owned::navigation_menu;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+
+static TRIGGER_1: Table = rule_table! {
+    from(NOVA, 864, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 864, "focus-visible:ring-ring/50 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 864, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 864, "px-2.5")
+        .px(2.5)
+    from(NOVA, 864, "py-1.5")
+        .py(1.5)
+    from(NOVA, 864, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 864, "font-medium")
+        .font_medium()
+    from(NOVA, 864, "transition-all")
+        .transition(Duration::from_millis(150))
+    from(NAVIGATION_MENU, 62, "inline-flex")
+        .flex()
+    from(NAVIGATION_MENU, 62, "h-9")
+        .h(9.0)
+    from(NAVIGATION_MENU, 62, "items-center")
+        .items_center()
+    from(NAVIGATION_MENU, 62, "justify-center")
+        .justify_center()
+    // registry/bases/radix/ui/navigation-menu.tsx:62  outline-none: nothing to do
+    from(NAVIGATION_MENU, 73, "group")
+        .group()
+};
+
+static TRIGGER_2: Table = rule_table! {
+    from(NOVA, 864, "data-open:hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 864, "data-open:bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+};
+
+static TRIGGER_3: Table = rule_table! {
+    from(NOVA, 864, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+    from(NAVIGATION_MENU, 62, "disabled:pointer-events-none")
+        .pointer_events_none()
+};
+
+static ROOT_1: Table = rule_table! {
+    from(NAVIGATION_MENU, 21, "relative")
+        .relative()
+    from(NAVIGATION_MENU, 21, "flex")
+        .flex()
+    from(NAVIGATION_MENU, 21, "flex-1")
+        .flex_1()
+    from(NAVIGATION_MENU, 21, "items-center")
+        .items_center()
+    from(NAVIGATION_MENU, 21, "justify-center")
+        .justify_center()
+};
+
+static LIST_1: Table = rule_table! {
+    from(NOVA, 860, "gap-0")
+        .gap(0.0)
+    from(NAVIGATION_MENU, 40, "group")
+        .group()
+    from(NAVIGATION_MENU, 40, "flex")
+        .flex()
+    from(NAVIGATION_MENU, 40, "flex-1")
+        .flex_1()
+    from(NAVIGATION_MENU, 40, "items-center")
+        .items_center()
+    from(NAVIGATION_MENU, 40, "justify-center")
+        .justify_center()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(NAVIGATION_MENU, 55, "relative")
+        .relative()
+};
+
+static TRIGGER_ICON_1: Table = rule_table! {
+    from(NOVA, 872, "relative")
+        .relative()
+    from(NOVA, 872, "top-px")
+        .top(0.25)
+    from(NOVA, 872, "ml-1")
+        .ml(1.0)
+    from(NOVA, 872, "size-3")
+        .size(3.0)
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:bg-popover")
+        .bg(k.popover)
+    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
+        .text(k.popover_foreground)
+    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 876, "p-1")
+        .p(1.0)
+    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NAVIGATION_MENU, 98, "top-0")
+        .top(0.0)
+    from(NAVIGATION_MENU, 98, "left-0")
+        .left(0.0)
+    from(NAVIGATION_MENU, 98, "w-full")
+        .w_full()
+    from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:top-full")
+        .top_full()
+    from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:mt-1.5")
+        .mt(1.5)
+    from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:overflow-hidden")
+        .overflow_hidden()
+    from(NAVIGATION_MENU, 98, "md:absolute")
+        .absolute()
+    from(NAVIGATION_MENU, 98, "md:w-auto")
+        .w_auto()
+};
+
+static LINK_1: Table = rule_table! {
+    from(NOVA, 868, "focus-visible:ring-ring/50 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 868, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 868, "flex")
+        .flex()
+    from(NOVA, 868, "items-center")
+        .items_center()
+    from(NOVA, 868, "gap-2")
+        .gap(2.0)
+    from(NOVA, 868, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 868, "p-2")
+        .p(2.0)
+    from(NOVA, 868, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 868, "transition-all")
+        .transition(Duration::from_millis(150))
+    // registry/styles/style-nova.css:868  outline-none: nothing to do
+    from(NOVA, 868, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+};
+
+static LINK_2: Table = rule_table! {
+    from(NOVA, 868, "data-active:hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 868, "data-active:bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+};
+
+static INDICATOR_1: Table = rule_table! {
+    from(NAVIGATION_MENU, 149, "top-full")
+        .top_full()
+    from(NAVIGATION_MENU, 149, "z-1")
+        .z(1)
+    from(NAVIGATION_MENU, 149, "flex")
+        .flex()
+    from(NAVIGATION_MENU, 149, "h-1.5")
+        .h(1.5)
+    from(NAVIGATION_MENU, 149, "items-end")
+        .items_end()
+    from(NAVIGATION_MENU, 149, "justify-center")
+        .justify_center()
+    from(NAVIGATION_MENU, 149, "overflow-hidden")
+        .overflow_hidden()
+};
+
+static INDICATOR_ARROW_1: Table = rule_table! {
+    from(NOVA, 888, "bg-border")
+        .bg(k.border)
+    from(NOVA, 888, "rounded-tl-sm")
+        .rounded_tl_px(k.radius.sm())
+    from(NOVA, 888, "shadow-md")
+        .shadow(k.shadow_md)
+    from(NAVIGATION_MENU, 154, "relative")
+        .relative()
+    from(NAVIGATION_MENU, 154, "h-2")
+        .h(2.0)
+    from(NAVIGATION_MENU, 154, "w-2")
+        .w(2.0)
+};
 
 /// TODO(prose): shadcn's `navigation-menu` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use navigation_menu::Part::*;
-    s.replace_fn(Trigger, |t, k| {
-        t
-            .from(NOVA, 864, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 864, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 864, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 864, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 864, "py-1.5")
-            .py(1.5)
-            .from(NOVA, 864, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 864, "font-medium")
-            .font_medium()
-            .from(NOVA, 864, "transition-all")
-            .transition(Duration::from_millis(150))
-            .from(NAVIGATION_MENU, 62, "inline-flex")
-            .flex()
-            .from(NAVIGATION_MENU, 62, "h-9")
-            .h(9.0)
-            .from(NAVIGATION_MENU, 62, "items-center")
-            .items_center()
-            .from(NAVIGATION_MENU, 62, "justify-center")
-            .justify_center()
-        // registry/bases/radix/ui/navigation-menu.tsx:62  outline-none: nothing to do
-            .from(NAVIGATION_MENU, 73, "group")
-            .group()
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 864, "data-open:hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 864, "data-open:bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(NOVA, 864, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(NAVIGATION_MENU, 62, "disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(NAVIGATION_MENU, 21, "relative")
-            .relative()
-            .from(NAVIGATION_MENU, 21, "flex")
-            .flex()
-            .from(NAVIGATION_MENU, 21, "flex-1")
-            .flex_1()
-            .from(NAVIGATION_MENU, 21, "items-center")
-            .items_center()
-            .from(NAVIGATION_MENU, 21, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(List, |t, _| {
-        t
-            .from(NOVA, 860, "gap-0")
-            .gap(0.0)
-            .from(NAVIGATION_MENU, 40, "group")
-            .group()
-            .from(NAVIGATION_MENU, 40, "flex")
-            .flex()
-            .from(NAVIGATION_MENU, 40, "flex-1")
-            .flex_1()
-            .from(NAVIGATION_MENU, 40, "items-center")
-            .items_center()
-            .from(NAVIGATION_MENU, 40, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(Item, |t, _| {
-        t
-            .from(NAVIGATION_MENU, 55, "relative")
-            .relative()
-    });
-    s.replace_fn(TriggerIcon, |t, _| {
-        t
-            .from(NOVA, 872, "relative")
-            .relative()
-            .from(NOVA, 872, "top-px")
-            .top(0.25)
-            .from(NOVA, 872, "ml-1")
-            .ml(1.0)
-            .from(NOVA, 872, "size-3")
-            .size(3.0)
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 876, "p-1")
-            .p(1.0)
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NAVIGATION_MENU, 98, "top-0")
-            .top(0.0)
-            .from(NAVIGATION_MENU, 98, "left-0")
-            .left(0.0)
-            .from(NAVIGATION_MENU, 98, "w-full")
-            .w_full()
-            .from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:top-full")
-            .top_full()
-            .from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:mt-1.5")
-            .mt(1.5)
-            .from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:overflow-hidden")
-            .overflow_hidden()
-            .from(NAVIGATION_MENU, 98, "md:absolute")
-            .absolute()
-            .from(NAVIGATION_MENU, 98, "md:w-auto")
-            .w_auto()
-    });
-    s.replace_fn(Link, |t, k| {
-        t
-            .from(NOVA, 868, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 868, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 868, "flex")
-            .flex()
-            .from(NOVA, 868, "items-center")
-            .items_center()
-            .from(NOVA, 868, "gap-2")
-            .gap(2.0)
-            .from(NOVA, 868, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 868, "p-2")
-            .p(2.0)
-            .from(NOVA, 868, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 868, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/styles/style-nova.css:868  outline-none: nothing to do
-            .from(NOVA, 868, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-    });
-    s.rule_when_fn(Link, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(NOVA, 868, "data-active:hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 868, "data-active:bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-    });
-    s.replace_fn(Indicator, |t, _| {
-        t
-            .from(NAVIGATION_MENU, 149, "top-full")
-            .top_full()
-            .from(NAVIGATION_MENU, 149, "z-1")
-            .z(1)
-            .from(NAVIGATION_MENU, 149, "flex")
-            .flex()
-            .from(NAVIGATION_MENU, 149, "h-1.5")
-            .h(1.5)
-            .from(NAVIGATION_MENU, 149, "items-end")
-            .items_end()
-            .from(NAVIGATION_MENU, 149, "justify-center")
-            .justify_center()
-            .from(NAVIGATION_MENU, 149, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.replace_fn(IndicatorArrow, |t, k| {
-        t
-            .from(NOVA, 888, "bg-border")
-            .bg(k.border)
-            .from(NOVA, 888, "rounded-tl-sm")
-            .rounded_tl_px(k.radius.sm())
-            .from(NOVA, 888, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(NAVIGATION_MENU, 154, "relative")
-            .relative()
-            .from(NAVIGATION_MENU, 154, "h-2")
-            .h(2.0)
-            .from(NAVIGATION_MENU, 154, "w-2")
-            .w(2.0)
-    });
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, When::always().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_3);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Link, When::always(), Replace::Below, &LINK_1);
+    s.set_static(Link, When::always().aria(Aria::Selected), Replace::Keep, &LINK_2);
+    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorArrow, When::always(), Replace::Below, &INDICATOR_ARROW_1);
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  rotate-45 (no `Tw` method for `rotate-45`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  top-[60%] (arbitrary value `top-[60%]`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:21  max-w-max (no `Tw` method for `max-w-max`)
@@ -237,186 +252,18 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `navigation-menu` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use navigation_menu::Part::*;
-    s.replace_fn(Trigger, |t, k| {
-        t
-            .from(NOVA, 864, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 864, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 864, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 864, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 864, "py-1.5")
-            .py(1.5)
-            .from(NOVA, 864, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 864, "font-medium")
-            .font_medium()
-            .from(NOVA, 864, "transition-all")
-            .transition(Duration::from_millis(150))
-            .from(NAVIGATION_MENU, 62, "inline-flex")
-            .flex()
-            .from(NAVIGATION_MENU, 62, "h-9")
-            .h(9.0)
-            .from(NAVIGATION_MENU, 62, "items-center")
-            .items_center()
-            .from(NAVIGATION_MENU, 62, "justify-center")
-            .justify_center()
-        // registry/bases/radix/ui/navigation-menu.tsx:62  outline-none: nothing to do
-            .from(NAVIGATION_MENU, 73, "group")
-            .group()
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 864, "data-open:hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 864, "data-open:bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(NOVA, 864, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(NAVIGATION_MENU, 62, "disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(NAVIGATION_MENU, 21, "relative")
-            .relative()
-            .from(NAVIGATION_MENU, 21, "flex")
-            .flex()
-            .from(NAVIGATION_MENU, 21, "flex-1")
-            .flex_1()
-            .from(NAVIGATION_MENU, 21, "items-center")
-            .items_center()
-            .from(NAVIGATION_MENU, 21, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(List, |t, _| {
-        t
-            .from(NOVA, 860, "gap-0")
-            .gap(0.0)
-            .from(NAVIGATION_MENU, 40, "group")
-            .group()
-            .from(NAVIGATION_MENU, 40, "flex")
-            .flex()
-            .from(NAVIGATION_MENU, 40, "flex-1")
-            .flex_1()
-            .from(NAVIGATION_MENU, 40, "items-center")
-            .items_center()
-            .from(NAVIGATION_MENU, 40, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(Item, |t, _| {
-        t
-            .from(NAVIGATION_MENU, 55, "relative")
-            .relative()
-    });
-    s.replace_fn(TriggerIcon, |t, _| {
-        t
-            .from(NOVA, 872, "relative")
-            .relative()
-            .from(NOVA, 872, "top-px")
-            .top(0.25)
-            .from(NOVA, 872, "ml-1")
-            .ml(1.0)
-            .from(NOVA, 872, "size-3")
-            .size(3.0)
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 876, "p-1")
-            .p(1.0)
-            .from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NAVIGATION_MENU, 98, "top-0")
-            .top(0.0)
-            .from(NAVIGATION_MENU, 98, "left-0")
-            .left(0.0)
-            .from(NAVIGATION_MENU, 98, "w-full")
-            .w_full()
-            .from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:top-full")
-            .top_full()
-            .from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:mt-1.5")
-            .mt(1.5)
-            .from(NAVIGATION_MENU, 98, "group-data-[viewport=false]/navigation-menu:overflow-hidden")
-            .overflow_hidden()
-            .from(NAVIGATION_MENU, 98, "md:absolute")
-            .absolute()
-            .from(NAVIGATION_MENU, 98, "md:w-auto")
-            .w_auto()
-    });
-    s.replace_fn(Link, |t, k| {
-        t
-            .from(NOVA, 868, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 868, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 868, "flex")
-            .flex()
-            .from(NOVA, 868, "items-center")
-            .items_center()
-            .from(NOVA, 868, "gap-2")
-            .gap(2.0)
-            .from(NOVA, 868, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 868, "p-2")
-            .p(2.0)
-            .from(NOVA, 868, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 868, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/styles/style-nova.css:868  outline-none: nothing to do
-            .from(NOVA, 868, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-    });
-    s.rule_when_fn(Link, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(NOVA, 868, "data-active:hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 868, "data-active:bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-    });
-    s.replace_fn(Indicator, |t, _| {
-        t
-            .from(NAVIGATION_MENU, 149, "top-full")
-            .top_full()
-            .from(NAVIGATION_MENU, 149, "z-1")
-            .z(1)
-            .from(NAVIGATION_MENU, 149, "flex")
-            .flex()
-            .from(NAVIGATION_MENU, 149, "h-1.5")
-            .h(1.5)
-            .from(NAVIGATION_MENU, 149, "items-end")
-            .items_end()
-            .from(NAVIGATION_MENU, 149, "justify-center")
-            .justify_center()
-            .from(NAVIGATION_MENU, 149, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.replace_fn(IndicatorArrow, |t, k| {
-        t
-            .from(NOVA, 888, "bg-border")
-            .bg(k.border)
-            .from(NOVA, 888, "rounded-tl-sm")
-            .rounded_tl_px(k.radius.sm())
-            .from(NOVA, 888, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(NAVIGATION_MENU, 154, "relative")
-            .relative()
-            .from(NAVIGATION_MENU, 154, "h-2")
-            .h(2.0)
-            .from(NAVIGATION_MENU, 154, "w-2")
-            .w(2.0)
-    });
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, When::always().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_3);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Link, When::always(), Replace::Below, &LINK_1);
+    s.set_static(Link, When::always().aria(Aria::Selected), Replace::Keep, &LINK_2);
+    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorArrow, When::always(), Replace::Below, &INDICATOR_ARROW_1);
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  rotate-45 (no `Tw` method for `rotate-45`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  top-[60%] (arbitrary value `top-[60%]`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:21  max-w-max (no `Tw` method for `max-w-max`)

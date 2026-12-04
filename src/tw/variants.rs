@@ -969,7 +969,7 @@ macro_rules! behavior_table {
     /// Under `egui_kittest` motion is off unless a test turns it on, and a
     /// motion takes several frames to settle: see [the testing
     /// guide](crate::testing#a-harness) on `max_steps`.
-    pub fn transition(mut self, duration: Duration) -> Self as Transition([Duration]) {
+    pub fn transition(mut self, duration: Duration) -> Self as Transition({Duration}) {
         self.variants
             .edit(|variants| variants.transition = Some(duration));
         self
@@ -989,7 +989,7 @@ macro_rules! behavior_table {
     /// Under `egui_kittest` motion is off unless a test turns it on, and a
     /// motion takes several frames to settle: see [the testing
     /// guide](crate::testing#a-harness) on `max_steps`.
-    pub fn animate_layout(mut self, duration: Duration) -> Self as AnimateLayout([Duration]) {
+    pub fn animate_layout(mut self, duration: Duration) -> Self as AnimateLayout({Duration}) {
         self.variants
             .edit(|variants| variants.animate_layout = Some(duration));
         self

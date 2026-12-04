@@ -36,8 +36,14 @@ pub enum Shared<T: ?Sized + 'static> {
 }
 
 impl<T> Shared<T> {
-    fn new(value: T) -> Self {
+    pub(crate) fn new(value: T) -> Self {
         Self::Owned(Arc::new(value))
+    }
+}
+
+impl<T> From<Vec<T>> for Shared<[T]> {
+    fn from(values: Vec<T>) -> Self {
+        Self::Owned(values.into())
     }
 }
 
@@ -277,10 +283,10 @@ macro_rules! colour_tokens {
 
             /// `k.text`'s steps: `k::text.sm`.
             pub const text: Text = Text {
-                xs: Value::token(TextToken::Xs),
-                sm: Value::token(TextToken::Sm),
-                base: Value::token(TextToken::Base),
-                lg: Value::token(TextToken::Lg),
+                xs: text_steps::xs,
+                sm: text_steps::sm,
+                base: text_steps::base,
+                lg: text_steps::lg,
             };
 
             /// `k.control_text_size()`.
@@ -351,39 +357,51 @@ pub struct Radius;
 
 impl Radius {
     /// `k.radius.sm()`: `rounded-sm`.
-    pub fn sm(self) -> Value<f32> {
+    pub const fn sm(self) -> Value<f32> {
         Value::token(LenToken::RadiusSm)
     }
 
     /// `k.radius.md()`: `rounded-md`.
-    pub fn md(self) -> Value<f32> {
+    pub const fn md(self) -> Value<f32> {
         Value::token(LenToken::RadiusMd)
     }
 
     /// `k.radius.lg()`: `rounded-lg`.
-    pub fn lg(self) -> Value<f32> {
+    pub const fn lg(self) -> Value<f32> {
         Value::token(LenToken::RadiusLg)
     }
 
     /// `k.radius.xl()`: `rounded-xl`.
-    pub fn xl(self) -> Value<f32> {
+    pub const fn xl(self) -> Value<f32> {
         Value::token(LenToken::RadiusXl)
     }
 
     /// `k.radius.xl2()`: `rounded-2xl`.
-    pub fn xl2(self) -> Value<f32> {
+    pub const fn xl2(self) -> Value<f32> {
         Value::token(LenToken::RadiusXl2)
     }
 
     /// `k.radius.xl3()`: `rounded-3xl`.
-    pub fn xl3(self) -> Value<f32> {
+    pub const fn xl3(self) -> Value<f32> {
         Value::token(LenToken::RadiusXl3)
     }
 
     /// `k.radius.xl4()`: `rounded-4xl`.
-    pub fn xl4(self) -> Value<f32> {
+    pub const fn xl4(self) -> Value<f32> {
         Value::token(LenToken::RadiusXl4)
     }
+}
+
+/// `k.text`'s steps, each on its own: what a `static` table names, since it
+/// cannot move one out of `k::text`.
+#[allow(non_upper_case_globals, reason = "named as the fields of `Text` are")]
+pub(crate) mod text_steps {
+    use super::{TextSize, TextToken, Value};
+
+    pub(crate) const xs: Value<TextSize> = Value::token(TextToken::Xs);
+    pub(crate) const sm: Value<TextSize> = Value::token(TextToken::Sm);
+    pub(crate) const base: Value<TextSize> = Value::token(TextToken::Base);
+    pub(crate) const lg: Value<TextSize> = Value::token(TextToken::Lg);
 }
 
 /// `k.text`'s steps, as `k::text.sm`.

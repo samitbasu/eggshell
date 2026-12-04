@@ -2,26 +2,25 @@
 //! (`registry/bases/radix/ui/sonner.tsx`, `registry/styles/style-mira.css`). Do not edit.
 
 use crate::owned::notify;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const MIRA: &str = "registry/styles/style-mira.css";
+
+static TOAST_1: Table = rule_table! {
+    from(MIRA, 1248, "rounded-md")
+        .rounded_px(k.radius.md())
+};
 
 /// TODO(prose): shadcn's `sonner` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule_fn(Toast, |t, k| {
-        t
-            .from(MIRA, 1248, "rounded-md")
-            .rounded_px(k.radius.md())
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }
 
 /// TODO(prose): shadcn's `sonner` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule_fn(Toast, |t, k| {
-        t
-            .from(MIRA, 1248, "rounded-md")
-            .rounded_px(k.radius.md())
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }

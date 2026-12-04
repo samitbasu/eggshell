@@ -6,138 +6,153 @@ use std::time::Duration;
 use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::form;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Weight};
 
+#[cfg(debug_assertions)]
 const ITEM: &str = "registry/bases/radix/ui/item.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 705, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(MAIA, 705, "border")
+        .border(1.0)
+    from(MAIA, 705, "text-sm")
+        .text_step(k.text.sm)
+    from(ITEM, 37, "flex")
+        .flex()
+    from(ITEM, 37, "w-full")
+        .w_full()
+    from(ITEM, 37, "flex-wrap")
+        .flex_wrap()
+    from(ITEM, 37, "items-center")
+        .items_center()
+    from(ITEM, 37, "transition-colors")
+        .transition(Duration::from_millis(150))
+    // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
+    from(ITEM, 37, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+};
+
+static ROOT_2: Table = rule_table! {
+    from(MAIA, 709, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+};
+
+static ROOT_3: Table = rule_table! {
+    from(MAIA, 713, "border-border")
+        .border_color(k.border)
+};
+
+static ROOT_4: Table = rule_table! {
+    from(MAIA, 717, "bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+    from(MAIA, 717, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+};
+
+static ROOT_5: Table = rule_table! {
+    from(MAIA, 721, "gap-3.5")
+        .gap(3.5)
+    from(MAIA, 721, "px-4")
+        .px(4.0)
+    from(MAIA, 721, "py-3.5")
+        .py(3.5)
+};
+
+static ROOT_6: Table = rule_table! {
+    from(MAIA, 725, "gap-3.5")
+        .gap(3.5)
+    from(MAIA, 725, "px-3.5")
+        .px(3.5)
+    from(MAIA, 725, "py-3")
+        .py(3.0)
+};
+
+static ROOT_7: Table = rule_table! {
+    from(MAIA, 729, "gap-2.5")
+        .gap(2.5)
+    from(MAIA, 729, "px-3")
+        .px(3.0)
+    from(MAIA, 729, "py-2.5")
+        .py(2.5)
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(MAIA, 749, "gap-1")
+        .gap(1.0)
+    from(ITEM, 114, "flex")
+        .flex()
+    from(ITEM, 114, "flex-1")
+        .flex_1()
+    from(ITEM, 114, "flex-col")
+        .flex_col()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(MAIA, 753, "gap-2")
+        .gap(2.0)
+    from(MAIA, 753, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 753, "leading-snug")
+        .leading_snug()
+    from(MAIA, 753, "font-medium")
+        .font_medium()
+    from(ITEM, 127, "line-clamp-1")
+        .line_clamp(1)
+    from(ITEM, 127, "flex")
+        .flex()
+    from(ITEM, 127, "w-fit")
+        .w_fit()
+    from(ITEM, 127, "items-center")
+        .items_center()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(MAIA, 757, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 757, "text-left")
+        .text_left()
+    from(MAIA, 757, "text-sm")
+        .text_step(k.text.sm)
+    from(ITEM, 140, "line-clamp-2")
+        .line_clamp(2)
+    from(ITEM, 140, "font-normal")
+        .font_weight(Weight::Normal)
+};
+
+static ACTIONS_1: Table = rule_table! {
+    from(MAIA, 761, "gap-2")
+        .gap(2.0)
+    from(ITEM, 152, "flex")
+        .flex()
+    from(ITEM, 152, "items-center")
+        .items_center()
+};
 
 /// TODO(prose): shadcn's `item` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 705, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 705, "border")
-            .border(1.0)
-            .from(MAIA, 705, "text-sm")
-            .text_step(k.text.sm)
-            .from(ITEM, 37, "flex")
-            .flex()
-            .from(ITEM, 37, "w-full")
-            .w_full()
-            .from(ITEM, 37, "flex-wrap")
-            .flex_wrap()
-            .from(ITEM, 37, "items-center")
-            .items_center()
-            .from(ITEM, 37, "transition-colors")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
-            .from(ITEM, 37, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, _| {
-        t
-            .from(MAIA, 709, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(MAIA, 713, "border-border")
-            .border_color(k.border)
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("muted")), |t, k| {
-        t
-            .from(MAIA, 717, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(MAIA, 717, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(MAIA, 721, "gap-3.5")
-            .gap(3.5)
-            .from(MAIA, 721, "px-4")
-            .px(4.0)
-            .from(MAIA, 721, "py-3.5")
-            .py(3.5)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(MAIA, 725, "gap-3.5")
-            .gap(3.5)
-            .from(MAIA, 725, "px-3.5")
-            .px(3.5)
-            .from(MAIA, 725, "py-3")
-            .py(3.0)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, _| {
-        t
-            .from(MAIA, 729, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 729, "px-3")
-            .px(3.0)
-            .from(MAIA, 729, "py-2.5")
-            .py(2.5)
-    });
-    s.replace_fn(Content, |t, _| {
-        t
-            .from(MAIA, 749, "gap-1")
-            .gap(1.0)
-            .from(ITEM, 114, "flex")
-            .flex()
-            .from(ITEM, 114, "flex-1")
-            .flex_1()
-            .from(ITEM, 114, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(MAIA, 753, "gap-2")
-            .gap(2.0)
-            .from(MAIA, 753, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 753, "leading-snug")
-            .leading_snug()
-            .from(MAIA, 753, "font-medium")
-            .font_medium()
-            .from(ITEM, 127, "line-clamp-1")
-            .line_clamp(1)
-            .from(ITEM, 127, "flex")
-            .flex()
-            .from(ITEM, 127, "w-fit")
-            .w_fit()
-            .from(ITEM, 127, "items-center")
-            .items_center()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(MAIA, 757, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 757, "text-left")
-            .text_left()
-            .from(MAIA, 757, "text-sm")
-            .text_step(k.text.sm)
-            .from(ITEM, 140, "line-clamp-2")
-            .line_clamp(2)
-            .from(ITEM, 140, "font-normal")
-            .font_weight(Weight::Normal)
-    });
-    s.replace_fn(Actions, |t, _| {
-        t
-            .from(MAIA, 761, "gap-2")
-            .gap(2.0)
-            .from(ITEM, 152, "flex")
-            .flex()
-            .from(ITEM, 152, "items-center")
-            .items_center()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().variant(Variant("muted")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_7);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Actions, When::always(), Replace::Below, &ACTIONS_1);
     // unmapped: registry/bases/radix/ui/item.tsx:114  [&+[data-slot=item-content]]:flex-none (variant `[&+[data-slot=item-content]]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a:hover]:text-primary (variant `[&>a:hover]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a]:underline (variant `[&>a]:`)
@@ -153,128 +168,17 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `item` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 705, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 705, "border")
-            .border(1.0)
-            .from(MAIA, 705, "text-sm")
-            .text_step(k.text.sm)
-            .from(ITEM, 37, "flex")
-            .flex()
-            .from(ITEM, 37, "w-full")
-            .w_full()
-            .from(ITEM, 37, "flex-wrap")
-            .flex_wrap()
-            .from(ITEM, 37, "items-center")
-            .items_center()
-            .from(ITEM, 37, "transition-colors")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
-            .from(ITEM, 37, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, _| {
-        t
-            .from(MAIA, 709, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(MAIA, 713, "border-border")
-            .border_color(k.border)
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("muted")), |t, k| {
-        t
-            .from(MAIA, 717, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(MAIA, 717, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(MAIA, 721, "gap-3.5")
-            .gap(3.5)
-            .from(MAIA, 721, "px-4")
-            .px(4.0)
-            .from(MAIA, 721, "py-3.5")
-            .py(3.5)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(MAIA, 725, "gap-3.5")
-            .gap(3.5)
-            .from(MAIA, 725, "px-3.5")
-            .px(3.5)
-            .from(MAIA, 725, "py-3")
-            .py(3.0)
-    });
-    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, _| {
-        t
-            .from(MAIA, 729, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 729, "px-3")
-            .px(3.0)
-            .from(MAIA, 729, "py-2.5")
-            .py(2.5)
-    });
-    s.replace_fn(Content, |t, _| {
-        t
-            .from(MAIA, 749, "gap-1")
-            .gap(1.0)
-            .from(ITEM, 114, "flex")
-            .flex()
-            .from(ITEM, 114, "flex-1")
-            .flex_1()
-            .from(ITEM, 114, "flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(MAIA, 753, "gap-2")
-            .gap(2.0)
-            .from(MAIA, 753, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 753, "leading-snug")
-            .leading_snug()
-            .from(MAIA, 753, "font-medium")
-            .font_medium()
-            .from(ITEM, 127, "line-clamp-1")
-            .line_clamp(1)
-            .from(ITEM, 127, "flex")
-            .flex()
-            .from(ITEM, 127, "w-fit")
-            .w_fit()
-            .from(ITEM, 127, "items-center")
-            .items_center()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(MAIA, 757, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 757, "text-left")
-            .text_left()
-            .from(MAIA, 757, "text-sm")
-            .text_step(k.text.sm)
-            .from(ITEM, 140, "line-clamp-2")
-            .line_clamp(2)
-            .from(ITEM, 140, "font-normal")
-            .font_weight(Weight::Normal)
-    });
-    s.replace_fn(Actions, |t, _| {
-        t
-            .from(MAIA, 761, "gap-2")
-            .gap(2.0)
-            .from(ITEM, 152, "flex")
-            .flex()
-            .from(ITEM, 152, "items-center")
-            .items_center()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().variant(Variant("muted")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_7);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Actions, When::always(), Replace::Below, &ACTIONS_1);
     // unmapped: registry/bases/radix/ui/item.tsx:114  [&+[data-slot=item-content]]:flex-none (variant `[&+[data-slot=item-content]]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a:hover]:text-primary (variant `[&>a:hover]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a]:underline (variant `[&>a]:`)

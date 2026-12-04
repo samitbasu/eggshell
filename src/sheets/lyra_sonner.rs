@@ -2,26 +2,25 @@
 //! (`registry/bases/radix/ui/sonner.tsx`, `registry/styles/style-lyra.css`). Do not edit.
 
 use crate::owned::notify;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+
+static TOAST_1: Table = rule_table! {
+    from(LYRA, 1221, "rounded-none")
+        .rounded_px(0.0)
+};
 
 /// TODO(prose): shadcn's `sonner` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule_fn(Toast, |t, _| {
-        t
-            .from(LYRA, 1221, "rounded-none")
-            .rounded_px(0.0)
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }
 
 /// TODO(prose): shadcn's `sonner` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule_fn(Toast, |t, _| {
-        t
-            .from(LYRA, 1221, "rounded-none")
-            .rounded_px(0.0)
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }

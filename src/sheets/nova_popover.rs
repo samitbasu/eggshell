@@ -2,42 +2,46 @@
 //! (`registry/bases/radix/ui/popover.tsx`, `registry/styles/style-nova.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
+
+static CONTENT_1: Table = rule_table! {
+    from(NOVA, 927, "bg-popover")
+        .bg(k.popover)
+    from(NOVA, 927, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(NOVA, 927, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 927, "flex")
+        .flex()
+    from(NOVA, 927, "flex-col")
+        .flex_col()
+    from(NOVA, 927, "gap-2.5")
+        .gap(2.5)
+    from(NOVA, 927, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 927, "p-2.5")
+        .p(2.5)
+    from(NOVA, 927, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 927, "shadow-md")
+        .shadow(k.shadow_md)
+    from(POPOVER, 32, "z-50")
+        .z(50)
+    from(POPOVER, 32, "w-72")
+        .w(72.0)
+    // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
+};
 
 /// TODO(prose): shadcn's `popover` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(NOVA, 927, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 927, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 927, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 927, "flex")
-            .flex()
-            .from(NOVA, 927, "flex-col")
-            .flex_col()
-            .from(NOVA, 927, "gap-2.5")
-            .gap(2.5)
-            .from(NOVA, 927, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 927, "p-2.5")
-            .p(2.5)
-            .from(NOVA, 927, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 927, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(POPOVER, 32, "z-50")
-            .z(50)
-            .from(POPOVER, 32, "w-72")
-            .w(72.0)
-        // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-nova.css:927  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-nova.css:927  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -55,34 +59,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(NOVA, 927, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 927, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 927, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 927, "flex")
-            .flex()
-            .from(NOVA, 927, "flex-col")
-            .flex_col()
-            .from(NOVA, 927, "gap-2.5")
-            .gap(2.5)
-            .from(NOVA, 927, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 927, "p-2.5")
-            .p(2.5)
-            .from(NOVA, 927, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 927, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(POPOVER, 32, "z-50")
-            .z(50)
-            .from(POPOVER, 32, "w-72")
-            .w(72.0)
-        // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-nova.css:927  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-nova.css:927  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

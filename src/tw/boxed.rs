@@ -25,6 +25,12 @@ impl BoxTw {
         Self(Tw::blank())
     }
 
+    /// [`Tw::sourced_from`], for a `has` rule's body.
+    #[cfg(debug_assertions)]
+    pub(crate) fn sourced_from(self, source: super::Source) -> Self {
+        Self(self.0.sourced_from(source))
+    }
+
     /// [`Tw::noted_at`], for a `has` rule's body.
     #[cfg(debug_assertions)]
     pub(crate) fn noted_at(self, at: super::Source, set: impl FnOnce(Self) -> Self) -> Self {

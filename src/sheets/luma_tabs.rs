@@ -6,124 +6,205 @@ use std::time::Duration;
 use egui::Color32;
 use crate::contract::{Variant};
 use crate::owned::tabs;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const TABS: &str = "registry/bases/radix/ui/tabs.tsx";
+
+static LIST_1: Table = rule_table! {
+    from(LUMA, 426, "rounded-full")
+        .rounded_full()
+    from(LUMA, 426, "p-1")
+        .p(1.0)
+    from(LUMA, 426, "group-data-horizontal/tabs:h-9")
+        .h(9.0)
+    from(TABS, 27, "inline-flex")
+        .flex()
+    from(TABS, 27, "w-fit")
+        .w_fit()
+    from(TABS, 27, "items-center")
+        .items_center()
+    from(TABS, 27, "justify-center")
+        .justify_center()
+    from(TABS, 27, "text-muted-foreground")
+        .text(k.muted_foreground)
+};
+
+static LIST_2: Table = rule_table! {
+    from(TABS, 31, "bg-muted")
+        .bg(k.muted)
+};
+
+static ROOT_1: Table = rule_table! {
+    from(LUMA, 422, "gap-2")
+        .gap(2.0)
+    from(TABS, 18, "flex")
+        .flex()
+    from(TABS, 18, "data-horizontal:flex-col")
+        .flex_col()
+};
+
+static TRIGGER_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 430, "gap-2")
+        .gap(2.0)
+    from(LUMA, 430, "rounded-full")
+        .rounded_full()
+    from(LUMA, 430, "border")
+        .border(1.0)
+    from(LUMA, 430, "border-transparent!")
+        .border_color(Color32::TRANSPARENT)
+    from(LUMA, 430, "px-3")
+        .px(3.0)
+    from(LUMA, 430, "py-1")
+        .py(1.0)
+    from(LUMA, 430, "text-sm")
+        .text_step(k.text.sm)
+    from(LUMA, 430, "font-medium")
+        .font_medium()
+    from(LUMA, 430, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(LUMA, 430, "has-data-[icon=inline-end]:pr-2")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
+    from(LUMA, 430, "has-data-[icon=inline-start]:pl-2")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
+    from(TABS, 65, "relative")
+        .relative()
+    from(TABS, 65, "inline-flex")
+        .flex()
+    from(TABS, 65, "flex-1")
+        .flex_1()
+    from(TABS, 65, "items-center")
+        .items_center()
+    from(TABS, 65, "justify-center")
+        .justify_center()
+    from(TABS, 65, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(TABS, 65, "text-foreground/60")
+        .text(k.foreground.gamma_multiply(0.6))
+    from(TABS, 65, "transition-all")
+        .transition(Duration::from_millis(150))
+    from(TABS, 65, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+    from(TABS, 65, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(TABS, 65, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(TABS, 65, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(TABS, 65, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static TRIGGER_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 430, "gap-2")
+        .gap(2.0)
+    from(LUMA, 430, "rounded-full")
+        .rounded_full()
+    from(LUMA, 430, "border")
+        .border(1.0)
+    from(LUMA, 430, "border-transparent!")
+        .border_color(Color32::TRANSPARENT)
+    from(LUMA, 430, "px-3")
+        .px(3.0)
+    from(LUMA, 430, "py-1")
+        .py(1.0)
+    from(LUMA, 430, "text-sm")
+        .text_step(k.text.sm)
+    from(LUMA, 430, "font-medium")
+        .font_medium()
+    from(LUMA, 430, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(LUMA, 430, "has-data-[icon=inline-end]:pr-2")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
+    from(LUMA, 430, "has-data-[icon=inline-start]:pl-2")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
+    from(TABS, 65, "relative")
+        .relative()
+    from(TABS, 65, "inline-flex")
+        .flex()
+    from(TABS, 65, "flex-1")
+        .flex_1()
+    from(TABS, 65, "items-center")
+        .items_center()
+    from(TABS, 65, "justify-center")
+        .justify_center()
+    from(TABS, 65, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(TABS, 65, "text-foreground/60")
+        .text(k.foreground.gamma_multiply(0.6))
+    from(TABS, 65, "transition-all")
+        .transition(Duration::from_millis(150))
+    from(TABS, 65, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+    from(TABS, 65, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(TABS, 65, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(TABS, 65, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(TABS, 65, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+    from(TABS, 65, "dark:text-muted-foreground")
+        .text(k.muted_foreground)
+    from(TABS, 65, "dark:hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+};
+
+static TRIGGER_2: Table = rule_table! {
+    from(TABS, 65, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(TABS, 65, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static TRIGGER_3_LIGHT: Table = rule_table! {
+    from(TABS, 67, "data-active:bg-background")
+        .bg(k.background)
+    from(TABS, 67, "data-active:text-foreground")
+        .text(k.foreground)
+};
+
+static TRIGGER_3_DARK: Table = rule_table! {
+    from(TABS, 67, "data-active:bg-background")
+        .bg(k.background)
+    from(TABS, 67, "data-active:text-foreground")
+        .text(k.foreground)
+    from(TABS, 67, "dark:data-active:border-input")
+        .border_color(k.input)
+    from(TABS, 67, "dark:data-active:bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(TABS, 67, "dark:data-active:text-foreground")
+        .text(k.foreground)
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(LUMA, 434, "text-sm")
+        .text_step(k.text.sm)
+    from(TABS, 83, "flex-1")
+        .flex_1()
+    // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do
+};
 
 /// TODO(prose): shadcn's `tabs` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tabs::Part::*;
-    s.replace_fn(List, |t, k| {
-        t
-            .from(LUMA, 426, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 426, "p-1")
-            .p(1.0)
-            .from(LUMA, 426, "group-data-horizontal/tabs:h-9")
-            .h(9.0)
-            .from(TABS, 27, "inline-flex")
-            .flex()
-            .from(TABS, 27, "w-fit")
-            .w_fit()
-            .from(TABS, 27, "items-center")
-            .items_center()
-            .from(TABS, 27, "justify-center")
-            .justify_center()
-            .from(TABS, 27, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
-    s.rule_when_fn(List, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(TABS, 31, "bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(LUMA, 422, "gap-2")
-            .gap(2.0)
-            .from(TABS, 18, "flex")
-            .flex()
-            .from(TABS, 18, "data-horizontal:flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Trigger, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 430, "gap-2")
-            .gap(2.0)
-            .from(LUMA, 430, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 430, "border")
-            .border(1.0)
-            .from(LUMA, 430, "border-transparent!")
-            .border_color(Color32::TRANSPARENT)
-            .from(LUMA, 430, "px-3")
-            .px(3.0)
-            .from(LUMA, 430, "py-1")
-            .py(1.0)
-            .from(LUMA, 430, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 430, "font-medium")
-            .font_medium()
-            .from(LUMA, 430, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(LUMA, 430, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(LUMA, 430, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-            .from(TABS, 65, "relative")
-            .relative()
-            .from(TABS, 65, "inline-flex")
-            .flex()
-            .from(TABS, 65, "flex-1")
-            .flex_1()
-            .from(TABS, 65, "items-center")
-            .items_center()
-            .from(TABS, 65, "justify-center")
-            .justify_center()
-            .from(TABS, 65, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(TABS, 65, "text-foreground/60")
-            .text(k.foreground.gamma_multiply(0.6))
-            .from(TABS, 65, "transition-all")
-            .transition(Duration::from_millis(150))
-            .from(TABS, 65, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-            .from(TABS, 65, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(TABS, 65, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(TABS, 65, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(TABS, 65, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(TABS, 65, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(TABS, 65, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(TABS, 67, "data-active:bg-background")
-            .bg(k.background)
-            .from(TABS, 67, "data-active:text-foreground")
-            .text(k.foreground)
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(LUMA, 434, "text-sm")
-            .text_step(k.text.sm)
-            .from(TABS, 83, "flex-1")
-            .flex_1()
-        // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do
-    });
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always().variant(Variant("default")), Replace::Keep, &LIST_2);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_LIGHT);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, When::always().aria(Aria::Selected), Replace::Keep, &TRIGGER_3_LIGHT);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-ring (no `Tw` method for `outline-ring`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  h-[calc(100%-1px)] (arbitrary value `h-[calc(100%-1px)]`)
@@ -139,124 +220,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tabs` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tabs::Part::*;
-    s.replace_fn(List, |t, k| {
-        t
-            .from(LUMA, 426, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 426, "p-1")
-            .p(1.0)
-            .from(LUMA, 426, "group-data-horizontal/tabs:h-9")
-            .h(9.0)
-            .from(TABS, 27, "inline-flex")
-            .flex()
-            .from(TABS, 27, "w-fit")
-            .w_fit()
-            .from(TABS, 27, "items-center")
-            .items_center()
-            .from(TABS, 27, "justify-center")
-            .justify_center()
-            .from(TABS, 27, "text-muted-foreground")
-            .text(k.muted_foreground)
-    });
-    s.rule_when_fn(List, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(TABS, 31, "bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Root, |t, _| {
-        t
-            .from(LUMA, 422, "gap-2")
-            .gap(2.0)
-            .from(TABS, 18, "flex")
-            .flex()
-            .from(TABS, 18, "data-horizontal:flex-col")
-            .flex_col()
-    });
-    s.replace_fn(Trigger, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 430, "gap-2")
-            .gap(2.0)
-            .from(LUMA, 430, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 430, "border")
-            .border(1.0)
-            .from(LUMA, 430, "border-transparent!")
-            .border_color(Color32::TRANSPARENT)
-            .from(LUMA, 430, "px-3")
-            .px(3.0)
-            .from(LUMA, 430, "py-1")
-            .py(1.0)
-            .from(LUMA, 430, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 430, "font-medium")
-            .font_medium()
-            .from(LUMA, 430, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(LUMA, 430, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(LUMA, 430, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-            .from(TABS, 65, "relative")
-            .relative()
-            .from(TABS, 65, "inline-flex")
-            .flex()
-            .from(TABS, 65, "flex-1")
-            .flex_1()
-            .from(TABS, 65, "items-center")
-            .items_center()
-            .from(TABS, 65, "justify-center")
-            .justify_center()
-            .from(TABS, 65, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(TABS, 65, "text-foreground/60")
-            .text(k.foreground.gamma_multiply(0.6))
-            .from(TABS, 65, "transition-all")
-            .transition(Duration::from_millis(150))
-            .from(TABS, 65, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-            .from(TABS, 65, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(TABS, 65, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(TABS, 65, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(TABS, 65, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-            .from(TABS, 65, "dark:text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(TABS, 65, "dark:hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(TABS, 65, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(TABS, 65, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(TABS, 67, "data-active:bg-background")
-            .bg(k.background)
-            .from(TABS, 67, "data-active:text-foreground")
-            .text(k.foreground)
-            .from(TABS, 67, "dark:data-active:border-input")
-            .border_color(k.input)
-            .from(TABS, 67, "dark:data-active:bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(TABS, 67, "dark:data-active:text-foreground")
-            .text(k.foreground)
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(LUMA, 434, "text-sm")
-            .text_step(k.text.sm)
-            .from(TABS, 83, "flex-1")
-            .flex_1()
-        // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do
-    });
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always().variant(Variant("default")), Replace::Keep, &LIST_2);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_DARK);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, When::always().aria(Aria::Selected), Replace::Keep, &TRIGGER_3_DARK);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-ring (no `Tw` method for `outline-ring`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  h-[calc(100%-1px)] (arbitrary value `h-[calc(100%-1px)]`)

@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::contract::{Size, Variant};
-use crate::rule::{Rule, RuleTw, content_hash};
+use crate::rule::{Rule, RuleTw, Table, content_hash};
 use crate::theme::Tokens;
 use crate::{Aria, Tw};
 
@@ -218,7 +218,7 @@ impl PartialEq for Body {
 
 /// Whether a rule adds to the rules below it or drops them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-enum Replace {
+pub(crate) enum Replace {
     Keep,
     Below,
 }
@@ -454,6 +454,17 @@ impl Sheet {
         body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
     ) -> &mut Self {
         self.add(part, when, Replace::Below, Body::closure(body))
+    }
+
+    /// A generated sheet's rule: its body a `static` table.
+    pub(crate) fn set_static<P: Part>(
+        &mut self,
+        part: P,
+        when: When,
+        replace: Replace,
+        body: &'static Table,
+    ) -> &mut Self {
+        self.add(part, when, replace, Body::Data(Rule::of_static(body)))
     }
 
     fn add<P: Part>(&mut self, part: P, when: When, replace: Replace, body: Body) -> &mut Self {

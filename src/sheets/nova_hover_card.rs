@@ -2,36 +2,40 @@
 //! (`registry/bases/radix/ui/hover-card.tsx`, `registry/styles/style-nova.css`). Do not edit.
 
 use crate::owned::hover_card;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(NOVA, 669, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 669, "bg-popover")
+        .bg(k.popover)
+    from(NOVA, 669, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(NOVA, 669, "w-64")
+        .w(64.0)
+    from(NOVA, 669, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 669, "p-2.5")
+        .p(2.5)
+    from(NOVA, 669, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 669, "shadow-md")
+        .shadow(k.shadow_md)
+    from(HOVER_CARD, 34, "z-50")
+        .z(50)
+    // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
+};
 
 /// TODO(prose): shadcn's `hover-card` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(NOVA, 669, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 669, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 669, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 669, "w-64")
-            .w(64.0)
-            .from(NOVA, 669, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 669, "p-2.5")
-            .p(2.5)
-            .from(NOVA, 669, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 669, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(HOVER_CARD, 34, "z-50")
-            .z(50)
-        // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-nova.css:669  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-nova.css:669  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -49,28 +53,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(NOVA, 669, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 669, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 669, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 669, "w-64")
-            .w(64.0)
-            .from(NOVA, 669, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 669, "p-2.5")
-            .p(2.5)
-            .from(NOVA, 669, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 669, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(HOVER_CARD, 34, "z-50")
-            .z(50)
-        // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-nova.css:669  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-nova.css:669  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

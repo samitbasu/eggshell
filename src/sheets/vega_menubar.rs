@@ -3,344 +3,384 @@
 
 use crate::contract::{Variant};
 use crate::owned::menubar;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Tracking};
 
+#[cfg(debug_assertions)]
 const MENUBAR: &str = "registry/bases/radix/ui/menubar.tsx";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const VEGA: &str = "registry/styles/style-vega.css";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(VEGA, 799, "h-9")
+        .h(9.0)
+    from(VEGA, 799, "gap-1")
+        .gap(1.0)
+    from(VEGA, 799, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(VEGA, 799, "border")
+        .border(1.0)
+    from(VEGA, 799, "p-1")
+        .p(1.0)
+    from(VEGA, 799, "shadow-xs")
+        .shadow(k.shadow_xs)
+    from(MENUBAR, 16, "flex")
+        .flex()
+    from(MENUBAR, 16, "items-center")
+        .items_center()
+};
+
+static TRIGGER_1: Table = rule_table! {
+    from(VEGA, 803, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(VEGA, 803, "rounded-sm")
+        .rounded_px(k.radius.sm())
+    from(VEGA, 803, "px-2")
+        .px(2.0)
+    from(VEGA, 803, "py-1")
+        .py(1.0)
+    from(VEGA, 803, "text-sm")
+        .text_step(k.text.sm)
+    from(VEGA, 803, "font-medium")
+        .font_medium()
+    from(MENUBAR, 56, "flex")
+        .flex()
+    from(MENUBAR, 56, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/menubar.tsx:56  outline-hidden: nothing to do
+    from(MENUBAR, 56, "select-none")
+        .select_none()
+};
+
+static TRIGGER_2: Table = rule_table! {
+    from(VEGA, 803, "aria-expanded:bg-muted")
+        .bg(k.muted)
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(VEGA, 807, "bg-popover")
+        .bg(k.popover)
+    from(VEGA, 807, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(VEGA, 807, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(VEGA, 807, "min-w-36")
+        .min_w(36.0)
+    from(VEGA, 807, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(VEGA, 807, "p-1")
+        .p(1.0)
+    from(VEGA, 807, "shadow-md")
+        .shadow(k.shadow_md)
+    from(MENUBAR, 79, "z-50")
+        .z(50)
+    from(MENUBAR, 79, "overflow-hidden")
+        .overflow_hidden()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(VEGA, 815, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(VEGA, 815, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(VEGA, 815, "gap-2")
+        .gap(2.0)
+    from(VEGA, 815, "rounded-sm")
+        .rounded_px(k.radius.sm())
+    from(VEGA, 815, "px-2")
+        .px(2.0)
+    from(VEGA, 815, "py-1.5")
+        .py(1.5)
+    from(VEGA, 815, "text-sm")
+        .text_step(k.text.sm)
+    from(VEGA, 815, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(MENUBAR, 103, "relative")
+        .relative()
+    from(MENUBAR, 103, "flex")
+        .flex()
+    from(MENUBAR, 103, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/menubar.tsx:103  outline-hidden: nothing to do
+    from(MENUBAR, 103, "select-none")
+        .select_none()
+    from(MENUBAR, 103, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(MENUBAR, 103, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2_LIGHT: Table = rule_table! {
+    from(VEGA, 815, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
+        .children(Match::glyph(), |t| t.text(k.destructive).important())
+};
+
+static ITEM_2_DARK: Table = rule_table! {
+    from(VEGA, 815, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
+        .children(Match::glyph(), |t| t.text(k.destructive).important())
+    from(VEGA, 815, "dark:data-[variant=destructive]:focus:bg-destructive/20")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+};
+
+static ITEM_3: Table = rule_table! {
+    from(VEGA, 815, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+    from(MENUBAR, 103, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+};
+
+static ITEM_4: Table = rule_table! {
+    from(VEGA, 815, "data-inset:pl-8")
+        .pl(8.0)
+};
+
+static CHECKBOX_ITEM_1: Table = rule_table! {
+    from(VEGA, 819, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(VEGA, 819, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(VEGA, 819, "gap-2")
+        .gap(2.0)
+    from(VEGA, 819, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(VEGA, 819, "py-1.5")
+        .py(1.5)
+    from(VEGA, 819, "pr-2")
+        .pr(2.0)
+    from(VEGA, 819, "pl-8")
+        .pl(8.0)
+    from(VEGA, 819, "text-sm")
+        .text_step(k.text.sm)
+    from(MENUBAR, 125, "relative")
+        .relative()
+    from(MENUBAR, 125, "flex")
+        .flex()
+    from(MENUBAR, 125, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/menubar.tsx:125  outline-hidden: nothing to do
+    from(MENUBAR, 125, "select-none")
+        .select_none()
+    from(MENUBAR, 125, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(MENUBAR, 125, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static CHECKBOX_ITEM_2: Table = rule_table! {
+    from(VEGA, 819, "data-inset:pl-8")
+        .pl(8.0)
+};
+
+static CHECKBOX_ITEM_3: Table = rule_table! {
+    from(MENUBAR, 125, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+};
+
+static CHECKBOX_ITEM_INDICATOR_1: Table = rule_table! {
+    from(VEGA, 823, "left-2")
+        .left(2.0)
+    from(VEGA, 823, "size-4")
+        .size(4.0)
+    from(VEGA, 823, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(MENUBAR, 131, "pointer-events-none")
+        .pointer_events_none()
+    from(MENUBAR, 131, "absolute")
+        .absolute()
+    from(MENUBAR, 131, "flex")
+        .flex()
+    from(MENUBAR, 131, "items-center")
+        .items_center()
+    from(MENUBAR, 131, "justify-center")
+        .justify_center()
+};
+
+static RADIO_ITEM_1: Table = rule_table! {
+    from(VEGA, 827, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(VEGA, 827, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(VEGA, 827, "gap-2")
+        .gap(2.0)
+    from(VEGA, 827, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(VEGA, 827, "py-1.5")
+        .py(1.5)
+    from(VEGA, 827, "pr-2")
+        .pr(2.0)
+    from(VEGA, 827, "pl-8")
+        .pl(8.0)
+    from(VEGA, 827, "text-sm")
+        .text_step(k.text.sm)
+    from(VEGA, 827, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(MENUBAR, 160, "relative")
+        .relative()
+    from(MENUBAR, 160, "flex")
+        .flex()
+    from(MENUBAR, 160, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/menubar.tsx:160  outline-hidden: nothing to do
+    from(MENUBAR, 160, "select-none")
+        .select_none()
+    from(MENUBAR, 160, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(MENUBAR, 160, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static RADIO_ITEM_2: Table = rule_table! {
+    from(VEGA, 827, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+    from(MENUBAR, 160, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+};
+
+static RADIO_ITEM_3: Table = rule_table! {
+    from(VEGA, 827, "data-inset:pl-8")
+        .pl(8.0)
+};
+
+static LABEL_1: Table = rule_table! {
+    from(VEGA, 835, "px-2")
+        .px(2.0)
+    from(VEGA, 835, "py-1.5")
+        .py(1.5)
+    from(VEGA, 835, "text-sm")
+        .text_step(k.text.sm)
+    from(VEGA, 835, "font-medium")
+        .font_medium()
+};
+
+static LABEL_2: Table = rule_table! {
+    from(VEGA, 835, "data-inset:pl-8")
+        .pl(8.0)
+};
+
+static SEPARATOR_1: Table = rule_table! {
+    from(VEGA, 839, "bg-border")
+        .bg(k.border)
+    from(MENUBAR, 205, "-mx-1")
+        .mx(-1.0)
+    from(MENUBAR, 205, "my-1")
+        .my(1.0)
+    from(MENUBAR, 205, "h-px")
+        .h(0.25)
+};
+
+static SHORTCUT_1: Table = rule_table! {
+    from(VEGA, 843, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(VEGA, 843, "text-xs")
+        .text_step(k.text.xs)
+    from(VEGA, 843, "tracking-widest")
+        .tracking(Tracking::em(0.1))
+    from(MENUBAR, 218, "ml-auto")
+        .ml_auto()
+};
+
+static SUB_TRIGGER_1: Table = rule_table! {
+    from(VEGA, 847, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(VEGA, 847, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(VEGA, 847, "gap-2")
+        .gap(2.0)
+    from(VEGA, 847, "rounded-sm")
+        .rounded_px(k.radius.sm())
+    from(VEGA, 847, "px-2")
+        .px(2.0)
+    from(VEGA, 847, "py-1.5")
+        .py(1.5)
+    from(VEGA, 847, "text-sm")
+        .text_step(k.text.sm)
+    from(VEGA, 847, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(MENUBAR, 243, "flex")
+        .flex()
+    from(MENUBAR, 243, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/menubar.tsx:243  outline-none: nothing to do
+    from(MENUBAR, 243, "select-none")
+        .select_none()
+};
+
+static SUB_TRIGGER_2: Table = rule_table! {
+    from(VEGA, 847, "data-open:bg-accent")
+        .bg(k.accent)
+    from(VEGA, 847, "data-open:text-accent-foreground")
+        .text(k.accent_foreground)
+};
+
+static SUB_TRIGGER_3: Table = rule_table! {
+    from(VEGA, 847, "data-inset:pl-8")
+        .pl(8.0)
+};
+
+static SUB_CONTENT_1: Table = rule_table! {
+    from(VEGA, 851, "bg-popover")
+        .bg(k.popover)
+    from(VEGA, 851, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(VEGA, 851, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(VEGA, 851, "min-w-32")
+        .min_w(32.0)
+    from(VEGA, 851, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(VEGA, 851, "p-1")
+        .p(1.0)
+    from(VEGA, 851, "shadow-lg")
+        .shadow(k.shadow_lg)
+    from(MENUBAR, 269, "z-50")
+        .z(50)
+    from(MENUBAR, 269, "overflow-hidden")
+        .overflow_hidden()
+};
 
 /// TODO(prose): shadcn's `menubar` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menubar::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(VEGA, 799, "h-9")
-            .h(9.0)
-            .from(VEGA, 799, "gap-1")
-            .gap(1.0)
-            .from(VEGA, 799, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 799, "border")
-            .border(1.0)
-            .from(VEGA, 799, "p-1")
-            .p(1.0)
-            .from(VEGA, 799, "shadow-xs")
-            .shadow(k.shadow_xs)
-            .from(MENUBAR, 16, "flex")
-            .flex()
-            .from(MENUBAR, 16, "items-center")
-            .items_center()
-    });
-    s.replace_fn(Trigger, |t, k| {
-        t
-            .from(VEGA, 803, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(VEGA, 803, "rounded-sm")
-            .rounded_px(k.radius.sm())
-            .from(VEGA, 803, "px-2")
-            .px(2.0)
-            .from(VEGA, 803, "py-1")
-            .py(1.0)
-            .from(VEGA, 803, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 803, "font-medium")
-            .font_medium()
-            .from(MENUBAR, 56, "flex")
-            .flex()
-            .from(MENUBAR, 56, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:56  outline-hidden: nothing to do
-            .from(MENUBAR, 56, "select-none")
-            .select_none()
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(VEGA, 803, "aria-expanded:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(VEGA, 807, "bg-popover")
-            .bg(k.popover)
-            .from(VEGA, 807, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(VEGA, 807, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(VEGA, 807, "min-w-36")
-            .min_w(36.0)
-            .from(VEGA, 807, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 807, "p-1")
-            .p(1.0)
-            .from(VEGA, 807, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(MENUBAR, 79, "z-50")
-            .z(50)
-            .from(MENUBAR, 79, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(VEGA, 815, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 815, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 815, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 815, "rounded-sm")
-            .rounded_px(k.radius.sm())
-            .from(VEGA, 815, "px-2")
-            .px(2.0)
-            .from(VEGA, 815, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 815, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 815, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 103, "relative")
-            .relative()
-            .from(MENUBAR, 103, "flex")
-            .flex()
-            .from(MENUBAR, 103, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:103  outline-hidden: nothing to do
-            .from(MENUBAR, 103, "select-none")
-            .select_none()
-            .from(MENUBAR, 103, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(MENUBAR, 103, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(VEGA, 815, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
-            .children(Match::glyph(), |t| t.text(k.destructive).important())
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(VEGA, 815, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(MENUBAR, 103, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 815, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(CheckboxItem, |t, k| {
-        t
-            .from(VEGA, 819, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 819, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 819, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 819, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 819, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 819, "pr-2")
-            .pr(2.0)
-            .from(VEGA, 819, "pl-8")
-            .pl(8.0)
-            .from(VEGA, 819, "text-sm")
-            .text_step(k.text.sm)
-            .from(MENUBAR, 125, "relative")
-            .relative()
-            .from(MENUBAR, 125, "flex")
-            .flex()
-            .from(MENUBAR, 125, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:125  outline-hidden: nothing to do
-            .from(MENUBAR, 125, "select-none")
-            .select_none()
-            .from(MENUBAR, 125, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(MENUBAR, 125, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 819, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(MENUBAR, 125, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(CheckboxItemIndicator, |t, _| {
-        t
-            .from(VEGA, 823, "left-2")
-            .left(2.0)
-            .from(VEGA, 823, "size-4")
-            .size(4.0)
-            .from(VEGA, 823, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 131, "pointer-events-none")
-            .pointer_events_none()
-            .from(MENUBAR, 131, "absolute")
-            .absolute()
-            .from(MENUBAR, 131, "flex")
-            .flex()
-            .from(MENUBAR, 131, "items-center")
-            .items_center()
-            .from(MENUBAR, 131, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(RadioItem, |t, k| {
-        t
-            .from(VEGA, 827, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 827, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 827, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 827, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 827, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 827, "pr-2")
-            .pr(2.0)
-            .from(VEGA, 827, "pl-8")
-            .pl(8.0)
-            .from(VEGA, 827, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 827, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 160, "relative")
-            .relative()
-            .from(MENUBAR, 160, "flex")
-            .flex()
-            .from(MENUBAR, 160, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:160  outline-hidden: nothing to do
-            .from(MENUBAR, 160, "select-none")
-            .select_none()
-            .from(MENUBAR, 160, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(MENUBAR, 160, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(VEGA, 827, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(MENUBAR, 160, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 827, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(Label, |t, k| {
-        t
-            .from(VEGA, 835, "px-2")
-            .px(2.0)
-            .from(VEGA, 835, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 835, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 835, "font-medium")
-            .font_medium()
-    });
-    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 835, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(Separator, |t, k| {
-        t
-            .from(VEGA, 839, "bg-border")
-            .bg(k.border)
-            .from(MENUBAR, 205, "-mx-1")
-            .mx(-1.0)
-            .from(MENUBAR, 205, "my-1")
-            .my(1.0)
-            .from(MENUBAR, 205, "h-px")
-            .h(0.25)
-    });
-    s.replace_fn(Shortcut, |t, k| {
-        t
-            .from(VEGA, 843, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(VEGA, 843, "text-xs")
-            .text_step(k.text.xs)
-            .from(VEGA, 843, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-            .from(MENUBAR, 218, "ml-auto")
-            .ml_auto()
-    });
-    s.replace_fn(SubTrigger, |t, k| {
-        t
-            .from(VEGA, 847, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 847, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 847, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 847, "rounded-sm")
-            .rounded_px(k.radius.sm())
-            .from(VEGA, 847, "px-2")
-            .px(2.0)
-            .from(VEGA, 847, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 847, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 847, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 243, "flex")
-            .flex()
-            .from(MENUBAR, 243, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:243  outline-none: nothing to do
-            .from(MENUBAR, 243, "select-none")
-            .select_none()
-    });
-    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(VEGA, 847, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(VEGA, 847, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 847, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(SubContent, |t, k| {
-        t
-            .from(VEGA, 851, "bg-popover")
-            .bg(k.popover)
-            .from(VEGA, 851, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(VEGA, 851, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(VEGA, 851, "min-w-32")
-            .min_w(32.0)
-            .from(VEGA, 851, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 851, "p-1")
-            .p(1.0)
-            .from(VEGA, 851, "shadow-lg")
-            .shadow(k.shadow_lg)
-            .from(MENUBAR, 269, "z-50")
-            .z(50)
-            .from(MENUBAR, 269, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, When::always().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(CheckboxItemIndicator, When::always(), Replace::Below, &CHECKBOX_ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/menubar.tsx:103  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/menubar.tsx:125  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/menubar.tsx:160  cursor-default (no `Tw` method for `cursor-default`)
@@ -375,336 +415,29 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `menubar` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menubar::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(VEGA, 799, "h-9")
-            .h(9.0)
-            .from(VEGA, 799, "gap-1")
-            .gap(1.0)
-            .from(VEGA, 799, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 799, "border")
-            .border(1.0)
-            .from(VEGA, 799, "p-1")
-            .p(1.0)
-            .from(VEGA, 799, "shadow-xs")
-            .shadow(k.shadow_xs)
-            .from(MENUBAR, 16, "flex")
-            .flex()
-            .from(MENUBAR, 16, "items-center")
-            .items_center()
-    });
-    s.replace_fn(Trigger, |t, k| {
-        t
-            .from(VEGA, 803, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(VEGA, 803, "rounded-sm")
-            .rounded_px(k.radius.sm())
-            .from(VEGA, 803, "px-2")
-            .px(2.0)
-            .from(VEGA, 803, "py-1")
-            .py(1.0)
-            .from(VEGA, 803, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 803, "font-medium")
-            .font_medium()
-            .from(MENUBAR, 56, "flex")
-            .flex()
-            .from(MENUBAR, 56, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:56  outline-hidden: nothing to do
-            .from(MENUBAR, 56, "select-none")
-            .select_none()
-    });
-    s.rule_when_fn(Trigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(VEGA, 803, "aria-expanded:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(VEGA, 807, "bg-popover")
-            .bg(k.popover)
-            .from(VEGA, 807, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(VEGA, 807, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(VEGA, 807, "min-w-36")
-            .min_w(36.0)
-            .from(VEGA, 807, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 807, "p-1")
-            .p(1.0)
-            .from(VEGA, 807, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(MENUBAR, 79, "z-50")
-            .z(50)
-            .from(MENUBAR, 79, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.replace_fn(Item, |t, k| {
-        t
-            .from(VEGA, 815, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 815, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 815, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 815, "rounded-sm")
-            .rounded_px(k.radius.sm())
-            .from(VEGA, 815, "px-2")
-            .px(2.0)
-            .from(VEGA, 815, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 815, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 815, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 103, "relative")
-            .relative()
-            .from(MENUBAR, 103, "flex")
-            .flex()
-            .from(MENUBAR, 103, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:103  outline-hidden: nothing to do
-            .from(MENUBAR, 103, "select-none")
-            .select_none()
-            .from(MENUBAR, 103, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(MENUBAR, 103, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(VEGA, 815, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
-            .children(Match::glyph(), |t| t.text(k.destructive).important())
-            .from(VEGA, 815, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-    });
-    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(VEGA, 815, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(MENUBAR, 103, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 815, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(CheckboxItem, |t, k| {
-        t
-            .from(VEGA, 819, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 819, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 819, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 819, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 819, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 819, "pr-2")
-            .pr(2.0)
-            .from(VEGA, 819, "pl-8")
-            .pl(8.0)
-            .from(VEGA, 819, "text-sm")
-            .text_step(k.text.sm)
-            .from(MENUBAR, 125, "relative")
-            .relative()
-            .from(MENUBAR, 125, "flex")
-            .flex()
-            .from(MENUBAR, 125, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:125  outline-hidden: nothing to do
-            .from(MENUBAR, 125, "select-none")
-            .select_none()
-            .from(MENUBAR, 125, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(MENUBAR, 125, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 819, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(MENUBAR, 125, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace_fn(CheckboxItemIndicator, |t, _| {
-        t
-            .from(VEGA, 823, "left-2")
-            .left(2.0)
-            .from(VEGA, 823, "size-4")
-            .size(4.0)
-            .from(VEGA, 823, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 131, "pointer-events-none")
-            .pointer_events_none()
-            .from(MENUBAR, 131, "absolute")
-            .absolute()
-            .from(MENUBAR, 131, "flex")
-            .flex()
-            .from(MENUBAR, 131, "items-center")
-            .items_center()
-            .from(MENUBAR, 131, "justify-center")
-            .justify_center()
-    });
-    s.replace_fn(RadioItem, |t, k| {
-        t
-            .from(VEGA, 827, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 827, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 827, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 827, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 827, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 827, "pr-2")
-            .pr(2.0)
-            .from(VEGA, 827, "pl-8")
-            .pl(8.0)
-            .from(VEGA, 827, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 827, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 160, "relative")
-            .relative()
-            .from(MENUBAR, 160, "flex")
-            .flex()
-            .from(MENUBAR, 160, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:160  outline-hidden: nothing to do
-            .from(MENUBAR, 160, "select-none")
-            .select_none()
-            .from(MENUBAR, 160, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(MENUBAR, 160, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(VEGA, 827, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(MENUBAR, 160, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-    });
-    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 827, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(Label, |t, k| {
-        t
-            .from(VEGA, 835, "px-2")
-            .px(2.0)
-            .from(VEGA, 835, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 835, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 835, "font-medium")
-            .font_medium()
-    });
-    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 835, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(Separator, |t, k| {
-        t
-            .from(VEGA, 839, "bg-border")
-            .bg(k.border)
-            .from(MENUBAR, 205, "-mx-1")
-            .mx(-1.0)
-            .from(MENUBAR, 205, "my-1")
-            .my(1.0)
-            .from(MENUBAR, 205, "h-px")
-            .h(0.25)
-    });
-    s.replace_fn(Shortcut, |t, k| {
-        t
-            .from(VEGA, 843, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(VEGA, 843, "text-xs")
-            .text_step(k.text.xs)
-            .from(VEGA, 843, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-            .from(MENUBAR, 218, "ml-auto")
-            .ml_auto()
-    });
-    s.replace_fn(SubTrigger, |t, k| {
-        t
-            .from(VEGA, 847, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(VEGA, 847, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(VEGA, 847, "gap-2")
-            .gap(2.0)
-            .from(VEGA, 847, "rounded-sm")
-            .rounded_px(k.radius.sm())
-            .from(VEGA, 847, "px-2")
-            .px(2.0)
-            .from(VEGA, 847, "py-1.5")
-            .py(1.5)
-            .from(VEGA, 847, "text-sm")
-            .text_step(k.text.sm)
-            .from(VEGA, 847, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(MENUBAR, 243, "flex")
-            .flex()
-            .from(MENUBAR, 243, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/menubar.tsx:243  outline-none: nothing to do
-            .from(MENUBAR, 243, "select-none")
-            .select_none()
-    });
-    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(VEGA, 847, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(VEGA, 847, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(VEGA, 847, "data-inset:pl-8")
-            .pl(8.0)
-    });
-    s.replace_fn(SubContent, |t, k| {
-        t
-            .from(VEGA, 851, "bg-popover")
-            .bg(k.popover)
-            .from(VEGA, 851, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(VEGA, 851, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(VEGA, 851, "min-w-32")
-            .min_w(32.0)
-            .from(VEGA, 851, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(VEGA, 851, "p-1")
-            .p(1.0)
-            .from(VEGA, 851, "shadow-lg")
-            .shadow(k.shadow_lg)
-            .from(MENUBAR, 269, "z-50")
-            .z(50)
-            .from(MENUBAR, 269, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, When::always().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(CheckboxItemIndicator, When::always(), Replace::Below, &CHECKBOX_ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/menubar.tsx:103  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/menubar.tsx:125  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/menubar.tsx:160  cursor-default (no `Tw` method for `cursor-default`)

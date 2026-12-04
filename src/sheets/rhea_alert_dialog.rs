@@ -2,83 +2,119 @@
 //! (`registry/bases/radix/ui/alert-dialog.tsx`, `registry/styles/style-rhea.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Match};
 
+#[cfg(debug_assertions)]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
+#[cfg(debug_assertions)]
 const RHEA: &str = "registry/styles/style-rhea.css";
+
+static CONTENT_1_LIGHT: Table = rule_table! {
+    from(RHEA, 489, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 489, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 489, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 489, "gap-6")
+        .gap(6.0)
+    from(RHEA, 489, "rounded-[min(var(--radius-4xl),24px)]")
+        .rounded_px(k.radius.xl4().min(24.0))
+    from(RHEA, 489, "p-6")
+        .p(6.0)
+    from(RHEA, 489, "shadow-xl")
+        .shadow(k.shadow_xl)
+    from(RHEA, 489, "data-[size=default]:max-w-xs")
+        .max_w_px(320.0)
+    from(RHEA, 489, "data-[size=default]:sm:max-w-md")
+        .max_w_px(448.0)
+    from(ALERT_DIALOG, 58, "z-50")
+        .z(50)
+    from(ALERT_DIALOG, 58, "grid")
+        .grid()
+    from(ALERT_DIALOG, 58, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
+};
+
+static CONTENT_1_DARK: Table = rule_table! {
+    from(RHEA, 489, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 489, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 489, "ring-foreground/5 ring-1 dark:ring-foreground/10")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 489, "gap-6")
+        .gap(6.0)
+    from(RHEA, 489, "rounded-[min(var(--radius-4xl),24px)]")
+        .rounded_px(k.radius.xl4().min(24.0))
+    from(RHEA, 489, "p-6")
+        .p(6.0)
+    from(RHEA, 489, "shadow-xl")
+        .shadow(k.shadow_xl)
+    from(RHEA, 489, "data-[size=default]:max-w-xs")
+        .max_w_px(320.0)
+    from(RHEA, 489, "data-[size=default]:sm:max-w-md")
+        .max_w_px(448.0)
+    from(ALERT_DIALOG, 58, "z-50")
+        .z(50)
+    from(ALERT_DIALOG, 58, "grid")
+        .grid()
+    from(ALERT_DIALOG, 58, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
+};
+
+static HEADER_1: Table = rule_table! {
+    from(RHEA, 493, "grid")
+        .grid()
+    from(RHEA, 493, "gap-1.5")
+        .gap(1.5)
+    from(RHEA, 493, "text-center")
+        .text_center()
+    from(RHEA, 493, "has-data-[slot=alert-dialog-media]:gap-x-6")
+        .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(6.0))
+    from(RHEA, 493, "sm:group-data-[size=default]/alert-dialog-content:text-left")
+        .text_left()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(ALERT_DIALOG, 88, "flex")
+        .flex()
+    from(ALERT_DIALOG, 88, "flex-col-reverse")
+        .flex_col_reverse()
+    from(ALERT_DIALOG, 88, "gap-2")
+        .gap(2.0)
+    from(ALERT_DIALOG, 88, "sm:flex-row")
+        .flex_row()
+    from(ALERT_DIALOG, 88, "sm:justify-end")
+        .justify_end()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(RHEA, 501, "text-lg")
+        .text_step(k.text.lg)
+    from(RHEA, 501, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(RHEA, 505, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(RHEA, 505, "text-sm")
+        .text_step(k.text.sm)
+};
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(RHEA, 489, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 489, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 489, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(RHEA, 489, "gap-6")
-            .gap(6.0)
-            .from(RHEA, 489, "rounded-[min(var(--radius-4xl),24px)]")
-            .rounded_px(k.radius.xl4().min(24.0))
-            .from(RHEA, 489, "p-6")
-            .p(6.0)
-            .from(RHEA, 489, "shadow-xl")
-            .shadow(k.shadow_xl)
-            .from(RHEA, 489, "data-[size=default]:max-w-xs")
-            .max_w_px(320.0)
-            .from(RHEA, 489, "data-[size=default]:sm:max-w-md")
-            .max_w_px(448.0)
-            .from(ALERT_DIALOG, 58, "z-50")
-            .z(50)
-            .from(ALERT_DIALOG, 58, "grid")
-            .grid()
-            .from(ALERT_DIALOG, 58, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(RHEA, 493, "grid")
-            .grid()
-            .from(RHEA, 493, "gap-1.5")
-            .gap(1.5)
-            .from(RHEA, 493, "text-center")
-            .text_center()
-            .from(RHEA, 493, "has-data-[slot=alert-dialog-media]:gap-x-6")
-            .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(6.0))
-            .from(RHEA, 493, "sm:group-data-[size=default]/alert-dialog-content:text-left")
-            .text_left()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(ALERT_DIALOG, 88, "flex")
-            .flex()
-            .from(ALERT_DIALOG, 88, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(ALERT_DIALOG, 88, "gap-2")
-            .gap(2.0)
-            .from(ALERT_DIALOG, 88, "sm:flex-row")
-            .flex_row()
-            .from(ALERT_DIALOG, 88, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(RHEA, 501, "text-lg")
-            .text_step(k.text.lg)
-            .from(RHEA, 501, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(RHEA, 505, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 505, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)
@@ -107,74 +143,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace_fn(Content, |t, k| {
-        t
-            .from(RHEA, 489, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 489, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 489, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(RHEA, 489, "gap-6")
-            .gap(6.0)
-            .from(RHEA, 489, "rounded-[min(var(--radius-4xl),24px)]")
-            .rounded_px(k.radius.xl4().min(24.0))
-            .from(RHEA, 489, "p-6")
-            .p(6.0)
-            .from(RHEA, 489, "shadow-xl")
-            .shadow(k.shadow_xl)
-            .from(RHEA, 489, "data-[size=default]:max-w-xs")
-            .max_w_px(320.0)
-            .from(RHEA, 489, "data-[size=default]:sm:max-w-md")
-            .max_w_px(448.0)
-            .from(ALERT_DIALOG, 58, "z-50")
-            .z(50)
-            .from(ALERT_DIALOG, 58, "grid")
-            .grid()
-            .from(ALERT_DIALOG, 58, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
-    });
-    s.replace_fn(Header, |t, _| {
-        t
-            .from(RHEA, 493, "grid")
-            .grid()
-            .from(RHEA, 493, "gap-1.5")
-            .gap(1.5)
-            .from(RHEA, 493, "text-center")
-            .text_center()
-            .from(RHEA, 493, "has-data-[slot=alert-dialog-media]:gap-x-6")
-            .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(6.0))
-            .from(RHEA, 493, "sm:group-data-[size=default]/alert-dialog-content:text-left")
-            .text_left()
-    });
-    s.replace_fn(Footer, |t, _| {
-        t
-            .from(ALERT_DIALOG, 88, "flex")
-            .flex()
-            .from(ALERT_DIALOG, 88, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(ALERT_DIALOG, 88, "gap-2")
-            .gap(2.0)
-            .from(ALERT_DIALOG, 88, "sm:flex-row")
-            .flex_row()
-            .from(ALERT_DIALOG, 88, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace_fn(Title, |t, k| {
-        t
-            .from(RHEA, 501, "text-lg")
-            .text_step(k.text.lg)
-            .from(RHEA, 501, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(RHEA, 505, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 505, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)

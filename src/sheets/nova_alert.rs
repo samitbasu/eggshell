@@ -3,84 +3,94 @@
 
 use crate::contract::{Variant};
 use crate::owned::alert;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Match};
 
+#[cfg(debug_assertions)]
 const ALERT: &str = "registry/bases/radix/ui/alert.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 21, "grid")
+        .grid()
+    from(NOVA, 21, "gap-0.5")
+        .gap(0.5)
+    from(NOVA, 21, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 21, "border")
+        .border(1.0)
+    from(NOVA, 21, "px-2.5")
+        .px(2.5)
+    from(NOVA, 21, "py-2")
+        .py(2.0)
+    from(NOVA, 21, "text-left")
+        .text_left()
+    from(NOVA, 21, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 21, "has-data-[slot=alert-action]:relative")
+        .has(Match::any().with_slot("alert-action"), |b| b.relative())
+    from(NOVA, 21, "has-data-[slot=alert-action]:pr-18")
+        .has(Match::any().with_slot("alert-action"), |b| b.pr(18.0))
+    from(NOVA, 21, "has-[>svg]:gap-x-2")
+        .has_child(Match::glyph(), |b| b.gap_x(2.0))
+    from(ALERT, 5, "relative")
+        .relative()
+    from(ALERT, 5, "w-full")
+        .w_full()
+};
+
+static ROOT_2: Table = rule_table! {
+    from(NOVA, 25, "bg-card")
+        .bg(k.card)
+    from(NOVA, 25, "text-card-foreground")
+        .text(k.card_foreground)
+};
+
+static ROOT_3: Table = rule_table! {
+    from(NOVA, 29, "text-destructive")
+        .text(k.destructive)
+    from(NOVA, 29, "bg-card")
+        .bg(k.card)
+    from(NOVA, 29, "*:data-[slot=alert-description]:text-destructive/90")
+        .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
+};
+
+static TITLE_1: Table = rule_table! {
+    from(NOVA, 33, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(NOVA, 37, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(NOVA, 37, "text-sm")
+        .text_step(k.text.sm)
+};
+
+static ACTION_1: Table = rule_table! {
+    from(NOVA, 41, "absolute")
+        .absolute()
+    from(NOVA, 41, "top-2")
+        .top(2.0)
+    from(NOVA, 41, "right-2")
+        .right(2.0)
+};
 
 /// TODO(prose): shadcn's `alert` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 21, "grid")
-            .grid()
-            .from(NOVA, 21, "gap-0.5")
-            .gap(0.5)
-            .from(NOVA, 21, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 21, "border")
-            .border(1.0)
-            .from(NOVA, 21, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 21, "py-2")
-            .py(2.0)
-            .from(NOVA, 21, "text-left")
-            .text_left()
-            .from(NOVA, 21, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 21, "has-data-[slot=alert-action]:relative")
-            .has(Match::any().with_slot("alert-action"), |b| b.relative())
-            .from(NOVA, 21, "has-data-[slot=alert-action]:pr-18")
-            .has(Match::any().with_slot("alert-action"), |b| b.pr(18.0))
-            .from(NOVA, 21, "has-[>svg]:gap-x-2")
-            .has_child(Match::glyph(), |b| b.gap_x(2.0))
-            .from(ALERT, 5, "relative")
-            .relative()
-            .from(ALERT, 5, "w-full")
-            .w_full()
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(NOVA, 25, "bg-card")
-            .bg(k.card)
-            .from(NOVA, 25, "text-card-foreground")
-            .text(k.card_foreground)
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(NOVA, 29, "text-destructive")
-            .text(k.destructive)
-            .from(NOVA, 29, "bg-card")
-            .bg(k.card)
-            .from(NOVA, 29, "*:data-[slot=alert-description]:text-destructive/90")
-            .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
-    });
-    s.replace_fn(Title, |t, _| {
-        t
-            .from(NOVA, 33, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(NOVA, 37, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 37, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace_fn(Action, |t, _| {
-        t
-            .from(NOVA, 41, "absolute")
-            .absolute()
-            .from(NOVA, 41, "top-2")
-            .top(2.0)
-            .from(NOVA, 41, "right-2")
-            .right(2.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Action, When::always(), Replace::Below, &ACTION_1);
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline-offset-3 (variant `[&_a]:`)
@@ -102,74 +112,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
-    s.replace_fn(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 21, "grid")
-            .grid()
-            .from(NOVA, 21, "gap-0.5")
-            .gap(0.5)
-            .from(NOVA, 21, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 21, "border")
-            .border(1.0)
-            .from(NOVA, 21, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 21, "py-2")
-            .py(2.0)
-            .from(NOVA, 21, "text-left")
-            .text_left()
-            .from(NOVA, 21, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 21, "has-data-[slot=alert-action]:relative")
-            .has(Match::any().with_slot("alert-action"), |b| b.relative())
-            .from(NOVA, 21, "has-data-[slot=alert-action]:pr-18")
-            .has(Match::any().with_slot("alert-action"), |b| b.pr(18.0))
-            .from(NOVA, 21, "has-[>svg]:gap-x-2")
-            .has_child(Match::glyph(), |b| b.gap_x(2.0))
-            .from(ALERT, 5, "relative")
-            .relative()
-            .from(ALERT, 5, "w-full")
-            .w_full()
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(NOVA, 25, "bg-card")
-            .bg(k.card)
-            .from(NOVA, 25, "text-card-foreground")
-            .text(k.card_foreground)
-    });
-    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(NOVA, 29, "text-destructive")
-            .text(k.destructive)
-            .from(NOVA, 29, "bg-card")
-            .bg(k.card)
-            .from(NOVA, 29, "*:data-[slot=alert-description]:text-destructive/90")
-            .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
-    });
-    s.replace_fn(Title, |t, _| {
-        t
-            .from(NOVA, 33, "font-medium")
-            .font_medium()
-    });
-    s.replace_fn(Description, |t, k| {
-        t
-            .from(NOVA, 37, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 37, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace_fn(Action, |t, _| {
-        t
-            .from(NOVA, 41, "absolute")
-            .absolute()
-            .from(NOVA, 41, "top-2")
-            .top(2.0)
-            .from(NOVA, 41, "right-2")
-            .right(2.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Action, When::always(), Replace::Below, &ACTION_1);
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline-offset-3 (variant `[&_a]:`)
