@@ -183,24 +183,36 @@ impl Grouping {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BoxState(Paint);
 
-impl BoxState {
+/// The `has` hover paint setters, on [`BoxState`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! box_state_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        methods {
     /// `bg-<color>`.
     #[must_use]
-    pub fn bg(self, color: impl Into<Color32>) -> Self {
+    pub fn bg(self, color: impl Into<Color32>) -> Self as Bg(Color) {
         Self(self.0.bg(color))
     }
 
     /// `border-<color>`.
     #[must_use]
-    pub fn border_color(self, color: impl Into<Color32>) -> Self {
+    pub fn border_color(self, color: impl Into<Color32>) -> Self as BorderColor(Color) {
         Self(self.0.border_color(color))
     }
 
     /// `ring-<width> ring-<color>`.
     #[must_use]
-    pub fn ring(self, width: f32, color: impl Into<Color32>) -> Self {
+    pub fn ring(self, width: f32, color: impl Into<Color32>) -> Self as Ring(Len, Color) {
         Self(self.0.ring(width, color))
     }
+        }
+    } };
+}
+
+pub(crate) use box_state_table;
+
+impl BoxState {
+    box_state_table!(super::table::tw_setters);
 }
 
 impl super::BoxTw {
@@ -242,27 +254,31 @@ pub struct Paint {
     translate: Option<Vec2>,
 }
 
-impl Paint {
+/// The state paint setters, on [`Paint`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! state_paint_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        methods {
     /// `bg-<color>`.
-    pub fn bg(mut self, color: impl Into<Color32>) -> Self {
+    pub fn bg(mut self, color: impl Into<Color32>) -> Self as Bg(Color) {
         self.background = Some(color.into());
         self
     }
 
     /// `text-<color>`. Descendants that inherit their text colour follow it.
-    pub fn text(mut self, color: impl Into<Color32>) -> Self {
+    pub fn text(mut self, color: impl Into<Color32>) -> Self as Text(Color) {
         self.text = Some(color.into());
         self
     }
 
     /// `border-<color>`: every side.
-    pub fn border_color(mut self, color: impl Into<Color32>) -> Self {
+    pub fn border_color(mut self, color: impl Into<Color32>) -> Self as BorderColor(Color) {
         self.border = Some(color.into());
         self
     }
 
     /// `ring-<width>`.
-    pub fn ring(mut self, width: f32, color: impl Into<Color32>) -> Self {
+    pub fn ring(mut self, width: f32, color: impl Into<Color32>) -> Self as Ring(Len, Color) {
         self.ring = Some(Ring {
             width,
             color: color.into(),
@@ -271,31 +287,31 @@ impl Paint {
     }
 
     /// `ring-inset`: the ring is drawn inside the border box.
-    pub fn ring_inset(mut self) -> Self {
+    pub fn ring_inset(mut self) -> Self as RingInset() {
         self.ring_placement = Some(RingPlacement::Inside);
         self
     }
 
     /// `shadow-*`.
-    pub fn shadow(mut self, shadow: Shadow) -> Self {
+    pub fn shadow(mut self, shadow: Shadow) -> Self as Shadow(Shadow) {
         self.shadow = Some(shadow);
         self
     }
 
     /// `opacity-*`.
-    pub fn opacity(mut self, opacity: Opacity) -> Self {
+    pub fn opacity(mut self, opacity: Opacity) -> Self as Opacity([Opacity]) {
         self.opacity = Some(opacity);
         self
     }
 
     /// `underline`.
-    pub fn underline(mut self) -> Self {
+    pub fn underline(mut self) -> Self as Underline() {
         self.decoration = Some(TextDecoration::Underline);
         self
     }
 
     /// `no-underline`.
-    pub fn no_underline(mut self) -> Self {
+    pub fn no_underline(mut self) -> Self as NoUnderline() {
         self.decoration = Some(TextDecoration::None);
         self
     }
@@ -303,16 +319,26 @@ impl Paint {
     /// `translate-x-* translate-y-*`: moves the painting of the node and its
     /// subtree by `dx` and `dy` points. As with CSS transforms, layout and
     /// hit rects stay where they are, and the move eases with `transition`.
-    pub fn translate(mut self, dx: f32, dy: f32) -> Self {
+    pub fn translate(mut self, dx: f32, dy: f32) -> Self as Translate(Len, Len) {
         self.translate = Some(Vec2::new(dx, dy));
         self
     }
 
     /// `translate-y-*`: [`translate`](Self::translate) down by `dy` points.
-    pub fn translate_y(self, dy: f32) -> Self {
+    pub fn translate_y(self, dy: f32) -> Self as TranslateY(Len) {
         self.translate(0.0, dy)
     }
+        }
+    } };
+}
 
+pub(crate) use state_paint_table;
+
+impl Paint {
+    state_paint_table!(super::table::tw_setters);
+}
+
+impl Paint {
     pub(crate) fn sets_text_color(&self) -> bool {
         self.text.is_some()
     }
@@ -644,38 +670,6 @@ impl Tw {
         self
     }
 
-    /// `cursor-pointer`-like sense: the node reports clicks.
-    pub fn sense_click(mut self) -> Self {
-        self.sensing = self.sensing.or(Sensing::Click);
-        self
-    }
-
-    /// The node reports drags.
-    pub fn sense_drag(mut self) -> Self {
-        self.sensing = self.sensing.or(Sensing::Drag);
-        self
-    }
-
-    /// The node reports clicks and drags.
-    pub fn sense_click_drag(mut self) -> Self {
-        self.sensing = self.sensing.or(Sensing::ClickDrag);
-        self
-    }
-
-    /// The node reports hover only.
-    pub fn sense_hover(mut self) -> Self {
-        self.sensing = self.sensing.or(Sensing::Hover);
-        self
-    }
-
-    /// `group`: marks the node whose hover its descendants' `group_hover`
-    /// variants follow. The node must sense something; it is hovered as
-    /// [`hover`](Self::hover) defines.
-    pub fn group(mut self) -> Self {
-        self.grouping = Grouping::Group;
-        self
-    }
-
     /// `hover:`. The pointer is over the node's border box with no sensing
     /// node above it, or over a sensing descendant, as `:hover` is in CSS.
     /// Implies [`sense_hover`](Self::sense_hover).
@@ -793,65 +787,6 @@ impl Tw {
         tw
     }
 
-    /// Leaves a sensing node out of keyboard navigation, like a splitter
-    /// that only a pointer drags. It still senses clicks and drags, and
-    /// `focus` variants never apply to it.
-    pub fn focusable_none(mut self) -> Self {
-        self.focusability = Focusability::Skip;
-        self
-    }
-
-    /// Tailwind's `scroll-p-*`, in spacing units: scrolling a node into view
-    /// keeps this much between it and the edges of this scroll container. The
-    /// wheel, touch and drag are unaffected.
-    ///
-    /// TODO(prose)
-    ///
-    /// ```
-    /// use eggshell_ui::tw;
-    ///
-    /// let list = tw().max_h_px(288.0).scroll_py(1.0);
-    /// ```
-    pub fn scroll_p(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| *sides = Sides::all(points))
-    }
-
-    /// `scroll-px-*`: [`scroll_p`](Self::scroll_p) on the left and the right.
-    pub fn scroll_px(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| {
-            sides.left = points;
-            sides.right = points;
-        })
-    }
-
-    /// `scroll-py-*`: [`scroll_p`](Self::scroll_p) at the top and the bottom.
-    pub fn scroll_py(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| {
-            sides.top = points;
-            sides.bottom = points;
-        })
-    }
-
-    /// `scroll-pt-*`: [`scroll_p`](Self::scroll_p) at the top.
-    pub fn scroll_pt(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| sides.top = points)
-    }
-
-    /// `scroll-pr-*`: [`scroll_p`](Self::scroll_p) on the right.
-    pub fn scroll_pr(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| sides.right = points)
-    }
-
-    /// `scroll-pb-*`: [`scroll_p`](Self::scroll_p) at the bottom.
-    pub fn scroll_pb(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| sides.bottom = points)
-    }
-
-    /// `scroll-pl-*`: [`scroll_p`](Self::scroll_p) on the left.
-    pub fn scroll_pl(self, units: f32) -> Self {
-        self.scroll_padding_by(units, |sides, points| sides.left = points)
-    }
-
     /// Sets the scroll padding as `set` says, to `units` of space; a length that is not finite is ignored and noted, as the layout
     /// classes' are.
     fn scroll_padding_by(mut self, units: f32, set: impl FnOnce(&mut Sides<f32>, f32)) -> Self {
@@ -865,106 +800,6 @@ impl Tw {
         };
         self.scroll_padding = self.lengths.keep(before, after, finite);
         self
-    }
-
-    /// Tailwind's `no-scrollbar`: a scroll container shows no bar and
-    /// reserves no gutter, and still scrolls by the wheel, touch, the keys and
-    /// scrolling into view.
-    ///
-    /// TODO(prose)
-    ///
-    /// ```
-    /// use eggshell_ui::testing::Headless;
-    /// use eggshell_ui::{Builder, tw};
-    /// use egui::vec2;
-    ///
-    /// let placed = Headless::new(vec2(240.0, 100.0)).layout(&(), |b, _| {
-    ///     b.scroll("list", tw().w_px(200.0).h_px(100.0).scrollbar_none())
-    ///         .children(|s| {
-    ///             s.div_id("row", tw().w_full().h_px(300.0), |_| {});
-    ///         });
-    /// });
-    /// assert_eq!(placed.at("list").at("row").rect().width(), 200.0);
-    /// ```
-    pub fn scrollbar_none(mut self) -> Self {
-        self.scrollbar = Scrollbar::None;
-        self
-    }
-
-    /// `transition duration-*`: animates the node's variant changes over
-    /// `duration` instead of switching, along Tailwind's default curve
-    /// `cubic-bezier(0.4, 0, 0.2, 1)` unless an `ease_*` class picks another.
-    ///
-    /// ```html
-    /// <button class="bg-primary hover:bg-primary/90 transition duration-150"></button>
-    /// ```
-    ///
-    /// Under `egui_kittest` motion is off unless a test turns it on, and a
-    /// motion takes several frames to settle: see [the testing
-    /// guide](crate::testing#a-harness) on `max_steps`.
-    pub fn transition(mut self, duration: Duration) -> Self {
-        self.variants
-            .edit(|variants| variants.transition = Some(duration));
-        self
-    }
-
-    /// Animates the node to its new place when layout moves it, over
-    /// `duration`, along the `ease_*` curve (Tailwind's default unless one is
-    /// picked). Layout and hit rects are final at once; only the painting of
-    /// the node and its subtree catches up, from where it was last frame.
-    ///
-    /// A node's place is its position within its parent, so a child that
-    /// opts in too does not animate again when only its parent moved. A node
-    /// seen for the first time, and every node on a frame where the window
-    /// was resized, is placed at once, unlike CSS view transitions. Moves
-    /// only: a change of size is not animated. Needs an identified node.
-    ///
-    /// Under `egui_kittest` motion is off unless a test turns it on, and a
-    /// motion takes several frames to settle: see [the testing
-    /// guide](crate::testing#a-harness) on `max_steps`.
-    pub fn animate_layout(mut self, duration: Duration) -> Self {
-        self.variants
-            .edit(|variants| variants.animate_layout = Some(duration));
-        self
-    }
-
-    /// `ease-linear`: the transition's timing function is `linear`.
-    ///
-    /// ```html
-    /// <div class="transition duration-150 ease-linear"></div>
-    /// ```
-    pub fn ease_linear(self) -> Self {
-        self.easing(Easing::Linear)
-    }
-
-    /// `ease-in`: the transition's timing function is
-    /// `cubic-bezier(0.4, 0, 1, 1)`.
-    ///
-    /// ```html
-    /// <div class="transition duration-150 ease-in"></div>
-    /// ```
-    pub fn ease_in(self) -> Self {
-        self.easing(Easing::In)
-    }
-
-    /// `ease-out`: the transition's timing function is
-    /// `cubic-bezier(0, 0, 0.2, 1)`.
-    ///
-    /// ```html
-    /// <div class="transition duration-150 ease-out"></div>
-    /// ```
-    pub fn ease_out(self) -> Self {
-        self.easing(Easing::Out)
-    }
-
-    /// `ease-in-out`: the transition's timing function is
-    /// `cubic-bezier(0.4, 0, 0.2, 1)`.
-    ///
-    /// ```html
-    /// <div class="transition duration-150 ease-in-out"></div>
-    /// ```
-    pub fn ease_in_out(self) -> Self {
-        self.easing(Easing::InOut)
     }
 
     fn easing(mut self, easing: Easing) -> Self {
@@ -1001,6 +836,211 @@ impl Tw {
             ..self
         }
     }
+}
+
+/// The behavior setters, on [`Tw`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! behavior_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        methods {
+    /// `cursor-pointer`-like sense: the node reports clicks.
+    pub fn sense_click(mut self) -> Self as SenseClick() {
+        self.sensing = self.sensing.or(Sensing::Click);
+        self
+    }
+
+    /// The node reports drags.
+    pub fn sense_drag(mut self) -> Self as SenseDrag() {
+        self.sensing = self.sensing.or(Sensing::Drag);
+        self
+    }
+
+    /// The node reports clicks and drags.
+    pub fn sense_click_drag(mut self) -> Self as SenseClickDrag() {
+        self.sensing = self.sensing.or(Sensing::ClickDrag);
+        self
+    }
+
+    /// The node reports hover only.
+    pub fn sense_hover(mut self) -> Self as SenseHover() {
+        self.sensing = self.sensing.or(Sensing::Hover);
+        self
+    }
+
+    /// `group`: marks the node whose hover its descendants' `group_hover`
+    /// variants follow. The node must sense something; it is hovered as
+    /// [`hover`](Self::hover) defines.
+    pub fn group(mut self) -> Self as Group() {
+        self.grouping = Grouping::Group;
+        self
+    }
+
+    /// Leaves a sensing node out of keyboard navigation, like a splitter
+    /// that only a pointer drags. It still senses clicks and drags, and
+    /// `focus` variants never apply to it.
+    pub fn focusable_none(mut self) -> Self as FocusableNone() {
+        self.focusability = Focusability::Skip;
+        self
+    }
+
+    /// Tailwind's `scroll-p-*`, in spacing units: scrolling a node into view
+    /// keeps this much between it and the edges of this scroll container. The
+    /// wheel, touch and drag are unaffected.
+    ///
+    /// TODO(prose)
+    ///
+    /// ```
+    /// use eggshell_ui::tw;
+    ///
+    /// let list = tw().max_h_px(288.0).scroll_py(1.0);
+    /// ```
+    pub fn scroll_p(self, units: f32) -> Self as ScrollP(Len) {
+        self.scroll_padding_by(units, |sides, points| *sides = Sides::all(points))
+    }
+
+    /// `scroll-px-*`: [`scroll_p`](Self::scroll_p) on the left and the right.
+    pub fn scroll_px(self, units: f32) -> Self as ScrollPx(Len) {
+        self.scroll_padding_by(units, |sides, points| {
+            sides.left = points;
+            sides.right = points;
+        })
+    }
+
+    /// `scroll-py-*`: [`scroll_p`](Self::scroll_p) at the top and the bottom.
+    pub fn scroll_py(self, units: f32) -> Self as ScrollPy(Len) {
+        self.scroll_padding_by(units, |sides, points| {
+            sides.top = points;
+            sides.bottom = points;
+        })
+    }
+
+    /// `scroll-pt-*`: [`scroll_p`](Self::scroll_p) at the top.
+    pub fn scroll_pt(self, units: f32) -> Self as ScrollPt(Len) {
+        self.scroll_padding_by(units, |sides, points| sides.top = points)
+    }
+
+    /// `scroll-pr-*`: [`scroll_p`](Self::scroll_p) on the right.
+    pub fn scroll_pr(self, units: f32) -> Self as ScrollPr(Len) {
+        self.scroll_padding_by(units, |sides, points| sides.right = points)
+    }
+
+    /// `scroll-pb-*`: [`scroll_p`](Self::scroll_p) at the bottom.
+    pub fn scroll_pb(self, units: f32) -> Self as ScrollPb(Len) {
+        self.scroll_padding_by(units, |sides, points| sides.bottom = points)
+    }
+
+    /// `scroll-pl-*`: [`scroll_p`](Self::scroll_p) on the left.
+    pub fn scroll_pl(self, units: f32) -> Self as ScrollPl(Len) {
+        self.scroll_padding_by(units, |sides, points| sides.left = points)
+    }
+
+    /// Tailwind's `no-scrollbar`: a scroll container shows no bar and
+    /// reserves no gutter, and still scrolls by the wheel, touch, the keys and
+    /// scrolling into view.
+    ///
+    /// TODO(prose)
+    ///
+    /// ```
+    /// use eggshell_ui::testing::Headless;
+    /// use eggshell_ui::{Builder, tw};
+    /// use egui::vec2;
+    ///
+    /// let placed = Headless::new(vec2(240.0, 100.0)).layout(&(), |b, _| {
+    ///     b.scroll("list", tw().w_px(200.0).h_px(100.0).scrollbar_none())
+    ///         .children(|s| {
+    ///             s.div_id("row", tw().w_full().h_px(300.0), |_| {});
+    ///         });
+    /// });
+    /// assert_eq!(placed.at("list").at("row").rect().width(), 200.0);
+    /// ```
+    pub fn scrollbar_none(mut self) -> Self as ScrollbarNone() {
+        self.scrollbar = Scrollbar::None;
+        self
+    }
+
+    /// `transition duration-*`: animates the node's variant changes over
+    /// `duration` instead of switching, along Tailwind's default curve
+    /// `cubic-bezier(0.4, 0, 0.2, 1)` unless an `ease_*` class picks another.
+    ///
+    /// ```html
+    /// <button class="bg-primary hover:bg-primary/90 transition duration-150"></button>
+    /// ```
+    ///
+    /// Under `egui_kittest` motion is off unless a test turns it on, and a
+    /// motion takes several frames to settle: see [the testing
+    /// guide](crate::testing#a-harness) on `max_steps`.
+    pub fn transition(mut self, duration: Duration) -> Self as Transition([Duration]) {
+        self.variants
+            .edit(|variants| variants.transition = Some(duration));
+        self
+    }
+
+    /// Animates the node to its new place when layout moves it, over
+    /// `duration`, along the `ease_*` curve (Tailwind's default unless one is
+    /// picked). Layout and hit rects are final at once; only the painting of
+    /// the node and its subtree catches up, from where it was last frame.
+    ///
+    /// A node's place is its position within its parent, so a child that
+    /// opts in too does not animate again when only its parent moved. A node
+    /// seen for the first time, and every node on a frame where the window
+    /// was resized, is placed at once, unlike CSS view transitions. Moves
+    /// only: a change of size is not animated. Needs an identified node.
+    ///
+    /// Under `egui_kittest` motion is off unless a test turns it on, and a
+    /// motion takes several frames to settle: see [the testing
+    /// guide](crate::testing#a-harness) on `max_steps`.
+    pub fn animate_layout(mut self, duration: Duration) -> Self as AnimateLayout([Duration]) {
+        self.variants
+            .edit(|variants| variants.animate_layout = Some(duration));
+        self
+    }
+
+    /// `ease-linear`: the transition's timing function is `linear`.
+    ///
+    /// ```html
+    /// <div class="transition duration-150 ease-linear"></div>
+    /// ```
+    pub fn ease_linear(self) -> Self as EaseLinear() {
+        self.easing(Easing::Linear)
+    }
+
+    /// `ease-in`: the transition's timing function is
+    /// `cubic-bezier(0.4, 0, 1, 1)`.
+    ///
+    /// ```html
+    /// <div class="transition duration-150 ease-in"></div>
+    /// ```
+    pub fn ease_in(self) -> Self as EaseIn() {
+        self.easing(Easing::In)
+    }
+
+    /// `ease-out`: the transition's timing function is
+    /// `cubic-bezier(0, 0, 0.2, 1)`.
+    ///
+    /// ```html
+    /// <div class="transition duration-150 ease-out"></div>
+    /// ```
+    pub fn ease_out(self) -> Self as EaseOut() {
+        self.easing(Easing::Out)
+    }
+
+    /// `ease-in-out`: the transition's timing function is
+    /// `cubic-bezier(0.4, 0, 0.2, 1)`.
+    ///
+    /// ```html
+    /// <div class="transition duration-150 ease-in-out"></div>
+    /// ```
+    pub fn ease_in_out(self) -> Self as EaseInOut() {
+        self.easing(Easing::InOut)
+    }
+        }
+    } };
+}
+
+pub(crate) use behavior_table;
+
+impl Tw {
+    behavior_table!(super::table::tw_setters);
 }
 
 #[cfg(test)]
