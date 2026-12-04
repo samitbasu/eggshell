@@ -14,6 +14,8 @@ const LEAD: f32 = 220.0;
 const CONTENT: f32 = 2000.0;
 const IDLE: Color32 = Color32::from_rgb(20, 20, 20);
 const PRESSED: Color32 = Color32::from_rgb(220, 20, 20);
+const HOVER_RING: Color32 = Color32::from_rgb(20, 220, 20);
+const LIT: Color32 = Color32::from_rgb(20, 20, 220);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Start {
@@ -21,7 +23,8 @@ enum Start {
     Button,
     Field,
     Slider,
-    /// A box that paints `active:` while pressed.
+    /// A box that paints `hover:` and `active:` looks, in a `group` whose
+    /// other child paints a `group_hover:` look.
     Pressable,
 }
 
@@ -50,11 +53,25 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     }
                     Start::Pressable => {
                         s.div_id(
-                            "ctl",
-                            tw().h_px(40.0).bg(IDLE).active(|p| p.bg(PRESSED)),
-                            |_| {},
-                        )
-                        .on_click(|app: &mut App| app.clicks += 1);
+                            "grp",
+                            tw().flex().flex_col().items_stretch().group().sense_hover(),
+                            |s| {
+                                s.div_id(
+                                    "ctl",
+                                    tw().h_px(40.0)
+                                        .bg(IDLE)
+                                        .hover(|p| p.ring(2.0, HOVER_RING))
+                                        .active(|p| p.bg(PRESSED)),
+                                    |_| {},
+                                )
+                                .on_click(|app: &mut App| app.clicks += 1);
+                                s.div_id(
+                                    "mark",
+                                    tw().h_px(10.0).bg(IDLE).group_hover(|p| p.bg(LIT)),
+                                    |_| {},
+                                );
+                            },
+                        );
                     }
                     Start::Slider => {
                         s.slider("ctl", app.value, 0.0..=100.0)
@@ -361,12 +378,45 @@ fn a_tap_on_a_button_with_the_first_touch_of_a_session_clicks_it() {
     assert_eq!(h.state().app.clicks, 1);
 }
 
-fn fill_of_control(h: &H) -> Option<Color32> {
-    support::fill_of(h, &control_path(h))
+/// The looks the pressable control and its group paint.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Looks {
+    pressed: bool,
+    hovered: bool,
+    group_hovered: bool,
+}
+
+const AT_REST: Looks = Looks {
+    pressed: false,
+    hovered: false,
+    group_hovered: false,
+};
+
+const HELD: Looks = Looks {
+    pressed: true,
+    hovered: true,
+    group_hovered: true,
+};
+
+fn looks(h: &H) -> Looks {
+    let mark = h
+        .state()
+        .nodes
+        .iter()
+        .map(|(path, _)| path.clone())
+        .find(|path| path.ends_with("\"mark\""))
+        .expect("the group's mark was laid out");
+    let control = rect_of_control(h);
+    let ring = support::ring_at(h, control);
+    Looks {
+        pressed: support::try_box_at(h, control).is_some_and(|fill| fill.fill == PRESSED),
+        hovered: ring.is_some_and(|ring| ring.stroke.color == HOVER_RING),
+        group_hovered: support::fill_of(h, &mark) == Some(LIT),
+    }
 }
 
 #[test]
-fn a_held_touch_on_a_control_in_a_scroll_container_paints_it_pressed() {
+fn a_held_touch_on_a_control_in_a_scroll_container_paints_it_pressed_and_hovered() {
     for warm in [false, true] {
         let mut h = harness(Start::Pressable);
         if warm {
@@ -376,47 +426,62 @@ fn a_held_touch_on_a_control_in_a_scroll_container_paints_it_pressed() {
             h.run_steps(4);
         }
         let at = rect_of_control(&h).center();
-        assert_eq!(fill_of_control(&h), Some(IDLE), "warm: {warm}");
+        assert_eq!(looks(&h), AT_REST, "warm: {warm}");
         finger_down(&mut h, at);
         h.run_steps(3);
-        assert_eq!(fill_of_control(&h), Some(PRESSED), "warm: {warm}");
+        assert_eq!(looks(&h), HELD, "warm: {warm}");
         finger_up(&mut h, at);
         h.run_steps(2);
-        assert_eq!(fill_of_control(&h), Some(IDLE), "warm: {warm}");
+        assert_eq!(looks(&h), AT_REST, "warm: {warm}");
         assert_eq!(h.state().app.clicks, 1, "warm: {warm}");
     }
 }
 
 #[test]
-fn a_touch_that_scrolls_from_a_control_drops_its_pressed_look() {
+fn a_touch_that_scrolls_from_a_control_drops_its_pressed_and_hovered_looks() {
     let mut h = harness(Start::Pressable);
     let at = rect_of_control(&h).center();
     finger_down(&mut h, at);
     h.run_steps(2);
-    assert_eq!(fill_of_control(&h), Some(PRESSED), "precondition: pressed");
+    assert_eq!(looks(&h), HELD, "precondition: pressed");
     for travelled in [10.0, 20.0, 30.0] {
         finger_move(&mut h, Pos2::new(at.x, at.y - travelled));
     }
     h.step();
     assert!(offset(&h) > 0.0, "precondition: the content scrolled");
-    assert_eq!(fill_of_control(&h), Some(IDLE));
+    assert_eq!(looks(&h), AT_REST);
     finger_up(&mut h, Pos2::new(at.x, at.y - 30.0));
     h.run_steps(2);
+    assert_eq!(looks(&h), AT_REST);
     assert_eq!(h.state().app.clicks, 0);
 }
 
 #[test]
-fn a_mouse_press_on_a_control_in_a_scroll_container_paints_it_pressed() {
+fn a_mouse_press_on_a_control_in_a_scroll_container_paints_it_pressed_and_hovered() {
     let mut h = harness(Start::Pressable);
     let at = rect_of_control(&h).center();
     h.input_mut().events.push(Event::PointerMoved(at));
     h.step();
+    assert_eq!(
+        looks(&h),
+        Looks {
+            pressed: false,
+            ..HELD
+        },
+        "a mouse over the control hovers it"
+    );
     frame(&mut h, [primary(at, true)]);
     h.run_steps(2);
-    assert_eq!(fill_of_control(&h), Some(PRESSED));
+    assert_eq!(looks(&h), HELD);
     frame(&mut h, [primary(at, false)]);
     h.run_steps(2);
-    assert_eq!(fill_of_control(&h), Some(IDLE));
+    assert_eq!(
+        looks(&h),
+        Looks {
+            pressed: false,
+            ..HELD
+        }
+    );
     assert_eq!(h.state().app.clicks, 1);
 }
 
