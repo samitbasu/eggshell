@@ -519,12 +519,22 @@ impl Sheet {
         self
     }
 
+    /// The most maps a sheet keeps under its own. Nested scopes are a few
+    /// deep, and a lookup through eight maps is still cheap; a sheet written
+    /// again and again while shared copies once in every nine writes instead.
+    const DEPTH: usize = 8;
+
     /// The map this sheet writes to, laid over the one it shared.
     fn own(&mut self) -> &mut Rules {
         if Arc::get_mut(&mut self.rules).is_none() {
-            let shared = std::mem::take(&mut self.rules);
-            if !shared.is_empty() {
-                self.under.push(shared);
+            if self.under.len() >= Self::DEPTH {
+                self.rules = Arc::new(self.merged());
+                self.under.clear();
+            } else {
+                let shared = std::mem::take(&mut self.rules);
+                if !shared.is_empty() {
+                    self.under.push(shared);
+                }
             }
         }
         Arc::make_mut(&mut self.rules)
@@ -534,15 +544,18 @@ impl Sheet {
     /// written under all of them.
     #[cfg(any(feature = "command", feature = "notify"))]
     fn flatten(&mut self) {
-        if self.under.is_empty() {
-            return;
+        if !self.under.is_empty() {
+            self.rules = Arc::new(self.merged());
+            self.under.clear();
         }
-        let mut flat = Rules::new();
-        for at in self.parts() {
-            flat.insert(at, self.stored(at).cloned().collect());
-        }
-        self.under.clear();
-        self.rules = Arc::new(flat);
+    }
+
+    /// Every map's rules in one map.
+    fn merged(&self) -> Rules {
+        self.parts()
+            .into_iter()
+            .map(|at| (at, self.stored(at).cloned().collect()))
+            .collect()
     }
 
     fn maps(&self) -> impl Iterator<Item = &Arc<Rules>> {
@@ -995,13 +1008,7 @@ mod tests {
         edit(&mut scope);
         let mut flat = Sheet {
             under: Vec::new(),
-            rules: Arc::new(
-                parent
-                    .parts()
-                    .into_iter()
-                    .map(|at| (at, parent.stored(at).cloned().collect()))
-                    .collect(),
-            ),
+            rules: Arc::new(parent.merged()),
             ..parent.clone()
         };
         flat.as_scope();
@@ -1151,6 +1158,34 @@ mod tests {
         let mut memo = Memo::default();
         assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
         assert!(!memo.resolve(&other, Test::Root, &[], &tokens()).1);
+    }
+
+    #[test]
+    fn a_sheet_written_while_shared_keeps_its_depth_bounded() {
+        let write = |sheet: &mut Sheet, i: u16| {
+            let px = f32::from(i % 7);
+            match i % 3 {
+                0 => sheet.rule(Test::Root, |t| t.px(px)),
+                1 => sheet.rule_when(Test::Root, When::always().variant(WIDE), |t| t.py(px)),
+                _ => sheet.replace_when(Test::Icon, When::always().variant(NARROW), |t| t.size(px)),
+            };
+        };
+        let (mut shared, mut flat) = (sheet(), sheet());
+        let mut deepest = 0;
+        for i in 0..1000 {
+            let held = shared.clone();
+            write(&mut shared, i);
+            write(&mut flat, i);
+            assert!(
+                !Arc::ptr_eq(&held.rules, &shared.rules),
+                "precondition: shared"
+            );
+            deepest = deepest.max(shared.under.len());
+            assert!(shared.under.len() <= Sheet::DEPTH, "write {i}");
+        }
+        assert_eq!(deepest, Sheet::DEPTH, "precondition: the cap was reached");
+        assert!(flat.under.is_empty(), "precondition: one map");
+        assert_alike(&shared, &flat);
     }
 
     #[cfg(any(feature = "command", feature = "notify"))]
