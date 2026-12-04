@@ -1,6 +1,7 @@
 //! Why a node has the value it has (#443): the class that won each property,
 //! and, for a pinned node, each class it beat.
 
+use eggshell_ui::rule::k;
 use eggshell_ui::sheet::{Layer, Part};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, Debug, Match, Property, Source, TextSpec, TextStyle, Weight, tw};
@@ -35,7 +36,10 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.styled(
         |style| {
             style.sheet.as_base().rule(Chip, |t| {
-                t.w_px(100.0).h_px(30.0).hover(|p| p.bg(Color32::RED))
+                t.w_px(100.0)
+                    .h_px(30.0)
+                    .bg(k::muted.gamma_multiply(0.5))
+                    .hover(|p| p.bg(Color32::RED))
             });
             style.sheet.as_app().rule(Chip, |t| t.w_px(80.0));
         },
@@ -134,6 +138,28 @@ fn the_computed_style_lists_the_winner_and_what_it_beat() {
     assert!(
         table.contains("VariantHover"),
         "a hover: variant too: {table}"
+    );
+}
+
+#[test]
+fn a_pinned_node_names_the_tokens_a_data_rule_wrote_its_value_with() {
+    let mut d = driver();
+    let path = "/\"container\"/\"chip\"";
+    Debug::pin(d.ctx(), Some(path.to_owned()));
+    d.frames(2);
+    let background = d.frame().why(path, Property::Background).expect("set");
+    assert_eq!(background.winner.origin.layer, Layer::Base);
+    assert_eq!(background.winner.written, "muted / 50%");
+    let width = d.frame().why(path, Property::width).expect("set");
+    assert_eq!(width.winner.written, "", "a Rust call's literal");
+    let table = d.frame().computed_style(path).expect("the node");
+    let line = table
+        .lines()
+        .find(|line| line.starts_with("Background"))
+        .expect("a background line");
+    assert!(
+        line.contains(&format!("{} = muted / 50%", background.winner.value)),
+        "{table}"
     );
 }
 

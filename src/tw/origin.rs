@@ -41,6 +41,10 @@ pub struct Step {
     pub origin: Origin,
     /// TODO(prose): the value it gave, written out; empty unless the node was traced.
     pub value: String,
+    /// The value as a data rule wrote it, by token, such as `muted / 50%`
+    /// (see [`Value::describe`](crate::rule::Value::describe)); empty unless
+    /// the node was traced and the class was a data rule's that named a token.
+    pub written: String,
 }
 
 #[cfg(debug_assertions)]
@@ -86,7 +90,7 @@ pub(crate) fn trace(on: bool) {
 /// The winner of each property a class list sets.
 #[cfg(debug_assertions)]
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Origins(Vec<(Property, Why)>, Option<Source>);
+pub(crate) struct Origins(Vec<(Property, Why)>, Option<Source>, Option<String>);
 
 #[cfg(debug_assertions)]
 impl Origins {
@@ -175,6 +179,7 @@ impl Tw {
                 source: origins.1.unwrap_or(Source::Rust(Location::caller())),
             },
             value,
+            written: origins.2.clone().unwrap_or_default(),
         };
         origins.set(property, step);
     }
@@ -202,6 +207,21 @@ impl Tw {
         if let Some(origins) = &mut set.origins {
             origins.1 = None;
             if !had && origins.0.is_empty() {
+                set.origins = None;
+            }
+        }
+        set
+    }
+
+    /// `set` run on these classes with each property it sets noted as
+    /// `written`: a data rule's setting, its values as the rule wrote them.
+    pub(crate) fn written(mut self, written: String, set: impl FnOnce(Self) -> Self) -> Self {
+        let had = self.origins.is_some();
+        self.origins.get_or_insert_with(Box::default).2 = Some(written);
+        let mut set = set(self);
+        if let Some(origins) = &mut set.origins {
+            origins.2 = None;
+            if !had && origins.0.is_empty() && origins.1.is_none() {
                 set.origins = None;
             }
         }
