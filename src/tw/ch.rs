@@ -21,7 +21,7 @@ use taffy::style::{Dimension, LengthPercentage, LengthPercentageAuto};
 /// let count = tw().min_w_text(Reserve::digits(6)).tabular_nums().text_right();
 /// # let _ = (word, count);
 /// ```
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Reserve(Arc<[Cow<'static, str>]>);
 
 impl Reserve {

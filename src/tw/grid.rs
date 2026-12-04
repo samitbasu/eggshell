@@ -25,6 +25,22 @@ pub struct Track {
 }
 
 impl Track {
+    /// The track, bit for bit: what a recorded rule compares and hashes.
+    pub(crate) fn bits(&self) -> [u64; 5] {
+        let raw = |length: taffy::CompactLength| {
+            (length.tag() as u64, u64::from(length.value().to_bits()))
+        };
+        let (min_tag, min) = raw(self.sizing.min.into_raw());
+        let (max_tag, max) = raw(self.sizing.max.into_raw());
+        let repeat = match self.repeat {
+            None => 0,
+            Some(RepetitionCount::AutoFill) => 1,
+            Some(RepetitionCount::AutoFit) => 2,
+            Some(RepetitionCount::Count(count)) => 3 + u64::from(count),
+        };
+        [min_tag, min, max_tag, max, repeat]
+    }
+
     /// A fixed length in points.
     pub fn px(points: f32) -> Self {
         Self::single(length(points))

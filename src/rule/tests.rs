@@ -2,8 +2,14 @@ use std::time::Duration;
 
 use egui::{Color32, FontFamily};
 
+use super::value::{ColorOp, ColorToken, Shared, k};
 use super::*;
+use crate::theme::ShadcnStyle;
 use crate::tw::tw;
+
+fn tokens() -> Tokens {
+    Tokens::light(ShadcnStyle::first_enabled())
+}
 
 /// A value to call a setter with, other than its default, so that the call
 /// shows.
@@ -110,7 +116,7 @@ fn without_locations(debug: String) -> String {
 
 #[track_caller]
 fn same_tw(setter: &str, direct: Tw, recorded: RuleTw) {
-    let replayed = Rule::record(|_| recorded).apply(tw());
+    let replayed = Rule::record(|_| recorded).apply(tw(), &tokens());
     assert_eq!(
         without_locations(format!("{replayed:?}")),
         without_locations(format!("{direct:?}")),
@@ -120,7 +126,10 @@ fn same_tw(setter: &str, direct: Tw, recorded: RuleTw) {
 
 #[track_caller]
 fn same_paint(setter: &str, direct: Paint, recorded: RulePaint) {
-    let replayed = recorded.settings.iter().fold(Paint::default(), state_paint);
+    let replayed = recorded
+        .settings
+        .iter()
+        .fold(Paint::default(), |p, s| state_paint(p, s, &tokens()));
     assert_eq!(replayed, direct, "`{setter}` replays as it was called");
 }
 
@@ -129,7 +138,7 @@ fn same_box_state(setter: &str, direct: BoxState, recorded: RuleBoxState) {
     let replayed = recorded
         .settings
         .iter()
-        .fold(BoxState::default(), box_state);
+        .fold(BoxState::default(), |b, s| box_state(b, s, &tokens()));
     assert_eq!(replayed, direct, "`{setter}` replays as it was called");
 }
 
@@ -291,7 +300,142 @@ fn a_rule_records_its_body_once() {
         runs += 1;
         t.flex().gap(2.0)
     });
-    let (one, other) = (rule.apply(tw()), rule.apply(tw()));
+    let (one, other) = (rule.apply(tw(), &tokens()), rule.apply(tw(), &tokens()));
     assert_eq!(runs, 1);
     assert_eq!(format!("{one:?}"), format!("{other:?}"));
+}
+
+#[test]
+fn a_token_is_read_when_the_rule_is_applied() {
+    let rule = Rule::record(|t| {
+        t.bg(k::input.gamma_multiply(0.5))
+            .border_color(k::ring)
+            .rounded_px(k::radius.xl2())
+            .text_step(k::text.sm)
+    });
+    let mut tokens = tokens();
+    tokens.input = Color32::from_rgb(1, 2, 3);
+    tokens.ring = Color32::from_rgb(4, 5, 6);
+    tokens.radius = crate::contract::Radius::new(4.0);
+    let applied = rule.apply(tw(), &tokens);
+    let direct = tw()
+        .bg(Color32::from_rgb(1, 2, 3).gamma_multiply(0.5))
+        .border_color(Color32::from_rgb(4, 5, 6))
+        .rounded_px(12.0)
+        .text_step(tokens.text.sm);
+    assert_eq!(
+        without_locations(format!("{applied:?}")),
+        without_locations(format!("{direct:?}"))
+    );
+    let other = rule.apply(tw(), &self::tokens());
+    assert_ne!(
+        other.paint_classes().background,
+        applied.paint_classes().background,
+        "the same rule follows other tokens"
+    );
+}
+
+#[test]
+fn ops_compute_from_their_values() {
+    let k = tokens();
+    let md = k.radius.md();
+    let get = |value: Value<f32>| value.get(&k);
+    assert_eq!(get(k::radius.md().scale(2.0)), md * 2.0);
+    assert_eq!(get(k::radius.md().offset(-1.5)), md - 1.5);
+    assert_eq!(get(k::radius.md().min(3.0)), md.min(3.0));
+    assert_eq!(get(k::radius.md().max(100.0)), 100.0);
+    assert_eq!(get(Value::from(7.6).corner()), 8.0);
+    assert_eq!(get(k::radius_control), f32::from(k.radius_control()));
+    assert_eq!(get(k::control_height), k.control_height());
+    assert_eq!(get(k::button_padding_y), k.button_padding.y);
+    assert_eq!(
+        k::accent.lerp_to_gamma(k::foreground, 0.05).get(&k),
+        k.accent.lerp_to_gamma(k.foreground, 0.05)
+    );
+    assert_eq!(k::control_text_size.get(&k), k.control_text_size());
+    assert_eq!(k::control_shadow.get(&k), k.control_shadow());
+}
+
+#[test]
+fn equal_bodies_hash_equal_and_any_difference_shows() {
+    let body = |t: RuleTw| {
+        t.p(4.0)
+            .bg(k::muted.gamma_multiply(0.5))
+            .hover(|p| p.bg(k::muted))
+    };
+    let (one, same) = (Rule::record(body), Rule::record(body));
+    assert_eq!(one, same);
+    assert_eq!(one.content_hash(), same.content_hash());
+    let others = [
+        Rule::record(|t| {
+            t.p(4.0)
+                .bg(k::muted.gamma_multiply(0.6))
+                .hover(|p| p.bg(k::muted))
+        }),
+        Rule::record(|t| {
+            t.p(4.0)
+                .bg(k::accent.gamma_multiply(0.5))
+                .hover(|p| p.bg(k::muted))
+        }),
+        Rule::record(|t| {
+            t.p_px(4.0)
+                .bg(k::muted.gamma_multiply(0.5))
+                .hover(|p| p.bg(k::muted))
+        }),
+        Rule::record(|t| {
+            t.p(4.0)
+                .bg(k::muted.gamma_multiply(0.5))
+                .focus(|p| p.bg(k::muted))
+        }),
+        Rule::record(|t| {
+            t.bg(k::muted.gamma_multiply(0.5))
+                .p(4.0)
+                .hover(|p| p.bg(k::muted))
+        }),
+    ];
+    for other in &others {
+        assert_ne!(*other, one);
+        assert_ne!(other.content_hash(), one.content_hash(), "{other:?}");
+    }
+}
+
+#[test]
+fn a_literal_and_the_token_it_equals_are_different_rules() {
+    let k = tokens();
+    let literal = Rule::record(|t| t.bg(k.ring));
+    let token = Rule::record(|t| t.bg(k::ring));
+    assert_ne!(literal, token);
+    assert_eq!(
+        format!("{:?}", literal.apply(tw(), &k)),
+        format!("{:?}", token.apply(tw(), &k)),
+        "precondition: they give the same now"
+    );
+}
+
+#[test]
+fn a_static_value_equals_and_hashes_as_a_recorded_one() {
+    const HALF_INPUT: Value<Color32> = Value::Op(Shared::Static(&ColorOp::Alpha(
+        Value::Token(ColorToken::Input),
+        F32(0.5),
+    )));
+    let recorded = k::input.gamma_multiply(0.5);
+    assert!(
+        matches!(recorded, Value::Op(Shared::Owned(_))),
+        "precondition"
+    );
+    assert_eq!(HALF_INPUT, recorded);
+    assert_eq!(content_hash(&HALF_INPUT), content_hash(&recorded));
+}
+
+#[test]
+fn floats_compare_by_their_bits() {
+    let zero = Rule::record(|t| t.p(0.0));
+    let negative_zero = Rule::record(|t| t.p(-0.0));
+    assert_ne!(zero, negative_zero);
+    let nan = Rule::record(|t| t.p(f32::NAN));
+    assert_eq!(
+        nan,
+        Rule::record(|t| t.p(f32::NAN)),
+        "a NaN rule equals itself"
+    );
 }
