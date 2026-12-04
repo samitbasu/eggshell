@@ -584,6 +584,8 @@ impl<T: Eq + Hash> Exact for T {
     }
 }
 
+// Deriving `Hash` on one of these types means deleting its impl here, which
+// would otherwise overlap the blanket impl above.
 impl Exact for Opacity {
     fn same(&self, other: &Self) -> bool {
         F32(f32::from(*self)) == F32(f32::from(*other))
