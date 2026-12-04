@@ -1174,5 +1174,48 @@ fn a_sera_field_is_an_underline_that_takes_the_ring_colour_with_focus() {
         d.frames(14);
         assert_eq!(rule_along(&d, field, true), Some(tokens.ring), "{theme:?}");
         assert_eq!(rule_along(&d, field, false), None, "{theme:?}");
+        let boxed = shapes(&d).into_iter().any(|shape| {
+            matches!(shape, Shape::Rect(r)
+                if r.stroke.width > 0.0
+                    && r.stroke.color.a() > 0
+                    && r.rect.expand(1.0).contains_rect(field.shrink(1.0))
+                    && field.expand(1.0).contains_rect(r.rect))
+        });
+        assert!(
+            !boxed,
+            "{theme:?}: egui strokes no box round the focused field"
+        );
+    }
+}
+
+fn number_field(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().w_px(200.0), |b| {
+        b.number_field("number", 3.0, 0.0..=10.0)
+            .named("Count")
+            .on_change(|_: &mut App, _| {});
+    });
+}
+
+/// A double click selects a number field's value, and egui paints selected
+/// text in the selection's stroke colour: the value stays painted, in every
+/// style, Sera's underlined field too.
+#[test]
+fn a_focused_number_field_still_paints_its_value() {
+    for (theme, shadcn) in COMBINATIONS {
+        let mut d = harness_with(theme, shadcn, |_| {}, number_field);
+        let field = d.rect(Target::suffix("/\"number\""));
+        let unselected = text_color(&d, field, "3");
+        assert!(unselected.a() > 0, "precondition: {theme:?} {shadcn:?}");
+        d.double_click(Target::suffix("/\"number\""));
+        d.frames(14);
+        let selected = text_color(&d, field, "3");
+        assert_ne!(
+            selected, unselected,
+            "precondition: {theme:?} {shadcn:?} selects the value"
+        );
+        assert!(
+            selected.a() > 0,
+            "{theme:?} {shadcn:?}: the selected value is painted"
+        );
     }
 }

@@ -1869,7 +1869,17 @@ impl Style {
             widget.expansion = 0.0;
         }
         v.selection.bg_fill = self.selection.fill;
-        v.selection.stroke = egui::Stroke::new(width.max(1.0), stroke(frame.focused));
+        // egui strokes a focused field's frame with this and paints selected
+        // text in its colour. A frame painted side by side keeps the colour,
+        // so selected text stays visible, but strokes nothing.
+        let focused = frame.focused;
+        let shown = [focused.top, focused.right, focused.bottom, focused.left]
+            .into_iter()
+            .flatten()
+            .find(|color| color.a() > 0)
+            .unwrap_or(clear);
+        let selection_width = if frame.sided() { 0.0 } else { width.max(1.0) };
+        v.selection.stroke = egui::Stroke::new(selection_width, shown);
         egui.spacing.interact_size.y = frame.height;
         egui.spacing.button_padding = frame.padding;
     }
