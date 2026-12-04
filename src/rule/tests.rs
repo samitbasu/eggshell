@@ -354,6 +354,27 @@ fn ops_compute_from_their_values() {
     );
     assert_eq!(k::control_text_size.get(&k), k.control_text_size());
     assert_eq!(k::control_shadow.get(&k), k.control_shadow());
+    let (lg, sm) = (k.radius.lg(), k.radius.sm());
+    assert_eq!(get(k::radius.lg().add(k::radius.sm())), lg + sm);
+    assert_eq!(get(k::radius.lg().sub(k::radius.sm())), lg - sm);
+    assert_eq!(get(k::radius.lg().mul(k::spacing)), lg * k.points(1.0));
+    assert_eq!(get(k::radius.lg().div(k::radius.sm())), lg / sm);
+    assert_eq!(get(k::points(3.5)), k.points(3.5));
+    assert_eq!(get(k::text.sm.size()), k.text.sm.size);
+    assert_eq!(get(k::text.sm.line_height()), k.text.sm.line_height);
+    assert_eq!(k::text.xs.relaxed().get(&k), k.text.xs.relaxed());
+    assert_eq!(get(k::focus.width), k.focus().width);
+    assert_eq!(k::focus.color.get(&k), k.focus().color);
+    let faded = crate::contract::Colors {
+        fill: k.input,
+        border: Color32::WHITE,
+        text: Color32::TRANSPARENT,
+    }
+    .faded_over(crate::Opacity::new(0.5), k.background);
+    let fade = |color: Value<Color32>| color.faded_over(0.5, k::background).get(&k);
+    assert_eq!(fade(k::input), faded.fill);
+    assert_eq!(fade(Color32::WHITE.into()), faded.border);
+    assert_eq!(fade(Color32::TRANSPARENT.into()), faded.text);
 }
 
 #[test]

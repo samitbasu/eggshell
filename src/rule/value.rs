@@ -257,12 +257,15 @@ macro_rules! colour_tokens {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum ColorToken {
             $($camel,)*
+            /// The focus ring's colour: [`Tokens::focus`].
+            Focus,
         }
 
         impl ColorToken {
             fn get(self, k: &Tokens) -> Color32 {
                 match self {
                     $(Self::$camel => k.$field,)*
+                    Self::Focus => k.focus().color,
                 }
             }
         }
@@ -288,6 +291,17 @@ macro_rules! colour_tokens {
                 base: text_steps::base,
                 lg: text_steps::lg,
             };
+
+            /// `k.focus()`: the keyboard focus ring's width and colour.
+            pub const focus: Focus = Focus {
+                width: ring_width,
+                color: Value::token(ColorToken::Focus),
+            };
+
+            /// `k.points(units)`: `units` spacing units in points.
+            pub fn points(units: f32) -> Value<f32> {
+                spacing.scale(units)
+            }
 
             /// `k.control_text_size()`.
             pub const control_text_size: Value<TextSize> = Value::token(TextToken::Control);
@@ -417,6 +431,15 @@ pub struct Text {
     pub lg: Value<TextSize>,
 }
 
+/// `k.focus()`, as `k::focus.width` and `k::focus.color`.
+#[derive(Debug)]
+pub struct Focus {
+    /// `k.focus().width`.
+    pub width: Value<f32>,
+    /// `k.focus().color`.
+    pub color: Value<Color32>,
+}
+
 /// The ops that make a colour.
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub enum ColorOp {
@@ -424,6 +447,9 @@ pub enum ColorOp {
     Alpha(Value<Color32>, F32),
     /// `color-mix(…)`: [`Color32::lerp_to_gamma`] from the first to the second.
     Mix(Value<Color32>, Value<Color32>, F32),
+    /// [`crate::contract::fade_over`]: the colour at an opacity over an
+    /// opaque surface, as an opaque colour.
+    FadeOver(Value<Color32>, Value<Color32>, F32),
 }
 
 impl Kind for Color32 {
@@ -438,6 +464,9 @@ impl Kind for Color32 {
         match op {
             ColorOp::Alpha(color, alpha) => color.get(k).gamma_multiply(alpha.0),
             ColorOp::Mix(from, to, t) => from.get(k).lerp_to_gamma(to.get(k), t.0),
+            ColorOp::FadeOver(color, surface, opacity) => {
+                crate::contract::fade_over(color.get(k), opacity.0, surface.get(k))
+            }
         }
     }
 
@@ -460,6 +489,17 @@ impl Value<Color32> {
     pub fn lerp_to_gamma(&self, to: impl Into<Self>, t: f32) -> Self {
         Self::op(ColorOp::Mix(self.clone(), to.into(), F32(t)))
     }
+
+    /// At `opacity` over the opaque `surface`, as an opaque colour, as
+    /// [`Colors::faded_over`](crate::contract::Colors::faded_over) fades each
+    /// of its colours.
+    pub fn faded_over(&self, opacity: f32, surface: impl Into<Self>) -> Self {
+        Self::op(ColorOp::FadeOver(
+            self.clone(),
+            surface.into(),
+            F32(opacity),
+        ))
+    }
 }
 
 /// The ops that make a length.
@@ -471,6 +511,14 @@ pub enum LenOp {
     Max(Value<f32>, Value<f32>),
     /// Whole points, at most 255, as a corner radius is: [`crate::contract::corner`].
     Corner(Value<f32>),
+    Add(Value<f32>, Value<f32>),
+    Sub(Value<f32>, Value<f32>),
+    Mul(Value<f32>, Value<f32>),
+    Div(Value<f32>, Value<f32>),
+    /// A text step's size.
+    TextSize(Value<TextSize>),
+    /// A text step's line height.
+    LineHeight(Value<TextSize>),
 }
 
 impl Kind for f32 {
@@ -488,6 +536,12 @@ impl Kind for f32 {
             LenOp::Min(a, b) => a.get(k).min(b.get(k)),
             LenOp::Max(a, b) => a.get(k).max(b.get(k)),
             LenOp::Corner(value) => f32::from(crate::contract::corner(value.get(k))),
+            LenOp::Add(a, b) => a.get(k) + b.get(k),
+            LenOp::Sub(a, b) => a.get(k) - b.get(k),
+            LenOp::Mul(a, b) => a.get(k) * b.get(k),
+            LenOp::Div(a, b) => a.get(k) / b.get(k),
+            LenOp::TextSize(text) => text.get(k).size,
+            LenOp::LineHeight(text) => text.get(k).line_height,
         }
     }
 
@@ -525,6 +579,26 @@ impl Value<f32> {
     pub fn corner(&self) -> Self {
         Self::op(LenOp::Corner(self.clone()))
     }
+
+    /// Plus `other`.
+    pub fn add(&self, other: impl Into<Self>) -> Self {
+        Self::op(LenOp::Add(self.clone(), other.into()))
+    }
+
+    /// Less `other`.
+    pub fn sub(&self, other: impl Into<Self>) -> Self {
+        Self::op(LenOp::Sub(self.clone(), other.into()))
+    }
+
+    /// Times `other`.
+    pub fn mul(&self, other: impl Into<Self>) -> Self {
+        Self::op(LenOp::Mul(self.clone(), other.into()))
+    }
+
+    /// Divided by `other`.
+    pub fn div(&self, other: impl Into<Self>) -> Self {
+        Self::op(LenOp::Div(self.clone(), other.into()))
+    }
 }
 
 /// A step of [`Tokens`]'s text scale.
@@ -538,9 +612,34 @@ pub enum TextToken {
     Control,
 }
 
+/// The ops that make a text step.
+#[derive(Debug, PartialEq, Eq, Hash)]
+pub enum TextOp {
+    /// `text-<size>/relaxed`: the size on a line 1.625 times it.
+    Relaxed(Value<TextSize>),
+}
+
+impl Value<TextSize> {
+    /// The step's size.
+    pub fn size(&self) -> Value<f32> {
+        Value::op(LenOp::TextSize(self.clone()))
+    }
+
+    /// The step's line height.
+    pub fn line_height(&self) -> Value<f32> {
+        Value::op(LenOp::LineHeight(self.clone()))
+    }
+
+    /// `text-<size>/relaxed`: the size on `leading-relaxed`'s line, 1.625
+    /// times the size.
+    pub fn relaxed(&self) -> Self {
+        Self::op(TextOp::Relaxed(self.clone()))
+    }
+}
+
 impl Kind for TextSize {
     type Token = TextToken;
-    type Op = NoOp;
+    type Op = TextOp;
 
     fn token(token: TextToken, k: &Tokens) -> Self {
         match token {
@@ -552,8 +651,10 @@ impl Kind for TextSize {
         }
     }
 
-    fn op(op: &NoOp, _: &Tokens) -> Self {
-        match *op {}
+    fn op(op: &TextOp, k: &Tokens) -> Self {
+        match op {
+            TextOp::Relaxed(text) => text.get(k).relaxed(),
+        }
     }
 
     fn same(&self, other: &Self) -> bool {

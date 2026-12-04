@@ -104,41 +104,40 @@ impl crate::sheet::Part for CollapsiblePart {
 /// the accent under the pointer, the focus ring with a `ring` border, faded
 /// to half while disabled; a 16 pt chevron in `muted-foreground`. A section
 /// header's face icon is `size-4`, as the accordion's chevron is.
-#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_collapsible_exceptions(
     sheet: &mut crate::sheet::Sheet,
     transition: std::time::Duration,
+    style: crate::theme::ShadcnStyle,
 ) {
     use crate::sheet::When;
     use crate::theme::ShadcnStyle;
-    sheet.rule_fn(CollapsiblePart::Trigger, move |t, k| {
-        let radius = match k.style {
-            #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => f32::from(k.radius_md()),
-            #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => f32::from(k.radius_md()),
-            #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => k.radius.xl4(),
-            #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => 0.0,
-            #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => f32::from(k.radius_md()),
-            #[cfg(feature = "style-luma")]
-            ShadcnStyle::Luma => k.radius.xl4(),
-            #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => k.radius.xl2(),
-        };
-        let (ring, accent, focus_border) = (k.focus(), k.accent, k.ring);
+    let radius = match style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => k::radius.md().corner(),
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => k::radius.md().corner(),
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => k::radius.xl4(),
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => crate::rule::Value::from(0.0),
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => k::radius.md().corner(),
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => k::radius.xl4(),
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => k::radius.xl2(),
+    };
+    sheet.rule(CollapsiblePart::Trigger, |t| {
         t.size_px(24.0)
             .rounded_px(radius)
             .transition(transition)
             .border(1.0)
             .border_color(Color32::TRANSPARENT)
-            .hover(move |paint| paint.bg(accent))
-            .focus(move |paint| {
+            .hover(|paint| paint.bg(k::accent))
+            .focus(|paint| {
                 paint
-                    .ring(ring.width, ring.color)
-                    .border_color(focus_border)
+                    .ring(k::focus.width, k::focus.color)
+                    .border_color(k::ring)
             })
     });
     sheet.rule_when(

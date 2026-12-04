@@ -39,38 +39,33 @@ impl crate::sheet::Part for Part {
 /// `text-xs/relaxed` (`style-mira.css` 150-190), `text-[0.625rem]` at `xs`
 /// (178), whose line stays `relaxed`.
 #[cfg(any(feature = "style-nova", feature = "style-mira"))]
-#[allow(deprecated, reason = "converted in #571")]
-pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
+pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
+    use crate::rule::k;
     use crate::sheet::When;
     use crate::theme::{ShadcnStyle, size};
     #[cfg(feature = "style-nova")]
-    sheet.rule_when_fn(Part::Root, When::always().size(size::SM), |t, k| {
-        if k.style == ShadcnStyle::Nova {
-            let size = 0.8 * k.text.base.size;
-            t.text_size(size, size * k.text.sm.line_height / k.text.sm.size)
+    sheet.rule_when(Part::Root, When::always().size(size::SM), |t| {
+        if style == ShadcnStyle::Nova {
+            let size = k::text.base.size().scale(0.8);
+            let line_height = size.mul(k::text.sm.line_height()).div(k::text.sm.size());
+            t.text_size(size, line_height)
         } else {
             t
         }
     });
     #[cfg(feature = "style-mira")]
     {
-        sheet.rule_fn(Part::Root, |t, k| {
-            if k.style == ShadcnStyle::Mira {
-                t.text_step(k.text.xs.relaxed())
+        sheet.rule(Part::Root, |t| {
+            if style == ShadcnStyle::Mira {
+                t.text_step(k::text.xs.relaxed())
             } else {
                 t
             }
         });
-        sheet.rule_when_fn(Part::Root, When::always().size(size::XS), |t, k| {
-            if k.style == ShadcnStyle::Mira {
-                let size = 0.625 * k.text.base.size;
-                t.text_step(
-                    crate::contract::TextSize {
-                        size,
-                        line_height: size,
-                    }
-                    .relaxed(),
-                )
+        sheet.rule_when(Part::Root, When::always().size(size::XS), |t| {
+            if style == ShadcnStyle::Mira {
+                let size = k::text.base.size().scale(0.625);
+                t.text_size(&size, size.scale(1.625))
             } else {
                 t
             }

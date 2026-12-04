@@ -7,10 +7,11 @@ mod widget;
 #[cfg(feature = "tabs")]
 pub use widget::{Chain, Changes, Ext, Unset};
 
+use crate::contract::TextSize;
 use crate::contract::{Keyed, Size, Variant};
-use crate::rule::k;
+use crate::rule::{Value, k};
 use crate::sheet::{Key, Sheet, When};
-use crate::theme::{Tokens, size};
+use crate::theme::size;
 use crate::{Aria, Builder, Match};
 
 use super::{Enablement, segmented, segmented::Cell};
@@ -125,14 +126,14 @@ fn sizes() -> Keyed<Size, ()> {
         .with(size::XS, ())
 }
 
-/// A tab list's and its triggers' metrics at a size.
+/// A tab list's and its triggers' metrics at a size. The track's padding is
+/// `k::list_padding` and the gap between wrapped rows 2 pt at every size.
 struct Metrics {
-    height: f32,
-    track_padding: f32,
-    cell_padding: egui::Vec2,
-    row_gap: f32,
-    icon_size: f32,
-    text: Option<crate::contract::TextSize>,
+    height: Value<f32>,
+    cell_padding_x: Value<f32>,
+    cell_padding_y: Value<f32>,
+    icon_size: Value<f32>,
+    text: Option<Value<TextSize>>,
 }
 
 /// tabs.tsx, trigger: `h-[calc(100%-1px)]`.
@@ -141,38 +142,51 @@ const CELL_TRIM: f32 = 1.0;
 /// The trigger's `border`.
 const CELL_BORDER: f32 = 1.0;
 
-fn metrics(k: &Tokens, size: Size) -> Metrics {
-    let u = |units: f32| k.points(units);
-    let at =
-        |height: f32, padding_x: f32, icon_size: f32, text: Option<crate::contract::TextSize>| {
-            let line = text.unwrap_or_else(|| k.control_text_size()).line_height;
-            let inside = height - 2.0 * k.list_padding - CELL_TRIM - 2.0 * CELL_BORDER;
-            Metrics {
-                height,
-                track_padding: k.list_padding,
-                // tabs.tsx, trigger: `px-2 py-1` in a box 1 px shorter than the
-                // list's inside, which overflows its `text-sm` by 1 px (Luma's
-                // `p-1` list by 3 px); the overflow comes out of the padding
-                // instead, as centring the text in CSS draws it.
-                cell_padding: egui::vec2(
-                    padding_x,
-                    (k.points(k.cell_padding.y) - CELL_TRIM / 2.0).min((inside - line) / 2.0),
-                ),
-                row_gap: 2.0,
-                icon_size,
-                text,
-            }
-        };
-    let (padding_x, icon) = (k.points(k.cell_padding.x), k.points(k.icon_size));
+/// The gap between a wrapping list's rows.
+const ROW_GAP: f32 = 2.0;
+
+fn metrics(size: Size) -> Metrics {
+    let at = |height: Value<f32>,
+              cell_padding_x: Value<f32>,
+              icon_size: Value<f32>,
+              text: Option<Value<TextSize>>| {
+        let line = text.as_ref().unwrap_or(&k::control_text_size).line_height();
+        let inside = height
+            .sub(k::list_padding.scale(2.0))
+            .offset(-CELL_TRIM)
+            .offset(-2.0 * CELL_BORDER);
+        // tabs.tsx, trigger: `px-2 py-1` in a box 1 px shorter than the
+        // list's inside, which overflows its `text-sm` by 1 px (Luma's
+        // `p-1` list by 3 px); the overflow comes out of the padding
+        // instead, as centring the text in CSS draws it.
+        let cell_padding_y = k::cell_padding_y
+            .mul(k::spacing)
+            .offset(-CELL_TRIM / 2.0)
+            .min(inside.sub(line).div(2.0));
+        Metrics {
+            height,
+            cell_padding_x,
+            cell_padding_y,
+            icon_size,
+            text,
+        }
+    };
+    let padding_x = || k::cell_padding_x.mul(k::spacing);
+    let icon = || k::icon_size.mul(k::spacing);
     match size {
         s if s == size::XS => at(
-            k.control_height() - u(3.0),
-            (padding_x - u(1.0)).max(0.0),
-            u(3.0),
-            Some(k.text.xs),
+            k::control_height.sub(k::points(3.0)),
+            padding_x().sub(k::points(1.0)).max(0.0),
+            k::points(3.0),
+            Some(k::text.xs),
         ),
-        s if s == size::SM => at(k.control_height() - u(1.0), padding_x, icon, None),
-        _ => at(k.control_height(), padding_x, icon, None),
+        s if s == size::SM => at(
+            k::control_height.sub(k::points(1.0)),
+            padding_x(),
+            icon(),
+            None,
+        ),
+        _ => at(k::control_height, padding_x(), icon(), None),
     }
 }
 
@@ -184,7 +198,6 @@ fn metrics(k: &Tokens, size: Size) -> Metrics {
 /// own padding; the sizes other than the default keep their metrics; and
 /// wrapping lists, eggshell's own, keep their rows, with each trigger growing
 /// from its content's width where `flex-1` would share a row equally.
-#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::List, |t| t.bg(k::input));
     let one_row = When::always().not_attr(WRAPPING.0, WRAPPING.1);
@@ -193,29 +206,25 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     let default = sizes.default_key();
     for size in sizes.keys() {
         let when = When::always().size(size);
-        sheet.rule_when_fn(Part::Trigger, when, move |t, k| {
-            t.py_px(metrics(k, size).cell_padding.y)
+        let m = metrics(size);
+        sheet.rule_when(Part::Trigger, when, |t| t.py_px(m.cell_padding_y));
+        sheet.rule_when(Part::List, one_row.size(size), |t| {
+            t.py_px(k::list_padding.offset(CELL_TRIM / 2.0))
         });
-        sheet.rule_when_fn(Part::List, one_row.size(size), move |t, k| {
-            t.py_px(metrics(k, size).track_padding + CELL_TRIM / 2.0)
-        });
-        sheet.rule_when_fn(Part::List, wrapping.size(size), move |t, k| {
-            t.flex_wrap().h_auto().gap_px(metrics(k, size).row_gap)
+        sheet.rule_when(Part::List, wrapping.size(size), |t| {
+            t.flex_wrap().h_auto().gap_px(ROW_GAP)
         });
         if size == default {
             sheet.rule_when(Part::List, when, |t| t);
             continue;
         }
-        sheet.rule_when_fn(Part::List, one_row.size(size), move |t, k| {
-            t.h_px(metrics(k, size).height)
-        });
-        sheet.rule_when_fn(Part::Trigger, when, move |t, k| {
-            let m = metrics(k, size);
+        sheet.rule_when(Part::List, one_row.size(size), |t| t.h_px(m.height));
+        sheet.rule_when(Part::Trigger, when, |t| {
             let t = t
-                .px_px(m.cell_padding.x)
+                .px_px(m.cell_padding_x)
                 .descendants(Match::glyph(), |g| g.size_px(m.icon_size));
             match m.text {
-                Some(text) => t.text_size(text.size, text.line_height),
+                Some(text) => t.text_size(text.size(), text.line_height()),
                 None => t,
             }
         });
