@@ -32,6 +32,8 @@ static ROOT_1: Table = rule_table! {
         .px(0.0)
     from(SERA, 92, "py-0")
         .py(0.0)
+    from(SERA, 92, "text-[0.625rem]")
+        .font_size(10.0)
     from(SERA, 92, "font-semibold")
         .font_semibold()
     from(SERA, 92, "uppercase")
@@ -161,7 +163,6 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_11);
     s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_12);
     // unmapped: registry/styles/style-sera.css:116  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-sera.css:92  text-[0.625rem] (arbitrary value `text-[0.625rem]`)
 }
 
 /// TODO(prose): shadcn's `badge` in `style-sera.css`, dark.
@@ -180,5 +181,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_11);
     s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_12);
     // unmapped: registry/styles/style-sera.css:116  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-sera.css:92  text-[0.625rem] (arbitrary value `text-[0.625rem]`)
 }
