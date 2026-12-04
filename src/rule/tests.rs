@@ -604,3 +604,173 @@ fn a_static_tables_classes_are_from_their_shadcn_class_nested_ones_too() {
         "precondition: a recorded nested body's classes are where they were written"
     );
 }
+
+#[cfg(debug_assertions)]
+#[test]
+fn a_value_describes_itself_by_its_tokens() {
+    use crate::contract::TextSize;
+    let len = |value: Value<f32>| value.describe();
+    // Literals, as the inspector writes a value.
+    assert_eq!(len(2.5.into()), "2.5");
+    assert_eq!(len(8.0.into()), "8");
+    assert_eq!(Value::from(Color32::RED).describe(), "#FF_00_00_FF");
+    assert_eq!(
+        Value::from(TextSize {
+            size: 12.0,
+            line_height: 16.0
+        })
+        .describe(),
+        format!(
+            "{:?}",
+            TextSize {
+                size: 12.0,
+                line_height: 16.0
+            }
+        )
+    );
+    // Tokens, by their name in `k`.
+    assert_eq!(k::muted.describe(), "muted");
+    assert_eq!(k::focus.color.describe(), "focus.color");
+    assert_eq!(len(k::radius.md()), "radius.md");
+    assert_eq!(len(k::radius.xl2()), "radius.xl2");
+    assert_eq!(len(k::control_height), "control_height");
+    assert_eq!(len(k::focus.width), "ring_width");
+    assert_eq!(k::text.sm.describe(), "text.sm");
+    assert_eq!(k::control_text_size.describe(), "control_text_size");
+    assert_eq!(k::shadow_2xl.describe(), "shadow_2xl");
+    assert_eq!(k::control_shadow.describe(), "control_shadow");
+    // Colour ops.
+    assert_eq!(k::muted.gamma_multiply(0.5).describe(), "muted / 50%");
+    assert_eq!(k::ring.gamma_multiply(0.3).describe(), "ring / 30%");
+    assert_eq!(
+        k::primary.lerp_to_gamma(k::background, 0.2).describe(),
+        "mix(primary, background, 0.2)"
+    );
+    assert_eq!(
+        k::input.faded_over(0.5, k::background).describe(),
+        "input / 50% over background"
+    );
+    assert_eq!(
+        k::muted
+            .gamma_multiply(0.5)
+            .lerp_to_gamma(Color32::BLACK, 0.1)
+            .describe(),
+        "mix(muted / 50%, #00_00_00_FF, 0.1)",
+        "a call's arguments need no brackets"
+    );
+    assert_eq!(
+        k::input
+            .faded_over(0.5, k::card)
+            .gamma_multiply(0.8)
+            .describe(),
+        "(input / 50% over card) / 80%"
+    );
+    // Length ops.
+    assert_eq!(len(k::radius.md().offset(2.0)), "radius.md + 2");
+    assert_eq!(len(k::radius.md().offset(-1.5)), "radius.md - 1.5");
+    assert_eq!(len(k::points(3.5)), "spacing * 3.5");
+    assert_eq!(len(k::radius.md().min(10.0)), "min(radius.md, 10)");
+    assert_eq!(
+        len(k::radius.md().max(k::radius.sm())),
+        "max(radius.md, radius.sm)"
+    );
+    assert_eq!(len(k::radius.lg().corner()), "corner(radius.lg)");
+    assert_eq!(
+        len(k::radius.lg().add(k::radius.sm())),
+        "radius.lg + radius.sm"
+    );
+    assert_eq!(
+        len(k::radius.lg().sub(k::radius.sm())),
+        "radius.lg - radius.sm"
+    );
+    assert_eq!(len(k::radius.lg().mul(k::spacing)), "radius.lg * spacing");
+    assert_eq!(len(k::radius.lg().div(2.0)), "radius.lg / 2");
+    assert_eq!(
+        len(k::text.sm.line_height().add(2.0).sub(k::points(1.0))),
+        "(text.sm line height + 2) - (spacing * 1)"
+    );
+    assert_eq!(len(k::text.sm.size()), "text.sm size");
+    assert_eq!(
+        len(k::text.sm.relaxed().line_height()),
+        "text.sm relaxed line height"
+    );
+    assert_eq!(len(k::text.sm.size().scale(2.0)), "text.sm size * 2");
+    // Text ops.
+    assert_eq!(k::text.sm.relaxed().describe(), "text.sm relaxed");
+}
+
+#[cfg(debug_assertions)]
+#[test]
+fn a_static_value_describes_itself_as_a_recorded_one() {
+    let traced = |rule: Rule| {
+        crate::tw::trace(true);
+        let classes = rule.apply(tw(), &tokens());
+        crate::tw::trace(false);
+        classes
+    };
+    let (table, recorded) = (traced(Rule::of_static(&OPS)), traced(ops()));
+    let height = table.why_of(crate::Property::height).expect("set");
+    assert_eq!(
+        height.winner.written,
+        "(text.sm line height + 2) - (spacing * 1)"
+    );
+    assert_eq!(
+        recorded
+            .why_of(crate::Property::height)
+            .expect("set")
+            .winner
+            .written,
+        height.winner.written
+    );
+}
+
+#[cfg(debug_assertions)]
+#[test]
+fn a_traced_data_rule_notes_the_tokens_each_setting_was_written_with() {
+    use crate::tw::Property;
+    let rule = || {
+        Rule::record(|t| {
+            t.bg(k::muted.gamma_multiply(0.5))
+                .rounded_px(k::radius.md())
+                .px(2.0)
+                .ring(1.0, k::ring)
+                .w_frac(1.0, 2.0)
+                .hover(|p| {
+                    p.bg(k::secondary.lerp_to_gamma(k::foreground, 0.05))
+                        .text(Color32::RED)
+                })
+        })
+    };
+    crate::tw::trace(true);
+    let classes = rule().apply(tw(), &tokens());
+    crate::tw::trace(false);
+    let written = |property| classes.why_of(property).expect("set").winner.written;
+    assert_eq!(written(Property::Background), "muted / 50%");
+    assert_eq!(written(Property::RadiusNw), "radius.md");
+    assert_eq!(
+        written(Property::Ring),
+        "1, ring",
+        "every value of a setting"
+    );
+    assert_eq!(
+        written(Property::padding_left),
+        "",
+        "a literal is its value"
+    );
+    assert_eq!(written(Property::width), "", "literals only");
+    assert_eq!(
+        written(Property::VariantHover),
+        "mix(secondary, foreground, 0.05)",
+        "a state's settings that name a token"
+    );
+    let untraced = rule().apply(tw(), &tokens());
+    assert_eq!(
+        untraced
+            .why_of(Property::Background)
+            .expect("set")
+            .winner
+            .written,
+        "",
+        "only a traced node pays for it"
+    );
+}

@@ -147,6 +147,45 @@ macro_rules! rule_pass {
     };
 }
 
+/// Adds a stored value to `$w`, a [`Written`], if it is a [`Value`].
+#[cfg(debug_assertions)]
+macro_rules! rule_written {
+    (Tracks, $v:expr, $w:ident) => {
+        let _ = $v;
+    };
+    ([$t:ty], $v:expr, $w:ident) => {
+        let _ = $v;
+    };
+    ({$t:ty}, $v:expr, $w:ident) => {
+        let _ = $v;
+    };
+    ($kind:tt, $v:expr, $w:ident) => {
+        $w.value($v)
+    };
+}
+
+/// A setting's values as a rule wrote them, for the inspector.
+#[cfg(debug_assertions)]
+#[derive(Default)]
+struct Written {
+    values: Vec<String>,
+    token: bool,
+}
+
+#[cfg(debug_assertions)]
+impl Written {
+    fn value<T: value::Kind>(&mut self, value: &Value<T>) {
+        self.token |= !value.is_literal();
+        self.values.push(value.describe());
+    }
+
+    /// The values, if one is not a literal: a literal is no more than the
+    /// value the inspector shows already.
+    fn done(self) -> Option<String> {
+        self.token.then(|| self.values.join(", "))
+    }
+}
+
 /// A value of a kind to test a setter with.
 #[cfg(test)]
 macro_rules! rule_sample {
@@ -272,6 +311,58 @@ macro_rules! rule_setters {
                     rule_unpack!(fields; $($arg)*);
                     t.$name($(rule_pass!($kind, $arg, k)),*)
                 })*
+            }
+        }
+    };
+
+    (
+        (written, $E:ident)
+        $(keywords { $($kname:ident, $kdoc:literal, $kcamel:ident, |$ks:ident| $kset:expr;)* })?
+        $(text_flags { $($tname:ident, $tdoc:literal, $tcamel:ident, |$tt:ident| $tset:expr;)* })?
+        $(rounded { $($rname:ident, $rdoc:literal, $rcamel:ident, $rpoints:expr;)* })?
+        $(side_colors { $($cname:ident, $cdoc:literal, $ccamel:ident, |$cp:ident, $cc:ident| $cset:expr;)* })?
+        $(spacing { $($sname:ident, $spx:ident, $sdoc:literal, $scamel:ident, |$ss:ident, $sv:ident| $sset:expr;)* })?
+        $(lengths {
+            $($lname:ident, $lpx:ident, $lfrac:ident, $lfull:ident, $lauto:ident, $lwhat:literal, $lcamel:ident,
+              |$ls:ident, $ll:ident| $lset:expr;)*
+        })?
+        methods {
+            $(
+                $(#[$m:meta])*
+                pub fn $name:ident ($($recv:ident)+ $(, $arg:ident : $ty:ty)* $(,)?) -> Self
+                    as $camel:ident ($($kind:tt),*) $body:block
+            )*
+        }
+    ) => {
+        impl $E {
+            /// The setting's values as the rule wrote them, if one names a
+            /// token.
+            #[allow(unused_mut, reason = "a table may have no values")]
+            fn written(&self) -> Option<String> {
+                let mut w = Written::default();
+                match self {
+                    $($($E::$kcamel => {})*)?
+                    $($($E::$tcamel => {})*)?
+                    $($($E::$rcamel => {})*)?
+                    $($($E::$ccamel(color) => w.value(color),)*)?
+                    $($($E::$scamel(_, length) => w.value(length),)*)?
+                    $($(
+                        $E::$lcamel(length) => match length {
+                            Length::Units(length) | Length::Points(length) => w.value(length),
+                            Length::Frac(fraction) => {
+                                let (numerator, denominator) = &**fraction;
+                                w.value(numerator);
+                                w.value(denominator);
+                            }
+                            Length::Full | Length::Auto => {}
+                        },
+                    )*)?
+                    $($E::$camel(fields) => {
+                        rule_unpack!(fields; $($arg)*);
+                        $(rule_written!($kind, $arg, w);)*
+                    })*
+                }
+                w.done()
             }
         }
     };
@@ -558,6 +649,24 @@ crate::tw::text_table!(rule_setters, enum, TextSetting);
 crate::tw::node_table!(rule_setters, enum, NodeSetting);
 crate::tw::behavior_table!(rule_setters, enum, BehaviorSetting);
 crate::tw::facts_table!(rule_setters, enum, FactSetting);
+#[cfg(debug_assertions)]
+crate::tw::layout_table!(rule_setters, written, LayoutSetting);
+#[cfg(debug_assertions)]
+crate::tw::grid_table!(rule_setters, written, GridSetting);
+#[cfg(debug_assertions)]
+crate::tw::paint_table!(rule_setters, written, PaintSetting);
+#[cfg(debug_assertions)]
+crate::tw::text_table!(rule_setters, written, TextSetting);
+#[cfg(debug_assertions)]
+crate::tw::node_table!(rule_setters, written, NodeSetting);
+#[cfg(debug_assertions)]
+crate::tw::behavior_table!(rule_setters, written, BehaviorSetting);
+#[cfg(debug_assertions)]
+crate::tw::facts_table!(rule_setters, written, FactSetting);
+#[cfg(debug_assertions)]
+crate::tw::state_paint_table!(rule_setters, written, StatePaint);
+#[cfg(debug_assertions)]
+crate::tw::box_state_table!(rule_setters, written, BoxStatePaint);
 crate::tw::state_paint_table!(rule_setters, enum, StatePaint);
 crate::tw::box_state_table!(rule_setters, enum, BoxStatePaint);
 
@@ -656,7 +765,7 @@ impl<S> Recording<S> {
     }
 }
 
-impl<S> Recorded<S> {
+impl<S: Replayed> Recorded<S> {
     /// `t` with each setting made on it by `set`, each from where it was
     /// written.
     fn replay<T: Noted>(&self, t: T, set: impl Fn(T, &S) -> T) -> T {
@@ -672,9 +781,14 @@ impl<S> Recorded<S> {
                         Source::Shadcn { .. } => t = t.sourced_from(*source),
                     }
                 }
-                t = match call {
-                    Some(call) => t.noted_at(call, |t| set(t, setting)),
+                let written = |t: T| match crate::tw::tracing().then(|| setting.written()).flatten()
+                {
+                    Some(written) => t.written(written, |t| set(t, setting)),
                     None => set(t, setting),
+                };
+                t = match call {
+                    Some(call) => t.noted_at(call, written),
+                    None => written(t),
                 };
             }
             sources.fold(t, |t, (_, source)| t.sourced_from(*source))
@@ -698,6 +812,8 @@ trait Noted: Sized {
     fn sourced_from(self, source: Source) -> Self;
     #[cfg(debug_assertions)]
     fn noted_at(self, at: Source, set: impl FnOnce(Self) -> Self) -> Self;
+    #[cfg(debug_assertions)]
+    fn written(self, written: String, set: impl FnOnce(Self) -> Self) -> Self;
 }
 
 impl Noted for Tw {
@@ -709,6 +825,11 @@ impl Noted for Tw {
     #[cfg(debug_assertions)]
     fn noted_at(self, at: Source, set: impl FnOnce(Self) -> Self) -> Self {
         Tw::noted_at(self, at, set)
+    }
+
+    #[cfg(debug_assertions)]
+    fn written(self, written: String, set: impl FnOnce(Self) -> Self) -> Self {
+        Tw::written(self, written, set)
     }
 }
 
@@ -722,6 +843,56 @@ impl Noted for BoxTw {
     fn noted_at(self, at: Source, set: impl FnOnce(Self) -> Self) -> Self {
         BoxTw::noted_at(self, at, set)
     }
+
+    #[cfg(debug_assertions)]
+    fn written(self, written: String, set: impl FnOnce(Self) -> Self) -> Self {
+        BoxTw::written(self, written, set)
+    }
+}
+
+/// What a body holds: settings that say how a rule wrote their values.
+pub(crate) trait Replayed {
+    /// The setting's values as the rule wrote them, if one names a token.
+    #[cfg(debug_assertions)]
+    fn written(&self) -> Option<String>;
+}
+
+impl Replayed for Setting {
+    #[cfg(debug_assertions)]
+    fn written(&self) -> Option<String> {
+        match self {
+            Self::Layout(setting) => setting.written(),
+            Self::Grid(setting) => setting.written(),
+            Self::Paint(setting) => setting.written(),
+            Self::Text(setting) => setting.written(),
+            Self::Node(setting) => setting.written(),
+            Self::Behavior(setting) => setting.written(),
+            Self::Fact(setting) => setting.written(),
+            Self::State(_, settings) => written_all(settings.iter().map(StatePaint::written)),
+            // A nested body's settings say their own.
+            Self::Descendants(_) | Self::Children(_) | Self::Has(_) | Self::HasChild(_) => None,
+        }
+    }
+}
+
+impl Replayed for BoxSetting {
+    #[cfg(debug_assertions)]
+    fn written(&self) -> Option<String> {
+        match self {
+            Self::Layout(setting) => setting.written(),
+            Self::Grid(setting) => setting.written(),
+            Self::Paint(setting) => setting.written(),
+            Self::Hover(settings) => written_all(settings.iter().map(BoxStatePaint::written)),
+        }
+    }
+}
+
+/// A state's settings as the rule wrote them, if one names a token: the
+/// state is noted once, for all of them.
+#[cfg(debug_assertions)]
+fn written_all(settings: impl Iterator<Item = Option<String>>) -> Option<String> {
+    let written: Vec<String> = settings.flatten().collect();
+    (!written.is_empty()).then(|| written.join("; "))
 }
 
 crate::tw::layout_table!(rule_setters, apply, layout, Tw, LayoutSetting);
