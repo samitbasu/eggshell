@@ -1437,13 +1437,27 @@ impl Style {
                 transition,
             }
         };
+        // Sera's label beside a checkbox, radio button or switch is
+        // `peer-data-[slot=checkbox]:text-sm` (`style-sera.css` 781), a step
+        // over its controls' `text-xs`.
+        let label_text = t.text_role_at(t.label_weight);
+        #[cfg(feature = "style-sera")]
+        let label_text = if t.style == crate::theme::ShadcnStyle::Sera {
+            TextSpec {
+                size: t.text.sm.size,
+                line_height: t.text.sm.line_height,
+                ..label_text
+            }
+        } else {
+            label_text
+        };
         let checkbox = {
             let box_at = |gap: f32, text| CheckboxMetrics { gap, text };
             CheckboxStyle {
                 sizes: Keyed::new(Size::DEFAULT, box_at(8.0, None))
                     .with(size::SM, box_at(u(1.5), None))
                     .with(size::XS, box_at(u(1.5), xs_text)),
-                text: Some(t.text_role_at(t.label_weight)),
+                text: Some(label_text.clone()),
             }
         };
         let radio = {
@@ -1452,7 +1466,7 @@ impl Style {
                 sizes: Keyed::new(Size::DEFAULT, circle(8.0, None))
                     .with(size::SM, circle(u(1.5), None))
                     .with(size::XS, circle(u(1.5), xs_text)),
-                text: Some(t.text_role_at(t.label_weight)),
+                text: Some(label_text.clone()),
             }
         };
         let switch = {
@@ -1462,7 +1476,7 @@ impl Style {
                     .with(size::SM, switch_at(None))
                     .with(size::XS, switch_at(xs_text)),
                 gap: 8.0,
-                text: Some(t.text_role_at(t.label_weight)),
+                text: Some(label_text),
                 slide: Duration::from_millis(150),
             }
         };

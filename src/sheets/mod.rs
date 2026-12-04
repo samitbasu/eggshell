@@ -7,7 +7,7 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-rhea")))]
+#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-sera", feature = "style-rhea")))]
 compile_error!(
     "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
 );
@@ -48,6 +48,11 @@ pub enum ShadcnStyle {
     /// Designed for the `inter` font (shadcn's `radix-mira` preset).
     #[cfg(feature = "style-mira")]
     Mira,
+    /// `style-sera`: Editorial and typographic.
+    ///
+    /// Designed for the `noto-sans` font with `playfair-display` headings and the `taupe` base colour (shadcn's `radix-sera` preset).
+    #[cfg(feature = "style-sera")]
+    Sera,
     /// `style-rhea`: Like Luma but compact.
     ///
     /// Designed for the `inter` font (shadcn's `radix-rhea` preset).
@@ -68,6 +73,8 @@ impl ShadcnStyle {
         Self::Lyra,
         #[cfg(feature = "style-mira")]
         Self::Mira,
+        #[cfg(feature = "style-sera")]
+        Self::Sera,
         #[cfg(feature = "style-rhea")]
         Self::Rhea,
     ];
@@ -85,6 +92,8 @@ impl ShadcnStyle {
             Self::Lyra => "Lyra",
             #[cfg(feature = "style-mira")]
             Self::Mira => "Mira",
+            #[cfg(feature = "style-sera")]
+            Self::Sera => "Sera",
             #[cfg(feature = "style-rhea")]
             Self::Rhea => "Rhea",
         }
@@ -105,7 +114,9 @@ impl ShadcnStyle {
         return Self::Lyra;
         #[cfg(all(feature = "style-mira", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra"))))]
         return Self::Mira;
-        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira"))))]
+        #[cfg(all(feature = "style-sera", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira"))))]
+        return Self::Sera;
+        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-sera"))))]
         return Self::Rhea;
     }
 }
@@ -273,6 +284,38 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-mira", feature = "spinner"))] mod mira_spinner;
 #[cfg(feature = "style-mira")] mod mira_progress;
 #[cfg(feature = "style-mira")] mod mira_tabs;
+#[cfg(feature = "style-sera")] mod sera_button;
+#[cfg(feature = "style-sera")] mod sera_input;
+#[cfg(feature = "style-sera")] mod sera_input_group;
+#[cfg(feature = "style-sera")] mod sera_select;
+#[cfg(all(feature = "style-sera", feature = "command"))] mod sera_combobox;
+#[cfg(all(feature = "style-sera", feature = "command"))] mod sera_command;
+#[cfg(feature = "style-sera")] mod sera_dropdown_menu;
+#[cfg(feature = "style-sera")] mod sera_separator;
+#[cfg(feature = "style-sera")] mod sera_tooltip;
+#[cfg(feature = "style-sera")] mod sera_checkbox;
+#[cfg(feature = "style-sera")] mod sera_radio_group;
+#[cfg(feature = "style-sera")] mod sera_switch;
+#[cfg(feature = "style-sera")] mod sera_field;
+#[cfg(feature = "style-sera")] mod sera_table;
+#[cfg(all(feature = "style-sera", feature = "hover-card"))] mod sera_hover_card;
+#[cfg(all(feature = "style-sera", feature = "dialog"))] mod sera_dialog;
+#[cfg(all(feature = "style-sera", feature = "dialog"))] mod sera_alert_dialog;
+#[cfg(all(feature = "style-sera", feature = "dialog"))] mod sera_sheet;
+#[cfg(all(feature = "style-sera", feature = "dialog"))] mod sera_popover;
+#[cfg(all(feature = "style-sera", feature = "alert"))] mod sera_alert;
+#[cfg(all(feature = "style-sera", feature = "menubar"))] mod sera_menubar;
+#[cfg(all(feature = "style-sera", feature = "navigation-menu"))] mod sera_navigation_menu;
+#[cfg(all(feature = "style-sera", feature = "badge"))] mod sera_badge;
+#[cfg(all(feature = "style-sera", feature = "form"))] mod sera_card;
+#[cfg(all(feature = "style-sera", feature = "form"))] mod sera_item;
+#[cfg(feature = "style-sera")] mod sera_slider;
+#[cfg(all(feature = "style-sera", feature = "disclosure"))] mod sera_accordion;
+#[cfg(all(feature = "style-sera", feature = "notify"))] mod sera_sonner;
+#[cfg(all(feature = "style-sera", feature = "skeleton"))] mod sera_skeleton;
+#[cfg(all(feature = "style-sera", feature = "spinner"))] mod sera_spinner;
+#[cfg(feature = "style-sera")] mod sera_progress;
+#[cfg(feature = "style-sera")] mod sera_tabs;
 #[cfg(feature = "style-rhea")] mod rhea_button;
 #[cfg(feature = "style-rhea")] mod rhea_input;
 #[cfg(feature = "style-rhea")] mod rhea_input_group;
@@ -484,6 +527,41 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (mira_spinner::light, mira_spinner::dark),
             (mira_progress::light, mira_progress::dark),
             (mira_tabs::light, mira_tabs::dark),
+        ],
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => &[
+            (sera_button::light, sera_button::dark),
+            (sera_input::light, sera_input::dark),
+            (sera_input_group::light, sera_input_group::dark),
+            (sera_select::light, sera_select::dark),
+            #[cfg(feature = "command")] (sera_combobox::light, sera_combobox::dark),
+            #[cfg(feature = "command")] (sera_command::light, sera_command::dark),
+            (sera_dropdown_menu::light, sera_dropdown_menu::dark),
+            (sera_separator::light, sera_separator::dark),
+            (sera_tooltip::light, sera_tooltip::dark),
+            (sera_checkbox::light, sera_checkbox::dark),
+            (sera_radio_group::light, sera_radio_group::dark),
+            (sera_switch::light, sera_switch::dark),
+            (sera_field::light, sera_field::dark),
+            (sera_table::light, sera_table::dark),
+            #[cfg(feature = "hover-card")] (sera_hover_card::light, sera_hover_card::dark),
+            #[cfg(feature = "dialog")] (sera_dialog::light, sera_dialog::dark),
+            #[cfg(feature = "dialog")] (sera_alert_dialog::light, sera_alert_dialog::dark),
+            #[cfg(feature = "dialog")] (sera_sheet::light, sera_sheet::dark),
+            #[cfg(feature = "dialog")] (sera_popover::light, sera_popover::dark),
+            #[cfg(feature = "alert")] (sera_alert::light, sera_alert::dark),
+            #[cfg(feature = "menubar")] (sera_menubar::light, sera_menubar::dark),
+            #[cfg(feature = "navigation-menu")] (sera_navigation_menu::light, sera_navigation_menu::dark),
+            #[cfg(feature = "badge")] (sera_badge::light, sera_badge::dark),
+            #[cfg(feature = "form")] (sera_card::light, sera_card::dark),
+            #[cfg(feature = "form")] (sera_item::light, sera_item::dark),
+            (sera_slider::light, sera_slider::dark),
+            #[cfg(feature = "disclosure")] (sera_accordion::light, sera_accordion::dark),
+            #[cfg(feature = "notify")] (sera_sonner::light, sera_sonner::dark),
+            #[cfg(feature = "skeleton")] (sera_skeleton::light, sera_skeleton::dark),
+            #[cfg(feature = "spinner")] (sera_spinner::light, sera_spinner::dark),
+            (sera_progress::light, sera_progress::dark),
+            (sera_tabs::light, sera_tabs::dark),
         ],
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => &[

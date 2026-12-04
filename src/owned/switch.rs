@@ -198,9 +198,9 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                 .paint
                 .background
                 .unwrap_or(egui::Color32::TRANSPARENT);
-            (diameter, fill)
+            (diameter, fill, classes.paint.radius.nw)
         };
-        let ((thumb_off, fill_off), (thumb_on, fill_on)) =
+        let ((thumb_off, fill_off, radius), (thumb_on, fill_on, _)) =
             (thumb(&mut b, Mark::Off), thumb(&mut b, Mark::On));
         let slide = switch.slide;
         let target = if mark == Mark::On {
@@ -274,11 +274,16 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                         let thumb_color = fill_off.lerp_to_gamma(fill_on, t);
                         let inset = rect.height() / 2.0;
                         let x = egui::lerp(rect.left() + inset..=rect.right() - inset, t);
-                        painter.circle_filled(
-                            egui::pos2(x, rect.center().y),
-                            diameter / 2.0,
-                            thumb_color,
-                        );
+                        let center = egui::pos2(x, rect.center().y);
+                        if f32::from(radius) >= diameter / 2.0 {
+                            painter.circle_filled(center, diameter / 2.0, thumb_color);
+                        } else {
+                            painter.rect_filled(
+                                egui::Rect::from_center_size(center, egui::Vec2::splat(diameter)),
+                                radius,
+                                thumb_color,
+                            );
+                        }
                     });
                 })
                 .open_focus(autofocus.open_focus())

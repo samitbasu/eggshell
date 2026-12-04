@@ -1,7 +1,7 @@
 //! The shadcn styles as parameter sets: Vega is today's look, Nova, Maia,
-//! Lyra, Mira and Rhea are `style-nova.css`, `style-maia.css`,
-//! `style-lyra.css`, `style-mira.css` and `style-rhea.css`, and all fill the
-//! same contract.
+//! Lyra, Mira, Sera and Rhea are `style-nova.css`, `style-maia.css`,
+//! `style-lyra.css`, `style-mira.css`, `style-sera.css` and `style-rhea.css`,
+//! and all fill the same contract.
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
@@ -319,6 +319,93 @@ fn mira_values_are_style_mira_css() {
 }
 
 #[test]
+fn sera_values_are_style_sera_css() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let t = Tokens::for_theme(theme, ShadcnStyle::Sera);
+        assert_eq!(t.radius.lg(), 0.0, "rounded-none throughout");
+        assert_eq!(t.radius_control(), 0, "rounded-none, style-sera.css:146");
+        assert_eq!(t.radius_control_small(), 0, "style-sera.css:146");
+        assert_eq!(t.control_text, TextStep::Xs, "text-xs, style-sera.css:146");
+        assert_eq!(t.control_height(), 40.0, "h-10, style-sera.css:182");
+        assert_eq!(t.button_padding.x, 6.0, "px-6, style-sera.css:182");
+        assert_eq!(t.control_gap, 1.5, "gap-1.5, style-sera.css:182");
+        assert_eq!(t.icon_size, 3.5, "size-3.5, style-sera.css:146");
+        assert_eq!(t.ring_width, 2.0, "ring-2, style-sera.css:146");
+        assert_eq!(t.toggle_padding_x, 6.0, "px-6, style-sera.css:1346");
+        assert_eq!(
+            (t.slider_track, t.slider_thumb, t.slider_halo),
+            (0.5, 3.0, 2.0),
+            "h-0.5, size-3, ring-2, style-sera.css:1224-1232"
+        );
+        assert_eq!(t.slider_radius, 0, "no rounding, style-sera.css:1224-1232");
+        assert_eq!(t.list_padding, 4.0, "p-1, style-sera.css:1312");
+        assert_eq!(t.popup_padding, 1.5, "p-1.5, style-sera.css:529");
+        assert_eq!(
+            t.item_padding,
+            vec2(3.0, 2.0),
+            "px-3 py-2, style-sera.css:537"
+        );
+        assert_eq!(
+            t.cell_padding,
+            vec2(4.0, 1.5),
+            "px-4 py-1.5, style-sera.css:1316"
+        );
+        assert_eq!(
+            t.control_weight,
+            eggshell_ui::Weight::SemiBold,
+            "font-semibold, style-sera.css:146"
+        );
+        assert_eq!(
+            t.label_weight,
+            eggshell_ui::Weight::Normal,
+            "peer-data-[slot=checkbox]:font-normal, style-sera.css:781"
+        );
+
+        let style = style_of(theme, ShadcnStyle::Sera);
+        assert_eq!(
+            box_of(&style, Size::DEFAULT),
+            (Some(40.0), 0),
+            "h-10 rounded-none"
+        );
+        assert_eq!(
+            box_of(&style, eggshell_ui::theme::size::SM),
+            (Some(36.0), 0),
+            "h-9, style-sera.css:178"
+        );
+        assert_eq!(
+            box_of(&style, eggshell_ui::theme::size::XS),
+            (Some(28.0), 0),
+            "h-7, style-sera.css:174"
+        );
+        assert_eq!(style.tokens.focus().width, 2.0);
+        assert_eq!(style.text.size, 12.0);
+        assert_eq!(style.tokens.checkbox_radius, 0, "rounded-none");
+        assert_eq!(
+            style.checkbox.text.as_ref().map(|text| text.size),
+            Some(14.0),
+            "peer-data-[slot=checkbox]:text-sm, style-sera.css:781"
+        );
+        assert_eq!(
+            field_of(&style, Size::DEFAULT),
+            (40.0, vec2(0.0, 4.0), 0),
+            "h-10 px-0 py-1 rounded-none, style-sera.css:669"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(Size::DEFAULT).radius,
+            0,
+            "rounded-none, style-sera.css:1330"
+        );
+        assert!(
+            button(&style, variant::OUTLINE, Size::DEFAULT)
+                .paint_classes()
+                .shadow
+                .is_none(),
+            "Sera's outline has no shadow-xs"
+        );
+    }
+}
+
+#[test]
 fn rhea_values_are_style_rhea_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Tokens::for_theme(theme, ShadcnStyle::Rhea);
@@ -564,7 +651,14 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
             &style.tokens,
         );
         let button = button(&style, Variant::DEFAULT, Size::DEFAULT);
-        for (part, classes) in [("input", input), ("button", button)] {
+        // Sera's field is `md:text-sm` (`style-sera.css` 669) beside its
+        // `text-xs` buttons.
+        let field = if shadcn == ShadcnStyle::Sera {
+            distinct.sm.size
+        } else {
+            want
+        };
+        for (part, classes, want) in [("input", input, field), ("button", button, want)] {
             assert_eq!(
                 classes.text_classes().over(&page).spec.size,
                 want,

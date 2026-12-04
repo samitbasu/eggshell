@@ -96,6 +96,8 @@ fn write_text_exception(sheet: &mut Sheet) {
             ShadcnStyle::Lyra => t,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => t,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => t,
         }
@@ -124,6 +126,8 @@ fn write_textarea_exception(sheet: &mut Sheet) {
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });

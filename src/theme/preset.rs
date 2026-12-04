@@ -128,10 +128,10 @@ impl Shadcn {
     /// - the sentence is the toast's title: `font-weight: 500`,
     ///   `line-height: 1.5` (styles.css 141-144);
     /// - the corners are `cn-toast`'s `rounded-2xl` in Vega, Nova, Maia and
-    ///   Rhea, 1.8 times `--radius`, `rounded-none` in Lyra and `rounded-md`
-    ///   in Mira (`style-vega.css` 1246, `style-nova.css` 1246,
+    ///   Rhea, 1.8 times `--radius`, `rounded-none` in Lyra and Sera and
+    ///   `rounded-md` in Mira (`style-vega.css` 1246, `style-nova.css` 1246,
     ///   `style-maia.css` 1247, `style-lyra.css` 1221, `style-mira.css` 1248,
-    ///   `style-rhea.css` 1269);
+    ///   `style-sera.css` 1237, `style-rhea.css` 1269);
     /// - an action's button is sonner's `[data-button]`: filled with
     ///   `--normal-text` under `--normal-bg`, 24 pt tall, `padding 0 8px`,
     ///   4 pt corners, 12 px at weight 500 (styles.css 181-202);
@@ -160,6 +160,8 @@ impl Shadcn {
             ShadcnStyle::Lyra => 0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => t.radius_md(),
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => 0,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => contract::corner(t.radius.lg() * 1.8),
         };
@@ -197,8 +199,9 @@ impl Shadcn {
     /// leading icon and `pr-1.5` before a trailing one, `[&>svg]:size-3`,
     /// `rounded-4xl` in Vega, Nova and Maia (`style-nova.css` 96,
     /// `style-maia.css` 96),
-    /// `rounded-none` in Lyra, `rounded-full` in Mira (`style-mira.css` 96)
-    /// and `rounded-2xl` in Rhea (`style-rhea.css` 556), and the base's
+    /// `rounded-none` in Lyra and Sera (`style-sera.css` 92), `rounded-full`
+    /// in Mira (`style-mira.css` 96) and `rounded-2xl` in Rhea
+    /// (`style-rhea.css` 556), and the base's
     /// `focus-visible:border-ring focus-visible:ring-[3px] ring-ring/50`. A
     /// chip's hover is the variant's `[a]:hover:` look.
     ///
@@ -295,6 +298,8 @@ impl Shadcn {
             ShadcnStyle::Lyra => 0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => u8::MAX,
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => 0,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => contract::corner(t.radius.xl2()),
         };

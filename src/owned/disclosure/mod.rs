@@ -98,7 +98,8 @@ impl crate::sheet::Part for CollapsiblePart {
 /// 194; in Maia and Rhea it is the base's `rounded-4xl` and `rounded-2xl`,
 /// `style-maia.css` 150 and 194, `style-rhea.css` 72 and 116; in Mira the
 /// 24 pt button is `icon-sm`, the base's `rounded-md`, `style-mira.css` 150
-/// and 190), its state changes over `transition`,
+/// and 190; square in Sera, `style-sera.css` 146), its state changes over
+/// `transition`,
 /// the accent under the pointer, the focus ring with a `ring` border, faded
 /// to half while disabled; a 16 pt chevron in `muted-foreground`. A section
 /// header's face icon is `size-4`, as the accordion's chevron is.
@@ -120,6 +121,8 @@ pub(crate) fn write_collapsible_exceptions(
             ShadcnStyle::Lyra => 0.0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => f32::from(k.radius_md()),
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => 0.0,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => k.radius.xl2(),
         };

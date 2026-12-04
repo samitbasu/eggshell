@@ -62,8 +62,9 @@ impl crate::sheet::Part for Part {
 /// Writes the badge's recorded exceptions: the × of a removable chip, which
 /// shadcn's badge has no slot for, draws its glyph at `size-3`, as the
 /// badge's own icon is (`size-2.5` in Mira, `style-mira.css` 96); Mira's
-/// text is `text-[0.625rem]` (96) on the page's `leading-normal` line, which
-/// the importer cannot map yet.
+/// and Sera's text is `text-[0.625rem]` (`style-mira.css` 96,
+/// `style-sera.css` 92) on the page's `leading-normal` line, which the
+/// importer cannot map yet.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::theme::ShadcnStyle;
     sheet.rule(Part::Remove, |t, k| {
@@ -78,6 +79,8 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
             ShadcnStyle::Lyra => 3.0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => 2.5,
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => 3.0,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => 3.0,
         };
@@ -94,6 +97,11 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => {
+            let size = 0.625 * k.text.base.size;
+            t.text_size(size, 1.5 * size)
+        }
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => {
             let size = 0.625 * k.text.base.size;
             t.text_size(size, 1.5 * size)
         }

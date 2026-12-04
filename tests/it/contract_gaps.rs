@@ -141,7 +141,7 @@ fn harness(theme: Theme, view: support::View<App>) -> Harn {
     harness_with(theme, ShadcnStyle::Vega, |_| {}, view)
 }
 
-const COMBINATIONS: [(Theme, ShadcnStyle); 12] = [
+const COMBINATIONS: [(Theme, ShadcnStyle); 14] = [
     (Theme::Light, ShadcnStyle::Vega),
     (Theme::Dark, ShadcnStyle::Vega),
     (Theme::Light, ShadcnStyle::Nova),
@@ -152,6 +152,8 @@ const COMBINATIONS: [(Theme, ShadcnStyle); 12] = [
     (Theme::Dark, ShadcnStyle::Lyra),
     (Theme::Light, ShadcnStyle::Mira),
     (Theme::Dark, ShadcnStyle::Mira),
+    (Theme::Light, ShadcnStyle::Sera),
+    (Theme::Dark, ShadcnStyle::Sera),
     (Theme::Light, ShadcnStyle::Rhea),
     (Theme::Dark, ShadcnStyle::Rhea),
 ];
@@ -182,7 +184,10 @@ fn text_box(d: &Harn, inside: Rect, text: &str) -> Rect {
     shapes(d)
         .into_iter()
         .find_map(|shape| match shape {
-            Shape::Text(t) if t.galley.text() == text && inside.expand(1.0).contains(t.pos) => {
+            Shape::Text(t)
+                if support::painted_as(t.galley.text(), text)
+                    && inside.expand(1.0).contains(t.pos) =>
+            {
                 Some(Rect::from_min_size(
                     t.pos + t.galley.rect.min.to_vec2(),
                     t.galley.rect.size(),
@@ -576,7 +581,7 @@ fn size_of_text(d: &Harn, inside: &str, text: &str) -> f32 {
         .into_iter()
         .find_map(|shape| match shape {
             Shape::Text(t)
-                if t.galley.text() == text
+                if support::painted_as(t.galley.text(), text)
                     && d.rect(Target::suffix(inside)).expand(1.0).contains(t.pos) =>
             {
                 Some(t.galley.job.sections[0].format.font_id.size)
@@ -591,13 +596,20 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
     for (theme, shadcn) in COMBINATIONS {
         let plain = harness_with(theme, shadcn, |_| {}, roles);
         let base = plain.app().style.text.size;
-        for (path, text) in [
-            ("/\"button\"", "Save"),
-            ("/\"seg\"/0", "Light"),
-            ("/\"select\"", "Light"),
-            ("/\"check\"/<div>", "Agree"),
+        // Sera's select trigger and checkbox label are `text-sm` beside its
+        // `text-xs` controls (`style-sera.css` 995, 781).
+        let sm = if shadcn == ShadcnStyle::Sera {
+            plain.app().style.tokens.text.sm.size
+        } else {
+            base
+        };
+        for (path, text, size) in [
+            ("/\"button\"", "Save", base),
+            ("/\"seg\"/0", "Light", base),
+            ("/\"select\"", "Light", sm),
+            ("/\"check\"/<div>", "Agree", sm),
         ] {
-            assert_eq!(size_of_text(&plain, path, text), base, "{path}: default");
+            assert_eq!(size_of_text(&plain, path, text), size, "{path}: default");
         }
         let d = harness_with(
             theme,
@@ -748,7 +760,7 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
             "{theme:?} {shadcn:?}: a square control, size-9 or size-8"
         );
         let (tint, glyph) = icon_in(&d, button);
-        let glyph_side = if shadcn == ShadcnStyle::Mira {
+        let glyph_side = if matches!(shadcn, ShadcnStyle::Mira | ShadcnStyle::Sera) {
             14.0
         } else {
             16.0
@@ -756,7 +768,7 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
         assert_eq!(
             glyph.size(),
             vec2(glyph_side, glyph_side),
-            "[&_svg]:size-4, size-3.5 in Mira (style-mira.css:202)"
+            "[&_svg]:size-4, size-3.5 in Mira and Sera (style-mira.css:202, style-sera.css:146)"
         );
         assert!(glyph.center().distance(button.center()) <= 0.75, "centred");
         let ghost = support::button::look(theme, eggshell_ui::theme::variant::GHOST);
@@ -1047,7 +1059,7 @@ fn family_of(d: &Harn, text: &str) -> egui::FontFamily {
     shapes(d)
         .into_iter()
         .find_map(|shape| match shape {
-            Shape::Text(shape) if shape.galley.text() == text => {
+            Shape::Text(shape) if support::painted_as(shape.galley.text(), text) => {
                 Some(shape.galley.job.sections[0].format.font_id.family.clone())
             }
             _ => None,
