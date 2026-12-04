@@ -92,6 +92,8 @@ fn toggle_text(t: crate::Tw, k: &crate::theme::Tokens) -> crate::Tw {
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => t,
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => t.uppercase().tracking(crate::Tracking::em(0.1)),
         #[cfg(feature = "style-rhea")]

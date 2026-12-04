@@ -302,6 +302,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             Enablement::Enabled => &[],
             Enablement::Disabled => &[SheetKey::Aria(crate::Aria::Disabled)],
         };
+        let thumb_width = thumb * thumb_aspect(&mut b, keys);
         // The thickness of the track and the size of the thumb are the
         // size's metrics: shadcn's slider has one size.
         let own = tw()
@@ -327,14 +328,19 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                 .w_frac(fraction, 1.0)
                 .rounded_px(f32::from(metrics.radius)),
         );
-        let travel = tw().absolute().left_px(0.0).right_px(thumb).inset_y(0.0);
+        let travel = tw()
+            .absolute()
+            .left_px(0.0)
+            .right_px(thumb_width)
+            .inset_y(0.0);
         let knob = b.part(
             Part::Thumb,
             keys,
             tw().absolute()
                 .top_px(0.0)
                 .left_frac(fraction, 1.0)
-                .size_px(thumb)
+                .w_px(thumb_width)
+                .h_px(thumb)
                 .sense_click_drag(),
         );
         let scale = Scale {
@@ -342,7 +348,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             range,
             typed,
             step,
-            thumb,
+            thumb: thumb_width,
         };
         let name = name.or_else(|| header.label.clone()).unwrap_or_default();
         let (track_tip, thumb_tip) = (tooltip.clone(), tooltip);
@@ -527,6 +533,17 @@ impl Row {
             }
             .show(b, set, edits, OnResponse::default());
         });
+    }
+}
+
+/// The thumb's width over its height in the sheet: 1 for a round thumb, and
+/// 1.5 for Luma's `h-4 w-6` pill. The metrics give the height.
+fn thumb_aspect<A>(b: &mut Builder<'_, '_, A>, keys: &[SheetKey]) -> f32 {
+    let classes = b.resolved_part(Part::Thumb, keys);
+    let size = b.layout_of(&classes).size;
+    match (size.width.into_option(), size.height.into_option()) {
+        (Some(width), Some(height)) if height > 0.0 => width / height,
+        _ => 1.0,
     }
 }
 

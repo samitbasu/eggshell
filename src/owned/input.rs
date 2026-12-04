@@ -71,7 +71,8 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 /// Writes the input's recorded exceptions (#446) over the generated look,
 /// at the sheet's current layer: a disabled group fades as a whole, the
 /// sizes other than the default keep their metrics, Mira's text is
-/// `text-xs/relaxed`, and Maia's group around a textarea is `rounded-xl`.
+/// `text-xs/relaxed`, and Maia's and Luma's groups around a textarea are
+/// `rounded-xl` and `rounded-2xl`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle) {
     write_disabled_exception(sheet);
     write_text_exception(sheet);
@@ -96,6 +97,8 @@ fn write_text_exception(sheet: &mut Sheet) {
             ShadcnStyle::Lyra => t,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+            #[cfg(feature = "style-luma")]
+            ShadcnStyle::Luma => t,
             #[cfg(feature = "style-sera")]
             ShadcnStyle::Sera => t,
             #[cfg(feature = "style-rhea")]
@@ -107,8 +110,9 @@ fn write_text_exception(sheet: &mut Sheet) {
     sheet.rule(GroupPart::Textarea, text);
 }
 
-/// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395),
-/// whose variant the importer cannot map yet; the group's textarea is its
+/// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395) and
+/// Luma's `has-[textarea]:rounded-2xl` (`style-luma.css` 299), whose variant
+/// the importer cannot map yet; the group's textarea is its
 /// `input-group-textarea` part.
 fn write_textarea_exception(sheet: &mut Sheet) {
     use crate::theme::ShadcnStyle;
@@ -126,6 +130,11 @@ fn write_textarea_exception(sheet: &mut Sheet) {
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => t,
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t.has(
+            Match::any().with_slot(crate::sheet::Part::slot(GroupPart::Textarea)),
+            |b| b.rounded_px(k.radius.xl2()),
+        ),
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]

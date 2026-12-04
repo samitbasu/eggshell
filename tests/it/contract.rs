@@ -242,8 +242,8 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
 }
 
 /// shadcn's `toggle-variant-outline`: a one-point `border-input` off and on,
-/// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira, Sera or Rhea),
-/// while the default variant stays borderless.
+/// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira, Luma, Sera or
+/// Rhea), while the default variant stays borderless.
 #[test]
 fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     use eggshell_ui::theme::variant::OUTLINE;
@@ -255,6 +255,11 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     #[cfg(feature = "style-mira")]
     assert!(
         ShadcnStyle::ALL.contains(&ShadcnStyle::Mira),
+        "precondition"
+    );
+    #[cfg(feature = "style-luma")]
+    assert!(
+        ShadcnStyle::ALL.contains(&ShadcnStyle::Luma),
         "precondition"
     );
     #[cfg(feature = "style-sera")]

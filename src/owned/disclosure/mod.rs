@@ -95,8 +95,9 @@ impl crate::sheet::Part for CollapsiblePart {
 /// has no classes, so the look is the one the user chose for it: a 24 pt
 /// box, `rounded-md` (square in Lyra; in Nova, shadcn's 24 pt button,
 /// `icon-xs`, is `rounded-[min(var(--radius-md),10px)]` too, `style-nova.css`
-/// 194; in Maia and Rhea it is the base's `rounded-4xl` and `rounded-2xl`,
-/// `style-maia.css` 150 and 194, `style-rhea.css` 72 and 116; in Mira the
+/// 194; in Maia, Luma and Rhea it is the base's `rounded-4xl`, `rounded-4xl`
+/// and `rounded-2xl`, `style-maia.css` 150 and 194, `style-luma.css` 72 and
+/// 116, `style-rhea.css` 72 and 116; in Mira the
 /// 24 pt button is `icon-sm`, the base's `rounded-md`, `style-mira.css` 150
 /// and 190; square in Sera, `style-sera.css` 146), its state changes over
 /// `transition`,
@@ -121,6 +122,8 @@ pub(crate) fn write_collapsible_exceptions(
             ShadcnStyle::Lyra => 0.0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => f32::from(k.radius_md()),
+            #[cfg(feature = "style-luma")]
+            ShadcnStyle::Luma => k.radius.xl4(),
             #[cfg(feature = "style-sera")]
             ShadcnStyle::Sera => 0.0,
             #[cfg(feature = "style-rhea")]

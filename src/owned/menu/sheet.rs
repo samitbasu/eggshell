@@ -119,6 +119,8 @@ pub(crate) fn shortcut_text(t: crate::Tw, k: &crate::theme::Tokens) -> crate::Tw
                 .relaxed(),
             )
         }
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]

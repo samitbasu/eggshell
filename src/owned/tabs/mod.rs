@@ -137,19 +137,31 @@ struct Metrics {
 /// tabs.tsx, trigger: `h-[calc(100%-1px)]`.
 const CELL_TRIM: f32 = 1.0;
 
+/// The trigger's `border`.
+const CELL_BORDER: f32 = 1.0;
+
 fn metrics(k: &Tokens, size: Size) -> Metrics {
     let u = |units: f32| k.points(units);
-    let at = |height: f32, padding_x: f32, icon_size: f32, text| Metrics {
-        height,
-        track_padding: k.list_padding,
-        // tabs.tsx, trigger: `px-2 py-1` in a box 1 px shorter than the list's
-        // inside, which overflows its `text-sm` by 1 px; the trimmed point
-        // comes out of the padding instead.
-        cell_padding: egui::vec2(padding_x, k.points(k.cell_padding.y) - CELL_TRIM / 2.0),
-        row_gap: 2.0,
-        icon_size,
-        text,
-    };
+    let at =
+        |height: f32, padding_x: f32, icon_size: f32, text: Option<crate::contract::TextSize>| {
+            let line = text.unwrap_or_else(|| k.control_text_size()).line_height;
+            let inside = height - 2.0 * k.list_padding - CELL_TRIM - 2.0 * CELL_BORDER;
+            Metrics {
+                height,
+                track_padding: k.list_padding,
+                // tabs.tsx, trigger: `px-2 py-1` in a box 1 px shorter than the
+                // list's inside, which overflows its `text-sm` by 1 px (Luma's
+                // `p-1` list by 3 px); the overflow comes out of the padding
+                // instead, as centring the text in CSS draws it.
+                cell_padding: egui::vec2(
+                    padding_x,
+                    (k.points(k.cell_padding.y) - CELL_TRIM / 2.0).min((inside - line) / 2.0),
+                ),
+                row_gap: 2.0,
+                icon_size,
+                text,
+            }
+        };
     let (padding_x, icon) = (k.points(k.cell_padding.x), k.points(k.icon_size));
     match size {
         s if s == size::XS => at(

@@ -127,11 +127,11 @@ impl Shadcn {
     /// - the shadow is `0 4px 12px rgba(0, 0, 0, 0.1)` (styles.css 101);
     /// - the sentence is the toast's title: `font-weight: 500`,
     ///   `line-height: 1.5` (styles.css 141-144);
-    /// - the corners are `cn-toast`'s `rounded-2xl` in Vega, Nova, Maia and
-    ///   Rhea, 1.8 times `--radius`, `rounded-none` in Lyra and Sera and
+    /// - the corners are `cn-toast`'s `rounded-2xl` in Vega, Nova, Maia, Luma
+    ///   and Rhea, 1.8 times `--radius`, `rounded-none` in Lyra and Sera and
     ///   `rounded-md` in Mira (`style-vega.css` 1246, `style-nova.css` 1246,
     ///   `style-maia.css` 1247, `style-lyra.css` 1221, `style-mira.css` 1248,
-    ///   `style-sera.css` 1237, `style-rhea.css` 1269);
+    ///   `style-luma.css` 1269, `style-sera.css` 1237, `style-rhea.css` 1269);
     /// - an action's button is sonner's `[data-button]`: filled with
     ///   `--normal-text` under `--normal-bg`, 24 pt tall, `padding 0 8px`,
     ///   4 pt corners, 12 px at weight 500 (styles.css 181-202);
@@ -160,6 +160,8 @@ impl Shadcn {
             ShadcnStyle::Lyra => 0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => t.radius_md(),
+            #[cfg(feature = "style-luma")]
+            ShadcnStyle::Luma => contract::corner(t.radius.lg() * 1.8),
             #[cfg(feature = "style-sera")]
             ShadcnStyle::Sera => 0,
             #[cfg(feature = "style-rhea")]
@@ -200,7 +202,8 @@ impl Shadcn {
     /// `rounded-4xl` in Vega, Nova and Maia (`style-nova.css` 96,
     /// `style-maia.css` 96),
     /// `rounded-none` in Lyra and Sera (`style-sera.css` 92), `rounded-full`
-    /// in Mira (`style-mira.css` 96) and `rounded-2xl` in Rhea
+    /// in Mira (`style-mira.css` 96), `rounded-3xl` in Luma (`style-luma.css`
+    /// 556) and `rounded-2xl` in Rhea
     /// (`style-rhea.css` 556), and the base's
     /// `focus-visible:border-ring focus-visible:ring-[3px] ring-ring/50`. A
     /// chip's hover is the variant's `[a]:hover:` look.
@@ -298,6 +301,8 @@ impl Shadcn {
             ShadcnStyle::Lyra => 0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => u8::MAX,
+            #[cfg(feature = "style-luma")]
+            ShadcnStyle::Luma => contract::corner(t.radius.xl3()),
             #[cfg(feature = "style-sera")]
             ShadcnStyle::Sera => 0,
             #[cfg(feature = "style-rhea")]
@@ -316,17 +321,17 @@ impl Shadcn {
     /// Accordion in the preset's style, from `ref/shadcn` (f50887a):
     /// `style-vega.css` 3-17 (`cn-accordion-*`; Nova's and Lyra's are
     /// `style-nova.css` and `style-lyra.css` 3-17, Maia's and Mira's
-    /// `style-maia.css` and `style-mira.css` 3-21, Rhea's `style-rhea.css`
-    /// 462-480) and
+    /// `style-maia.css` and `style-mira.css` 3-21, Luma's and Rhea's
+    /// `style-luma.css` and `style-rhea.css` 462-480) and
     /// `bases/radix/ui/accordion.tsx` 41-69:
     /// - the trigger is `rounded-md py-4 text-sm font-medium hover:underline`
     ///   in Vega, `rounded-lg py-2.5` in Nova, `rounded-none py-2.5
-    ///   text-xs` in Lyra, `gap-6 p-4` in Maia and Rhea, whose accordion
+    ///   text-xs` in Lyra, `gap-6 p-4` in Maia, Luma and Rhea, whose accordion
     ///   is a `rounded-2xl border` box, and `gap-6 p-2 text-xs/relaxed` in
     ///   Mira, whose accordion is a `rounded-md border` box, with the base's `border
     ///   border-transparent`, `focus-visible:border-ring` and the style's
     ///   ring (`ring-3`, `ring-1` in Lyra), and `disabled:opacity-50`;
-    /// - the content's inner block is `pt-0 pb-4` in Vega, Maia, Mira and Rhea and
+    /// - the content's inner block is `pt-0 pb-4` in Vega, Maia, Mira, Luma and Rhea and
     ///   `pb-2.5` in Nova and Lyra;
     /// - the icon is `size-4 ml-auto text-muted-foreground`.
     ///

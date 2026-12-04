@@ -1,6 +1,7 @@
 //! The shadcn styles as parameter sets: Vega is today's look, Nova, Maia,
-//! Lyra, Mira, Sera and Rhea are `style-nova.css`, `style-maia.css`,
-//! `style-lyra.css`, `style-mira.css`, `style-sera.css` and `style-rhea.css`,
+//! Lyra, Mira, Luma, Sera and Rhea are `style-nova.css`, `style-maia.css`,
+//! `style-lyra.css`, `style-mira.css`, `style-luma.css`, `style-sera.css` and
+//! `style-rhea.css`,
 //! and all fill the same contract.
 
 use eggshell_ui::Tw;
@@ -314,6 +315,76 @@ fn mira_values_are_style_mira_css() {
                 .shadow
                 .is_none(),
             "Mira's outline has no shadow-xs"
+        );
+    }
+}
+
+#[test]
+fn luma_values_are_style_luma_css() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let t = Tokens::for_theme(theme, ShadcnStyle::Luma);
+        assert_eq!(t.radius.lg(), 10.0, "--radius");
+        assert_eq!(t.radius_control(), 26, "rounded-4xl, style-luma.css:72");
+        assert_eq!(
+            t.radius_control_small(),
+            26,
+            "no cap, style-luma.css:100-104"
+        );
+        assert_eq!(t.control_text, TextStep::Sm, "text-sm");
+        assert_eq!(t.control_height(), 36.0, "h-9, style-luma.css:108");
+        assert_eq!(t.button_padding.x, 3.0, "px-3, style-luma.css:108");
+        assert_eq!(t.control_gap, 1.5, "gap-1.5, style-luma.css:108");
+        assert_eq!(t.ring_width, 3.0, "ring-3");
+        assert_eq!(
+            (t.slider_track, t.slider_thumb, t.slider_halo),
+            (2.0, 4.0, 4.0),
+            "h-2, h-4, ring-4, style-luma.css:8-16"
+        );
+        assert_eq!(t.list_padding, 4.0, "p-1, style-luma.css:426");
+        assert_eq!(t.popup_padding, 1.5, "p-1.5, style-luma.css:790");
+        assert_eq!(
+            t.item_padding,
+            vec2(3.0, 2.0),
+            "px-3 py-2, style-luma.css:798"
+        );
+        assert_eq!(
+            t.cell_padding,
+            vec2(3.0, 1.0),
+            "px-3 py-1, style-luma.css:430"
+        );
+
+        let style = style_of(theme, ShadcnStyle::Luma);
+        assert_eq!(
+            box_of(&style, Size::DEFAULT),
+            (Some(36.0), 26),
+            "h-9 rounded-4xl"
+        );
+        assert_eq!(
+            box_of(&style, eggshell_ui::theme::size::SM),
+            (Some(32.0), 26),
+            "h-8, the base's rounded-4xl"
+        );
+        assert_eq!(style.tokens.focus().width, 3.0);
+        assert_eq!(style.text.size, 14.0);
+        assert_eq!(style.tokens.checkbox_radius, 5, "rounded-[5px]");
+        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(
+            field_of(&style, Size::DEFAULT),
+            (36.0, vec2(12.0, 4.0), 22),
+            "h-9 px-3 py-1 rounded-3xl, style-luma.css:154"
+        );
+        assert_eq!(
+            style.toggle.sizes.get(Size::DEFAULT).radius,
+            26,
+            "the button's rounded-4xl: the toggle's rounded-3xl (style-luma.css:1323) \
+             is as round at h-9"
+        );
+        assert!(
+            button(&style, variant::OUTLINE, Size::DEFAULT)
+                .paint_classes()
+                .shadow
+                .is_none(),
+            "Luma's outline has no shadow-xs"
         );
     }
 }
