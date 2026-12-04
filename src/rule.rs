@@ -460,7 +460,7 @@ pub(crate) enum Setting {
     HasChild(Match, Recorded<BoxSetting>),
 }
 
-/// One call of a `has` rule's body: [`BoxTw`]'s setters.
+/// One call of a `has` rule's body: `BoxTw`'s setters.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum BoxSetting {
     Layout(LayoutSetting),
@@ -907,7 +907,7 @@ impl RuleTw {
     }
 }
 
-/// Records a `has` rule's body: [`BoxTw`]'s setters.
+/// Records a [`has`](Tw::has) rule's body: the box classes it may set.
 #[derive(Debug, Default)]
 pub struct RuleBox {
     body: Recorded<BoxSetting>,
@@ -920,7 +920,7 @@ impl RuleBox {
         self
     }
 
-    /// As [`BoxTw::hover`].
+    /// `hover:`, for the node the `has` rule is on: [`BoxState`]'s setters.
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn hover(self, style: impl FnOnce(RuleBoxState) -> RuleBoxState) -> Self {
         self.push(BoxSetting::Hover(style(RuleBoxState::default()).settings))

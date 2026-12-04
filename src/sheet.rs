@@ -227,6 +227,7 @@ enum Replace {
 #[derive(Clone, Copy, Debug, Hash)]
 enum Order {
     After,
+    #[cfg(any(feature = "command", feature = "notify"))]
     Under,
 }
 
@@ -507,6 +508,7 @@ impl Sheet {
             .or_default();
         match order {
             Order::After => rules.push(stored),
+            #[cfg(any(feature = "command", feature = "notify"))]
             Order::Under => rules.insert(0, stored),
         }
         self
