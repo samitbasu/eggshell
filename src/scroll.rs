@@ -864,6 +864,10 @@ pub(crate) fn follow_touch_drag(
             if moved || offset != before {
                 path.push(now, offset);
             }
+            path.at(now);
+            if path.leads() {
+                ctx.request_repaint();
+            }
             path
         }
     };
