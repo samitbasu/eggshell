@@ -233,7 +233,7 @@ macro_rules! static_pack {
 
 /// An argument of a kind, as a constant: the token forms the importer
 /// writes (`k.ring`, `k.ring.gamma_multiply(0.5)`, `k.radius.md().min(10.0)`,
-/// `k.text.sm`), or a literal.
+/// `k.text.sm`, and the other ops of `rule::value`), or a literal.
 macro_rules! static_value {
     ($kind:tt; @ [$($v:tt)*]) => { $($v)* };
     ($kind:tt; @ [$($v:tt)*] . gamma_multiply($a:expr) $($ops:tt)*) => {
@@ -256,6 +256,50 @@ macro_rules! static_value {
             LenOp::Max($($v)*, crate::rule::table::static_value!(Len; $($o)+))
         )] $($ops)*)
     };
+    ($kind:tt; @ [$($v:tt)*] . faded_over($a:expr, $($surface:tt)+) $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            ColorOp::FadeOver(
+                $($v)*,
+                crate::rule::table::static_value!(Color; $($surface)+),
+                crate::rule::F32($a),
+            )
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . add($($o:tt)+) $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::Add($($v)*, crate::rule::table::static_value!(Len; $($o)+))
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . sub($($o:tt)+) $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::Sub($($v)*, crate::rule::table::static_value!(Len; $($o)+))
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . mul($($o:tt)+) $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::Mul($($v)*, crate::rule::table::static_value!(Len; $($o)+))
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . div($($o:tt)+) $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::Div($($v)*, crate::rule::table::static_value!(Len; $($o)+))
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . size() $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::TextSize($($v)*)
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . line_height() $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::LineHeight($($v)*)
+        )] $($ops)*)
+    };
+    ($kind:tt; @ [$($v:tt)*] . relaxed() $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            TextOp::Relaxed($($v)*)
+        )] $($ops)*)
+    };
     ($kind:tt; @ [$($v:tt)*] . scale($a:expr) $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
             LenOp::Scale($($v)*, crate::rule::F32($a))
@@ -269,6 +313,19 @@ macro_rules! static_value {
     ($kind:tt; @ [$($v:tt)*] . corner() $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
             LenOp::Corner($($v)*)
+        )] $($ops)*)
+    };
+    ($kind:tt; k . focus () . width $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::k::ring_width] $($ops)*)
+    };
+    ($kind:tt; k . focus () . color $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::Value::token(
+            crate::rule::value::ColorToken::Focus
+        )] $($ops)*)
+    };
+    ($kind:tt; k . points ($a:expr) $($ops:tt)*) => {
+        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
+            LenOp::Scale(crate::rule::k::spacing, crate::rule::F32($a))
         )] $($ops)*)
     };
     ($kind:tt; k . radius . $step:ident () $($ops:tt)*) => {

@@ -533,9 +533,34 @@ fn nested() -> Rule {
     })
 }
 
+static OPS: Table = crate::rule::rule_table! {
+    from("style.css", 3, "ops")
+        .bg(k.muted.faded_over(0.5, k.background))
+        .ring(k.focus().width, k.focus().color)
+        .h(k.text.sm.line_height().add(2.0).sub(k.points(1.0)))
+        .w(k.text.sm.size().mul(2.0).div(k.control_height))
+        .text_step(k.text.sm.relaxed())
+};
+
+/// [`OPS`], recorded.
+fn ops() -> Rule {
+    Rule::record(|t| {
+        t.from("style.css", 3, "ops")
+            .bg(k::muted.faded_over(0.5, k::background))
+            .ring(&k::focus.width, &k::focus.color)
+            .h(k::text.sm.line_height().add(2.0).sub(k::points(1.0)))
+            .w(k::text.sm.size().mul(2.0).div(k::control_height))
+            .text_step(k::text.sm.relaxed())
+    })
+}
+
 #[test]
 fn a_static_table_equals_and_hashes_as_the_rule_recorded_from_it() {
-    for (table, recorded) in [(&INPUT_ROOT, input_root()), (&NESTED, nested())] {
+    for (table, recorded) in [
+        (&INPUT_ROOT, input_root()),
+        (&NESTED, nested()),
+        (&OPS, ops()),
+    ] {
         let table = Rule::of_static(table);
         assert_eq!(table, recorded);
         assert_eq!(table.content_hash(), recorded.content_hash());
