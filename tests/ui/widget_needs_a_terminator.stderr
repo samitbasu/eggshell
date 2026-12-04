@@ -87,16 +87,16 @@ help: use `let _ = ...` to ignore the resulting value
 11 |     let _ = b.select("select", 0, [(0, "Zero")]);
    |     +++++++
 
-error: unused `eggshell_ui::owned::stepper::Chain` that must be used
+error: unused `eggshell_ui::owned::number_field::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:12:5
    |
-12 |     b.stepper("stepper", 1.0, 0.0..=9.0);
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 |     b.number_field("number_field", 1.0, 0.0..=9.0);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: a stepper is not added until you call `.on_change(..)`
+   = note: a number field is not added until you call `.on_change(..)`
 help: use `let _ = ...` to ignore the resulting value
    |
-12 |     let _ = b.stepper("stepper", 1.0, 0.0..=9.0);
+12 |     let _ = b.number_field("number_field", 1.0, 0.0..=9.0);
    |     +++++++
 
 error: unused `TextFieldChain` that must be used

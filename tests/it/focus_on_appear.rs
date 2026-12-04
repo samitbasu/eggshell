@@ -34,7 +34,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     .named("Name")
                     .focus_on_appear()
                     .on_change(|app: &mut App, text| app.text = text);
-                b.stepper("count", 1.0, 0.0..=10.0)
+                b.number_field("count", 1.0, 0.0..=10.0)
                     .named("Count")
                     .focus_on_appear()
                     .on_change(|_: &mut App, _| {});

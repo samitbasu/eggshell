@@ -1,4 +1,4 @@
-//! The owned slider, select and stepper, through kittest's real pointer and
+//! The owned slider, select and number field, through kittest's real pointer and
 //! key events and the accessibility check the support harness switches on.
 
 use eggshell_ui::contract::Size;
@@ -11,9 +11,7 @@ use egui::epaint::Shape;
 use egui::{Key, KeyboardShortcut, Modifiers, Rect, Role, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
-use crate::support::{
-    self, box_at, focused_path, press_and_release, ring_at, shapes, text_color, try_box_at,
-};
+use crate::support::{self, box_at, focused_path, press_and_release, ring_at, shapes, text_color};
 
 const REGIONS: [(usize, &str); 3] = [(0, "Europe"), (1, "North America"), (2, "Asia Pacific")];
 
@@ -76,10 +74,10 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .classes(tw().w_px(200.0))
                 .enablement(Enablement::Disabled)
                 .on_change(|_: &mut App, _| {});
-            b.stepper("count", app.count, 0.0..=10.0)
+            b.number_field("count", app.count, 0.0..=10.0)
                 .named("Count")
                 .on_change(|app: &mut App, value| app.count = value);
-            b.stepper("fixed", 5.0, 0.0..=10.0)
+            b.number_field("fixed", 5.0, 0.0..=10.0)
                 .named("Fixed")
                 .enablement(Enablement::Disabled)
                 .on_change(|_: &mut App, _| {});
@@ -322,6 +320,7 @@ fn the_halo_is_shadcns_per_style_in_the_ring_colour_at_half() {
         (ShadcnStyle::Maia, 4.0),
         (ShadcnStyle::Lyra, 1.0),
         (ShadcnStyle::Mira, 2.0),
+        (ShadcnStyle::Luma, 4.0),
         (ShadcnStyle::Rhea, 4.0),
     ] {
         let preset = Shadcn::for_theme(Theme::Light, style);
@@ -593,150 +592,52 @@ fn a_disabled_select_cannot_be_opened_or_focused() {
     }
 }
 
-const FIELD: &str = "/\"count\"/Box/Field";
-const UP: &str = "/\"count\"/Box/Buttons/Up";
-const DOWN: &str = "/\"count\"/Box/Buttons/Down";
+const FIELD: &str = "/\"count\"";
 
+/// shadcn's `Input type="number"`: the input's box, with no spin buttons.
 #[test]
-fn stepper_is_one_bordered_group_with_a_column_of_buttons() {
+fn number_field_is_a_number_input_with_the_inputs_look() {
     for theme in [Theme::Light, Theme::Dark] {
-        let mut d = harness(theme);
-        let stepper = style(theme).stepper;
-        let group = d.rect(Target::suffix("/\"count\"/Box"));
-        assert_eq!(group.height(), style(theme).tokens.control_height());
-        // An input group (input-group.tsx, the stepper's one source).
+        let d = harness(theme);
+        let style = style(theme);
+        let field = d.rect(Target::suffix(FIELD));
+        assert_eq!(field.height(), style.tokens.control_height());
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
-        let shape = box_at(&d, group);
-        let fill = match theme {
-            Theme::Light => egui::Color32::TRANSPARENT,
-            Theme::Dark => tokens.input.gamma_multiply(0.3),
-        };
-        assert_eq!(
-            shape.fill, fill,
-            "{theme:?}: bg-transparent, dark:bg-input/30"
-        );
+        let shape = box_at(&d, field);
         assert_eq!(shape.stroke.color, tokens.input, "border-input");
         assert_eq!(
             shape.corner_radius,
-            egui::CornerRadius::same(stepper.sizes.get(Size::DEFAULT).radius)
+            egui::CornerRadius::same(tokens.radius_control()),
+            "rounded-md"
         );
-        let (up, down) = (d.rect(Target::suffix(UP)), d.rect(Target::suffix(DOWN)));
-        assert_eq!(up.width(), stepper.sizes.get(Size::DEFAULT).button_width);
-        assert_eq!(down.width(), stepper.sizes.get(Size::DEFAULT).button_width);
-        assert_eq!(down.top() - up.bottom(), 1.0, "a divider between");
-        let border = shape.stroke.width;
-        assert_eq!(up.top() - group.top(), border, "inside the border");
-        assert_eq!(group.bottom() - down.bottom(), border);
-        assert_eq!(group.right() - up.right(), border);
-        assert!(group.contains_rect(d.rect(Target::suffix(FIELD))));
-        assert!(d.rect(Target::suffix(FIELD)).right() <= up.left() - 1.0);
-        assert!(
-            try_box_at(&d, up).is_none(),
-            "a ghost button with no border paints nothing at rest"
-        );
-        assert!(chevron_in(&d, up).is_some());
+        assert!(chevron_in(&d, field).is_none(), "no buttons");
         assert!(d.painted().shows("3"));
-        let inner = f32::from(stepper.sizes.get(Size::DEFAULT).radius) - border;
-        d.hover(Target::suffix(UP)).frames(8);
-        let up_corners = box_at(&d, up).corner_radius;
-        assert_eq!((up_corners.ne, up_corners.se), (inner as u8, 0));
-        d.hover(Target::suffix(DOWN)).frames(8);
-        let down_corners = box_at(&d, down).corner_radius;
-        assert_eq!((down_corners.ne, down_corners.se), (0, inner as u8));
     }
 }
 
 #[test]
-fn a_focused_stepper_rings_the_group_and_never_crosses_a_button() {
+fn a_focused_number_field_rings_its_field() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let group = d.rect(Target::suffix("/\"count\"/Box"));
-        assert!(ring_at(&d, group).is_none(), "no ring at rest");
+        let field = d.rect(Target::suffix(FIELD));
+        assert!(ring_at(&d, field).is_none(), "no ring at rest");
         d.click(Target::suffix(FIELD)).frames(12);
-        let ring = ring_at(&d, group).expect("a ring around the group");
+        let ring = ring_at(&d, field).expect("a ring around the field");
         assert_eq!(ring.stroke.width, 3.0);
-        assert_eq!(
-            box_at(&d, group).stroke.color,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).ring,
-            "the group's border takes the ring colour (border-ring)"
-        );
-        for path in [UP, DOWN] {
-            let button = d.rect(Target::suffix(path));
-            assert!(ring.rect.contains_rect(button), "{path} is enclosed");
-        }
-        for shape in shapes(&d) {
-            let Shape::Rect(r) = shape else { continue };
-            if r.stroke_kind != egui::StrokeKind::Outside || r.stroke.width == 0.0 {
-                continue;
-            }
-            for path in [UP, DOWN] {
-                let button = d.rect(Target::suffix(path));
-                let band = r.rect.expand(r.stroke.width);
-                let crosses = band.intersects(button) && !r.rect.contains_rect(button);
-                assert!(!crosses, "a ring at {:?} crosses {path}", r.rect);
-            }
-        }
     }
 }
 
-/// A disabled stepper fades as a whole, as a disabled input group does
-/// (exception #4; a refused one looks the same, #385).
+/// A disabled number field fades as a disabled input does (a refused one looks
+/// the same, #385).
 #[test]
-fn a_disabled_stepper_fades_as_a_whole() {
+fn a_disabled_number_field_fades() {
     let d = harness(Theme::Light);
-    let group = box_at(&d, d.rect(Target::suffix("/\"fixed\"/Box")));
+    let field = box_at(&d, d.rect(Target::suffix("/\"fixed\"")));
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     assert_eq!(
-        group.stroke.color,
+        field.stroke.color,
         tokens.input.gamma_multiply(0.5),
         "opacity-50"
-    );
-    let up = d
-        .harness()
-        .get_by_role_and_label(Role::Button, "Increase Fixed");
-    assert!(up.accesskit_node().is_disabled());
-}
-
-#[test]
-fn the_buttons_step_the_value_and_disable_at_the_limits() {
-    let mut d = harness(Theme::Light);
-    d.click(Target::suffix(UP)).frames(3);
-    assert_eq!(d.app().count, 4.0);
-    assert!(d.painted().shows("4"));
-    d.click(Target::suffix(DOWN));
-    d.click(Target::suffix(DOWN));
-    assert_eq!(d.app().count, 2.0);
-
-    for _ in 0..8 {
-        d.click(Target::suffix(DOWN));
-    }
-    assert_eq!(d.app().count, 0.0);
-    let down = d
-        .harness()
-        .get_by_role_and_label(Role::Button, "Decrease Count");
-    assert!(down.accesskit_node().is_disabled(), "at the lower limit");
-    assert!(
-        !d.harness()
-            .get_by_role_and_label(Role::Button, "Increase Count")
-            .accesskit_node()
-            .is_disabled()
-    );
-    let stepper = style(Theme::Light).stepper;
-    let fill = try_box_at(&d, d.rect(Target::suffix(DOWN)))
-        .map_or(egui::Color32::TRANSPARENT, |shape| shape.fill);
-    assert_eq!(fill, stepper.button.paint.states.disabled.fill);
-    d.click(Target::suffix(DOWN));
-    assert_eq!(d.app().count, 0.0);
-
-    for _ in 0..12 {
-        d.click(Target::suffix(UP));
-    }
-    assert_eq!(d.app().count, 10.0, "clamped to the range");
-    assert!(
-        d.harness()
-            .get_by_role_and_label(Role::Button, "Increase Count")
-            .accesskit_node()
-            .is_disabled()
     );
 }
 
@@ -770,7 +671,7 @@ fn type_seven(d: &mut Driver<App>) {
 }
 
 #[test]
-fn a_click_into_the_stepper_field_places_the_caret_and_selects_nothing() {
+fn a_click_into_the_number_field_field_places_the_caret_and_selects_nothing() {
     let mut d = harness(Theme::Light);
     d.click(Target::suffix(FIELD)).frames(3);
     type_seven(&mut d);
@@ -782,7 +683,7 @@ fn a_click_into_the_stepper_field_places_the_caret_and_selects_nothing() {
 }
 
 #[test]
-fn tab_into_the_stepper_field_selects_its_value_so_typing_replaces_it() {
+fn tab_into_the_number_field_field_selects_its_value_so_typing_replaces_it() {
     let mut d = harness(Theme::Light);
     d.click(Target::suffix(FIELD)).frames(3);
     let field = d.ctx().memory(|memory| memory.focused());
@@ -839,7 +740,7 @@ fn typing_commits_on_enter_or_leaving_clamped_and_snapped_and_escape_reverts() {
 }
 
 #[test]
-fn a_stepper_is_a_spin_button_and_its_buttons_are_not_tab_stops() {
+fn a_number_field_is_a_spin_button_and_its_buttons_are_not_tab_stops() {
     let mut d = harness(Theme::Light);
     let node = d.harness().get_by_role_and_label(Role::SpinButton, "Count");
     assert_eq!(node.accesskit_node().numeric_value(), Some(3.0));
@@ -982,31 +883,4 @@ fn an_app_rule_restyles_a_disabled_sliders_thumb() {
     d.frames(12);
     let thumb = d.rect(Target::suffix("/\"locked\"/Track/Thumb"));
     assert_eq!(box_at(&d, thumb).fill, egui::Color32::RED);
-}
-
-/// The stepper draws from the style's sheet as an input group: an App rule
-/// restyles its group.
-#[test]
-fn an_app_rule_restyles_a_steppers_group() {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
-    let mut d = support::driver(
-        vec2(400.0, 500.0),
-        TextStyle::new(tokens.text_role(), tokens.foreground),
-        App::default(),
-        view,
-    )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        |style| {
-            style.sheet.as_app().rule_when(
-                eggshell_ui::owned::input::GroupPart::Root,
-                eggshell_ui::sheet::When::always().attr("stepper", "true"),
-                |t, _| t.bg(egui::Color32::RED),
-            );
-        },
-    )))
-    .theme(Theme::Light)
-    .build();
-    d.frames(12);
-    let group = d.rect(Target::suffix("/\"count\"/Box"));
-    assert_eq!(box_at(&d, group).fill, egui::Color32::RED);
 }

@@ -45,7 +45,7 @@ fn main() -> eframe::Result {
   transitions and layout slides.
 - Controls drawn by the library: button, toggle and toggle group,
   checkbox, switch, radio group, segmented control, slider, select,
-  stepper, progress bar, text field, dropdown and context menus, tooltips.
+  number field, progress bar, text field, dropdown and context menus, tooltips.
 - Scroll containers, virtual lists, regions and collapsibles.
 - Overlays: popovers, menus, selects, tooltips, modal dialogs and sheets,
   with dismissal, focus handling and arrow-key navigation (menus, listboxes,
@@ -126,8 +126,8 @@ eggshell-ui = { version = "0.1", features = ["style-vega"] }
 ```
 
 The features are `style-vega`, `style-nova`, `style-maia`, `style-lyra`,
-`style-mira` and `style-rhea`. With none enabled the build stops with an error
-asking for one.
+`style-mira`, `style-luma` and `style-rhea`. With none enabled the build stops
+with an error asking for one.
 `ShadcnStyle::ALL` lists the enabled styles, and every constructor of the preset (`Shadcn::themed`,
 `Shadcn::light`, `Tokens::for_theme`, …) takes the style to draw in. A style
 does not bring its font: each `ShadcnStyle` variant names the font shadcn

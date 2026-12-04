@@ -97,7 +97,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
             .when(app.note, |chain| chain.tooltip("Noted"))
             .when_some(app.save, |chain, why| chain.refused(why))
             .add();
-        b.stepper("off", 3.0, 0.0..=9.0)
+        b.number_field("off", 3.0, 0.0..=9.0)
             .named("Off")
             .enablement(Enablement::Disabled)
             .on_change(|_, _| {});

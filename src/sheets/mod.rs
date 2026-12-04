@@ -7,7 +7,7 @@
 use crate::sheet::Sheet;
 use egui::Theme;
 
-#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-rhea")))]
+#[cfg(not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-luma", feature = "style-rhea")))]
 compile_error!(
     "eggshell-ui draws in a shadcn style: enable at least one `style-*` feature, such as `style-vega`"
 );
@@ -48,6 +48,11 @@ pub enum ShadcnStyle {
     /// Designed for the `inter` font (shadcn's `radix-mira` preset).
     #[cfg(feature = "style-mira")]
     Mira,
+    /// `style-luma`: Fluid, luminous, and soft.
+    ///
+    /// Designed for the `inter` font (shadcn's `radix-luma` preset).
+    #[cfg(feature = "style-luma")]
+    Luma,
     /// `style-rhea`: Like Luma but compact.
     ///
     /// Designed for the `inter` font (shadcn's `radix-rhea` preset).
@@ -68,6 +73,8 @@ impl ShadcnStyle {
         Self::Lyra,
         #[cfg(feature = "style-mira")]
         Self::Mira,
+        #[cfg(feature = "style-luma")]
+        Self::Luma,
         #[cfg(feature = "style-rhea")]
         Self::Rhea,
     ];
@@ -85,6 +92,8 @@ impl ShadcnStyle {
             Self::Lyra => "Lyra",
             #[cfg(feature = "style-mira")]
             Self::Mira => "Mira",
+            #[cfg(feature = "style-luma")]
+            Self::Luma => "Luma",
             #[cfg(feature = "style-rhea")]
             Self::Rhea => "Rhea",
         }
@@ -105,7 +114,9 @@ impl ShadcnStyle {
         return Self::Lyra;
         #[cfg(all(feature = "style-mira", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra"))))]
         return Self::Mira;
-        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira"))))]
+        #[cfg(all(feature = "style-luma", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira"))))]
+        return Self::Luma;
+        #[cfg(all(feature = "style-rhea", not(any(feature = "style-vega", feature = "style-nova", feature = "style-maia", feature = "style-lyra", feature = "style-mira", feature = "style-luma"))))]
         return Self::Rhea;
     }
 }
@@ -273,6 +284,38 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-mira", feature = "spinner"))] mod mira_spinner;
 #[cfg(feature = "style-mira")] mod mira_progress;
 #[cfg(feature = "style-mira")] mod mira_tabs;
+#[cfg(feature = "style-luma")] mod luma_button;
+#[cfg(feature = "style-luma")] mod luma_input;
+#[cfg(feature = "style-luma")] mod luma_input_group;
+#[cfg(feature = "style-luma")] mod luma_select;
+#[cfg(all(feature = "style-luma", feature = "command"))] mod luma_combobox;
+#[cfg(all(feature = "style-luma", feature = "command"))] mod luma_command;
+#[cfg(feature = "style-luma")] mod luma_dropdown_menu;
+#[cfg(feature = "style-luma")] mod luma_separator;
+#[cfg(feature = "style-luma")] mod luma_tooltip;
+#[cfg(feature = "style-luma")] mod luma_checkbox;
+#[cfg(feature = "style-luma")] mod luma_radio_group;
+#[cfg(feature = "style-luma")] mod luma_switch;
+#[cfg(feature = "style-luma")] mod luma_field;
+#[cfg(feature = "style-luma")] mod luma_table;
+#[cfg(all(feature = "style-luma", feature = "hover-card"))] mod luma_hover_card;
+#[cfg(all(feature = "style-luma", feature = "dialog"))] mod luma_dialog;
+#[cfg(all(feature = "style-luma", feature = "dialog"))] mod luma_alert_dialog;
+#[cfg(all(feature = "style-luma", feature = "dialog"))] mod luma_sheet;
+#[cfg(all(feature = "style-luma", feature = "dialog"))] mod luma_popover;
+#[cfg(all(feature = "style-luma", feature = "alert"))] mod luma_alert;
+#[cfg(all(feature = "style-luma", feature = "menubar"))] mod luma_menubar;
+#[cfg(all(feature = "style-luma", feature = "navigation-menu"))] mod luma_navigation_menu;
+#[cfg(all(feature = "style-luma", feature = "badge"))] mod luma_badge;
+#[cfg(all(feature = "style-luma", feature = "form"))] mod luma_card;
+#[cfg(all(feature = "style-luma", feature = "form"))] mod luma_item;
+#[cfg(feature = "style-luma")] mod luma_slider;
+#[cfg(all(feature = "style-luma", feature = "disclosure"))] mod luma_accordion;
+#[cfg(all(feature = "style-luma", feature = "notify"))] mod luma_sonner;
+#[cfg(all(feature = "style-luma", feature = "skeleton"))] mod luma_skeleton;
+#[cfg(all(feature = "style-luma", feature = "spinner"))] mod luma_spinner;
+#[cfg(feature = "style-luma")] mod luma_progress;
+#[cfg(feature = "style-luma")] mod luma_tabs;
 #[cfg(feature = "style-rhea")] mod rhea_button;
 #[cfg(feature = "style-rhea")] mod rhea_input;
 #[cfg(feature = "style-rhea")] mod rhea_input_group;
@@ -484,6 +527,41 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (mira_spinner::light, mira_spinner::dark),
             (mira_progress::light, mira_progress::dark),
             (mira_tabs::light, mira_tabs::dark),
+        ],
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => &[
+            (luma_button::light, luma_button::dark),
+            (luma_input::light, luma_input::dark),
+            (luma_input_group::light, luma_input_group::dark),
+            (luma_select::light, luma_select::dark),
+            #[cfg(feature = "command")] (luma_combobox::light, luma_combobox::dark),
+            #[cfg(feature = "command")] (luma_command::light, luma_command::dark),
+            (luma_dropdown_menu::light, luma_dropdown_menu::dark),
+            (luma_separator::light, luma_separator::dark),
+            (luma_tooltip::light, luma_tooltip::dark),
+            (luma_checkbox::light, luma_checkbox::dark),
+            (luma_radio_group::light, luma_radio_group::dark),
+            (luma_switch::light, luma_switch::dark),
+            (luma_field::light, luma_field::dark),
+            (luma_table::light, luma_table::dark),
+            #[cfg(feature = "hover-card")] (luma_hover_card::light, luma_hover_card::dark),
+            #[cfg(feature = "dialog")] (luma_dialog::light, luma_dialog::dark),
+            #[cfg(feature = "dialog")] (luma_alert_dialog::light, luma_alert_dialog::dark),
+            #[cfg(feature = "dialog")] (luma_sheet::light, luma_sheet::dark),
+            #[cfg(feature = "dialog")] (luma_popover::light, luma_popover::dark),
+            #[cfg(feature = "alert")] (luma_alert::light, luma_alert::dark),
+            #[cfg(feature = "menubar")] (luma_menubar::light, luma_menubar::dark),
+            #[cfg(feature = "navigation-menu")] (luma_navigation_menu::light, luma_navigation_menu::dark),
+            #[cfg(feature = "badge")] (luma_badge::light, luma_badge::dark),
+            #[cfg(feature = "form")] (luma_card::light, luma_card::dark),
+            #[cfg(feature = "form")] (luma_item::light, luma_item::dark),
+            (luma_slider::light, luma_slider::dark),
+            #[cfg(feature = "disclosure")] (luma_accordion::light, luma_accordion::dark),
+            #[cfg(feature = "notify")] (luma_sonner::light, luma_sonner::dark),
+            #[cfg(feature = "skeleton")] (luma_skeleton::light, luma_skeleton::dark),
+            #[cfg(feature = "spinner")] (luma_spinner::light, luma_spinner::dark),
+            (luma_progress::light, luma_progress::dark),
+            (luma_tabs::light, luma_tabs::dark),
         ],
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => &[

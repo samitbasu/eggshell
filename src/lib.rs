@@ -73,7 +73,7 @@
 //!   ([`Tw::hover`], [`Tw::group_hover`]); colour transitions
 //!   ([`Tw::transition`]) and layout slides ([`Tw::animate_layout`]).
 //! - **Controls** ([`owned`]): button, toggle and toggle group, checkbox,
-//!   switch, radio group, segmented control, slider, select, stepper,
+//!   switch, radio group, segmented control, slider, select, number field,
 //!   progress bar, text field, dropdown and context menus, and tooltips.
 //!   [`Builder::widget`] and [`Builder::custom`] host egui widgets
 //!   and custom egui content.
@@ -246,7 +246,7 @@
 //! over a `bool` needs nothing more; over another two-valued type it names
 //! the values. Hooks come before the terminator: `on_response` on every
 //! control, and `when_submitted` and `when_blurred` on a text field and a
-//! stepper.
+//! number field.
 //!
 //! ```
 //! use eggshell_ui::prelude::*;

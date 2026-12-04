@@ -18,7 +18,7 @@ use std::time::Duration;
 use egui::{Color32, Context, FontFamily, Id, Shadow, Theme, Vec2};
 
 pub use crate::presence::{Entry, KindMotion, MotionStyle};
-use crate::theme::{HoverSurface, Tokens};
+use crate::theme::Tokens;
 use crate::{Faces, Opacity, Progress, TextSpec, Weight};
 
 /// A button variant, named by the style that defines it.
@@ -863,31 +863,6 @@ impl From<Em> for f32 {
     }
 }
 
-/// A stepper's dimensions at one size.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct StepperMetrics {
-    /// Corner radius of the group; the buttons round their outer corners to
-    /// fit inside its border.
-    pub radius: u8,
-    /// Width of the buttons.
-    pub button_width: f32,
-    /// Side of the chevron glyph.
-    pub glyph: f32,
-    /// The text's size, or `None` for the text role's own.
-    pub text: Option<TextSize>,
-}
-
-/// Steppers: a number field and two buttons, one above the other, in a single
-/// bordered group.
-#[derive(Clone, Debug, PartialEq)]
-#[non_exhaustive]
-pub struct StepperStyle {
-    /// The group's dimensions per size.
-    pub sizes: Keyed<Size, StepperMetrics>,
-    /// The two buttons, which have no border of their own.
-    pub button: Look,
-}
-
 /// A text field's dimensions at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct InputMetrics {
@@ -1267,8 +1242,6 @@ pub struct Style {
     pub mount: MountStyle,
     /// Rich text: links and inline code.
     pub rich: RichTextStyle,
-    /// Steppers.
-    pub stepper: StepperStyle,
     /// Text fields.
     pub input: InputStyle,
     /// Selected text.
@@ -1373,16 +1346,7 @@ impl Style {
             focused: focused(rest),
             ..States::new(rest, hover, t.background)
         };
-        let filled = |rest: Colors, hover: Colors| Look::new(states(rest, hover));
 
-        let (hover_fill, hover_text, hover_fill_dark) = match t.hover_surface {
-            HoverSurface::Accent => (t.accent, t.accent_foreground, t.accent_50()),
-            HoverSurface::Muted => (t.muted, t.foreground, t.muted_50()),
-        };
-        let ghost_button = filled(
-            flat(clear, t.foreground),
-            flat(if dark { hover_fill_dark } else { hover_fill }, hover_text),
-        );
         let control = Metrics {
             height: t.control_height(),
             min_width: 0.0,
@@ -1543,20 +1507,6 @@ impl Style {
                 ),
                 label: States::still(flat(clear, t.foreground), t.background),
                 readout: States::still(flat(clear, t.muted_foreground), t.background),
-            }
-        };
-        let stepper = {
-            let group_at = |(button_width, glyph): (f32, f32), text| StepperMetrics {
-                radius: t.radius_control(),
-                button_width,
-                glyph,
-                text,
-            };
-            StepperStyle {
-                sizes: Keyed::new(Size::DEFAULT, group_at((u(6.0), u(3.0)), None))
-                    .with(size::SM, group_at((u(5.0), u(3.0)), None))
-                    .with(size::XS, group_at((u(4.0), u(2.5)), xs_text)),
-                button: ghost_button,
             }
         };
         let input = {
@@ -1749,7 +1699,6 @@ impl Style {
                 selected_ring: t.primary,
             },
             rich,
-            stepper,
             input,
             selection: Selection {
                 fill: t.primary.gamma_multiply(0.3),
@@ -1923,7 +1872,6 @@ impl Style {
         // A disabled slider's blends go over its track's.
         crate::owned::write_track_exceptions(&mut self.sheet);
         crate::owned::slider::write_exceptions(&mut self.sheet);
-        crate::owned::stepper::write_exceptions(&mut self.sheet, &self.stepper);
         crate::owned::table::write_exceptions(&mut self.sheet);
         crate::owned::field::write_exceptions(
             &mut self.sheet,

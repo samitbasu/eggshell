@@ -63,7 +63,7 @@ fn controls(b: &mut Builder<'_, '_, App>, app: &App) {
                 .named("Level")
                 .enablement(own)
                 .on_change(|app: &mut App, value| app.slider = value);
-            b.stepper("stepper", 1.0, 0.0..=10.0)
+            b.number_field("number_field", 1.0, 0.0..=10.0)
                 .named("Count")
                 .enablement(own)
                 .on_change(|app: &mut App, _| app.clicks += 1);

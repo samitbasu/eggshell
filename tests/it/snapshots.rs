@@ -1126,36 +1126,40 @@ owned_section_goldens! {
     controls_gallery_labels_light, controls_gallery_labels_dark: Labels;
 }
 
-/// The enabled stepper with its text field focused: the ring surrounds the
-/// whole group and stops short of the buttons.
-fn focused_stepper(name: &str, theme: egui::Theme) {
+/// The enabled number field with its field focused: the ring surrounds the field.
+fn focused_number_field(name: &str, theme: egui::Theme) {
     owned_section_after(name, controls_gallery::Section::Values, theme, |harness| {
         let field = harness
             .state()
             .nodes
             .iter()
             .map(|(path, _)| path.clone())
-            .find(|path| path.contains("stepper") && path.ends_with("/Box/Field"))
-            .expect("the stepper's field");
+            .find(|path| path.ends_with(r#"("number_field", Enabled)"#))
+            .expect("the number field");
         support::click_node(harness, &field);
         harness.run_steps(12);
-        let group = field.trim_end_matches("/Field");
-        let group = support::rect_of(harness, group);
+        let rect = support::rect_of(harness, &field);
         assert!(
-            support::ring_at(harness, group).is_some(),
-            "the focused stepper is ringed"
+            support::ring_at(harness, rect).is_some(),
+            "the focused number field is ringed"
         );
     });
 }
 
 #[test]
-fn controls_gallery_stepper_focused_light() {
-    focused_stepper("controls_gallery_stepper_focused_light", egui::Theme::Light);
+fn controls_gallery_number_field_focused_light() {
+    focused_number_field(
+        "controls_gallery_number_field_focused_light",
+        egui::Theme::Light,
+    );
 }
 
 #[test]
-fn controls_gallery_stepper_focused_dark() {
-    focused_stepper("controls_gallery_stepper_focused_dark", egui::Theme::Dark);
+fn controls_gallery_number_field_focused_dark() {
+    focused_number_field(
+        "controls_gallery_number_field_focused_dark",
+        egui::Theme::Dark,
+    );
 }
 
 /// The values section with the enabled select's list open: the chosen
@@ -1802,6 +1806,83 @@ mod mira {
     #[test]
     fn chat_shell_mira_dark() {
         chat_shell_styled(ShadcnStyle::Mira, "chat_shell_mira_dark", egui::Theme::Dark);
+    }
+}
+
+/// shadcn's Luma: "fluid, luminous, and soft": `h-9` controls on
+/// `bg-input/50` fills, flat controls and `rounded-4xl` corners. The same layouts as the Vega goldens, switched with no code change.
+mod luma {
+    use super::*;
+
+    styled_sections! { Luma:
+        controls_gallery_luma_buttons_light, controls_gallery_luma_buttons_dark: Buttons;
+        controls_gallery_luma_choices_light, controls_gallery_luma_choices_dark: Choices;
+        controls_gallery_luma_values_light, controls_gallery_luma_values_dark: Values;
+        controls_gallery_luma_labels_light, controls_gallery_luma_labels_dark: Labels;
+    }
+
+    /// The text edits of the cells section, whose computed and drawn rects
+    /// must agree under Luma.
+    #[test]
+    fn controls_gallery_luma_cells() {
+        gallery_styled(
+            ShadcnStyle::Luma,
+            "controls_gallery_luma_cells",
+            200.0,
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn controls_gallery_luma_cells_dark() {
+        gallery_styled(
+            ShadcnStyle::Luma,
+            "controls_gallery_luma_cells_dark",
+            200.0,
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
+    fn form_luma() {
+        form_styled(ShadcnStyle::Luma, "form_luma", egui::Theme::Light);
+    }
+
+    #[test]
+    fn form_luma_dark() {
+        form_styled(ShadcnStyle::Luma, "form_luma_dark", egui::Theme::Dark);
+    }
+
+    #[test]
+    fn toggle_variants_luma_light() {
+        toggle_variants_in(
+            ShadcnStyle::Luma,
+            "toggle_variants_luma_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn toggle_variants_luma_dark() {
+        toggle_variants_in(
+            ShadcnStyle::Luma,
+            "toggle_variants_luma_dark",
+            egui::Theme::Dark,
+        );
+    }
+
+    #[test]
+    fn chat_shell_luma_light() {
+        chat_shell_styled(
+            ShadcnStyle::Luma,
+            "chat_shell_luma_light",
+            egui::Theme::Light,
+        );
+    }
+
+    #[test]
+    fn chat_shell_luma_dark() {
+        chat_shell_styled(ShadcnStyle::Luma, "chat_shell_luma_dark", egui::Theme::Dark);
     }
 }
 
@@ -2951,6 +3032,11 @@ fn slider_thumb_halo_mira() {
 }
 
 #[test]
+fn slider_thumb_halo_luma() {
+    slider_thumb_halo(ShadcnStyle::Luma, "slider_thumb_halo_luma");
+}
+
+#[test]
 fn slider_thumb_halo_rhea() {
     slider_thumb_halo(ShadcnStyle::Rhea, "slider_thumb_halo_rhea");
 }
@@ -3568,7 +3654,7 @@ mod child_rules {
                     .leading(Icon::new(icons::SEARCH))
                     .invalid(error)
                     .on_change(|_, _| {});
-                s.stepper("age", 17.0, 0.0..=150.0)
+                s.number_field("age", 17.0, 0.0..=150.0)
                     .named("Age")
                     .invalid(error)
                     .on_change(|_, _| {});
@@ -3597,14 +3683,27 @@ mod child_rules {
 
     /// Every control `.invalid`: its own `aria-invalid:` rules, and the
     /// input group's and the combobox's `has-[[aria-invalid=true]]`, which
-    /// turn the box because its field is invalid.
+    /// turn the box because its field is invalid. The number field is a field.
     fn invalid_controls_every_control(theme: egui::Theme) {
         let mut h = harness(Vec2::new(300.0, 460.0), ((), invalid_controls), theme);
         let destructive = Tokens::for_theme(theme, ShadcnStyle::Vega).destructive;
-        for path in [r#"/"Page"/"search""#, r#"/"Page"/"age"/Box"#] {
-            let border = support::box_at(&h, support::rect_of(&h, path)).stroke.color;
-            assert_eq!(border, destructive, "{path}: the group turns by its child");
-        }
+        let search = support::rect_of(&h, r#"/"Page"/"search""#);
+        assert_eq!(
+            support::box_at(&h, search).stroke.color,
+            destructive,
+            "the input group turns by its child"
+        );
+        // The number field is an input: `dark:aria-invalid:border-destructive/50`.
+        let age = support::rect_of(&h, r#"/"Page"/"age""#);
+        let field = match theme {
+            egui::Theme::Light => destructive,
+            egui::Theme::Dark => destructive.gamma_multiply(0.5),
+        };
+        assert_eq!(
+            support::box_at(&h, age).stroke.color,
+            field,
+            "the number field"
+        );
         let combobox = h
             .state()
             .nodes
@@ -3825,6 +3924,8 @@ mod alert {
         alert_looks_maia_dark: looks, Maia, Dark;
         alert_looks_mira_light: looks, Mira, Light;
         alert_looks_mira_dark: looks, Mira, Dark;
+        alert_looks_luma_light: looks, Luma, Light;
+        alert_looks_luma_dark: looks, Luma, Dark;
         alert_looks_rhea_light: looks, Rhea, Light;
         alert_looks_rhea_dark: looks, Rhea, Dark;
         alert_shapes_vega_light: shapes, Vega, Light;
@@ -3837,6 +3938,8 @@ mod alert {
         alert_shapes_maia_dark: shapes, Maia, Dark;
         alert_shapes_mira_light: shapes, Mira, Light;
         alert_shapes_mira_dark: shapes, Mira, Dark;
+        alert_shapes_luma_light: shapes, Luma, Light;
+        alert_shapes_luma_dark: shapes, Luma, Dark;
         alert_shapes_rhea_light: shapes, Rhea, Light;
         alert_shapes_rhea_dark: shapes, Rhea, Dark;
     }
@@ -3960,6 +4063,8 @@ mod menubar {
         menubar_closed_maia_dark: closed, Maia, Dark;
         menubar_closed_mira_light: closed, Mira, Light;
         menubar_closed_mira_dark: closed, Mira, Dark;
+        menubar_closed_luma_light: closed, Luma, Light;
+        menubar_closed_luma_dark: closed, Luma, Dark;
         menubar_closed_rhea_light: closed, Rhea, Light;
         menubar_closed_rhea_dark: closed, Rhea, Dark;
         menubar_submenu_vega_light: submenu, Vega, Light;
@@ -3972,6 +4077,8 @@ mod menubar {
         menubar_submenu_maia_dark: submenu, Maia, Dark;
         menubar_submenu_mira_light: submenu, Mira, Light;
         menubar_submenu_mira_dark: submenu, Mira, Dark;
+        menubar_submenu_luma_light: submenu, Luma, Light;
+        menubar_submenu_luma_dark: submenu, Luma, Dark;
         menubar_submenu_rhea_light: submenu, Rhea, Light;
         menubar_submenu_rhea_dark: submenu, Rhea, Dark;
         menubar_marks_vega_light: marks, Vega, Light;
@@ -3984,6 +4091,8 @@ mod menubar {
         menubar_marks_maia_dark: marks, Maia, Dark;
         menubar_marks_mira_light: marks, Mira, Light;
         menubar_marks_mira_dark: marks, Mira, Dark;
+        menubar_marks_luma_light: marks, Luma, Light;
+        menubar_marks_luma_dark: marks, Luma, Dark;
         menubar_marks_rhea_light: marks, Rhea, Light;
         menubar_marks_rhea_dark: marks, Rhea, Dark;
         menubar_focused_vega_light: focused, Vega, Light;
@@ -3996,6 +4105,8 @@ mod menubar {
         menubar_focused_maia_dark: focused, Maia, Dark;
         menubar_focused_mira_light: focused, Mira, Light;
         menubar_focused_mira_dark: focused, Mira, Dark;
+        menubar_focused_luma_light: focused, Luma, Light;
+        menubar_focused_luma_dark: focused, Luma, Dark;
         menubar_focused_rhea_light: focused, Rhea, Light;
         menubar_focused_rhea_dark: focused, Rhea, Dark;
     }
@@ -4184,6 +4295,8 @@ mod navigation_menu {
         navigation_menu_closed_maia_dark: closed, Maia, Dark;
         navigation_menu_closed_mira_light: closed, Mira, Light;
         navigation_menu_closed_mira_dark: closed, Mira, Dark;
+        navigation_menu_closed_luma_light: closed, Luma, Light;
+        navigation_menu_closed_luma_dark: closed, Luma, Dark;
         navigation_menu_closed_rhea_light: closed, Rhea, Light;
         navigation_menu_closed_rhea_dark: closed, Rhea, Dark;
         navigation_menu_open_vega_light: open, Vega, Light;
@@ -4196,6 +4309,8 @@ mod navigation_menu {
         navigation_menu_open_maia_dark: open, Maia, Dark;
         navigation_menu_open_mira_light: open, Mira, Light;
         navigation_menu_open_mira_dark: open, Mira, Dark;
+        navigation_menu_open_luma_light: open, Luma, Light;
+        navigation_menu_open_luma_dark: open, Luma, Dark;
         navigation_menu_open_rhea_light: open, Rhea, Light;
         navigation_menu_open_rhea_dark: open, Rhea, Dark;
         navigation_menu_icons_vega_light: icons, Vega, Light;
@@ -4208,6 +4323,8 @@ mod navigation_menu {
         navigation_menu_icons_maia_dark: icons, Maia, Dark;
         navigation_menu_icons_mira_light: icons, Mira, Light;
         navigation_menu_icons_mira_dark: icons, Mira, Dark;
+        navigation_menu_icons_luma_light: icons, Luma, Light;
+        navigation_menu_icons_luma_dark: icons, Luma, Dark;
         navigation_menu_icons_rhea_light: icons, Rhea, Light;
         navigation_menu_icons_rhea_dark: icons, Rhea, Dark;
         navigation_menu_indicator_vega_light: indicator, Vega, Light;
@@ -4220,6 +4337,8 @@ mod navigation_menu {
         navigation_menu_indicator_maia_dark: indicator, Maia, Dark;
         navigation_menu_indicator_mira_light: indicator, Mira, Light;
         navigation_menu_indicator_mira_dark: indicator, Mira, Dark;
+        navigation_menu_indicator_luma_light: indicator, Luma, Light;
+        navigation_menu_indicator_luma_dark: indicator, Luma, Dark;
         navigation_menu_indicator_rhea_light: indicator, Rhea, Light;
         navigation_menu_indicator_rhea_dark: indicator, Rhea, Dark;
     }

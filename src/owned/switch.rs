@@ -193,12 +193,14 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
         let thumb = |b: &mut Builder<'_, '_, A>, mark| {
             let classes =
                 b.resolved_part(Part::Thumb, &form.keys(Part::keys(size, mark, enablement)));
-            let diameter = b.layout_of(&classes).size.width.into_raw().value() * thumb_scale;
+            let layout = b.layout_of(&classes).size;
+            let width = layout.width.into_raw().value();
+            let height = layout.height.into_option().unwrap_or(width);
             let fill = classes
                 .paint
                 .background
                 .unwrap_or(egui::Color32::TRANSPARENT);
-            (diameter, fill)
+            (egui::vec2(width, height) * thumb_scale, fill)
         };
         let ((thumb_off, fill_off), (thumb_on, fill_on)) =
             (thumb(&mut b, Mark::Off), thumb(&mut b, Mark::On));
@@ -270,15 +272,26 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                             slide,
                             Easing::Default,
                         ));
-                        let diameter = thumb_off + (thumb_on - thumb_off) * t;
+                        let thumb = thumb_off + (thumb_on - thumb_off) * t;
                         let thumb_color = fill_off.lerp_to_gamma(fill_on, t);
-                        let inset = rect.height() / 2.0;
-                        let x = egui::lerp(rect.left() + inset..=rect.right() - inset, t);
-                        painter.circle_filled(
-                            egui::pos2(x, rect.center().y),
-                            diameter / 2.0,
-                            thumb_color,
+                        let stretch = (thumb.x - thumb.y).max(0.0);
+                        let inset = (rect.height() + stretch) / 2.0;
+                        let center = egui::pos2(
+                            egui::lerp(rect.left() + inset..=rect.right() - inset, t),
+                            rect.center().y,
                         );
+                        // A thumb wider than tall is a pill (Luma's); a round
+                        // one stays a circle, whose tessellation a pill's
+                        // would not match.
+                        if stretch > 0.0 {
+                            painter.rect_filled(
+                                egui::Rect::from_center_size(center, thumb),
+                                thumb.y / 2.0,
+                                thumb_color,
+                            );
+                        } else {
+                            painter.circle_filled(center, thumb.x / 2.0, thumb_color);
+                        }
                     });
                 })
                 .open_focus(autofocus.open_focus())

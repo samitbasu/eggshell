@@ -70,7 +70,6 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
     for key in style.toggle.on.keys() {
         look(&format!("toggle on {key:?}"), style.toggle.on.get(key));
     }
-    look("stepper button", &style.stepper.button.paint);
     let item = crate::support::part_at(
         style,
         eggshell_ui::owned::menu::Part::Item,
@@ -127,7 +126,7 @@ fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
         let all = disabled_colours(&style);
         assert!(
             all.len() >= 6,
-            "precondition: the walk reaches the toggles, stepper buttons and slider parts"
+            "precondition: the walk reaches the toggles and slider parts"
         );
         for (name, colors) in all {
             for (part, color) in [
@@ -243,8 +242,8 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
 }
 
 /// shadcn's `toggle-variant-outline`: a one-point `border-input` off and on,
-/// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira or Rhea), while the
-/// default variant stays borderless.
+/// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira, Luma or Rhea), while
+/// the default variant stays borderless.
 #[test]
 fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     use eggshell_ui::theme::variant::OUTLINE;
@@ -256,6 +255,11 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     #[cfg(feature = "style-mira")]
     assert!(
         ShadcnStyle::ALL.contains(&ShadcnStyle::Mira),
+        "precondition"
+    );
+    #[cfg(feature = "style-luma")]
+    assert!(
+        ShadcnStyle::ALL.contains(&ShadcnStyle::Luma),
         "precondition"
     );
     #[cfg(feature = "style-rhea")]

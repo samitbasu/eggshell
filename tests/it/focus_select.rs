@@ -74,12 +74,14 @@ fn on_appear(b: &mut Builder<'_, '_, App>, app: &App) {
     });
 }
 
-/// A stepper that takes focus when it appears, selecting as `app.select`
+/// A number field that takes focus when it appears, selecting as `app.select`
 /// says, or as `focus_on_appear` does with none.
-fn stepper_appears(b: &mut Builder<'_, '_, App>, app: &App) {
+fn number_field_appears(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         if app.shown {
-            let count = s.stepper("count", app.count, 0.0..=10.0).named("Count");
+            let count = s
+                .number_field("count", app.count, 0.0..=10.0)
+                .named("Count");
             let count = count.focus_on_appear();
             let count = match app.select {
                 Some(select) => count.select_on_focus(select),
@@ -188,8 +190,8 @@ fn a_click_after_app_focus_selected_all_places_the_caret() {
 }
 
 #[test]
-fn a_stepper_appearing_selecting_all_lets_typing_replace_its_value() {
-    let mut d = harness(stepper_appears, Some(Select::All));
+fn a_number_field_appearing_selecting_all_lets_typing_replace_its_value() {
+    let mut d = harness(number_field_appears, Some(Select::All));
     d.app_mut().count = 3.0;
     d.app_mut().shown = true;
     d.frames(4);
@@ -198,15 +200,15 @@ fn a_stepper_appearing_selecting_all_lets_typing_replace_its_value() {
     assert_eq!(d.app().count, 7.0);
 }
 
-/// Enter: the stepper commits what was typed.
+/// Enter: the number field commits what was typed.
 fn commit(d: &mut Driver<App>) {
     d.press(egui::Key::Enter).frames(3);
 }
 
 #[test]
-fn a_stepper_appearing_selecting_none_keeps_its_value_and_takes_the_typing() {
+fn a_number_field_appearing_selecting_none_keeps_its_value_and_takes_the_typing() {
     for select in [Some(Select::None), None] {
-        let mut d = harness(stepper_appears, select);
+        let mut d = harness(number_field_appears, select);
         d.app_mut().count = 3.0;
         d.app_mut().shown = true;
         d.frames(4);
@@ -220,10 +222,10 @@ fn a_stepper_appearing_selecting_none_keeps_its_value_and_takes_the_typing() {
     }
 }
 
-/// A stepper in halves, so its value has two words.
+/// A number field in halves, so its value has two words.
 fn halves(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
-        s.stepper("count", app.count, 0.0..=10.0)
+        s.number_field("count", app.count, 0.0..=10.0)
             .step(Step::new(0.5))
             .named("Count")
             .on_change(|app: &mut App, value| app.count = value);
@@ -231,7 +233,7 @@ fn halves(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 #[test]
-fn a_double_click_in_a_stepper_field_selects_the_whole_value_not_the_word_under_it() {
+fn a_double_click_in_a_number_field_field_selects_the_whole_value_not_the_word_under_it() {
     let mut d = harness(halves, None);
     d.app_mut().count = 2.5;
     d.frames(4);
@@ -261,11 +263,11 @@ enum Path {
 
 const PATHS: [Path; 4] = [Path::Now, Path::Appear, Path::Change, Path::Open];
 
-/// What takes focus: a text field or a stepper.
+/// What takes focus: a text field or a number field.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Field {
     Text,
-    Stepper,
+    NumberField,
 }
 
 struct Asked {
@@ -305,8 +307,10 @@ fn asked_field(b: &mut Builder<'_, '_, Asked>, app: &Asked) {
             .select_on_focus(Select::All)
             .on_change(|app: &mut Asked, text| app.name = text);
         }
-        Field::Stepper => {
-            let field = b.stepper("field", app.count, 0.0..=10.0).named("Field");
+        Field::NumberField => {
+            let field = b
+                .number_field("field", app.count, 0.0..=10.0)
+                .named("Field");
             ask(field, app, |c| c.focus_on_appear(), |c, _| c)
                 .select_on_focus(Select::All)
                 .on_change(|app: &mut Asked, value| app.count = value);
@@ -390,9 +394,9 @@ fn select_on_focus_all_selects_the_whole_text_on_every_focus_path() {
 }
 
 #[test]
-fn select_on_focus_all_selects_a_stepper_s_whole_value_on_every_focus_path() {
+fn select_on_focus_all_selects_a_number_field_s_whole_value_on_every_focus_path() {
     for path in [Path::Now, Path::Appear, Path::Open] {
-        let mut d = asked_and_typed(path, Field::Stepper, "7");
+        let mut d = asked_and_typed(path, Field::NumberField, "7");
         d.press(Key::Enter).frames(3);
         assert_eq!(d.app().count, 7.0, "{path:?}: typing replaced the 3");
     }

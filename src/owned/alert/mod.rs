@@ -70,9 +70,9 @@ const TONES: [(Variant, ToneColor); 3] = [
 /// The icon's classes, which the importer cannot map yet: the grid gets an
 /// `auto` column for it (`has-[>svg]:grid-cols-[auto_1fr]`), and it spans
 /// the title's and the description's rows at `size-4` (`size-3.5` in Mira),
-/// nudged down `translate-y-0.5` in Vega, Nova, Maia, Mira and Rhea (as a top
-/// margin; `style-nova.css` 21, `style-maia.css` 50, `style-mira.css` 50,
-/// `style-rhea.css` 510). The title's `col-start-2` beside an icon is
+/// nudged down `translate-y-0.5` in Vega, Nova, Maia, Mira, Luma and Rhea (as
+/// a top margin; `style-nova.css` 21, `style-maia.css` 50, `style-mira.css`
+/// 50, `style-luma.css` 510, `style-rhea.css` 510). The title's `col-start-2` beside an icon is
 /// what auto-placement gives it, so it is not written. Lyra's description is
 /// `text-xs/relaxed`, and its action sits `1.25` in from the corner. Mira's
 /// alert and description are `text-xs/relaxed` (`style-mira.css` 50 and 66).
@@ -96,6 +96,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             ShadcnStyle::Lyra => (0.0, 4.0),
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => (0.5, 3.5),
+            #[cfg(feature = "style-luma")]
+            ShadcnStyle::Luma => (0.5, 4.0),
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => (0.5, 4.0),
         };
@@ -115,6 +117,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
@@ -129,6 +133,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Lyra => t.text_step(k.text.xs).leading_relaxed(),
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => t.text_step(k.text.xs.relaxed()),
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
@@ -143,6 +149,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Lyra => t.top(1.25).right(1.25),
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => t,
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
