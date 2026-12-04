@@ -16,7 +16,7 @@ const REGISTRY: &str = "registry/bases/radix/registry.ts";
 /// TODO(prose): shadcn's `button` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -54,26 +54,26 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(BUTTON, 7, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(MIRA, 150, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
             .ring(2.0, k.destructive.gamma_multiply(0.2))
             .from(MIRA, 150, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
+    s.rule_when_fn(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
         t
             .from(MIRA, 150, "active:not-aria-[haspopup]:translate-y-px")
             .active(|p| p.translate_y(1.0))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(BUTTON, 7, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(BUTTON, 7, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(MIRA, 154, "bg-primary")
             .bg(k.primary)
@@ -82,7 +82,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 154, "hover:bg-primary/80")
             .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(MIRA, 158, "border-border")
             .border_color(k.border)
@@ -91,14 +91,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 158, "hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 158, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(MIRA, 158, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(MIRA, 162, "bg-secondary")
             .bg(k.secondary)
@@ -107,7 +107,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(MIRA, 162, "bg-secondary")
             .bg(k.secondary)
@@ -116,35 +116,35 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 162, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(MIRA, 162, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 162, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(MIRA, 162, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(MIRA, 166, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
             .from(MIRA, 166, "hover:text-foreground")
             .hover(|p| p.text(k.foreground))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 166, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(MIRA, 166, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(MIRA, 170, "bg-destructive/10")
             .bg(k.destructive.gamma_multiply(0.1))
@@ -157,14 +157,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 170, "focus-visible:border-destructive/40")
             .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(MIRA, 174, "text-primary")
             .text(k.primary)
             .from(MIRA, 174, "hover:underline")
             .hover(|p| p.underline())
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(MIRA, 186, "h-7")
             .h(7.0)
@@ -179,7 +179,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 186, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, k| {
+    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, k| {
         t
             .from(MIRA, 178, "h-5")
             .h(5.0)
@@ -196,7 +196,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 178, "[&_svg:not([class*='size-'])]:size-2.5")
             .descendants(Match::glyph(), |t| t.size(2.5))
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(MIRA, 182, "h-6")
             .h(6.0)
@@ -211,7 +211,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 182, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("lg")), |t, _| {
         t
             .from(MIRA, 190, "h-8")
             .h(8.0)
@@ -226,14 +226,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 190, "[&_svg:not([class*='size-'])]:size-4")
             .descendants(Match::glyph(), |t| t.size(4.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon")), |t, _| {
         t
             .from(MIRA, 202, "size-7")
             .size(7.0)
             .from(MIRA, 202, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, k| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-xs")), |t, k| {
         t
             .from(MIRA, 194, "size-5")
             .size(5.0)
@@ -242,14 +242,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(MIRA, 194, "[&_svg:not([class*='size-'])]:size-2.5")
             .descendants(Match::glyph(), |t| t.size(2.5))
     });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-sm")), |t, _| {
         t
             .from(MIRA, 198, "size-6")
             .size(6.0)
             .from(MIRA, 198, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-lg")), |t, _| {
         t
             .from(MIRA, 206, "size-8")
             .size(8.0)
@@ -268,7 +268,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `button` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -306,7 +306,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(BUTTON, 7, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(MIRA, 150, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
             .ring(2.0, k.destructive.gamma_multiply(0.4))
@@ -315,19 +315,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 150, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
+    s.rule_when_fn(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
         t
             .from(MIRA, 150, "active:not-aria-[haspopup]:translate-y-px")
             .active(|p| p.translate_y(1.0))
     });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Root, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(BUTTON, 7, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(BUTTON, 7, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("primary")), |t, k| {
         t
             .from(MIRA, 154, "bg-primary")
             .bg(k.primary)
@@ -336,7 +336,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 154, "hover:bg-primary/80")
             .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")), |t, k| {
         t
             .from(MIRA, 158, "border-border")
             .border_color(k.border)
@@ -347,14 +347,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 158, "dark:bg-input/30")
             .bg(k.input.gamma_multiply(0.3))
     });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 158, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(MIRA, 158, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")), |t, k| {
         t
             .from(MIRA, 162, "bg-secondary")
             .bg(k.secondary)
@@ -363,7 +363,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")), |t, k| {
         t
             .from(MIRA, 162, "bg-secondary")
             .bg(k.secondary)
@@ -372,21 +372,21 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
             .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
     });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 162, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(MIRA, 162, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 162, "aria-expanded:bg-secondary")
             .bg(k.secondary)
             .from(MIRA, 162, "aria-expanded:text-secondary-foreground")
             .text(k.secondary_foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")), |t, k| {
         t
             .from(MIRA, 166, "hover:bg-muted")
             .hover(|p| p.bg(k.muted))
@@ -395,14 +395,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 166, "dark:hover:bg-muted/50")
             .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
     });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
         t
             .from(MIRA, 166, "aria-expanded:bg-muted")
             .bg(k.muted)
             .from(MIRA, 166, "aria-expanded:text-foreground")
             .text(k.foreground)
     });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(MIRA, 170, "bg-destructive/10")
             .bg(k.destructive.gamma_multiply(0.1))
@@ -419,14 +419,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 170, "dark:hover:bg-destructive/30")
             .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
     });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
+    s.rule_when_fn(Root, When::always().variant(Variant("link")), |t, k| {
         t
             .from(MIRA, 174, "text-primary")
             .text(k.primary)
             .from(MIRA, 174, "hover:underline")
             .hover(|p| p.underline())
     });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("default")), |t, _| {
         t
             .from(MIRA, 186, "h-7")
             .h(7.0)
@@ -441,7 +441,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 186, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, k| {
+    s.rule_when_fn(Root, When::always().size(Size("xs")), |t, k| {
         t
             .from(MIRA, 178, "h-5")
             .h(5.0)
@@ -458,7 +458,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 178, "[&_svg:not([class*='size-'])]:size-2.5")
             .descendants(Match::glyph(), |t| t.size(2.5))
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(MIRA, 182, "h-6")
             .h(6.0)
@@ -473,7 +473,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 182, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("lg")), |t, _| {
         t
             .from(MIRA, 190, "h-8")
             .h(8.0)
@@ -488,14 +488,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 190, "[&_svg:not([class*='size-'])]:size-4")
             .descendants(Match::glyph(), |t| t.size(4.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon")), |t, _| {
         t
             .from(MIRA, 202, "size-7")
             .size(7.0)
             .from(MIRA, 202, "[&_svg:not([class*='size-'])]:size-3.5")
             .descendants(Match::glyph(), |t| t.size(3.5))
     });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, k| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-xs")), |t, k| {
         t
             .from(MIRA, 194, "size-5")
             .size(5.0)
@@ -504,14 +504,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(MIRA, 194, "[&_svg:not([class*='size-'])]:size-2.5")
             .descendants(Match::glyph(), |t| t.size(2.5))
     });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-sm")), |t, _| {
         t
             .from(MIRA, 198, "size-6")
             .size(6.0)
             .from(MIRA, 198, "[&_svg:not([class*='size-'])]:size-3")
             .descendants(Match::glyph(), |t| t.size(3.0))
     });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("icon-lg")), |t, _| {
         t
             .from(MIRA, 206, "size-8")
             .size(8.0)

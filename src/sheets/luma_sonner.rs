@@ -9,7 +9,7 @@ const LUMA: &str = "registry/styles/style-luma.css";
 /// TODO(prose): shadcn's `sonner` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
+    s.rule_fn(Toast, |t, k| {
         t
             .from(LUMA, 1269, "rounded-2xl")
             .rounded_px(k.radius.xl2())
@@ -19,7 +19,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sonner` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
+    s.rule_fn(Toast, |t, k| {
         t
             .from(LUMA, 1269, "rounded-2xl")
             .rounded_px(k.radius.xl2())

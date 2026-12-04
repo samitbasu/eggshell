@@ -34,10 +34,10 @@ fn base_text() -> TextStyle {
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.styled(
         |style| {
-            style.sheet.as_base().rule(Chip, |t, _| {
+            style.sheet.as_base().rule(Chip, |t| {
                 t.w_px(100.0).h_px(30.0).hover(|p| p.bg(Color32::RED))
             });
-            style.sheet.as_app().rule(Chip, |t, _| t.w_px(80.0));
+            style.sheet.as_app().rule(Chip, |t| t.w_px(80.0));
         },
         |b| {
             b.div_id(

@@ -13,7 +13,7 @@ const RHEA: &str = "registry/styles/style-rhea.css";
 /// TODO(prose): shadcn's `radio-group` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(RHEA, 38, "grid")
             .grid()
@@ -22,7 +22,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RADIO_GROUP, 14, "w-full")
             .w_full()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -52,33 +52,33 @@ pub(crate) fn light(s: &mut Sheet) {
             .border(1.0)
         // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
     });
-    s.rule_when(Item, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 42, "data-checked:bg-primary")
             .bg(k.primary)
             .from(RHEA, 42, "data-checked:text-primary-foreground")
             .text(k.primary_foreground)
     });
-    s.rule_when(Item, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 42, "aria-invalid:border-destructive")
             .border_color(k.destructive)
             .from(RHEA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
             .ring(3.0, k.destructive.gamma_multiply(0.2))
     });
-    s.rule_when(Item, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
         t
             .from(RHEA, 42, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
             .from(RHEA, 42, "group-has-[:focus-visible]/field-label:border-transparent")
             .focus(|p| p.border_color(Color32::TRANSPARENT))
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(RADIO_GROUP, 28, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(RHEA, 50, "flex")
             .flex()
@@ -89,7 +89,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 50, "justify-center")
             .justify_center()
     });
-    s.replace(IndicatorIcon, |t, k| {
+    s.replace_fn(IndicatorIcon, |t, k| {
         t
             .from(RHEA, 54, "bg-primary-foreground")
             .bg(k.primary_foreground)
@@ -114,7 +114,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `radio-group` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(RHEA, 38, "grid")
             .grid()
@@ -123,7 +123,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RADIO_GROUP, 14, "w-full")
             .w_full()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -153,7 +153,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .border(1.0)
         // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
     });
-    s.rule_when(Item, When::always().aria(Aria::Checked), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Checked), |t, k| {
         t
             .from(RHEA, 42, "data-checked:bg-primary")
             .bg(k.primary)
@@ -162,7 +162,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 42, "dark:data-checked:bg-primary")
             .bg(k.primary)
     });
-    s.rule_when(Item, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(RHEA, 42, "aria-invalid:border-destructive")
             .border_color(k.destructive)
@@ -171,19 +171,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 42, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Item, When::always().attr("card", "true"), |t, k| {
+    s.rule_when_fn(Item, When::always().attr("card", "true"), |t, k| {
         t
             .from(RHEA, 42, "group-has-[:focus-visible]/field-label:ring-0")
             .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
             .from(RHEA, 42, "group-has-[:focus-visible]/field-label:border-transparent")
             .focus(|p| p.border_color(Color32::TRANSPARENT))
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(RADIO_GROUP, 28, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Indicator, |t, _| {
+    s.replace_fn(Indicator, |t, _| {
         t
             .from(RHEA, 50, "flex")
             .flex()
@@ -194,7 +194,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 50, "justify-center")
             .justify_center()
     });
-    s.replace(IndicatorIcon, |t, k| {
+    s.replace_fn(IndicatorIcon, |t, k| {
         t
             .from(RHEA, 54, "bg-primary-foreground")
             .bg(k.primary_foreground)

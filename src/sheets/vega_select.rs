@@ -14,12 +14,12 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `select` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
-    s.replace(Group, |t, _| {
+    s.replace_fn(Group, |t, _| {
         t
             .from(VEGA, 1044, "p-1")
             .p(1.0)
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -75,34 +75,34 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 47, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Trigger, When::always().attr("placeholder", "true"), |t, k| {
+    s.rule_when_fn(Trigger, When::always().attr("placeholder", "true"), |t, k| {
         t
             .from(VEGA, 1004, "data-placeholder:text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(VEGA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
             .ring(3.0, k.destructive.gamma_multiply(0.2))
             .from(VEGA, 1004, "aria-invalid:border-destructive")
             .border_color(k.destructive)
     });
-    s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("default")), |t, _| {
         t
             .from(VEGA, 1004, "data-[size=default]:h-9")
             .h(9.0)
     });
-    s.rule_when(Trigger, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("sm")), |t, _| {
         t
             .from(VEGA, 1004, "data-[size=sm]:h-8")
             .h(8.0)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 47, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(VEGA, 1016, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -111,7 +111,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 1020, "bg-popover")
             .bg(k.popover)
@@ -132,7 +132,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 80, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(VEGA, 1032, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -168,14 +168,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(SELECT, 127, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 127, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(SELECT, 127, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(VEGA, 1040, "pointer-events-none")
             .pointer_events_none()
@@ -192,7 +192,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 1040, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(SELECT, 140, "pointer-events-none")
             .pointer_events_none()
@@ -221,12 +221,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `select` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
-    s.replace(Group, |t, _| {
+    s.replace_fn(Group, |t, _| {
         t
             .from(VEGA, 1044, "p-1")
             .p(1.0)
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -286,12 +286,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 1004, "dark:hover:bg-input/50")
             .hover(|p| p.bg(k.input.gamma_multiply(0.5)))
     });
-    s.rule_when(Trigger, When::always().attr("placeholder", "true"), |t, k| {
+    s.rule_when_fn(Trigger, When::always().attr("placeholder", "true"), |t, k| {
         t
             .from(VEGA, 1004, "data-placeholder:text-muted-foreground")
             .text(k.muted_foreground)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Invalid), |t, k| {
         t
             .from(VEGA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
             .ring(3.0, k.destructive.gamma_multiply(0.4))
@@ -300,22 +300,22 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 1004, "dark:aria-invalid:border-destructive/50")
             .border_color(k.destructive.gamma_multiply(0.5))
     });
-    s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("default")), |t, _| {
         t
             .from(VEGA, 1004, "data-[size=default]:h-9")
             .h(9.0)
     });
-    s.rule_when(Trigger, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Trigger, When::always().size(Size("sm")), |t, _| {
         t
             .from(VEGA, 1004, "data-[size=sm]:h-8")
             .h(8.0)
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 47, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(TriggerIcon, |t, k| {
+    s.replace_fn(TriggerIcon, |t, k| {
         t
             .from(VEGA, 1016, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -324,7 +324,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 60, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 1020, "bg-popover")
             .bg(k.popover)
@@ -345,7 +345,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 80, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(VEGA, 1032, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -381,14 +381,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(SELECT, 127, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(SELECT, 127, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(SELECT, 127, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(VEGA, 1040, "pointer-events-none")
             .pointer_events_none()
@@ -405,7 +405,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 1040, "justify-center")
             .justify_center()
     });
-    s.replace(ItemIndicatorIcon, |t, _| {
+    s.replace_fn(ItemIndicatorIcon, |t, _| {
         t
             .from(SELECT, 140, "pointer-events-none")
             .pointer_events_none()

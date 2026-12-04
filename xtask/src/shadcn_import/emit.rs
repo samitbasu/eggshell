@@ -1319,9 +1319,9 @@ pub fn emit(
             let k = if calls_text.contains("k.") { "k" } else { "_" };
             let replaces = first_base && !styles_over(widget.component, &rule.part);
             let (method, when) = match (replaces, rule.when.as_str()) {
-                (true, _) => ("replace".to_owned(), String::new()),
-                (false, "When::always()") => ("rule".to_owned(), String::new()),
-                (false, when) => ("rule_when".to_owned(), format!(", {when}")),
+                (true, _) => ("replace_fn".to_owned(), String::new()),
+                (false, "When::always()") => ("rule_fn".to_owned(), String::new()),
+                (false, when) => ("rule_when_fn".to_owned(), format!(", {when}")),
             };
             let _ = write!(
                 body,

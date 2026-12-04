@@ -11,7 +11,7 @@ const TOOLTIP: &str = "registry/bases/radix/ui/tooltip.tsx";
 /// TODO(prose): shadcn's `tooltip` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(LYRA, 1352, "inline-flex")
             .flex()
@@ -66,7 +66,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tooltip` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(LYRA, 1352, "inline-flex")
             .flex()

@@ -15,7 +15,7 @@ const RHEA: &str = "registry/styles/style-rhea.css";
 /// TODO(prose): shadcn's `accordion` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -32,12 +32,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ACCORDION, 16, "flex-col")
             .flex_col()
     });
-    s.rule_when(Item, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(RHEA, 468, "data-open:bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -77,21 +77,21 @@ pub(crate) fn light(s: &mut Sheet) {
             .transition(Duration::from_millis(150))
         // registry/bases/radix/ui/accordion.tsx:45  outline-none: nothing to do
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(ACCORDION, 45, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(ACCORDION, 45, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(TriggerIcon, |t, _| {
+    s.replace_fn(TriggerIcon, |t, _| {
         t
             .from(ACCORDION, 58, "pointer-events-none")
             .pointer_events_none()
             .from(ACCORDION, 58, "shrink-0")
             .shrink_0()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 476, "px-4")
             .px(4.0)
@@ -100,7 +100,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ACCORDION, 82, "overflow-hidden")
             .overflow_hidden()
     });
-    s.replace(ContentInner, |t, _| {
+    s.replace_fn(ContentInner, |t, _| {
         t
             .from(RHEA, 480, "pt-0")
             .pt(0.0)
@@ -120,7 +120,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `accordion` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -137,12 +137,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ACCORDION, 16, "flex-col")
             .flex_col()
     });
-    s.rule_when(Item, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(RHEA, 468, "data-open:bg-muted/50")
             .bg(k.muted.gamma_multiply(0.5))
     });
-    s.replace(Trigger, |t, k| {
+    s.replace_fn(Trigger, |t, k| {
         t
             .from(REGISTRY, 24, "border-border")
             .border_color(k.border)
@@ -182,21 +182,21 @@ pub(crate) fn dark(s: &mut Sheet) {
             .transition(Duration::from_millis(150))
         // registry/bases/radix/ui/accordion.tsx:45  outline-none: nothing to do
     });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Trigger, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(ACCORDION, 45, "disabled:pointer-events-none")
             .pointer_events_none()
             .from(ACCORDION, 45, "disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(TriggerIcon, |t, _| {
+    s.replace_fn(TriggerIcon, |t, _| {
         t
             .from(ACCORDION, 58, "pointer-events-none")
             .pointer_events_none()
             .from(ACCORDION, 58, "shrink-0")
             .shrink_0()
     });
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 476, "px-4")
             .px(4.0)
@@ -205,7 +205,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ACCORDION, 82, "overflow-hidden")
             .overflow_hidden()
     });
-    s.replace(ContentInner, |t, _| {
+    s.replace_fn(ContentInner, |t, _| {
         t
             .from(RHEA, 480, "pt-0")
             .pt(0.0)

@@ -43,6 +43,7 @@
 //! panel and moves focus into it; Esc closes it and gives the focus back to
 //! the trigger. A link pressed in a panel closes it.
 
+use crate::rule::k;
 use core::time::Duration;
 
 use egui::{Painter, Pos2, Rect, Role, Shape, pos2};
@@ -116,18 +117,19 @@ const ACTIVE: [SheetKey; 2] = [
 /// (`style-rhea.css` 1003), whose links outside a panel are `px-2.5 py-1.5
 /// font-medium`; a link in the row takes the trigger's classes over these. The `focus:bg-muted`
 /// of a trigger and a link is their keyboard focus's.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Content, |t, k| {
+    sheet.rule(Part::Content, |t| {
         t.relative()
             .top(0.0)
             .mt(0.0)
             .w_auto()
-            .shadow(k.shadow_sm)
+            .shadow(k::shadow_sm)
             .flex()
             .flex_col()
     });
-    sheet.rule(Part::Trigger, |t, k| t.focus(|p| p.bg(k.muted)));
-    sheet.rule(Part::Link, |t, k| {
+    sheet.rule(Part::Trigger, |t| t.focus(|p| p.bg(k::muted)));
+    sheet.rule_fn(Part::Link, |t, k| {
         let t = t.focus(|p| p.bg(k.muted));
         match k.style {
             #[cfg(feature = "style-vega")]

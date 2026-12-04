@@ -11,7 +11,7 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `alert-dialog` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 25, "bg-popover")
             .bg(k.popover)
@@ -37,7 +37,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(VEGA, 29, "grid")
             .grid()
@@ -50,7 +50,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(VEGA, 29, "sm:group-data-[size=default]/alert-dialog-content:text-left")
             .text_left()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(ALERT_DIALOG, 88, "flex")
             .flex()
@@ -63,14 +63,14 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(ALERT_DIALOG, 88, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(VEGA, 37, "text-lg")
             .text_step(k.text.lg)
             .from(VEGA, 37, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(VEGA, 41, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -105,7 +105,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 25, "bg-popover")
             .bg(k.popover)
@@ -131,7 +131,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .w_full()
         // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
     });
-    s.replace(Header, |t, _| {
+    s.replace_fn(Header, |t, _| {
         t
             .from(VEGA, 29, "grid")
             .grid()
@@ -144,7 +144,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(VEGA, 29, "sm:group-data-[size=default]/alert-dialog-content:text-left")
             .text_left()
     });
-    s.replace(Footer, |t, _| {
+    s.replace_fn(Footer, |t, _| {
         t
             .from(ALERT_DIALOG, 88, "flex")
             .flex()
@@ -157,14 +157,14 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(ALERT_DIALOG, 88, "sm:justify-end")
             .justify_end()
     });
-    s.replace(Title, |t, k| {
+    s.replace_fn(Title, |t, k| {
         t
             .from(VEGA, 37, "text-lg")
             .text_step(k.text.lg)
             .from(VEGA, 37, "font-medium")
             .font_medium()
     });
-    s.replace(Description, |t, k| {
+    s.replace_fn(Description, |t, k| {
         t
             .from(VEGA, 41, "text-muted-foreground")
             .text(k.muted_foreground)

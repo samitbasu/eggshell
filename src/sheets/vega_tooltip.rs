@@ -11,7 +11,7 @@ const VEGA: &str = "registry/styles/style-vega.css";
 /// TODO(prose): shadcn's `tooltip` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 1381, "inline-flex")
             .flex()
@@ -66,7 +66,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tooltip` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(VEGA, 1381, "inline-flex")
             .flex()

@@ -90,7 +90,7 @@ fn driver(faded: bool) -> Driver<App> {
         style.sheet.as_app().rule_when(
             button::Part::Root,
             When::always().aria(Aria::Disabled),
-            |t, _| t.opacity(Opacity::new(0.4)),
+            |t| t.opacity(Opacity::new(0.4)),
         );
     }
     let mut d = support::driver(

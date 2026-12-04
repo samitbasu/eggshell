@@ -535,7 +535,7 @@ fn an_app_rule_changes_the_drawing() {
     style.sheet.as_app().rule_when(
         button::Part::Root,
         When::always().variant(variant::PRIMARY),
-        move |t, _| t.bg(red).rounded_px(0.0).h_px(40.0),
+        move |t| t.bg(red).rounded_px(0.0).h_px(40.0),
     );
     let mut d = harness(Theme::Light);
     d.set_style(Themed::both(Arc::new(style)));
@@ -684,7 +684,7 @@ fn an_app_rule_can_take_the_press_shift_away() {
     style
         .sheet
         .as_app()
-        .rule_when(button::Part::Root, When::always(), |t, _| {
+        .rule_when(button::Part::Root, When::always(), |t| {
             t.active(|p| p.translate_y(0.0))
         });
     let mut d = harness(Theme::Light);

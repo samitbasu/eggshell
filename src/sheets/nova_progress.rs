@@ -10,7 +10,7 @@ const PROGRESS: &str = "registry/bases/radix/ui/progress.tsx";
 /// TODO(prose): shadcn's `progress` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(NOVA, 948, "bg-muted")
             .bg(k.muted)
@@ -34,7 +34,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `progress` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(NOVA, 948, "bg-muted")
             .bg(k.muted)

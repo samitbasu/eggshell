@@ -10,7 +10,7 @@ const MIRA: &str = "registry/styles/style-mira.css";
 /// TODO(prose): shadcn's `card` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(MIRA, 245, "ring-foreground/10 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.1))
@@ -40,7 +40,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(MIRA, 245, "ring-foreground/10 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.1))

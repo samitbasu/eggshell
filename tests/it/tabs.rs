@@ -480,13 +480,13 @@ mod look {
         style
             .sheet
             .as_app()
-            .rule(tabs::Part::List, |t, _| t.bg(TRACK))
+            .rule(tabs::Part::List, |t| t.bg(TRACK))
             .rule_when(
                 tabs::Part::Trigger,
                 When::always().aria(Aria::Selected),
-                |t, _| t.bg(CHOSEN),
+                |t| t.bg(CHOSEN),
             )
-            .rule(tabs::Part::Root, |t, _| t.gap(5.0));
+            .rule(tabs::Part::Root, |t| t.gap(5.0));
     }
 
     #[test]

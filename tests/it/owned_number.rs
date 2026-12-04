@@ -847,7 +847,7 @@ fn an_app_rule_restyles_a_sliders_range() {
             style
                 .sheet
                 .as_app()
-                .rule(eggshell_ui::owned::slider::Part::Range, |t, _| {
+                .rule(eggshell_ui::owned::slider::Part::Range, |t| {
                     t.bg(egui::Color32::RED)
                 });
         },
@@ -875,7 +875,7 @@ fn an_app_rule_restyles_a_disabled_sliders_thumb() {
             style.sheet.as_app().rule_when(
                 eggshell_ui::owned::slider::Part::Thumb,
                 eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Disabled),
-                |t, _| t.bg(egui::Color32::RED),
+                |t| t.bg(egui::Color32::RED),
             );
         },
     )))

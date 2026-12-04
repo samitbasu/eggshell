@@ -364,8 +364,8 @@ fn an_icon_cell_has_the_styled_icon_gap_label_and_the_cells_text_colour() {
                 style
                     .sheet
                     .as_app()
-                    .rule(tabs::Part::List, |t, _| t.gap_x_px(3.0))
-                    .rule(tabs::Part::Trigger, |t, _| {
+                    .rule(tabs::Part::List, |t| t.gap_x_px(3.0))
+                    .rule(tabs::Part::Trigger, |t| {
                         t.gap_px(7.0)
                             .descendants(eggshell_ui::Match::glyph(), |g| g.size_px(18.0))
                     });
@@ -419,7 +419,7 @@ fn an_icon_follows_the_hover_colour_and_clicking_the_cell_chooses_it() {
             style.sheet.rule_when(
                 tabs::Part::Trigger,
                 When::always().not_aria(Aria::Selected),
-                |t, _| t.hover(|p| p.text(Color32::from_rgb(200, 30, 30))),
+                |t| t.hover(|p| p.text(Color32::from_rgb(200, 30, 30))),
             );
         },
         icon_cells,
@@ -608,14 +608,14 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
                 style.sheet.as_app().rule_when(
                     eggshell_ui::owned::button::Part::Root,
                     eggshell_ui::sheet::When::always(),
-                    |t, _| t.role(spec(21.0)),
+                    |t| t.role(spec(21.0)),
                 );
                 style
                     .sheet
-                    .rule(tabs::Part::Trigger, |t, _| t.role(spec(17.0)));
+                    .rule(tabs::Part::Trigger, |t| t.role(spec(17.0)));
                 style
                     .sheet
-                    .rule(eggshell_ui::owned::select::Part::Trigger, |t, _| {
+                    .rule(eggshell_ui::owned::select::Part::Trigger, |t| {
                         t.role(spec(19.0))
                     });
                 let mut checkbox = style.checkbox.clone();
@@ -1079,12 +1079,12 @@ fn the_selected_cell_draws_its_own_weight_and_the_others_keep_the_base() {
                 };
                 style
                     .sheet
-                    .rule(tabs::Part::Trigger, move |t, _| t.role(text.clone()));
+                    .rule(tabs::Part::Trigger, move |t| t.role(text.clone()));
                 if let Some(weight) = selected_weight {
                     style.sheet.rule_when(
                         tabs::Part::Trigger,
                         When::always().aria(Aria::Selected),
-                        move |t, _| t.font_weight(weight),
+                        move |t| t.font_weight(weight),
                     );
                 }
             },

@@ -187,6 +187,27 @@ impl Tw {
         self
     }
 
+    /// [`from`](Self::from) with a source already made: a recorded rule's.
+    pub(crate) fn sourced_from(mut self, source: Source) -> Self {
+        self.origins.get_or_insert_with(Box::default).1 = Some(source);
+        self
+    }
+
+    /// `set` run on these classes as if called at `at`: a recorded rule's
+    /// setting, replayed where no `from` covers it.
+    pub(crate) fn noted_at(mut self, at: Source, set: impl FnOnce(Self) -> Self) -> Self {
+        let had = self.origins.is_some();
+        self.origins.get_or_insert_with(Box::default).1 = Some(at);
+        let mut set = set(self);
+        if let Some(origins) = &mut set.origins {
+            origins.1 = None;
+            if !had && origins.0.is_empty() {
+                set.origins = None;
+            }
+        }
+        set
+    }
+
     /// Notes each of `properties` the caller set.
     #[track_caller]
     pub(super) fn note_all(&mut self, properties: impl IntoIterator<Item = Property>) {

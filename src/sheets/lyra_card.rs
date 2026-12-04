@@ -12,7 +12,7 @@ const LYRA: &str = "registry/styles/style-lyra.css";
 /// TODO(prose): shadcn's `card` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(LYRA, 233, "ring-foreground/10 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.1))
@@ -31,7 +31,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(CARD, 13, "flex-col")
             .flex_col()
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(LYRA, 233, "data-[size=sm]:has-data-[slot=card-footer]:pb-0")
             .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
@@ -49,7 +49,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
+    s.replace_fn(Root, |t, k| {
         t
             .from(LYRA, 233, "ring-foreground/10 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.1))
@@ -68,7 +68,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(CARD, 13, "flex-col")
             .flex_col()
     });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
+    s.rule_when_fn(Root, When::always().size(Size("sm")), |t, _| {
         t
             .from(LYRA, 233, "data-[size=sm]:has-data-[slot=card-footer]:pb-0")
             .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))

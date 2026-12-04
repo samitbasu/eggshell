@@ -10,7 +10,7 @@ const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
 /// TODO(prose): shadcn's `popover` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 927, "bg-popover")
             .bg(k.popover)
@@ -55,7 +55,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MIRA, 927, "bg-popover")
             .bg(k.popover)

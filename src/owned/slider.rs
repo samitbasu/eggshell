@@ -157,6 +157,7 @@ impl crate::sheet::Part for Part {
 /// slider does not fade at its root, as eggshell fades shape by shape (#479)
 /// and the thumb would show the track through it; its parts draw opaque
 /// blends instead (#40).
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::contract::States;
     use crate::sheet::When;
@@ -166,16 +167,16 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
         States::still(Colors { fill, border, text }, k.background).disabled
     };
     let clear = Color32::TRANSPARENT;
-    sheet.rule_when(Part::Root, disabled(), |t, _| {
+    sheet.rule_when(Part::Root, disabled(), |t| {
         t.opacity(crate::Opacity::new(1.0))
     });
-    sheet.rule_when(Part::Track, disabled(), move |t, k| {
+    sheet.rule_when_fn(Part::Track, disabled(), move |t, k| {
         t.bg(faded(k, k.input, clear, k.foreground).fill)
     });
-    sheet.rule_when(Part::Range, disabled(), move |t, k| {
+    sheet.rule_when_fn(Part::Range, disabled(), move |t, k| {
         t.bg(faded(k, k.primary, clear, k.primary_foreground).fill)
     });
-    sheet.rule_when(Part::Thumb, disabled(), move |t, k| {
+    sheet.rule_when_fn(Part::Thumb, disabled(), move |t, k| {
         let thumb = faded(k, Color32::WHITE, k.primary, k.foreground);
         t.bg(thumb.fill).border_color(thumb.border)
     });

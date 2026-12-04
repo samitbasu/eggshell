@@ -12,7 +12,7 @@ const RHEA: &str = "registry/styles/style-rhea.css";
 /// TODO(prose): shadcn's `dropdown-menu` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 790, "ring-foreground/5 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.05))
@@ -33,7 +33,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(RHEA, 798, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -67,7 +67,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(RHEA, 798, "data-[variant=destructive]:text-destructive")
             .text(k.destructive)
@@ -78,19 +78,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 798, "data-[variant=destructive]:*:[svg]:text-destructive")
             .children(Match::glyph(), |t| t.text(k.destructive))
     });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 798, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(CheckboxItem, |t, k| {
+    s.replace_fn(CheckboxItem, |t, k| {
         t
             .from(RHEA, 802, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -126,19 +126,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 802, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(RHEA, 810, "absolute")
             .absolute()
@@ -165,7 +165,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 156, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(RadioItem, |t, k| {
+    s.replace_fn(RadioItem, |t, k| {
         t
             .from(RHEA, 806, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -201,19 +201,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 806, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(RHEA, 814, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -224,12 +224,12 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 814, "text-xs")
             .text_step(k.text.xs)
     });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 814, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(RHEA, 818, "bg-border/50")
             .bg(k.border.gamma_multiply(0.5))
@@ -240,7 +240,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 818, "h-px")
             .h(0.25)
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(RHEA, 822, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -251,7 +251,7 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(RHEA, 822, "tracking-widest")
             .tracking(Tracking::em(0.1))
     });
-    s.replace(SubTrigger, |t, k| {
+    s.replace_fn(SubTrigger, |t, k| {
         t
             .from(RHEA, 826, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -283,19 +283,19 @@ pub(crate) fn light(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(RHEA, 826, "data-open:bg-accent")
             .bg(k.accent)
             .from(RHEA, 826, "data-open:text-accent-foreground")
             .text(k.accent_foreground)
     });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 826, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(SubContent, |t, k| {
+    s.replace_fn(SubContent, |t, k| {
         t
             .from(RHEA, 830, "ring-foreground/5 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.05))
@@ -357,7 +357,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(RHEA, 790, "ring-foreground/5 ring-1 dark:ring-foreground/10")
             .ring(1.0, k.foreground.gamma_multiply(0.1))
@@ -378,7 +378,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
             .overflow_x_hidden()
     });
-    s.replace(Item, |t, k| {
+    s.replace_fn(Item, |t, k| {
         t
             .from(RHEA, 798, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -412,7 +412,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
+    s.rule_when_fn(Item, When::always().variant(Variant("destructive")), |t, k| {
         t
             .from(RHEA, 798, "data-[variant=destructive]:text-destructive")
             .text(k.destructive)
@@ -425,19 +425,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 798, "dark:data-[variant=destructive]:focus:bg-destructive/20")
             .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
     });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Item, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 798, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(Item, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(CheckboxItem, |t, k| {
+    s.replace_fn(CheckboxItem, |t, k| {
         t
             .from(RHEA, 802, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -473,19 +473,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 802, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(ItemIndicator, |t, _| {
+    s.replace_fn(ItemIndicator, |t, _| {
         t
             .from(RHEA, 810, "absolute")
             .absolute()
@@ -512,7 +512,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 156, "pointer-events-none")
             .pointer_events_none()
     });
-    s.replace(RadioItem, |t, k| {
+    s.replace_fn(RadioItem, |t, k| {
         t
             .from(RHEA, 806, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -548,19 +548,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 806, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
+    s.rule_when_fn(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
         t
             .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
             .pointer_events_none()
             .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
             .opacity(Opacity::new(0.5))
     });
-    s.replace(Label, |t, k| {
+    s.replace_fn(Label, |t, k| {
         t
             .from(RHEA, 814, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -571,12 +571,12 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 814, "text-xs")
             .text_step(k.text.xs)
     });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(Label, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 814, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(Separator, |t, k| {
+    s.replace_fn(Separator, |t, k| {
         t
             .from(RHEA, 818, "bg-border/50")
             .bg(k.border.gamma_multiply(0.5))
@@ -587,7 +587,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 818, "h-px")
             .h(0.25)
     });
-    s.replace(Shortcut, |t, k| {
+    s.replace_fn(Shortcut, |t, k| {
         t
             .from(RHEA, 822, "text-muted-foreground")
             .text(k.muted_foreground)
@@ -598,7 +598,7 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(RHEA, 822, "tracking-widest")
             .tracking(Tracking::em(0.1))
     });
-    s.replace(SubTrigger, |t, k| {
+    s.replace_fn(SubTrigger, |t, k| {
         t
             .from(RHEA, 826, "focus:bg-accent")
             .highlighted(|p| p.bg(k.accent))
@@ -630,19 +630,19 @@ pub(crate) fn dark(s: &mut Sheet) {
             .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
             .descendants(Match::glyph(), |t| t.shrink_0())
     });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
+    s.rule_when_fn(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
         t
             .from(RHEA, 826, "data-open:bg-accent")
             .bg(k.accent)
             .from(RHEA, 826, "data-open:text-accent-foreground")
             .text(k.accent_foreground)
     });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
+    s.rule_when_fn(SubTrigger, When::always().attr("inset", "true"), |t, _| {
         t
             .from(RHEA, 826, "data-inset:pl-7")
             .pl(7.0)
     });
-    s.replace(SubContent, |t, k| {
+    s.replace_fn(SubContent, |t, k| {
         t
             .from(RHEA, 830, "ring-foreground/5 ring-1 dark:ring-foreground/10")
             .ring(1.0, k.foreground.gamma_multiply(0.1))

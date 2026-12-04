@@ -9,7 +9,7 @@ const SPINNER: &str = "registry/bases/radix/ui/spinner.tsx";
 /// TODO(prose): shadcn's `spinner` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use spinner::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(SPINNER, 16, "size-4")
             .size(4.0)
@@ -20,7 +20,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `spinner` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use spinner::Part::*;
-    s.replace(Root, |t, _| {
+    s.replace_fn(Root, |t, _| {
         t
             .from(SPINNER, 16, "size-4")
             .size(4.0)

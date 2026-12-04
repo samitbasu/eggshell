@@ -2,6 +2,7 @@
 //! layer's win, and where the rules of the containers above come in.
 
 use eggshell_ui::contract::Variant;
+use eggshell_ui::rule::k;
 use eggshell_ui::sheet::{Key, Part, When};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Aria, Builder, Icon, Match, Problem, TextSpec, TextStyle, Weight, icons, tw};
@@ -58,14 +59,12 @@ fn chevron() -> Icon {
 fn chip_rules(style: &mut eggshell_ui::Style) {
     style
         .sheet
-        .rule(Chip::Root, |t, _| t.w_px(100.0).h_px(30.0))
-        .rule_when(Chip::Root, When::always().variant(WIDE), |t, _| {
-            t.w_px(160.0)
-        })
-        .rule_when(Chip::Root, When::always().aria(Aria::Invalid), |t, _| {
+        .rule(Chip::Root, |t| t.w_px(100.0).h_px(30.0))
+        .rule_when(Chip::Root, When::always().variant(WIDE), |t| t.w_px(160.0))
+        .rule_when(Chip::Root, When::always().aria(Aria::Invalid), |t| {
             t.h_px(36.0)
         })
-        .rule(Chip::Icon, |t, _| t.size_px(16.0));
+        .rule(Chip::Icon, |t| t.size_px(16.0));
 }
 
 fn parts(b: &mut Builder<'_, '_, ()>, _: &()) {
@@ -156,11 +155,11 @@ fn a_part_declares_its_slot_for_the_rules_that_match_one() {
 fn layers(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.styled(
         |style| {
-            style.sheet.as_app().rule(Chip::Root, |t, _| t.w_px(80.0));
+            style.sheet.as_app().rule(Chip::Root, |t| t.w_px(80.0));
             style
                 .sheet
                 .as_base()
-                .rule(Chip::Root, |t, _| t.w_px(100.0).h_px(30.0));
+                .rule(Chip::Root, |t| t.w_px(100.0).h_px(30.0));
         },
         |b| {
             let root = b.part(Chip::Root, &[], tw());
@@ -183,9 +182,7 @@ fn replaced(b: &mut Builder<'_, '_, ()>, _: &()) {
             style
                 .sheet
                 .as_app()
-                .replace_when(Chip::Root, When::always().variant(WIDE), |t, _| {
-                    t.h_px(44.0)
-                });
+                .replace_when(Chip::Root, When::always().variant(WIDE), |t| t.h_px(44.0));
         },
         |b| {
             let wide = b.part(Chip::Root, &[Key::Variant(WIDE)], tw());
@@ -226,11 +223,11 @@ fn a_variant_the_sheet_leaves_out_is_reported_and_drawn_without_it() {
 fn negated(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.styled(
         |style| {
-            style.sheet.rule_when(
-                Chip::Root,
-                When::always().not_aria(Aria::HasPopup),
-                |t, _| t.w_px(70.0).h_px(20.0),
-            );
+            style
+                .sheet
+                .rule_when(Chip::Root, When::always().not_aria(Aria::HasPopup), |t| {
+                    t.w_px(70.0).h_px(20.0)
+                });
         },
         |b| {
             let free = b.part(Chip::Root, &[], tw());
@@ -268,7 +265,7 @@ fn by_token(b: &mut Builder<'_, '_, ()>, _: &()) {
         |style| {
             style
                 .sheet
-                .rule(Chip::Root, |t, k| t.w_px(k.control_height()).h_px(10.0));
+                .rule(Chip::Root, |t| t.w_px(k::control_height).h_px(10.0));
         },
         |b| {
             let before = b.part(Chip::Root, &[], tw());
@@ -308,4 +305,67 @@ fn the_preset_fills_the_shadow_scale() {
     assert!(tokens.shadow_lg.offset[1] > tokens.shadow_md.offset[1]);
     assert!(tokens.shadow_xl.offset[1] > tokens.shadow_lg.offset[1]);
     assert!(tokens.shadow_2xl.blur > tokens.shadow_xl.blur);
+}
+
+static COUNTED_RUNS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// An app rule whose closure body counts its runs: it runs only when a build
+/// resolves the part again.
+#[allow(deprecated, reason = "a closure body is what counts the runs")]
+fn counting_style() -> eggshell_ui::SharedStyle {
+    eggshell_ui::SharedStyle::new(support::shadcn_with(|style| {
+        style.sheet.as_app().rule_fn(Chip::Root, |t, _| {
+            COUNTED_RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            t.h_px(30.0)
+        });
+    }))
+}
+
+fn scoped_data(b: &mut Builder<'_, '_, ()>, _: &()) {
+    b.styled(
+        |style| {
+            style.sheet.rule(Chip::Root, |t| t.w_px(80.0));
+        },
+        |b| {
+            let root = b.part(Chip::Root, &[], tw());
+            b.div_id("root", root, |_| {});
+        },
+    );
+}
+
+#[allow(deprecated, reason = "the closure form is what data is compared with")]
+fn scoped_closure(b: &mut Builder<'_, '_, ()>, _: &()) {
+    b.styled(
+        |style| {
+            style.sheet.rule_fn(Chip::Root, |t, _| t.w_px(80.0));
+        },
+        |b| {
+            let root = b.part(Chip::Root, &[], tw());
+            b.div_id("root", root, |_| {});
+        },
+    );
+}
+
+/// The counting rule's runs over frames 3 to 12 of `view`, and the size of
+/// its root.
+fn runs_over_frames(view: fn(&mut Builder<'_, '_, ()>, &())) -> (usize, usize, (f32, f32)) {
+    let mut d = support::driver(vec2(300.0, 200.0), base_text(), (), view)
+        .style(&counting_style())
+        .build();
+    d.frames(2);
+    let before = COUNTED_RUNS.load(std::sync::atomic::Ordering::Relaxed);
+    d.frames(10);
+    let after = COUNTED_RUNS.load(std::sync::atomic::Ordering::Relaxed);
+    (before, after - before, size_of(&d, "\"root\""))
+}
+
+#[test]
+fn a_scope_writing_the_same_data_rule_each_frame_resolves_its_parts_once() {
+    let (warmup, data_runs, size) = runs_over_frames(scoped_data);
+    assert!(warmup > 0, "precondition: the counting rule runs on a miss");
+    assert_eq!(size, (80.0, 30.0), "precondition: both rules apply");
+    assert_eq!(data_runs, 0, "no part resolved again after frame 2");
+    let (_, closure_runs, size) = runs_over_frames(scoped_closure);
+    assert_eq!(size, (80.0, 30.0));
+    assert!(closure_runs >= 10, "a closure scope resolves every frame");
 }

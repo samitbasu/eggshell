@@ -179,7 +179,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
     style
         .sheet
         .as_app()
-        .rule(eggshell_ui::owned::input::Part::Root, move |t, _| {
+        .rule(eggshell_ui::owned::input::Part::Root, move |t| {
             t.bg(c(10))
                 .border(3.0)
                 .border_color(c(20))
@@ -225,7 +225,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
 fn the_input_frame_is_drawn_from_the_sheets_rule() {
     use eggshell_ui::owned::input;
     let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    style.sheet.as_app().rule(input::Part::Root, |t, _| {
+    style.sheet.as_app().rule(input::Part::Root, |t| {
         t.bg(Color32::from_rgb(1, 2, 3))
             .border_color(Color32::from_rgb(4, 5, 6))
     });

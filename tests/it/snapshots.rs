@@ -2762,7 +2762,7 @@ mod tooltip_candidates {
         );
         style
             .sheet
-            .rule(eggshell_ui::owned::tooltip::Part::Content, move |t, _| {
+            .rule(eggshell_ui::owned::tooltip::Part::Content, move |t| {
                 t.bg(fill)
                     .border(1.0)
                     .border_color(border)

@@ -10,7 +10,7 @@ const MAIA: &str = "registry/styles/style-maia.css";
 /// TODO(prose): shadcn's `hover-card` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MAIA, 670, "ring-foreground/5 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.05))
@@ -49,7 +49,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.replace(Content, |t, k| {
+    s.replace_fn(Content, |t, k| {
         t
             .from(MAIA, 670, "ring-foreground/5 ring-1")
             .ring(1.0, k.foreground.gamma_multiply(0.05))

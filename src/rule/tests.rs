@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use egui::{Color32, FontFamily};
 
-use super::value::{ColorOp, ColorToken, Shared, k};
+use super::value::{ColorOp, ColorToken, Shared, Spec, k};
 use super::*;
 use crate::theme::ShadcnStyle;
 use crate::tw::tw;
@@ -406,21 +406,21 @@ fn a_literal_and_the_token_it_equals_are_different_rules() {
     let token = Rule::record(|t| t.bg(k::ring));
     assert_ne!(literal, token);
     assert_eq!(
-        format!("{:?}", literal.apply(tw(), &k)),
-        format!("{:?}", token.apply(tw(), &k)),
+        without_locations(format!("{:?}", literal.apply(tw(), &k))),
+        without_locations(format!("{:?}", token.apply(tw(), &k))),
         "precondition: they give the same now"
     );
 }
 
 #[test]
 fn a_static_value_equals_and_hashes_as_a_recorded_one() {
-    const HALF_INPUT: Value<Color32> = Value::Op(Shared::Static(&ColorOp::Alpha(
-        Value::Token(ColorToken::Input),
+    const HALF_INPUT: Value<Color32> = Value(Spec::Op(Shared::Static(&ColorOp::Alpha(
+        Value::token(ColorToken::Input),
         F32(0.5),
-    )));
+    ))));
     let recorded = k::input.gamma_multiply(0.5);
     assert!(
-        matches!(recorded, Value::Op(Shared::Owned(_))),
+        matches!(recorded.0, Spec::Op(Shared::Owned(_))),
         "precondition"
     );
     assert_eq!(HALF_INPUT, recorded);
@@ -438,4 +438,18 @@ fn floats_compare_by_their_bits() {
         Rule::record(|t| t.p(f32::NAN)),
         "a NaN rule equals itself"
     );
+}
+
+#[test]
+fn where_a_rule_was_written_is_not_part_of_it() {
+    let one = Rule::record(|t| t.p(2.0).descendants(Match::glyph(), |t| t.size(4.0)));
+    let other = Rule::record(|t| {
+        t.from("registry/styles/style-vega.css", 3, "p-2")
+            .p(2.0)
+            .descendants(Match::glyph(), |t| t.size(4.0))
+    });
+    #[cfg(debug_assertions)]
+    assert_ne!(one.body.sources, other.body.sources, "precondition");
+    assert_eq!(one, other);
+    assert_eq!(one.content_hash(), other.content_hash());
 }

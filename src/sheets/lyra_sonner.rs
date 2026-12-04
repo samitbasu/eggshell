@@ -9,7 +9,7 @@ const LYRA: &str = "registry/styles/style-lyra.css";
 /// TODO(prose): shadcn's `sonner` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, _| {
+    s.rule_fn(Toast, |t, _| {
         t
             .from(LYRA, 1221, "rounded-none")
             .rounded_px(0.0)
@@ -19,7 +19,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sonner` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, _| {
+    s.rule_fn(Toast, |t, _| {
         t
             .from(LYRA, 1221, "rounded-none")
             .rounded_px(0.0)

@@ -80,8 +80,9 @@ const TONES: [(Variant, ToneColor); 3] = [
 /// [`WARNING`](variant::WARNING) are the destructive look in their tone's
 /// colour: the text and icon in the tone, the description at 90%, the card's
 /// fill and the normal border.
+#[allow(deprecated, reason = "converted in #571")]
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Root, |t, k| {
+    sheet.rule_fn(Part::Root, |t, k| {
         // `translate-y-*` has no rest-state class; a top margin moves the
         // icon as far, as nothing grows from it.
         let (nudge, icon) = match k.style {
@@ -105,7 +106,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         })
         .children(Match::glyph(), |t| t.row_span(2).size(icon).mt(nudge))
     });
-    sheet.rule(Part::Root, |t, k| match k.style {
+    sheet.rule_fn(Part::Root, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -121,7 +122,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
-    sheet.rule(Part::Description, |t, k| match k.style {
+    sheet.rule_fn(Part::Description, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -137,7 +138,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
-    sheet.rule(Part::Action, |t, k| match k.style {
+    sheet.rule_fn(Part::Action, |t, k| match k.style {
         #[cfg(feature = "style-vega")]
         ShadcnStyle::Vega => t,
         #[cfg(feature = "style-nova")]
@@ -154,7 +155,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         ShadcnStyle::Rhea => t,
     });
     for (tone, color) in TONES {
-        sheet.rule_when(Part::Root, When::always().variant(tone), move |t, k| {
+        sheet.rule_when_fn(Part::Root, When::always().variant(tone), move |t, k| {
             let tone = color(k);
             t.text(tone)
                 .bg(k.card)
