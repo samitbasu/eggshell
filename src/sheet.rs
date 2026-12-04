@@ -527,7 +527,7 @@ impl Sheet {
                 self.under.push(shared);
             }
         }
-        Arc::get_mut(&mut self.rules).expect("a fresh map is not shared")
+        Arc::make_mut(&mut self.rules)
     }
 
     /// Copies the maps under this sheet's into it, so that a rule can be
