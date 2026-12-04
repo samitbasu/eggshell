@@ -78,6 +78,8 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
             ShadcnStyle::Lyra => 3.0,
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => 2.5,
+            #[cfg(feature = "style-luma")]
+            ShadcnStyle::Luma => 3.0,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => 3.0,
         };
@@ -97,6 +99,8 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
             let size = 0.625 * k.text.base.size;
             t.text_size(size, 1.5 * size)
         }
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });

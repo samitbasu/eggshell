@@ -775,6 +775,8 @@ fn row<'f>(b: &mut B<'_, 'f>, name: &str, control: impl FnOnce(&mut B<'_, 'f>)) 
 
 const CONTROL_COLUMN: f32 = 170.0;
 
+const ICONS_COLUMN: f32 = 180.0;
+
 /// [`row`] with the control's column `width` points wide.
 fn row_of<'f>(b: &mut B<'_, 'f>, name: &str, width: f32, control: impl FnOnce(&mut B<'_, 'f>)) {
     b.div(tw().flex().items_center().gap(4.0), |b| {
@@ -929,7 +931,9 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
             .tooltip("The units every reading is shown in")
             .on_change(|s: &mut State, unit| s.unit = unit);
         });
-        row(b, "segmented, icons", |b| {
+        // Luma's `px-3 gap-2` cells hold Geist's "Light" and "Dark" 2 pt
+        // wider than the control column.
+        row_of(b, "segmented, icons", ICONS_COLUMN, |b| {
             let (sun, moon) = (
                 glyphs::icon(b.ctx(), Glyph::Sun),
                 glyphs::icon(b.ctx(), Glyph::Moon),
