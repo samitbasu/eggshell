@@ -25,7 +25,7 @@ use registry::Style;
 use source::{Class, Origin, Sources};
 
 /// The components of the spike, by their registry file name.
-const COMPONENTS: [&str; 34] = [
+const COMPONENTS: [&str; 35] = [
     "accordion",
     "alert",
     "alert-dialog",
@@ -66,7 +66,7 @@ const COMPONENTS: [&str; 34] = [
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
 /// their shadcn variants and sizes: shadcn's `default` button is eggshell's
 /// `primary`, and a button that names no variant is `secondary`.
-const WIDGETS: [emit::Widget; 33] = [
+const WIDGETS: [emit::Widget; 34] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
