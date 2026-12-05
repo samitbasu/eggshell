@@ -749,9 +749,10 @@ fn a_slow_phone_drag_moves_the_content_evenly() {
     );
 }
 
-/// The content follows the finger as egui reports it to within half a
-/// point, and so to within what the report cannot say, a frame behind as
-/// layout is: smoothing it never drifts.
+/// The content follows the finger as egui reports it to within a point and
+/// a half, the leeway it has to lead a move by two frames, and so to within
+/// that of what the report cannot say, a frame behind as layout is:
+/// smoothing it never drifts.
 #[test]
 fn a_slow_phone_drag_keeps_the_content_by_the_finger() {
     let replay = replay(PHONE_DOWN, &PHONE_DRAG, PHONE_UP);
@@ -759,7 +760,7 @@ fn a_slow_phone_drag_keeps_the_content_by_the_finger() {
     for (at, &laid) in replay.laid.iter().enumerate().skip(1) {
         let finger = reported_finger(at - 1);
         assert!(
-            (laid - finger).abs() <= 0.5 + pixel / 2.0 + 1e-3,
+            (laid - finger).abs() <= 1.5 + pixel / 2.0 + 1e-3,
             "move {at}: the finger moved the content {finger}, laid out at {laid}"
         );
     }
@@ -794,7 +795,7 @@ fn letting_go_of_a_slow_drag_coasts_on_from_where_it_was_drawn() {
 /// the content where it was drawn, rather than where egui had it.
 #[test]
 fn letting_go_of_a_finger_at_rest_leaves_the_content_where_it_was_drawn() {
-    let moves = steady_slow_drag(41);
+    let moves = steady_slow_drag(42);
     let &(last, y) = moves.last().expect("moves");
     let replay = replay(PHONE_DOWN, &moves, (last + 200, y));
     // Layout runs a frame behind egui: the release's frame draws the last move.
@@ -820,4 +821,197 @@ fn a_tap_on_a_button_in_a_scroll_container_clicks_it() {
     h.run_steps(4);
     assert_eq!(h.state().app.clicks, 1);
     assert_eq!(offset(&h), 0.0, "a tap scrolls nothing");
+}
+
+/// A finger that goes down at `down` at time 0 and moves to each of
+/// `touches`, (milliseconds, y in points), replayed on frames at `frames`
+/// milliseconds as eframe runs one on each animation frame: each frame takes
+/// the moves that came since the last. The offset each frame laid out at.
+fn replay_on_frames(down: f32, touches: &[(f64, f32)], frames: &[f64]) -> Vec<f32> {
+    drag_on_frames(down, touches, frames)
+        .into_iter()
+        .map(|(laid, _)| laid)
+        .collect()
+}
+
+/// [`replay_on_frames`], with whether each frame asked for another.
+fn drag_on_frames(down: f32, touches: &[(f64, f32)], frames: &[f64]) -> Vec<(f32, bool)> {
+    let mut h = support::harness_at(
+        vec2(430.0, 740.0),
+        PHONE_PPP,
+        base(),
+        App {
+            start: Start::Background,
+            text: String::new(),
+            value: 50.0,
+            clicks: 0,
+        },
+        phone_view,
+    );
+    h.run_steps(4);
+    let tap = Pos2::new(200.0, 300.0);
+    finger_down(&mut h, tap);
+    finger_up(&mut h, tap);
+    h.run_steps(4);
+    assert_eq!(offset(&h), 0.0, "precondition: at the top");
+    let start = 10.0;
+    let pos = |y: f32| Pos2::new(200.0, PHONE_MIRROR - y);
+    let down = pos(down);
+    h.input_mut().time = Some(start);
+    frame(
+        &mut h,
+        [primary(down, true), touch_event(TouchPhase::Start, down)],
+    );
+    let mut touches = touches.iter().peekable();
+    let mut laid = Vec::new();
+    for &at in frames {
+        let mut events = Vec::new();
+        while let Some(&&(ms, y)) = touches.peek()
+            && ms <= at
+        {
+            events.extend([
+                Event::PointerMoved(pos(y)),
+                touch_event(TouchPhase::Move, pos(y)),
+            ]);
+            touches.next();
+        }
+        h.input_mut().time = Some(start + at / 1000.0);
+        frame(&mut h, events);
+        laid.push((offset(&h), h.ctx.has_requested_repaint()));
+    }
+    laid
+}
+
+const FRAME_MS: f64 = 1000.0 / 60.0;
+
+/// A finger at `speed` points a frame from `y`, moving at each frame's
+/// time up to `until` milliseconds, then still, as eframe reports it: whole
+/// points.
+fn steady_finger(y: f64, speed: f64, until: f64) -> Vec<(f64, f32)> {
+    (1..)
+        .map(|frame| f64::from(frame) * FRAME_MS)
+        .take_while(|&at| at <= until)
+        .map(|at| (at, (y + speed * at / FRAME_MS).floor() as f32))
+        .collect()
+}
+
+/// Animation frames, from `from` milliseconds to `to`, out of phase with
+/// the moves by `phase`.
+fn animation_frames(from: f64, to: f64, phase: f64) -> Vec<f64> {
+    (0..)
+        .map(|frame| from + f64::from(frame) * FRAME_MS + phase)
+        .take_while(|&at| at <= to)
+        .collect()
+}
+
+/// The iPhone's drag on the browser's animation frames, which drift
+/// against its moves: a frame without a move, then one with two, draws the
+/// content still and then two steps at once, unless the frame between
+/// leads the last move along the finger's line.
+#[test]
+fn a_phone_drag_on_its_animation_frames_moves_the_content_evenly() {
+    let touches: Vec<(f64, f32)> = PHONE_DRAG[..71]
+        .iter()
+        .map(|&(ms, y)| (f64::from(ms), f32::from(y)))
+        .collect();
+    let frames = animation_frames(30.0, 1216.0, 0.3);
+    let per_frame: Vec<usize> = frames
+        .windows(2)
+        .map(|pair| {
+            touches
+                .iter()
+                .filter(|&&(ms, _)| pair[0] < ms && ms <= pair[1])
+                .count()
+        })
+        .collect();
+    assert!(
+        per_frame.contains(&0) && per_frame.contains(&2),
+        "precondition: frames without a move and with two, {per_frame:?}"
+    );
+    let laid = replay_on_frames(f32::from(PHONE_DOWN), &touches, &frames);
+    let steps = pixel_steps(&laid[3..]);
+    let changes: Vec<i32> = steps.windows(2).map(|pair| pair[1] - pair[0]).collect();
+    let largest = changes.iter().map(|c| c.abs()).max().unwrap_or(0);
+    eprintln!(
+        "on animation frames: steps {steps:?}\n  step change sd {:.2} px, largest change {largest} px",
+        spread(&changes),
+    );
+    assert!(
+        spread(&changes) < 2.0 && largest <= 10,
+        "steps {steps:?} change by {:.2} px (sd), {largest} px at most",
+        spread(&changes)
+    );
+}
+
+/// A finger that stops is led along its line for two frames, as one that
+/// went on would be, then the content settles back to where the line put it
+/// at the last move. On a stop as sudden as this, from 1.5 points a frame,
+/// the lead runs on past the finger, but by less than a point and a half,
+/// never past the report by more than a point and a half, and not for long.
+#[test]
+fn a_finger_that_stops_is_led_less_than_a_point_and_a_half_and_settles_back() {
+    let (y, speed, stop) = (463.37, 1.5, 600.0);
+    let touches = steady_finger(y, speed, stop);
+    // Each move is taken on the frame this long after it.
+    let phase = 8.0;
+    let frames = animation_frames(FRAME_MS, 1000.0, phase);
+    let laid = replay_on_frames(463.0, &touches, &frames);
+    let &(last, reported) = touches.last().expect("moves");
+    let first = touches[0].1;
+    let finger = (y + speed * last / FRAME_MS) as f32 - first;
+    let report = reported - first;
+    // Layout runs a frame behind egui: from the frame after the one with
+    // the last move.
+    let still: Vec<(f64, f32)> = frames
+        .iter()
+        .zip(&laid)
+        .filter(|&(&at, _)| at > last + FRAME_MS)
+        .map(|(&at, &drawn)| (at - last, drawn))
+        .collect();
+    let pixel = 1.0 / PHONE_PPP;
+    let &(_, settled) = still.last().expect("frames after the stop");
+    let furthest = still
+        .iter()
+        .map(|&(_, drawn)| drawn)
+        .fold(f32::MIN, f32::max);
+    eprintln!("finger at {finger}, reported at {report}; after the stop {still:?}");
+    assert!(
+        furthest - finger < 1.5 && furthest - report <= 1.5 + pixel / 2.0 + 1e-3,
+        "led to {furthest}, past the finger at {finger} and its report at {report}"
+    );
+    assert!(
+        still
+            .iter()
+            .filter(|&&(since, _)| since > phase + 34.0 + 100.0 + FRAME_MS)
+            .all(|&(_, drawn)| drawn == settled),
+        "the content comes to rest a frame after it stops leading: {still:?}"
+    );
+    assert!(
+        (settled - report).abs() <= 0.5 + pixel / 2.0 + 1e-3 && settled <= finger,
+        "it rests at {settled}, not past the finger at {finger}, within half a point of its report at {report}"
+    );
+}
+
+/// A finger held still asks for frames while the content leads its last
+/// move and settles back, and then no more: eframe paints a frame after a
+/// move, not the ones after that.
+#[test]
+fn a_held_drag_asks_for_frames_only_while_it_leads() {
+    let touches = steady_finger(463.37, 1.5, 300.0);
+    let &(last, _) = touches.last().expect("moves");
+    let mut frames: Vec<f64> = touches.iter().map(|&(at, _)| at).collect();
+    frames.extend((1..30).map(|frame| last + f64::from(frame) * 8.0));
+    let drawn = drag_on_frames(463.0, &touches, &frames);
+    let still: Vec<(f64, bool)> = frames
+        .iter()
+        .zip(&drawn)
+        .filter(|&(&at, _)| at > last)
+        .map(|(&at, &(_, asks))| (at - last, asks))
+        .collect();
+    assert!(
+        still
+            .iter()
+            .all(|&(since, asks)| asks == (since < 127.0) || (127.0..142.0).contains(&since)),
+        "frames after the last move, (ms since, asks for another): {still:?}"
+    );
 }
