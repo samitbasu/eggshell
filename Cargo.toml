@@ -176,7 +176,7 @@ name = "frame"
 harness = false
 
 [workspace]
-members = ["eggshell-examples", "xtask"]
+members = ["eggshell-docs", "eggshell-examples", "xtask"]
 
 # clippy.toml's disallowed macros and methods are denied in library code by
 # each library's crate attributes; tests, examples and benches may use them.

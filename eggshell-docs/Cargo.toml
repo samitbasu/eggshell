@@ -1,0 +1,20 @@
+[package]
+name = "eggshell-docs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+description = "eggshell's documentation site, built with eggshell"
+publish = false
+
+[dependencies]
+eggshell-ui = { path = "..", features = ["markdown"] }
+eggshell-examples = { path = "../eggshell-examples" }
+egui = "0.37"
+eframe = "0.37"
+
+[dev-dependencies]
+eggshell-ui = { path = "..", features = ["driver", "markdown"] }
+
+[lints]
+workspace = true
