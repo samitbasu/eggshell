@@ -746,3 +746,29 @@ mod dismissal {
         );
     }
 }
+
+#[test]
+fn a_headed_groups_options_are_in_a_group_named_by_its_heading() {
+    let mut harness = harness();
+    open_palette(&mut harness);
+    for (option, heading) in [("Getting started", "Pages"), ("Show grid", "Actions")] {
+        let node = harness.get_by_role_and_label(Role::ListBoxOption, option);
+        assert_eq!(
+            support::container_of(node.accesskit_node()),
+            Some((Role::Group, Some(heading.to_owned()))),
+            "{option}"
+        );
+        let group = harness.get_by_role_and_label(Role::Group, heading);
+        assert_eq!(
+            support::container_of(group.accesskit_node()).map(|(role, _)| role),
+            Some(Role::ListBox),
+            "{heading} is in the list"
+        );
+        let title = harness.get_by_role_and_label(Role::Heading, heading);
+        assert_eq!(
+            support::container_of(title.accesskit_node()),
+            Some((Role::Group, Some(heading.to_owned()))),
+            "the heading of {heading} is in its group"
+        );
+    }
+}

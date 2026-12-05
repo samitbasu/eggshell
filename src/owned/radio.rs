@@ -8,8 +8,8 @@ use super::Mark;
 use super::choice::{self, Choice, IntoChoice};
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, Form, OnResponse, announce_group, choice_card, choice_label, choice_row, described,
-    tip_describes, tipped_whole,
+    Card, Form, OnResponse, choice_card, choice_label, choice_row, described, tip_describes,
+    tipped_whole,
 };
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -224,10 +224,8 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         .nav(Nav::Radio)
         .selection_follows_focus()
         .senses_for(&whole_tip)
-        .draw(move |_, ui| {
-            tipped_whole(ui, &whole_tip);
-            announce_group(ui, Role::RadioGroup, name.as_deref());
-        });
+        .group_of(Role::RadioGroup, name)
+        .draw(move |_, ui| tipped_whole(ui, &whole_tip));
     }
 }
 

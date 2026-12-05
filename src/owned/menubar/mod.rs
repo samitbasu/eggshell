@@ -223,7 +223,7 @@ impl<'f, A: 'static, K: Key + Clone> Chain<'_, '_, 'f, A, K> {
         // A node shows its role to assistive technology only if it senses.
         let own = tw().sense_hover();
         let classes = b.part(Part::Root, &[], own.merge(classes));
-        b.div_id_with(&slot, classes, |b| menus(&mut Bar { b, link, bar }))
+        b.div_id_with(&slot, classes, |b| menus(&mut Bar { b, link }))
             .role(Role::MenuBar)
             .named(name.unwrap_or_else(|| "Menu bar".to_owned()))
             .nav(Nav::Row)
@@ -241,8 +241,6 @@ impl<'f, A: 'static, K: Key + Clone> Chain<'_, '_, 'f, A, K> {
 pub struct Bar<'m, 'c, 'f, A> {
     b: &'m mut Builder<'c, 'f, A>,
     link: MenuLink,
-    /// The bar's node.
-    bar: egui::Id,
 }
 
 impl<'f, A: 'static> Bar<'_, '_, 'f, A> {
@@ -257,7 +255,7 @@ impl<'f, A: 'static> Bar<'_, '_, 'f, A> {
         self.b
             .dropdown_menu(key, face)
             .linked(self.link)
-            .trigger_of(Part::Trigger, self.bar)
+            .trigger_of(Part::Trigger)
             .offset(Distance::new(SIDE_OFFSET))
             .align_shift(Distance::new(ALIGN_OFFSET))
     }

@@ -121,6 +121,14 @@ impl<'a> TextLeaf<'a> {
         }
     }
 
+    /// The whole text the leaf shows, as assistive technology reads it.
+    pub(crate) fn said(&self) -> &str {
+        match &self.text {
+            Shown::Plain(text) => text,
+            Shown::Rich(job) => &job.text,
+        }
+    }
+
     /// The leaf `prim` shows in `style`, its rich text in `rich`'s looks, if
     /// `prim` is text.
     pub(crate) fn of(

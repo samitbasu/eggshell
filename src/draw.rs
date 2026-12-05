@@ -191,6 +191,10 @@ struct Inherited {
     shift: Vec2,
     /// How far the scroll containers around this subtree have moved it.
     scrolled: Vec2,
+    /// The accessibility node the subtree's widgets go inside: the nearest
+    /// group around it, if there is one (see [`crate::members`]).
+    accessibility_parent: Option<Id>,
+    reading: Reading,
 }
 
 impl Inherited {
@@ -213,6 +217,8 @@ impl Inherited {
             origin,
             shift: Vec2::ZERO,
             scrolled: Vec2::ZERO,
+            accessibility_parent: None,
+            reading: Reading::Text,
         }
     }
 }
@@ -558,6 +564,15 @@ fn text_overrides(ui: &mut Ui, text: &TextStyle) {
     ui.style_mut().override_font_id = Some(text.spec.font_id(ui.ctx()));
 }
 
+/// Whether the text of `node` is read as text of its own: it is not a
+/// control's face, nor the text of a node that is named on its own.
+fn reads_text(node: &PlacedNode, inherited: Inherited) -> bool {
+    inherited.reading == Reading::Text
+        && !node
+            .description()
+            .is_some_and(|description| description.name.is_some() || description.named_by.is_some())
+}
+
 /// Runs `add_contents` in a child `Ui` that is not allocated in `parent`.
 fn node_ui<R>(
     parent: &mut Ui,
@@ -569,7 +584,7 @@ fn node_ui<R>(
     let stack_info =
         UiStackInfo::new(UiKind::GenericArea).with_frame(Frame::NONE.fill(inherited.backdrop));
     let mut child = parent.new_child(
-        builder
+        crate::members::inside(builder, inherited.accessibility_parent)
             .layout(Layout::top_down(Align::Min))
             .ui_stack_info(stack_info),
     );
@@ -648,6 +663,20 @@ struct Pass {
     blur: Blur,
     /// The items of groups on the page that are not their group's Tab stop.
     off_tab: std::collections::HashSet<Id>,
+}
+
+/// The id of the accessibility node that reads the text of the text node
+/// `node`, which a group it titles is named by.
+pub(crate) fn text_label_id(node: Id) -> Id {
+    node.with("eggshell-text")
+}
+
+/// Whether the text of a subtree is read as text of its own, or is the face
+/// of a control around it, which the control's name reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reading {
+    Text,
+    Face,
 }
 
 /// The id of the blocker of the node at `index`: the widget an overlay's
@@ -736,23 +765,17 @@ impl<A> Walk<'_, A> {
         };
         let had_focus = self.ui.ctx().memory(|memory| memory.has_focus(id));
         let builder = UiBuilder::new().max_rect(boxes.hit);
-        let builder = match node
-            .description()
-            .and_then(|description| description.parent)
-        {
-            Some(parent) => builder.accessibility_parent(parent),
-            None => builder,
+        let placed = Inherited {
+            accessibility_parent: self.placed(node, inherited.accessibility_parent),
+            ..inherited
         };
-        let mut response = node_ui(self.ui, builder, inherited, None, |ui| {
+        let mut response = node_ui(self.ui, builder, placed, None, |ui| {
             let own = ui.interact(boxes.hit, id, sense);
             if !sense.senses_drag() {
                 inherited.drags.claim_first_touch(ui.ctx(), &own);
             }
-            if let Some(plan) = node.scroll().filter(|_| !node.senses()) {
-                plan.description
-                    .announce(&own, ui.is_enabled().into(), Role::ScrollView);
-            } else if let Some(description) = node.description().filter(|d| d.is_set()) {
-                description.announce(&own, ui.is_enabled().into(), Role::GenericContainer);
+            if let Some((description, fallback)) = node.announcement() {
+                description.announce(&own, ui.is_enabled().into(), fallback);
             }
             own
         });
@@ -761,6 +784,9 @@ impl<A> Walk<'_, A> {
                 self.ui.ctx(),
                 crate::relation::Relation::Controls { node: id, target },
             );
+        }
+        if let Some(by) = node.description().and_then(|d| d.named_by) {
+            crate::relation::note(self.ui.ctx(), by.naming(id));
         }
         let merged = self.merge_hot(index, &mut response);
         let lost_focus = had_focus && !self.ui.ctx().memory(|memory| memory.has_focus(id));
@@ -857,6 +883,9 @@ impl<A> Walk<'_, A> {
                 let response = ui.interact(boxes.border, id, Sense::CLICK | Sense::DRAG);
                 if let Some(description) = described {
                     description.announce(&response, ui.is_enabled().into(), Role::GenericContainer);
+                    if let Some(by) = description.named_by {
+                        crate::relation::note(ui.ctx(), by.naming(id));
+                    }
                 }
                 if modal {
                     ui.ctx()
@@ -882,11 +911,67 @@ impl<A> Walk<'_, A> {
             }
         } else if self.scroller_takes_focus(index) {
             Sense::focusable_noninteractive()
-        } else {
-            let plan = node.scroll()?;
+        } else if let Some(plan) = node.scroll() {
             plan.description.is_set().then(Sense::hover)?
+        } else {
+            // A group that takes no input still needs a node to hold its
+            // members: one that only senses hover takes no clicks.
+            node.description()
+                .and_then(|description| description.role)
+                .filter(|&role| crate::members::holds_members(role))
+                .map(|_| Sense::hover())?
         };
         Some(HitTest { id, sense })
+    }
+
+    /// The accessibility node the widgets of the node at `index`'s own draw
+    /// closure and of its subtree go inside: the node itself if it is a group
+    /// that has its node this pass, else where the node is.
+    fn members_parent(
+        &mut self,
+        index: usize,
+        node: &PlacedNode,
+        around: Option<Id>,
+    ) -> Option<Id> {
+        match self
+            .own_group(index, node)
+            .filter(|&id| self.ui.ctx().has_accesskit_node(id))
+        {
+            Some(own) => Some(own),
+            None => self.placed(node, around),
+        }
+    }
+
+    /// The accessibility node `node` goes inside, when the nearest group
+    /// around it in the layout is `around`: the one it names, if it does,
+    /// adding a virtual group its first member reaches.
+    fn placed(&mut self, node: &PlacedNode, around: Option<Id>) -> Option<Id> {
+        match node.description().and_then(|d| d.parent.as_ref()) {
+            None => around,
+            Some(crate::members::Parent::Node(parent)) => Some(*parent),
+            Some(crate::members::Parent::Virtual(group)) => group.add(self.ui, around),
+        }
+    }
+
+    /// The accessibility node of the node at `index`, if its role holds
+    /// members: its own, or its blocker's for the root of an overlay.
+    fn own_group(&self, index: usize, node: &PlacedNode) -> Option<Id> {
+        let overlay = self
+            .roots
+            .iter()
+            .find(|root| root.first == index)
+            .and_then(PlacedRoot::overlay)
+            .map(|overlay| (blocker_id(index), overlay.description.role));
+        let (id, role) = overlay.or_else(|| {
+            let (description, fallback) = node.announcement()?;
+            Some((node.id()?, Some(description.role.unwrap_or(fallback))))
+        })?;
+        role.filter(|&role| crate::members::holds_members(role))
+            .map(|_| id)
+    }
+
+    fn holds_members(&self, index: usize, node: &PlacedNode) -> bool {
+        self.own_group(index, node).is_some()
     }
 
     /// Whether the scroll container at `index` is a Tab stop in this layout.
@@ -1077,18 +1162,51 @@ impl<A> Walk<'_, A> {
         };
         self.noting(index, |walk| {
             let boxes = Boxes::of(node, walk.grid);
-            if visibility == Visibility::Visible {
-                if let Some(test) = walk.sense_of(index) {
-                    walk.interact(index, node, test, &boxes, hidden);
-                }
-                if node.draws_widgets() {
-                    walk.run_draw(index, &boxes, hidden, node.text(), (None, None));
-                }
+            if visibility == Visibility::Visible
+                && let Some(test) = walk.sense_of(index)
+            {
+                walk.interact(index, node, test, &boxes, hidden);
+            }
+            let members = Inherited {
+                accessibility_parent: walk.members_parent(index, node, hidden.accessibility_parent),
+                ..hidden
+            };
+            if visibility == Visibility::Visible && node.draws_widgets() {
+                walk.run_draw(index, &boxes, members, node.text(), (None, None));
+            }
+            if visibility == Visibility::Visible
+                && let Some(crate::relation::NamedBy::Text(title)) =
+                    node.description().and_then(|d| d.named_by)
+            {
+                walk.read_culled_title(index, title, members);
             }
             for child in nodes.in_paint_order(index) {
-                walk.register_culled(child, hidden);
+                walk.register_culled(child, members);
             }
         });
+    }
+
+    /// Reads the text node `title` in the culled subtree at `index`, which
+    /// names the node at `index`: a group scrolled out of view keeps its
+    /// name.
+    fn read_culled_title(&mut self, index: usize, title: Id, inherited: Inherited) {
+        let nodes = self.nodes;
+        let Some(at) = nodes
+            .span(index)
+            .find(|&at| nodes.node(at).and_then(PlacedNode::id) == Some(title))
+        else {
+            return;
+        };
+        let (Some(node), Some(Some(prim))) = (nodes.node(at), self.shared.prims.get(at)) else {
+            return;
+        };
+        let ctx = self.ui.ctx().clone();
+        let Some(leaf) = TextLeaf::of(&ctx, prim, (node.text(), &node.style.rich)) else {
+            return;
+        };
+        let said = leaf.said().to_owned();
+        let content = Boxes::of(node, self.grid).content;
+        self.read_text(text_label_id(title), content, &said, inherited);
     }
 
     /// Whether the node and its subtree can be left out: nothing of it
@@ -1316,6 +1434,12 @@ impl<A> Walk<'_, A> {
                 Interactive::Within
             } else {
                 parent.interactive
+            },
+            accessibility_parent: self.members_parent(index, node, parent.accessibility_parent),
+            reading: if node.is_control() && !self.holds_members(index, node) {
+                Reading::Face
+            } else {
+                parent.reading
             },
         };
         let mut elided = None;
@@ -1654,7 +1778,7 @@ impl<A> Walk<'_, A> {
                 painter.rect_filled(tint, rich.code.radius, rich.code.fill);
             }
         }
-        let id = self.selection_id(index, node);
+        let id = self.text_id(index, node);
         let links = marks.filter(|marks| spans::has_links(marks));
         let response = if text.select.selects(inherited.interactive) {
             Some(self.select_text(
@@ -1667,7 +1791,10 @@ impl<A> Walk<'_, A> {
         } else {
             self.painter(inherited.clip, inherited.opacity)
                 .galley(anchor, galley, text.color);
-            links.map(|_| self.sense_links(id, content, inherited))
+            if reads_text(node, inherited) {
+                self.read_text(id, content, leaf.said(), inherited);
+            }
+            links.map(|_| self.sense_links(id.with("links"), content, inherited))
         };
         let painter = self.painter(inherited.clip, inherited.opacity);
         for (line, stroke) in lines {
@@ -1682,6 +1809,30 @@ impl<A> Walk<'_, A> {
             spans::follow(&response, &runs, marks, anchor, node);
         }
         elided
+    }
+
+    /// Puts `text` in the accessibility tree as a label of id `id`, inside
+    /// the group it is drawn in: text no control's name reads, and that is
+    /// not selectable, which egui's label selection announces.
+    fn read_text(&mut self, id: Id, content: Rect, text: &str, inherited: Inherited) {
+        if !crate::builder::accesskit_is_on(self.ui.ctx()) {
+            return;
+        }
+        let builder = UiBuilder::new()
+            .scope_id(id)
+            .max_rect(content)
+            .accessibility_role(Role::Label);
+        node_ui(self.ui, builder, inherited, None, |ui| {
+            ui.ctx().accesskit_node_builder(ui.unique_id(), |node| {
+                node.set_value(text);
+                node.set_bounds(egui::accesskit::Rect {
+                    x0: content.min.x.into(),
+                    y0: content.min.y.into(),
+                    x1: content.max.x.into(),
+                    y1: content.max.y.into(),
+                });
+            });
+        });
     }
 
     fn sense_links(&mut self, id: Id, content: Rect, inherited: Inherited) -> Response {
@@ -1737,14 +1888,19 @@ impl<A> Walk<'_, A> {
         )
     }
 
-    /// A stable id for the node's selectable text: its key path, and the
-    /// order among the text nodes that share one. The order counts every
-    /// node of the frame, so culling some of them does not renumber the rest.
-    fn selection_id(&self, index: usize, node: &PlacedNode) -> Id {
-        self.ui
-            .scope_id()
-            .with(("select", node.path()))
-            .with(self.ordinals.get(index).copied().unwrap_or_default())
+    /// A stable id for the node's text: [`text_label_id`] of its id, or its
+    /// key path and the order among the text nodes that share one. The
+    /// order counts every node of the frame, so culling some of them does
+    /// not renumber the rest.
+    fn text_id(&self, index: usize, node: &PlacedNode) -> Id {
+        match node.id() {
+            Some(id) => text_label_id(id),
+            None => self
+                .ui
+                .scope_id()
+                .with(("select", node.path()))
+                .with(self.ordinals.get(index).copied().unwrap_or_default()),
+        }
     }
 
     fn paint_image(&mut self, image: Image<'static>, content: Rect, inherited: Inherited) {

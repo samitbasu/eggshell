@@ -9,9 +9,7 @@ use super::Mark;
 use super::choice::{self, Choice, IntoChoice};
 use super::options::Refused;
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
-use super::{
-    Enablement, OnResponse, Tip, announce_group, described, tabs, tip_describes, tipped_whole,
-};
+use super::{Enablement, OnResponse, Tip, described, tabs, tip_describes, tipped_whole};
 use crate::builder::Slot;
 use crate::contract::Size;
 use crate::focus::Autofocus;
@@ -321,10 +319,11 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
             }
         }
     });
-    handle.tile_hits().senses_for(&tooltip).draw(move |_, ui| {
-        tipped_whole(ui, &tooltip);
-        announce_group(ui, Role::RadioGroup, name.as_deref());
-    });
+    handle
+        .tile_hits()
+        .senses_for(&tooltip)
+        .group_of(Role::RadioGroup, name)
+        .draw(move |_, ui| tipped_whole(ui, &tooltip));
 }
 
 /// The options of a segmented control, as its chain left them.

@@ -23,6 +23,7 @@ use egui::accesskit::Live;
 
 use crate::contract::Variant;
 use crate::owned::button;
+use crate::relation::NamedBy;
 use crate::rule::{Value, k};
 use crate::sheet::{Key as SheetKey, Part as _, Sheet, When};
 use crate::theme::{ShadcnStyle, size, variant};
@@ -382,7 +383,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             &[SheetKey::Variant(variant)],
             own.merge(classes),
         );
-        let named = title.clone();
+        let mut title_id = None;
         let node = b.div_id(key, root, |b| {
             if let Some(icon) = icon {
                 b.glyph(tw(), icon);
@@ -390,13 +391,14 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             if let Some(title) = title {
                 let classes = b.part(Part::Title, &[], line.clone());
                 let title = b.span("title", classes, title);
+                title_id = Some(title.id());
                 if lines == Lines::Truncate {
                     title.tooltip_when_truncated();
                 }
             }
-            if let Some(description) = &description {
+            if let Some(description) = description {
                 let classes = b.part(Part::Description, &[], line);
-                let description = b.span("description", classes, description.clone());
+                let description = b.span("description", classes, description);
                 if lines == Lines::Truncate {
                     description.tooltip_when_truncated();
                 }
@@ -415,13 +417,10 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
         let node = match announce {
             Announce::Polite => node.role(Role::Status).live(Live::Polite),
             Announce::Assertive => node.role(Role::Alert).live(Live::Assertive),
-            Announce::Off => match named {
-                Some(title) => node.role(Role::Group).named(title),
-                None => node.role(Role::Group),
-            },
+            Announce::Off => node.role(Role::Group),
         };
-        if let Some(description) = description {
-            node.description(description);
+        if let Some(title) = title_id {
+            node.named_by(NamedBy::Text(title));
         }
     }
 }

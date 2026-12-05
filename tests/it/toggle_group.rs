@@ -294,3 +294,27 @@ fn a_group_without_a_handler_builds_and_ignores_presses() {
     click(&mut d, "Pan");
     assert!(is_on(&d, "Select") && !is_on(&d, "Pan"));
 }
+
+#[test]
+fn the_members_are_in_one_radio_group_wherever_they_sit() {
+    let d = harness_of(view);
+    let groups: Vec<_> = ["Select", "Pan", "Zoom", "Pen"]
+        .into_iter()
+        .map(|label| {
+            let member = d.harness().get_by_role_and_label(Role::RadioButton, label);
+            let group =
+                std::iter::successors(member.accesskit_node().parent(), |node| node.parent())
+                    .find(|node| node.role() != Role::GenericContainer)
+                    .unwrap_or_else(|| panic!("{label} is in a node"));
+            (group.role(), group.id())
+        })
+        .collect();
+    assert_eq!(
+        groups.first().map(|(role, _)| *role),
+        Some(Role::RadioGroup)
+    );
+    assert!(
+        groups.iter().all(|group| Some(group) == groups.first()),
+        "one group: {groups:?}"
+    );
+}

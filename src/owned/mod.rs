@@ -455,18 +455,6 @@ fn described(ui: &Ui, role: Role, selected: Option<Mark>, name: &str, tip: &Tip)
     response
 }
 
-/// Announces the node of `ui` to assistive technology as a group of `role`,
-/// named `name` if it has one.
-pub(crate) fn announce_group(ui: &Ui, role: Role, name: Option<&str>) {
-    let id = ui.node_response().id;
-    ui.ctx().accesskit_node_builder(id, |node| {
-        node.set_role(role);
-        if let Some(name) = name {
-            node.set_label(name);
-        }
-    });
-}
-
 /// Describes `response` to assistive technology as a `role` named `name`,
 /// and as on or off when it is `selected`.
 pub(crate) fn describe(
