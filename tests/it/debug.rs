@@ -417,8 +417,6 @@ mod scrolling {
     use super::*;
     use eggshell_ui::scroll::Axis;
 
-    const GUTTER: f32 = 10.0;
-
     fn scroller(axis: Axis) -> support::View<()> {
         match axis {
             Axis::Y => |b, _| scroll_box(b, Axis::Y),
@@ -433,17 +431,6 @@ mod scrolling {
             .children(|s| s.div(tw().w_px(400.0).h_px(300.0), |_| {}));
     }
 
-    /// Filled shapes of the overlay's gutter tint, by rect.
-    fn gutters(d: &Driver<()>) -> Vec<Rect> {
-        support::shapes(d)
-            .into_iter()
-            .filter_map(|shape| match shape {
-                Shape::Rect(r) if r.fill == Debug::GUTTER => Some(r.rect),
-                _ => None,
-            })
-            .collect()
-    }
-
     fn viewport_outlines(d: &Driver<()>) -> Vec<Rect> {
         support::shapes(d)
             .into_iter()
@@ -455,55 +442,16 @@ mod scrolling {
     }
 
     #[test]
-    fn the_overlay_shows_the_viewport_and_the_gutters_of_scroll_containers() {
+    fn the_overlay_outlines_the_viewport_of_scroll_containers_inside_the_border() {
         for axis in [Axis::Y, Axis::X, Axis::Both] {
             let mut d = rig(scroller(axis));
             run(&mut d, Debug::Outlines);
             let pane = d.rect(Target::suffix("/\"pane\""));
-            let tint = gutters(&d);
-            let (right, bottom) = (
-                Rect::from_min_max(
-                    Pos2::new(pane.max.x - GUTTER, pane.min.y),
-                    Pos2::new(
-                        pane.max.x,
-                        pane.max.y - if axis == Axis::Both { GUTTER } else { 0.0 },
-                    ),
-                ),
-                Rect::from_min_max(
-                    Pos2::new(pane.min.x, pane.max.y - GUTTER),
-                    Pos2::new(
-                        pane.max.x - if axis == Axis::Both { GUTTER } else { 0.0 },
-                        pane.max.y,
-                    ),
-                ),
-            );
-            let corner = Rect::from_min_max(pane.max - Vec2::splat(GUTTER), pane.max);
-            let expected: Vec<Rect> = match axis {
-                Axis::Y => vec![right],
-                Axis::X => vec![bottom],
-                Axis::Both => vec![right, bottom, corner],
-            };
-            assert_eq!(tint.len(), expected.len(), "{axis:?}: {tint:?}");
-            for want in expected {
-                assert!(
-                    tint.iter().any(|got| support::same(*got, want)),
-                    "{axis:?}: {want:?} in {tint:?}"
-                );
-            }
-            let view = Rect::from_min_size(
-                pane.min,
-                pane.size()
-                    - match axis {
-                        Axis::Y => Vec2::new(GUTTER, 0.0),
-                        Axis::X => Vec2::new(0.0, GUTTER),
-                        Axis::Both => Vec2::splat(GUTTER),
-                    },
-            );
             assert!(
                 viewport_outlines(&d)
                     .iter()
-                    .any(|got| support::same(*got, view)),
-                "{axis:?}: the viewport {view:?} is outlined"
+                    .any(|got| support::same(*got, pane)),
+                "{axis:?}: the viewport {pane:?} is outlined: the bars take no room"
             );
         }
     }
@@ -512,7 +460,6 @@ mod scrolling {
     fn without_the_overlay_nothing_of_it_is_drawn() {
         let mut d = rig(scroller(Axis::Both));
         run(&mut d, Debug::Off);
-        assert!(gutters(&d).is_empty());
         assert!(viewport_outlines(&d).is_empty());
     }
 }

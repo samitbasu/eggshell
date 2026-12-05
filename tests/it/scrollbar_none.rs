@@ -1,5 +1,5 @@
 //! `Tw::scrollbar_none`, Tailwind's `no-scrollbar`, through build, layout and
-//! the wheel: no gutter and no bar, and the container still scrolls.
+//! the wheel: no bar, and the container still scrolls.
 
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::Shape;
@@ -105,28 +105,11 @@ fn wheel(h: &mut H, delta: Vec2) {
 }
 
 #[test]
-fn a_container_reserves_a_gutter_unless_it_has_no_scrollbar() {
-    let with = rect_of(&harness(Bar::Default), "/\"list\"/\"row\"").width();
-    let without = rect_of(&harness(Bar::None), "/\"list\"/\"row\"").width();
-    assert!(
-        with < WIDTH,
-        "precondition: the default reserves a gutter: {with}"
-    );
-    assert_eq!(
-        without, WIDTH,
-        "no gutter: the content is as wide as the box"
-    );
-}
-
-/// A sheet's `no-scrollbar` is the container's, as its own is: the sheet is
-/// applied before the bars are laid out.
-#[test]
-fn a_container_whose_sheet_says_no_scrollbar_reserves_no_gutter() {
-    let from_sheet = rect_of(&harness(Bar::FromSheet), "/\"list\"/\"row\"").width();
-    assert_eq!(
-        from_sheet, WIDTH,
-        "no gutter: the content is as wide as the box"
-    );
+fn the_content_is_as_wide_as_the_box_with_a_bar_or_without() {
+    for bar in [Bar::Default, Bar::None, Bar::FromSheet] {
+        let width = rect_of(&harness(bar), "/\"list\"/\"row\"").width();
+        assert_eq!(width, WIDTH, "the bar takes no room");
+    }
 }
 
 #[test]
@@ -148,9 +131,14 @@ fn a_container_with_no_scrollbar_paints_no_bar() {
     };
     assert!(
         bar_strip(&harness(Bar::Default)) > 0,
-        "precondition: the default paints a bar in the gutter"
+        "precondition: the default paints a bar over the edge"
     );
     assert_eq!(bar_strip(&harness(Bar::None)), 0);
+    assert_eq!(
+        bar_strip(&harness(Bar::FromSheet)),
+        0,
+        "a sheet's `no-scrollbar` is the container's, as its own is"
+    );
 }
 
 #[test]

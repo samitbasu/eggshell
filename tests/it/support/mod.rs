@@ -262,6 +262,11 @@ pub enum Page {
     Themed,
 }
 
+// Every rig pins the scroll bars (`testing::pin_scroll_bars`): a golden then
+// shows them, as the shadcn reference's `scrollbars=always`, and a test that
+// drives the pointer sees what it would over the container. The tests of
+// when the bars show build their own harness.
+
 /// Puts egui's animation time back where kittest zeroes it: with a zero one
 /// every eggshell motion is switched off, which is for the tests of that.
 pub fn full_motion(ctx: &egui::Context) {
@@ -403,6 +408,7 @@ fn harness_timed<A>(
                     ids,
                 } = rig;
                 full_motion(ui.ctx());
+                eggshell_ui::testing::pin_scroll_bars(ui.ctx());
                 if let Some(prepare) = prepare {
                     prepare(ui.ctx(), &*app);
                     common::adopt(ui.ctx(), style);
@@ -798,6 +804,7 @@ pub fn frame_harness_scaled<A: 'static>(
         .build_ui_state(
             move |ui, rig: &mut FrameRig<A>| {
                 full_motion(ui.ctx());
+                eggshell_ui::testing::pin_scroll_bars(ui.ctx());
                 let background = rig.layout.shell(ui.ctx()).style().tokens.background;
                 ui.painter()
                     .rect_filled(ui.ctx().content_rect(), 0.0, background);
@@ -939,6 +946,7 @@ fn rig_driver<A: 'static>(
     let mut bar = Bar::new(base_text.clone(), &style);
     let adopted = style.clone();
     Driver::whole_frame(app, move |ui, app, layout| {
+        eggshell_ui::testing::pin_scroll_bars(ui.ctx());
         let area = ui.max_rect();
         let Surround { page, companion } = surround(ui.ctx());
         if let Some(prepare) = prepare {
@@ -979,6 +987,7 @@ pub fn frame_driver<A: 'static>(
     let mut bar = Bar::new(base_text.clone(), &style);
     let step = Duration::from_nanos(1_000_000_000 / 60);
     Driver::whole_frame(app, move |ui, app, layout| {
+        eggshell_ui::testing::pin_scroll_bars(ui.ctx());
         let background = layout.shell(ui.ctx()).style().tokens.background;
         ui.painter()
             .rect_filled(ui.ctx().content_rect(), 0.0, background);

@@ -257,6 +257,7 @@ fn snapshot_ink(
         .with_size(SIZE)
         .with_theme(theme)
         .build_ui(|ui| {
+            eggshell_ui::testing::pin_scroll_bars(ui.ctx());
             let logo = logo.get_or_insert_with(|| {
                 ui.ctx()
                     .load_texture("logo", layouts::logo_image(), TextureOptions::NEAREST)

@@ -78,7 +78,7 @@
 //!   [`Builder::widget`] and [`Builder::custom`] host egui widgets
 //!   and custom egui content.
 //! - **Scroll containers** ([`scroll`], [`Builder::scroll`]): keyboard
-//!   scrolling, a reserved gutter, edge fades, scroll requests.
+//!   scrolling, overlay bars, edge fades, scroll requests.
 //! - **Virtual lists** ([`vlist`], [`Builder::virtual_list`]): only the rows
 //!   in and near the viewport are built, with measured or fixed row heights,
 //!   scroll anchoring and `start_at_end`.

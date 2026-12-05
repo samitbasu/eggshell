@@ -1523,15 +1523,15 @@ fn solve_content(
     solve: &impl Fn(&mut LayoutTree, NodeId, Size<AvailableSpace>),
 ) {
     let own = tree.layout(leaf);
-    let Some((axis, root, gutter)) = tree
+    let Some((axis, root)) = tree
         .scroll(leaf)
-        .map(|scroll| (scroll.axis, scroll.content, scroll.bars.gutter))
+        .map(|scroll| (scroll.axis, scroll.content))
     else {
         return;
     };
     let viewport = Size {
-        width: (own.size.width - own.border.left - own.border.right - gutter.x).max(0.0),
-        height: (own.size.height - own.border.top - own.border.bottom - gutter.y).max(0.0),
+        width: (own.size.width - own.border.left - own.border.right).max(0.0),
+        height: (own.size.height - own.border.top - own.border.bottom).max(0.0),
     };
     let mut style = tree.style(root).clone();
     style.size = viewport.map(length);
@@ -1791,7 +1791,7 @@ fn collect(
             let id = identified.id;
             let scroll = identified.scroll.take().map(|scroll| {
                 let padding_box = crate::draw::inset(rect, border);
-                let viewport = crate::scroll::viewport_in(padding_box, scroll.bars.gutter);
+                let viewport = padding_box;
                 let offset = settle.offset(id, scroll.axis, scroll.extent, viewport.size());
                 content = Some((scroll.content, viewport.min - offset));
                 ScrollPlan {
@@ -2120,7 +2120,7 @@ impl PlacedNode {
         Some(ScrollRef {
             id: identified.id,
             plan,
-            viewport: self.viewport_of(plan),
+            viewport: self.viewport_of(),
         })
     }
 
@@ -2130,10 +2130,7 @@ impl PlacedNode {
         let plan = identified.scroll.as_mut()?;
         Some(ScrollMut {
             id: identified.id,
-            viewport: crate::scroll::viewport_in(
-                crate::draw::inset(rect, border),
-                plan.bars.gutter,
-            ),
+            viewport: crate::draw::inset(rect, border),
             plan,
         })
     }
@@ -2158,15 +2155,14 @@ impl PlacedNode {
         self.identity.drag()
     }
 
-    fn viewport_of(&self, plan: &ScrollPlan) -> Rect {
-        crate::scroll::viewport_in(crate::draw::inset(self.rect, self.border), plan.bars.gutter)
+    fn viewport_of(&self) -> Rect {
+        crate::draw::inset(self.rect, self.border)
     }
 
-    /// For a scroll container, its viewport: the padding box minus the
-    /// gutter its bars reserve. The content is laid out in it and clipped to
-    /// it; the gutter is where the bars draw.
+    /// For a scroll container, its viewport: the padding box. The content is
+    /// laid out in it and clipped to it, and the bars overlay its edges.
     pub(crate) fn scroll_viewport(&self) -> Option<Rect> {
-        Some(self.viewport_of(self.scroll()?))
+        self.scroll().map(|_| self.viewport_of())
     }
 
     /// The egui id, for identified nodes.

@@ -1,6 +1,6 @@
 //! The examples' shell lays every view on a page scroll (#486): a view taller
 //! than the window scrolls to its bottom, and one that fits keeps its layout,
-//! narrower by the scroll gutter.
+//! as wide as the window: the bar overlays it.
 
 use eggshell_examples::common;
 use eggshell_ui::prelude::*;
@@ -81,14 +81,12 @@ fn a_view_taller_than_the_window_scrolls_to_its_bottom() {
 }
 
 #[test]
-fn a_view_that_fits_fills_the_window_less_the_gutter() {
+fn a_view_that_fits_fills_the_window() {
     let mut harness = Harness::builder()
         .with_size(PHONE)
         .build_ui(common::unit_frame((), fills));
     harness.ctx.set_theme(Theme::Light);
     harness.run_steps(4);
-    let gutter = common::style(&harness.ctx).get(Theme::Light).scroll.width;
-    assert!(gutter > 0.0, "precondition: the style reserves a gutter");
     let [top, wide, bottom] = ["Top", "Wide", "Bottom"].map(|label| rect(&harness, label));
     assert!(
         top.max.y < wide.min.y && wide.max.y < bottom.min.y,
@@ -107,8 +105,8 @@ fn a_view_that_fits_fills_the_window_less_the_gutter() {
         "the view fills the window's height: {bottom:?}"
     );
     assert!(
-        (PHONE.x - wide.max.x - inset - gutter).abs() < 0.5,
-        "the view is as wide as the window less the gutter: {wide:?}"
+        (PHONE.x - wide.max.x - inset).abs() < 0.5,
+        "the view is as wide as the window: the bar takes no room: {wide:?}"
     );
 
     wheel(&mut harness, wide.center(), 1_000.0);
