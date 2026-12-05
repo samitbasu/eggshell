@@ -370,6 +370,15 @@ impl Headless {
     }
 }
 
+/// Shows the bars of every scroll container on `ctx` whenever its content
+/// overflows, as [`BarReveal::Always`](crate::scroll::BarReveal::Always),
+/// whatever the style's [`reveal`](crate::scroll::ScrollStyle::reveal) is.
+/// By default a bar shows only while the pointer is over its container or
+/// it scrolls, so a still frame, such as a golden image, would show none.
+pub fn pin_scroll_bars(ctx: &egui::Context) {
+    crate::scroll::pin_bars(ctx);
+}
+
 /// TODO(prose): the reports kept in `ctx`, oldest first.
 ///
 /// ```

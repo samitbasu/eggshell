@@ -1144,8 +1144,8 @@ impl<'f, A> ListRun<'f, A> {
             return View::default();
         };
         let viewport = vec2(
-            own.size.width - own.border.left - own.border.right - node.bars.gutter.x,
-            own.size.height - own.border.top - own.border.bottom - node.bars.gutter.y,
+            own.size.width - own.border.left - own.border.right,
+            own.size.height - own.border.top - own.border.bottom,
         )
         .max(Vec2::ZERO);
         let mut view = View {

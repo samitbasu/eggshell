@@ -18,8 +18,8 @@ use crate::support::{self, press_and_release};
 const ROW: f32 = 30.0;
 const HEADER: f32 = 50.0;
 const VIEWPORT_HEIGHT: f32 = 100.0;
-/// The gutter of the shadcn preset's scroll bar.
-const GUTTER: f32 = 10.0;
+/// The width of the shadcn preset's scroll bar.
+const BAR: f32 = 10.0;
 const SIZE: Vec2 = vec2(400.0, 400.0);
 /// Frames egui takes to apply a wheel event it smooths.
 const SMOOTHING: usize = 30;
@@ -264,7 +264,11 @@ fn the_content_is_as_wide_as_the_viewport_and_as_tall_as_it_needs_on_the_first_f
     d.frames(1);
     let (content, list) = (support::extent(&d, LIST), d.rect(Target::suffix(LIST)));
     assert_eq!(list.size(), vec2(200.0, VIEWPORT_HEIGHT));
-    assert_eq!(content.width(), list.width() - GUTTER);
+    assert_eq!(
+        content.width(),
+        list.width(),
+        "no room is taken for the bar"
+    );
     assert_eq!(content.height(), 10.0 * ROW);
     assert!(
         content.height() > list.height(),
@@ -278,8 +282,8 @@ fn the_content_follows_the_viewports_width_in_the_frame_it_changes() {
     d.app_mut().width = 120.0;
     d.frames(1);
     assert_eq!(d.rect(Target::suffix(LIST)).width(), 120.0);
-    assert_eq!(d.rect(Target::suffix(CONTENT)).width(), 120.0 - GUTTER);
-    assert_eq!(d.rect(Target::suffix(&row_path(3))).width(), 120.0 - GUTTER);
+    assert_eq!(d.rect(Target::suffix(CONTENT)).width(), 120.0);
+    assert_eq!(d.rect(Target::suffix(&row_path(3))).width(), 120.0);
 }
 
 #[test]
@@ -310,7 +314,7 @@ fn a_horizontal_container_is_as_tall_as_the_viewport_and_as_wide_as_it_needs() {
         ..App::default()
     });
     let content = support::extent(&d, LIST);
-    assert_eq!(content.height(), VIEWPORT_HEIGHT - GUTTER);
+    assert_eq!(content.height(), VIEWPORT_HEIGHT);
     assert_eq!(content.width(), 10.0 * 80.0);
 }
 
@@ -372,11 +376,7 @@ fn padding_scrolls_with_the_content_and_the_border_stays_put() {
         10.0 * ROW + 20.0,
         "the padding is part of the content"
     );
-    assert_eq!(
-        content.width(),
-        196.0 - GUTTER,
-        "the viewport is inside the border and the gutter"
-    );
+    assert_eq!(content.width(), 196.0, "the viewport is inside the border");
 }
 
 #[test]
@@ -675,21 +675,18 @@ fn the_content_origin_and_viewport_are_readable() {
     d.frames(1);
     let v = viewport(&d);
     let list = d.rect(Target::suffix(LIST));
-    assert_eq!(
-        v.rect,
-        Rect::from_min_size(list.min, list.size() - vec2(GUTTER, 0.0))
-    );
+    assert_eq!(v.rect, list);
     assert_eq!(v.content.min, d.rect(Target::suffix(CONTENT)).min);
     assert_eq!(
         v.content.size(),
-        vec2(200.0 - GUTTER, 10.0 * ROW),
+        vec2(200.0, 10.0 * ROW),
         "the content is what the container scrolls over"
     );
     assert_eq!(v.content.min, v.rect.min - vec2(0.0, 45.0));
     let row3 = d.rect(Target::suffix(&row_path(3)));
     assert_eq!(
         v.to_content(row3),
-        Rect::from_min_size(Pos2::new(0.0, 3.0 * ROW), vec2(200.0 - GUTTER, ROW))
+        Rect::from_min_size(Pos2::new(0.0, 3.0 * ROW), vec2(200.0, ROW))
     );
     assert_eq!(v.to_screen(v.to_content(row3)), row3);
 }
@@ -1132,7 +1129,7 @@ mod bars {
             .into_iter()
             .filter(|shape| match shape {
                 Shape::Rect(r) => {
-                    r.rect.min.x >= list.max.x - GUTTER - 0.5
+                    r.rect.min.x >= list.max.x - BAR - 0.5
                         && r.rect.max.x <= list.max.x + 0.5
                         && r.rect.height() < list.height()
                         && color.map_or(r.fill != Color32::TRANSPARENT, |c| r.fill == c)
@@ -1152,17 +1149,17 @@ mod bars {
     }
 
     #[test]
-    fn the_gutter_is_reserved_on_the_first_frame_whether_or_not_the_content_overflows() {
+    fn no_room_is_taken_for_the_bar_on_the_first_frame_whether_or_not_the_content_overflows() {
         for rows in [2, 10] {
             let d = harness(rows);
             assert_eq!(
                 d.rect(Target::suffix(CONTENT)).width(),
-                200.0 - GUTTER,
+                200.0,
                 "{rows} rows"
             );
             assert_eq!(
                 d.rect(Target::suffix(&row_path(0))).width(),
-                200.0 - GUTTER,
+                200.0,
                 "{rows} rows"
             );
             assert_eq!(
@@ -1170,7 +1167,7 @@ mod bars {
                 200.0,
                 "the container is as asked"
             );
-            assert_eq!(viewport(&d).rect.width(), 200.0 - GUTTER);
+            assert_eq!(viewport(&d).rect.width(), 200.0);
         }
         assert!(
             support::extent(&harness(10), LIST).height() > VIEWPORT_HEIGHT,
@@ -1213,12 +1210,12 @@ mod bars {
     }
 
     #[test]
-    fn a_horizontal_container_takes_its_gutter_from_the_height() {
+    fn a_horizontal_container_takes_no_room_from_the_height() {
         let d = harness_with(App {
             axis: Axis::X,
             ..App::default()
         });
-        assert_eq!(support::extent(&d, LIST).height(), VIEWPORT_HEIGHT - GUTTER);
+        assert_eq!(support::extent(&d, LIST).height(), VIEWPORT_HEIGHT);
         assert_eq!(support::extent(&d, LIST).width(), 10.0 * 80.0);
     }
 
@@ -1242,7 +1239,7 @@ mod bars {
     }
 
     #[test]
-    fn a_container_style_changes_the_gutter_and_the_thumb() {
+    fn a_container_style_changes_the_bar_and_the_thumb() {
         let own = |d: &H| {
             let mut style = d.shell().style().scroll;
             style.width = 16.0;
@@ -1268,8 +1265,8 @@ mod bars {
         d.frames(8);
         assert_eq!(
             d.rect(Target::suffix(CONTENT)).width(),
-            200.0 - 16.0,
-            "the gutter is the style's"
+            200.0,
+            "the bar takes no room"
         );
         assert!(
             bar_shapes_with(&d, 16.0, Color32::from_rgb(200, 30, 30)) > 0,
@@ -1322,13 +1319,13 @@ mod bars {
         );
     }
 
-    fn bar_shapes_with(d: &H, gutter: f32, color: Color32) -> usize {
+    fn bar_shapes_with(d: &H, width: f32, color: Color32) -> usize {
         let list = d.rect(Target::suffix(LIST));
         support::shapes(d)
             .into_iter()
             .filter(|shape| {
                 matches!(shape, Shape::Rect(r) if r.fill == color
-                    && r.rect.min.x >= list.max.x - gutter - 0.5)
+                    && r.rect.min.x >= list.max.x - width - 0.5)
             })
             .count()
     }
@@ -1393,7 +1390,7 @@ mod clipping {
         d.shell().viewport(id).expect("laid out").rect
     }
 
-    /// The painted cells' clips and rects against the viewport and the gutter.
+    /// The painted cells' clips and rects against the viewport.
     fn assert_content_stays_in_the_viewport(d: &G, what: &str) {
         let (view, list) = (viewport(d), d.rect(Target::suffix(LIST)));
         assert_eq!(
@@ -1425,7 +1422,7 @@ mod clipping {
                 shown.width() <= 0.0
                     || shown.height() <= 0.0
                     || view.expand(0.5).contains_rect(shown),
-                "{what}: a cell paints into the gutter: {shown:?} vs {view:?}"
+                "{what}: a cell paints outside the viewport: {shown:?} vs {view:?}"
             );
         }
     }
@@ -1449,7 +1446,7 @@ mod clipping {
     }
 
     #[test]
-    fn nothing_but_the_bar_is_drawn_over_the_gutter_on_every_axis_with_the_pointer_over() {
+    fn content_stays_in_the_viewport_on_every_axis_with_the_pointer_over() {
         for (axis, rows, cols) in [(Axis::Y, 10, 1), (Axis::X, 1, 10), (Axis::Both, 10, 10)] {
             let mut d = harness(axis, rows, cols);
             let at = d.rect(Target::suffix(LIST)).center();
@@ -1459,7 +1456,7 @@ mod clipping {
     }
 
     #[test]
-    fn scrolled_to_the_end_on_both_axes_the_last_cell_ends_at_the_gutter_edges() {
+    fn scrolled_to_the_end_on_both_axes_the_last_cell_ends_at_the_viewport_corner() {
         let mut d = harness(Axis::Both, 10, 10);
         let id = support::id_of(&d, LIST);
         d.shell().scroll_by(id, vec2(1e6, 1e6));
@@ -1507,13 +1504,13 @@ mod container_layout {
         for i in 0..3u32 {
             let row = d.rect(Target::suffix(&row_path(i)));
             assert_eq!(row.min.y - content.min.y, 28.0 * i as f32, "row {i}");
-            assert_eq!(row.width(), WIDTH - GUTTER, "stretched across the column");
+            assert_eq!(row.width(), WIDTH, "stretched across the column");
         }
         assert_eq!(content.height(), 3.0 * 20.0 + 2.0 * 8.0);
     }
 
     #[test]
-    fn flex_row_wrap_wraps_inside_the_viewport_width_less_the_gutter() {
+    fn flex_row_wrap_wraps_inside_the_viewport_width() {
         let d = laid_out(
             tw().w_px(WIDTH)
                 .h_px(30.0)
@@ -1528,12 +1525,12 @@ mod container_layout {
         assert_eq!(
             at(1).min.x - at(0).min.x,
             92.0,
-            "two fit in 190: 80 + 12 + 80"
+            "two fit in 200: 80 + 12 + 80"
         );
         assert_eq!(at(0).min.y, at(1).min.y, "the first two share a line");
         assert_eq!(at(2).min.x, at(0).min.x, "the third wraps");
         assert_eq!(at(2).min.y, at(0).min.y + 20.0, "to the next line");
-        assert_eq!(d.rect(Target::suffix(CONTENT)).width(), WIDTH - GUTTER);
+        assert_eq!(d.rect(Target::suffix(CONTENT)).width(), WIDTH);
     }
 
     #[test]
@@ -1544,7 +1541,7 @@ mod container_layout {
             tw().h_px(20.0),
         );
         let at = |i| d.rect(Target::suffix(&row_path(i)));
-        assert_eq!(at(0).width(), (WIDTH - GUTTER) / 2.0);
+        assert_eq!(at(0).width(), WIDTH / 2.0);
         assert_eq!(at(1).min.x, at(0).max.x, "the second column");
         assert_eq!(at(2).min.y, at(0).max.y, "the next row");
     }
@@ -1732,5 +1729,144 @@ fn the_content_is_laid_out_at_whole_pixels_of_scroll() {
             (pixels - pixels.round()).abs() < 1e-3,
             "every offset is a whole number of pixels: {offsets:?}"
         );
+    }
+}
+
+/// When the bars show, without the rigs' pin: on hover and while the
+/// container scrolls, gone 600 ms (and a fade) after.
+mod reveal {
+    use super::*;
+
+    const ROWS: u32 = 10;
+
+    /// ```html
+    /// <div class="w-[200px] h-[100px] overflow-y-auto"> ten rows of 30 </div>
+    /// ```
+    fn rows(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.scroll("list", tw().w_px(200.0).h_px(100.0).focusable_none())
+            .children(|s| {
+                for i in 0..ROWS {
+                    s.div_id(i, tw().h_px(ROW).w_full(), |_| {});
+                }
+            });
+    }
+
+    fn driver() -> Driver<()> {
+        let mut d = Driver::new((), rows)
+            .size(SIZE)
+            .step(Duration::from_millis(16))
+            .build();
+        d.frames(2);
+        d
+    }
+
+    fn list(d: &Driver<()>) -> Rect {
+        d.rect(Target::suffix(LIST))
+    }
+
+    /// The painted rects in the strip of the vertical bar: the thumb, as
+    /// the rows paint nothing and the track is clear.
+    fn thumbs(d: &Driver<()>) -> Vec<(Rect, Color32)> {
+        let list = list(d);
+        support::shapes(d)
+            .into_iter()
+            .filter_map(|shape| match shape {
+                Shape::Rect(r)
+                    if r.rect.min.x >= list.max.x - BAR - 0.5
+                        && r.rect.max.x <= list.max.x + 0.5
+                        && r.fill.a() > 0 =>
+                {
+                    Some((r.rect, r.fill))
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn opaque_thumb(d: &Driver<()>) -> Rect {
+        let thumb = d.shell().style().scroll.thumb;
+        let found = thumbs(d);
+        assert!(
+            matches!(found.as_slice(), [(_, fill)] if *fill == thumb),
+            "one thumb at full contrast: {found:?}"
+        );
+        found[0].0
+    }
+
+    fn away(d: &Driver<()>) -> Pos2 {
+        let list = list(d);
+        assert!(SIZE.x > list.max.x + 50.0, "precondition: room beside");
+        Pos2::new(list.max.x + 40.0, list.center().y)
+    }
+
+    fn hide_after(d: &Driver<()>) -> Duration {
+        match d.shell().style().scroll.reveal {
+            scroll::BarReveal::Hover { hide_delay, fade } => hide_delay + fade,
+            scroll::BarReveal::Always => panic!("precondition: the preset reveals on hover"),
+        }
+    }
+
+    #[test]
+    fn the_bar_is_hidden_until_the_pointer_is_over_the_container() {
+        let mut d = driver();
+        assert!(
+            support::extent(&d, LIST).height() > list(&d).height(),
+            "precondition: it overflows"
+        );
+        assert!(thumbs(&d).is_empty(), "hidden at rest");
+        let centre = list(&d).center();
+        d.hover(centre);
+        let thumb = opaque_thumb(&d);
+        assert_eq!(thumb.width(), BAR, "the full width as soon as it shows");
+        assert_eq!(thumb.max.x, list(&d).max.x, "over the viewport's edge");
+    }
+
+    #[test]
+    fn the_bar_stays_the_delay_after_the_pointer_leaves_then_fades_out() {
+        let mut d = driver();
+        let centre = list(&d).center();
+        d.hover(centre);
+        let away = away(&d);
+        d.hover(away);
+        d.advance(Duration::from_millis(400));
+        opaque_thumb(&d);
+        let fading = Duration::from_millis(600 + 60) - Duration::from_millis(400);
+        d.advance(fading);
+        let thumb = d.shell().style().scroll.thumb;
+        assert!(
+            thumbs(&d)
+                .iter()
+                .all(|(_, fill)| fill.a() > 0 && fill.a() < thumb.a()),
+            "fading: {:?}",
+            thumbs(&d)
+        );
+        d.advance(hide_after(&d));
+        assert!(thumbs(&d).is_empty(), "gone: {:?}", thumbs(&d));
+    }
+
+    #[test]
+    fn a_scroll_without_the_pointer_shows_the_bar_until_the_delay_after_it() {
+        let mut d = driver();
+        let id = support::id_of(&d, LIST);
+        d.shell().scroll_by(id, vec2(0.0, 40.0));
+        d.frames(1);
+        let thumb = opaque_thumb(&d);
+        assert!(thumb.min.y > list(&d).min.y, "it scrolled: {thumb:?}");
+        d.advance(hide_after(&d));
+        assert!(thumbs(&d).is_empty(), "gone: {:?}", thumbs(&d));
+    }
+
+    #[test]
+    fn the_bar_does_not_grow_under_the_pointer_and_takes_its_press() {
+        let mut d = driver();
+        let list = list(&d);
+        let on_bar = Pos2::new(list.max.x - BAR / 2.0, list.max.y - 4.0);
+        d.hover(on_bar);
+        assert_eq!(opaque_thumb(&d).width(), BAR, "no wider on the bar");
+        press_and_release(&mut d, on_bar);
+        d.frames(4);
+        let id = support::id_of(&d, LIST);
+        let offset = d.shell().viewport(id).expect("laid out").offset();
+        assert!(offset.y > 0.0, "the press scrolled: {offset:?}");
     }
 }
