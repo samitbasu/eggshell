@@ -200,9 +200,13 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                 .paint
                 .background
                 .unwrap_or(egui::Color32::TRANSPARENT);
-            (egui::vec2(width, height) * thumb_scale, fill)
+            (
+                egui::vec2(width, height) * thumb_scale,
+                fill,
+                classes.paint.radius.nw,
+            )
         };
-        let ((thumb_off, fill_off), (thumb_on, fill_on)) =
+        let ((thumb_off, fill_off, radius), (thumb_on, fill_on, _)) =
             (thumb(&mut b, Mark::Off), thumb(&mut b, Mark::On));
         let slide = switch.slide;
         let target = if mark == Mark::On {
@@ -280,17 +284,24 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                             egui::lerp(rect.left() + inset..=rect.right() - inset, t),
                             rect.center().y,
                         );
-                        // A thumb wider than tall is a pill (Luma's); a round
-                        // one stays a circle, whose tessellation a pill's
-                        // would not match.
+                        // A thumb wider than tall is a pill (Luma's), one
+                        // rounded less than half its side a rounded square
+                        // (Sera's); a round one stays a circle, whose
+                        // tessellation a pill's would not match.
                         if stretch > 0.0 {
                             painter.rect_filled(
                                 egui::Rect::from_center_size(center, thumb),
                                 thumb.y / 2.0,
                                 thumb_color,
                             );
-                        } else {
+                        } else if f32::from(radius) >= thumb.x / 2.0 {
                             painter.circle_filled(center, thumb.x / 2.0, thumb_color);
+                        } else {
+                            painter.rect_filled(
+                                egui::Rect::from_center_size(center, thumb),
+                                radius,
+                                thumb_color,
+                            );
                         }
                     });
                 })

@@ -74,6 +74,10 @@ const TONES: [(Variant, Value<egui::Color32>); 3] = [
 /// what auto-placement gives it, so it is not written. Lyra's description is
 /// `text-xs/relaxed`, and its action sits `1.25` in from the corner. Mira's
 /// alert and description are `text-xs/relaxed` (`style-mira.css` 50 and 66).
+/// Sera's alert has a 2 pt bar over its left border, in the foreground, the
+/// destructive or the tone's colour (`after:-inset-y-px after:-left-px
+/// after:w-0.5 after:bg-foreground`, `style-sera.css` 21-29): a 2 pt left
+/// border, its inset a point less so the text stays put.
 ///
 /// The tones: [`INFO`](variant::INFO), [`SUCCESS`](variant::SUCCESS) and
 /// [`WARNING`](variant::WARNING) are the destructive look in their tone's
@@ -96,6 +100,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
             ShadcnStyle::Mira => (0.5, 3.5),
             #[cfg(feature = "style-luma")]
             ShadcnStyle::Luma => (0.5, 4.0),
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => (0.5, 4.0),
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => (0.5, 4.0),
         };
@@ -117,6 +123,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
         ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
@@ -133,6 +141,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
         ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
@@ -149,9 +159,13 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
         ShadcnStyle::Mira => t,
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
+    #[cfg(feature = "style-sera")]
+    write_sera_bar(sheet, style);
     for (tone, color) in TONES {
         sheet.rule_when(Part::Root, When::always().variant(tone), |t| {
             t.text(&color)
@@ -159,6 +173,23 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
                 .children(Match::any().with_slot(Part::Description.slot()), |t| {
                     t.text(color.gamma_multiply(0.9))
                 })
+        });
+    }
+}
+
+#[cfg(feature = "style-sera")]
+fn write_sera_bar(sheet: &mut Sheet, style: ShadcnStyle) {
+    let looks = [
+        (Variant::DEFAULT, k::foreground),
+        (variant::DESTRUCTIVE, k::destructive),
+    ];
+    for (look, color) in looks.into_iter().chain(TONES) {
+        sheet.rule_when(Part::Root, When::always().variant(look), |t| {
+            if style == ShadcnStyle::Sera {
+                t.border_l(2.0).border_l_color(color).pl(3.75)
+            } else {
+                t
+            }
         });
     }
 }

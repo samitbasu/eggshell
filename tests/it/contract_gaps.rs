@@ -141,7 +141,7 @@ fn harness(theme: Theme, view: support::View<App>) -> Harn {
     harness_with(theme, ShadcnStyle::Vega, |_| {}, view)
 }
 
-const COMBINATIONS: [(Theme, ShadcnStyle); 14] = [
+const COMBINATIONS: [(Theme, ShadcnStyle); 16] = [
     (Theme::Light, ShadcnStyle::Vega),
     (Theme::Dark, ShadcnStyle::Vega),
     (Theme::Light, ShadcnStyle::Nova),
@@ -154,6 +154,8 @@ const COMBINATIONS: [(Theme, ShadcnStyle); 14] = [
     (Theme::Dark, ShadcnStyle::Mira),
     (Theme::Light, ShadcnStyle::Luma),
     (Theme::Dark, ShadcnStyle::Luma),
+    (Theme::Light, ShadcnStyle::Sera),
+    (Theme::Dark, ShadcnStyle::Sera),
     (Theme::Light, ShadcnStyle::Rhea),
     (Theme::Dark, ShadcnStyle::Rhea),
 ];
@@ -184,7 +186,10 @@ fn text_box(d: &Harn, inside: Rect, text: &str) -> Rect {
     shapes(d)
         .into_iter()
         .find_map(|shape| match shape {
-            Shape::Text(t) if t.galley.text() == text && inside.expand(1.0).contains(t.pos) => {
+            Shape::Text(t)
+                if support::painted_as(t.galley.text(), text)
+                    && inside.expand(1.0).contains(t.pos) =>
+            {
                 Some(Rect::from_min_size(
                     t.pos + t.galley.rect.min.to_vec2(),
                     t.galley.rect.size(),
@@ -578,7 +583,7 @@ fn size_of_text(d: &Harn, inside: &str, text: &str) -> f32 {
         .into_iter()
         .find_map(|shape| match shape {
             Shape::Text(t)
-                if t.galley.text() == text
+                if support::painted_as(t.galley.text(), text)
                     && d.rect(Target::suffix(inside)).expand(1.0).contains(t.pos) =>
             {
                 Some(t.galley.job.sections[0].format.font_id.size)
@@ -593,13 +598,20 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
     for (theme, shadcn) in COMBINATIONS {
         let plain = harness_with(theme, shadcn, |_| {}, roles);
         let base = plain.app().style.text.size;
-        for (path, text) in [
-            ("/\"button\"", "Save"),
-            ("/\"seg\"/0", "Light"),
-            ("/\"select\"", "Light"),
-            ("/\"check\"/<div>", "Agree"),
+        // Sera's select trigger and checkbox label are `text-sm` beside its
+        // `text-xs` controls (`style-sera.css` 995, 781).
+        let sm = if shadcn == ShadcnStyle::Sera {
+            plain.app().style.tokens.text.sm.size
+        } else {
+            base
+        };
+        for (path, text, size) in [
+            ("/\"button\"", "Save", base),
+            ("/\"seg\"/0", "Light", base),
+            ("/\"select\"", "Light", sm),
+            ("/\"check\"/<div>", "Agree", sm),
         ] {
-            assert_eq!(size_of_text(&plain, path, text), base, "{path}: default");
+            assert_eq!(size_of_text(&plain, path, text), size, "{path}: default");
         }
         let d = harness_with(
             theme,
@@ -750,7 +762,7 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
             "{theme:?} {shadcn:?}: a square control, size-9 or size-8"
         );
         let (tint, glyph) = icon_in(&d, button);
-        let glyph_side = if shadcn == ShadcnStyle::Mira {
+        let glyph_side = if matches!(shadcn, ShadcnStyle::Mira | ShadcnStyle::Sera) {
             14.0
         } else {
             16.0
@@ -758,7 +770,7 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
         assert_eq!(
             glyph.size(),
             vec2(glyph_side, glyph_side),
-            "[&_svg]:size-4, size-3.5 in Mira (style-mira.css:202)"
+            "[&_svg]:size-4, size-3.5 in Mira and Sera (style-mira.css:202, style-sera.css:146)"
         );
         assert!(glyph.center().distance(button.center()) <= 0.75, "centred");
         let ghost = support::button::look(theme, eggshell_ui::theme::variant::GHOST);
@@ -1049,7 +1061,7 @@ fn family_of(d: &Harn, text: &str) -> egui::FontFamily {
     shapes(d)
         .into_iter()
         .find_map(|shape| match shape {
-            Shape::Text(shape) if shape.galley.text() == text => {
+            Shape::Text(shape) if support::painted_as(shape.galley.text(), text) => {
                 Some(shape.galley.job.sections[0].format.font_id.family.clone())
             }
             _ => None,
@@ -1115,4 +1127,95 @@ fn the_selected_cell_draws_its_own_weight_and_the_others_keep_the_base() {
         ),
         "Light is the selected cell"
     );
+}
+
+fn underlined_field(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().w_px(200.0), |b| {
+        b.text_field("field", "Text")
+            .named("Field")
+            .on_change(|_: &mut App, _| {});
+    });
+}
+
+/// The colour of the one-point rule painted along `field`'s top or bottom
+/// edge, if one is.
+fn rule_along(d: &Harn, field: Rect, bottom: bool) -> Option<Color32> {
+    let edge = if bottom {
+        field.max.y
+    } else {
+        field.min.y + 1.0
+    };
+    shapes(d).into_iter().find_map(|shape| match shape {
+        Shape::Rect(r)
+            if (r.rect.height() - 1.0).abs() < 0.01
+                && (r.rect.max.y - edge).abs() < 0.01
+                && r.rect.width() > field.width() / 2.0
+                && field.expand(1.0).contains_rect(r.rect) =>
+        {
+            Some(r.fill)
+        }
+        _ => None,
+    })
+}
+
+/// shadcn's Sera field: `border-transparent border-b-input
+/// focus-visible:border-b-ring` (`style-sera.css` 669), a rule under the
+/// text that takes the ring colour with focus, and none over it.
+#[test]
+fn a_sera_field_is_an_underline_that_takes_the_ring_colour_with_focus() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let mut d = harness_with(theme, ShadcnStyle::Sera, |_| {}, underlined_field);
+        let tokens = d.app().style.tokens.clone();
+        assert_ne!(tokens.input, tokens.ring, "precondition");
+        let field = d.rect(Target::suffix("/\"field\""));
+        assert_eq!(rule_along(&d, field, true), Some(tokens.input), "{theme:?}");
+        assert_eq!(rule_along(&d, field, false), None, "{theme:?}");
+        d.click(Target::suffix("/\"field\""));
+        d.frames(14);
+        assert_eq!(rule_along(&d, field, true), Some(tokens.ring), "{theme:?}");
+        assert_eq!(rule_along(&d, field, false), None, "{theme:?}");
+        let boxed = shapes(&d).into_iter().any(|shape| {
+            matches!(shape, Shape::Rect(r)
+                if r.stroke.width > 0.0
+                    && r.stroke.color.a() > 0
+                    && r.rect.expand(1.0).contains_rect(field.shrink(1.0))
+                    && field.expand(1.0).contains_rect(r.rect))
+        });
+        assert!(
+            !boxed,
+            "{theme:?}: egui strokes no box round the focused field"
+        );
+    }
+}
+
+fn number_field(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().w_px(200.0), |b| {
+        b.number_field("number", 3.0, 0.0..=10.0)
+            .named("Count")
+            .on_change(|_: &mut App, _| {});
+    });
+}
+
+/// A double click selects a number field's value, and egui paints selected
+/// text in the selection's stroke colour: the value stays painted, in every
+/// style, Sera's underlined field too.
+#[test]
+fn a_focused_number_field_still_paints_its_value() {
+    for (theme, shadcn) in COMBINATIONS {
+        let mut d = harness_with(theme, shadcn, |_| {}, number_field);
+        let field = d.rect(Target::suffix("/\"number\""));
+        let unselected = text_color(&d, field, "3");
+        assert!(unselected.a() > 0, "precondition: {theme:?} {shadcn:?}");
+        d.double_click(Target::suffix("/\"number\""));
+        d.frames(14);
+        let selected = text_color(&d, field, "3");
+        assert_ne!(
+            selected, unselected,
+            "precondition: {theme:?} {shadcn:?} selects the value"
+        );
+        assert!(
+            selected.a() > 0,
+            "{theme:?} {shadcn:?}: the selected value is painted"
+        );
+    }
 }

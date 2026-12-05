@@ -113,7 +113,8 @@ const ACTIVE: [SheetKey; 2] = [
 /// (`in-data-[slot=navigation-menu-content]:rounded-sm`), `rounded-md` in
 /// Nova and Mira (`style-nova.css` 868, `style-mira.css` 868), `rounded-xl`
 /// in Maia (`style-maia.css` 869), `rounded-2xl` in Luma (`style-luma.css`
-/// 1003) and `rounded-xl p-2 font-normal` in Rhea
+/// 1003), `rounded-none` in Sera (`style-sera.css` 859) and `rounded-xl p-2
+/// font-normal` in Rhea
 /// (`style-rhea.css` 1003), whose links outside a panel are `px-2.5 py-1.5
 /// font-medium`; a link in the row takes the trigger's classes over these. The `focus:bg-muted`
 /// of a trigger and a link is their keyboard focus's.
@@ -143,6 +144,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: crate::theme::ShadcnSty
             crate::theme::ShadcnStyle::Mira => t.rounded_px(k::radius.md()),
             #[cfg(feature = "style-luma")]
             crate::theme::ShadcnStyle::Luma => t.rounded_px(k::radius.xl2()),
+            #[cfg(feature = "style-sera")]
+            crate::theme::ShadcnStyle::Sera => t.rounded_px(0.0),
             #[cfg(feature = "style-rhea")]
             crate::theme::ShadcnStyle::Rhea => t
                 .rounded_px(k::radius.xl())

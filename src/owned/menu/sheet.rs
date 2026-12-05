@@ -112,6 +112,8 @@ pub(crate) fn shortcut_text(t: RuleTw, style: ShadcnStyle) -> RuleTw {
         }
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t,
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     }

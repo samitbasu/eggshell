@@ -229,13 +229,21 @@ fn only_the_cells_section_shows_the_cell_controls() {
     }
 }
 
-/// The name column of every row in `d`'s section.
+/// The name column of every row in `d`'s section: the leftmost boxes as wide
+/// as it, since a control can be as wide too.
 fn name_cells(d: &Driver<State>) -> Vec<egui::Rect> {
     let width = controls_gallery::NAME_COLUMN * 4.0;
-    support::nodes(d)
+    let wide: Vec<egui::Rect> = support::nodes(d)
         .into_iter()
         .map(|(_, rect)| rect)
         .filter(|rect| (rect.width() - width).abs() < 0.01)
+        .collect();
+    let left = wide
+        .iter()
+        .map(|rect| rect.left())
+        .fold(f32::INFINITY, f32::min);
+    wide.into_iter()
+        .filter(|rect| (rect.left() - left).abs() < 0.01)
         .collect()
 }
 

@@ -376,6 +376,9 @@ fn equivalent(utility: &str) -> Option<(Option<&'static str>, Kind)> {
         "border-l" => (Some(".border_l(1.0)"), Kind::Equivalent),
         "border-r" => (Some(".border_r(1.0)"), Kind::Equivalent),
         "font-normal" => (Some(".font_weight(Weight::Normal)"), Kind::Equivalent),
+        "tracking-normal" => (Some(".tracking(Tracking::ZERO)"), Kind::Equivalent),
+        "tracking-wide" => (Some(".tracking(Tracking::em(0.025))"), Kind::Equivalent),
+        "tracking-wider" => (Some(".tracking(Tracking::em(0.05))"), Kind::Equivalent),
         "tracking-widest" => (Some(".tracking(Tracking::em(0.1))"), Kind::Equivalent),
         "outline-none" | "outline-hidden" => (None, Kind::NoOp),
         _ => return None,
@@ -546,6 +549,10 @@ impl Classifier<'_> {
                     "fill" => Ok(Leaf::Call(format!(".bg({c})"))),
                     "text" => Ok(Leaf::Call(format!(".text({c})"))),
                     "border" => Ok(Leaf::Call(format!(".border_color({c})"))),
+                    side if side.starts_with("border-") => Ok(Leaf::Call(format!(
+                        ".{}_color({c})",
+                        side.replace('-', "_")
+                    ))),
                     "ring" => Ok(Leaf::RingColor(c)),
                     other => Err(format!("no `Tw` method for the {other}")),
                 }
@@ -1581,6 +1588,14 @@ mod tests {
             assert_eq!(one(c, "font-normal"), ".font_weight(Weight::Normal)");
             assert!(c.translate("-px-1").is_err(), "padding is never negative");
             assert_eq!(one(c, "tracking-widest"), ".tracking(Tracking::em(0.1))");
+            assert_eq!(one(c, "tracking-wider"), ".tracking(Tracking::em(0.05))");
+            assert_eq!(one(c, "tracking-wide"), ".tracking(Tracking::em(0.025))");
+            assert_eq!(one(c, "tracking-normal"), ".tracking(Tracking::ZERO)");
+            assert_eq!(one(c, "border-b-ring"), ".border_b_color(k.ring)");
+            assert_eq!(
+                one(c, "focus-visible:border-b-ring"),
+                ".focus(|p| p.border_b_color(k.ring))"
+            );
         });
     }
 

@@ -73,6 +73,30 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
     }
 }
 
+/// A toggle's text over the contract's role, which carries no case or
+/// tracking: Sera's is `uppercase tracking-widest` (`style-sera.css` 1330).
+fn toggle_text(t: crate::Tw, k: &crate::theme::Tokens) -> crate::Tw {
+    use crate::theme::ShadcnStyle;
+    match k.style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => t,
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => t,
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => t,
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t.uppercase().tracking(crate::Tracking::em(0.1)),
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => t,
+    }
+}
+
 /// Whether pressing a button shifts it down, as web buttons commonly do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Press {
@@ -672,6 +696,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     .gap_px(metrics.gap)
                     .role(style.role(&toggles.text).clone())
                     .whitespace_nowrap();
+                let classes = toggle_text(classes, &style.tokens);
                 (classes.merge(caller), Some(mark), Some(metrics.glyph))
             }
         };

@@ -129,6 +129,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
             ShadcnStyle::Mira => t.py(0.85).rounded_px(k::radius.md().offset(-2.0)),
             #[cfg(feature = "style-luma")]
             ShadcnStyle::Luma => t,
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => t,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => t,
         }
