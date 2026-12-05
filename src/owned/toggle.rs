@@ -11,7 +11,7 @@ use crate::sheet::{Sheet, When};
 use crate::theme::{ShadcnStyle, size};
 use crate::{Aria, Builder, Icon, Match, Scope};
 
-/// TODO(prose): a toggle's anatomy for the [`Sheet`](crate::sheet::Sheet):
+/// TODO(prose): a toggle's anatomy for the [`Sheet`]:
 /// its box, which carries its variant, its size, and `aria-pressed` while it
 /// is on. A member of a toggle group is a toggle too.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -42,6 +42,8 @@ impl crate::sheet::Part for Part {
 ///   the default with two units less padding, and an icon toggle is as wide
 ///   as a default control and unpadded.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
+    #[cfg(not(feature = "style-vega"))]
+    let _ = style;
     #[cfg(feature = "style-vega")]
     if style == ShadcnStyle::Vega {
         sheet.rule_when(Part::Root, When::always().size(Size::DEFAULT), |t| {
