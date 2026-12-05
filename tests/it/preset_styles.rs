@@ -37,6 +37,20 @@ fn box_of(style: &Style, size: Size) -> (Option<f32>, u8) {
     )
 }
 
+/// The corner radius the sheet gives a default toggle of `size`.
+fn toggle_radius(style: &Style, size: Size) -> u8 {
+    style
+        .sheet
+        .resolve(
+            eggshell_ui::owned::toggle::Part::Root,
+            &[Key::Variant(Variant::DEFAULT), Key::Size(size)],
+            &style.tokens,
+        )
+        .paint_classes()
+        .radius
+        .nw
+}
+
 /// The height, padding and radius the sheet gives a text field of `size`.
 fn field_of(style: &Style, size: Size) -> (f32, egui::Vec2, u8) {
     let classes = style
@@ -149,12 +163,12 @@ fn nova_values_are_style_nova_css() {
             "h-8 px-2.5 py-1 rounded-lg"
         );
         assert_eq!(
-            style.toggle.sizes.get(Size::DEFAULT).radius,
+            toggle_radius(&style, Size::DEFAULT),
             10,
             "rounded-lg, style-nova.css:1343"
         );
         assert_eq!(
-            style.toggle.sizes.get(eggshell_ui::theme::size::SM).radius,
+            toggle_radius(&style, eggshell_ui::theme::size::SM),
             8,
             "rounded-[min(var(--radius-md),12px)], style-nova.css:1363"
         );
@@ -231,12 +245,12 @@ fn maia_values_are_style_maia_css() {
             "h-9 px-3 py-1 rounded-4xl"
         );
         assert_eq!(
-            style.toggle.sizes.get(Size::DEFAULT).radius,
+            toggle_radius(&style, Size::DEFAULT),
             26,
             "rounded-4xl, style-maia.css:1340"
         );
         assert_eq!(
-            style.toggle.sizes.get(eggshell_ui::theme::size::SM).radius,
+            toggle_radius(&style, eggshell_ui::theme::size::SM),
             26,
             "rounded-4xl, style-maia.css:1340"
         );
@@ -305,7 +319,7 @@ fn mira_values_are_style_mira_css() {
             "h-7 px-2 py-0.5 rounded-md"
         );
         assert_eq!(
-            style.toggle.sizes.get(Size::DEFAULT).radius,
+            toggle_radius(&style, Size::DEFAULT),
             8,
             "rounded-md, style-mira.css:1341"
         );
@@ -374,10 +388,9 @@ fn luma_values_are_style_luma_css() {
             "h-9 px-3 py-1 rounded-3xl, style-luma.css:154"
         );
         assert_eq!(
-            style.toggle.sizes.get(Size::DEFAULT).radius,
-            26,
-            "the button's rounded-4xl: the toggle's rounded-3xl (style-luma.css:1323) \
-             is as round at h-9"
+            toggle_radius(&style, Size::DEFAULT),
+            22,
+            "rounded-3xl, style-luma.css:1323"
         );
         assert!(
             button(&style, variant::OUTLINE, Size::DEFAULT)
@@ -402,7 +415,6 @@ fn sera_values_are_style_sera_css() {
         assert_eq!(t.control_gap, 1.5, "gap-1.5, style-sera.css:182");
         assert_eq!(t.icon_size, 3.5, "size-3.5, style-sera.css:146");
         assert_eq!(t.ring_width, 2.0, "ring-2, style-sera.css:146");
-        assert_eq!(t.toggle_padding_x, 6.0, "px-6, style-sera.css:1346");
         assert_eq!(
             (t.slider_track, t.slider_thumb, t.slider_halo),
             (0.5, 3.0, 2.0),
@@ -462,7 +474,7 @@ fn sera_values_are_style_sera_css() {
             "h-10 px-0 py-1 rounded-none, style-sera.css:669"
         );
         assert_eq!(
-            style.toggle.sizes.get(Size::DEFAULT).radius,
+            toggle_radius(&style, Size::DEFAULT),
             0,
             "rounded-none, style-sera.css:1330"
         );
@@ -529,12 +541,12 @@ fn rhea_values_are_style_rhea_css() {
             "h-8 px-2.5 py-1 rounded-2xl"
         );
         assert_eq!(
-            style.toggle.sizes.get(Size::DEFAULT).radius,
+            toggle_radius(&style, Size::DEFAULT),
             18,
             "rounded-2xl, style-rhea.css:1323"
         );
         assert_eq!(
-            style.toggle.sizes.get(eggshell_ui::theme::size::SM).radius,
+            toggle_radius(&style, eggshell_ui::theme::size::SM),
             18,
             "rounded-2xl, style-rhea.css:1323"
         );
@@ -685,7 +697,6 @@ fn each_themed_half_is_the_preset_s_style_with_its_fonts() {
             let at = format!("{theme:?} {style:?}");
             assert_eq!(half.tokens, core.tokens, "{at}");
             assert_eq!(half.text, core.text, "{at}");
-            assert_eq!(half.toggle, core.toggle, "{at}");
             assert_eq!(half.menu, core.menu, "{at}");
             let fonts = &half.fonts;
             assert!(preset.tokens.font.is_some(), "precondition: {at} has fonts");
