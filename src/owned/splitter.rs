@@ -4,16 +4,92 @@
 use std::ops::{Bound, RangeBounds};
 use std::rc::Rc;
 
-use egui::{CursorIcon, Key, Modifiers, Pos2, Rect, Role, Stroke, Ui, Vec2, pos2};
+use std::time::Duration;
+
+use egui::{CursorIcon, Key, Modifiers, Pos2, Role, Ui};
 use taffy::FlexDirection;
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
 use super::{Enablement, OnResponse, number, tipped};
 use crate::builder::Slot;
-use crate::contract::SplitterStyle;
 use crate::draw::pane_rect;
 use crate::plane::Axis;
-use crate::{Builder, Easing, NodeUi as _, Progress, transition, tw};
+use crate::sheet::{Key as SheetKey, Sheet, When};
+use crate::{Builder, NodeUi as _, tw};
+
+/// TODO(prose): a splitter's anatomy for the style's sheet, after shadcn's
+/// `resizable` handle. The splitter is hot while hovered, focused or
+/// dragged: its area's `hover:` holds while it is hovered or focused (so
+/// the parts in it follow with `group_hover:`), and every part carries
+/// `data-[dragging=true]` while it is dragged.
+///
+/// TODO(prose): the keys its rules see: `data-[orientation=vertical]` for a
+/// splitter between side-by-side panes, whose line runs down,
+/// `data-[orientation=horizontal]` for one between stacked panes, and
+/// `data-[dragging=true]`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Part {
+    /// TODO(prose): the hit area, which takes the pointer and focus and
+    /// draws the focus ring: shadcn's `after:` of the handle, wider.
+    Area,
+    /// TODO(prose): what fills the hit area, a faint band while hot.
+    Band,
+    /// TODO(prose): the line along the middle: shadcn's `resizable-handle`.
+    Handle,
+}
+
+impl crate::sheet::Part for Part {
+    const SOURCE: &'static str = "resizable.tsx";
+
+    fn slot(self) -> &'static str {
+        match self {
+            Self::Area => "resizable-handle-area",
+            Self::Band => "resizable-handle-band",
+            Self::Handle => "resizable-handle",
+        }
+    }
+}
+
+/// The attribute every part of a dragged splitter carries.
+const DRAGGING: (&str, &str) = ("dragging", "true");
+
+/// Writes the splitter's recorded exceptions: the user's C2 look (#53). The
+/// hit area is 6 points across, and while hot a band of `primary`/15 fills
+/// it and the line turns `primary`, fading in and out over 150 ms. Keyboard
+/// focus draws the controls' focus ring outside the area (#269), where
+/// shadcn rings the line with `ring-1 ring-ring`.
+pub(crate) fn write_exceptions(sheet: &mut Sheet) {
+    use crate::rule::k;
+    const ACROSS: f32 = 6.0;
+    let fade = Duration::from_millis(150);
+    let vertical = When::always().attr("orientation", "vertical");
+    let horizontal = When::always().attr("orientation", "horizontal");
+    let dragging = When::always().attr(DRAGGING.0, DRAGGING.1);
+    let band = || k::primary.gamma_multiply(0.15);
+    sheet
+        .rule(Part::Area, |t| {
+            t.flex()
+                .shrink_0()
+                .self_stretch()
+                .group()
+                .focus(|p| p.ring(k::focus.width, k::focus.color))
+        })
+        .rule_when(Part::Area, vertical, |t| t.w_px(ACROSS))
+        .rule_when(Part::Area, horizontal, |t| t.h_px(ACROSS))
+        .rule(Part::Band, |t| {
+            t.flex()
+                .flex_1()
+                .justify_center()
+                .transition(fade)
+                .group_hover(|p| p.bg(band()))
+        })
+        .rule_when(Part::Band, horizontal, |t| t.flex_col())
+        .rule_when(Part::Band, dragging, |t| t.bg(band()))
+        .rule(Part::Handle, |t| {
+            t.transition(fade).group_hover(|p| p.bg(k::primary))
+        })
+        .rule_when(Part::Handle, dragging, |t| t.bg(k::primary));
+}
 
 /// TODO(prose): a pane's size along its container's axis, in points; never
 /// negative or NaN.
@@ -101,14 +177,6 @@ impl PaneSize {
 struct Travel {
     axis: Axis,
     grows: Grows,
-}
-
-/// Whether the splitter is hovered, dragged or focused, and drawn in its hot
-/// colours, or at rest.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Heat {
-    Rest,
-    Hot,
 }
 
 /// Whether moving the handle towards the end of the axis grows the pane.
@@ -353,36 +421,38 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             );
         }
         let travel = Travel::of(direction.unwrap_or(FlexDirection::Row), side);
-        let (style, ring) = {
-            let style = b.style().clone();
-            (style.splitter, style.tokens.focus())
+        let dragged = b.ctx().is_being_dragged(slot.id);
+        let mut keys = vec![match travel.axis {
+            Axis::X => SheetKey::Attr("orientation", "vertical"),
+            Axis::Y => SheetKey::Attr("orientation", "horizontal"),
+        }];
+        if dragged {
+            keys.push(SheetKey::Attr(DRAGGING.0, DRAGGING.1));
+        }
+        let own = tw().sense_click_drag();
+        let own = match enablement {
+            Enablement::Enabled => own,
+            Enablement::Disabled => own.inert(),
         };
-        let thickness = style.thickness.max(0.0);
-        let classes = match travel.axis {
-            Axis::X => tw().w_px(thickness).self_stretch(),
-            Axis::Y => tw().h_px(thickness).self_stretch(),
-        }
-        .shrink_0()
-        .sense_click_drag()
-        .focus(|p| p.ring(ring.width, ring.color));
-        let classes = match enablement {
-            Enablement::Enabled => classes,
-            Enablement::Disabled => classes.inert(),
-        }
-        .merge(caller);
+        let classes = b.part(Part::Area, &keys, own.merge(caller));
+        let band = b.part(Part::Band, &keys, tw());
+        let line = b.part(Part::Handle, &keys, tw());
         let set = Rc::new(set);
         let handle = Handle {
             travel,
             size,
             limits,
             reset,
-            style,
         };
-        if b.ctx().is_being_dragged(slot.id) {
+        if dragged {
             b.size_in_flight();
         }
         let node = b
-            .div_id_with(&slot, classes, |_| {})
+            .div_id_with(&slot, classes, |b| {
+                b.div_id("band", band, |b| {
+                    b.div_id("line", line, |_| {});
+                });
+            })
             .role(Role::Splitter)
             .sizes_pane(side)
             .open_focus(autofocus.open_focus());
@@ -421,7 +491,6 @@ struct Handle {
     size: PaneSize,
     limits: Limits,
     reset: Option<PaneSize>,
-    style: SplitterStyle,
 }
 
 impl Handle {
@@ -452,12 +521,6 @@ impl Handle {
         {
             set(size);
         }
-        let heat = if response.hovered() || response.dragged() || response.has_focus() {
-            Heat::Hot
-        } else {
-            Heat::Rest
-        };
-        self.paint(ui, response.rect, heat);
         let (min, max) = (self.limits.min, self.limits.max);
         ui.ctx().accesskit_node_builder(response.id, |node| {
             node.set_numeric_value(f64::from(f32::from(self.size)));
@@ -520,41 +583,6 @@ impl Handle {
             .flatten()
             .map(f32::from);
         stepped.or(home).or(end)
-    }
-
-    fn paint(&self, ui: &Ui, rect: Rect, heat: Heat) {
-        let style = &self.style;
-        let target = match heat {
-            Heat::Hot => Progress::END,
-            Heat::Rest => Progress::START,
-        };
-        let progress = match crate::draw::node_id_or_report(ui, "the splitter's hover transition") {
-            Some(id) => transition::animate(
-                ui.ctx(),
-                id.with("hot"),
-                target,
-                style.transition,
-                Easing::Default,
-            ),
-            None => target,
-        };
-        let colors = style.rest.towards(style.hot, progress);
-        let painter = ui.painter();
-        painter.rect_filled(rect, 0.0, colors.band);
-        let centre = rect.center();
-        let (from, to) = match self.travel.axis {
-            Axis::X => (pos2(centre.x, rect.top()), pos2(centre.x, rect.bottom())),
-            Axis::Y => (pos2(rect.left(), centre.y), pos2(rect.right(), centre.y)),
-        };
-        painter.line_segment([from, to], Stroke::new(style.line_width, colors.line));
-        if let Some(grip) = style.grip {
-            let size = match self.travel.axis {
-                Axis::X => Vec2::new(grip.thickness, grip.length),
-                Axis::Y => Vec2::new(grip.length, grip.thickness),
-            };
-            let pill = Rect::from_center_size(centre, size);
-            painter.rect_filled(pill, grip.thickness / 2.0, colors.grip);
-        }
     }
 }
 
