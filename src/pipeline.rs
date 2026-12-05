@@ -1024,7 +1024,7 @@ impl<'f, A> Built<'f, A> {
                         // and the trigger may be gone by then.
                         if let Anchor::Node(trigger) = anchor_decl {
                             st.kept
-                                .viewport(ctx.viewport_id(), |here| here.tooltips.forget(trigger));
+                                .viewport(viewport, |here| here.tooltips.forget(trigger));
                         }
                     } else if lookup == AnchorLookup::Missing && opening == Opening::Opened {
                         let missing = match (anchor_decl, boundary) {
