@@ -888,15 +888,18 @@ pub struct Selection {
 
 /// The scroll bars of scroll containers.
 ///
-/// A container always reserves a gutter `width` wide on the axis it scrolls,
-/// and draws the bar in it when the content overflows. The bar is egui's: it
-/// handles the drag, and is painted with these colours.
+/// A bar overlays the edge of the container's viewport, on an axis where the
+/// content overflows, and takes no space from the content. When it shows is
+/// [`reveal`](Self::reveal). The bar is egui's: it handles the drag, and is
+/// painted with these colours.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct ScrollStyle {
-    /// The gutter's width, and the bar's: the width of the vertical bar and
-    /// the height of the horizontal one, in points.
+    /// The bar's width: the width of the vertical bar and the height of the
+    /// horizontal one, in points.
     pub width: f32,
+    /// When the bars show.
+    pub reveal: BarReveal,
     /// The thumb at rest.
     pub thumb: Color32,
     /// The thumb under the pointer.
@@ -946,10 +949,36 @@ impl Default for EdgeFade {
 }
 
 impl ScrollStyle {
-    /// The gutter's width, never negative.
-    pub(crate) fn gutter(&self) -> f32 {
+    /// The bar's width, never negative.
+    pub(crate) fn bar_width(&self) -> f32 {
         self.width.max(0.0)
     }
+}
+
+/// When a scroll container's bars show, as the `type` of Radix's
+/// `ScrollArea`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BarReveal {
+    /// While the pointer is over the container, while it scrolls (by the
+    /// wheel, a drag, the keys or a request) and while its bar is held; then
+    /// `hide_delay` after the last of those the bars fade out over `fade`.
+    /// Radix's `type="hover"`, whose `scrollHideDelay` is 600 ms.
+    Hover {
+        /// How long the bars stay after what showed them stops.
+        hide_delay: Duration,
+        /// How long they take to fade out. None under reduced motion.
+        fade: Duration,
+    },
+    /// Whenever the content overflows. Radix's `type="always"`.
+    Always,
+}
+
+impl BarReveal {
+    /// shadcn's: Radix's `type="hover"` and its 600 ms `scrollHideDelay`.
+    pub const HOVER: Self = Self::Hover {
+        hide_delay: Duration::from_millis(600),
+        fade: Duration::from_millis(150),
+    };
 }
 
 /// TODO(prose): the colours of a splitter at rest or hot.
@@ -1617,6 +1646,7 @@ impl Style {
             // Radix's keeps its thumb at least 18 px long.
             scroll: ScrollStyle {
                 width: 10.0,
+                reveal: BarReveal::HOVER,
                 thumb: t.border,
                 thumb_hover: t.border,
                 thumb_active: t.border,

@@ -177,7 +177,7 @@ pub fn form<'f>(b: &mut Builder<'_, 'f, Form>, form: &'f Form) {
 
 pub fn list<'f>(b: &mut Builder<'_, 'f, List>, list: &'f List) {
     b.div(tw().flex().flex_col().gap(2.0), |b| {
-        b.scroll(Part::Rows, tw().h_px(160.0).w_px(240.0))
+        b.scroll(Part::Rows, tw().h_px(160.0).w_px(240.0).p(4.0))
             .children(|s| {
                 s.div(tw().flex().flex_col().gap(1.0), |b| {
                     for &row in &list.rows {
