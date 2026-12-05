@@ -308,8 +308,8 @@ fn sizes_are_what_the_classes_imply() {
     let toggle = d.rect(Target::suffix("/\"toggle\""));
     assert_eq!(toggle.height(), 36.0);
     assert!(
-        (toggle.width() - (text_width(&d, "Toggle") + 16.0)).abs() < 0.01,
-        "px-2"
+        (toggle.width() - (text_width(&d, "Toggle") + 20.0)).abs() < 0.01,
+        "px-2.5, style-vega.css:1359"
     );
 
     let bare = d.rect(Target::suffix("/\"bare\"/Box"));

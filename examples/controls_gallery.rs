@@ -20,13 +20,14 @@ use eggshell_ui::prelude::*;
 use std::collections::BTreeMap;
 
 use common::glyphs::{self, Glyph};
-use eggshell_ui::contract::{Colors, Paint, States, Style, Variant};
+use eggshell_ui::contract::{Style, Variant};
 use eggshell_ui::owned;
 use eggshell_ui::owned::text_field::{self, Field};
 use eggshell_ui::rule::k;
+use eggshell_ui::sheet::When;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
 use eggshell_ui::widget::{Lines, TextEdit};
-use eggshell_ui::{Builder, Icon, Progress, Scope, TextStyle, Tw, icons, tw};
+use eggshell_ui::{Aria, Builder, Icon, Progress, Scope, TextStyle, Tw, icons, tw};
 use egui::{Color32, Context, Rect, Response, Stroke, StrokeKind, Ui, UiBuilder, vec2};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
@@ -328,19 +329,18 @@ pub fn prepare(ctx: &Context, state: &State) {
 /// tool in a toolbar is. It is added to the style of the one row that uses it.
 const ARMED: Variant = Variant("armed");
 
-/// `style` with the armed toggle variant, in the colours of `tokens`.
-fn add_armed_variant(style: &mut Style, tokens: &eggshell_ui::theme::Tokens) {
-    let off = *style.toggle.off.get(Variant::DEFAULT);
-    let on = Paint::new(States::still(
-        Colors {
-            fill: tokens.primary,
-            border: Color32::TRANSPARENT,
-            text: tokens.primary_foreground,
+/// `style` with the armed toggle variant: the default variant's look off,
+/// and solid in `primary` when on, under the pointer too.
+fn add_armed_variant(style: &mut Style) {
+    style.sheet.rule_when(
+        owned::toggle::Part::Root,
+        When::always().variant(ARMED).aria(Aria::Pressed),
+        |t| {
+            t.bg(k::primary)
+                .text(k::primary_foreground)
+                .hover(|p| p.bg(k::primary).text(k::primary_foreground))
         },
-        tokens.background,
-    ));
-    style.toggle.off.insert(ARMED, off);
-    style.toggle.on.insert(ARMED, on);
+    );
 }
 
 /// The base text of the gallery's cells.
@@ -823,15 +823,11 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
                 .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
         });
         row(b, "toggle, armed", |b| {
-            let tokens = common::tokens(b.ctx());
-            b.styled(
-                |style| add_armed_variant(style, &tokens),
-                |b| {
-                    b.toggle("armed", "Armed", state.owned_toggled)
-                        .variant(ARMED)
-                        .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
-                },
-            );
+            b.styled(add_armed_variant, |b| {
+                b.toggle("armed", "Armed", state.owned_toggled)
+                    .variant(ARMED)
+                    .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
+            });
         });
         row(b, "icon and label", |b| {
             let plus = glyphs::icon(b.ctx(), Glyph::Plus);
