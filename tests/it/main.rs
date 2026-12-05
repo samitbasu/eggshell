@@ -100,6 +100,8 @@ mod line_clamp;
 mod listbox_anchor;
 mod long_list_example;
 mod long_press;
+#[cfg(feature = "snapshots")]
+mod long_press_candidates;
 mod markdown;
 mod menu;
 mod menu_fit;
