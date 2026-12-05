@@ -2239,6 +2239,11 @@ impl<A> Painting<A> {
             .filter(|(index, root)| root.home == Home::Window(*index))
             .filter_map(|(index, root)| Some((index, root.window()?.clone())))
             .collect();
+        #[cfg(all(
+            feature = "window-shots",
+            any(target_os = "linux", target_os = "macos", target_os = "windows")
+        ))]
+        crate::window_shot::deliver(&self.kept);
         for (index, window) in natives {
             let builder = window::builder(&self.kept, &window);
             ctx.show_viewport_immediate(window.viewport(), builder, |ui, _| {
@@ -2265,8 +2270,18 @@ impl<A> Painting<A> {
                     &mut self.windows,
                     app,
                 );
+                #[cfg(all(
+                    feature = "window-shots",
+                    any(target_os = "linux", target_os = "macos", target_os = "windows")
+                ))]
+                crate::window_shot::take(ui.ctx(), &self.kept, window.id, self.page);
             });
         }
+        #[cfg(all(
+            feature = "window-shots",
+            any(target_os = "linux", target_os = "macos", target_os = "windows")
+        ))]
+        crate::window_shot::not_shown(&self.kept);
     }
 
     /// Hands the continuity recorder what the frame drew, if it is recording.

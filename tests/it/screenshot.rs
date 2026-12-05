@@ -227,3 +227,130 @@ fn screenshot_of_pop_outs_needs_native_windows() {
         Err(ScreenshotError::Embedded)
     );
 }
+
+/// What [`Shell::screenshot`](eggshell_ui::Shell::screenshot) handed back.
+type Shot = std::sync::Arc<std::sync::Mutex<Option<eggshell_ui::window::WindowShot>>>;
+
+/// Whether the layout is given the harness's render state.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Given {
+    RenderState,
+    Nothing,
+}
+
+/// A page whose only content, a filled box with text, is popped out into a
+/// native window, on a harness whose render state the layout may share, as
+/// an eframe app shares eframe's.
+fn native_with_text(given: Given) -> Harness<'static, PopOut> {
+    let renderer = screenshot::wgpu_render_state(Pixels::Native).expect("a renderer");
+    let layout = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+    layout.set_render_state((given == Given::RenderState).then(|| renderer.clone()));
+    screenshot::builder_with(renderer, Scale::X2, Theme::Light)
+        .with_size(vec2(300.0, 240.0))
+        .build_ui_state(
+            |ui, scene: &mut PopOut| {
+                ui.ctx().set_embed_viewports(false);
+                let page = ui.max_rect();
+                let pane = &mut scene.pane;
+                scene
+                    .layout
+                    .build(ui.ctx(), |b| {
+                        *pane = Some(b.id_of("pane"));
+                        b.pop_out("pane")
+                            .classes(tw().bg(FILL))
+                            .popped(Popped::Out)
+                            .window(Window::new("Pane"))
+                            .children(|s| {
+                                s.div(tw().w_px(WINDOW.x).h_px(WINDOW.y).p(2.0), |s| {
+                                    s.text(tw(), "Pane 42");
+                                });
+                            });
+                    })
+                    .layout(page)
+                    .draw(&mut (), ui);
+            },
+            PopOut { layout, pane: None },
+        )
+}
+
+fn ask(harness: &Harness<'_, PopOut>, window: Id) -> Shot {
+    let shot: Shot = Shot::default();
+    let into = shot.clone();
+    harness
+        .state()
+        .layout
+        .shell(&harness.ctx)
+        .screenshot(window, move |taken| {
+            *into.lock().expect("not poisoned") = Some(taken)
+        });
+    shot
+}
+
+fn taken(shot: &Shot) -> Option<eggshell_ui::window::WindowShot> {
+    shot.lock().expect("not poisoned").take()
+}
+
+#[test]
+fn screenshot_from_the_shell_is_the_native_window_as_the_backend_paints_it() {
+    let mut harness = native_with_text(Given::RenderState);
+    harness.run();
+    let pane = harness.state().pane.expect("the pop-out was declared");
+    let shot = ask(&harness, pane);
+    harness.step();
+    assert!(
+        taken(&shot).is_none(),
+        "painted a frame later, once the textures are in"
+    );
+    let shots = screenshot::render_windows(&mut harness).expect("renders the windows");
+    let image = taken(&shot)
+        .expect("handed over the next frame")
+        .expect("painted");
+    assert_eq!(shots.len(), 1, "precondition: one native window");
+    let (id, backend) = &shots[0];
+    assert_eq!(*id, pane);
+    assert_eq!(
+        [backend.width() as usize, backend.height() as usize],
+        image.size,
+        "the window's size at its scale"
+    );
+    assert!(
+        backend.pixels().any(|pixel| pixel.0 != FILL.to_array()),
+        "precondition: the window shows more than its fill (the text)"
+    );
+    assert!(
+        image.pixels
+            == backend
+                .pixels()
+                .map(|pixel| {
+                    let [r, g, b, a] = pixel.0;
+                    Color32::from_rgba_premultiplied(r, g, b, a)
+                })
+                .collect::<Vec<_>>(),
+        "the same pixels as the backend's paint of the window"
+    );
+}
+
+#[test]
+fn screenshot_from_the_shell_needs_a_render_state() {
+    let mut harness = native_with_text(Given::Nothing);
+    harness.run();
+    let pane = harness.state().pane.expect("the pop-out was declared");
+    let shot = ask(&harness, pane);
+    harness.step();
+    assert_eq!(
+        taken(&shot).map(|shot| shot.map(|_| ())),
+        Some(Err(eggshell_ui::window::WindowShotError::NoRenderState))
+    );
+}
+
+#[test]
+fn screenshot_from_the_shell_of_a_window_not_shown_says_so() {
+    let mut harness = native_with_text(Given::RenderState);
+    harness.run();
+    let shot = ask(&harness, Id::NULL.with("no such window"));
+    harness.step();
+    assert_eq!(
+        taken(&shot).map(|shot| shot.map(|_| ())),
+        Some(Err(eggshell_ui::window::WindowShotError::NotShown))
+    );
+}
