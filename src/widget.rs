@@ -33,6 +33,11 @@ use crate::sizing::Sizer;
 use crate::text::{Numerals, TextAlign};
 use crate::{Measure, NodeUi as _, Style, TextStyle, Width};
 
+mod caret;
+
+#[doc(hidden)]
+pub use caret::CARET_CANDIDATE;
+
 /// A stock widget the builder can size.
 pub trait Stock: Clone + 'static {
     /// The widget's size in `ctx` for text in `text` and controls in
@@ -344,6 +349,14 @@ impl TextEdit {
         if let Some(hint) = &self.hint {
             edit = edit.hint_text(hint.as_str());
         }
+        let caret = caret::Caret::current().map(|caret| (caret, caret::Caret::take_over(ui)));
+        let show = |ui: &mut Ui, edit: egui::TextEdit<'_>| {
+            let output = edit.show(ui);
+            if let Some((caret, color)) = caret {
+                caret.paint(ui, &output, color);
+            }
+            output.response.response
+        };
         let response = match self.lines {
             Lines::Multi { max: Some(_), .. } if before.scrolls() => {
                 ui.scope_builder(egui::UiBuilder::new().max_rect(placed.rect), |ui| {
@@ -351,12 +364,17 @@ impl TextEdit {
                         .id_salt(id.with("scroll"))
                         .auto_shrink(false)
                         .min_scrolled_height(0.0)
-                        .show(ui, |ui| ui.add(edit))
+                        .show(ui, |ui| show(ui, edit))
                         .inner
                 })
                 .inner
             }
-            _ => ui.put(placed.rect, edit),
+            _ => {
+                let put = egui::UiBuilder::new()
+                    .max_rect(placed.rect)
+                    .layout(egui::Layout::centered_and_justified(egui::Direction::TopDown));
+                ui.scope_builder(put, |ui| show(ui, edit)).inner
+            }
         };
         if self.framing == Framing::Framed {
             let frame = ui.node_style().input_frame_as(self.size, self.aria);

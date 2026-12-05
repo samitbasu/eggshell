@@ -17,6 +17,7 @@
 mod accordion;
 mod accordion_example;
 mod alert;
+mod caret_candidates;
 mod autosuggest;
 mod badge;
 mod blur_cause;
