@@ -304,6 +304,8 @@ static SHORTCUT_1: Table = rule_table! {
         .text(k.muted_foreground)
     from(MIRA, 406, "ml-auto")
         .ml_auto()
+    from(MIRA, 406, "text-[0.625rem]")
+        .font_size(10.0)
     from(MIRA, 406, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -348,7 +350,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:398  in-data-[slot=dialog-content]:rounded-md (variant `in-data-[slot=dialog-content]:`)
     // unmapped: registry/styles/style-mira.css:398  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:406  group-data-selected/command-item:text-foreground (variant `group-data-selected/command-item:`)
-    // unmapped: registry/styles/style-mira.css:406  text-[0.625rem] (arbitrary value `text-[0.625rem]`)
 }
 
 /// TODO(prose): shadcn's `command` in `style-mira.css`, dark.
@@ -391,5 +392,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:398  in-data-[slot=dialog-content]:rounded-md (variant `in-data-[slot=dialog-content]:`)
     // unmapped: registry/styles/style-mira.css:398  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:406  group-data-selected/command-item:text-foreground (variant `group-data-selected/command-item:`)
-    // unmapped: registry/styles/style-mira.css:406  text-[0.625rem] (arbitrary value `text-[0.625rem]`)
 }
