@@ -79,3 +79,15 @@ fn caret_candidates() {
     }
     CARET_CANDIDATE.store(0, Ordering::Relaxed);
 }
+
+#[test]
+#[ignore = "writes review images"]
+fn caret_all_styles() {
+    for candidate in [4u8, 0] {
+        CARET_CANDIDATE.store(candidate, Ordering::Relaxed);
+        for &style in ShadcnStyle::ALL {
+            shoot(style, Theme::Light, Scale::X2, candidate);
+        }
+    }
+    CARET_CANDIDATE.store(0, Ordering::Relaxed);
+}
