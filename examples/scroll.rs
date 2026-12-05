@@ -5,9 +5,10 @@
 //! scrolls the innermost container under the pointer that can still move, then
 //! the one around it. The nested pane holds a horizontal carousel and a
 //! vertical list inside a vertical page: the carousel takes horizontal
-//! gestures and leaves vertical ones to the page. Every container reserves a
-//! gutter for its bar and draws the bar only when its content overflows; one
-//! pane gives its bar a style of its own. The buttons above the first
+//! gestures and leaves vertical ones to the page. Every container draws its
+//! bar over its edge, only when its content overflows and only while the
+//! pointer is over it or it scrolls; one pane gives its bar a style of its
+//! own. The buttons above the first
 //! pane use the programmatic API.
 
 use eggshell_examples::common;
@@ -100,7 +101,7 @@ fn item(t: &Tokens) -> Tw {
 /// ```
 fn vertical(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
-    b.scroll(Part::Vertical, tw().grow().min_h_0().p(2.0))
+    b.scroll(Part::Vertical, tw().grow().min_h_0().p(4.0))
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
                 for n in 0..ROWS {
@@ -120,7 +121,7 @@ fn vertical(b: &mut B<'_, '_>) {
 /// ```
 fn horizontal(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
-    b.scroll(Part::Horizontal, tw().grow().p(2.0))
+    b.scroll(Part::Horizontal, tw().grow().p(4.0))
         .axis(Axis::X)
         .children(|s| {
             s.div(tw().flex().gap(2.0).h_full(), |s| {
@@ -142,7 +143,7 @@ fn horizontal(b: &mut B<'_, '_>) {
 /// ```
 fn both(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
-    b.scroll(Part::Both, tw().grow().p(2.0))
+    b.scroll(Part::Both, tw().grow().p(4.0))
         .axis(Axis::Both)
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
@@ -175,7 +176,7 @@ fn styled(b: &mut B<'_, '_>) {
     bar.thumb_hover = t.primary.gamma_multiply(0.8);
     bar.thumb_active = t.primary.gamma_multiply(0.6);
     bar.track = t.muted;
-    b.scroll(Part::Styled, tw().grow().min_h_0().p(2.0))
+    b.scroll(Part::Styled, tw().grow().min_h_0().p(5.0))
         .scrollbar_style(bar)
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
@@ -201,7 +202,7 @@ fn nested(b: &mut B<'_, '_>) {
     let note = |b: &mut B<'_, '_>, text: String| {
         b.text(tw().text(t.muted_foreground).py(2.0), text);
     };
-    b.scroll(Part::Nested, tw().grow().min_h_0().p(2.0))
+    b.scroll(Part::Nested, tw().grow().min_h_0().p(4.0))
         .children(|s| {
             note(
                 s,
@@ -209,7 +210,7 @@ fn nested(b: &mut B<'_, '_>) {
             );
             s.scroll(
                 Part::Carousel,
-                tw().h_px(88.0).rounded_md().bg(t.muted).p(2.0),
+                tw().h_px(88.0).rounded_md().bg(t.muted).p(4.0),
             )
             .axis(Axis::X)
             .fade_edges(EdgeFade::new(Opacity::new(0.5), 20.0))
@@ -234,7 +235,7 @@ fn nested(b: &mut B<'_, '_>) {
                 s,
                 "A vertical list in a vertical page: the list moves first.".into(),
             );
-            s.scroll(Part::List, tw().h_px(120.0).rounded_md().bg(t.muted).p(2.0))
+            s.scroll(Part::List, tw().h_px(120.0).rounded_md().bg(t.muted).p(4.0))
                 .children(|s| {
                     s.div(tw().flex().flex_col().gap(1.0), |s| {
                         for n in 0..ROWS {
