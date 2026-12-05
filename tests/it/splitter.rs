@@ -155,6 +155,28 @@ fn press(d: &mut Driver<App>, modifiers: Modifiers, key: Key) {
     d.frames(3);
 }
 
+/// The fill of the 1 pt line down the middle of the splitter at `path`.
+fn line_fill(d: &Driver<App>, path: &str) -> Option<Color32> {
+    let area = d.rect(Target::suffix(path));
+    support::shapes(d).into_iter().find_map(|shape| match shape {
+        Shape::Rect(line)
+            if area.contains_rect(line.rect)
+                && line.rect.width() == 1.0
+                && line.rect.height() == area.height() =>
+        {
+            Some(line.fill)
+        }
+        _ => None,
+    })
+}
+
+fn tokens() -> Tokens {
+    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
+        .style()
+        .tokens
+        .clone()
+}
+
 mod pointer {
     use super::*;
 
@@ -215,6 +237,29 @@ mod pointer {
         d.frames(1);
         release(&mut d, near);
         assert_eq!(sidebar(&d), 260.0, "measured from the press");
+    }
+
+    #[test]
+    fn a_dragged_splitter_stays_hot_off_its_handle_and_cools_on_release() {
+        let mut d = harness();
+        let k = tokens();
+        assert_eq!(line_fill(&d, LEFT), Some(k.border), "precondition: at rest");
+        let from = centre(&d, LEFT);
+        let far = from + vec2(600.0, 200.0);
+        press_and_move(&mut d, from, &[far]);
+        d.frames(12);
+        assert_eq!(line_fill(&d, LEFT), Some(k.primary), "hot while dragged");
+        let band = d.rect(Target::suffix(&format!("{LEFT}/\"band\"")));
+        assert!(
+            support::shapes(&d).into_iter().any(|shape| matches!(
+                shape,
+                Shape::Rect(fill) if fill.rect == band && fill.fill == k.primary.gamma_multiply(0.15)
+            )),
+            "the band fills the hit area"
+        );
+        release(&mut d, far);
+        d.frames(12);
+        assert_eq!(line_fill(&d, LEFT), Some(k.border), "at rest again");
     }
 
     #[test]
@@ -336,9 +381,9 @@ mod keys {
         );
         let hot = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
             .style()
-            .splitter
-            .hot
-            .band;
+            .tokens
+            .primary
+            .gamma_multiply(0.15);
         assert_ne!(hot, Color32::TRANSPARENT, "precondition: a band when hot");
         assert!(
             support::shapes(&d).into_iter().any(|shape| matches!(
@@ -347,6 +392,16 @@ mod keys {
             )),
             "the band fills the hit area"
         );
+    }
+
+    #[test]
+    fn a_focused_splitter_lights_its_line() {
+        let mut d = harness();
+        let k = tokens();
+        assert_eq!(line_fill(&d, LEFT), Some(k.border), "precondition: at rest");
+        tab_to(&mut d, LEFT);
+        d.frames(12);
+        assert_eq!(line_fill(&d, LEFT), Some(k.primary));
     }
 
     #[test]

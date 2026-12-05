@@ -979,57 +979,6 @@ impl ScrollStyle {
     }
 }
 
-/// TODO(prose): the colours of a splitter at rest or hot.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SplitterColors {
-    /// TODO(prose): the hit area's fill.
-    pub band: Color32,
-    /// TODO(prose): the line along the middle.
-    pub line: Color32,
-    /// TODO(prose): the grip, where there is one.
-    pub grip: Color32,
-}
-
-impl SplitterColors {
-    /// These colours `progress` of the way to `other`.
-    #[must_use]
-    pub fn towards(self, other: Self, progress: Progress) -> Self {
-        let t = progress.into();
-        Self {
-            band: self.band.lerp_to_gamma(other.band, t),
-            line: self.line.lerp_to_gamma(other.line, t),
-            grip: self.grip.lerp_to_gamma(other.grip, t),
-        }
-    }
-}
-
-/// TODO(prose): a pill at the middle of a splitter's line.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Grip {
-    /// TODO(prose): along the line.
-    pub length: f32,
-    /// TODO(prose): across the line.
-    pub thickness: f32,
-}
-
-/// TODO(prose): splitters.
-#[derive(Clone, Copy, Debug, PartialEq)]
-#[non_exhaustive]
-pub struct SplitterStyle {
-    /// TODO(prose): the hit area across the axis.
-    pub thickness: f32,
-    /// TODO(prose): the line's width.
-    pub line_width: f32,
-    /// TODO(prose): at rest.
-    pub rest: SplitterColors,
-    /// TODO(prose): hovered, dragged or focused.
-    pub hot: SplitterColors,
-    /// TODO(prose): the grip, if any.
-    pub grip: Option<Grip>,
-    /// TODO(prose): how long the change to and from hot takes.
-    pub transition: Duration,
-}
-
 /// TODO(prose): what a table shows where a group ends and rows in no group
 /// follow.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1250,8 +1199,6 @@ pub struct Style {
     pub selection: Selection,
     /// Scroll containers.
     pub scroll: ScrollStyle,
-    /// TODO(prose): splitters.
-    pub splitter: SplitterStyle,
     /// Tables.
     pub table: TableStyle,
     /// What a modal overlay paints over the screen behind its box. Usually
@@ -1732,24 +1679,6 @@ impl Style {
                 min_thumb_length: 18.0,
                 fade: EdgeFade::OFF,
             },
-            // shadcn's ResizableHandle: a `w-px bg-border` line in a wider hit area,
-            // which a faint band fills while hot.
-            splitter: SplitterStyle {
-                thickness: 6.0,
-                line_width: 1.0,
-                rest: SplitterColors {
-                    band: clear,
-                    line: t.border,
-                    grip: clear,
-                },
-                hot: SplitterColors {
-                    band: t.primary.gamma_multiply(0.15),
-                    line: t.primary,
-                    grip: clear,
-                },
-                grip: None,
-                transition: Duration::from_millis(150),
-            },
             // shadcn's Table: `border-b` rows, none under the last; the stripes
             // and groups are eggshell's own.
             table: TableStyle {
@@ -1901,7 +1830,7 @@ impl Style {
         Frame::of(&classes, self.tokens.spacing)
     }
 
-    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
+    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
         #[cfg(any(feature = "style-nova", feature = "style-mira"))]
         crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);
@@ -1913,6 +1842,7 @@ impl Style {
         crate::owned::write_track_exceptions(&mut self.sheet);
         crate::owned::slider::write_exceptions(&mut self.sheet);
         crate::owned::table::write_exceptions(&mut self.sheet);
+        crate::owned::splitter::write_exceptions(&mut self.sheet);
         crate::owned::field::write_exceptions(
             &mut self.sheet,
             (&self.checkbox, &self.radio, &self.switch),

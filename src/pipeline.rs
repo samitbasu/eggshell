@@ -2282,13 +2282,12 @@ impl PlacedNode {
     }
 
     /// Whether focus on the node shows as its hover look: an item of a menu,
-    /// a listbox or a grid. A group's tab or radio button draws a focus ring.
+    /// a listbox or a grid, and a splitter, which is hot while hovered or
+    /// focused (#53). A group's tab or radio button draws a focus ring.
     pub(crate) fn hovers_when_focused(&self) -> bool {
-        self.is_item()
-            && !matches!(
-                self.description().and_then(|description| description.role),
-                Some(Role::Tab | Role::RadioButton)
-            )
+        let role = self.description().and_then(|description| description.role);
+        role == Some(Role::Splitter)
+            || (self.is_item() && !matches!(role, Some(Role::Tab | Role::RadioButton)))
     }
 
     /// For a group the arrow keys move through, what it does with its items.
