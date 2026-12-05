@@ -269,11 +269,6 @@ impl Enablement {
     }
 }
 
-/// `classes` with their content centred in both directions.
-fn centered(classes: Tw) -> Tw {
-    classes.flex().items_center().justify_center()
-}
-
 /// What a control's [`on_response`](options::Respond::on_response) runs with
 /// its response each frame, if it has one.
 pub struct OnResponse<A>(Option<Rc<ResponseFn<A>>>);
@@ -542,8 +537,14 @@ impl Paint {
     ///
     /// fn cell(b: &mut Builder<'_, '_, ()>) {
     ///     let style = b.style().clone();
-    ///     let toggles = &style.toggle.off;
-    ///     let paint = *toggles.get(toggles.default_key());
+    ///     let paint = eggshell_ui::contract::Paint::new(eggshell_ui::contract::States::still(
+    ///         eggshell_ui::contract::Colors {
+    ///             fill: style.tokens.muted,
+    ///             border: style.tokens.border,
+    ///             text: style.tokens.foreground,
+    ///         },
+    ///         style.tokens.background,
+    ///     ));
     ///     let classes = paint.classes(1.0, &style, 4, Enablement::Enabled, Duration::ZERO);
     ///     b.div_id("cell", classes.size_px(16.0), |_| {});
     /// }
@@ -837,8 +838,7 @@ fn choice_card<A: 'static, K: crate::Key>(
 /// Builds an open overlay's rows in a box of `classes` under `key`. When the
 /// last layout cut the overlay short, the rows are in a scroll container
 /// under `scroller`, as tall as they want, which the box shrinks to its
-/// room: shadcn's `max-h-(--available-height) overflow-y-auto`, with the
-/// gutter only when it scrolls.
+/// room: shadcn's `max-h-(--available-height) overflow-y-auto`.
 pub(crate) fn fitted_box<'f, A: 'static>(
     s: &mut crate::builder::Scope<'_, 'f, A>,
     fit: crate::overlay::Fit,

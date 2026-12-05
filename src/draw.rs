@@ -1556,7 +1556,7 @@ impl<A> Walk<'_, A> {
             },
             Some(true) | None => scroll::source(),
         };
-        let scrolls = plan.overflows(boxes.padding.size() - plan.bars.gutter);
+        let scrolls = plan.overflows(viewport.size());
         let area = egui::ScrollArea::new(scrolls)
             .id_salt(scroll::AREA_SALT)
             .auto_shrink(false)
@@ -1567,8 +1567,9 @@ impl<A> Walk<'_, A> {
             .min_scrolled_width(0.0)
             .min_scrolled_height(0.0)
             .content_margin(egui::Margin::ZERO)
-            .scroll_bar_visibility(plan.bars.visibility.egui());
+            .scroll_bar_rect(plan.bars.track(viewport, scrolls));
         let ctx = self.ui.ctx().clone();
+        let held = scroll::bar_held(self.shell, id);
         let handed = plan.moved || scroll::hands_back(&ctx, id);
         let area = if handed {
             area.scroll_offset(plan.offset)
@@ -1611,6 +1612,18 @@ impl<A> Walk<'_, A> {
             inherited,
             None,
             |ui| {
+                let hovered = ui.rect_contains_pointer(boxes.padding);
+                let shown = scroll::bar_opacity(
+                    ui.ctx(),
+                    id,
+                    plan.bars.style.reveal,
+                    hovered || held || plan.moved,
+                );
+                let area = area.scroll_bar_visibility(plan.bars.egui_visibility(
+                    ui.ctx(),
+                    id,
+                    (scrolls, shown),
+                ));
                 let outer = ui.style().clone();
                 ui.spacing_mut().scroll = plan.bars.egui(&outer.spacing.scroll, viewport.size());
                 // egui bounds the offset by the last frame's content, and
@@ -1620,8 +1633,8 @@ impl<A> Walk<'_, A> {
                 if plan.moved {
                     ui.spacing_mut().scroll.kinetic.rubber_band = false;
                 }
-                plan.bars.paint_in(ui.visuals_mut());
-                let shown = area.show_viewport(ui, |ui, _| {
+                plan.bars.paint_in(ui.visuals_mut(), shown);
+                let output = area.show_viewport(ui, |ui, _| {
                     // The bar's colours are for the bar, not for the content.
                     ui.set_style(outer);
                     ui.allocate_space(plan.extent);
@@ -1641,11 +1654,17 @@ impl<A> Walk<'_, A> {
                     }
                     .visit(index.saturating_add(1), content);
                 });
-                scroll::note_bar_hold(shell, id, shown.id);
+                let held = scroll::note_bar_hold(shell, id, output.id);
+                scroll::note_bar_activity(
+                    ui.ctx(),
+                    id,
+                    output.state.unclamped_offset(),
+                    (held, shown),
+                );
                 scroll::follow_touch_drag(ui.ctx(), id, before, (scrolls, inherited.scrollers));
                 // A selected mount's scroll container keeps what the wheel
                 // gave it past its end: none of it reaches the page.
-                if wheel == Some(true) && ui.rect_contains_pointer(shown.inner_rect) {
+                if wheel == Some(true) && ui.rect_contains_pointer(output.inner_rect) {
                     ui.ctx()
                         .input_mut(|input| input.smooth_scroll_delta = egui::Vec2::ZERO);
                 }

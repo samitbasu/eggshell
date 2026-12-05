@@ -6,7 +6,7 @@ use egui::{Context, Role};
 
 use super::Mark;
 use super::options::{self, Configure, Interactive, Resolved, Respond};
-use super::{Enablement, OnResponse, centered, described};
+use super::{Enablement, OnResponse, described};
 use crate::Aria;
 use crate::actions::Action;
 use crate::builder::Slot;
@@ -70,30 +70,6 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
                 t
             }
         });
-    }
-}
-
-/// A toggle's text over the contract's role, which carries no case or
-/// tracking: Sera's is `uppercase tracking-widest` (`style-sera.css` 1330).
-fn toggle_text(t: crate::Tw, k: &crate::theme::Tokens) -> crate::Tw {
-    use crate::theme::ShadcnStyle;
-    match k.style {
-        #[cfg(feature = "style-vega")]
-        ShadcnStyle::Vega => t,
-        #[cfg(feature = "style-nova")]
-        ShadcnStyle::Nova => t,
-        #[cfg(feature = "style-maia")]
-        ShadcnStyle::Maia => t,
-        #[cfg(feature = "style-lyra")]
-        ShadcnStyle::Lyra => t,
-        #[cfg(feature = "style-mira")]
-        ShadcnStyle::Mira => t,
-        #[cfg(feature = "style-luma")]
-        ShadcnStyle::Luma => t,
-        #[cfg(feature = "style-sera")]
-        ShadcnStyle::Sera => t.uppercase().tracking(crate::Tracking::em(0.1)),
-        #[cfg(feature = "style-rhea")]
-        ShadcnStyle::Rhea => t,
     }
 }
 
@@ -313,7 +289,7 @@ impl Options {
     }
 
     /// Draws the button as the style's variant `variant`. A toggle takes the
-    /// variant's off and on looks from the style's toggle variants.
+    /// variant's off and on looks from its own part's rules.
     pub fn variant(mut self, variant: Variant) -> Self {
         self.variant = Some(variant);
         self
@@ -494,7 +470,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 
     /// Draws the button as the style's variant `variant`. A toggle takes the
-    /// variant's off and on looks from the style's toggle variants.
+    /// variant's off and on looks from its own part's rules.
     pub fn variant(mut self, variant: Variant) -> Self {
         self.opts = self.opts.variant(variant);
         self
@@ -634,19 +610,17 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let name = name.unwrap_or(face_name);
         let size = b.size_of(size);
         let press = press.unwrap_or(Press::Shifts);
-        let ctx = b.ctx();
         #[cfg(debug_assertions)]
         if name.is_empty() {
-            crate::report::report(ctx, crate::Problem::Unnamed, Some(slot.id), || {
+            crate::report::report(b.ctx(), crate::Problem::Unnamed, Some(slot.id), || {
                 format!(
                     "the button {} has no label and no name: assistive technology cannot read it",
                     slot.readable()
                 )
             });
         }
-        let style = b.style().clone();
         let disabled = enablement == Enablement::Disabled;
-        let (classes, selected, glyph) = match toggle {
+        let (classes, selected, toggled) = match toggle {
             None => {
                 let mut said = Vec::new();
                 if disabled {
@@ -671,43 +645,32 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                         b.part(Part::Root, &keys, own.merge(caller))
                     }
                 };
-                (classes, None, None)
+                (classes, None, false)
             }
             Some(mark) => {
-                let toggles = &style.toggle;
-                let looks = match mark {
-                    Mark::Off => &toggles.off,
-                    Mark::On => &toggles.on,
-                };
-                let variant = variant.unwrap_or(looks.default_key());
-                let look = looks
-                    .lookup(ctx, variant)
-                    .bordered(*toggles.border_width.get(variant));
-                let metrics = *toggles.sizes.lookup(ctx, size);
-                let mut classes =
-                    look.classes(&style, metrics.radius, enablement, toggles.transition);
-                if enablement == Enablement::Enabled && press == Press::Shifts {
-                    classes = classes.active(|p| p.translate_y(toggles.press_shift));
+                let mut keys = vec![
+                    Key::Variant(variant.unwrap_or(Variant::DEFAULT)),
+                    Key::Size(size),
+                ];
+                if mark == Mark::On {
+                    keys.push(Key::Aria(Aria::Pressed));
                 }
-                let classes = centered(classes)
-                    .relative()
-                    .h_px(metrics.height)
-                    .min_w_px(metrics.min_width)
-                    .px_px(metrics.padding_x)
-                    .gap_px(metrics.gap)
-                    .role(style.role(&toggles.text).clone())
-                    .whitespace_nowrap();
-                let classes = toggle_text(classes, &style.tokens);
-                (classes.merge(caller), Some(mark), Some(metrics.glyph))
+                if disabled {
+                    keys.push(Key::Aria(Aria::Disabled));
+                }
+                let own = tw().relative().sense_click();
+                let own = if disabled { own.inert() } else { own };
+                let classes = b.part(super::toggle::Part::Root, &keys, own.merge(caller));
+                (classes, Some(mark), true)
             }
         };
         let labelled = !label.is_empty();
         let node = b.div_id_with(&slot, classes, |b| {
             if let Some(icon) = icon {
-                let classes = match glyph {
-                    Some(glyph) => tw().size_px(glyph).shrink_0(),
-                    None if labelled => tw().attr("icon", "inline-start"),
-                    None => tw(),
+                let classes = if labelled && !toggled {
+                    tw().attr("icon", "inline-start")
+                } else {
+                    tw()
                 };
                 b.glyph(classes, icon);
             }

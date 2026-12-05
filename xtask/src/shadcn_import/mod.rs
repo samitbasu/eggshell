@@ -25,7 +25,7 @@ use registry::Style;
 use source::{Class, Origin, Sources};
 
 /// The components of the spike, by their registry file name.
-const COMPONENTS: [&str; 33] = [
+const COMPONENTS: [&str; 34] = [
     "accordion",
     "alert",
     "alert-dialog",
@@ -55,6 +55,7 @@ const COMPONENTS: [&str; 33] = [
     "table",
     "tabs",
     "textarea",
+    "toggle",
     "tooltip",
     "skeleton",
     "spinner",
@@ -64,7 +65,7 @@ const COMPONENTS: [&str; 33] = [
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
 /// their shadcn variants and sizes: shadcn's `default` button is eggshell's
 /// `primary`, and a button that names no variant is `secondary`.
-const WIDGETS: [emit::Widget; 32] = [
+const WIDGETS: [emit::Widget; 33] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
@@ -230,6 +231,27 @@ const WIDGETS: [emit::Widget; 32] = [
         relations: &[],
         slot_aliases: &[],
         inherited: &[],
+        absent: &[],
+        copies: &[],
+    },
+    emit::Widget {
+        component: "toggle",
+        home: Home::Core("toggle"),
+        checked_in: true,
+        variants: &[],
+        sizes: &[],
+        facts: &[emit::Assumed {
+            variant: "aria-invalid",
+            fact: emit::Fact::Never,
+            why: "a toggle is never invalid",
+        }],
+        parts: None,
+        bases: &[],
+        aliases: &[],
+        relations: &[],
+        slot_aliases: &[],
+        // Radix marks a pressed toggle both ways; eggshell keys it once.
+        inherited: &[("data-[state=on]", "aria-pressed")],
         absent: &[],
         copies: &[],
     },

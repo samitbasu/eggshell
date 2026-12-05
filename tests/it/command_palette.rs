@@ -475,7 +475,7 @@ fn the_lists_have_no_scrollbar_so_their_rows_are_as_wide_as_the_box() {
     let padding = 8.0;
     assert!(
         (rows.width() - (results.width() - padding)).abs() < 1.0,
-        "the rows span the list less its padding, with no gutter: {} of {}",
+        "the rows span the list less its padding: {} of {}",
         rows.width(),
         results.width()
     );

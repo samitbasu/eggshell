@@ -237,10 +237,10 @@ pub type View<S> = for<'b, 'f> fn(&mut Builder<'b, 'f, ()>, &S);
 pub type AppView<S> = for<'b, 'f> fn(&mut Builder<'b, 'f, S>, &'f S);
 
 /// The page every example's view is shown on: a vertical scroll the size of
-/// the window, so a view taller than the window (on a phone) scrolls. Like
-/// every scroll container it reserves its gutter; a view that fits is laid
-/// out again at the viewport's height, so one that fills the window still
-/// does.
+/// the window, so a view taller than the window (on a phone) scrolls. Its bar
+/// overlays the view's right edge, so a view keeps padding there; a view
+/// that fits is laid out again at the viewport's height, so one that fills
+/// the window still does.
 pub fn page<'f, A: 'static>(
     b: &mut Builder<'_, 'f, A>,
     view: impl FnOnce(&mut Builder<'_, 'f, A>),

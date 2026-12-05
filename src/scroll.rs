@@ -90,64 +90,42 @@
 //!
 //! # Scroll bars
 //!
-//! There are no overlay bars. A container always reserves a **gutter** on the
-//! axis it scrolls (the width for `Axis::Y`, the height for `X`, both for
-//! `Both`), whether or not its content overflows, as CSS
-//! `scrollbar-gutter: stable`, and lays the content out in the viewport
-//! without it. Layout is therefore single-pass: nothing depends on overflow,
-//! and content that grows past the viewport does not reflow. The bar is drawn
-//! in the gutter only on an axis where the content is larger than the
-//! viewport; otherwise the gutter is empty (a track is drawn only if the style
-//! gives it a colour, and only beside a bar). [`Viewport::rect`] is the viewport
-//! without the gutter. `overflow-y-auto` and `overflow-y-scroll` mean this and
-//! nothing else, and a container's own overflow classes are replaced by it.
+//! The bars overlay the viewport's edge, as the bars of shadcn's
+//! `ScrollArea` do (Radix positions them absolutely over the viewport): a
+//! container takes no space for them, and lays its content out at its full
+//! size whether or not the content overflows. Layout is single-pass: nothing
+//! depends on overflow, and content that grows past the viewport does not
+//! reflow. [`Viewport::rect`] is the whole inside of the container's border.
+//! `overflow-y-auto` and `overflow-y-scroll` mean this and nothing else, and
+//! a container's own overflow classes are replaced by it.
 //!
-//! The gutter is paid whether or not the content overflows, which is where
-//! this differs from a web page: there `overflow-y-auto` costs nothing while
-//! the content fits. A panel that only *might* overflow is still a scroll
-//! container and still narrower by the gutter. So wrap only the content that
-//! is meant to scroll. On a page of a short section and a long list, scroll
-//! the list, not one body around both.
+//! A bar is drawn only on an axis where the content is larger than the
+//! viewport, and only while [`ScrollStyle::reveal`] says: by default, as
+//! Radix's `type="hover"`, while the pointer is over the container, while it
+//! scrolls (by the wheel, a drag, the keys or a request such as
+//! [`Shell::scroll_by`]) and while its bar is held, fading out 600 ms after
+//! the last of those. When it shows, it is the style's full width at full
+//! contrast and does not grow under the pointer; while it shows it takes the
+//! pointer within its rect, and while it is hidden it takes nothing.
 //!
-//! ```html
-//! <!-- Before: the short section pays the gutter too. -->
-//! <div class="h-[300px] overflow-y-auto"> <section>Profile</section> <ul>…</ul> </div>
-//! <!-- After: only the list scrolls. -->
-//! <div class="flex h-[300px] flex-col"> <section>Profile</section> <ul class="min-h-0 grow overflow-y-auto">…</ul> </div>
-//! ```
+//! So a bar covers the content's edge while it shows. Give what scrolls
+//! padding on that side, as shadcn does with `ScrollArea` and `p-4` inside,
+//! and the bar sits over the padding rather than over a control.
 //!
 //! ```
 //! use eggshell_ui::testing::Headless;
-//! use eggshell_ui::{Builder, tw};
+//! use eggshell_ui::tw;
 //! use egui::vec2;
 //!
-//! fn section(b: &mut Builder<'_, '_, ()>) {
-//!     b.div_id("profile", tw().w_full().h_px(40.0), |_| {});
-//! }
-//!
-//! fn list(b: &mut Builder<'_, '_, ()>) {
-//!     for row in 0..50 {
-//!         b.div_id(("row", row), tw().w_full().h_px(24.0), |_| {});
-//!     }
-//! }
-//!
-//! let before = Headless::new(vec2(240.0, 300.0)).layout(&(), |b, _| {
-//!     b.scroll("body", tw().w_px(240.0).h_px(300.0)).children(|s| {
-//!         section(s);
-//!         list(s);
+//! let placed = Headless::new(vec2(240.0, 300.0)).layout(&(), |b, _| {
+//!     b.scroll("list", tw().w_px(240.0).h_px(300.0).p(4.0)).children(|s| {
+//!         for row in 0..50 {
+//!             s.div_id(("row", row), tw().w_full().h_px(24.0), |_| {});
+//!         }
 //!     });
 //! });
-//! let after = Headless::new(vec2(240.0, 300.0)).layout(&(), |b, _| {
-//!     b.div(tw().flex().flex_col().w_px(240.0).h_px(300.0), |b| {
-//!         section(b);
-//!         b.scroll("list", tw().w_full().min_h_0().grow()).children(|s| list(s));
-//!     });
-//! });
-//!
-//! let body = before.at("body");
-//! let gutter = body.rect().width() - body.at("profile").rect().width();
-//! assert!(gutter > 0.0, "the gutter is reserved though the section fits");
-//! assert_eq!(after.at("profile").rect().width(), 240.0, "outside the container: no gutter");
+//! let row = placed.at("list").at(("row", 0)).rect();
+//! assert_eq!(row.width(), 240.0 - 2.0 * 16.0, "no room is taken for the bar");
 //! ```
 //!
 //! A focus ring is drawn outside its node ([`Tw::ring`](crate::Tw::ring),
@@ -196,11 +174,13 @@
 //! content are.
 
 use std::collections::HashMap;
+use std::time::Duration;
 
 use egui::{Align, Context, Id, Pos2, Rect, Role, Vec2, Vec2b};
 
+use crate::Opacity;
 use crate::builder::{Builder, NodeHandle, Scope, Slot};
-pub use crate::contract::{EdgeFade, ScrollStyle};
+pub use crate::contract::{BarReveal, EdgeFade, ScrollStyle};
 use crate::dnd::EdgeScroll;
 use crate::finite::clamp_vec2;
 use crate::key::Key;
@@ -422,8 +402,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
     }
 
     /// The container's scroll bar, instead of the style's
-    /// ([`Style::scroll`](crate::contract::Style::scroll)): its width is the
-    /// gutter the container reserves.
+    /// ([`Style::scroll`](crate::contract::Style::scroll)).
     pub fn scrollbar_style(mut self, bars: ScrollStyle) -> Self {
         self.bars = Some(bars);
         self
@@ -644,7 +623,7 @@ impl Request {
 /// `scroll`, whose `ScrollArea` is `area`. egui sets the offset from the
 /// pointer's place on a held bar in every frame, so the offset a layout
 /// would move to by other means is undone in the frame it is drawn.
-pub(crate) fn note_bar_hold(shell: &Shell, scroll: Id, area: Id) {
+pub(crate) fn note_bar_hold(shell: &Shell, scroll: Id, area: Id) -> bool {
     let held = (0..2).any(|axis| {
         shell
             .ctx
@@ -654,6 +633,16 @@ pub(crate) fn note_bar_hold(shell: &Shell, scroll: Id, area: Id) {
     shell
         .kept
         .with(|kept| kept.scrolls.bar_holds.insert(scroll, held));
+    held
+}
+
+/// Whether the pointer's button was down on a bar of the container `scroll`
+/// in the last frame drawn.
+pub(crate) fn bar_held(shell: &Shell, scroll: Id) -> bool {
+    shell
+        .kept
+        .with(|kept| kept.scrolls.bar_holds.get(&scroll).copied())
+        == Some(true)
 }
 
 /// The salt of the `ScrollArea`'s id.
@@ -1019,86 +1008,57 @@ impl Description {
     }
 }
 
-/// The viewport of a container whose padding box is `padding` and whose
-/// bars take `gutter`: the one rect the content is laid out in, clipped to and
-/// hit-tested in.
-pub(crate) fn viewport_in(padding: Rect, gutter: Vec2) -> Rect {
-    Rect::from_min_size(padding.min, (padding.size() - gutter).max(Vec2::ZERO))
-}
-
-/// The regions the bars reserve in `padding`: beside the viewport on the
-/// right and below it, and the corner where they meet.
-pub(crate) fn gutters(padding: Rect, gutter: Vec2) -> Vec<Rect> {
-    let view = viewport_in(padding, gutter);
-    let mut found = Vec::new();
-    if gutter.x > 0.0 {
-        found.push(Rect::from_min_max(
-            Pos2::new(view.max.x, padding.min.y),
-            Pos2::new(padding.max.x, view.max.y),
-        ));
-    }
-    if gutter.y > 0.0 {
-        found.push(Rect::from_min_max(
-            Pos2::new(padding.min.x, view.max.y),
-            Pos2::new(view.max.x, padding.max.y),
-        ));
-    }
-    if gutter.x > 0.0 && gutter.y > 0.0 {
-        found.push(Rect::from_min_max(view.max, padding.max));
-    }
-    found
-}
-
-/// The bars of a container: their style, and the gutter they take.
+/// The bars of a container: their style, whether they show at all, and the
+/// axes they are on.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Bars {
     pub(crate) style: ScrollStyle,
     /// Whether the container shows its bars at all.
     pub(crate) visibility: Scrollbar,
-    /// What the bars take from the viewport: the width of the vertical bar
-    /// and the height of the horizontal one.
-    pub(crate) gutter: Vec2,
+    axis: Axis,
 }
 
 impl Bars {
     fn new(style: ScrollStyle, axis: Axis, visibility: Scrollbar) -> Self {
-        let (width, enabled) = (style.gutter(), axis.enabled());
-        let gutter = Vec2::new(
-            if enabled.y { width } else { 0.0 },
-            if enabled.x { width } else { 0.0 },
-        );
         Self {
             style,
             visibility,
-            gutter,
+            axis,
         }
     }
 
     /// These bars as the node's settled classes say: a `scrollbar-none` a
     /// style's sheet gives the node is known only once the sheet is applied.
     pub(crate) fn settled(mut self, visibility: Scrollbar) -> Self {
-        if visibility == Scrollbar::None {
-            self.style.width = 0.0;
-            self.gutter = Vec2::ZERO;
-        }
         self.visibility = visibility;
         self
     }
 
-    /// egui's scroll style for these bars beside a viewport of `viewport`:
-    /// solid, and `style`'s size.
+    /// egui's scroll style for these bars over a viewport of `viewport`:
+    /// floating, so that they take no room, and as wide when they show as
+    /// when the pointer is on them. How much they show is up to
+    /// [`paint_in`](Self::paint_in), so egui's own opacities are all 1.
     pub(crate) fn egui(
         &self,
         base: &egui::style::ScrollStyle,
         viewport: Vec2,
     ) -> egui::style::ScrollStyle {
+        let width = self.style.bar_width();
         egui::style::ScrollStyle {
-            floating: false,
-            bar_width: self.style.gutter(),
+            floating: true,
+            bar_width: width,
+            floating_width: width,
+            floating_allocated_width: 0.0,
             bar_inner_margin: 0.0,
             bar_outer_margin: 0.0,
             handle_min_length: self.shortest_thumb(viewport),
             foreground_color: false,
+            dormant_background_opacity: 1.0,
+            active_background_opacity: 1.0,
+            interact_background_opacity: 1.0,
+            dormant_handle_opacity: 1.0,
+            active_handle_opacity: 1.0,
+            interact_handle_opacity: 1.0,
             fade: egui::style::ScrollFadeStyle {
                 strength: self.style.fade.strength.into(),
                 size: self.style.fade.size,
@@ -1107,13 +1067,29 @@ impl Bars {
         }
     }
 
+    /// The rect egui lays the bars along in `viewport`, where the content
+    /// overflows along `scrolls`: with bars on both axes, each stops short
+    /// of the corner the other runs through, as Radix's corner.
+    pub(crate) fn track(&self, viewport: Rect, scrolls: Vec2b) -> Rect {
+        if scrolls.x && scrolls.y {
+            let width = self.style.bar_width();
+            Rect::from_min_max(
+                viewport.min,
+                (viewport.max - Vec2::splat(width)).max(viewport.min),
+            )
+        } else {
+            viewport
+        }
+    }
+
     /// The style's shortest thumb, but at most half of the shortest track
     /// beside `viewport`: a thumb longer than its track has nowhere to move,
     /// and egui's bar panics on a press beside it.
     fn shortest_thumb(&self, viewport: Vec2) -> f32 {
+        let enabled = self.axis.enabled();
         let tracks = [
-            (self.gutter.x > 0.0).then_some(viewport.y),
-            (self.gutter.y > 0.0).then_some(viewport.x),
+            enabled.y.then_some(viewport.y),
+            enabled.x.then_some(viewport.x),
         ];
         tracks
             .into_iter()
@@ -1124,14 +1100,15 @@ impl Bars {
             .max(0.0)
     }
 
-    /// Paints the bar with `style`'s colours: egui paints it from the
-    /// widget visuals of the `Ui` it is shown in.
-    pub(crate) fn paint_in(&self, visuals: &mut egui::Visuals) {
+    /// Paints the bar with `style`'s colours at `shown` of their opacity:
+    /// egui paints it from the widget visuals of the `Ui` it is shown in.
+    pub(crate) fn paint_in(&self, visuals: &mut egui::Visuals, shown: Opacity) {
         let style = &self.style;
+        let at = |color: egui::Color32| color.gamma_multiply(shown.into());
         let widgets = &mut visuals.widgets;
-        widgets.inactive.bg_fill = style.thumb;
-        widgets.hovered.bg_fill = style.thumb_hover;
-        widgets.active.bg_fill = style.thumb_active;
+        widgets.inactive.bg_fill = at(style.thumb);
+        widgets.hovered.bg_fill = at(style.thumb_hover);
+        widgets.active.bg_fill = at(style.thumb_active);
         for widget in [
             &mut widgets.inactive,
             &mut widgets.hovered,
@@ -1139,7 +1116,114 @@ impl Bars {
         ] {
             widget.corner_radius = style.radius;
         }
-        visuals.extreme_bg_color = style.track;
+        visuals.extreme_bg_color = at(style.track);
+    }
+
+    /// What egui does with the bars of a container that overflows along
+    /// `scrolls` when they show at `shown`. egui animates a bar's width in
+    /// as it appears; the bar is put at its full width at once instead.
+    pub(crate) fn egui_visibility(
+        &self,
+        ctx: &Context,
+        node: Id,
+        (scrolls, shown): (Vec2b, Opacity),
+    ) -> egui::scroll_area::ScrollBarVisibility {
+        use egui::scroll_area::ScrollBarVisibility;
+        let on = self.visibility != Scrollbar::None && f32::from(shown) > 0.0;
+        for (d, salt) in ["h", "v"].into_iter().enumerate() {
+            ctx.animate_bool_with_time(state_id(node).with(salt), on && scrolls[d], 0.0);
+        }
+        if on {
+            ScrollBarVisibility::AlwaysVisible
+        } else {
+            ScrollBarVisibility::AlwaysHidden
+        }
+    }
+}
+
+/// When a container's bars were last called for, and the offset it was at.
+#[derive(Clone, Copy, Debug, Default)]
+struct BarActivity {
+    called: Option<Duration>,
+    offset: Option<Vec2>,
+}
+
+fn bar_activity_id(node: Id) -> Id {
+    state_id(node).with("bar-activity")
+}
+
+fn pinned_id() -> Id {
+    Id::NULL.with("eggshell-scroll-bars-pinned")
+}
+
+/// Shows every scroll container's bars on `ctx` whenever its content
+/// overflows, as [`BarReveal::Always`], whatever the style says.
+pub(crate) fn pin_bars(ctx: &Context) {
+    ctx.data_mut(|data| data.insert_temp(pinned_id(), true));
+}
+
+fn bars_pinned(ctx: &Context) -> bool {
+    ctx.data(|data| data.get_temp::<bool>(pinned_id()))
+        .unwrap_or(false)
+}
+
+/// How much the bars of the container `node` show this frame, by `reveal`,
+/// when something calls for them now if `called`: the pointer over the
+/// container, a scroll layout made, the bar held.
+pub(crate) fn bar_opacity(ctx: &Context, node: Id, reveal: BarReveal, called: bool) -> Opacity {
+    let now = crate::intent::now(ctx);
+    let last = ctx.data_mut(|data| {
+        let activity = data.get_temp_mut_or_default::<BarActivity>(bar_activity_id(node));
+        if called {
+            activity.called = Some(now);
+        }
+        activity.called
+    });
+    let (hide_delay, fade) = match reveal {
+        _ if bars_pinned(ctx) => return Opacity::OPAQUE,
+        BarReveal::Always => return Opacity::OPAQUE,
+        BarReveal::Hover { hide_delay, fade } => {
+            (hide_delay, crate::transition::allowed(ctx, fade))
+        }
+    };
+    let Some(last) = last else {
+        return Opacity::TRANSPARENT;
+    };
+    let since = now.saturating_sub(last);
+    if let Some(left) = hide_delay.checked_sub(since).filter(|left| !left.is_zero()) {
+        ctx.request_repaint_after(left);
+        return Opacity::OPAQUE;
+    }
+    let fading = since.saturating_sub(hide_delay);
+    if fading < fade {
+        ctx.request_repaint();
+        return Opacity::new(1.0 - fading.as_secs_f32() / fade.as_secs_f32());
+    }
+    Opacity::TRANSPARENT
+}
+
+/// Notes the offset the container `node` is at once egui has scrolled it
+/// this frame, and whether its bar is `held`: an offset that moved since the
+/// last frame, by whatever means, calls for the bars, from the next frame if
+/// they were hidden in this one.
+pub(crate) fn note_bar_activity(
+    ctx: &Context,
+    node: Id,
+    offset: Vec2,
+    (held, shown): (bool, Opacity),
+) {
+    let now = crate::intent::now(ctx);
+    let called = ctx.data_mut(|data| {
+        let activity = data.get_temp_mut_or_default::<BarActivity>(bar_activity_id(node));
+        let scrolled = activity.offset.is_some_and(|last| last != offset);
+        activity.offset = Some(offset);
+        if scrolled || held {
+            activity.called = Some(now);
+        }
+        scrolled || held
+    });
+    if called && f32::from(shown) < 1.0 {
+        ctx.request_repaint();
     }
 }
 
@@ -1342,12 +1426,7 @@ impl Settle {
                 }
             }
         }
-        if self
-            .shell
-            .kept
-            .with(|kept| kept.scrolls.bar_holds.get(&id).copied())
-            == Some(true)
-        {
+        if bar_held(&self.shell, id) {
             want = start;
         }
         if want != start {

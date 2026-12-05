@@ -5,7 +5,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
 
-use eggshell_ui::contract::{Keyed, Metrics, Size, Themed};
+use eggshell_ui::contract::{Size, Themed};
 use eggshell_ui::owned::{
     button::{self, Face},
     toggle_group,
@@ -205,12 +205,11 @@ const TALL: f32 = 50.0;
 #[test]
 fn group_options_apply_to_every_member_and_a_members_own_override_it_alone() {
     let mut style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
-    let tall = Metrics {
-        height: TALL,
-        ..*style.toggle.sizes.get(Size::DEFAULT)
-    };
-    style.toggle.sizes =
-        Keyed::new(Size::DEFAULT, tall).with(size::ICON, *style.toggle.sizes.get(size::ICON));
+    style.sheet.as_app().rule_when(
+        eggshell_ui::owned::toggle::Part::Root,
+        eggshell_ui::sheet::When::always().size(Size::DEFAULT),
+        |t| t.h_px(TALL),
+    );
     let d = harness_styled(options_view, Themed::both(Arc::new(style)));
     let select = member_rect(&d, "Select");
     let pan = member_rect(&d, "Pan");

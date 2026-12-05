@@ -67,7 +67,7 @@ impl Style {
                 weight: Weight::Medium,
                 ..style.text.clone()
             },
-            transition: style.toggle.transition,
+            transition: Duration::from_millis(150),
         }
     }
 }
