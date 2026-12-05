@@ -807,3 +807,15 @@ fn a_list_without_rows_has_no_first_visible_row() {
     let d = harness_of(App::new(0, VList::estimated(40.0), Rows::Tall(40.0)));
     assert_eq!(d.shell().first_visible_row(list_id(&d)), None);
 }
+
+#[test]
+fn a_sliver_of_a_row_at_the_top_is_not_the_first_visible_row() {
+    let mut d = harness_of(App::new(1000, VList::estimated(40.5), Rows::Tall(40.5)));
+    scroll_by(&mut d, 1012.0);
+    assert_eq!(
+        viewport(&d).offset().y,
+        1012.0,
+        "precondition: half a point of row 24, which ends at 1012.5, shows"
+    );
+    assert_eq!(d.shell().first_visible_row(list_id(&d)), Some(25));
+}
