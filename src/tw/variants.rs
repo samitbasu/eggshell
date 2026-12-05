@@ -107,11 +107,11 @@ pub(crate) enum Visibility {
     Hidden,
 }
 
-/// Whether a scroll container shows a bar and reserves a gutter for it.
+/// Whether a scroll container shows its bars.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Scrollbar {
     #[default]
-    Gutter,
+    Shown,
     None,
 }
 
@@ -120,15 +120,7 @@ impl Scrollbar {
         if self == Self::None || other == Self::None {
             Self::None
         } else {
-            Self::Gutter
-        }
-    }
-
-    /// What egui's scroll area does with its bars.
-    pub(crate) fn egui(self) -> egui::scroll_area::ScrollBarVisibility {
-        match self {
-            Self::Gutter => egui::scroll_area::ScrollBarVisibility::AlwaysVisible,
-            Self::None => egui::scroll_area::ScrollBarVisibility::AlwaysHidden,
+            Self::Shown
         }
     }
 }
@@ -979,8 +971,8 @@ macro_rules! behavior_table {
         self.scroll_padding_by(units, |sides, points| sides.left = points)
     }
 
-    /// Tailwind's `no-scrollbar`: a scroll container shows no bar and
-    /// reserves no gutter, and still scrolls by the wheel, touch, the keys and
+    /// Tailwind's `no-scrollbar`: a scroll container shows no bar, and
+    /// still scrolls by the wheel, touch, the keys and
     /// scrolling into view.
     ///
     /// TODO(prose)
