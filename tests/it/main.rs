@@ -17,12 +17,12 @@
 mod accordion;
 mod accordion_example;
 mod alert;
-mod caret_candidates;
 mod autosuggest;
 mod badge;
 mod blur_cause;
 mod borrowed_app;
 mod button_options;
+mod caret;
 mod ch;
 mod chat_shell_demo;
 mod children;

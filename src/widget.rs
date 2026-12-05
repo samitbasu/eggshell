@@ -35,9 +35,6 @@ use crate::{Measure, NodeUi as _, Style, TextStyle, Width};
 
 mod caret;
 
-#[doc(hidden)]
-pub use caret::CARET_CANDIDATE;
-
 /// A stock widget the builder can size.
 pub trait Stock: Clone + 'static {
     /// The widget's size in `ctx` for text in `text` and controls in
@@ -349,12 +346,10 @@ impl TextEdit {
         if let Some(hint) = &self.hint {
             edit = edit.hint_text(hint.as_str());
         }
-        let caret = caret::Caret::current().map(|caret| (caret, caret::Caret::take_over(ui)));
+        let caret = caret::take_over(ui);
         let show = |ui: &mut Ui, edit: egui::TextEdit<'_>| {
             let output = edit.show(ui);
-            if let Some((caret, color)) = caret {
-                caret.paint(ui, &output, color);
-            }
+            caret::paint(ui, &output, caret);
             output.response.response
         };
         let response = match self.lines {
@@ -370,9 +365,9 @@ impl TextEdit {
                 .inner
             }
             _ => {
-                let put = egui::UiBuilder::new()
-                    .max_rect(placed.rect)
-                    .layout(egui::Layout::centered_and_justified(egui::Direction::TopDown));
+                let put = egui::UiBuilder::new().max_rect(placed.rect).layout(
+                    egui::Layout::centered_and_justified(egui::Direction::TopDown),
+                );
                 ui.scope_builder(put, |ui| show(ui, edit)).inner
             }
         };
