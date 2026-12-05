@@ -206,7 +206,7 @@ pub fn example(name: &str, profile: Profile) -> Step {
     step
 }
 
-/// Every library crate and every example must build for the browser.
+/// Every library crate, binary and example must build for the browser.
 pub fn wasm() -> Step {
     Step::cargo(
         "wasm",
@@ -218,6 +218,7 @@ pub fn wasm() -> Step {
             "--exclude",
             "xtask",
             "--lib",
+            "--bins",
             "--examples",
         ],
     )
@@ -459,7 +460,7 @@ mod tests {
                 "cargo test --workspace --doc",
                 "RUSTDOCFLAGS=\"-D warnings\" cargo doc --workspace --no-deps",
                 screenshots().to_string().as_str(),
-                "cargo check --target wasm32-unknown-unknown --workspace --exclude xtask --lib --examples",
+                "cargo check --target wasm32-unknown-unknown --workspace --exclude xtask --lib --bins --examples",
                 "cargo test --test it release:: --profile release-gates",
                 "PROPTEST_CASES=\"500\" cargo test --test it fuzz:: --profile fuzz",
             ]
