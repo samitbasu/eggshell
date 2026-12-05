@@ -1798,7 +1798,7 @@ impl Style {
     fn write_exceptions(&mut self) {
         #[cfg(any(feature = "style-nova", feature = "style-mira"))]
         crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);
-        crate::owned::toggle::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::toggle::write_exceptions(&mut self.sheet);
         crate::owned::input::write_exceptions(&mut self.sheet, &self.input, self.tokens.style);
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
         crate::owned::tabs::write_exceptions(&mut self.sheet);

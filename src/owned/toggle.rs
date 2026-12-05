@@ -8,7 +8,7 @@ use super::{Mark, OnResponse, Unset, button, button::Face, flip};
 use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, When};
-use crate::theme::{ShadcnStyle, size};
+use crate::theme::size;
 use crate::{Aria, Builder, Icon, Match, Scope};
 
 /// TODO(prose): a toggle's anatomy for the [`Sheet`]:
@@ -30,33 +30,17 @@ impl crate::sheet::Part for Part {
 
 /// Writes the toggle's recorded exceptions over its generated look:
 ///
-/// - Off, a toggle's text is `text-foreground` and under the pointer
-///   `text-muted-foreground`; on, it is `bg-accent text-accent-foreground`,
-///   under the pointer too. The user chose this look of shadcn's earlier
-///   toggle for eggshell's toggles (#18, item 23), where shadcn's current
-///   one is `hover:text-foreground` and `aria-pressed:bg-muted`.
-/// - Vega's default toggle keeps the `px-2` of shadcn's earlier toggle,
-///   where `style-vega.css` (1359) now has `px-2.5`.
+/// - A pressed toggle is `bg-muted` in every variant. Tailwind emits
+///   `aria-pressed:bg-muted` (`.cn-toggle`) after the variants' plain
+///   `bg-transparent`, so it wins in CSS; the generated rules keep the
+///   style sheet's order, where the variant's comes last.
 /// - The sizes shadcn's toggle does not have, eggshell's `xs` and the
-///   square icon sizes, keep their metrics: `xs` is three units shorter than
-///   the default with two units less padding, and an icon toggle is as wide
-///   as a default control and unpadded.
-pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
-    #[cfg(not(feature = "style-vega"))]
-    let _ = style;
-    #[cfg(feature = "style-vega")]
-    if style == ShadcnStyle::Vega {
-        sheet.rule_when(Part::Root, When::always().size(Size::DEFAULT), |t| {
-            t.px(2.0)
-        });
-    }
-    sheet.rule(Part::Root, |t| {
-        t.text(k::foreground).hover(|p| p.text(k::muted_foreground))
-    });
+///   square icon sizes, keep their metrics: `xs` is three units shorter
+///   than the default with two units less padding, and an icon toggle is as
+///   wide as a default control and unpadded.
+pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule_when(Part::Root, When::always().aria(Aria::Pressed), |t| {
-        t.bg(k::accent)
-            .text(k::accent_foreground)
-            .hover(|p| p.bg(k::accent).text(k::accent_foreground))
+        t.bg(k::muted)
     });
     let tiny = |t: RuleTw| {
         t.h(k::control_units.offset(-3.0))

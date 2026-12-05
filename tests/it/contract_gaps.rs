@@ -653,8 +653,8 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
 
 // ----- #43 item 8: toggle looks keyed by variant -----
 
-/// The fill and text colour `style`'s sheet gives a default toggle at rest,
-/// off or on.
+/// The fill and text colour a default toggle has at rest on a page in
+/// `style`, off or on.
 fn toggle_look(style: &Style, on: bool) -> (Color32, Color32) {
     use eggshell_ui::sheet::Key;
     let mut keys = vec![Key::Variant(Variant::DEFAULT), Key::Size(Size::DEFAULT)];
@@ -667,7 +667,11 @@ fn toggle_look(style: &Style, on: bool) -> (Color32, Color32) {
             .paint_classes()
             .background
             .unwrap_or(Color32::TRANSPARENT),
-        support::ink(style, &classes),
+        match support::ink(style, &classes) {
+            // shadcn's toggle sets no text colour: it inherits the page's.
+            Color32::PLACEHOLDER => style.tokens.foreground,
+            ink => ink,
+        },
     )
 }
 

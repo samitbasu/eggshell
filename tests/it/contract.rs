@@ -86,7 +86,10 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
                     .background
                     .unwrap_or(Color32::TRANSPARENT),
                 border: Color32::TRANSPARENT,
-                text: crate::support::ink(style, &classes),
+                text: match crate::support::ink(style, &classes) {
+                    Color32::PLACEHOLDER => Color32::TRANSPARENT,
+                    ink => ink,
+                },
             },
         ));
     }
