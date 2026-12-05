@@ -34,6 +34,8 @@ static ROOT_1: Table = rule_table! {
         .px(2.0)
     from(MIRA, 96, "py-0.5")
         .py(0.5)
+    from(MIRA, 96, "text-[0.625rem]")
+        .font_size(10.0)
     from(MIRA, 96, "font-medium")
         .font_medium()
     from(MIRA, 96, "transition-all")
@@ -195,7 +197,6 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_11_LIGHT);
     s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_12);
     // unmapped: registry/styles/style-mira.css:120  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-mira.css:96  text-[0.625rem] (arbitrary value `text-[0.625rem]`)
 }
 
 /// TODO(prose): shadcn's `badge` in `style-mira.css`, dark.
@@ -214,5 +215,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_11_DARK);
     s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_12);
     // unmapped: registry/styles/style-mira.css:120  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-mira.css:96  text-[0.625rem] (arbitrary value `text-[0.625rem]`)
 }
