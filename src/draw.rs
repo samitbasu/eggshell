@@ -99,6 +99,17 @@ impl Inertness {
     }
 }
 
+/// Whether a press is down on `response`'s widget with the pointer over it,
+/// as `:active` is. Not `hovered()`: egui reports no hover while another
+/// widget holds the drag, and a touch's press inside a scroll container gives
+/// the drag to the container from the start. On a phone the press shows until
+/// the touch becomes a scroll.
+fn pressed(response: &Response) -> bool {
+    response.is_pointer_button_down_on()
+        && response.contains_pointer()
+        && !scroll::touch_scrolling(&response.ctx)
+}
+
 /// Whether the nearest `group` ancestor is hovered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Hovering {
@@ -891,8 +902,8 @@ impl<A> Walk<'_, A> {
             && !node.is_inert()
     }
 
-    /// Hovering the node or any sensing descendant hovers the node, as
-    /// `:hover` does in CSS. An item of a listbox is hovered only by its
+    /// Hovering or pressing the node or any sensing descendant hovers the
+    /// node, as `:hover` does in CSS. An item of a listbox is hovered only by its
     /// highlight, which the pointer moves (see [`nav`]): the pointer and the
     /// keys never leave two items looking hovered.
     fn hovering(&self, index: usize, node: &PlacedNode, own: &Response) -> Hovering {
@@ -905,12 +916,16 @@ impl<A> Walk<'_, A> {
         let by_rect = node.interaction.hover_by == crate::pipeline::HoverBy::Rect
             && ctx.rect_contains_pointer(self.ui.layer_id(), own.interact_rect);
         let pointed = own.hovered()
+            || pressed(own)
             || by_rect
             || descendants
                 .iter()
                 .filter(|descendant| descendant.senses())
                 .filter_map(PlacedNode::id)
-                .any(|id| ctx.read_response(id).is_some_and(|r| r.hovered()));
+                .any(|id| {
+                    ctx.read_response(id)
+                        .is_some_and(|r| r.hovered() || pressed(&r))
+                });
         let in_listbox = node.is_item()
             && root_of(self.roots, index)
                 .and_then(|root| self.roots.get(root))
@@ -973,9 +988,7 @@ impl<A> Walk<'_, A> {
                 State::Highlighted => node.is_item() && hovering == Some(Hovering::Over),
                 State::Focus => response.is_some_and(Response::has_focus),
                 State::FocusWithin => node.id().is_some_and(|id| self.shell.focus_within(id)),
-                State::Active => {
-                    response.is_some_and(|r| r.hovered() && r.is_pointer_button_down_on())
-                }
+                State::Active => response.is_some_and(pressed),
                 State::DragAccepts => stakes.accepts,
                 State::DragOver => stakes.over,
                 State::DragLifted => stakes.lifted,
