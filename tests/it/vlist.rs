@@ -787,3 +787,23 @@ mod query {
         placed().at("list").at(Row(49));
     }
 }
+
+#[test]
+fn the_first_visible_row_follows_the_scroll_offset() {
+    let mut d = harness_of(App::new(1000, VList::estimated(40.0), Rows::Tall(40.0)));
+    let first = |d: &Driver<App>| d.shell().first_visible_row(list_id(d));
+    assert_eq!(first(&d), Some(0));
+    scroll_by(&mut d, 1010.0);
+    assert_eq!(viewport(&d).offset().y, 1010.0, "precondition: scrolled");
+    assert_eq!(first(&d), Some(25), "row 25 spans 1000..1040");
+    d.shell()
+        .scroll_to_row(list_id(&d), Row(500), Some(Align::Min));
+    run_while_repainting(&mut d, 10);
+    assert_eq!(first(&d), Some(500));
+}
+
+#[test]
+fn a_list_without_rows_has_no_first_visible_row() {
+    let d = harness_of(App::new(0, VList::estimated(40.0), Rows::Tall(40.0)));
+    assert_eq!(d.shell().first_visible_row(list_id(&d)), None);
+}
