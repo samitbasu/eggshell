@@ -74,7 +74,7 @@ fn a_menu_with_room_does_not_scroll() {
         !support::nodes(&d)
             .iter()
             .any(|(path, _)| path.ends_with(ROWS)),
-        "no scroll container, so no gutter"
+        "no scroll container"
     );
 }
 

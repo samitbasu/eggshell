@@ -134,7 +134,7 @@ pub fn tw() -> Tw {
         visibility: None,
         sensing: Sensing::None,
         focusability: Focusability::Tab,
-        scrollbar: Scrollbar::Gutter,
+        scrollbar: Scrollbar::Shown,
         scroll_padding: Sides::default(),
         grouping: Grouping::Ungrouped,
         variants: Variants::default(),

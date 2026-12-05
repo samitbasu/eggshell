@@ -326,7 +326,7 @@ fn the_press_that_closes_the_list_is_swallowed() {
 }
 
 #[test]
-fn the_list_is_as_wide_as_its_options_and_has_no_scroll_gutter_when_it_fits() {
+fn the_list_is_as_wide_as_its_options_and_is_no_scroll_container_when_it_fits() {
     let mut d = harness();
     d.click(Target::suffix(PICK)).frames(5);
     assert!(

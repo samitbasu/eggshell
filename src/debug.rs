@@ -1,6 +1,6 @@
 //! The layout debug overlay: a hairline around every node, in red where the
-//! node's content did not fit, the viewport (green) and reserved gutter
-//! (tint) of every scroll container, a label for the node under the pointer, and a
+//! node's content did not fit, the viewport (green) of every scroll
+//! container, a label for the node under the pointer, and a
 //! frame-timing readout in the corner farthest from the pointer.
 
 use core::time::Duration;
@@ -77,9 +77,6 @@ impl Debug {
     /// The outline of a scroll container's viewport: where its content is
     /// clipped.
     pub const VIEWPORT: Color32 = Color32::from_rgb(0x3c, 0xb3, 0x71);
-
-    /// The tint of the gutter a scroll container reserves for its bars.
-    pub const GUTTER: Color32 = Color32::from_rgba_premultiplied(0x3c, 0x2a, 0x00, 0x60);
 
     /// The outline of the pinned node.
     #[cfg(debug_assertions)]
@@ -590,15 +587,9 @@ pub(crate) fn paint(ctx: &Context, nodes: &Nodes, overflows: &[bool]) {
         ));
     }
     for (_, node) in shown(nodes) {
-        let (Some(viewport), Some(plan)) = (node.scroll_viewport(), node.scroll()) else {
+        let Some(viewport) = node.scroll_viewport() else {
             continue;
         };
-        for region in crate::scroll::gutters(
-            crate::draw::inset(node.rect(), node.border),
-            plan.bars.gutter,
-        ) {
-            painter.rect_filled(grid.rect(region), 0.0, Debug::GUTTER);
-        }
         painter.add(Shape::rect_stroke(
             grid.rect(viewport),
             0.0,
@@ -685,13 +676,11 @@ fn label(painter: &Painter, screen: Rect, pointer: Pos2, node: &PlacedNode, fit:
         max.x - min.x,
         max.y - min.y
     );
-    if let (Some(viewport), Some(plan)) = (node.scroll_viewport(), node.scroll()) {
+    if let Some(viewport) = node.scroll_viewport() {
         text.push_str(&format!(
-            "\nscroll viewport {:.1} x {:.1}, gutter {:.1} x {:.1}",
+            "\nscroll viewport {:.1} x {:.1}",
             viewport.width(),
             viewport.height(),
-            plan.bars.gutter.x,
-            plan.bars.gutter.y
         ));
     }
     if fit == Fit::Overflows {
