@@ -6,7 +6,7 @@
 use eggshell_ui::prelude::*;
 use std::sync::Arc;
 
-use eggshell_ui::contract::{Paint, Size, Themed, Variant};
+use eggshell_ui::contract::{Size, Themed, Variant};
 use eggshell_ui::owned::{
     Enablement,
     button::Face,
@@ -653,16 +653,26 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
 
 // ----- #43 item 8: toggle looks keyed by variant -----
 
-fn armed_paint() -> Paint {
-    let colors = |fill| eggshell_ui::contract::Colors {
-        fill,
-        border: Color32::TRANSPARENT,
-        text: Color32::WHITE,
-    };
-    Paint::new(eggshell_ui::contract::States::still(
-        colors(Color32::from_rgb(10, 120, 60)),
-        Color32::BLACK,
-    ))
+/// The fill and text colour a default toggle has at rest on a page in
+/// `style`, off or on.
+fn toggle_look(style: &Style, on: bool) -> (Color32, Color32) {
+    use eggshell_ui::sheet::Key;
+    let mut keys = vec![Key::Variant(Variant::DEFAULT), Key::Size(Size::DEFAULT)];
+    if on {
+        keys.push(Key::Aria(Aria::Pressed));
+    }
+    let classes = support::part_at(style, eggshell_ui::owned::toggle::Part::Root, &keys);
+    (
+        classes
+            .paint_classes()
+            .background
+            .unwrap_or(Color32::TRANSPARENT),
+        match support::ink(style, &classes) {
+            // shadcn's toggle sets no text colour: it inherits the page's.
+            Color32::PLACEHOLDER => style.tokens.foreground,
+            ink => ink,
+        },
+    )
 }
 
 fn toggles(b: &mut Builder<'_, '_, App>, app: &App) {
@@ -682,16 +692,19 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
             theme,
             ShadcnStyle::Vega,
             |style| {
-                let off = Paint::new(eggshell_ui::contract::States::still(
-                    eggshell_ui::contract::Colors {
-                        fill: Color32::from_rgb(40, 40, 40),
-                        border: Color32::TRANSPARENT,
-                        text: Color32::GRAY,
-                    },
-                    Color32::BLACK,
-                ));
-                style.toggle.off.insert(ARMED, off);
-                style.toggle.on.insert(ARMED, armed_paint());
+                let toggle = eggshell_ui::owned::toggle::Part::Root;
+                let armed = When::always().variant(ARMED);
+                style.sheet.as_app().rule_when(toggle, armed, |t| {
+                    t.bg(Color32::from_rgb(40, 40, 40)).text(Color32::GRAY)
+                });
+                style
+                    .sheet
+                    .rule_when(toggle, armed.aria(Aria::Pressed), |t| {
+                        let green = Color32::from_rgb(10, 120, 60);
+                        t.bg(green)
+                            .text(Color32::WHITE)
+                            .hover(|p| p.bg(green).text(Color32::WHITE))
+                    });
             },
             toggles,
         );
@@ -700,7 +713,7 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
         let tool = d.rect(Target::suffix("/\"tool\""));
         assert_eq!(
             box_at(&d, plain).fill,
-            style.toggle.off.get(Variant::DEFAULT).states.rest.fill,
+            toggle_look(&style, false).0,
             "the default variant is the old toggle"
         );
         assert_eq!(box_at(&d, tool).fill, Color32::from_rgb(40, 40, 40));
@@ -708,10 +721,7 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
         d.frames(14);
         assert!(d.app().on, "a toggle variant still toggles");
         assert_eq!(box_at(&d, tool).fill, Color32::from_rgb(10, 120, 60));
-        assert_eq!(
-            box_at(&d, plain).fill,
-            style.toggle.on.get(Variant::DEFAULT).states.rest.fill
-        );
+        assert_eq!(box_at(&d, plain).fill, toggle_look(&style, true).0);
         assert_eq!(
             text_color(&d, tool, "Tool"),
             Color32::WHITE,
@@ -1028,25 +1038,44 @@ fn a_toggle_paints_its_icon_before_its_label_in_its_on_and_off_looks() {
         let mut d = harness_with(theme, shadcn, |_| {}, icon_toggle);
         let style = d.app().style.clone();
         let toggle = d.rect(Target::suffix("/\"toggle\""));
-        let default = style.toggle.sizes.get(Size::DEFAULT);
+        let root = support::part_at(
+            &style,
+            eggshell_ui::owned::toggle::Part::Root,
+            &[
+                eggshell_ui::sheet::Key::Variant(Variant::DEFAULT),
+                eggshell_ui::sheet::Key::Size(Size::DEFAULT),
+            ],
+        );
+        let gap = root
+            .style_at(style.tokens.spacing)
+            .gap
+            .width
+            .into_raw()
+            .value();
+        // `size-4`, Sera's `size-3.5` (style-sera.css:1330).
+        let glyph_side = style.tokens.points(if shadcn == ShadcnStyle::Sera {
+            3.5
+        } else {
+            4.0
+        });
         let (tint, glyph) = icon_in(&d, toggle);
-        assert_eq!(glyph.size(), vec2(default.glyph, default.glyph));
+        assert_eq!(glyph.size(), vec2(glyph_side, glyph_side));
         let text = text_box(&d, toggle, "Pin");
         assert!(
-            (text.min.x - glyph.max.x - default.gap).abs() < 0.75,
-            "{theme:?} {shadcn:?}: icon, then the control gap, then the label"
+            (text.min.x - glyph.max.x - gap).abs() < 0.75,
+            "{theme:?} {shadcn:?}: icon, then the toggle's gap, then the label"
         );
-        let off = style.toggle.off.get(Variant::DEFAULT).states.rest;
-        assert_eq!(tint, off.text, "{theme:?} {shadcn:?}: tinted off");
+        let off = toggle_look(&style, false);
+        assert_eq!(tint, off.1, "{theme:?} {shadcn:?}: tinted off");
 
         d.click(Target::suffix("/\"toggle\""));
         d.hover(egui::pos2(510.0, 390.0));
         d.frames(14);
         assert!(d.app().on, "the click toggled it");
-        let on = style.toggle.on.get(Variant::DEFAULT).states.rest;
-        assert_eq!(box_at(&d, toggle).fill, on.fill, "drawn in the on look");
+        let on = toggle_look(&style, true);
+        assert_eq!(box_at(&d, toggle).fill, on.0, "drawn in the on look");
         let (tint, _) = icon_in(&d, toggle);
-        assert_eq!(tint, on.text, "{theme:?} {shadcn:?}: tinted on");
+        assert_eq!(tint, on.1, "{theme:?} {shadcn:?}: tinted on");
         assert_eq!(
             d.harness()
                 .get_by_role_and_label(Role::Button, "Pin")

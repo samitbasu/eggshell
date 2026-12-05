@@ -6,14 +6,81 @@ use super::options::{self, Configure, Interactive, Respond};
 use super::toggle_group::Member;
 use super::{Mark, OnResponse, Unset, button, button::Face, flip};
 use crate::contract::{Size, Variant};
-use crate::{Builder, Icon, Scope};
+use crate::rule::{RuleTw, k};
+use crate::sheet::{Sheet, When};
+use crate::theme::size;
+use crate::{Aria, Builder, Icon, Match, Scope};
+
+/// TODO(prose): a toggle's anatomy for the [`Sheet`]:
+/// its box, which carries its variant, its size, and `aria-pressed` while it
+/// is on. A member of a toggle group is a toggle too.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Part {
+    /// TODO(prose): the toggle's box.
+    Root,
+}
+
+impl crate::sheet::Part for Part {
+    const SOURCE: &'static str = "toggle.tsx";
+
+    fn slot(self) -> &'static str {
+        "toggle"
+    }
+}
+
+/// Writes the toggle's recorded exceptions over its generated look:
+///
+/// - A pressed toggle is `bg-muted` in every variant. Tailwind emits
+///   `aria-pressed:bg-muted` (`.cn-toggle`) after the variants' plain
+///   `bg-transparent`, so it wins in CSS; the generated rules keep the
+///   style sheet's order, where the variant's comes last.
+/// - The sizes shadcn's toggle does not have, eggshell's `xs` and the
+///   square icon sizes, keep their metrics: `xs` is three units shorter
+///   than the default with two units less padding, and an icon toggle is as
+///   wide as a default control and unpadded.
+pub(crate) fn write_exceptions(sheet: &mut Sheet) {
+    sheet.rule_when(Part::Root, When::always().aria(Aria::Pressed), |t| {
+        t.bg(k::muted)
+    });
+    let tiny = |t: RuleTw| {
+        t.h(k::control_units.offset(-3.0))
+            .min_w(k::control_units.offset(-3.0))
+            .rounded_px(k::radius_control_small)
+            .descendants(Match::glyph(), |g| g.size(3.0))
+    };
+    let square = |t: RuleTw| t.min_w(k::control_units).px(0.0);
+    sheet.rule_when(Part::Root, When::always().size(size::XS), |t| {
+        tiny(t)
+            .px(k::toggle_padding_x.offset(-2.0).max(0.0))
+            .gap(k::control_gap.min(1.0))
+    });
+    sheet.rule_when(Part::Root, When::always().size(size::ICON), |t| {
+        square(
+            t.h(k::control_units)
+                .rounded_px(k::radius_control)
+                .gap(k::control_gap)
+                .descendants(Match::glyph(), |g| g.size(k::icon_size)),
+        )
+    });
+    sheet.rule_when(Part::Root, When::always().size(size::ICON_SM), |t| {
+        square(
+            t.h(k::control_units.offset(-1.0))
+                .rounded_px(k::radius_control_small)
+                .gap(k::control_gap.min(1.5))
+                .descendants(Match::glyph(), |g| g.size(k::icon_size)),
+        )
+    });
+    sheet.rule_when(Part::Root, When::always().size(size::ICON_XS), |t| {
+        square(tiny(t).gap(k::control_gap.min(1.0)))
+    });
+}
 
 /// A member of a [`toggle_group::Group`](super::toggle_group::Group): a toggle with the
 /// group's options, finished with [`add`](Chain::add). Start one with
 /// [`Builder::toggle_item`].
 pub type ItemChain<'a, 'f, A, T> = Chain<'a, 'f, A, T, Member<A, T>>;
 
-/// A toggle button drawn from the [`Style`](crate::Style)'s toggle looks,
+/// A toggle button drawn from the sheet's rules for its [`Part`],
 /// with an icon, a label or both. Start one with [`Builder::toggle`] and
 /// finish it with [`on_change`](Self::on_change).
 ///
