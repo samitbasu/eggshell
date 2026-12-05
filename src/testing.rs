@@ -200,6 +200,10 @@ pub use crate::continuity::{
 };
 use crate::contract::Themed;
 use crate::key::{Key, child_id};
+#[doc(hidden)]
+pub use crate::long_press::{
+    Candidate as LongPressCandidate, set_candidate as set_long_press_candidate,
+};
 use crate::nodes::Nodes;
 use crate::pipeline::{LayoutState, PlacedNode};
 pub use crate::pipeline::{Placed, PlacedFrame};

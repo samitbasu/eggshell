@@ -403,6 +403,9 @@ mod web {
                         {
                             log::warn!("chords stay the browser's too: {error:?}");
                         }
+                        if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
+                            log::warn!("the browser may answer a long press too: {error:?}");
+                        }
                         if let Err(error) = eggshell_ui::web::reveal_text_input(&canvas) {
                             log::warn!("the keyboard may cover the field being edited: {error:?}");
                         }
