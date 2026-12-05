@@ -61,14 +61,37 @@ fn a_replaced_default_entry_is_what_unknown_keys_get() {
 
 fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors)> {
     let mut all = Vec::new();
-    let mut look = |name: &str, paint: &eggshell_ui::contract::Paint| {
-        all.push((name.to_string(), paint.states.disabled));
-    };
-    for key in style.toggle.off.keys() {
-        look(&format!("toggle off {key:?}"), style.toggle.off.get(key));
-    }
-    for key in style.toggle.on.keys() {
-        look(&format!("toggle on {key:?}"), style.toggle.on.get(key));
+    // shadcn fades a disabled toggle with `opacity-50`, off or on.
+    let outline = eggshell_ui::theme::variant::OUTLINE;
+    for (name, variant, on) in [
+        ("toggle off", Variant::DEFAULT, false),
+        ("toggle on", Variant::DEFAULT, true),
+        ("outline toggle off", outline, false),
+        ("outline toggle on", outline, true),
+    ] {
+        let mut keys = vec![
+            eggshell_ui::sheet::Key::Variant(variant),
+            eggshell_ui::sheet::Key::Size(eggshell_ui::contract::Size::DEFAULT),
+            eggshell_ui::sheet::Key::Aria(eggshell_ui::Aria::Disabled),
+        ];
+        if on {
+            keys.push(eggshell_ui::sheet::Key::Aria(eggshell_ui::Aria::Pressed));
+        }
+        let classes = crate::support::part_at(style, eggshell_ui::owned::toggle::Part::Root, &keys);
+        all.push((
+            name.to_string(),
+            eggshell_ui::contract::Colors {
+                fill: classes
+                    .paint_classes()
+                    .background
+                    .unwrap_or(Color32::TRANSPARENT),
+                border: Color32::TRANSPARENT,
+                text: match crate::support::ink(style, &classes) {
+                    Color32::PLACEHOLDER => Color32::TRANSPARENT,
+                    ink => ink,
+                },
+            },
+        ));
     }
     let item = crate::support::part_at(
         style,
@@ -275,22 +298,39 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     for &shadcn in ShadcnStyle::ALL {
         for theme in [Theme::Light, Theme::Dark] {
             let style = Shadcn::for_theme(theme, shadcn).style();
-            let toggle = &style.toggle;
             let what = format!("{shadcn:?} {theme:?}");
-            assert_eq!(*toggle.border_width.get(Variant::DEFAULT), 0.0, "{what}");
-            assert_eq!(*toggle.border_width.get(OUTLINE), 1.0, "{what}");
-            for looks in [&toggle.off, &toggle.on] {
-                let outline = looks.get(OUTLINE);
-                assert_eq!(outline.states.rest.border, style.tokens.input, "{what}");
-                assert_eq!(outline.states.focused.border, style.tokens.ring, "{what}");
+            for on in [false, true] {
+                let at = |variant: Variant| {
+                    let mut keys = vec![
+                        eggshell_ui::sheet::Key::Variant(variant),
+                        eggshell_ui::sheet::Key::Size(eggshell_ui::contract::Size::DEFAULT),
+                    ];
+                    if on {
+                        keys.push(eggshell_ui::sheet::Key::Aria(eggshell_ui::Aria::Pressed));
+                    }
+                    crate::support::part_at(&style, eggshell_ui::owned::toggle::Part::Root, &keys)
+                };
+                let (default, outline) = (at(Variant::DEFAULT), at(OUTLINE));
+                let width = |classes: &eggshell_ui::Tw| {
+                    classes
+                        .style_at(style.tokens.spacing)
+                        .border
+                        .left
+                        .into_raw()
+                        .value()
+                };
+                assert_eq!(width(&default), 0.0, "{what}");
+                assert_eq!(width(&outline), 1.0, "{what}");
+                let paint = outline.paint_classes();
+                assert_eq!(paint.border_colors.top, Some(style.tokens.input), "{what}");
                 assert_eq!(
-                    outline.shadow.is_some(),
+                    paint.shadow.is_some(),
                     shadcn == ShadcnStyle::Vega,
                     "{what}: shadow-xs is Vega's alone"
                 );
                 assert_eq!(
-                    outline.states.rest.fill,
-                    looks.get(Variant::DEFAULT).states.rest.fill,
+                    paint.background,
+                    default.paint_classes().background,
                     "{what}: the outline fills as the default does"
                 );
             }

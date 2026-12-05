@@ -143,6 +143,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-vega", feature = "command"))] mod vega_command;
 #[cfg(feature = "style-vega")] mod vega_dropdown_menu;
 #[cfg(feature = "style-vega")] mod vega_separator;
+#[cfg(feature = "style-vega")] mod vega_toggle;
 #[cfg(feature = "style-vega")] mod vega_tooltip;
 #[cfg(feature = "style-vega")] mod vega_checkbox;
 #[cfg(feature = "style-vega")] mod vega_radio_group;
@@ -176,6 +177,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-nova", feature = "command"))] mod nova_command;
 #[cfg(feature = "style-nova")] mod nova_dropdown_menu;
 #[cfg(feature = "style-nova")] mod nova_separator;
+#[cfg(feature = "style-nova")] mod nova_toggle;
 #[cfg(feature = "style-nova")] mod nova_tooltip;
 #[cfg(feature = "style-nova")] mod nova_checkbox;
 #[cfg(feature = "style-nova")] mod nova_radio_group;
@@ -209,6 +211,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-maia", feature = "command"))] mod maia_command;
 #[cfg(feature = "style-maia")] mod maia_dropdown_menu;
 #[cfg(feature = "style-maia")] mod maia_separator;
+#[cfg(feature = "style-maia")] mod maia_toggle;
 #[cfg(feature = "style-maia")] mod maia_tooltip;
 #[cfg(feature = "style-maia")] mod maia_checkbox;
 #[cfg(feature = "style-maia")] mod maia_radio_group;
@@ -242,6 +245,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-lyra", feature = "command"))] mod lyra_command;
 #[cfg(feature = "style-lyra")] mod lyra_dropdown_menu;
 #[cfg(feature = "style-lyra")] mod lyra_separator;
+#[cfg(feature = "style-lyra")] mod lyra_toggle;
 #[cfg(feature = "style-lyra")] mod lyra_tooltip;
 #[cfg(feature = "style-lyra")] mod lyra_checkbox;
 #[cfg(feature = "style-lyra")] mod lyra_radio_group;
@@ -275,6 +279,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-mira", feature = "command"))] mod mira_command;
 #[cfg(feature = "style-mira")] mod mira_dropdown_menu;
 #[cfg(feature = "style-mira")] mod mira_separator;
+#[cfg(feature = "style-mira")] mod mira_toggle;
 #[cfg(feature = "style-mira")] mod mira_tooltip;
 #[cfg(feature = "style-mira")] mod mira_checkbox;
 #[cfg(feature = "style-mira")] mod mira_radio_group;
@@ -308,6 +313,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-luma", feature = "command"))] mod luma_command;
 #[cfg(feature = "style-luma")] mod luma_dropdown_menu;
 #[cfg(feature = "style-luma")] mod luma_separator;
+#[cfg(feature = "style-luma")] mod luma_toggle;
 #[cfg(feature = "style-luma")] mod luma_tooltip;
 #[cfg(feature = "style-luma")] mod luma_checkbox;
 #[cfg(feature = "style-luma")] mod luma_radio_group;
@@ -341,6 +347,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-sera", feature = "command"))] mod sera_command;
 #[cfg(feature = "style-sera")] mod sera_dropdown_menu;
 #[cfg(feature = "style-sera")] mod sera_separator;
+#[cfg(feature = "style-sera")] mod sera_toggle;
 #[cfg(feature = "style-sera")] mod sera_tooltip;
 #[cfg(feature = "style-sera")] mod sera_checkbox;
 #[cfg(feature = "style-sera")] mod sera_radio_group;
@@ -374,6 +381,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-rhea", feature = "command"))] mod rhea_command;
 #[cfg(feature = "style-rhea")] mod rhea_dropdown_menu;
 #[cfg(feature = "style-rhea")] mod rhea_separator;
+#[cfg(feature = "style-rhea")] mod rhea_toggle;
 #[cfg(feature = "style-rhea")] mod rhea_tooltip;
 #[cfg(feature = "style-rhea")] mod rhea_checkbox;
 #[cfg(feature = "style-rhea")] mod rhea_radio_group;
@@ -414,6 +422,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (vega_command::light, vega_command::dark),
             (vega_dropdown_menu::light, vega_dropdown_menu::dark),
             (vega_separator::light, vega_separator::dark),
+            (vega_toggle::light, vega_toggle::dark),
             (vega_tooltip::light, vega_tooltip::dark),
             (vega_checkbox::light, vega_checkbox::dark),
             (vega_radio_group::light, vega_radio_group::dark),
@@ -450,6 +459,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (nova_command::light, nova_command::dark),
             (nova_dropdown_menu::light, nova_dropdown_menu::dark),
             (nova_separator::light, nova_separator::dark),
+            (nova_toggle::light, nova_toggle::dark),
             (nova_tooltip::light, nova_tooltip::dark),
             (nova_checkbox::light, nova_checkbox::dark),
             (nova_radio_group::light, nova_radio_group::dark),
@@ -486,6 +496,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (maia_command::light, maia_command::dark),
             (maia_dropdown_menu::light, maia_dropdown_menu::dark),
             (maia_separator::light, maia_separator::dark),
+            (maia_toggle::light, maia_toggle::dark),
             (maia_tooltip::light, maia_tooltip::dark),
             (maia_checkbox::light, maia_checkbox::dark),
             (maia_radio_group::light, maia_radio_group::dark),
@@ -522,6 +533,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (lyra_command::light, lyra_command::dark),
             (lyra_dropdown_menu::light, lyra_dropdown_menu::dark),
             (lyra_separator::light, lyra_separator::dark),
+            (lyra_toggle::light, lyra_toggle::dark),
             (lyra_tooltip::light, lyra_tooltip::dark),
             (lyra_checkbox::light, lyra_checkbox::dark),
             (lyra_radio_group::light, lyra_radio_group::dark),
@@ -558,6 +570,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (mira_command::light, mira_command::dark),
             (mira_dropdown_menu::light, mira_dropdown_menu::dark),
             (mira_separator::light, mira_separator::dark),
+            (mira_toggle::light, mira_toggle::dark),
             (mira_tooltip::light, mira_tooltip::dark),
             (mira_checkbox::light, mira_checkbox::dark),
             (mira_radio_group::light, mira_radio_group::dark),
@@ -594,6 +607,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (luma_command::light, luma_command::dark),
             (luma_dropdown_menu::light, luma_dropdown_menu::dark),
             (luma_separator::light, luma_separator::dark),
+            (luma_toggle::light, luma_toggle::dark),
             (luma_tooltip::light, luma_tooltip::dark),
             (luma_checkbox::light, luma_checkbox::dark),
             (luma_radio_group::light, luma_radio_group::dark),
@@ -630,6 +644,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (sera_command::light, sera_command::dark),
             (sera_dropdown_menu::light, sera_dropdown_menu::dark),
             (sera_separator::light, sera_separator::dark),
+            (sera_toggle::light, sera_toggle::dark),
             (sera_tooltip::light, sera_tooltip::dark),
             (sera_checkbox::light, sera_checkbox::dark),
             (sera_radio_group::light, sera_radio_group::dark),
@@ -666,6 +681,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (rhea_command::light, rhea_command::dark),
             (rhea_dropdown_menu::light, rhea_dropdown_menu::dark),
             (rhea_separator::light, rhea_separator::dark),
+            (rhea_toggle::light, rhea_toggle::dark),
             (rhea_tooltip::light, rhea_tooltip::dark),
             (rhea_checkbox::light, rhea_checkbox::dark),
             (rhea_radio_group::light, rhea_radio_group::dark),
