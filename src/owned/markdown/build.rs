@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashSet;
+use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -30,6 +31,7 @@ pub(super) struct Context<'s, 'f, A> {
 /// `on_link`.
 pub(super) struct Links<A> {
     on_link: Option<OnLink<A>>,
+    fragments: Fragments,
     shell: Shell,
     doc: Id,
     /// Filled as the document is built; read when a link is followed, which
@@ -38,9 +40,10 @@ pub(super) struct Links<A> {
 }
 
 impl<A> Links<A> {
-    pub fn new(on_link: Option<OnLink<A>>, shell: Shell, doc: Id) -> Self {
+    pub fn new(on_link: Option<OnLink<A>>, fragments: Fragments, shell: Shell, doc: Id) -> Self {
         Self {
             on_link,
+            fragments,
             shell,
             doc,
             anchors: RefCell::default(),
@@ -54,6 +57,7 @@ impl<A> Links<A> {
     fn follow(&self, app: &mut A, href: &str) {
         let heading = href
             .strip_prefix('#')
+            .filter(|_| self.fragments == Fragments::Scroll)
             .filter(|anchor| self.anchors.borrow().contains(*anchor));
         match (heading, &self.on_link) {
             (Some(anchor), _) => self
@@ -63,6 +67,16 @@ impl<A> Links<A> {
             (None, None) => {}
         }
     }
+}
+
+/// Where a link to one of the document's headings (`#anchor`) goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Fragments {
+    /// The document scrolls to the heading.
+    Scroll,
+    /// To `on_link`: the document is built a block at a time, and the
+    /// heading may not be built.
+    OnLink,
 }
 
 /// The id of the heading with `anchor` in the document `doc`: headings are
@@ -96,7 +110,30 @@ pub(super) fn document<'f, A: 'static, K: Key>(
     let body = |b: &mut Builder<'_, 'f, A>| {
         let root = b.part(Part::Root, context.viewport.keys(), tw());
         b.div_id(key, root, |s| {
-            emit(s, blocks, context, Depth::default());
+            emit(s, blocks, 0..blocks.len(), context, Depth::default());
+        });
+    };
+    b.styled(|page| context.style.restyle(page), body);
+}
+
+/// The top-level block `index` of `blocks` alone, spaced from the block
+/// before it as it is in the whole document. Nothing is built for an
+/// `index` past the last block.
+#[track_caller]
+pub(super) fn block<'f, A: 'static, K: Key>(
+    b: &mut Builder<'_, 'f, A>,
+    key: K,
+    blocks: &[Block],
+    index: usize,
+    context: &Context<'_, 'f, A>,
+) {
+    if index >= blocks.len() {
+        return;
+    }
+    let body = |b: &mut Builder<'_, 'f, A>| {
+        let root = b.part(Part::Root, context.viewport.keys(), tw());
+        b.div_id(key, root, |s| {
+            emit(s, blocks, index..index + 1, context, Depth::default());
         });
     };
     b.styled(|page| context.style.restyle(page), body);
@@ -117,15 +154,20 @@ impl Depth {
     }
 }
 
+/// Emits `blocks[range]`, the first spaced from the block before it.
 fn emit<'f, A: 'static>(
     s: &mut Scope<'_, 'f, A>,
     blocks: &[Block],
+    range: Range<usize>,
     context: &Context<'_, 'f, A>,
     depth: Depth,
 ) {
     let style = &context.style;
-    let mut previous = None;
-    for (index, block) in blocks.iter().enumerate() {
+    let mut previous = range
+        .start
+        .checked_sub(1)
+        .and_then(|before| blocks.get(before));
+    for (index, block) in blocks.iter().enumerate().take(range.end).skip(range.start) {
         let top = match previous {
             None => 0.0,
             Some(previous) => space_above(style, depth, previous, block),
@@ -151,7 +193,7 @@ fn emit<'f, A: 'static>(
             Block::List(list_) => list(s, key, at, list_, context, depth),
             Block::Quote(inner) => {
                 let at = s.part(Part::Blockquote, context.viewport.keys(), at);
-                s.div_id(key, at, |s| emit(s, inner, context, depth));
+                s.div_id(key, at, |s| emit(s, inner, 0..inner.len(), context, depth));
             }
             Block::Code { info, text } => code(s, key, at, info, text, context),
             Block::Image { uri, alt } => image(s, key, at, uri, alt, context),
@@ -275,7 +317,13 @@ fn list<'f, A: 'static>(
                 }
                 let content = tw().flex().flex_col().grow().min_w_0();
                 s.div_id(Node::Content, content, |s| {
-                    emit(s, &item.blocks, context, Depth(depth.0 + 1));
+                    emit(
+                        s,
+                        &item.blocks,
+                        0..item.blocks.len(),
+                        context,
+                        Depth(depth.0 + 1),
+                    );
                 });
             });
         }

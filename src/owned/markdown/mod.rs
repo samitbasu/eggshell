@@ -159,6 +159,46 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     /// TODO(prose)
     #[track_caller]
     pub fn add(self) {
+        let (b, key, parsed, context) = self.prepare(build::Fragments::Scroll);
+        build::document(b, key, &parsed.blocks, &context);
+    }
+
+    /// Builds the document's top-level block `index` alone, spaced from the
+    /// block before it as it is in the whole document: a row of a
+    /// [virtual list](crate::Builder::virtual_list) of the document's
+    /// [`block_count`] blocks. Nothing is built past the last block.
+    ///
+    /// Every link goes to [`on_link`](Self::on_link), a link to one of the
+    /// document's own headings (`#anchor`) too: the heading may be in a row
+    /// that is not built. [`headings_by_block`] finds its row.
+    ///
+    /// ```
+    /// use eggshell_ui::owned::markdown::block_count;
+    /// use eggshell_ui::prelude::*;
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn page<'f>(b: &mut Builder<'_, 'f, ()>, source: &'f str, rows: &'f [usize]) {
+    ///     debug_assert_eq!(rows.len(), block_count(source));
+    ///     b.virtual_list("page", tw().h_px(400.0), rows)
+    ///         .items(move |s, index| s.markdown("doc", source).block(index));
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn block(self, index: usize) {
+        let (b, key, parsed, context) = self.prepare(build::Fragments::OnLink);
+        build::block(b, key, &parsed.blocks, index, &context);
+    }
+
+    #[track_caller]
+    fn prepare(
+        self,
+        fragments: build::Fragments,
+    ) -> (
+        &'s mut Builder<'b, 'f, A>,
+        K,
+        Arc<parse::Parsed>,
+        build::Context<'s, 'f, A>,
+    ) {
         let ctx = self.b.ctx().clone();
         let parsed = parsed(&ctx, self.source);
         let doc = self.b.id_of(self.key.clone());
@@ -166,14 +206,15 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
         let width = ctx.input_for(self.b.viewport(), |i| i.viewport_rect().width());
         let page = self.b.style();
         let (style, viewport) = page.markdown.at(width, &page.tokens);
+        let links = build::Links::new(self.on_link, fragments, self.b.shell(), doc);
         let context = build::Context {
             style: Arc::new(style),
             viewport,
-            links: Rc::new(build::Links::new(self.on_link, self.b.shell(), doc)),
+            links: Rc::new(links),
             directives: self.directives,
             ctx,
         };
-        build::document(self.b, self.key, &parsed.blocks, &context);
+        (self.b, self.key, parsed, context)
     }
 }
 
@@ -261,6 +302,36 @@ pub fn heading_id(doc: egui::Id, anchor: &str) -> egui::Id {
 /// TODO(prose)
 pub fn headings(source: &str) -> Vec<Heading> {
     parse::headings(&parse::parse(source).blocks)
+}
+
+/// The number of top-level blocks of `source`: the blocks
+/// [`Markdown::block`] builds one at a time.
+pub fn block_count(source: &str) -> usize {
+    parse::parse(source).blocks.len()
+}
+
+/// A heading, and the top-level block it is in.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BlockHeading {
+    /// The index of the top-level block, as [`Markdown::block`] takes it.
+    pub block: usize,
+    /// The heading: the block itself, or inside it (in a quote or a list).
+    pub heading: Heading,
+}
+
+/// The headings of `source` in order, as [`headings`] finds them, each with
+/// the top-level block it is in.
+pub fn headings_by_block(source: &str) -> Vec<BlockHeading> {
+    parse::parse(source)
+        .blocks
+        .iter()
+        .enumerate()
+        .flat_map(|(block, top)| {
+            parse::headings(std::slice::from_ref(top))
+                .into_iter()
+                .map(move |heading| BlockHeading { block, heading })
+        })
+        .collect()
 }
 
 #[derive(Default)]
