@@ -2,32 +2,29 @@
 //! (`registry/bases/radix/ui/skeleton.tsx`, `registry/styles/style-lyra.css`). Do not edit.
 
 use crate::owned::skeleton;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+
+static ROOT_1: Table = rule_table! {
+    from(LYRA, 1199, "bg-muted")
+        .bg(k.muted)
+    from(LYRA, 1199, "rounded-none")
+        .rounded_px(0.0)
+};
 
 /// TODO(prose): shadcn's `skeleton` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(LYRA, 1199, "bg-muted")
-            .bg(k.muted)
-            .from(LYRA, 1199, "rounded-none")
-            .rounded_px(0.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }
 
 /// TODO(prose): shadcn's `skeleton` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(LYRA, 1199, "bg-muted")
-            .bg(k.muted)
-            .from(LYRA, 1199, "rounded-none")
-            .rounded_px(0.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }

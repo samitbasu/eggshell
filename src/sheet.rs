@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::contract::{Size, Variant};
+use crate::rule::{Rule, RuleTw, Table, content_hash};
 use crate::theme::Tokens;
 use crate::{Aria, Tw};
 
@@ -96,7 +97,7 @@ pub enum Key {
 /// let primary = When::always().variant(Variant("primary"));
 /// assert_ne!(invalid_small, primary);
 /// ```
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct When {
     keys: [Option<Key>; 4],
 }
@@ -171,13 +172,70 @@ impl When {
 /// What a part is named by: its widget's parts, and its slot.
 type PartKey = (TypeId, &'static str);
 
-type Body = Arc<dyn Fn(Tw, &Tokens) -> Tw + Send + Sync>;
+type BodyFn = Arc<dyn Fn(Tw, &Tokens) -> Tw + Send + Sync>;
 
+/// A rule's body: data, compared by what it sets, or a closure, compared by
+/// the write that added it.
 #[derive(Clone)]
+enum Body {
+    Data(Rule),
+    /// The id is given when the rule is written, never taken from the
+    /// closure's address: a later frame's closure, which may capture other
+    /// values, can be allocated where an earlier one was.
+    Fn(BodyFn, u64),
+}
+
+impl Body {
+    fn closure(body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static) -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        Self::Fn(Arc::new(body), NEXT.fetch_add(1, Ordering::Relaxed))
+    }
+
+    fn run(&self, k: &Tokens) -> Tw {
+        match self {
+            Self::Data(rule) => rule.apply(Tw::blank(), k),
+            Self::Fn(body, _) => body(Tw::blank(), k),
+        }
+    }
+
+    fn content_hash(&self) -> u64 {
+        match self {
+            Self::Data(rule) => rule.content_hash(),
+            Self::Fn(_, id) => content_hash(&("fn", *id)),
+        }
+    }
+}
+
+impl PartialEq for Body {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Data(a), Self::Data(b)) => a == b,
+            (Self::Fn(_, a), Self::Fn(_, b)) => a == b,
+            _ => false,
+        }
+    }
+}
+
+/// Whether a rule adds to the rules below it or drops them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum Replace {
+    Keep,
+    Below,
+}
+
+/// Where a rule is written among the part's rules so far.
+#[derive(Clone, Copy, Debug, Hash)]
+enum Order {
+    After,
+    #[cfg(any(feature = "command", feature = "notify"))]
+    Under,
+}
+
+#[derive(Clone, PartialEq)]
 struct Stored {
     when: When,
     layer: Layer,
-    replace: bool,
+    replace: Replace,
     body: Body,
 }
 
@@ -191,10 +249,7 @@ impl Debug for Stored {
     }
 }
 
-fn next_version() -> u64 {
-    static NEXT: AtomicU64 = AtomicU64::new(1);
-    NEXT.fetch_add(1, Ordering::Relaxed)
-}
+type Rules = HashMap<PartKey, Vec<Stored>>;
 
 /// TODO(prose): the rules of a style: for each part of each widget, the classes it gets when its keys hold.
 ///
@@ -218,17 +273,21 @@ fn next_version() -> u64 {
 /// let tokens = Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
 /// let mut sheet = Sheet::new();
 /// sheet
-///     .rule(Chip, |t, _| t.px(2.0).rounded_md())
-///     .rule_when(Chip, When::always().variant(Variant("wide")), |t, _| t.px(4.0));
+///     .rule(Chip, |t| t.px(2.0).rounded_md())
+///     .rule_when(Chip, When::always().variant(Variant("wide")), |t| t.px(4.0));
 /// let wide = sheet.resolve(Chip, &[Key::Variant(Variant("wide"))], &tokens);
 /// assert_eq!(wide.style(), tw().px(4.0).style());
 /// ```
 #[derive(Clone, Debug)]
 pub struct Sheet {
     layer: Layer,
-    rules: Arc<HashMap<PartKey, Vec<Stored>>>,
-    /// Changes with every edit: what a build's memo is keyed by.
-    version: u64,
+    /// Maps shared with other sheets, the earliest written first, that
+    /// `rules` is written over: a write never copies a shared map.
+    under: Vec<Arc<Rules>>,
+    rules: Arc<Rules>,
+    /// The hash of the rules, in the order they were written, folded in as
+    /// each is written: what a build's memo is keyed by.
+    hash: u64,
 }
 
 impl Default for Sheet {
@@ -237,14 +296,18 @@ impl Default for Sheet {
     }
 }
 
-/// Two sheets are equal when they share their rules, or have none: a sheet is
-/// changed by an edit, never compared by what its rules would give.
+/// Two sheets are equal when their rules are: rules written as data by what
+/// they set, and rules written as closures by the write that added them.
 impl PartialEq for Sheet {
     fn eq(&self, other: &Self) -> bool {
-        self.layer == other.layer
-            && (Arc::ptr_eq(&self.rules, &other.rules)
-                || (self.rules.is_empty() && other.rules.is_empty()))
+        self.layer == other.layer && self.hash == other.hash && self.same_rules(other)
     }
+}
+
+impl Eq for Sheet {}
+
+fn same_map(one: &Arc<Rules>, other: &Arc<Rules>) -> bool {
+    Arc::ptr_eq(one, other) || one == other
 }
 
 impl Sheet {
@@ -252,8 +315,9 @@ impl Sheet {
     pub fn new() -> Self {
         Self {
             layer: Layer::Base,
+            under: Vec::new(),
             rules: Arc::default(),
-            version: 0,
+            hash: 0,
         }
     }
 
@@ -280,13 +344,14 @@ impl Sheet {
         self.layer
     }
 
-    /// TODO(prose): adds the classes `body` writes for every node of `part`, given the style's tokens, at this sheet's layer, after the rules it has.
-    pub fn rule<P: Part>(
-        &mut self,
-        part: P,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
-    ) -> &mut Self {
-        self.add(part, When::always(), false, body)
+    /// TODO(prose): adds the classes `body` sets for every node of `part`, at this sheet's layer, after the rules it has. The body is run once, now, on a [`RuleTw`], which records what it sets; its tokens, such as [`k::primary`](crate::rule::k::primary), are read where the part is resolved.
+    pub fn rule<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
+        self.add(
+            part,
+            When::always(),
+            Replace::Keep,
+            Body::Data(Rule::record(body)),
+        )
     }
 
     /// TODO(prose): [`rule`](Self::rule) for the nodes of `part` while `when` holds.
@@ -294,9 +359,9 @@ impl Sheet {
         &mut self,
         part: P,
         when: When,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
+        body: impl FnOnce(RuleTw) -> RuleTw,
     ) -> &mut Self {
-        self.add(part, when, false, body)
+        self.add(part, when, Replace::Keep, Body::Data(Rule::record(body)))
     }
 
     /// TODO(prose): [`rule`](Self::rule), but the part's classes start empty under it: every rule below that holds with it is dropped.
@@ -319,17 +384,18 @@ impl Sheet {
     ///
     /// let tokens = Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let mut sheet = Sheet::new();
-    /// sheet.rule(Chip, |t, _| t.px(2.0).gap(1.0));
-    /// sheet.as_app().replace(Chip, |t, _| t.px(4.0));
+    /// sheet.rule(Chip, |t| t.px(2.0).gap(1.0));
+    /// sheet.as_app().replace(Chip, |t| t.px(4.0));
     /// let chip = sheet.resolve(Chip, &[], &tokens);
     /// assert_eq!(chip.style(), tw().px(4.0).style());
     /// ```
-    pub fn replace<P: Part>(
-        &mut self,
-        part: P,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
-    ) -> &mut Self {
-        self.add(part, When::always(), true, body)
+    pub fn replace<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
+        self.add(
+            part,
+            When::always(),
+            Replace::Below,
+            Body::Data(Rule::record(body)),
+        )
     }
 
     /// TODO(prose): [`replace`](Self::replace) for the nodes of `part` while `when` holds.
@@ -337,30 +403,74 @@ impl Sheet {
         &mut self,
         part: P,
         when: When,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
+        body: impl FnOnce(RuleTw) -> RuleTw,
     ) -> &mut Self {
-        self.add(part, when, true, body)
+        self.add(part, when, Replace::Below, Body::Data(Rule::record(body)))
     }
 
-    fn add<P: Part>(
+    /// TODO(prose): [`rule`](Self::rule) with a closure for a body, run each time the part is resolved. A sheet cannot compare closures, so a [`Builder::styled`](crate::Builder::styled) scope that writes one resolves its parts again every frame.
+    #[deprecated(
+        note = "write the body as data with `rule`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
+    )]
+    pub fn rule_fn<P: Part>(
+        &mut self,
+        part: P,
+        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
+    ) -> &mut Self {
+        self.add(part, When::always(), Replace::Keep, Body::closure(body))
+    }
+
+    /// TODO(prose): [`rule_when`](Self::rule_when) with a closure for a body, as [`rule_fn`](Self::rule_fn).
+    #[deprecated(
+        note = "write the body as data with `rule_when`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
+    )]
+    pub fn rule_when_fn<P: Part>(
         &mut self,
         part: P,
         when: When,
-        replace: bool,
         body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
     ) -> &mut Self {
-        let layer = self.layer;
-        Arc::make_mut(&mut self.rules)
-            .entry(part_key(part))
-            .or_default()
-            .push(Stored {
-                when,
-                layer,
-                replace,
-                body: Arc::new(body),
-            });
-        self.version = next_version();
-        self
+        self.add(part, when, Replace::Keep, Body::closure(body))
+    }
+
+    /// TODO(prose): [`replace`](Self::replace) with a closure for a body, as [`rule_fn`](Self::rule_fn).
+    #[deprecated(
+        note = "write the body as data with `replace`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
+    )]
+    pub fn replace_fn<P: Part>(
+        &mut self,
+        part: P,
+        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
+    ) -> &mut Self {
+        self.add(part, When::always(), Replace::Below, Body::closure(body))
+    }
+
+    /// TODO(prose): [`replace_when`](Self::replace_when) with a closure for a body, as [`rule_fn`](Self::rule_fn).
+    #[deprecated(
+        note = "write the body as data with `replace_when`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
+    )]
+    pub fn replace_when_fn<P: Part>(
+        &mut self,
+        part: P,
+        when: When,
+        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
+    ) -> &mut Self {
+        self.add(part, when, Replace::Below, Body::closure(body))
+    }
+
+    /// A generated sheet's rule: its body a `static` table.
+    pub(crate) fn set_static<P: Part>(
+        &mut self,
+        part: P,
+        when: When,
+        replace: Replace,
+        body: &'static Table,
+    ) -> &mut Self {
+        self.add(part, when, replace, Body::Data(Rule::of_static(body)))
+    }
+
+    fn add<P: Part>(&mut self, part: P, when: When, replace: Replace, body: Body) -> &mut Self {
+        self.write(part, when, replace, body, Order::After)
     }
 
     /// A rule for every node of `part`, under the part's rules so far: a
@@ -372,31 +482,141 @@ impl Sheet {
         part: P,
         body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
     ) -> &mut Self {
+        self.write(
+            part,
+            When::always(),
+            Replace::Keep,
+            Body::closure(body),
+            Order::Under,
+        )
+    }
+
+    fn write<P: Part>(
+        &mut self,
+        part: P,
+        when: When,
+        replace: Replace,
+        body: Body,
+        order: Order,
+    ) -> &mut Self {
         let layer = self.layer;
-        Arc::make_mut(&mut self.rules)
-            .entry(part_key(part))
-            .or_default()
-            .insert(
-                0,
-                Stored {
-                    when: When::always(),
-                    layer,
-                    replace: false,
-                    body: Arc::new(body),
-                },
-            );
-        self.version = next_version();
+        self.hash = content_hash(&(
+            self.hash,
+            std::any::type_name::<P>(),
+            part.slot(),
+            when,
+            layer,
+            replace,
+            body.content_hash(),
+            order,
+        ));
+        let stored = Stored {
+            when,
+            layer,
+            replace,
+            body,
+        };
+        match order {
+            Order::After => self.own().entry(part_key(part)).or_default().push(stored),
+            #[cfg(any(feature = "command", feature = "notify"))]
+            Order::Under => {
+                self.flatten();
+                Arc::make_mut(&mut self.rules)
+                    .entry(part_key(part))
+                    .or_default()
+                    .insert(0, stored);
+            }
+        }
         self
+    }
+
+    /// The most maps a sheet keeps under its own. Nested scopes are a few
+    /// deep, and a lookup through eight maps is still cheap; a sheet written
+    /// again and again while shared copies once in every nine writes instead.
+    const DEPTH: usize = 8;
+
+    /// The map this sheet writes to, laid over the one it shared.
+    fn own(&mut self) -> &mut Rules {
+        if Arc::get_mut(&mut self.rules).is_none() {
+            if self.under.len() >= Self::DEPTH {
+                self.rules = Arc::new(self.merged());
+                self.under.clear();
+            } else {
+                let shared = std::mem::take(&mut self.rules);
+                if !shared.is_empty() {
+                    self.under.push(shared);
+                }
+            }
+        }
+        Arc::make_mut(&mut self.rules)
+    }
+
+    /// Copies the maps under this sheet's into it, so that a rule can be
+    /// written under all of them.
+    #[cfg(any(feature = "command", feature = "notify"))]
+    fn flatten(&mut self) {
+        if !self.under.is_empty() {
+            self.rules = Arc::new(self.merged());
+            self.under.clear();
+        }
+    }
+
+    /// Every map's rules in one map.
+    fn merged(&self) -> Rules {
+        self.parts()
+            .into_iter()
+            .map(|at| (at, self.stored(at).cloned().collect()))
+            .collect()
+    }
+
+    fn maps(&self) -> impl Iterator<Item = &Arc<Rules>> {
+        self.under.iter().chain(std::iter::once(&self.rules))
+    }
+
+    /// The rules of the part at `at`, in the order they were written.
+    fn stored(&self, at: PartKey) -> impl Iterator<Item = &Stored> {
+        self.maps().flat_map(move |rules| rules.get(&at)).flatten()
+    }
+
+    /// The parts that have rules.
+    fn parts(&self) -> Vec<PartKey> {
+        let mut seen = std::collections::HashSet::new();
+        self.maps()
+            .flat_map(|rules| rules.keys().copied())
+            .filter(|at| seen.insert(*at))
+            .collect()
+    }
+
+    fn shares_maps(&self, other: &Self) -> bool {
+        self.under.len() == other.under.len()
+            && self
+                .maps()
+                .zip(other.maps())
+                .all(|(a, b)| Arc::ptr_eq(a, b))
+    }
+
+    /// Whether the rules are equal, found by the maps' pointers when
+    /// the sheets share them.
+    fn same_rules(&self, other: &Self) -> bool {
+        let shaped_alike = self.under.len() == other.under.len()
+            && self.maps().zip(other.maps()).all(|(a, b)| same_map(a, b));
+        shaped_alike || {
+            let parts = self.parts();
+            parts.len() == other.parts().len()
+                && parts
+                    .into_iter()
+                    .all(|at| self.stored(at).eq(other.stored(at)))
+        }
     }
 
     /// The rules of the part at `at` that a later rule replacing all of
     /// its nodes leaves standing, the lowest layer's first.
     fn live(&self, at: PartKey) -> impl Iterator<Item = &Stored> {
-        let mut rules: Vec<&Stored> = self.rules.get(&at).into_iter().flatten().collect();
+        let mut rules: Vec<&Stored> = self.stored(at).collect();
         rules.sort_by_key(|rule| rule.layer);
         let from = rules
             .iter()
-            .rposition(|rule| rule.replace && rule.when == When::always())
+            .rposition(|rule| rule.replace == Replace::Below && rule.when == When::always())
             .unwrap_or(0);
         rules.into_iter().skip(from)
     }
@@ -410,19 +630,19 @@ impl Sheet {
 
     fn resolved<P: Part>(&self, part: P, at: PartKey, keys: &[Key], tokens: &Tokens) -> Tw {
         let mut holding: Vec<&Stored> = self
-            .rules
-            .get(&at)
-            .into_iter()
-            .flatten()
+            .stored(at)
             .filter(|rule| rule.when.holds(keys))
             .collect();
         holding.sort_by_key(|rule| rule.layer);
-        let from = holding.iter().rposition(|rule| rule.replace).unwrap_or(0);
+        let from = holding
+            .iter()
+            .rposition(|rule| rule.replace == Replace::Below)
+            .unwrap_or(0);
         holding
             .iter()
             .skip(from)
             .fold(Tw::blank(), |classes, rule| {
-                classes.merge((rule.body)(Tw::blank(), tokens).staged(rule.layer))
+                classes.merge(rule.body.run(tokens).staged(rule.layer))
             })
             .slot(part.slot())
     }
@@ -432,10 +652,10 @@ impl Sheet {
         let widget = TypeId::of::<P>();
         let mut named = Vec::new();
         let rules = self
-            .rules
-            .keys()
+            .parts()
+            .into_iter()
             .filter(|at| at.0 == widget)
-            .flat_map(|at| self.live(*at));
+            .flat_map(|at| self.live(at));
         for key in rules.flat_map(|rule| rule.when.named()) {
             if matches!(key, Key::Variant(_) | Key::Size(_)) && !named.contains(&key) {
                 named.push(key);
@@ -465,8 +685,8 @@ impl Sheet {
 /// The classes resolved for a part, by the keys they were for.
 type Resolved = Vec<(Box<[Key]>, Tw)>;
 
-/// What a build has resolved, by sheet version. A [`Tw`] is not `Send`, so
-/// the sheet, which a style shares between threads, cannot keep it.
+/// What a build has resolved, by sheet content hash. A [`Tw`] is not `Send`,
+/// so the sheet, which a style shares between threads, cannot keep it.
 #[derive(Default)]
 pub(crate) struct Memo {
     sheets: HashMap<u64, Kept>,
@@ -475,9 +695,11 @@ pub(crate) struct Memo {
     traced: bool,
 }
 
-/// What was resolved for one sheet, and the tokens it was resolved with: a
-/// scope that changes the tokens and not the sheet resolves again.
+/// What was resolved for one sheet, the rules it was resolved from, and the
+/// tokens it was resolved with: a scope that changes the tokens and not the
+/// sheet resolves again.
 struct Kept {
+    sheet: Sheet,
     tokens: Tokens,
     parts: HashMap<PartKey, Resolved>,
 }
@@ -499,14 +721,23 @@ impl Memo {
             self.sheets.clear();
             self.traced = crate::tw::tracing();
         }
-        if self.sheets.len() >= Self::SHEETS && !self.sheets.contains_key(&sheet.version) {
+        if self.sheets.len() >= Self::SHEETS && !self.sheets.contains_key(&sheet.hash) {
             self.sheets.clear();
         }
         let at = part_key(part);
-        let kept = self.sheets.entry(sheet.version).or_insert_with(|| Kept {
+        let kept = self.sheets.entry(sheet.hash).or_insert_with(|| Kept {
+            sheet: sheet.clone(),
             tokens: tokens.clone(),
             parts: HashMap::new(),
         });
+        if !kept.sheet.shares_maps(sheet) {
+            if !kept.sheet.same_rules(sheet) {
+                kept.parts.clear();
+            }
+            // Equal rules are taken as the sheet's, so that the next part
+            // of the same sheet is found by pointer.
+            kept.sheet = sheet.clone();
+        }
         if kept.tokens != *tokens {
             kept.tokens = tokens.clone();
             kept.parts.clear();
@@ -528,7 +759,7 @@ fn part_key<P: Part>(part: P) -> PartKey {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tw;
+    use crate::{Match, tw};
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
     enum Test {
@@ -557,15 +788,15 @@ mod tests {
     fn sheet() -> Sheet {
         let mut sheet = Sheet::new();
         sheet
-            .rule(Test::Root, |t, _| t.px(2.0).gap(1.0))
-            .rule_when(Test::Root, When::always().variant(WIDE), |t, _| t.px(4.0))
-            .rule_when(Test::Root, When::always().variant(NARROW), |t, _| t.px(1.0))
+            .rule(Test::Root, |t| t.px(2.0).gap(1.0))
+            .rule_when(Test::Root, When::always().variant(WIDE), |t| t.px(4.0))
+            .rule_when(Test::Root, When::always().variant(NARROW), |t| t.px(1.0))
             .rule_when(
                 Test::Root,
                 When::always().variant(WIDE).aria(Aria::Invalid),
-                |t, _| t.gap(3.0),
+                |t| t.gap(3.0),
             )
-            .rule(Test::Icon, |t, _| t.size(4.0));
+            .rule(Test::Icon, |t| t.size(4.0));
         sheet
     }
 
@@ -586,16 +817,12 @@ mod tests {
     fn a_negated_key_holds_while_the_node_lacks_the_state() {
         let mut sheet = Sheet::new();
         sheet
-            .rule_when(
-                Test::Root,
-                When::always().not_aria(Aria::Disabled),
-                |t, _| t.px(2.0),
-            )
-            .rule_when(
-                Test::Root,
-                When::always().not_attr("side", "top"),
-                |t, _| t.py(3.0),
-            );
+            .rule_when(Test::Root, When::always().not_aria(Aria::Disabled), |t| {
+                t.px(2.0)
+            })
+            .rule_when(Test::Root, When::always().not_attr("side", "top"), |t| {
+                t.py(3.0)
+            });
         let free = sheet.resolve(Test::Root, &[], &tokens());
         assert_eq!(free.style(), tw().px(2.0).py(3.0).style());
         let keys = [Key::Aria(Aria::Disabled), Key::Attr("side", "top")];
@@ -614,9 +841,9 @@ mod tests {
     #[test]
     fn a_later_layer_wins_whatever_the_order_the_rules_were_written_in() {
         let mut sheet = Sheet::new();
-        sheet.as_app().rule(Test::Root, |t, _| t.px(8.0));
+        sheet.as_app().rule(Test::Root, |t| t.px(8.0));
         sheet.layer = Layer::Base;
-        sheet.rule(Test::Root, |t, _| t.px(2.0).gap(1.0));
+        sheet.rule(Test::Root, |t| t.px(2.0).gap(1.0));
         let root = sheet.resolve(Test::Root, &[], &tokens());
         assert_eq!(root.style(), tw().px(8.0).gap(1.0).style());
     }
@@ -626,7 +853,7 @@ mod tests {
         let mut sheet = sheet();
         sheet
             .as_app()
-            .replace_when(Test::Root, When::always().variant(WIDE), |t, _| t.py(5.0));
+            .replace_when(Test::Root, When::always().variant(WIDE), |t| t.py(5.0));
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
         assert_eq!(wide.style(), tw().py(5.0).style());
         let narrow = sheet.resolve(Test::Root, &[Key::Variant(NARROW)], &tokens());
@@ -638,7 +865,7 @@ mod tests {
         let mut sheet = sheet();
         let clone = sheet.clone();
         assert_eq!(sheet, clone);
-        sheet.rule(Test::Root, |t, _| t.px(9.0));
+        sheet.rule(Test::Root, |t| t.px(9.0));
         assert_ne!(sheet, clone);
         assert_eq!(
             clone.resolve(Test::Root, &[], &tokens()).style(),
@@ -648,11 +875,103 @@ mod tests {
     }
 
     #[test]
-    fn sheets_are_equal_when_they_share_rules_or_have_none() {
+    fn sheets_written_apart_are_equal_when_their_data_rules_are() {
         assert_eq!(Sheet::new(), Sheet::new());
         let (one, other) = (sheet(), sheet());
-        assert_ne!(one, other, "built apart, whatever they would give");
+        assert!(!Arc::ptr_eq(&one.rules, &other.rules), "precondition");
+        assert_eq!(one.hash, other.hash);
+        assert_eq!(one, other);
+        let mut wider = sheet();
+        wider.rule(Test::Root, |t| t.px(5.0));
+        assert_ne!(one, wider);
+        let mut base = Sheet::new();
+        base.rule(Test::Root, |t| t.px(2.0));
+        let mut app = Sheet::new();
+        app.as_app().rule(Test::Root, |t| t.px(2.0));
+        assert_ne!(base.hash, app.hash, "the layer a rule is in is part of it");
+    }
+
+    #[test]
+    #[allow(deprecated, reason = "the closure form is what is tested")]
+    fn closure_rules_are_equal_only_to_the_write_that_added_them() {
+        let closure = |t: Tw, _: &Tokens| t.px(2.0);
+        let (mut one, mut other) = (Sheet::new(), Sheet::new());
+        one.rule_fn(Test::Root, closure);
+        other.rule_fn(Test::Root, closure);
+        assert_ne!(one, other);
         assert_eq!(one, one.clone());
+    }
+
+    #[test]
+    fn the_memo_finds_what_it_resolved_for_an_equal_sheet() {
+        let mut memo = Memo::default();
+        let resolve = |memo: &mut Memo, sheet: &Sheet| {
+            memo.resolve(sheet, Test::Root, &[Key::Variant(WIDE)], &tokens())
+        };
+        let (classes, fresh) = resolve(&mut memo, &sheet());
+        assert!(fresh);
+        let (again, fresh) = resolve(&mut memo, &sheet());
+        assert!(!fresh, "written apart, equal");
+        assert_eq!(again.style(), classes.style());
+    }
+
+    #[test]
+    fn the_memo_resolves_again_for_a_sheet_that_only_hashes_the_same() {
+        let mut memo = Memo::default();
+        let one = sheet();
+        let mut other = Sheet::new();
+        other.rule(Test::Root, |t| t.py(7.0));
+        other.hash = one.hash;
+        assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
+        let (classes, fresh) = memo.resolve(&other, Test::Root, &[], &tokens());
+        assert!(fresh);
+        assert_eq!(classes.style(), tw().py(7.0).style());
+        assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
+    }
+
+    /// A rule written as a closure and as data, from the same tokens, so
+    /// that the calls in both are at the same line and column.
+    macro_rules! both {
+        (|$t:ident| $body:expr) => {{
+            let (mut closure, mut data) = (Sheet::new(), Sheet::new());
+            #[allow(deprecated, reason = "the closure form is what data is compared with")]
+            closure.rule_fn(Test::Root, |$t, _| $body);
+            data.rule(Test::Root, |$t| $body);
+            (closure, data)
+        }};
+    }
+
+    #[test]
+    fn a_data_rule_resolves_as_its_closure_did_sources_and_all() {
+        let (closure, data) = both!(|t| {
+            t.px(2.0)
+                .from("registry/styles/style-vega.css", 12, "gap-1")
+                .gap(1.0)
+                .descendants(Match::glyph(), |t| t.size(4.0))
+                .has(Match::slot("field"), |b| b.pl(1.5))
+                .hover(|p| p.underline())
+        });
+        let k = tokens();
+        let (closure, data) = (
+            closure.resolve(Test::Root, &[], &k),
+            data.resolve(Test::Root, &[], &k),
+        );
+        assert_eq!(format!("{data:?}"), format!("{closure:?}"));
+        #[cfg(debug_assertions)]
+        assert!(
+            format!("{data:?}").contains("Location"),
+            "precondition: a debug build keeps where each class was written"
+        );
+    }
+
+    #[test]
+    fn a_rule_without_a_from_resolves_as_its_closure_did() {
+        let (closure, data) = both!(|t| t.px(2.0).flex());
+        let k = tokens();
+        assert_eq!(
+            format!("{:?}", data.resolve(Test::Root, &[], &k)),
+            format!("{:?}", closure.resolve(Test::Root, &[], &k))
+        );
     }
 
     #[test]
@@ -671,8 +990,8 @@ mod tests {
     #[test]
     fn a_variant_only_a_replaced_rule_names_counts_as_left_out() {
         let mut sheet = sheet();
-        sheet.replace(Test::Root, |t, _| t.px(3.0));
-        sheet.rule_when(Test::Root, When::always().variant(NARROW), |t, _| t);
+        sheet.replace(Test::Root, |t| t.px(3.0));
+        sheet.rule_when(Test::Root, When::always().variant(NARROW), |t| t);
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
         assert_eq!(wide.style(), tw().px(3.0).style(), "precondition: replaced");
         assert_eq!(
@@ -689,5 +1008,246 @@ mod tests {
         let keys: Vec<Key> = sheet().keys::<Test>().collect();
         assert_eq!(keys.len(), 2);
         assert!(keys.contains(&Key::Variant(WIDE)) && keys.contains(&Key::Variant(NARROW)));
+    }
+
+    /// `parent` with `edit` written in a scope over it, as
+    /// [`Builder::styled`](crate::Builder::styled) writes it, and the same
+    /// rules written into one map of their own.
+    fn scoped(parent: &Sheet, edit: impl Fn(&mut Sheet)) -> (Sheet, Sheet) {
+        let mut scope = parent.clone();
+        scope.as_scope();
+        edit(&mut scope);
+        let mut flat = Sheet {
+            under: Vec::new(),
+            rules: Arc::new(parent.merged()),
+            ..parent.clone()
+        };
+        flat.as_scope();
+        edit(&mut flat);
+        assert!(flat.under.is_empty(), "precondition: one map");
+        (scope, flat)
+    }
+
+    /// Asserts that `scope` resolves as `flat`: every part for every set of
+    /// keys, the keys the parts name, and the ones they leave out.
+    fn assert_resolves_alike(scope: &Sheet, flat: &Sheet) {
+        let k = tokens();
+        let sets: [&[Key]; 5] = [
+            &[],
+            &[Key::Variant(WIDE)],
+            &[Key::Variant(NARROW)],
+            &[Key::Variant(WIDE), Key::Aria(Aria::Invalid)],
+            &[Key::Variant(Variant("missing"))],
+        ];
+        for keys in sets {
+            for part in [Test::Root, Test::Icon] {
+                assert_eq!(
+                    format!("{:?}", scope.resolve(part, keys, &k)),
+                    format!("{:?}", flat.resolve(part, keys, &k)),
+                    "{part:?} {keys:?}"
+                );
+                assert_eq!(scope.unnamed(part, keys), flat.unnamed(part, keys));
+            }
+        }
+        let mut named: Vec<String> = scope.keys::<Test>().map(|key| format!("{key:?}")).collect();
+        let mut flat_named: Vec<String> =
+            flat.keys::<Test>().map(|key| format!("{key:?}")).collect();
+        named.sort();
+        flat_named.sort();
+        assert_eq!(named, flat_named);
+    }
+
+    /// [`assert_resolves_alike`], and the sheets are equal.
+    fn assert_alike(scope: &Sheet, flat: &Sheet) {
+        assert_resolves_alike(scope, flat);
+        assert_eq!(scope.hash, flat.hash);
+        assert_eq!(scope, flat, "equal whatever maps hold the rules");
+    }
+
+    #[test]
+    fn a_scopes_rule_applies_over_the_parents() {
+        let (scope, flat) = scoped(&sheet(), |s| {
+            s.rule(Test::Root, |t| t.py(5.0)).rule_when(
+                Test::Root,
+                When::always().variant(WIDE),
+                |t| t.px(6.0),
+            );
+        });
+        assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
+        let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
+        assert_eq!(wide.style(), tw().px(6.0).gap(1.0).py(5.0).style());
+        assert_alike(&scope, &flat);
+    }
+
+    #[test]
+    fn a_scopes_replace_hides_the_parents_rules_for_its_part() {
+        let (scope, flat) = scoped(&sheet(), |s| {
+            s.replace(Test::Root, |t| t.py(5.0)).rule_when(
+                Test::Root,
+                When::always().variant(NARROW),
+                |t| t.px(1.0),
+            );
+        });
+        assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
+        let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
+        assert_eq!(wide.style(), tw().py(5.0).style());
+        let icon = scope.resolve(Test::Icon, &[], &tokens());
+        assert_eq!(
+            icon.style(),
+            tw().size(4.0).style(),
+            "other parts keep theirs"
+        );
+        assert_eq!(
+            scope.unnamed(Test::Root, &[Key::Variant(WIDE)]),
+            Some(Key::Variant(WIDE)),
+            "a variant only the hidden rules named is left out"
+        );
+        assert_alike(&scope, &flat);
+    }
+
+    #[test]
+    fn nested_scopes_resolve_as_their_rules_written_in_one_map() {
+        let mut parent = sheet();
+        parent.as_app().rule(Test::Root, |t| t.gap(2.0));
+        let (outer, outer_flat) = scoped(&parent, |s| {
+            s.rule(Test::Root, |t| t.py(5.0));
+        });
+        let inner_edit = |s: &mut Sheet| {
+            s.replace_when(Test::Root, When::always().variant(NARROW), |t| t.py(7.0))
+                .rule(Test::Icon, |t| t.size(6.0));
+        };
+        let (inner, inner_flat) = scoped(&outer, inner_edit);
+        assert_eq!(inner.under.len(), 2, "precondition: two maps under");
+        assert!(Arc::ptr_eq(&inner.under[0], &parent.rules));
+        assert!(Arc::ptr_eq(&inner.under[1], &outer.rules));
+        let mut flat_from_flat = outer_flat.clone();
+        flat_from_flat.rules = Arc::new(Rules::clone(&outer_flat.rules));
+        inner_edit(&mut flat_from_flat);
+        assert_eq!(inner_flat, flat_from_flat, "precondition");
+        let narrow = inner.resolve(Test::Root, &[Key::Variant(NARROW)], &tokens());
+        assert_eq!(narrow.style(), tw().py(7.0).style());
+        let wide = inner.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
+        assert_eq!(wide.style(), tw().px(4.0).gap(2.0).py(5.0).style());
+        assert_alike(&inner, &inner_flat);
+        assert_alike(&outer, &outer_flat);
+    }
+
+    #[test]
+    fn a_scope_leaves_its_parent_as_it_was_and_copies_only_what_it_adds() {
+        let parent = sheet();
+        let (rules, hash) = (parent.rules.clone(), parent.hash);
+        let before = format!("{:?}", parent.resolve(Test::Root, &[], &tokens()));
+        let (scope, _) = scoped(&parent, |s| {
+            s.replace(Test::Root, |t| t.py(5.0));
+        });
+        assert!(Arc::ptr_eq(&parent.rules, &rules) && parent.under.is_empty());
+        assert_eq!(parent.hash, hash);
+        assert_eq!(
+            format!("{:?}", parent.resolve(Test::Root, &[], &tokens())),
+            before
+        );
+        assert!(Arc::ptr_eq(&scope.under[0], &parent.rules), "shared");
+        assert_eq!(scope.rules.values().map(Vec::len).sum::<usize>(), 1);
+    }
+
+    #[test]
+    fn a_scope_that_writes_nothing_is_its_parent() {
+        let parent = sheet();
+        let (scope, _) = scoped(&parent, |_| {});
+        assert!(scope.shares_maps(&parent));
+    }
+
+    #[test]
+    fn the_memo_finds_a_scope_written_again_over_the_same_parent() {
+        let parent = sheet();
+        let write = |s: &mut Sheet| {
+            s.rule(Test::Root, |t| t.py(5.0));
+        };
+        let (one, _) = scoped(&parent, write);
+        let (other, _) = scoped(&parent, write);
+        assert!(!Arc::ptr_eq(&one.rules, &other.rules), "precondition");
+        let mut memo = Memo::default();
+        assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
+        assert!(!memo.resolve(&other, Test::Root, &[], &tokens()).1);
+    }
+
+    #[test]
+    fn a_sheet_written_while_shared_keeps_its_depth_bounded() {
+        let write = |sheet: &mut Sheet, i: u16| {
+            let px = f32::from(i % 7);
+            match i % 3 {
+                0 => sheet.rule(Test::Root, |t| t.px(px)),
+                1 => sheet.rule_when(Test::Root, When::always().variant(WIDE), |t| t.py(px)),
+                _ => sheet.replace_when(Test::Icon, When::always().variant(NARROW), |t| t.size(px)),
+            };
+        };
+        let (mut shared, mut flat) = (sheet(), sheet());
+        let mut deepest = 0;
+        for i in 0..1000 {
+            let held = shared.clone();
+            write(&mut shared, i);
+            write(&mut flat, i);
+            assert!(
+                !Arc::ptr_eq(&held.rules, &shared.rules),
+                "precondition: shared"
+            );
+            deepest = deepest.max(shared.under.len());
+            assert!(shared.under.len() <= Sheet::DEPTH, "write {i}");
+        }
+        assert_eq!(deepest, Sheet::DEPTH, "precondition: the cap was reached");
+        assert!(flat.under.is_empty(), "precondition: one map");
+        assert_alike(&shared, &flat);
+    }
+
+    #[cfg(any(feature = "command", feature = "notify"))]
+    #[test]
+    fn a_rule_written_under_a_scope_goes_under_its_parents_rules() {
+        let (scope, flat) = scoped(&sheet(), |s| {
+            s.as_base().rule_under(Test::Root, |t, _| t.px(9.0).py(9.0));
+        });
+        let root = scope.resolve(Test::Root, &[], &tokens());
+        assert_eq!(root.style(), tw().px(2.0).gap(1.0).py(9.0).style());
+        assert_resolves_alike(&scope, &flat);
+    }
+
+    /// The per-frame cost of a [`Builder::styled`](crate::Builder::styled)
+    /// scope that writes one rule over a whole style, against copying the
+    /// style's rules as the scope once did.
+    ///
+    /// Run with `cargo test --release --lib -- --ignored --nocapture scope_cost`.
+    #[test]
+    #[ignore = "timing report, not a correctness test"]
+    fn scope_cost() {
+        use std::time::Instant;
+        let style = crate::theme::Shadcn::themed(
+            crate::theme::ShadcnStyle::Vega,
+            crate::theme::Palette::new(),
+        )
+        .light;
+        let sheet = &style.sheet;
+        let rules: usize = sheet.maps().flat_map(|m| m.values()).map(Vec::len).sum();
+        let runs = 2000;
+        let scope = || {
+            let mut scoped = crate::Style::clone(&style);
+            scoped.sheet.as_scope();
+            scoped.sheet.rule(Test::Root, |t| t.px(6.0));
+            scoped
+        };
+        let start = Instant::now();
+        for _ in 0..runs {
+            std::hint::black_box(scope());
+        }
+        let overlay = start.elapsed() / runs;
+        let start = Instant::now();
+        for _ in 0..runs {
+            let scoped = scope();
+            let copied: Vec<Rules> = sheet.maps().map(|m| Rules::clone(m)).collect();
+            std::hint::black_box((scoped, copied));
+        }
+        let copying = start.elapsed() / runs;
+        println!(
+            "scope over {} maps, {rules} rules: overlay {overlay:?}, with the copy {copying:?}",
+            sheet.maps().count()
+        );
     }
 }

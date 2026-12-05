@@ -358,6 +358,12 @@ impl TextEdit {
             }
             _ => ui.put(placed.rect, edit),
         };
+        if self.framing == Framing::Framed {
+            let frame = ui.node_style().input_frame_as(self.size, self.aria);
+            if frame.sided() {
+                frame.paint_sides(ui.painter(), placed.rect, &response);
+            }
+        }
         crate::draw::drags(ui).claim_first_touch(ui.ctx(), &response);
         announce(&response, self.name.as_deref());
         announce_role(&response, self.role);

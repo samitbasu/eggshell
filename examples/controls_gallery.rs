@@ -23,6 +23,7 @@ use common::glyphs::{self, Glyph};
 use eggshell_ui::contract::{Colors, Paint, States, Style, Variant};
 use eggshell_ui::owned;
 use eggshell_ui::owned::text_field::{self, Field};
+use eggshell_ui::rule::k;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
 use eggshell_ui::widget::{Lines, TextEdit};
 use eggshell_ui::{Builder, Icon, Progress, Scope, TextStyle, Tw, icons, tw};
@@ -855,19 +856,16 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
             });
         });
         tooltip_row(b, "Default tooltip");
-        let t = common::tokens(b.ctx());
         b.styled(
             |style| {
-                style
-                    .sheet
-                    .rule(owned::tooltip::Part::Content, move |classes, _| {
-                        classes
-                            .px(6.0)
-                            .py(3.0)
-                            .bg(t.primary)
-                            .border_color(t.primary)
-                            .text(t.primary_foreground)
-                    });
+                style.sheet.rule(owned::tooltip::Part::Content, |classes| {
+                    classes
+                        .px(6.0)
+                        .py(3.0)
+                        .bg(k::primary)
+                        .border_color(k::primary)
+                        .text(k::primary_foreground)
+                });
             },
             |b| tooltip_row(b, "Scoped tooltip"),
         );

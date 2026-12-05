@@ -3,162 +3,182 @@
 
 use crate::contract::{Variant};
 use crate::owned::field;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Weight};
 
+#[cfg(debug_assertions)]
 const FIELD: &str = "registry/bases/radix/ui/field.tsx";
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(LUMA, 385, "gap-3")
+        .gap(3.0)
+    from(FIELD, 48, "flex")
+        .flex()
+    from(FIELD, 48, "w-full")
+        .w_full()
+};
+
+static ROOT_2: Table = rule_table! {
+    from(LUMA, 385, "data-[invalid=true]:text-destructive")
+        .text(k.destructive)
+};
+
+static ROOT_3: Table = rule_table! {
+    from(FIELD, 52, "flex-col")
+        .flex_col()
+    from(FIELD, 52, "*:w-full")
+        .children(Match::any(), |t| t.w_full())
+};
+
+static ROOT_4: Table = rule_table! {
+    from(FIELD, 54, "flex-row")
+        .flex_row()
+    from(FIELD, 54, "items-center")
+        .items_center()
+    from(FIELD, 54, "has-[>[data-slot=field-content]]:items-start")
+        .has_child(Match::any().with_slot("field-content"), |b| b.items_start())
+    from(FIELD, 54, "*:data-[slot=field-label]:flex-auto")
+        .children(Match::any().with_slot("field-label"), |t| t.flex_auto())
+};
+
+static ROOT_5: Table = rule_table! {
+    from(FIELD, 56, "flex-col")
+        .flex_col()
+    from(FIELD, 56, "*:w-full")
+        .children(Match::any(), |t| t.w_full())
+};
+
+static LEGEND_1: Table = rule_table! {
+    from(LUMA, 377, "mb-3")
+        .mb(3.0)
+    from(LUMA, 377, "font-medium")
+        .font_medium()
+};
+
+static LEGEND_2: Table = rule_table! {
+    from(LUMA, 377, "data-[variant=label]:text-sm")
+        .text_step(k.text.sm)
+};
+
+static LEGEND_3: Table = rule_table! {
+    from(LUMA, 377, "data-[variant=legend]:text-base")
+        .text_step(k.text.base)
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(LUMA, 389, "gap-1")
+        .gap(1.0)
+    from(FIELD, 85, "flex")
+        .flex()
+    from(FIELD, 85, "flex-1")
+        .flex_1()
+    from(FIELD, 85, "flex-col")
+        .flex_col()
+    from(FIELD, 85, "leading-snug")
+        .leading_snug()
+};
+
+static LABEL_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 393, "has-data-checked:bg-input/30")
+        .has(Match::aria(Aria::Checked), |b| b.bg(k.input.gamma_multiply(0.3)))
+    from(LUMA, 393, "gap-2")
+        .gap(2.0)
+    from(LUMA, 393, "leading-snug")
+        .leading_snug()
+    from(LUMA, 393, "*:data-[slot=field]:p-4")
+        .children(Match::any().with_slot("field"), |t| t.p(4.0))
+    from(FIELD, 101, "flex")
+        .flex()
+    from(FIELD, 101, "w-fit")
+        .w_fit()
+};
+
+static LABEL_2: Table = rule_table! {
+    from(LUMA, 393, "group-data-[disabled=true]/field:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static LABEL_3: Table = rule_table! {
+    from(LUMA, 393, "has-[>[data-slot=field]]:rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(LUMA, 393, "has-[>[data-slot=field]]:border")
+        .border(1.0)
+    from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:border-ring")
+        .has(Match::focus_visible(), |b| b.border_color(k.ring))
+    from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 has-[>[data-slot=field]]:has-[:focus-visible]:ring-3")
+        .has(Match::focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(FIELD, 102, "has-[>[data-slot=field]]:w-full")
+        .w_full()
+    from(FIELD, 102, "has-[>[data-slot=field]]:flex-col")
+        .flex_col()
+};
+
+static LABEL_4: Table = rule_table! {
+    from(LUMA, 393, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40")
+        .hover(|p| p.bg(k.input.gamma_multiply(0.4)))
+};
+
+static TITLE_1: Table = rule_table! {
+    from(LUMA, 401, "gap-2")
+        .gap(2.0)
+    from(LUMA, 401, "leading-snug")
+        .leading_snug()
+    from(LUMA, 401, "text-sm")
+        .text_step(k.text.sm)
+    from(LUMA, 401, "font-medium")
+        .font_medium()
+    from(FIELD, 114, "flex")
+        .flex()
+    from(FIELD, 114, "w-fit")
+        .w_fit()
+    from(FIELD, 114, "items-center")
+        .items_center()
+};
+
+static TITLE_2: Table = rule_table! {
+    from(LUMA, 401, "group-data-[disabled=true]/field:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(LUMA, 405, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(LUMA, 405, "text-left")
+        .text_left()
+    from(LUMA, 405, "text-sm")
+        .text_step(k.text.sm)
+    from(FIELD, 125, "leading-normal")
+        .leading_normal()
+    from(FIELD, 125, "font-normal")
+        .font_weight(Weight::Normal)
+};
 
 /// TODO(prose): shadcn's `field` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use field::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(LUMA, 385, "gap-3")
-            .gap(3.0)
-            .from(FIELD, 48, "flex")
-            .flex()
-            .from(FIELD, 48, "w-full")
-            .w_full()
-    });
-    s.rule_when(Root, When::always().attr("invalid", "true"), |t, k| {
-        t
-            .from(LUMA, 385, "data-[invalid=true]:text-destructive")
-            .text(k.destructive)
-    });
-    s.rule_when(Root, When::always().attr("orientation", "vertical"), |t, _| {
-        t
-            .from(FIELD, 52, "flex-col")
-            .flex_col()
-            .from(FIELD, 52, "*:w-full")
-            .children(Match::any(), |t| t.w_full())
-    });
-    s.rule_when(Root, When::always().attr("orientation", "horizontal"), |t, _| {
-        t
-            .from(FIELD, 54, "flex-row")
-            .flex_row()
-            .from(FIELD, 54, "items-center")
-            .items_center()
-            .from(FIELD, 54, "has-[>[data-slot=field-content]]:items-start")
-            .has_child(Match::any().with_slot("field-content"), |b| b.items_start())
-            .from(FIELD, 54, "*:data-[slot=field-label]:flex-auto")
-            .children(Match::any().with_slot("field-label"), |t| t.flex_auto())
-    });
-    s.rule_when(Root, When::always().attr("orientation", "responsive"), |t, _| {
-        t
-            .from(FIELD, 56, "flex-col")
-            .flex_col()
-            .from(FIELD, 56, "*:w-full")
-            .children(Match::any(), |t| t.w_full())
-    });
-    s.replace(Legend, |t, _| {
-        t
-            .from(LUMA, 377, "mb-3")
-            .mb(3.0)
-            .from(LUMA, 377, "font-medium")
-            .font_medium()
-    });
-    s.rule_when(Legend, When::always().variant(Variant("label")), |t, k| {
-        t
-            .from(LUMA, 377, "data-[variant=label]:text-sm")
-            .text_step(k.text.sm)
-    });
-    s.rule_when(Legend, When::always().variant(Variant("legend")), |t, k| {
-        t
-            .from(LUMA, 377, "data-[variant=legend]:text-base")
-            .text_step(k.text.base)
-    });
-    s.replace(Content, |t, _| {
-        t
-            .from(LUMA, 389, "gap-1")
-            .gap(1.0)
-            .from(FIELD, 85, "flex")
-            .flex()
-            .from(FIELD, 85, "flex-1")
-            .flex_1()
-            .from(FIELD, 85, "flex-col")
-            .flex_col()
-            .from(FIELD, 85, "leading-snug")
-            .leading_snug()
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 393, "has-data-checked:bg-input/30")
-            .has(Match::aria(Aria::Checked), |b| b.bg(k.input.gamma_multiply(0.3)))
-            .from(LUMA, 393, "gap-2")
-            .gap(2.0)
-            .from(LUMA, 393, "leading-snug")
-            .leading_snug()
-            .from(LUMA, 393, "*:data-[slot=field]:p-4")
-            .children(Match::any().with_slot("field"), |t| t.p(4.0))
-            .from(FIELD, 101, "flex")
-            .flex()
-            .from(FIELD, 101, "w-fit")
-            .w_fit()
-    });
-    s.rule_when(Label, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(LUMA, 393, "group-data-[disabled=true]/field:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Label, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(LUMA, 393, "has-[>[data-slot=field]]:rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(LUMA, 393, "has-[>[data-slot=field]]:border")
-            .border(1.0)
-            .from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:border-ring")
-            .has(Match::focus_visible(), |b| b.border_color(k.ring))
-            .from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 has-[>[data-slot=field]]:has-[:focus-visible]:ring-3")
-            .has(Match::focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(FIELD, 102, "has-[>[data-slot=field]]:w-full")
-            .w_full()
-            .from(FIELD, 102, "has-[>[data-slot=field]]:flex-col")
-            .flex_col()
-    });
-    s.rule_when(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), |t, k| {
-        t
-            .from(LUMA, 393, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40")
-            .hover(|p| p.bg(k.input.gamma_multiply(0.4)))
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(LUMA, 401, "gap-2")
-            .gap(2.0)
-            .from(LUMA, 401, "leading-snug")
-            .leading_snug()
-            .from(LUMA, 401, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 401, "font-medium")
-            .font_medium()
-            .from(FIELD, 114, "flex")
-            .flex()
-            .from(FIELD, 114, "w-fit")
-            .w_fit()
-            .from(FIELD, 114, "items-center")
-            .items_center()
-    });
-    s.rule_when(Title, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(LUMA, 401, "group-data-[disabled=true]/field:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(LUMA, 405, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(LUMA, 405, "text-left")
-            .text_left()
-            .from(LUMA, 405, "text-sm")
-            .text_step(k.text.sm)
-            .from(FIELD, 125, "leading-normal")
-            .leading_normal()
-            .from(FIELD, 125, "font-normal")
-            .font_weight(Weight::Normal)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().attr("invalid", "true"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
+    s.set_static(Legend, When::always(), Replace::Below, &LEGEND_1);
+    s.set_static(Legend, When::always().variant(Variant("label")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
+    s.set_static(Label, When::always().attr("card", "true"), Replace::Keep, &LABEL_3);
+    s.set_static(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), Replace::Keep, &LABEL_4);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Title, When::always().aria(Aria::Disabled), Replace::Keep, &TITLE_2);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/field.tsx:101  peer/field-label (no `Tw` method for `peer/field-label`)
     // unmapped: registry/bases/radix/ui/field.tsx:125  group-has-data-horizontal/field:text-balance (variant `group-has-data-horizontal/field:`)
     // unmapped: registry/bases/radix/ui/field.tsx:126  last:mt-0 (variant `last:`)
@@ -181,152 +201,22 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `field` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use field::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(LUMA, 385, "gap-3")
-            .gap(3.0)
-            .from(FIELD, 48, "flex")
-            .flex()
-            .from(FIELD, 48, "w-full")
-            .w_full()
-    });
-    s.rule_when(Root, When::always().attr("invalid", "true"), |t, k| {
-        t
-            .from(LUMA, 385, "data-[invalid=true]:text-destructive")
-            .text(k.destructive)
-    });
-    s.rule_when(Root, When::always().attr("orientation", "vertical"), |t, _| {
-        t
-            .from(FIELD, 52, "flex-col")
-            .flex_col()
-            .from(FIELD, 52, "*:w-full")
-            .children(Match::any(), |t| t.w_full())
-    });
-    s.rule_when(Root, When::always().attr("orientation", "horizontal"), |t, _| {
-        t
-            .from(FIELD, 54, "flex-row")
-            .flex_row()
-            .from(FIELD, 54, "items-center")
-            .items_center()
-            .from(FIELD, 54, "has-[>[data-slot=field-content]]:items-start")
-            .has_child(Match::any().with_slot("field-content"), |b| b.items_start())
-            .from(FIELD, 54, "*:data-[slot=field-label]:flex-auto")
-            .children(Match::any().with_slot("field-label"), |t| t.flex_auto())
-    });
-    s.rule_when(Root, When::always().attr("orientation", "responsive"), |t, _| {
-        t
-            .from(FIELD, 56, "flex-col")
-            .flex_col()
-            .from(FIELD, 56, "*:w-full")
-            .children(Match::any(), |t| t.w_full())
-    });
-    s.replace(Legend, |t, _| {
-        t
-            .from(LUMA, 377, "mb-3")
-            .mb(3.0)
-            .from(LUMA, 377, "font-medium")
-            .font_medium()
-    });
-    s.rule_when(Legend, When::always().variant(Variant("label")), |t, k| {
-        t
-            .from(LUMA, 377, "data-[variant=label]:text-sm")
-            .text_step(k.text.sm)
-    });
-    s.rule_when(Legend, When::always().variant(Variant("legend")), |t, k| {
-        t
-            .from(LUMA, 377, "data-[variant=legend]:text-base")
-            .text_step(k.text.base)
-    });
-    s.replace(Content, |t, _| {
-        t
-            .from(LUMA, 389, "gap-1")
-            .gap(1.0)
-            .from(FIELD, 85, "flex")
-            .flex()
-            .from(FIELD, 85, "flex-1")
-            .flex_1()
-            .from(FIELD, 85, "flex-col")
-            .flex_col()
-            .from(FIELD, 85, "leading-snug")
-            .leading_snug()
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 393, "has-data-checked:bg-input/30")
-            .has(Match::aria(Aria::Checked), |b| b.bg(k.input.gamma_multiply(0.3)))
-            .from(LUMA, 393, "gap-2")
-            .gap(2.0)
-            .from(LUMA, 393, "leading-snug")
-            .leading_snug()
-            .from(LUMA, 393, "*:data-[slot=field]:p-4")
-            .children(Match::any().with_slot("field"), |t| t.p(4.0))
-            .from(FIELD, 101, "flex")
-            .flex()
-            .from(FIELD, 101, "w-fit")
-            .w_fit()
-    });
-    s.rule_when(Label, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(LUMA, 393, "group-data-[disabled=true]/field:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Label, When::always().attr("card", "true"), |t, k| {
-        t
-            .from(LUMA, 393, "has-[>[data-slot=field]]:rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(LUMA, 393, "has-[>[data-slot=field]]:border")
-            .border(1.0)
-            .from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:border-ring")
-            .has(Match::focus_visible(), |b| b.border_color(k.ring))
-            .from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 has-[>[data-slot=field]]:has-[:focus-visible]:ring-3")
-            .has(Match::focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(FIELD, 102, "has-[>[data-slot=field]]:w-full")
-            .w_full()
-            .from(FIELD, 102, "has-[>[data-slot=field]]:flex-col")
-            .flex_col()
-    });
-    s.rule_when(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), |t, k| {
-        t
-            .from(LUMA, 393, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40")
-            .hover(|p| p.bg(k.input.gamma_multiply(0.4)))
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(LUMA, 401, "gap-2")
-            .gap(2.0)
-            .from(LUMA, 401, "leading-snug")
-            .leading_snug()
-            .from(LUMA, 401, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 401, "font-medium")
-            .font_medium()
-            .from(FIELD, 114, "flex")
-            .flex()
-            .from(FIELD, 114, "w-fit")
-            .w_fit()
-            .from(FIELD, 114, "items-center")
-            .items_center()
-    });
-    s.rule_when(Title, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(LUMA, 401, "group-data-[disabled=true]/field:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(LUMA, 405, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(LUMA, 405, "text-left")
-            .text_left()
-            .from(LUMA, 405, "text-sm")
-            .text_step(k.text.sm)
-            .from(FIELD, 125, "leading-normal")
-            .leading_normal()
-            .from(FIELD, 125, "font-normal")
-            .font_weight(Weight::Normal)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().attr("invalid", "true"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
+    s.set_static(Legend, When::always(), Replace::Below, &LEGEND_1);
+    s.set_static(Legend, When::always().variant(Variant("label")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
+    s.set_static(Label, When::always().attr("card", "true"), Replace::Keep, &LABEL_3);
+    s.set_static(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), Replace::Keep, &LABEL_4);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Title, When::always().aria(Aria::Disabled), Replace::Keep, &TITLE_2);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/field.tsx:101  peer/field-label (no `Tw` method for `peer/field-label`)
     // unmapped: registry/bases/radix/ui/field.tsx:125  group-has-data-horizontal/field:text-balance (variant `group-has-data-horizontal/field:`)
     // unmapped: registry/bases/radix/ui/field.tsx:126  last:mt-0 (variant `last:`)

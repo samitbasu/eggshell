@@ -3,319 +3,397 @@
 
 use crate::contract::{Variant};
 use crate::owned::menu;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Tracking};
 
+#[cfg(debug_assertions)]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
+#[cfg(debug_assertions)]
 const RHEA: &str = "registry/styles/style-rhea.css";
+
+static CONTENT_1_LIGHT: Table = rule_table! {
+    from(RHEA, 790, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 790, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 790, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 790, "min-w-32")
+        .min_w(32.0)
+    from(RHEA, 790, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(RHEA, 790, "p-1")
+        .p(1.0)
+    from(RHEA, 790, "shadow-lg")
+        .shadow(k.shadow_lg)
+    from(DROPDOWN_MENU, 47, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 47, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static CONTENT_1_DARK: Table = rule_table! {
+    from(RHEA, 790, "ring-foreground/5 ring-1 dark:ring-foreground/10")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 790, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 790, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 790, "min-w-32")
+        .min_w(32.0)
+    from(RHEA, 790, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(RHEA, 790, "p-1")
+        .p(1.0)
+    from(RHEA, 790, "shadow-lg")
+        .shadow(k.shadow_lg)
+    from(DROPDOWN_MENU, 47, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 47, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(RHEA, 798, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(RHEA, 798, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(RHEA, 798, "gap-2")
+        .gap(2.0)
+    from(RHEA, 798, "min-h-7")
+        .min_h(7.0)
+    from(RHEA, 798, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(RHEA, 798, "px-2")
+        .px(2.0)
+    from(RHEA, 798, "py-1.5")
+        .py(1.5)
+    from(RHEA, 798, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 798, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 79, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 79, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 79, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 79, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2_LIGHT: Table = rule_table! {
+    from(RHEA, 798, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(RHEA, 798, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(RHEA, 798, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(RHEA, 798, "data-[variant=destructive]:*:[svg]:text-destructive")
+        .children(Match::glyph(), |t| t.text(k.destructive))
+};
+
+static ITEM_2_DARK: Table = rule_table! {
+    from(RHEA, 798, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(RHEA, 798, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(RHEA, 798, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(RHEA, 798, "data-[variant=destructive]:*:[svg]:text-destructive")
+        .children(Match::glyph(), |t| t.text(k.destructive))
+    from(RHEA, 798, "dark:data-[variant=destructive]:focus:bg-destructive/20")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+};
+
+static ITEM_3: Table = rule_table! {
+    from(RHEA, 798, "data-inset:pl-7")
+        .pl(7.0)
+};
+
+static ITEM_4: Table = rule_table! {
+    from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static CHECKBOX_ITEM_1: Table = rule_table! {
+    from(RHEA, 802, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(RHEA, 802, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(RHEA, 802, "gap-2")
+        .gap(2.0)
+    from(RHEA, 802, "min-h-7")
+        .min_h(7.0)
+    from(RHEA, 802, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(RHEA, 802, "py-1.5")
+        .py(1.5)
+    from(RHEA, 802, "pr-8")
+        .pr(8.0)
+    from(RHEA, 802, "pl-2")
+        .pl(2.0)
+    from(RHEA, 802, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 802, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 101, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 101, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 101, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 101, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static CHECKBOX_ITEM_2: Table = rule_table! {
+    from(RHEA, 802, "data-inset:pl-7")
+        .pl(7.0)
+};
+
+static CHECKBOX_ITEM_3: Table = rule_table! {
+    from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(RHEA, 810, "absolute")
+        .absolute()
+    from(RHEA, 810, "right-2")
+        .right(2.0)
+    from(RHEA, 810, "flex")
+        .flex()
+    from(RHEA, 810, "items-center")
+        .items_center()
+    from(RHEA, 810, "justify-center")
+        .justify_center()
+    from(DROPDOWN_MENU, 108, "pointer-events-none")
+        .pointer_events_none()
+    from(RHEA, 810, "absolute")
+        .absolute()
+    from(RHEA, 810, "right-2")
+        .right(2.0)
+    from(RHEA, 810, "flex")
+        .flex()
+    from(RHEA, 810, "items-center")
+        .items_center()
+    from(RHEA, 810, "justify-center")
+        .justify_center()
+    from(DROPDOWN_MENU, 156, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static RADIO_ITEM_1: Table = rule_table! {
+    from(RHEA, 806, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(RHEA, 806, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(RHEA, 806, "gap-2")
+        .gap(2.0)
+    from(RHEA, 806, "min-h-7")
+        .min_h(7.0)
+    from(RHEA, 806, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(RHEA, 806, "py-1.5")
+        .py(1.5)
+    from(RHEA, 806, "pr-8")
+        .pr(8.0)
+    from(RHEA, 806, "pl-2")
+        .pl(2.0)
+    from(RHEA, 806, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 806, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 150, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 150, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 150, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 150, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static RADIO_ITEM_2: Table = rule_table! {
+    from(RHEA, 806, "data-inset:pl-7")
+        .pl(7.0)
+};
+
+static RADIO_ITEM_3: Table = rule_table! {
+    from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static LABEL_1: Table = rule_table! {
+    from(RHEA, 814, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(RHEA, 814, "px-2")
+        .px(2.0)
+    from(RHEA, 814, "py-1")
+        .py(1.0)
+    from(RHEA, 814, "text-xs")
+        .text_step(k.text.xs)
+};
+
+static LABEL_2: Table = rule_table! {
+    from(RHEA, 814, "data-inset:pl-7")
+        .pl(7.0)
+};
+
+static SEPARATOR_1: Table = rule_table! {
+    from(RHEA, 818, "bg-border/50")
+        .bg(k.border.gamma_multiply(0.5))
+    from(RHEA, 818, "-mx-1")
+        .mx(-1.0)
+    from(RHEA, 818, "my-1")
+        .my(1.0)
+    from(RHEA, 818, "h-px")
+        .h(0.25)
+};
+
+static SHORTCUT_1: Table = rule_table! {
+    from(RHEA, 822, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(RHEA, 822, "ml-auto")
+        .ml_auto()
+    from(RHEA, 822, "text-xs")
+        .text_step(k.text.xs)
+    from(RHEA, 822, "tracking-widest")
+        .tracking(Tracking::em(0.1))
+};
+
+static SUB_TRIGGER_1: Table = rule_table! {
+    from(RHEA, 826, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(RHEA, 826, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(RHEA, 826, "gap-2")
+        .gap(2.0)
+    from(RHEA, 826, "min-h-7")
+        .min_h(7.0)
+    from(RHEA, 826, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(RHEA, 826, "px-2")
+        .px(2.0)
+    from(RHEA, 826, "py-1.5")
+        .py(1.5)
+    from(RHEA, 826, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 826, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 236, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 236, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 236, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static SUB_TRIGGER_2: Table = rule_table! {
+    from(RHEA, 826, "data-open:bg-accent")
+        .bg(k.accent)
+    from(RHEA, 826, "data-open:text-accent-foreground")
+        .text(k.accent_foreground)
+};
+
+static SUB_TRIGGER_3: Table = rule_table! {
+    from(RHEA, 826, "data-inset:pl-7")
+        .pl(7.0)
+};
+
+static SUB_CONTENT_1_LIGHT: Table = rule_table! {
+    from(RHEA, 830, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 830, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 830, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 830, "min-w-[96px]")
+        .min_w_px(96.0)
+    from(RHEA, 830, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(RHEA, 830, "p-1")
+        .p(1.0)
+    from(RHEA, 830, "shadow-lg")
+        .shadow(k.shadow_lg)
+    from(DROPDOWN_MENU, 262, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 262, "overflow-hidden")
+        .overflow_hidden()
+};
+
+static SUB_CONTENT_1_DARK: Table = rule_table! {
+    from(RHEA, 830, "ring-foreground/5 ring-1 dark:ring-foreground/10")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 830, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 830, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 830, "min-w-[96px]")
+        .min_w_px(96.0)
+    from(RHEA, 830, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(RHEA, 830, "p-1")
+        .p(1.0)
+    from(RHEA, 830, "shadow-lg")
+        .shadow(k.shadow_lg)
+    from(DROPDOWN_MENU, 262, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 262, "overflow-hidden")
+        .overflow_hidden()
+};
 
 /// TODO(prose): shadcn's `dropdown-menu` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(RHEA, 790, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(RHEA, 790, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 790, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 790, "min-w-32")
-            .min_w(32.0)
-            .from(RHEA, 790, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(RHEA, 790, "p-1")
-            .p(1.0)
-            .from(RHEA, 790, "shadow-lg")
-            .shadow(k.shadow_lg)
-            .from(DROPDOWN_MENU, 47, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(RHEA, 798, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 798, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 798, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 798, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 798, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 798, "px-2")
-            .px(2.0)
-            .from(RHEA, 798, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 798, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 798, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 79, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 79, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 79, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 79, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(RHEA, 798, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(RHEA, 798, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(RHEA, 798, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(RHEA, 798, "data-[variant=destructive]:*:[svg]:text-destructive")
-            .children(Match::glyph(), |t| t.text(k.destructive))
-    });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 798, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(CheckboxItem, |t, k| {
-        t
-            .from(RHEA, 802, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 802, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 802, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 802, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 802, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 802, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 802, "pr-8")
-            .pr(8.0)
-            .from(RHEA, 802, "pl-2")
-            .pl(2.0)
-            .from(RHEA, 802, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 802, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 101, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 101, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 101, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 101, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 802, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(RHEA, 810, "absolute")
-            .absolute()
-            .from(RHEA, 810, "right-2")
-            .right(2.0)
-            .from(RHEA, 810, "flex")
-            .flex()
-            .from(RHEA, 810, "items-center")
-            .items_center()
-            .from(RHEA, 810, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 108, "pointer-events-none")
-            .pointer_events_none()
-            .from(RHEA, 810, "absolute")
-            .absolute()
-            .from(RHEA, 810, "right-2")
-            .right(2.0)
-            .from(RHEA, 810, "flex")
-            .flex()
-            .from(RHEA, 810, "items-center")
-            .items_center()
-            .from(RHEA, 810, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 156, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(RadioItem, |t, k| {
-        t
-            .from(RHEA, 806, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 806, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 806, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 806, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 806, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 806, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 806, "pr-8")
-            .pr(8.0)
-            .from(RHEA, 806, "pl-2")
-            .pl(2.0)
-            .from(RHEA, 806, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 806, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 150, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 150, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 150, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 150, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 806, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(RHEA, 814, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 814, "px-2")
-            .px(2.0)
-            .from(RHEA, 814, "py-1")
-            .py(1.0)
-            .from(RHEA, 814, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 814, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.replace(Separator, |t, k| {
-        t
-            .from(RHEA, 818, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(RHEA, 818, "-mx-1")
-            .mx(-1.0)
-            .from(RHEA, 818, "my-1")
-            .my(1.0)
-            .from(RHEA, 818, "h-px")
-            .h(0.25)
-    });
-    s.replace(Shortcut, |t, k| {
-        t
-            .from(RHEA, 822, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 822, "ml-auto")
-            .ml_auto()
-            .from(RHEA, 822, "text-xs")
-            .text_step(k.text.xs)
-            .from(RHEA, 822, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
-    s.replace(SubTrigger, |t, k| {
-        t
-            .from(RHEA, 826, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 826, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 826, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 826, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 826, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 826, "px-2")
-            .px(2.0)
-            .from(RHEA, 826, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 826, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 826, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 236, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 236, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 236, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(RHEA, 826, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(RHEA, 826, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 826, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.replace(SubContent, |t, k| {
-        t
-            .from(RHEA, 830, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(RHEA, 830, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 830, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 830, "min-w-[96px]")
-            .min_w_px(96.0)
-            .from(RHEA, 830, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(RHEA, 830, "p-1")
-            .p(1.0)
-            .from(RHEA, 830, "shadow-lg")
-            .shadow(k.shadow_lg)
-            .from(DROPDOWN_MENU, 262, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 262, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1_LIGHT);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)
@@ -357,312 +435,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(RHEA, 790, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(RHEA, 790, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 790, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 790, "min-w-32")
-            .min_w(32.0)
-            .from(RHEA, 790, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(RHEA, 790, "p-1")
-            .p(1.0)
-            .from(RHEA, 790, "shadow-lg")
-            .shadow(k.shadow_lg)
-            .from(DROPDOWN_MENU, 47, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(RHEA, 798, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 798, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 798, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 798, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 798, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 798, "px-2")
-            .px(2.0)
-            .from(RHEA, 798, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 798, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 798, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 79, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 79, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 79, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 79, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(RHEA, 798, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(RHEA, 798, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(RHEA, 798, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(RHEA, 798, "data-[variant=destructive]:*:[svg]:text-destructive")
-            .children(Match::glyph(), |t| t.text(k.destructive))
-            .from(RHEA, 798, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-    });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 798, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(CheckboxItem, |t, k| {
-        t
-            .from(RHEA, 802, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 802, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 802, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 802, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 802, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 802, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 802, "pr-8")
-            .pr(8.0)
-            .from(RHEA, 802, "pl-2")
-            .pl(2.0)
-            .from(RHEA, 802, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 802, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 101, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 101, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 101, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 101, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 802, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(RHEA, 810, "absolute")
-            .absolute()
-            .from(RHEA, 810, "right-2")
-            .right(2.0)
-            .from(RHEA, 810, "flex")
-            .flex()
-            .from(RHEA, 810, "items-center")
-            .items_center()
-            .from(RHEA, 810, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 108, "pointer-events-none")
-            .pointer_events_none()
-            .from(RHEA, 810, "absolute")
-            .absolute()
-            .from(RHEA, 810, "right-2")
-            .right(2.0)
-            .from(RHEA, 810, "flex")
-            .flex()
-            .from(RHEA, 810, "items-center")
-            .items_center()
-            .from(RHEA, 810, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 156, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(RadioItem, |t, k| {
-        t
-            .from(RHEA, 806, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 806, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 806, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 806, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 806, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 806, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 806, "pr-8")
-            .pr(8.0)
-            .from(RHEA, 806, "pl-2")
-            .pl(2.0)
-            .from(RHEA, 806, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 806, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 150, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 150, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 150, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 150, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 806, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(RHEA, 814, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 814, "px-2")
-            .px(2.0)
-            .from(RHEA, 814, "py-1")
-            .py(1.0)
-            .from(RHEA, 814, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 814, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.replace(Separator, |t, k| {
-        t
-            .from(RHEA, 818, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(RHEA, 818, "-mx-1")
-            .mx(-1.0)
-            .from(RHEA, 818, "my-1")
-            .my(1.0)
-            .from(RHEA, 818, "h-px")
-            .h(0.25)
-    });
-    s.replace(Shortcut, |t, k| {
-        t
-            .from(RHEA, 822, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 822, "ml-auto")
-            .ml_auto()
-            .from(RHEA, 822, "text-xs")
-            .text_step(k.text.xs)
-            .from(RHEA, 822, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
-    s.replace(SubTrigger, |t, k| {
-        t
-            .from(RHEA, 826, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(RHEA, 826, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(RHEA, 826, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 826, "min-h-7")
-            .min_h(7.0)
-            .from(RHEA, 826, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(RHEA, 826, "px-2")
-            .px(2.0)
-            .from(RHEA, 826, "py-1.5")
-            .py(1.5)
-            .from(RHEA, 826, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 826, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 236, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 236, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 236, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(RHEA, 826, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(RHEA, 826, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(RHEA, 826, "data-inset:pl-7")
-            .pl(7.0)
-    });
-    s.replace(SubContent, |t, k| {
-        t
-            .from(RHEA, 830, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(RHEA, 830, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 830, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 830, "min-w-[96px]")
-            .min_w_px(96.0)
-            .from(RHEA, 830, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(RHEA, 830, "p-1")
-            .p(1.0)
-            .from(RHEA, 830, "shadow-lg")
-            .shadow(k.shadow_lg)
-            .from(DROPDOWN_MENU, 262, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 262, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1_DARK);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)

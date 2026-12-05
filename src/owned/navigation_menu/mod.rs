@@ -43,6 +43,7 @@
 //! panel and moves focus into it; Esc closes it and gives the focus back to
 //! the trigger. A link pressed in a panel closes it.
 
+use crate::rule::k;
 use core::time::Duration;
 
 use egui::{Painter, Pos2, Rect, Role, Shape, pos2};
@@ -112,39 +113,42 @@ const ACTIVE: [SheetKey; 2] = [
 /// (`in-data-[slot=navigation-menu-content]:rounded-sm`), `rounded-md` in
 /// Nova and Mira (`style-nova.css` 868, `style-mira.css` 868), `rounded-xl`
 /// in Maia (`style-maia.css` 869), `rounded-2xl` in Luma (`style-luma.css`
-/// 1003) and `rounded-xl p-2 font-normal` in Rhea
+/// 1003), `rounded-none` in Sera (`style-sera.css` 859) and `rounded-xl p-2
+/// font-normal` in Rhea
 /// (`style-rhea.css` 1003), whose links outside a panel are `px-2.5 py-1.5
 /// font-medium`; a link in the row takes the trigger's classes over these. The `focus:bg-muted`
 /// of a trigger and a link is their keyboard focus's.
-pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Content, |t, k| {
+pub(crate) fn write_exceptions(sheet: &mut Sheet, style: crate::theme::ShadcnStyle) {
+    sheet.rule(Part::Content, |t| {
         t.relative()
             .top(0.0)
             .mt(0.0)
             .w_auto()
-            .shadow(k.shadow_sm)
+            .shadow(k::shadow_sm)
             .flex()
             .flex_col()
     });
-    sheet.rule(Part::Trigger, |t, k| t.focus(|p| p.bg(k.muted)));
-    sheet.rule(Part::Link, |t, k| {
-        let t = t.focus(|p| p.bg(k.muted));
-        match k.style {
+    sheet.rule(Part::Trigger, |t| t.focus(|p| p.bg(k::muted)));
+    sheet.rule(Part::Link, |t| {
+        let t = t.focus(|p| p.bg(k::muted));
+        match style {
             #[cfg(feature = "style-vega")]
-            crate::theme::ShadcnStyle::Vega => t.rounded_px(k.radius.sm()),
+            crate::theme::ShadcnStyle::Vega => t.rounded_px(k::radius.sm()),
             #[cfg(feature = "style-nova")]
-            crate::theme::ShadcnStyle::Nova => t.rounded_px(k.radius.md()),
+            crate::theme::ShadcnStyle::Nova => t.rounded_px(k::radius.md()),
             #[cfg(feature = "style-maia")]
-            crate::theme::ShadcnStyle::Maia => t.rounded_px(k.radius.xl()),
+            crate::theme::ShadcnStyle::Maia => t.rounded_px(k::radius.xl()),
             #[cfg(feature = "style-lyra")]
             crate::theme::ShadcnStyle::Lyra => t.rounded_px(0.0),
             #[cfg(feature = "style-mira")]
-            crate::theme::ShadcnStyle::Mira => t.rounded_px(k.radius.md()),
+            crate::theme::ShadcnStyle::Mira => t.rounded_px(k::radius.md()),
             #[cfg(feature = "style-luma")]
-            crate::theme::ShadcnStyle::Luma => t.rounded_px(k.radius.xl2()),
+            crate::theme::ShadcnStyle::Luma => t.rounded_px(k::radius.xl2()),
+            #[cfg(feature = "style-sera")]
+            crate::theme::ShadcnStyle::Sera => t.rounded_px(0.0),
             #[cfg(feature = "style-rhea")]
             crate::theme::ShadcnStyle::Rhea => t
-                .rounded_px(k.radius.xl())
+                .rounded_px(k::radius.xl())
                 .p(2.0)
                 .font_weight(crate::Weight::Normal),
         }

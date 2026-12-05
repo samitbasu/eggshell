@@ -321,6 +321,7 @@ fn the_halo_is_shadcns_per_style_in_the_ring_colour_at_half() {
         (ShadcnStyle::Lyra, 1.0),
         (ShadcnStyle::Mira, 2.0),
         (ShadcnStyle::Luma, 4.0),
+        (ShadcnStyle::Sera, 2.0),
         (ShadcnStyle::Rhea, 4.0),
     ] {
         let preset = Shadcn::for_theme(Theme::Light, style);
@@ -847,7 +848,7 @@ fn an_app_rule_restyles_a_sliders_range() {
             style
                 .sheet
                 .as_app()
-                .rule(eggshell_ui::owned::slider::Part::Range, |t, _| {
+                .rule(eggshell_ui::owned::slider::Part::Range, |t| {
                     t.bg(egui::Color32::RED)
                 });
         },
@@ -875,7 +876,7 @@ fn an_app_rule_restyles_a_disabled_sliders_thumb() {
             style.sheet.as_app().rule_when(
                 eggshell_ui::owned::slider::Part::Thumb,
                 eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Disabled),
-                |t, _| t.bg(egui::Color32::RED),
+                |t| t.bg(egui::Color32::RED),
             );
         },
     )))

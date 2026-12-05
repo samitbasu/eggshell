@@ -59,6 +59,7 @@ style-maia = []
 style-lyra = []
 style-mira = []
 style-luma = []
+style-sera = []
 style-rhea = []
 # The widgets beyond core's controls, each its own feature.
 # keep sorted
@@ -87,6 +88,7 @@ features = [
     "style-lyra",
     "style-mira",
     "style-luma",
+    "style-sera",
     "style-rhea",
     # keep sorted
     "accordion",
@@ -143,6 +145,7 @@ eggshell-ui = { path = ".", features = [
     "style-lyra",
     "style-mira",
     "style-luma",
+    "style-sera",
     "style-rhea",
     # keep sorted
     "accordion",

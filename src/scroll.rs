@@ -727,7 +727,11 @@ const CONTENT_DRAG_SALT: &str = "area";
 struct Rewind(Vec2);
 
 fn touch_drag_id(node: Id) -> Id {
-    state_id(node).with("touch-drag")
+    touch_drag_of(content_drag_id(node))
+}
+
+fn touch_drag_of(content_drag: Id) -> Id {
+    content_drag.with("touch-drag")
 }
 
 fn rewind_id(node: Id) -> Id {
@@ -743,6 +747,14 @@ pub(crate) fn content_drag_id(node: Id) -> Id {
 fn touch_drag(ctx: &Context, node: Id) -> Option<TouchPath> {
     ctx.data(|data| data.get_temp::<TouchDrag>(touch_drag_id(node)))
         .map(|TouchDrag(path)| path)
+}
+
+/// Whether the drag egui holds is a touch drag whose content has begun to
+/// follow the finger: the touch became a scroll.
+pub(crate) fn touch_scrolling(ctx: &Context) -> bool {
+    ctx.dragged_id().is_some_and(|dragged| {
+        ctx.data(|data| data.get_temp::<TouchDrag>(touch_drag_of(dragged)).is_some())
+    })
 }
 
 /// Whether the draw hands the offset layout read back to egui this frame:
@@ -864,6 +876,10 @@ pub(crate) fn follow_touch_drag(
             }
             if moved || offset != before {
                 path.push(now, offset);
+            }
+            path.at(now);
+            if path.leads() {
+                ctx.request_repaint();
             }
             path
         }

@@ -3,89 +3,97 @@
 
 use egui::Color32;
 use crate::owned::slider;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(SLIDER, 33, "relative")
+        .relative()
+    from(SLIDER, 33, "flex")
+        .flex()
+    from(SLIDER, 33, "w-full")
+        .w_full()
+    from(SLIDER, 33, "items-center")
+        .items_center()
+    from(SLIDER, 33, "select-none")
+        .select_none()
+};
+
+static ROOT_2: Table = rule_table! {
+    from(SLIDER, 33, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static TRACK_1: Table = rule_table! {
+    from(LUMA, 8, "bg-input/90")
+        .bg(k.input.gamma_multiply(0.9))
+    from(LUMA, 8, "rounded-full")
+        .rounded_full()
+    from(LUMA, 8, "data-horizontal:h-2")
+        .h(2.0)
+    from(LUMA, 8, "data-horizontal:w-full")
+        .w_full()
+    from(SLIDER, 40, "relative")
+        .relative()
+    from(SLIDER, 40, "grow")
+        .grow()
+    from(SLIDER, 40, "overflow-hidden")
+        .overflow_hidden()
+    from(SLIDER, 40, "data-horizontal:w-full")
+        .w_full()
+};
+
+static RANGE_1: Table = rule_table! {
+    from(LUMA, 12, "bg-primary")
+        .bg(k.primary)
+    from(SLIDER, 44, "absolute")
+        .absolute()
+    from(SLIDER, 44, "select-none")
+        .select_none()
+    from(SLIDER, 44, "data-horizontal:h-full")
+        .h_full()
+};
+
+static THUMB_1: Table = rule_table! {
+    from(LUMA, 16, "ring-black/10 ring-1")
+        .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
+    from(LUMA, 16, "h-4")
+        .h(4.0)
+    from(LUMA, 16, "w-6")
+        .w(6.0)
+    from(LUMA, 16, "rounded-full")
+        .rounded_full()
+    from(LUMA, 16, "bg-white")
+        .bg(Color32::WHITE)
+    from(LUMA, 16, "shadow-md")
+        .shadow(k.shadow_md)
+    from(LUMA, 16, "hover:ring-4 hover:ring-ring/30")
+        .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
+    from(LUMA, 16, "focus-visible:ring-4 focus-visible:ring-ring/30")
+        .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
+    // registry/styles/style-luma.css:16  focus-visible:outline-hidden: nothing to do
+    from(SLIDER, 51, "block")
+        .block()
+    from(SLIDER, 51, "shrink-0")
+        .shrink_0()
+    from(SLIDER, 51, "select-none")
+        .select_none()
+};
 
 /// TODO(prose): shadcn's `slider` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(SLIDER, 33, "relative")
-            .relative()
-            .from(SLIDER, 33, "flex")
-            .flex()
-            .from(SLIDER, 33, "w-full")
-            .w_full()
-            .from(SLIDER, 33, "items-center")
-            .items_center()
-            .from(SLIDER, 33, "select-none")
-            .select_none()
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SLIDER, 33, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Track, |t, k| {
-        t
-            .from(LUMA, 8, "bg-input/90")
-            .bg(k.input.gamma_multiply(0.9))
-            .from(LUMA, 8, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 8, "data-horizontal:h-2")
-            .h(2.0)
-            .from(LUMA, 8, "data-horizontal:w-full")
-            .w_full()
-            .from(SLIDER, 40, "relative")
-            .relative()
-            .from(SLIDER, 40, "grow")
-            .grow()
-            .from(SLIDER, 40, "overflow-hidden")
-            .overflow_hidden()
-            .from(SLIDER, 40, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.replace(Range, |t, k| {
-        t
-            .from(LUMA, 12, "bg-primary")
-            .bg(k.primary)
-            .from(SLIDER, 44, "absolute")
-            .absolute()
-            .from(SLIDER, 44, "select-none")
-            .select_none()
-            .from(SLIDER, 44, "data-horizontal:h-full")
-            .h_full()
-    });
-    s.replace(Thumb, |t, k| {
-        t
-            .from(LUMA, 16, "ring-black/10 ring-1")
-            .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
-            .from(LUMA, 16, "h-4")
-            .h(4.0)
-            .from(LUMA, 16, "w-6")
-            .w(6.0)
-            .from(LUMA, 16, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 16, "bg-white")
-            .bg(Color32::WHITE)
-            .from(LUMA, 16, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(LUMA, 16, "hover:ring-4 hover:ring-ring/30")
-            .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 16, "focus-visible:ring-4 focus-visible:ring-ring/30")
-            .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
-        // registry/styles/style-luma.css:16  focus-visible:outline-hidden: nothing to do
-            .from(SLIDER, 51, "block")
-            .block()
-            .from(SLIDER, 51, "shrink-0")
-            .shrink_0()
-            .from(SLIDER, 51, "select-none")
-            .select_none()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
+    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-luma.css:16  not-dark:bg-clip-padding (variant `not-dark:`)
     // unmapped: registry/styles/style-luma.css:16  transition-[color,box-shadow,background-color] (arbitrary value `transition-[color,box-shadow,background-color]`)
@@ -94,80 +102,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `slider` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(SLIDER, 33, "relative")
-            .relative()
-            .from(SLIDER, 33, "flex")
-            .flex()
-            .from(SLIDER, 33, "w-full")
-            .w_full()
-            .from(SLIDER, 33, "items-center")
-            .items_center()
-            .from(SLIDER, 33, "select-none")
-            .select_none()
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SLIDER, 33, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Track, |t, k| {
-        t
-            .from(LUMA, 8, "bg-input/90")
-            .bg(k.input.gamma_multiply(0.9))
-            .from(LUMA, 8, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 8, "data-horizontal:h-2")
-            .h(2.0)
-            .from(LUMA, 8, "data-horizontal:w-full")
-            .w_full()
-            .from(SLIDER, 40, "relative")
-            .relative()
-            .from(SLIDER, 40, "grow")
-            .grow()
-            .from(SLIDER, 40, "overflow-hidden")
-            .overflow_hidden()
-            .from(SLIDER, 40, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.replace(Range, |t, k| {
-        t
-            .from(LUMA, 12, "bg-primary")
-            .bg(k.primary)
-            .from(SLIDER, 44, "absolute")
-            .absolute()
-            .from(SLIDER, 44, "select-none")
-            .select_none()
-            .from(SLIDER, 44, "data-horizontal:h-full")
-            .h_full()
-    });
-    s.replace(Thumb, |t, k| {
-        t
-            .from(LUMA, 16, "ring-black/10 ring-1")
-            .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
-            .from(LUMA, 16, "h-4")
-            .h(4.0)
-            .from(LUMA, 16, "w-6")
-            .w(6.0)
-            .from(LUMA, 16, "rounded-full")
-            .rounded_full()
-            .from(LUMA, 16, "bg-white")
-            .bg(Color32::WHITE)
-            .from(LUMA, 16, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(LUMA, 16, "hover:ring-4 hover:ring-ring/30")
-            .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 16, "focus-visible:ring-4 focus-visible:ring-ring/30")
-            .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
-        // registry/styles/style-luma.css:16  focus-visible:outline-hidden: nothing to do
-            .from(SLIDER, 51, "block")
-            .block()
-            .from(SLIDER, 51, "shrink-0")
-            .shrink_0()
-            .from(SLIDER, 51, "select-none")
-            .select_none()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
+    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-luma.css:16  not-dark:bg-clip-padding (variant `not-dark:`)
     // unmapped: registry/styles/style-luma.css:16  transition-[color,box-shadow,background-color] (arbitrary value `transition-[color,box-shadow,background-color]`)

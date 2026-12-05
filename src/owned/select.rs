@@ -81,7 +81,7 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectStyle) {
             continue;
         }
         let m = *select.sizes.get(size);
-        sheet.rule_when(Part::Trigger, When::always().size(size), move |t, _| {
+        sheet.rule_when(Part::Trigger, When::always().size(size), move |t| {
             let t = t
                 .h_px(m.height)
                 .px_px(m.padding_x)

@@ -421,11 +421,19 @@ impl Tracking {
     /// assert_eq!(Tracking::em(0.1).at(12.0), 1.2);
     /// assert_eq!(Tracking::points(2.0).at(12.0), 2.0);
     /// ```
-    pub fn em(em: f32) -> Self {
+    pub const fn em(em: f32) -> Self {
         if em.is_finite() {
             Self(Spacing::Em(em))
         } else {
             Self::ZERO
+        }
+    }
+
+    /// The tracking, bit for bit: what a recorded rule compares and hashes.
+    pub(crate) fn bits(self) -> (bool, u32) {
+        match self.0 {
+            Spacing::Points(points) => (false, points.to_bits()),
+            Spacing::Em(em) => (true, em.to_bits()),
         }
     }
 

@@ -899,7 +899,7 @@ fn red_tooltips(style: &mut Style) {
     style
         .sheet
         .as_app()
-        .rule(eggshell_ui::owned::tooltip::Part::Content, |t, _| {
+        .rule(eggshell_ui::owned::tooltip::Part::Content, |t| {
             t.bg(egui::Color32::RED)
         });
 }

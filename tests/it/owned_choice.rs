@@ -716,12 +716,12 @@ mod app_rules {
         style
             .sheet
             .as_app()
-            .rule_when(checkbox::Part::Root, checked, |t, _| t.bg(RED))
-            .rule_when(radio::Part::Item, checked, |t, _| t.bg(RED))
-            .rule(radio::Part::IndicatorIcon, |t, _| t.size_px(12.0))
-            .rule_when(switch::Part::Root, checked, |t, _| t.bg(RED))
-            .rule_when(switch::Part::Thumb, checked, |t, _| t.bg(BLUE))
-            .rule(field::Part::Label, |t, _| t.text(GREEN));
+            .rule_when(checkbox::Part::Root, checked, |t| t.bg(RED))
+            .rule_when(radio::Part::Item, checked, |t| t.bg(RED))
+            .rule(radio::Part::IndicatorIcon, |t| t.size_px(12.0))
+            .rule_when(switch::Part::Root, checked, |t| t.bg(RED))
+            .rule_when(switch::Part::Thumb, checked, |t| t.bg(BLUE))
+            .rule(field::Part::Label, |t| t.text(GREEN));
         style
     }
 

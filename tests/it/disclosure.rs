@@ -408,7 +408,7 @@ fn an_app_rule_restyles_a_sections_header() {
         style
             .sheet
             .as_app()
-            .rule(eggshell_ui::owned::accordion::Part::Trigger, |t, _| {
+            .rule(eggshell_ui::owned::accordion::Part::Trigger, |t| {
                 t.bg(egui::Color32::RED)
             });
     });

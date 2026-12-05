@@ -320,7 +320,7 @@ mod stripe {
         style
             .sheet
             .as_app()
-            .rule_when(table::Part::Row, table::Part::striped_row(), |t, _| {
+            .rule_when(table::Part::Row, table::Part::striped_row(), |t| {
                 t.bg(STRIPE)
             });
     }
@@ -429,7 +429,7 @@ mod selection {
                 style.sheet.as_app().rule_when(
                     eggshell_ui::owned::table::Part::Row,
                     eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Selected),
-                    |b, _| b.bg(Color32::RED),
+                    |b| b.bg(Color32::RED),
                 );
             },
         )))
@@ -871,7 +871,7 @@ mod spacing {
                 style
                     .sheet
                     .as_app()
-                    .rule_when(part, table::Part::first_column(), |t, _| t.pl_px(0.0));
+                    .rule_when(part, table::Part::first_column(), |t| t.pl_px(0.0));
             }
         });
         let padding = cell_padding(&d.shell().style());
@@ -912,7 +912,7 @@ mod spacing {
             style
                 .sheet
                 .as_app()
-                .rule_when(table::Part::Row, table::Part::last_row(), |t, _| {
+                .rule_when(table::Part::Row, table::Part::last_row(), |t| {
                     t.border_b(1.0)
                 });
         })));
@@ -975,7 +975,7 @@ mod groups {
     const GROUP: Color32 = Color32::from_rgb(220, 240, 200);
 
     fn group_filled(style: &mut Style) {
-        style.sheet.rule(table::Part::Group, |t, _| t.bg(GROUP));
+        style.sheet.rule(table::Part::Group, |t| t.bg(GROUP));
     }
 
     fn harness_of(app: App) -> Driver<App> {

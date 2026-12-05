@@ -6,140 +6,155 @@ use std::time::Duration;
 use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::form;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Weight};
 
+#[cfg(debug_assertions)]
 const ITEM: &str = "registry/bases/radix/ui/item.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 704, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 704, "border")
+        .border(1.0)
+    from(NOVA, 704, "text-sm")
+        .text_step(k.text.sm)
+    from(ITEM, 37, "flex")
+        .flex()
+    from(ITEM, 37, "w-full")
+        .w_full()
+    from(ITEM, 37, "flex-wrap")
+        .flex_wrap()
+    from(ITEM, 37, "items-center")
+        .items_center()
+    from(ITEM, 37, "transition-colors")
+        .transition(Duration::from_millis(150))
+    // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
+    from(ITEM, 37, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+};
+
+static ROOT_2: Table = rule_table! {
+    from(NOVA, 708, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+};
+
+static ROOT_3: Table = rule_table! {
+    from(NOVA, 712, "border-border")
+        .border_color(k.border)
+};
+
+static ROOT_4: Table = rule_table! {
+    from(NOVA, 716, "bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+    from(NOVA, 716, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+};
+
+static ROOT_5: Table = rule_table! {
+    from(NOVA, 720, "gap-2.5")
+        .gap(2.5)
+    from(NOVA, 720, "px-3")
+        .px(3.0)
+    from(NOVA, 720, "py-2.5")
+        .py(2.5)
+};
+
+static ROOT_6: Table = rule_table! {
+    from(NOVA, 724, "gap-2.5")
+        .gap(2.5)
+    from(NOVA, 724, "px-3")
+        .px(3.0)
+    from(NOVA, 724, "py-2.5")
+        .py(2.5)
+};
+
+static ROOT_7: Table = rule_table! {
+    from(NOVA, 728, "gap-2")
+        .gap(2.0)
+    from(NOVA, 728, "px-2.5")
+        .px(2.5)
+    from(NOVA, 728, "py-2")
+        .py(2.0)
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(NOVA, 748, "gap-1")
+        .gap(1.0)
+    from(ITEM, 114, "flex")
+        .flex()
+    from(ITEM, 114, "flex-1")
+        .flex_1()
+    from(ITEM, 114, "flex-col")
+        .flex_col()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(NOVA, 752, "gap-2")
+        .gap(2.0)
+    from(NOVA, 752, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 752, "leading-snug")
+        .leading_snug()
+    from(NOVA, 752, "font-medium")
+        .font_medium()
+    from(ITEM, 127, "line-clamp-1")
+        .line_clamp(1)
+    from(ITEM, 127, "flex")
+        .flex()
+    from(ITEM, 127, "w-fit")
+        .w_fit()
+    from(ITEM, 127, "items-center")
+        .items_center()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(NOVA, 756, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(NOVA, 756, "text-left")
+        .text_left()
+    from(NOVA, 756, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 756, "leading-normal")
+        .leading_normal()
+    from(ITEM, 140, "line-clamp-2")
+        .line_clamp(2)
+    from(ITEM, 140, "font-normal")
+        .font_weight(Weight::Normal)
+};
+
+static ACTIONS_1: Table = rule_table! {
+    from(NOVA, 760, "gap-2")
+        .gap(2.0)
+    from(ITEM, 152, "flex")
+        .flex()
+    from(ITEM, 152, "items-center")
+        .items_center()
+};
 
 /// TODO(prose): shadcn's `item` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 704, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 704, "border")
-            .border(1.0)
-            .from(NOVA, 704, "text-sm")
-            .text_step(k.text.sm)
-            .from(ITEM, 37, "flex")
-            .flex()
-            .from(ITEM, 37, "w-full")
-            .w_full()
-            .from(ITEM, 37, "flex-wrap")
-            .flex_wrap()
-            .from(ITEM, 37, "items-center")
-            .items_center()
-            .from(ITEM, 37, "transition-colors")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
-            .from(ITEM, 37, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, _| {
-        t
-            .from(NOVA, 708, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(NOVA, 712, "border-border")
-            .border_color(k.border)
-    });
-    s.rule_when(Root, When::always().variant(Variant("muted")), |t, k| {
-        t
-            .from(NOVA, 716, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(NOVA, 716, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(NOVA, 720, "gap-2.5")
-            .gap(2.5)
-            .from(NOVA, 720, "px-3")
-            .px(3.0)
-            .from(NOVA, 720, "py-2.5")
-            .py(2.5)
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(NOVA, 724, "gap-2.5")
-            .gap(2.5)
-            .from(NOVA, 724, "px-3")
-            .px(3.0)
-            .from(NOVA, 724, "py-2.5")
-            .py(2.5)
-    });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, _| {
-        t
-            .from(NOVA, 728, "gap-2")
-            .gap(2.0)
-            .from(NOVA, 728, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 728, "py-2")
-            .py(2.0)
-    });
-    s.replace(Content, |t, _| {
-        t
-            .from(NOVA, 748, "gap-1")
-            .gap(1.0)
-            .from(ITEM, 114, "flex")
-            .flex()
-            .from(ITEM, 114, "flex-1")
-            .flex_1()
-            .from(ITEM, 114, "flex-col")
-            .flex_col()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(NOVA, 752, "gap-2")
-            .gap(2.0)
-            .from(NOVA, 752, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 752, "leading-snug")
-            .leading_snug()
-            .from(NOVA, 752, "font-medium")
-            .font_medium()
-            .from(ITEM, 127, "line-clamp-1")
-            .line_clamp(1)
-            .from(ITEM, 127, "flex")
-            .flex()
-            .from(ITEM, 127, "w-fit")
-            .w_fit()
-            .from(ITEM, 127, "items-center")
-            .items_center()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(NOVA, 756, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 756, "text-left")
-            .text_left()
-            .from(NOVA, 756, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 756, "leading-normal")
-            .leading_normal()
-            .from(ITEM, 140, "line-clamp-2")
-            .line_clamp(2)
-            .from(ITEM, 140, "font-normal")
-            .font_weight(Weight::Normal)
-    });
-    s.replace(Actions, |t, _| {
-        t
-            .from(NOVA, 760, "gap-2")
-            .gap(2.0)
-            .from(ITEM, 152, "flex")
-            .flex()
-            .from(ITEM, 152, "items-center")
-            .items_center()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().variant(Variant("muted")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_7);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Actions, When::always(), Replace::Below, &ACTIONS_1);
     // unmapped: registry/bases/radix/ui/item.tsx:114  [&+[data-slot=item-content]]:flex-none (variant `[&+[data-slot=item-content]]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a:hover]:text-primary (variant `[&>a:hover]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a]:underline (variant `[&>a]:`)
@@ -156,130 +171,17 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `item` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 704, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 704, "border")
-            .border(1.0)
-            .from(NOVA, 704, "text-sm")
-            .text_step(k.text.sm)
-            .from(ITEM, 37, "flex")
-            .flex()
-            .from(ITEM, 37, "w-full")
-            .w_full()
-            .from(ITEM, 37, "flex-wrap")
-            .flex_wrap()
-            .from(ITEM, 37, "items-center")
-            .items_center()
-            .from(ITEM, 37, "transition-colors")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
-            .from(ITEM, 37, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, _| {
-        t
-            .from(NOVA, 708, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(NOVA, 712, "border-border")
-            .border_color(k.border)
-    });
-    s.rule_when(Root, When::always().variant(Variant("muted")), |t, k| {
-        t
-            .from(NOVA, 716, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(NOVA, 716, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-    });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(NOVA, 720, "gap-2.5")
-            .gap(2.5)
-            .from(NOVA, 720, "px-3")
-            .px(3.0)
-            .from(NOVA, 720, "py-2.5")
-            .py(2.5)
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(NOVA, 724, "gap-2.5")
-            .gap(2.5)
-            .from(NOVA, 724, "px-3")
-            .px(3.0)
-            .from(NOVA, 724, "py-2.5")
-            .py(2.5)
-    });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, _| {
-        t
-            .from(NOVA, 728, "gap-2")
-            .gap(2.0)
-            .from(NOVA, 728, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 728, "py-2")
-            .py(2.0)
-    });
-    s.replace(Content, |t, _| {
-        t
-            .from(NOVA, 748, "gap-1")
-            .gap(1.0)
-            .from(ITEM, 114, "flex")
-            .flex()
-            .from(ITEM, 114, "flex-1")
-            .flex_1()
-            .from(ITEM, 114, "flex-col")
-            .flex_col()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(NOVA, 752, "gap-2")
-            .gap(2.0)
-            .from(NOVA, 752, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 752, "leading-snug")
-            .leading_snug()
-            .from(NOVA, 752, "font-medium")
-            .font_medium()
-            .from(ITEM, 127, "line-clamp-1")
-            .line_clamp(1)
-            .from(ITEM, 127, "flex")
-            .flex()
-            .from(ITEM, 127, "w-fit")
-            .w_fit()
-            .from(ITEM, 127, "items-center")
-            .items_center()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(NOVA, 756, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 756, "text-left")
-            .text_left()
-            .from(NOVA, 756, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 756, "leading-normal")
-            .leading_normal()
-            .from(ITEM, 140, "line-clamp-2")
-            .line_clamp(2)
-            .from(ITEM, 140, "font-normal")
-            .font_weight(Weight::Normal)
-    });
-    s.replace(Actions, |t, _| {
-        t
-            .from(NOVA, 760, "gap-2")
-            .gap(2.0)
-            .from(ITEM, 152, "flex")
-            .flex()
-            .from(ITEM, 152, "items-center")
-            .items_center()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().variant(Variant("muted")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_7);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Actions, When::always(), Replace::Below, &ACTIONS_1);
     // unmapped: registry/bases/radix/ui/item.tsx:114  [&+[data-slot=item-content]]:flex-none (variant `[&+[data-slot=item-content]]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a:hover]:text-primary (variant `[&>a:hover]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a]:underline (variant `[&>a]:`)

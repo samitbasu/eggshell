@@ -2,32 +2,29 @@
 //! (`registry/bases/radix/ui/skeleton.tsx`, `registry/styles/style-rhea.css`). Do not edit.
 
 use crate::owned::skeleton;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const RHEA: &str = "registry/styles/style-rhea.css";
+
+static ROOT_1: Table = rule_table! {
+    from(RHEA, 1264, "bg-muted")
+        .bg(k.muted)
+    from(RHEA, 1264, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+};
 
 /// TODO(prose): shadcn's `skeleton` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(RHEA, 1264, "bg-muted")
-            .bg(k.muted)
-            .from(RHEA, 1264, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }
 
 /// TODO(prose): shadcn's `skeleton` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(RHEA, 1264, "bg-muted")
-            .bg(k.muted)
-            .from(RHEA, 1264, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }

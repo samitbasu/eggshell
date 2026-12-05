@@ -5,224 +5,292 @@ use std::time::Duration;
 
 use egui::Shadow;
 use crate::owned::command;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
+#[cfg(debug_assertions)]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static INPUT_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 1395, "border-input")
+        .border_color(k.input)
+    from(MAIA, 1395, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px]")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
+    from(MAIA, 1395, "h-9")
+        .h(9.0)
+    from(MAIA, 1395, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 1395, "border")
+        .border(1.0)
+    from(MAIA, 1395, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(COMBOBOX, 78, "w-auto")
+        .w_auto()
+};
+
+static INPUT_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 1395, "border-input")
+        .border_color(k.input)
+    from(MAIA, 1395, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px] dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
+    from(MAIA, 1395, "h-9")
+        .h(9.0)
+    from(MAIA, 1395, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 1395, "border")
+        .border(1.0)
+    from(MAIA, 1395, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(COMBOBOX, 78, "w-auto")
+        .w_auto()
+};
+
+static TRIGGER_1: Table = rule_table! {
+    from(MAIA, 337, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+};
+
+static TRIGGER_ICON_1: Table = rule_table! {
+    from(MAIA, 341, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 341, "size-4")
+        .size(4.0)
+    from(COMBOBOX, 40, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static CLEAR_ICON_1: Table = rule_table! {
+    from(COMBOBOX, 60, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(MAIA, 297, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 297, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 297, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 297, "*:data-[slot=input-group]:bg-input/30")
+        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.3)))
+    from(MAIA, 297, "max-h-72")
+        .max_h(72.0)
+    from(MAIA, 297, "min-w-36")
+        .min_w(36.0)
+    from(MAIA, 297, "overflow-hidden")
+        .overflow_hidden()
+    from(MAIA, 297, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(MAIA, 297, "shadow-2xl")
+        .shadow(k.shadow_2xl)
+    from(MAIA, 297, "*:data-[slot=input-group]:m-1")
+        .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
+    from(MAIA, 297, "*:data-[slot=input-group]:mb-0")
+        .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
+    from(MAIA, 297, "*:data-[slot=input-group]:h-9")
+        .children(Match::any().with_slot("input-group"), |t| t.h(9.0))
+    from(MAIA, 297, "*:data-[slot=input-group]:shadow-none")
+        .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
+    from(COMBOBOX, 130, "relative")
+        .relative()
+};
+
+static LIST_1: Table = rule_table! {
+    from(MAIA, 325, "no-scrollbar")
+        .scrollbar_none()
+    from(MAIA, 325, "p-1")
+        .p(1.0)
+};
+
+static LIST_2: Table = rule_table! {
+    from(MAIA, 325, "data-empty:p-0")
+        .p(0.0)
+};
+
+static ITEM_1: Table = rule_table! {
+    from(MAIA, 309, "data-highlighted:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(MAIA, 309, "data-highlighted:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(MAIA, 309, "gap-2.5")
+        .gap(2.5)
+    from(MAIA, 309, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(MAIA, 309, "py-2")
+        .py(2.0)
+    from(MAIA, 309, "pr-8")
+        .pr(8.0)
+    from(MAIA, 309, "pl-3")
+        .pl(3.0)
+    from(MAIA, 309, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 309, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(COMBOBOX, 162, "relative")
+        .relative()
+    from(COMBOBOX, 162, "flex")
+        .flex()
+    from(COMBOBOX, 162, "w-full")
+        .w_full()
+    from(COMBOBOX, 162, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/combobox.tsx:162  outline-hidden: nothing to do
+    from(COMBOBOX, 162, "select-none")
+        .select_none()
+    from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(COMBOBOX, 162, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2: Table = rule_table! {
+    from(COMBOBOX, 162, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(COMBOBOX, 162, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(MAIA, 317, "pointer-events-none")
+        .pointer_events_none()
+    from(MAIA, 317, "absolute")
+        .absolute()
+    from(MAIA, 317, "right-2")
+        .right(2.0)
+    from(MAIA, 317, "flex")
+        .flex()
+    from(MAIA, 317, "size-4")
+        .size(4.0)
+    from(MAIA, 317, "items-center")
+        .items_center()
+    from(MAIA, 317, "justify-center")
+        .justify_center()
+};
+
+static ITEM_INDICATOR_ICON_1: Table = rule_table! {
+    from(COMBOBOX, 177, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static LABEL_1: Table = rule_table! {
+    from(MAIA, 305, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 305, "px-3.5")
+        .px(3.5)
+    from(MAIA, 305, "py-2.5")
+        .py(2.5)
+    from(MAIA, 305, "text-xs")
+        .text_step(k.text.xs)
+};
+
+static EMPTY_1: Table = rule_table! {
+    from(MAIA, 321, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 321, "hidden")
+        .hidden()
+    from(MAIA, 321, "w-full")
+        .w_full()
+    from(MAIA, 321, "justify-center")
+        .justify_center()
+    from(MAIA, 321, "py-2")
+        .py(2.0)
+    from(MAIA, 321, "text-center")
+        .text_center()
+    from(MAIA, 321, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 321, "group-data-empty/combobox-content:flex")
+        .flex()
+};
 
 /// TODO(prose): shadcn's `combobox` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace(Input, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 1395, "border-input")
-            .border_color(k.input)
-            .from(MAIA, 1395, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px]")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
-            .from(MAIA, 1395, "h-9")
-            .h(9.0)
-            .from(MAIA, 1395, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1395, "border")
-            .border(1.0)
-            .from(MAIA, 1395, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(COMBOBOX, 78, "w-auto")
-            .w_auto()
-    });
-    s.replace(Trigger, |t, _| {
-        t
-            .from(MAIA, 337, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-    });
-    s.replace(TriggerIcon, |t, k| {
-        t
-            .from(MAIA, 341, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 341, "size-4")
-            .size(4.0)
-            .from(COMBOBOX, 40, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(ClearIcon, |t, _| {
-        t
-            .from(COMBOBOX, 60, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(Content, |t, k| {
-        t
-            .from(MAIA, 297, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 297, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 297, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 297, "*:data-[slot=input-group]:bg-input/30")
-            .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.3)))
-            .from(MAIA, 297, "max-h-72")
-            .max_h(72.0)
-            .from(MAIA, 297, "min-w-36")
-            .min_w(36.0)
-            .from(MAIA, 297, "overflow-hidden")
-            .overflow_hidden()
-            .from(MAIA, 297, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 297, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(MAIA, 297, "*:data-[slot=input-group]:m-1")
-            .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
-            .from(MAIA, 297, "*:data-[slot=input-group]:mb-0")
-            .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
-            .from(MAIA, 297, "*:data-[slot=input-group]:h-9")
-            .children(Match::any().with_slot("input-group"), |t| t.h(9.0))
-            .from(MAIA, 297, "*:data-[slot=input-group]:shadow-none")
-            .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
-            .from(COMBOBOX, 130, "relative")
-            .relative()
-    });
-    s.replace(List, |t, _| {
-        t
-            .from(MAIA, 325, "no-scrollbar")
-            .scrollbar_none()
-            .from(MAIA, 325, "p-1")
-            .p(1.0)
-    });
-    s.rule_when(List, When::always().attr("empty", "true"), |t, _| {
-        t
-            .from(MAIA, 325, "data-empty:p-0")
-            .p(0.0)
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(MAIA, 309, "data-highlighted:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 309, "data-highlighted:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 309, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 309, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 309, "py-2")
-            .py(2.0)
-            .from(MAIA, 309, "pr-8")
-            .pr(8.0)
-            .from(MAIA, 309, "pl-3")
-            .pl(3.0)
-            .from(MAIA, 309, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 309, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(COMBOBOX, 162, "relative")
-            .relative()
-            .from(COMBOBOX, 162, "flex")
-            .flex()
-            .from(COMBOBOX, 162, "w-full")
-            .w_full()
-            .from(COMBOBOX, 162, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/combobox.tsx:162  outline-hidden: nothing to do
-            .from(COMBOBOX, 162, "select-none")
-            .select_none()
-            .from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMBOBOX, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(COMBOBOX, 162, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(MAIA, 317, "pointer-events-none")
-            .pointer_events_none()
-            .from(MAIA, 317, "absolute")
-            .absolute()
-            .from(MAIA, 317, "right-2")
-            .right(2.0)
-            .from(MAIA, 317, "flex")
-            .flex()
-            .from(MAIA, 317, "size-4")
-            .size(4.0)
-            .from(MAIA, 317, "items-center")
-            .items_center()
-            .from(MAIA, 317, "justify-center")
-            .justify_center()
-    });
-    s.replace(ItemIndicatorIcon, |t, _| {
-        t
-            .from(COMBOBOX, 177, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(MAIA, 305, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 305, "px-3.5")
-            .px(3.5)
-            .from(MAIA, 305, "py-2.5")
-            .py(2.5)
-            .from(MAIA, 305, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.replace(Empty, |t, k| {
-        t
-            .from(MAIA, 321, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 321, "hidden")
-            .hidden()
-            .from(MAIA, 321, "w-full")
-            .w_full()
-            .from(MAIA, 321, "justify-center")
-            .justify_center()
-            .from(MAIA, 321, "py-2")
-            .py(2.0)
-            .from(MAIA, 321, "text-center")
-            .text_center()
-            .from(MAIA, 321, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 321, "group-data-empty/combobox-content:flex")
-            .flex()
-    });
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)
@@ -263,213 +331,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.replace(Input, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 1395, "border-input")
-            .border_color(k.input)
-            .from(MAIA, 1395, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px] dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
-            .from(MAIA, 1395, "h-9")
-            .h(9.0)
-            .from(MAIA, 1395, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1395, "border")
-            .border(1.0)
-            .from(MAIA, 1395, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(COMBOBOX, 78, "w-auto")
-            .w_auto()
-    });
-    s.replace(Trigger, |t, _| {
-        t
-            .from(MAIA, 337, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-    });
-    s.replace(TriggerIcon, |t, k| {
-        t
-            .from(MAIA, 341, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 341, "size-4")
-            .size(4.0)
-            .from(COMBOBOX, 40, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(ClearIcon, |t, _| {
-        t
-            .from(COMBOBOX, 60, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(Content, |t, k| {
-        t
-            .from(MAIA, 297, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 297, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 297, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 297, "*:data-[slot=input-group]:bg-input/30")
-            .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.3)))
-            .from(MAIA, 297, "max-h-72")
-            .max_h(72.0)
-            .from(MAIA, 297, "min-w-36")
-            .min_w(36.0)
-            .from(MAIA, 297, "overflow-hidden")
-            .overflow_hidden()
-            .from(MAIA, 297, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 297, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(MAIA, 297, "*:data-[slot=input-group]:m-1")
-            .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
-            .from(MAIA, 297, "*:data-[slot=input-group]:mb-0")
-            .children(Match::any().with_slot("input-group"), |t| t.mb(0.0))
-            .from(MAIA, 297, "*:data-[slot=input-group]:h-9")
-            .children(Match::any().with_slot("input-group"), |t| t.h(9.0))
-            .from(MAIA, 297, "*:data-[slot=input-group]:shadow-none")
-            .children(Match::any().with_slot("input-group"), |t| t.shadow(Shadow::NONE))
-            .from(COMBOBOX, 130, "relative")
-            .relative()
-    });
-    s.replace(List, |t, _| {
-        t
-            .from(MAIA, 325, "no-scrollbar")
-            .scrollbar_none()
-            .from(MAIA, 325, "p-1")
-            .p(1.0)
-    });
-    s.rule_when(List, When::always().attr("empty", "true"), |t, _| {
-        t
-            .from(MAIA, 325, "data-empty:p-0")
-            .p(0.0)
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(MAIA, 309, "data-highlighted:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 309, "data-highlighted:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 309, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 309, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 309, "py-2")
-            .py(2.0)
-            .from(MAIA, 309, "pr-8")
-            .pr(8.0)
-            .from(MAIA, 309, "pl-3")
-            .pl(3.0)
-            .from(MAIA, 309, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 309, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(COMBOBOX, 162, "relative")
-            .relative()
-            .from(COMBOBOX, 162, "flex")
-            .flex()
-            .from(COMBOBOX, 162, "w-full")
-            .w_full()
-            .from(COMBOBOX, 162, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/combobox.tsx:162  outline-hidden: nothing to do
-            .from(COMBOBOX, 162, "select-none")
-            .select_none()
-            .from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMBOBOX, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMBOBOX, 162, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(COMBOBOX, 162, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(MAIA, 317, "pointer-events-none")
-            .pointer_events_none()
-            .from(MAIA, 317, "absolute")
-            .absolute()
-            .from(MAIA, 317, "right-2")
-            .right(2.0)
-            .from(MAIA, 317, "flex")
-            .flex()
-            .from(MAIA, 317, "size-4")
-            .size(4.0)
-            .from(MAIA, 317, "items-center")
-            .items_center()
-            .from(MAIA, 317, "justify-center")
-            .justify_center()
-    });
-    s.replace(ItemIndicatorIcon, |t, _| {
-        t
-            .from(COMBOBOX, 177, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(MAIA, 305, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 305, "px-3.5")
-            .px(3.5)
-            .from(MAIA, 305, "py-2.5")
-            .py(2.5)
-            .from(MAIA, 305, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.replace(Empty, |t, k| {
-        t
-            .from(MAIA, 321, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 321, "hidden")
-            .hidden()
-            .from(MAIA, 321, "w-full")
-            .w_full()
-            .from(MAIA, 321, "justify-center")
-            .justify_center()
-            .from(MAIA, 321, "py-2")
-            .py(2.0)
-            .from(MAIA, 321, "text-center")
-            .text_center()
-            .from(MAIA, 321, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 321, "group-data-empty/combobox-content:flex")
-            .flex()
-    });
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)

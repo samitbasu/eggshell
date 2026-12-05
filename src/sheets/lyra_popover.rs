@@ -2,42 +2,46 @@
 //! (`registry/bases/radix/ui/popover.tsx`, `registry/styles/style-lyra.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+#[cfg(debug_assertions)]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
+
+static CONTENT_1: Table = rule_table! {
+    from(LYRA, 902, "bg-popover")
+        .bg(k.popover)
+    from(LYRA, 902, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(LYRA, 902, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 902, "flex")
+        .flex()
+    from(LYRA, 902, "flex-col")
+        .flex_col()
+    from(LYRA, 902, "gap-2.5")
+        .gap(2.5)
+    from(LYRA, 902, "rounded-none")
+        .rounded_px(0.0)
+    from(LYRA, 902, "p-2.5")
+        .p(2.5)
+    from(LYRA, 902, "text-xs")
+        .text_step(k.text.xs)
+    from(LYRA, 902, "shadow-md")
+        .shadow(k.shadow_md)
+    from(POPOVER, 32, "z-50")
+        .z(50)
+    from(POPOVER, 32, "w-72")
+        .w(72.0)
+    // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
+};
 
 /// TODO(prose): shadcn's `popover` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(LYRA, 902, "bg-popover")
-            .bg(k.popover)
-            .from(LYRA, 902, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(LYRA, 902, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(LYRA, 902, "flex")
-            .flex()
-            .from(LYRA, 902, "flex-col")
-            .flex_col()
-            .from(LYRA, 902, "gap-2.5")
-            .gap(2.5)
-            .from(LYRA, 902, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 902, "p-2.5")
-            .p(2.5)
-            .from(LYRA, 902, "text-xs")
-            .text_step(k.text.xs)
-            .from(LYRA, 902, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(POPOVER, 32, "z-50")
-            .z(50)
-            .from(POPOVER, 32, "w-72")
-            .w(72.0)
-        // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-lyra.css:902  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-lyra.css:902  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -55,34 +59,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(LYRA, 902, "bg-popover")
-            .bg(k.popover)
-            .from(LYRA, 902, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(LYRA, 902, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(LYRA, 902, "flex")
-            .flex()
-            .from(LYRA, 902, "flex-col")
-            .flex_col()
-            .from(LYRA, 902, "gap-2.5")
-            .gap(2.5)
-            .from(LYRA, 902, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 902, "p-2.5")
-            .p(2.5)
-            .from(LYRA, 902, "text-xs")
-            .text_step(k.text.xs)
-            .from(LYRA, 902, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(POPOVER, 32, "z-50")
-            .z(50)
-            .from(POPOVER, 32, "w-72")
-            .w(72.0)
-        // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-lyra.css:902  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-lyra.css:902  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

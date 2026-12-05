@@ -3,41 +3,46 @@
 
 use crate::contract::{Size};
 use crate::owned::form;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Match};
 
+#[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+
+static ROOT_1: Table = rule_table! {
+    from(NOVA, 245, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 245, "bg-card")
+        .bg(k.card)
+    from(NOVA, 245, "text-card-foreground")
+        .text(k.card_foreground)
+    from(NOVA, 245, "overflow-hidden")
+        .overflow_hidden()
+    from(NOVA, 245, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(NOVA, 245, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 245, "has-data-[slot=card-footer]:pb-0")
+        .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
+    from(CARD, 13, "flex")
+        .flex()
+    from(CARD, 13, "flex-col")
+        .flex_col()
+};
+
+static ROOT_2: Table = rule_table! {
+    from(NOVA, 245, "data-[size=sm]:has-data-[slot=card-footer]:pb-0")
+        .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
+};
 
 /// TODO(prose): shadcn's `card` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(NOVA, 245, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 245, "bg-card")
-            .bg(k.card)
-            .from(NOVA, 245, "text-card-foreground")
-            .text(k.card_foreground)
-            .from(NOVA, 245, "overflow-hidden")
-            .overflow_hidden()
-            .from(NOVA, 245, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(NOVA, 245, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 245, "has-data-[slot=card-footer]:pb-0")
-            .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
-            .from(CARD, 13, "flex")
-            .flex()
-            .from(CARD, 13, "flex-col")
-            .flex_col()
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(NOVA, 245, "data-[size=sm]:has-data-[slot=card-footer]:pb-0")
-            .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-nova.css:245  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-nova.css:245  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-nova.css:245  [--card-spacing:--spacing(4)] (arbitrary value `[--card-spacing:--spacing(4)]`)
@@ -50,32 +55,8 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(NOVA, 245, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 245, "bg-card")
-            .bg(k.card)
-            .from(NOVA, 245, "text-card-foreground")
-            .text(k.card_foreground)
-            .from(NOVA, 245, "overflow-hidden")
-            .overflow_hidden()
-            .from(NOVA, 245, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(NOVA, 245, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 245, "has-data-[slot=card-footer]:pb-0")
-            .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
-            .from(CARD, 13, "flex")
-            .flex()
-            .from(CARD, 13, "flex-col")
-            .flex_col()
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(NOVA, 245, "data-[size=sm]:has-data-[slot=card-footer]:pb-0")
-            .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-nova.css:245  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-nova.css:245  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-nova.css:245  [--card-spacing:--spacing(4)] (arbitrary value `[--card-spacing:--spacing(4)]`)

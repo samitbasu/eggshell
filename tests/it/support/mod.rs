@@ -701,10 +701,17 @@ pub fn text_left<S: Seen>(seen: &S, inside: Rect, text: &str) -> f32 {
     shapes(seen)
         .into_iter()
         .find_map(|shape| match shape {
-            Shape::Text(t) if t.galley.text() == text && inside.contains(t.pos) => Some(t.pos.x),
+            Shape::Text(t) if painted_as(t.galley.text(), text) && inside.contains(t.pos) => {
+                Some(t.pos.x)
+            }
             _ => None,
         })
         .unwrap_or_else(|| panic!("no text {text:?} in {inside:?}"))
+}
+
+/// Whether `painted` is `text`, in any case: Sera's labels are `uppercase`.
+pub fn painted_as(painted: &str, text: &str) -> bool {
+    painted.eq_ignore_ascii_case(text)
 }
 
 /// The colour of the text `text` painted with its origin inside `inside`.
@@ -712,7 +719,7 @@ pub fn text_color<S: Seen>(seen: &S, inside: Rect, text: &str) -> Color32 {
     shapes(seen)
         .into_iter()
         .find_map(|shape| match shape {
-            Shape::Text(t) if t.galley.text() == text && inside.contains(t.pos) => {
+            Shape::Text(t) if painted_as(t.galley.text(), text) && inside.contains(t.pos) => {
                 // As epaint paints it: the override, else the glyphs' own
                 // colour (egui's hint text has one, faded with the shape),
                 // else the fallback.

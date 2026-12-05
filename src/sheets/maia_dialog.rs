@@ -2,89 +2,98 @@
 //! (`registry/bases/radix/ui/dialog.tsx`, `registry/styles/style-maia.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+
+static CONTENT_1: Table = rule_table! {
+    from(MAIA, 468, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 468, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 468, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 468, "grid")
+        .grid()
+    from(MAIA, 468, "gap-6")
+        .gap(6.0)
+    from(MAIA, 468, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 468, "p-6")
+        .p(6.0)
+    from(MAIA, 468, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 468, "sm:max-w-md")
+        .max_w_px(448.0)
+    from(DIALOG, 61, "z-50")
+        .z(50)
+    from(DIALOG, 61, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
+};
+
+static CLOSE_1: Table = rule_table! {
+    from(MAIA, 472, "absolute")
+        .absolute()
+    from(MAIA, 472, "top-4")
+        .top(4.0)
+    from(MAIA, 472, "right-4")
+        .right(4.0)
+};
+
+static HEADER_1: Table = rule_table! {
+    from(MAIA, 476, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 90, "flex")
+        .flex()
+    from(DIALOG, 90, "flex-col")
+        .flex_col()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(MAIA, 480, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 108, "flex")
+        .flex()
+    from(DIALOG, 108, "flex-col-reverse")
+        .flex_col_reverse()
+    from(DIALOG, 108, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 108, "sm:flex-row")
+        .flex_row()
+    from(DIALOG, 108, "sm:justify-end")
+        .justify_end()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(MAIA, 484, "text-base")
+        .text_step(k.text.base)
+    from(MAIA, 484, "leading-none")
+        .leading_none()
+    from(MAIA, 484, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(MAIA, 488, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 488, "text-sm")
+        .text_step(k.text.sm)
+};
 
 /// TODO(prose): shadcn's `dialog` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(MAIA, 468, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 468, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 468, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 468, "grid")
-            .grid()
-            .from(MAIA, 468, "gap-6")
-            .gap(6.0)
-            .from(MAIA, 468, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 468, "p-6")
-            .p(6.0)
-            .from(MAIA, 468, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 468, "sm:max-w-md")
-            .max_w_px(448.0)
-            .from(DIALOG, 61, "z-50")
-            .z(50)
-            .from(DIALOG, 61, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
-    });
-    s.replace(Close, |t, _| {
-        t
-            .from(MAIA, 472, "absolute")
-            .absolute()
-            .from(MAIA, 472, "top-4")
-            .top(4.0)
-            .from(MAIA, 472, "right-4")
-            .right(4.0)
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(MAIA, 476, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 90, "flex")
-            .flex()
-            .from(DIALOG, 90, "flex-col")
-            .flex_col()
-    });
-    s.replace(Footer, |t, _| {
-        t
-            .from(MAIA, 480, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "flex")
-            .flex()
-            .from(DIALOG, 108, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(DIALOG, 108, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "sm:flex-row")
-            .flex_row()
-            .from(DIALOG, 108, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(MAIA, 484, "text-base")
-            .text_step(k.text.base)
-            .from(MAIA, 484, "leading-none")
-            .leading_none()
-            .from(MAIA, 484, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(MAIA, 488, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 488, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -106,81 +115,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(MAIA, 468, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 468, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 468, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 468, "grid")
-            .grid()
-            .from(MAIA, 468, "gap-6")
-            .gap(6.0)
-            .from(MAIA, 468, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 468, "p-6")
-            .p(6.0)
-            .from(MAIA, 468, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 468, "sm:max-w-md")
-            .max_w_px(448.0)
-            .from(DIALOG, 61, "z-50")
-            .z(50)
-            .from(DIALOG, 61, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
-    });
-    s.replace(Close, |t, _| {
-        t
-            .from(MAIA, 472, "absolute")
-            .absolute()
-            .from(MAIA, 472, "top-4")
-            .top(4.0)
-            .from(MAIA, 472, "right-4")
-            .right(4.0)
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(MAIA, 476, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 90, "flex")
-            .flex()
-            .from(DIALOG, 90, "flex-col")
-            .flex_col()
-    });
-    s.replace(Footer, |t, _| {
-        t
-            .from(MAIA, 480, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "flex")
-            .flex()
-            .from(DIALOG, 108, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(DIALOG, 108, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "sm:flex-row")
-            .flex_row()
-            .from(DIALOG, 108, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(MAIA, 484, "text-base")
-            .text_step(k.text.base)
-            .from(MAIA, 484, "leading-none")
-            .leading_none()
-            .from(MAIA, 484, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(MAIA, 488, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 488, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

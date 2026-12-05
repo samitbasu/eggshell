@@ -29,6 +29,7 @@ mod section;
 mod style;
 
 use crate::owned::accordion;
+use crate::rule::k;
 use std::rc::Rc;
 
 use crate::overlay::Shown;
@@ -60,10 +61,10 @@ type ChangeFn<A> = Rc<dyn Fn(&mut A, &egui::Context, Shown)>;
 /// lines between its items with `divide-y`, which, unlike a border, takes no
 /// room, as the separator has always been drawn.
 pub fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: &Style) {
-    sheet.rule(accordion::Part::Root, |t, k| t.divide_y(1.0, k.border));
+    sheet.rule(accordion::Part::Root, |t| t.divide_y(1.0, k::border));
     let (gap, nudge) = (style.header.gap, style.nudge);
-    sheet.rule(accordion::Part::Trigger, move |t, _| t.gap_px(gap));
-    sheet.rule(accordion::Part::TriggerIcon, move |t, _| {
+    sheet.rule(accordion::Part::Trigger, move |t| t.gap_px(gap));
+    sheet.rule(accordion::Part::TriggerIcon, move |t| {
         t.mt_px(nudge).mb_px(-nudge)
     });
 }
@@ -99,55 +100,58 @@ impl crate::sheet::Part for CollapsiblePart {
 /// and `rounded-2xl`, `style-maia.css` 150 and 194, `style-luma.css` 72 and
 /// 116, `style-rhea.css` 72 and 116; in Mira the
 /// 24 pt button is `icon-sm`, the base's `rounded-md`, `style-mira.css` 150
-/// and 190), its state changes over `transition`,
+/// and 190; square in Sera, `style-sera.css` 146), its state changes over
+/// `transition`,
 /// the accent under the pointer, the focus ring with a `ring` border, faded
 /// to half while disabled; a 16 pt chevron in `muted-foreground`. A section
 /// header's face icon is `size-4`, as the accordion's chevron is.
 pub(crate) fn write_collapsible_exceptions(
     sheet: &mut crate::sheet::Sheet,
     transition: std::time::Duration,
+    style: crate::theme::ShadcnStyle,
 ) {
     use crate::sheet::When;
     use crate::theme::ShadcnStyle;
-    sheet.rule(CollapsiblePart::Trigger, move |t, k| {
-        let radius = match k.style {
-            #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => f32::from(k.radius_md()),
-            #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => f32::from(k.radius_md()),
-            #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => k.radius.xl4(),
-            #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => 0.0,
-            #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => f32::from(k.radius_md()),
-            #[cfg(feature = "style-luma")]
-            ShadcnStyle::Luma => k.radius.xl4(),
-            #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => k.radius.xl2(),
-        };
-        let (ring, accent, focus_border) = (k.focus(), k.accent, k.ring);
+    let radius = match style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => k::radius.md().corner(),
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => k::radius.md().corner(),
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => k::radius.xl4(),
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => crate::rule::Value::from(0.0),
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => k::radius.md().corner(),
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => k::radius.xl4(),
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => crate::rule::Value::from(0.0),
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => k::radius.xl2(),
+    };
+    sheet.rule(CollapsiblePart::Trigger, |t| {
         t.size_px(24.0)
             .rounded_px(radius)
             .transition(transition)
             .border(1.0)
             .border_color(Color32::TRANSPARENT)
-            .hover(move |paint| paint.bg(accent))
-            .focus(move |paint| {
+            .hover(|paint| paint.bg(k::accent))
+            .focus(|paint| {
                 paint
-                    .ring(ring.width, ring.color)
-                    .border_color(focus_border)
+                    .ring(k::focus.width, k::focus.color)
+                    .border_color(k::ring)
             })
     });
     sheet.rule_when(
         CollapsiblePart::Trigger,
         When::always().aria(crate::Aria::Disabled),
-        |t, _| t.opacity(crate::Opacity::new(0.5)),
+        |t| t.opacity(crate::Opacity::new(0.5)),
     );
-    sheet.rule(CollapsiblePart::TriggerIcon, |t, k| {
-        t.size_px(16.0).text(k.muted_foreground)
+    sheet.rule(CollapsiblePart::TriggerIcon, |t| {
+        t.size_px(16.0).text(k::muted_foreground)
     });
-    sheet.rule(accordion::Part::Trigger, |t, _| {
+    sheet.rule(accordion::Part::Trigger, |t| {
         t.descendants(crate::Match::glyph(), |glyph| glyph.size(4.0))
     });
 }

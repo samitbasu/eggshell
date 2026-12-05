@@ -6,203 +6,291 @@ use std::time::Duration;
 use egui::Color32;
 use crate::contract::{Size};
 use crate::owned::select;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SELECT: &str = "registry/bases/radix/ui/select.tsx";
+
+static GROUP_1: Table = rule_table! {
+    from(NOVA, 1044, "p-1")
+        .p(1.0)
+};
+
+static TRIGGER_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 1004, "border-input")
+        .border_color(k.input)
+    from(NOVA, 1004, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(NOVA, 1004, "focus-visible:ring-ring/50 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 1004, "gap-1.5")
+        .gap(1.5)
+    from(NOVA, 1004, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 1004, "border")
+        .border(1.0)
+    from(NOVA, 1004, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(NOVA, 1004, "py-2")
+        .py(2.0)
+    from(NOVA, 1004, "pr-2")
+        .pr(2.0)
+    from(NOVA, 1004, "pl-2.5")
+        .pl(2.5)
+    from(NOVA, 1004, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 1004, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(NOVA, 1004, "select-none")
+        .select_none()
+    from(NOVA, 1004, "*:data-[slot=select-value]:flex")
+        .children(Match::any().with_slot("select-value"), |t| t.flex())
+    from(NOVA, 1004, "*:data-[slot=select-value]:gap-1.5")
+        .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
+    from(NOVA, 1004, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(SELECT, 47, "flex")
+        .flex()
+    from(SELECT, 47, "w-fit")
+        .w_fit()
+    from(SELECT, 47, "items-center")
+        .items_center()
+    from(SELECT, 47, "justify-between")
+        .justify_between()
+    from(SELECT, 47, "whitespace-nowrap")
+        .whitespace_nowrap()
+    // registry/bases/radix/ui/select.tsx:47  outline-none: nothing to do
+    from(SELECT, 47, "*:data-[slot=select-value]:line-clamp-1")
+        .children(Match::any().with_slot("select-value"), |t| t.line_clamp(1))
+    from(SELECT, 47, "*:data-[slot=select-value]:flex")
+        .children(Match::any().with_slot("select-value"), |t| t.flex())
+    from(SELECT, 47, "*:data-[slot=select-value]:items-center")
+        .children(Match::any().with_slot("select-value"), |t| t.items_center())
+    from(SELECT, 47, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(SELECT, 47, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static TRIGGER_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 1004, "border-input")
+        .border_color(k.input)
+    from(NOVA, 1004, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(NOVA, 1004, "focus-visible:ring-ring/50 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 1004, "gap-1.5")
+        .gap(1.5)
+    from(NOVA, 1004, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 1004, "border")
+        .border(1.0)
+    from(NOVA, 1004, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(NOVA, 1004, "py-2")
+        .py(2.0)
+    from(NOVA, 1004, "pr-2")
+        .pr(2.0)
+    from(NOVA, 1004, "pl-2.5")
+        .pl(2.5)
+    from(NOVA, 1004, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 1004, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(NOVA, 1004, "select-none")
+        .select_none()
+    from(NOVA, 1004, "*:data-[slot=select-value]:flex")
+        .children(Match::any().with_slot("select-value"), |t| t.flex())
+    from(NOVA, 1004, "*:data-[slot=select-value]:gap-1.5")
+        .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
+    from(NOVA, 1004, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(SELECT, 47, "flex")
+        .flex()
+    from(SELECT, 47, "w-fit")
+        .w_fit()
+    from(SELECT, 47, "items-center")
+        .items_center()
+    from(SELECT, 47, "justify-between")
+        .justify_between()
+    from(SELECT, 47, "whitespace-nowrap")
+        .whitespace_nowrap()
+    // registry/bases/radix/ui/select.tsx:47  outline-none: nothing to do
+    from(SELECT, 47, "*:data-[slot=select-value]:line-clamp-1")
+        .children(Match::any().with_slot("select-value"), |t| t.line_clamp(1))
+    from(SELECT, 47, "*:data-[slot=select-value]:flex")
+        .children(Match::any().with_slot("select-value"), |t| t.flex())
+    from(SELECT, 47, "*:data-[slot=select-value]:items-center")
+        .children(Match::any().with_slot("select-value"), |t| t.items_center())
+    from(SELECT, 47, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(SELECT, 47, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+    from(NOVA, 1004, "dark:bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(NOVA, 1004, "dark:hover:bg-input/50")
+        .hover(|p| p.bg(k.input.gamma_multiply(0.5)))
+};
+
+static TRIGGER_2: Table = rule_table! {
+    from(NOVA, 1004, "data-placeholder:text-muted-foreground")
+        .text(k.muted_foreground)
+};
+
+static TRIGGER_3_LIGHT: Table = rule_table! {
+    from(NOVA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
+        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(NOVA, 1004, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+};
+
+static TRIGGER_3_DARK: Table = rule_table! {
+    from(NOVA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
+        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(NOVA, 1004, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(NOVA, 1004, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static TRIGGER_4: Table = rule_table! {
+    from(NOVA, 1004, "data-[size=default]:h-8")
+        .h(8.0)
+};
+
+static TRIGGER_5: Table = rule_table! {
+    from(NOVA, 1004, "data-[size=sm]:h-7")
+        .h(7.0)
+    from(NOVA, 1004, "data-[size=sm]:rounded-[min(var(--radius-md),10px)]")
+        .rounded_px(k.radius.md().min(10.0))
+};
+
+static TRIGGER_6: Table = rule_table! {
+    from(SELECT, 47, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static TRIGGER_ICON_1: Table = rule_table! {
+    from(NOVA, 1016, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(NOVA, 1016, "size-4")
+        .size(4.0)
+    from(SELECT, 60, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(NOVA, 1020, "bg-popover")
+        .bg(k.popover)
+    from(NOVA, 1020, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(NOVA, 1020, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 1020, "min-w-36")
+        .min_w(36.0)
+    from(NOVA, 1020, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 1020, "shadow-md")
+        .shadow(k.shadow_md)
+    from(SELECT, 80, "relative")
+        .relative()
+    from(SELECT, 80, "z-50")
+        .z(50)
+    from(SELECT, 80, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(NOVA, 1032, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(NOVA, 1032, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(NOVA, 1032, "gap-1.5")
+        .gap(1.5)
+    from(NOVA, 1032, "rounded-md")
+        .rounded_px(k.radius.md())
+    from(NOVA, 1032, "py-1")
+        .py(1.0)
+    from(NOVA, 1032, "pr-8")
+        .pr(8.0)
+    from(NOVA, 1032, "pl-1.5")
+        .pl(1.5)
+    from(NOVA, 1032, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 1032, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(SELECT, 127, "relative")
+        .relative()
+    from(SELECT, 127, "flex")
+        .flex()
+    from(SELECT, 127, "w-full")
+        .w_full()
+    from(SELECT, 127, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/select.tsx:127  outline-hidden: nothing to do
+    from(SELECT, 127, "select-none")
+        .select_none()
+    from(SELECT, 127, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(SELECT, 127, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2: Table = rule_table! {
+    from(SELECT, 127, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(SELECT, 127, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(NOVA, 1040, "pointer-events-none")
+        .pointer_events_none()
+    from(NOVA, 1040, "absolute")
+        .absolute()
+    from(NOVA, 1040, "right-2")
+        .right(2.0)
+    from(NOVA, 1040, "flex")
+        .flex()
+    from(NOVA, 1040, "size-4")
+        .size(4.0)
+    from(NOVA, 1040, "items-center")
+        .items_center()
+    from(NOVA, 1040, "justify-center")
+        .justify_center()
+};
+
+static ITEM_INDICATOR_ICON_1: Table = rule_table! {
+    from(SELECT, 140, "pointer-events-none")
+        .pointer_events_none()
+};
 
 /// TODO(prose): shadcn's `select` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
-    s.replace(Group, |t, _| {
-        t
-            .from(NOVA, 1044, "p-1")
-            .p(1.0)
-    });
-    s.replace(Trigger, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1004, "border-input")
-            .border_color(k.input)
-            .from(NOVA, 1004, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(NOVA, 1004, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 1004, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 1004, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 1004, "border")
-            .border(1.0)
-            .from(NOVA, 1004, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(NOVA, 1004, "py-2")
-            .py(2.0)
-            .from(NOVA, 1004, "pr-2")
-            .pr(2.0)
-            .from(NOVA, 1004, "pl-2.5")
-            .pl(2.5)
-            .from(NOVA, 1004, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 1004, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(NOVA, 1004, "select-none")
-            .select_none()
-            .from(NOVA, 1004, "*:data-[slot=select-value]:flex")
-            .children(Match::any().with_slot("select-value"), |t| t.flex())
-            .from(NOVA, 1004, "*:data-[slot=select-value]:gap-1.5")
-            .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
-            .from(NOVA, 1004, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(SELECT, 47, "flex")
-            .flex()
-            .from(SELECT, 47, "w-fit")
-            .w_fit()
-            .from(SELECT, 47, "items-center")
-            .items_center()
-            .from(SELECT, 47, "justify-between")
-            .justify_between()
-            .from(SELECT, 47, "whitespace-nowrap")
-            .whitespace_nowrap()
-        // registry/bases/radix/ui/select.tsx:47  outline-none: nothing to do
-            .from(SELECT, 47, "*:data-[slot=select-value]:line-clamp-1")
-            .children(Match::any().with_slot("select-value"), |t| t.line_clamp(1))
-            .from(SELECT, 47, "*:data-[slot=select-value]:flex")
-            .children(Match::any().with_slot("select-value"), |t| t.flex())
-            .from(SELECT, 47, "*:data-[slot=select-value]:items-center")
-            .children(Match::any().with_slot("select-value"), |t| t.items_center())
-            .from(SELECT, 47, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(SELECT, 47, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Trigger, When::always().attr("placeholder", "true"), |t, k| {
-        t
-            .from(NOVA, 1004, "data-placeholder:text-muted-foreground")
-            .text(k.muted_foreground)
-    });
-    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(NOVA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-            .ring(3.0, k.destructive.gamma_multiply(0.2))
-            .from(NOVA, 1004, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-    });
-    s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
-        t
-            .from(NOVA, 1004, "data-[size=default]:h-8")
-            .h(8.0)
-    });
-    s.rule_when(Trigger, When::always().size(Size("sm")), |t, k| {
-        t
-            .from(NOVA, 1004, "data-[size=sm]:h-7")
-            .h(7.0)
-            .from(NOVA, 1004, "data-[size=sm]:rounded-[min(var(--radius-md),10px)]")
-            .rounded_px(k.radius.md().min(10.0))
-    });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SELECT, 47, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(TriggerIcon, |t, k| {
-        t
-            .from(NOVA, 1016, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 1016, "size-4")
-            .size(4.0)
-            .from(SELECT, 60, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(Content, |t, k| {
-        t
-            .from(NOVA, 1020, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 1020, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 1020, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 1020, "min-w-36")
-            .min_w(36.0)
-            .from(NOVA, 1020, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 1020, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(SELECT, 80, "relative")
-            .relative()
-            .from(SELECT, 80, "z-50")
-            .z(50)
-            .from(SELECT, 80, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(NOVA, 1032, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(NOVA, 1032, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(NOVA, 1032, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 1032, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(NOVA, 1032, "py-1")
-            .py(1.0)
-            .from(NOVA, 1032, "pr-8")
-            .pr(8.0)
-            .from(NOVA, 1032, "pl-1.5")
-            .pl(1.5)
-            .from(NOVA, 1032, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 1032, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(SELECT, 127, "relative")
-            .relative()
-            .from(SELECT, 127, "flex")
-            .flex()
-            .from(SELECT, 127, "w-full")
-            .w_full()
-            .from(SELECT, 127, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/select.tsx:127  outline-hidden: nothing to do
-            .from(SELECT, 127, "select-none")
-            .select_none()
-            .from(SELECT, 127, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(SELECT, 127, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SELECT, 127, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(SELECT, 127, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(NOVA, 1040, "pointer-events-none")
-            .pointer_events_none()
-            .from(NOVA, 1040, "absolute")
-            .absolute()
-            .from(NOVA, 1040, "right-2")
-            .right(2.0)
-            .from(NOVA, 1040, "flex")
-            .flex()
-            .from(NOVA, 1040, "size-4")
-            .size(4.0)
-            .from(NOVA, 1040, "items-center")
-            .items_center()
-            .from(NOVA, 1040, "justify-center")
-            .justify_center()
-    });
-    s.replace(ItemIndicatorIcon, |t, _| {
-        t
-            .from(SELECT, 140, "pointer-events-none")
-            .pointer_events_none()
-    });
+    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_LIGHT);
+    s.set_static(Trigger, When::always().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, When::always().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_LIGHT);
+    s.set_static(Trigger, When::always().size(Size("default")), Replace::Keep, &TRIGGER_4);
+    s.set_static(Trigger, When::always().size(Size("sm")), Replace::Keep, &TRIGGER_5);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -226,199 +314,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `select` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
-    s.replace(Group, |t, _| {
-        t
-            .from(NOVA, 1044, "p-1")
-            .p(1.0)
-    });
-    s.replace(Trigger, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1004, "border-input")
-            .border_color(k.input)
-            .from(NOVA, 1004, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(NOVA, 1004, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 1004, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 1004, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 1004, "border")
-            .border(1.0)
-            .from(NOVA, 1004, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(NOVA, 1004, "py-2")
-            .py(2.0)
-            .from(NOVA, 1004, "pr-2")
-            .pr(2.0)
-            .from(NOVA, 1004, "pl-2.5")
-            .pl(2.5)
-            .from(NOVA, 1004, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 1004, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(NOVA, 1004, "select-none")
-            .select_none()
-            .from(NOVA, 1004, "*:data-[slot=select-value]:flex")
-            .children(Match::any().with_slot("select-value"), |t| t.flex())
-            .from(NOVA, 1004, "*:data-[slot=select-value]:gap-1.5")
-            .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
-            .from(NOVA, 1004, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(SELECT, 47, "flex")
-            .flex()
-            .from(SELECT, 47, "w-fit")
-            .w_fit()
-            .from(SELECT, 47, "items-center")
-            .items_center()
-            .from(SELECT, 47, "justify-between")
-            .justify_between()
-            .from(SELECT, 47, "whitespace-nowrap")
-            .whitespace_nowrap()
-        // registry/bases/radix/ui/select.tsx:47  outline-none: nothing to do
-            .from(SELECT, 47, "*:data-[slot=select-value]:line-clamp-1")
-            .children(Match::any().with_slot("select-value"), |t| t.line_clamp(1))
-            .from(SELECT, 47, "*:data-[slot=select-value]:flex")
-            .children(Match::any().with_slot("select-value"), |t| t.flex())
-            .from(SELECT, 47, "*:data-[slot=select-value]:items-center")
-            .children(Match::any().with_slot("select-value"), |t| t.items_center())
-            .from(SELECT, 47, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(SELECT, 47, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-            .from(NOVA, 1004, "dark:bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(NOVA, 1004, "dark:hover:bg-input/50")
-            .hover(|p| p.bg(k.input.gamma_multiply(0.5)))
-    });
-    s.rule_when(Trigger, When::always().attr("placeholder", "true"), |t, k| {
-        t
-            .from(NOVA, 1004, "data-placeholder:text-muted-foreground")
-            .text(k.muted_foreground)
-    });
-    s.rule_when(Trigger, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(NOVA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-            .ring(3.0, k.destructive.gamma_multiply(0.4))
-            .from(NOVA, 1004, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(NOVA, 1004, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when(Trigger, When::always().size(Size("default")), |t, _| {
-        t
-            .from(NOVA, 1004, "data-[size=default]:h-8")
-            .h(8.0)
-    });
-    s.rule_when(Trigger, When::always().size(Size("sm")), |t, k| {
-        t
-            .from(NOVA, 1004, "data-[size=sm]:h-7")
-            .h(7.0)
-            .from(NOVA, 1004, "data-[size=sm]:rounded-[min(var(--radius-md),10px)]")
-            .rounded_px(k.radius.md().min(10.0))
-    });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SELECT, 47, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(TriggerIcon, |t, k| {
-        t
-            .from(NOVA, 1016, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 1016, "size-4")
-            .size(4.0)
-            .from(SELECT, 60, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(Content, |t, k| {
-        t
-            .from(NOVA, 1020, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 1020, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 1020, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 1020, "min-w-36")
-            .min_w(36.0)
-            .from(NOVA, 1020, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 1020, "shadow-md")
-            .shadow(k.shadow_md)
-            .from(SELECT, 80, "relative")
-            .relative()
-            .from(SELECT, 80, "z-50")
-            .z(50)
-            .from(SELECT, 80, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(NOVA, 1032, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(NOVA, 1032, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(NOVA, 1032, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 1032, "rounded-md")
-            .rounded_px(k.radius.md())
-            .from(NOVA, 1032, "py-1")
-            .py(1.0)
-            .from(NOVA, 1032, "pr-8")
-            .pr(8.0)
-            .from(NOVA, 1032, "pl-1.5")
-            .pl(1.5)
-            .from(NOVA, 1032, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 1032, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(SELECT, 127, "relative")
-            .relative()
-            .from(SELECT, 127, "flex")
-            .flex()
-            .from(SELECT, 127, "w-full")
-            .w_full()
-            .from(SELECT, 127, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/select.tsx:127  outline-hidden: nothing to do
-            .from(SELECT, 127, "select-none")
-            .select_none()
-            .from(SELECT, 127, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(SELECT, 127, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SELECT, 127, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(SELECT, 127, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(NOVA, 1040, "pointer-events-none")
-            .pointer_events_none()
-            .from(NOVA, 1040, "absolute")
-            .absolute()
-            .from(NOVA, 1040, "right-2")
-            .right(2.0)
-            .from(NOVA, 1040, "flex")
-            .flex()
-            .from(NOVA, 1040, "size-4")
-            .size(4.0)
-            .from(NOVA, 1040, "items-center")
-            .items_center()
-            .from(NOVA, 1040, "justify-center")
-            .justify_center()
-    });
-    s.replace(ItemIndicatorIcon, |t, _| {
-        t
-            .from(SELECT, 140, "pointer-events-none")
-            .pointer_events_none()
-    });
+    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_DARK);
+    s.set_static(Trigger, When::always().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, When::always().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_DARK);
+    s.set_static(Trigger, When::always().size(Size("default")), Replace::Keep, &TRIGGER_4);
+    s.set_static(Trigger, When::always().size(Size("sm")), Replace::Keep, &TRIGGER_5);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)

@@ -159,7 +159,7 @@ impl Tw {
 }
 
 /// What a node is, for [`Match`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Kind {
     Glyph,
     Text,
@@ -184,7 +184,7 @@ impl Kind {
 /// use eggshell_ui::{Match, tw};
 /// let rule = tw().descendants(Match::slot("icon").attr("side", "start"), |t| t.size(4.0));
 /// ```
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Match {
     kind: Option<Kind>,
     slot: Option<&'static str>,
@@ -481,42 +481,6 @@ impl Rules {
 }
 
 impl Tw {
-    /// TODO(prose): names the node, as `data-slot`.
-    ///
-    /// ```
-    /// use eggshell_ui::tw;
-    /// let group = tw().slot("input-group");
-    /// ```
-    #[must_use]
-    pub fn slot(mut self, slot: &'static str) -> Self {
-        self.ruled().facts.slot(slot);
-        self
-    }
-
-    /// TODO(prose): an attribute the node says of itself, as `data-*`.
-    ///
-    /// ```
-    /// use eggshell_ui::tw;
-    /// let small = tw().attr("size", "sm");
-    /// ```
-    #[must_use]
-    pub fn attr(mut self, name: &'static str, value: &'static str) -> Self {
-        self.ruled().facts.attr(name, value);
-        self
-    }
-
-    /// TODO(prose): an ARIA state the node says of itself.
-    ///
-    /// ```
-    /// use eggshell_ui::{Aria, tw};
-    /// let invalid = tw().aria(Aria::Invalid);
-    /// ```
-    #[must_use]
-    pub fn aria(mut self, state: Aria) -> Self {
-        self.ruled().facts.aria(state);
-        self
-    }
-
     /// TODO(prose): `body`'s classes for the nodes under this one that
     /// `when` matches, at any depth: Tailwind's `[&_svg]:size-4`. The
     /// node's own classes win over them property by property.
@@ -574,14 +538,6 @@ impl Tw {
         self
     }
 
-    /// TODO(prose): makes the rule it ends win over the classes of the nodes
-    /// it applies to, as Tailwind's `!`.
-    #[must_use]
-    pub fn important(mut self) -> Self {
-        self.ruled().important = true;
-        self
-    }
-
     /// Classes that say nothing, over the classes `sheet` gives a node: what
     /// is merged into them goes over `sheet`, and the rules of the containers
     /// above go between.
@@ -630,6 +586,64 @@ impl Tw {
     fn ruled(&mut self) -> &mut Ruled {
         self.rules.get_or_insert_with(Box::default)
     }
+}
+
+/// The facts setters, on [`Tw`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! facts_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        methods {
+    /// TODO(prose): names the node, as `data-slot`.
+    ///
+    /// ```
+    /// use eggshell_ui::tw;
+    /// let group = tw().slot("input-group");
+    /// ```
+    #[must_use]
+    pub fn slot(mut self, slot: &'static str) -> Self as Slot([&'static str]) {
+        self.ruled().facts.slot(slot);
+        self
+    }
+
+    /// TODO(prose): an attribute the node says of itself, as `data-*`.
+    ///
+    /// ```
+    /// use eggshell_ui::tw;
+    /// let small = tw().attr("size", "sm");
+    /// ```
+    #[must_use]
+    pub fn attr(mut self, name: &'static str, value: &'static str) -> Self as Attr([&'static str], [&'static str]) {
+        self.ruled().facts.attr(name, value);
+        self
+    }
+
+    /// TODO(prose): an ARIA state the node says of itself.
+    ///
+    /// ```
+    /// use eggshell_ui::{Aria, tw};
+    /// let invalid = tw().aria(Aria::Invalid);
+    /// ```
+    #[must_use]
+    pub fn aria(mut self, state: Aria) -> Self as Aria([Aria]) {
+        self.ruled().facts.aria(state);
+        self
+    }
+
+    /// TODO(prose): makes the rule it ends win over the classes of the nodes
+    /// it applies to, as Tailwind's `!`.
+    #[must_use]
+    pub fn important(mut self) -> Self as Important() {
+        self.ruled().important = true;
+        self
+    }
+        }
+    } };
+}
+
+pub(crate) use facts_table;
+
+impl Tw {
+    facts_table!(super::table::tw_setters);
 }
 
 #[cfg(test)]

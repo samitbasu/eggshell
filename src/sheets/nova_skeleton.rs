@@ -2,32 +2,29 @@
 //! (`registry/bases/radix/ui/skeleton.tsx`, `registry/styles/style-nova.css`). Do not edit.
 
 use crate::owned::skeleton;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+
+static ROOT_1: Table = rule_table! {
+    from(NOVA, 1224, "bg-muted")
+        .bg(k.muted)
+    from(NOVA, 1224, "rounded-md")
+        .rounded_px(k.radius.md())
+};
 
 /// TODO(prose): shadcn's `skeleton` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(NOVA, 1224, "bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 1224, "rounded-md")
-            .rounded_px(k.radius.md())
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }
 
 /// TODO(prose): shadcn's `skeleton` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(NOVA, 1224, "bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 1224, "rounded-md")
-            .rounded_px(k.radius.md())
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }

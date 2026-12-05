@@ -4,256 +4,330 @@
 use std::time::Duration;
 
 use crate::owned::command;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Tracking};
 
+#[cfg(debug_assertions)]
 const COMMAND: &str = "registry/bases/radix/ui/command.tsx";
+#[cfg(debug_assertions)]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static INPUT_GROUP_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 1395, "border-input")
+        .border_color(k.input)
+    from(MAIA, 1395, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px]")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
+    from(MAIA, 1395, "h-9")
+        .h(9.0)
+    from(MAIA, 1395, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 1395, "border")
+        .border(1.0)
+    from(MAIA, 1395, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(MAIA, 370, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 370, "h-9")
+        .h(9.0)
+};
+
+static INPUT_GROUP_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 1395, "border-input")
+        .border_color(k.input)
+    from(MAIA, 1395, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px] dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
+    from(MAIA, 1395, "h-9")
+        .h(9.0)
+    from(MAIA, 1395, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 1395, "border")
+        .border(1.0)
+    from(MAIA, 1395, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
+        .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
+        .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
+        .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
+    from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
+        .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
+    from(INPUT_GROUP, 17, "relative")
+        .relative()
+    from(INPUT_GROUP, 17, "flex")
+        .flex()
+    from(INPUT_GROUP, 17, "w-full")
+        .w_full()
+    from(INPUT_GROUP, 17, "min-w-0")
+        .min_w_0()
+    from(INPUT_GROUP, 17, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
+    from(MAIA, 370, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 370, "h-9")
+        .h(9.0)
+};
+
+static ROOT_1: Table = rule_table! {
+    from(MAIA, 358, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 358, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 358, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 358, "p-1")
+        .p(1.0)
+    from(COMMAND, 28, "flex")
+        .flex()
+    from(COMMAND, 28, "size-full")
+        .size_full()
+    from(COMMAND, 28, "flex-col")
+        .flex_col()
+    from(COMMAND, 28, "overflow-hidden")
+        .overflow_hidden()
+};
+
+static DIALOG_1: Table = rule_table! {
+    from(MAIA, 362, "rounded-4xl!")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 362, "p-0")
+        .p(0.0)
+    from(COMMAND, 57, "overflow-hidden")
+        .overflow_hidden()
+    from(COMMAND, 57, "p-0")
+        .p(0.0)
+};
+
+static INPUT_WRAPPER_1: Table = rule_table! {
+    from(MAIA, 366, "p-1")
+        .p(1.0)
+    from(MAIA, 366, "pb-0")
+        .pb(0.0)
+};
+
+static INPUT_1: Table = rule_table! {
+    from(MAIA, 378, "w-full")
+        .w_full()
+    from(MAIA, 378, "text-sm")
+        .text_step(k.text.sm)
+    // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
+};
+
+static INPUT_2: Table = rule_table! {
+    from(COMMAND, 78, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static INPUT_ICON_1: Table = rule_table! {
+    from(MAIA, 374, "size-4")
+        .size(4.0)
+    from(MAIA, 374, "shrink-0")
+        .shrink_0()
+    from(MAIA, 374, "opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static LIST_1: Table = rule_table! {
+    from(MAIA, 382, "no-scrollbar")
+        .scrollbar_none()
+    from(MAIA, 382, "max-h-72")
+        .max_h(72.0)
+    // registry/styles/style-maia.css:382  outline-none: nothing to do
+    from(COMMAND, 106, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static LIST_2: Table = rule_table! {
+    from(MAIA, 390, "text-foreground")
+        .text(k.foreground)
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+    from(MAIA, 390, "overflow-hidden")
+        .overflow_hidden()
+    from(MAIA, 390, "p-1")
+        .p(1.0)
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:px-3")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
+};
+
+static EMPTY_1: Table = rule_table! {
+    from(MAIA, 386, "py-6")
+        .py(6.0)
+    from(MAIA, 386, "text-center")
+        .text_center()
+    from(MAIA, 386, "text-sm")
+        .text_step(k.text.sm)
+};
+
+static GROUP_1: Table = rule_table! {
+    from(MAIA, 390, "text-foreground")
+        .text(k.foreground)
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+    from(MAIA, 390, "overflow-hidden")
+        .overflow_hidden()
+    from(MAIA, 390, "p-1")
+        .p(1.0)
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:px-3")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+    from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
+};
+
+static SEPARATOR_1: Table = rule_table! {
+    from(MAIA, 394, "bg-border/50")
+        .bg(k.border.gamma_multiply(0.5))
+    from(MAIA, 394, "my-1")
+        .my(1.0)
+    from(MAIA, 394, "h-px")
+        .h(0.25)
+};
+
+static ITEM_1: Table = rule_table! {
+    from(MAIA, 398, "data-selected:bg-muted")
+        .highlighted(|p| p.bg(k.muted))
+    from(MAIA, 398, "data-selected:text-foreground")
+        .highlighted(|p| p.text(k.foreground))
+    from(MAIA, 398, "relative")
+        .relative()
+    from(MAIA, 398, "flex")
+        .flex()
+    from(MAIA, 398, "items-center")
+        .items_center()
+    from(MAIA, 398, "gap-2")
+        .gap(2.0)
+    from(MAIA, 398, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(MAIA, 398, "px-3")
+        .px(3.0)
+    from(MAIA, 398, "py-2")
+        .py(2.0)
+    from(MAIA, 398, "text-sm")
+        .text_step(k.text.sm)
+    // registry/styles/style-maia.css:398  outline-hidden: nothing to do
+    from(MAIA, 398, "select-none")
+        .select_none()
+    from(MAIA, 398, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(COMMAND, 162, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(COMMAND, 162, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2: Table = rule_table! {
+    from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
+        .pointer_events_none()
+    from(COMMAND, 162, "data-[disabled=true]:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(COMMAND, 174, "ml-auto")
+        .ml_auto()
+    from(COMMAND, 174, "opacity-0")
+        .opacity(Opacity::new(0.0))
+};
+
+static ITEM_INDICATOR_2: Table = rule_table! {
+    from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
+        .opacity(Opacity::new(1.0))
+};
+
+static SHORTCUT_1: Table = rule_table! {
+    from(MAIA, 406, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 406, "ml-auto")
+        .ml_auto()
+    from(MAIA, 406, "text-xs")
+        .text_step(k.text.xs)
+    from(MAIA, 406, "tracking-widest")
+        .tracking(Tracking::em(0.1))
+};
 
 /// TODO(prose): shadcn's `command` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
-    s.replace(InputGroup, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 1395, "border-input")
-            .border_color(k.input)
-            .from(MAIA, 1395, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px]")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
-            .from(MAIA, 1395, "h-9")
-            .h(9.0)
-            .from(MAIA, 1395, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1395, "border")
-            .border(1.0)
-            .from(MAIA, 1395, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(MAIA, 370, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 370, "h-9")
-            .h(9.0)
-    });
-    s.replace(Root, |t, k| {
-        t
-            .from(MAIA, 358, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 358, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 358, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 358, "p-1")
-            .p(1.0)
-            .from(COMMAND, 28, "flex")
-            .flex()
-            .from(COMMAND, 28, "size-full")
-            .size_full()
-            .from(COMMAND, 28, "flex-col")
-            .flex_col()
-            .from(COMMAND, 28, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.rule(Dialog, |t, k| {
-        t
-            .from(MAIA, 362, "rounded-4xl!")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 362, "p-0")
-            .p(0.0)
-            .from(COMMAND, 57, "overflow-hidden")
-            .overflow_hidden()
-            .from(COMMAND, 57, "p-0")
-            .p(0.0)
-    });
-    s.replace(InputWrapper, |t, _| {
-        t
-            .from(MAIA, 366, "p-1")
-            .p(1.0)
-            .from(MAIA, 366, "pb-0")
-            .pb(0.0)
-    });
-    s.replace(Input, |t, k| {
-        t
-            .from(MAIA, 378, "w-full")
-            .w_full()
-            .from(MAIA, 378, "text-sm")
-            .text_step(k.text.sm)
-        // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
-    });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMMAND, 78, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(InputIcon, |t, _| {
-        t
-            .from(MAIA, 374, "size-4")
-            .size(4.0)
-            .from(MAIA, 374, "shrink-0")
-            .shrink_0()
-            .from(MAIA, 374, "opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(List, |t, _| {
-        t
-            .from(MAIA, 382, "no-scrollbar")
-            .scrollbar_none()
-            .from(MAIA, 382, "max-h-72")
-            .max_h(72.0)
-        // registry/styles/style-maia.css:382  outline-none: nothing to do
-            .from(COMMAND, 106, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.rule(List, |t, k| {
-        t
-            .from(MAIA, 390, "text-foreground")
-            .text(k.foreground)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(MAIA, 390, "overflow-hidden")
-            .overflow_hidden()
-            .from(MAIA, 390, "p-1")
-            .p(1.0)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
-    });
-    s.replace(Empty, |t, k| {
-        t
-            .from(MAIA, 386, "py-6")
-            .py(6.0)
-            .from(MAIA, 386, "text-center")
-            .text_center()
-            .from(MAIA, 386, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace(Group, |t, k| {
-        t
-            .from(MAIA, 390, "text-foreground")
-            .text(k.foreground)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(MAIA, 390, "overflow-hidden")
-            .overflow_hidden()
-            .from(MAIA, 390, "p-1")
-            .p(1.0)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
-    });
-    s.replace(Separator, |t, k| {
-        t
-            .from(MAIA, 394, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(MAIA, 394, "my-1")
-            .my(1.0)
-            .from(MAIA, 394, "h-px")
-            .h(0.25)
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(MAIA, 398, "data-selected:bg-muted")
-            .highlighted(|p| p.bg(k.muted))
-            .from(MAIA, 398, "data-selected:text-foreground")
-            .highlighted(|p| p.text(k.foreground))
-            .from(MAIA, 398, "relative")
-            .relative()
-            .from(MAIA, 398, "flex")
-            .flex()
-            .from(MAIA, 398, "items-center")
-            .items_center()
-            .from(MAIA, 398, "gap-2")
-            .gap(2.0)
-            .from(MAIA, 398, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(MAIA, 398, "px-3")
-            .px(3.0)
-            .from(MAIA, 398, "py-2")
-            .py(2.0)
-            .from(MAIA, 398, "text-sm")
-            .text_step(k.text.sm)
-        // registry/styles/style-maia.css:398  outline-hidden: nothing to do
-            .from(MAIA, 398, "select-none")
-            .select_none()
-            .from(MAIA, 398, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(COMMAND, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMMAND, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().attr("disabled", "true"), |t, _| {
-        t
-            .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
-            .pointer_events_none()
-            .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(COMMAND, 174, "ml-auto")
-            .ml_auto()
-            .from(COMMAND, 174, "opacity-0")
-            .opacity(Opacity::new(0.0))
-    });
-    s.rule_when(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
-        t
-            .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
-            .opacity(Opacity::new(1.0))
-    });
-    s.replace(Shortcut, |t, k| {
-        t
-            .from(MAIA, 406, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 406, "ml-auto")
-            .ml_auto()
-            .from(MAIA, 406, "text-xs")
-            .text_step(k.text.xs)
-            .from(MAIA, 406, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
+    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_LIGHT);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
+    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)
@@ -276,245 +350,23 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `command` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
-    s.replace(InputGroup, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 1395, "border-input")
-            .border_color(k.input)
-            .from(MAIA, 1395, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-            .from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
-            .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px] dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
-            .from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
-            .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
-            .from(MAIA, 1395, "h-9")
-            .h(9.0)
-            .from(MAIA, 1395, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 1395, "border")
-            .border(1.0)
-            .from(MAIA, 1395, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 1395, "has-data-[align=block-end]:rounded-2xl")
-            .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
-            .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
-            .has_child(Match::any().attr("align", "block-end"), |b| b.flex_col())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:h-auto")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.h_auto())
-            .from(MAIA, 1395, "has-[>[data-align=block-start]]:flex-col")
-            .has_child(Match::any().attr("align", "block-start"), |b| b.flex_col())
-            .from(INPUT_GROUP, 17, "relative")
-            .relative()
-            .from(INPUT_GROUP, 17, "flex")
-            .flex()
-            .from(INPUT_GROUP, 17, "w-full")
-            .w_full()
-            .from(INPUT_GROUP, 17, "min-w-0")
-            .min_w_0()
-            .from(INPUT_GROUP, 17, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
-            .from(MAIA, 370, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 370, "h-9")
-            .h(9.0)
-    });
-    s.replace(Root, |t, k| {
-        t
-            .from(MAIA, 358, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 358, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 358, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 358, "p-1")
-            .p(1.0)
-            .from(COMMAND, 28, "flex")
-            .flex()
-            .from(COMMAND, 28, "size-full")
-            .size_full()
-            .from(COMMAND, 28, "flex-col")
-            .flex_col()
-            .from(COMMAND, 28, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.rule(Dialog, |t, k| {
-        t
-            .from(MAIA, 362, "rounded-4xl!")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 362, "p-0")
-            .p(0.0)
-            .from(COMMAND, 57, "overflow-hidden")
-            .overflow_hidden()
-            .from(COMMAND, 57, "p-0")
-            .p(0.0)
-    });
-    s.replace(InputWrapper, |t, _| {
-        t
-            .from(MAIA, 366, "p-1")
-            .p(1.0)
-            .from(MAIA, 366, "pb-0")
-            .pb(0.0)
-    });
-    s.replace(Input, |t, k| {
-        t
-            .from(MAIA, 378, "w-full")
-            .w_full()
-            .from(MAIA, 378, "text-sm")
-            .text_step(k.text.sm)
-        // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
-    });
-    s.rule_when(Input, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(COMMAND, 78, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(InputIcon, |t, _| {
-        t
-            .from(MAIA, 374, "size-4")
-            .size(4.0)
-            .from(MAIA, 374, "shrink-0")
-            .shrink_0()
-            .from(MAIA, 374, "opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(List, |t, _| {
-        t
-            .from(MAIA, 382, "no-scrollbar")
-            .scrollbar_none()
-            .from(MAIA, 382, "max-h-72")
-            .max_h(72.0)
-        // registry/styles/style-maia.css:382  outline-none: nothing to do
-            .from(COMMAND, 106, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.rule(List, |t, k| {
-        t
-            .from(MAIA, 390, "text-foreground")
-            .text(k.foreground)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(MAIA, 390, "overflow-hidden")
-            .overflow_hidden()
-            .from(MAIA, 390, "p-1")
-            .p(1.0)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
-    });
-    s.replace(Empty, |t, k| {
-        t
-            .from(MAIA, 386, "py-6")
-            .py(6.0)
-            .from(MAIA, 386, "text-center")
-            .text_center()
-            .from(MAIA, 386, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace(Group, |t, k| {
-        t
-            .from(MAIA, 390, "text-foreground")
-            .text(k.foreground)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
-            .from(MAIA, 390, "overflow-hidden")
-            .overflow_hidden()
-            .from(MAIA, 390, "p-1")
-            .p(1.0)
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:px-3")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.px(3.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
-            .from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
-            .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
-    });
-    s.replace(Separator, |t, k| {
-        t
-            .from(MAIA, 394, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(MAIA, 394, "my-1")
-            .my(1.0)
-            .from(MAIA, 394, "h-px")
-            .h(0.25)
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(MAIA, 398, "data-selected:bg-muted")
-            .highlighted(|p| p.bg(k.muted))
-            .from(MAIA, 398, "data-selected:text-foreground")
-            .highlighted(|p| p.text(k.foreground))
-            .from(MAIA, 398, "relative")
-            .relative()
-            .from(MAIA, 398, "flex")
-            .flex()
-            .from(MAIA, 398, "items-center")
-            .items_center()
-            .from(MAIA, 398, "gap-2")
-            .gap(2.0)
-            .from(MAIA, 398, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(MAIA, 398, "px-3")
-            .px(3.0)
-            .from(MAIA, 398, "py-2")
-            .py(2.0)
-            .from(MAIA, 398, "text-sm")
-            .text_step(k.text.sm)
-        // registry/styles/style-maia.css:398  outline-hidden: nothing to do
-            .from(MAIA, 398, "select-none")
-            .select_none()
-            .from(MAIA, 398, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(COMMAND, 162, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(COMMAND, 162, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().attr("disabled", "true"), |t, _| {
-        t
-            .from(COMMAND, 162, "data-[disabled=true]:pointer-events-none")
-            .pointer_events_none()
-            .from(COMMAND, 162, "data-[disabled=true]:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(COMMAND, 174, "ml-auto")
-            .ml_auto()
-            .from(COMMAND, 174, "opacity-0")
-            .opacity(Opacity::new(0.0))
-    });
-    s.rule_when(ItemIndicator, When::always().attr("checked", "true"), |t, _| {
-        t
-            .from(COMMAND, 174, "group-data-[checked=true]/command-item:opacity-100")
-            .opacity(Opacity::new(1.0))
-    });
-    s.replace(Shortcut, |t, k| {
-        t
-            .from(MAIA, 406, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 406, "ml-auto")
-            .ml_auto()
-            .from(MAIA, 406, "text-xs")
-            .text_step(k.text.xs)
-            .from(MAIA, 406, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
+    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_DARK);
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
+    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, When::always(), Replace::Below, &LIST_1);
+    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)

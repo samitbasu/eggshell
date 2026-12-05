@@ -10,16 +10,6 @@ use crate::text::{
     UserSelect, Weight, WhiteSpace,
 };
 
-macro_rules! text_flags {
-    ($($name:ident, $doc:literal, |$t:ident| $set:expr;)*) => {$(
-        #[doc = $doc]
-        #[cfg_attr(debug_assertions, track_caller)]
-        pub fn $name(self) -> Self {
-            self.texted(|$t| $set)
-        }
-    )*};
-}
-
 /// The properties `after` sets differently from `before`.
 #[cfg(debug_assertions)]
 fn changed_text(before: &TextClasses, after: &TextClasses) -> Vec<Property> {
@@ -75,10 +65,43 @@ impl Tw {
         }
         self
     }
+}
 
+/// The text setters, on [`Tw`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! text_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        text_flags {
+        font_normal, "`font-normal`.", FontNormal, |t| t.weight = Some(Weight::Normal);
+        font_medium, "`font-medium`.", FontMedium, |t| t.weight = Some(Weight::Medium);
+        font_semibold, "`font-semibold`.", FontSemibold, |t| t.weight = Some(Weight::SemiBold);
+        font_bold, "`font-bold`.", FontBold, |t| t.weight = Some(Weight::Bold);
+        italic, "`italic`.", Italic, |t| t.font_style = Some(FontStyle::Italic);
+        not_italic, "`not-italic`.", NotItalic, |t| t.font_style = Some(FontStyle::Normal);
+        underline, "`underline`.", Underline, |t| t.decoration = Some(TextDecoration::Underline);
+        no_underline, "`no-underline`.", NoUnderline, |t| t.decoration = Some(TextDecoration::None);
+        whitespace_nowrap, "`whitespace-nowrap`.", WhitespaceNowrap, |t| t.white_space = Some(WhiteSpace::NoWrap);
+        whitespace_normal, "`whitespace-normal`.", WhitespaceNormal, |t| t.white_space = Some(WhiteSpace::Normal);
+        text_left, "`text-left`.", TextLeft, |t| t.align = Some(TextAlign::Left);
+        text_center, "`text-center`.", TextCenter, |t| t.align = Some(TextAlign::Center);
+        text_right, "`text-right`.", TextRight, |t| t.align = Some(TextAlign::Right);
+        uppercase, "`uppercase`.", Uppercase, |t| t.case = Some(TextCase::Upper);
+        capitalize, "`capitalize`.", Capitalize, |t| t.case = Some(TextCase::Capitalize);
+        normal_case, "`normal-case`.", NormalCase, |t| t.case = Some(TextCase::Normal);
+        select_text, "`select-text`: selectable even inside a node that senses the pointer.", SelectText, |t| t.select = Some(UserSelect::Text);
+        select_none, "`select-none`.", SelectNone, |t| t.select = Some(UserSelect::None);
+        leading_none, "`leading-none`: a line as tall as the text's size.", LeadingNone, |t| t.leading = Some(1.0);
+        leading_tight, "`leading-tight`: lines 1.25 times the size.", LeadingTight, |t| t.leading = Some(1.25);
+        leading_snug, "`leading-snug`: lines 1.375 times the size.", LeadingSnug, |t| t.leading = Some(1.375);
+        leading_normal, "`leading-normal`: lines 1.5 times the size.", LeadingNormal, |t| t.leading = Some(1.5);
+        leading_relaxed, "`leading-relaxed`: lines 1.625 times the size.", LeadingRelaxed, |t| t.leading = Some(1.625);
+        tabular_nums, "`tabular-nums`: every digit as wide as the widest, so a number's width does not depend on its digits.", TabularNums, |t| t.numerals = Some(Numerals::Tabular);
+        proportional_nums, "`proportional-nums`.", ProportionalNums, |t| t.numerals = Some(Numerals::Proportional);
+        }
+        methods {
     /// The text role: size, line height, family and weight.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn role(self, spec: TextSpec) -> Self {
+    pub fn role(self, spec: TextSpec) -> Self as Role({TextSpec}) {
         self.texted(|t| {
             t.size = Some(spec.size);
             t.line_height = Some(spec.line_height);
@@ -98,85 +121,72 @@ impl Tw {
     ///     b.text(tw().text_size(12.0, 16.0), "Prices include tax.");
     /// }
     /// ```
-    pub fn text_size(self, size: f32, line_height: f32) -> Self {
+    pub fn text_size(self, size: f32, line_height: f32) -> Self as TextSize(Len, Len) {
         self.texted(|t| {
             t.size = Some(size);
             t.line_height = Some(line_height);
         })
     }
 
+    /// `text-[<n>px]`: the font size in points alone, as Tailwind's arbitrary
+    /// `text-[0.625rem]` (10). The line height stays the inherited one.
+    pub fn font_size(self, size: f32) -> Self as FontSize(Len) {
+        self.texted(|t| t.size = Some(size))
+    }
+
     /// TODO(prose): a step of the theme's text scale, its size and line height:
     /// `text-sm` is `text_step(k.text.sm)`.
-    pub fn text_step(self, step: crate::contract::TextSize) -> Self {
+    pub fn text_step(self, step: crate::contract::TextSize) -> Self as TextStep(TextSize) {
         self.text_size(step.size, step.line_height)
     }
 
     /// `font-normal`, `font-medium`, `font-semibold` or `font-bold`.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn font_weight(self, weight: Weight) -> Self {
+    pub fn font_weight(self, weight: Weight) -> Self as FontWeight([Weight]) {
         self.texted(|t| t.weight = Some(weight))
     }
 
     /// `text-<color>`.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn text(self, color: impl Into<Color32>) -> Self {
+    pub fn text(self, color: impl Into<Color32>) -> Self as Text(Color) {
         self.texted(|t| t.color = Some(color.into()))
     }
 
     /// `font-<family>`: the family only, keeping the inherited size.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn font(self, family: FontFamily) -> Self {
+    pub fn font(self, family: FontFamily) -> Self as Font({FontFamily}) {
         self.texted(|t| t.family = Some(family))
     }
 
     /// `tracking-*`.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn tracking(self, tracking: Tracking) -> Self {
+    pub fn tracking(self, tracking: Tracking) -> Self as Tracking([Tracking]) {
         self.texted(|t| t.tracking = Some(tracking))
     }
 
-    text_flags! {
-        font_normal, "`font-normal`.", |t| t.weight = Some(Weight::Normal);
-        font_medium, "`font-medium`.", |t| t.weight = Some(Weight::Medium);
-        font_semibold, "`font-semibold`.", |t| t.weight = Some(Weight::SemiBold);
-        font_bold, "`font-bold`.", |t| t.weight = Some(Weight::Bold);
-        italic, "`italic`.", |t| t.font_style = Some(FontStyle::Italic);
-        not_italic, "`not-italic`.", |t| t.font_style = Some(FontStyle::Normal);
-        underline, "`underline`.", |t| t.decoration = Some(TextDecoration::Underline);
-        no_underline, "`no-underline`.", |t| t.decoration = Some(TextDecoration::None);
-        whitespace_nowrap, "`whitespace-nowrap`.", |t| t.white_space = Some(WhiteSpace::NoWrap);
-        whitespace_normal, "`whitespace-normal`.", |t| t.white_space = Some(WhiteSpace::Normal);
-        text_left, "`text-left`.", |t| t.align = Some(TextAlign::Left);
-        text_center, "`text-center`.", |t| t.align = Some(TextAlign::Center);
-        text_right, "`text-right`.", |t| t.align = Some(TextAlign::Right);
-        uppercase, "`uppercase`.", |t| t.case = Some(TextCase::Upper);
-        capitalize, "`capitalize`.", |t| t.case = Some(TextCase::Capitalize);
-        normal_case, "`normal-case`.", |t| t.case = Some(TextCase::Normal);
-        select_text, "`select-text`: selectable even inside a node that senses the pointer.", |t| t.select = Some(UserSelect::Text);
-        select_none, "`select-none`.", |t| t.select = Some(UserSelect::None);
-        leading_none, "`leading-none`: a line as tall as the text's size.", |t| t.leading = Some(1.0);
-        leading_tight, "`leading-tight`: lines 1.25 times the size.", |t| t.leading = Some(1.25);
-        leading_snug, "`leading-snug`: lines 1.375 times the size.", |t| t.leading = Some(1.375);
-        leading_normal, "`leading-normal`: lines 1.5 times the size.", |t| t.leading = Some(1.5);
-        leading_relaxed, "`leading-relaxed`: lines 1.625 times the size.", |t| t.leading = Some(1.625);
-        tabular_nums, "`tabular-nums`: every digit as wide as the widest, so a number's width does not depend on its digits.", |t| t.numerals = Some(Numerals::Tabular);
-        proportional_nums, "`proportional-nums`.", |t| t.numerals = Some(Numerals::Proportional);
-    }
 
     /// `line-clamp-<lines>`: wraps over at most `lines` lines (at least one),
     /// the last ending with an ellipsis where the text overflows.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn line_clamp(self, lines: u32) -> Self {
+    pub fn line_clamp(self, lines: u32) -> Self as LineClamp([u32]) {
         self.texted(|t| t.white_space = Some(WhiteSpace::Clamp(lines.max(1))))
     }
 
     /// `truncate`: no wrapping, an ellipsis at the end, and `overflow-hidden`
     /// so the node may shrink below its text.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn truncate(self) -> Self {
+    pub fn truncate(self) -> Self as Truncate() {
         self.texted(|t| t.white_space = Some(WhiteSpace::Truncate))
             .overflow_x_hidden()
     }
+        }
+    } };
+}
+
+pub(crate) use text_table;
+
+impl Tw {
+    text_table!(super::table::tw_setters);
 }
 
 #[cfg(test)]

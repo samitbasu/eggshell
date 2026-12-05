@@ -5,97 +5,107 @@ use std::time::Duration;
 
 use egui::Color32;
 use crate::owned::accordion;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const ACCORDION: &str = "registry/bases/radix/ui/accordion.tsx";
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(ACCORDION, 16, "flex")
+        .flex()
+    from(ACCORDION, 16, "w-full")
+        .w_full()
+    from(ACCORDION, 16, "flex-col")
+        .flex_col()
+};
+
+static TRIGGER_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LYRA, 8, "focus-visible:ring-ring/50 focus-visible:ring-1")
+        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 8, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
+        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text(k.muted_foreground))
+    from(LYRA, 8, "rounded-none")
+        .rounded_px(0.0)
+    from(LYRA, 8, "py-2.5")
+        .py(2.5)
+    from(LYRA, 8, "text-left")
+        .text_left()
+    from(LYRA, 8, "text-xs")
+        .text_step(k.text.xs)
+    from(LYRA, 8, "font-medium")
+        .font_medium()
+    from(LYRA, 8, "hover:underline")
+        .hover(|p| p.underline())
+    from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:ml-auto")
+        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.ml_auto())
+    from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:size-4")
+        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.size(4.0))
+    from(ACCORDION, 45, "relative")
+        .relative()
+    from(ACCORDION, 45, "flex")
+        .flex()
+    from(ACCORDION, 45, "flex-1")
+        .flex_1()
+    from(ACCORDION, 45, "items-start")
+        .items_start()
+    from(ACCORDION, 45, "justify-between")
+        .justify_between()
+    from(ACCORDION, 45, "border")
+        .border(1.0)
+    from(ACCORDION, 45, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(ACCORDION, 45, "transition-all")
+        .transition(Duration::from_millis(150))
+    // registry/bases/radix/ui/accordion.tsx:45  outline-none: nothing to do
+};
+
+static TRIGGER_2: Table = rule_table! {
+    from(ACCORDION, 45, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(ACCORDION, 45, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static TRIGGER_ICON_1: Table = rule_table! {
+    from(ACCORDION, 58, "pointer-events-none")
+        .pointer_events_none()
+    from(ACCORDION, 58, "shrink-0")
+        .shrink_0()
+};
+
+static CONTENT_1: Table = rule_table! {
+    from(LYRA, 12, "text-xs")
+        .text_step(k.text.xs)
+    from(ACCORDION, 82, "overflow-hidden")
+        .overflow_hidden()
+};
+
+static CONTENT_INNER_1: Table = rule_table! {
+    from(LYRA, 16, "pt-0")
+        .pt(0.0)
+    from(LYRA, 16, "pb-2.5")
+        .pb(2.5)
+};
 
 /// TODO(prose): shadcn's `accordion` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(ACCORDION, 16, "flex")
-            .flex()
-            .from(ACCORDION, 16, "w-full")
-            .w_full()
-            .from(ACCORDION, 16, "flex-col")
-            .flex_col()
-    });
-    s.replace(Trigger, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 8, "focus-visible:ring-ring/50 focus-visible:ring-1")
-            .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
-            .from(LYRA, 8, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
-            .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text(k.muted_foreground))
-            .from(LYRA, 8, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 8, "py-2.5")
-            .py(2.5)
-            .from(LYRA, 8, "text-left")
-            .text_left()
-            .from(LYRA, 8, "text-xs")
-            .text_step(k.text.xs)
-            .from(LYRA, 8, "font-medium")
-            .font_medium()
-            .from(LYRA, 8, "hover:underline")
-            .hover(|p| p.underline())
-            .from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:ml-auto")
-            .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.ml_auto())
-            .from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:size-4")
-            .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.size(4.0))
-            .from(ACCORDION, 45, "relative")
-            .relative()
-            .from(ACCORDION, 45, "flex")
-            .flex()
-            .from(ACCORDION, 45, "flex-1")
-            .flex_1()
-            .from(ACCORDION, 45, "items-start")
-            .items_start()
-            .from(ACCORDION, 45, "justify-between")
-            .justify_between()
-            .from(ACCORDION, 45, "border")
-            .border(1.0)
-            .from(ACCORDION, 45, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(ACCORDION, 45, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/accordion.tsx:45  outline-none: nothing to do
-    });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(ACCORDION, 45, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(ACCORDION, 45, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(TriggerIcon, |t, _| {
-        t
-            .from(ACCORDION, 58, "pointer-events-none")
-            .pointer_events_none()
-            .from(ACCORDION, 58, "shrink-0")
-            .shrink_0()
-    });
-    s.replace(Content, |t, k| {
-        t
-            .from(LYRA, 12, "text-xs")
-            .text_step(k.text.xs)
-            .from(ACCORDION, 82, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.replace(ContentInner, |t, _| {
-        t
-            .from(LYRA, 16, "pt-0")
-            .pt(0.0)
-            .from(LYRA, 16, "pb-2.5")
-            .pb(2.5)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(ContentInner, When::always(), Replace::Below, &CONTENT_INNER_1);
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)
@@ -110,87 +120,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `accordion` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(ACCORDION, 16, "flex")
-            .flex()
-            .from(ACCORDION, 16, "w-full")
-            .w_full()
-            .from(ACCORDION, 16, "flex-col")
-            .flex_col()
-    });
-    s.replace(Trigger, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 8, "focus-visible:ring-ring/50 focus-visible:ring-1")
-            .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
-            .from(LYRA, 8, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
-            .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text(k.muted_foreground))
-            .from(LYRA, 8, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 8, "py-2.5")
-            .py(2.5)
-            .from(LYRA, 8, "text-left")
-            .text_left()
-            .from(LYRA, 8, "text-xs")
-            .text_step(k.text.xs)
-            .from(LYRA, 8, "font-medium")
-            .font_medium()
-            .from(LYRA, 8, "hover:underline")
-            .hover(|p| p.underline())
-            .from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:ml-auto")
-            .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.ml_auto())
-            .from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:size-4")
-            .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.size(4.0))
-            .from(ACCORDION, 45, "relative")
-            .relative()
-            .from(ACCORDION, 45, "flex")
-            .flex()
-            .from(ACCORDION, 45, "flex-1")
-            .flex_1()
-            .from(ACCORDION, 45, "items-start")
-            .items_start()
-            .from(ACCORDION, 45, "justify-between")
-            .justify_between()
-            .from(ACCORDION, 45, "border")
-            .border(1.0)
-            .from(ACCORDION, 45, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(ACCORDION, 45, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/accordion.tsx:45  outline-none: nothing to do
-    });
-    s.rule_when(Trigger, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(ACCORDION, 45, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(ACCORDION, 45, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(TriggerIcon, |t, _| {
-        t
-            .from(ACCORDION, 58, "pointer-events-none")
-            .pointer_events_none()
-            .from(ACCORDION, 58, "shrink-0")
-            .shrink_0()
-    });
-    s.replace(Content, |t, k| {
-        t
-            .from(LYRA, 12, "text-xs")
-            .text_step(k.text.xs)
-            .from(ACCORDION, 82, "overflow-hidden")
-            .overflow_hidden()
-    });
-    s.replace(ContentInner, |t, _| {
-        t
-            .from(LYRA, 16, "pt-0")
-            .pt(0.0)
-            .from(LYRA, 16, "pb-2.5")
-            .pb(2.5)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(ContentInner, When::always(), Replace::Below, &CONTENT_INNER_1);
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)

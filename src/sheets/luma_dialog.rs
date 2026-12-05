@@ -2,93 +2,130 @@
 //! (`registry/bases/radix/ui/dialog.tsx`, `registry/styles/style-luma.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+
+static CONTENT_1_LIGHT: Table = rule_table! {
+    from(LUMA, 720, "bg-popover")
+        .bg(k.popover)
+    from(LUMA, 720, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(LUMA, 720, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(LUMA, 720, "grid")
+        .grid()
+    from(LUMA, 720, "gap-6")
+        .gap(6.0)
+    from(LUMA, 720, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(LUMA, 720, "p-6")
+        .p(6.0)
+    from(LUMA, 720, "text-sm")
+        .text_step(k.text.sm)
+    from(LUMA, 720, "shadow-xl")
+        .shadow(k.shadow_xl)
+    from(LUMA, 720, "sm:max-w-md")
+        .max_w_px(448.0)
+    from(DIALOG, 61, "z-50")
+        .z(50)
+    from(DIALOG, 61, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
+};
+
+static CONTENT_1_DARK: Table = rule_table! {
+    from(LUMA, 720, "bg-popover")
+        .bg(k.popover)
+    from(LUMA, 720, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(LUMA, 720, "ring-foreground/5 ring-1 dark:ring-foreground/10")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LUMA, 720, "grid")
+        .grid()
+    from(LUMA, 720, "gap-6")
+        .gap(6.0)
+    from(LUMA, 720, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(LUMA, 720, "p-6")
+        .p(6.0)
+    from(LUMA, 720, "text-sm")
+        .text_step(k.text.sm)
+    from(LUMA, 720, "shadow-xl")
+        .shadow(k.shadow_xl)
+    from(LUMA, 720, "sm:max-w-md")
+        .max_w_px(448.0)
+    from(DIALOG, 61, "z-50")
+        .z(50)
+    from(DIALOG, 61, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
+};
+
+static CLOSE_1: Table = rule_table! {
+    from(LUMA, 724, "absolute")
+        .absolute()
+    from(LUMA, 724, "top-4")
+        .top(4.0)
+    from(LUMA, 724, "right-4")
+        .right(4.0)
+    from(LUMA, 724, "bg-secondary")
+        .bg(k.secondary)
+};
+
+static HEADER_1: Table = rule_table! {
+    from(LUMA, 728, "gap-1.5")
+        .gap(1.5)
+    from(DIALOG, 90, "flex")
+        .flex()
+    from(DIALOG, 90, "flex-col")
+        .flex_col()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(LUMA, 732, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 108, "flex")
+        .flex()
+    from(DIALOG, 108, "flex-col-reverse")
+        .flex_col_reverse()
+    from(DIALOG, 108, "gap-2")
+        .gap(2.0)
+    from(DIALOG, 108, "sm:flex-row")
+        .flex_row()
+    from(DIALOG, 108, "sm:justify-end")
+        .justify_end()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(LUMA, 736, "text-base")
+        .text_step(k.text.base)
+    from(LUMA, 736, "leading-none")
+        .leading_none()
+    from(LUMA, 736, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(LUMA, 740, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(LUMA, 740, "text-sm")
+        .text_step(k.text.sm)
+};
 
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(LUMA, 720, "bg-popover")
-            .bg(k.popover)
-            .from(LUMA, 720, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(LUMA, 720, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(LUMA, 720, "grid")
-            .grid()
-            .from(LUMA, 720, "gap-6")
-            .gap(6.0)
-            .from(LUMA, 720, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(LUMA, 720, "p-6")
-            .p(6.0)
-            .from(LUMA, 720, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 720, "shadow-xl")
-            .shadow(k.shadow_xl)
-            .from(LUMA, 720, "sm:max-w-md")
-            .max_w_px(448.0)
-            .from(DIALOG, 61, "z-50")
-            .z(50)
-            .from(DIALOG, 61, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
-    });
-    s.replace(Close, |t, k| {
-        t
-            .from(LUMA, 724, "absolute")
-            .absolute()
-            .from(LUMA, 724, "top-4")
-            .top(4.0)
-            .from(LUMA, 724, "right-4")
-            .right(4.0)
-            .from(LUMA, 724, "bg-secondary")
-            .bg(k.secondary)
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(LUMA, 728, "gap-1.5")
-            .gap(1.5)
-            .from(DIALOG, 90, "flex")
-            .flex()
-            .from(DIALOG, 90, "flex-col")
-            .flex_col()
-    });
-    s.replace(Footer, |t, _| {
-        t
-            .from(LUMA, 732, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "flex")
-            .flex()
-            .from(DIALOG, 108, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(DIALOG, 108, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "sm:flex-row")
-            .flex_row()
-            .from(DIALOG, 108, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(LUMA, 736, "text-base")
-            .text_step(k.text.base)
-            .from(LUMA, 736, "leading-none")
-            .leading_none()
-            .from(LUMA, 736, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(LUMA, 740, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(LUMA, 740, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -110,85 +147,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(LUMA, 720, "bg-popover")
-            .bg(k.popover)
-            .from(LUMA, 720, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(LUMA, 720, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(LUMA, 720, "grid")
-            .grid()
-            .from(LUMA, 720, "gap-6")
-            .gap(6.0)
-            .from(LUMA, 720, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(LUMA, 720, "p-6")
-            .p(6.0)
-            .from(LUMA, 720, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 720, "shadow-xl")
-            .shadow(k.shadow_xl)
-            .from(LUMA, 720, "sm:max-w-md")
-            .max_w_px(448.0)
-            .from(DIALOG, 61, "z-50")
-            .z(50)
-            .from(DIALOG, 61, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
-    });
-    s.replace(Close, |t, k| {
-        t
-            .from(LUMA, 724, "absolute")
-            .absolute()
-            .from(LUMA, 724, "top-4")
-            .top(4.0)
-            .from(LUMA, 724, "right-4")
-            .right(4.0)
-            .from(LUMA, 724, "bg-secondary")
-            .bg(k.secondary)
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(LUMA, 728, "gap-1.5")
-            .gap(1.5)
-            .from(DIALOG, 90, "flex")
-            .flex()
-            .from(DIALOG, 90, "flex-col")
-            .flex_col()
-    });
-    s.replace(Footer, |t, _| {
-        t
-            .from(LUMA, 732, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "flex")
-            .flex()
-            .from(DIALOG, 108, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(DIALOG, 108, "gap-2")
-            .gap(2.0)
-            .from(DIALOG, 108, "sm:flex-row")
-            .flex_row()
-            .from(DIALOG, 108, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(LUMA, 736, "text-base")
-            .text_step(k.text.base)
-            .from(LUMA, 736, "leading-none")
-            .leading_none()
-            .from(LUMA, 736, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(LUMA, 740, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(LUMA, 740, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

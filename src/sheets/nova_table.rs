@@ -4,94 +4,105 @@
 use std::time::Duration;
 
 use crate::owned::table;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match};
 
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const TABLE: &str = "registry/bases/radix/ui/table.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(NOVA, 1272, "w-full")
+        .w_full()
+    // registry/styles/style-nova.css:1272  caption-bottom: nothing to do
+    from(NOVA, 1272, "text-sm")
+        .text_step(k.text.sm)
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 1284, "bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+    from(NOVA, 1284, "border-t")
+        .border_t(1.0)
+    from(NOVA, 1284, "font-medium")
+        .font_medium()
+};
+
+static ROW_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 1288, "hover:bg-muted/50")
+        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+    from(NOVA, 1288, "border-b")
+        .border_b(1.0)
+    from(NOVA, 1288, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(TABLE, 52, "has-aria-expanded:bg-muted/50")
+        .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
+};
+
+static ROW_2: Table = rule_table! {
+    from(NOVA, 1288, "data-[state=selected]:bg-muted")
+        .bg(k.muted)
+};
+
+static HEAD_1: Table = rule_table! {
+    from(NOVA, 1296, "text-foreground")
+        .text(k.foreground)
+    from(NOVA, 1296, "h-10")
+        .h(10.0)
+    from(NOVA, 1296, "px-2")
+        .px(2.0)
+    from(NOVA, 1296, "text-left")
+        .text_left()
+    from(NOVA, 1296, "align-middle")
+        .flex().items_center()
+    from(NOVA, 1296, "font-medium")
+        .font_medium()
+    from(NOVA, 1296, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(NOVA, 1296, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
+
+static CELL_1: Table = rule_table! {
+    from(NOVA, 1304, "p-2")
+        .p(2.0)
+    from(NOVA, 1304, "align-middle")
+        .flex().items_center()
+    from(NOVA, 1304, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(NOVA, 1304, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
+
+static FOOTER_CELL_1: Table = rule_table! {
+    from(NOVA, 1304, "p-2")
+        .p(2.0)
+    from(NOVA, 1304, "align-middle")
+        .flex().items_center()
+    from(NOVA, 1304, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(NOVA, 1304, "[&:has([role=checkbox])]:pr-0")
+        .has(Match::slot("checkbox"), |b| b.pr(0.0))
+};
 
 /// TODO(prose): shadcn's `table` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(NOVA, 1272, "w-full")
-            .w_full()
-        // registry/styles/style-nova.css:1272  caption-bottom: nothing to do
-            .from(NOVA, 1272, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1284, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(NOVA, 1284, "border-t")
-            .border_t(1.0)
-            .from(NOVA, 1284, "font-medium")
-            .font_medium()
-    });
-    s.replace(Row, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1288, "hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-            .from(NOVA, 1288, "border-b")
-            .border_b(1.0)
-            .from(NOVA, 1288, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-            .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when(Row, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(NOVA, 1288, "data-[state=selected]:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace(Head, |t, k| {
-        t
-            .from(NOVA, 1296, "text-foreground")
-            .text(k.foreground)
-            .from(NOVA, 1296, "h-10")
-            .h(10.0)
-            .from(NOVA, 1296, "px-2")
-            .px(2.0)
-            .from(NOVA, 1296, "text-left")
-            .text_left()
-            .from(NOVA, 1296, "align-middle")
-            .flex().items_center()
-            .from(NOVA, 1296, "font-medium")
-            .font_medium()
-            .from(NOVA, 1296, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(NOVA, 1296, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace(Cell, |t, _| {
-        t
-            .from(NOVA, 1304, "p-2")
-            .p(2.0)
-            .from(NOVA, 1304, "align-middle")
-            .flex().items_center()
-            .from(NOVA, 1304, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(NOVA, 1304, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace(FooterCell, |t, _| {
-        t
-            .from(NOVA, 1304, "p-2")
-            .p(2.0)
-            .from(NOVA, 1304, "align-middle")
-            .flex().items_center()
-            .from(NOVA, 1304, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(NOVA, 1304, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
+    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-nova.css:1276  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-nova.css:1280  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-nova.css:1284  [&>tr]:last:border-b-0 (variant `[&>tr]:`)
@@ -100,84 +111,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `table` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(NOVA, 1272, "w-full")
-            .w_full()
-        // registry/styles/style-nova.css:1272  caption-bottom: nothing to do
-            .from(NOVA, 1272, "text-sm")
-            .text_step(k.text.sm)
-    });
-    s.replace(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1284, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(NOVA, 1284, "border-t")
-            .border_t(1.0)
-            .from(NOVA, 1284, "font-medium")
-            .font_medium()
-    });
-    s.replace(Row, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1288, "hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-            .from(NOVA, 1288, "border-b")
-            .border_b(1.0)
-            .from(NOVA, 1288, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-            .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when(Row, When::always().aria(Aria::Selected), |t, k| {
-        t
-            .from(NOVA, 1288, "data-[state=selected]:bg-muted")
-            .bg(k.muted)
-    });
-    s.replace(Head, |t, k| {
-        t
-            .from(NOVA, 1296, "text-foreground")
-            .text(k.foreground)
-            .from(NOVA, 1296, "h-10")
-            .h(10.0)
-            .from(NOVA, 1296, "px-2")
-            .px(2.0)
-            .from(NOVA, 1296, "text-left")
-            .text_left()
-            .from(NOVA, 1296, "align-middle")
-            .flex().items_center()
-            .from(NOVA, 1296, "font-medium")
-            .font_medium()
-            .from(NOVA, 1296, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(NOVA, 1296, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace(Cell, |t, _| {
-        t
-            .from(NOVA, 1304, "p-2")
-            .p(2.0)
-            .from(NOVA, 1304, "align-middle")
-            .flex().items_center()
-            .from(NOVA, 1304, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(NOVA, 1304, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
-    s.replace(FooterCell, |t, _| {
-        t
-            .from(NOVA, 1304, "p-2")
-            .p(2.0)
-            .from(NOVA, 1304, "align-middle")
-            .flex().items_center()
-            .from(NOVA, 1304, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(NOVA, 1304, "[&:has([role=checkbox])]:pr-0")
-            .has(Match::slot("checkbox"), |b| b.pr(0.0))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
+    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-nova.css:1276  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-nova.css:1280  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-nova.css:1284  [&>tr]:last:border-b-0 (variant `[&>tr]:`)

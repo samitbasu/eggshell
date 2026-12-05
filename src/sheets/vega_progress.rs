@@ -2,55 +2,41 @@
 //! (`registry/bases/radix/ui/progress.tsx`, `registry/styles/style-vega.css`). Do not edit.
 
 use crate::owned::progress;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const PROGRESS: &str = "registry/bases/radix/ui/progress.tsx";
+#[cfg(debug_assertions)]
 const VEGA: &str = "registry/styles/style-vega.css";
+
+static ROOT_1: Table = rule_table! {
+    from(VEGA, 948, "bg-muted")
+        .bg(k.muted)
+    from(VEGA, 948, "h-1.5")
+        .h(1.5)
+    from(VEGA, 948, "rounded-full")
+        .rounded_full()
+    from(PROGRESS, 16, "relative")
+        .relative()
+    from(PROGRESS, 16, "flex")
+        .flex()
+    from(PROGRESS, 16, "w-full")
+        .w_full()
+    from(PROGRESS, 16, "items-center")
+        .items_center()
+    from(PROGRESS, 16, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
 
 /// TODO(prose): shadcn's `progress` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(VEGA, 948, "bg-muted")
-            .bg(k.muted)
-            .from(VEGA, 948, "h-1.5")
-            .h(1.5)
-            .from(VEGA, 948, "rounded-full")
-            .rounded_full()
-            .from(PROGRESS, 16, "relative")
-            .relative()
-            .from(PROGRESS, 16, "flex")
-            .flex()
-            .from(PROGRESS, 16, "w-full")
-            .w_full()
-            .from(PROGRESS, 16, "items-center")
-            .items_center()
-            .from(PROGRESS, 16, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
 }
 
 /// TODO(prose): shadcn's `progress` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(VEGA, 948, "bg-muted")
-            .bg(k.muted)
-            .from(VEGA, 948, "h-1.5")
-            .h(1.5)
-            .from(VEGA, 948, "rounded-full")
-            .rounded_full()
-            .from(PROGRESS, 16, "relative")
-            .relative()
-            .from(PROGRESS, 16, "flex")
-            .flex()
-            .from(PROGRESS, 16, "w-full")
-            .w_full()
-            .from(PROGRESS, 16, "items-center")
-            .items_center()
-            .from(PROGRESS, 16, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
 }

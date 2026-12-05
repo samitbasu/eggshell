@@ -39,41 +39,61 @@ impl crate::sheet::Part for Part {
 /// `text-xs/relaxed` (`style-mira.css` 150-190), `text-[0.625rem]` at `xs`
 /// (178), whose line stays `relaxed`.
 #[cfg(any(feature = "style-nova", feature = "style-mira"))]
-pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
+pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
+    use crate::rule::k;
     use crate::sheet::When;
     use crate::theme::{ShadcnStyle, size};
     #[cfg(feature = "style-nova")]
-    sheet.rule_when(Part::Root, When::always().size(size::SM), |t, k| {
-        if k.style == ShadcnStyle::Nova {
-            let size = 0.8 * k.text.base.size;
-            t.text_size(size, size * k.text.sm.line_height / k.text.sm.size)
+    sheet.rule_when(Part::Root, When::always().size(size::SM), |t| {
+        if style == ShadcnStyle::Nova {
+            let size = k::text.base.size().scale(0.8);
+            let line_height = size.mul(k::text.sm.line_height()).div(k::text.sm.size());
+            t.text_size(size, line_height)
         } else {
             t
         }
     });
     #[cfg(feature = "style-mira")]
     {
-        sheet.rule(Part::Root, |t, k| {
-            if k.style == ShadcnStyle::Mira {
-                t.text_step(k.text.xs.relaxed())
+        sheet.rule(Part::Root, |t| {
+            if style == ShadcnStyle::Mira {
+                t.text_step(k::text.xs.relaxed())
             } else {
                 t
             }
         });
-        sheet.rule_when(Part::Root, When::always().size(size::XS), |t, k| {
-            if k.style == ShadcnStyle::Mira {
-                let size = 0.625 * k.text.base.size;
-                t.text_step(
-                    crate::contract::TextSize {
-                        size,
-                        line_height: size,
-                    }
-                    .relaxed(),
-                )
+        sheet.rule_when(Part::Root, When::always().size(size::XS), |t| {
+            if style == ShadcnStyle::Mira {
+                let size = k::text.base.size().scale(0.625);
+                t.text_size(&size, size.scale(1.625))
             } else {
                 t
             }
         });
+    }
+}
+
+/// A toggle's text over the contract's role, which carries no case or
+/// tracking: Sera's is `uppercase tracking-widest` (`style-sera.css` 1330).
+fn toggle_text(t: crate::Tw, k: &crate::theme::Tokens) -> crate::Tw {
+    use crate::theme::ShadcnStyle;
+    match k.style {
+        #[cfg(feature = "style-vega")]
+        ShadcnStyle::Vega => t,
+        #[cfg(feature = "style-nova")]
+        ShadcnStyle::Nova => t,
+        #[cfg(feature = "style-maia")]
+        ShadcnStyle::Maia => t,
+        #[cfg(feature = "style-lyra")]
+        ShadcnStyle::Lyra => t,
+        #[cfg(feature = "style-mira")]
+        ShadcnStyle::Mira => t,
+        #[cfg(feature = "style-luma")]
+        ShadcnStyle::Luma => t,
+        #[cfg(feature = "style-sera")]
+        ShadcnStyle::Sera => t.uppercase().tracking(crate::Tracking::em(0.1)),
+        #[cfg(feature = "style-rhea")]
+        ShadcnStyle::Rhea => t,
     }
 }
 
@@ -677,6 +697,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     .gap_px(metrics.gap)
                     .role(style.role(&toggles.text).clone())
                     .whitespace_nowrap();
+                let classes = toggle_text(classes, &style.tokens);
                 (classes.merge(caller), Some(mark), Some(metrics.glyph))
             }
         };

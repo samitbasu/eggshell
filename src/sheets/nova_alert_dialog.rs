@@ -2,96 +2,105 @@
 //! (`registry/bases/radix/ui/alert-dialog.tsx`, `registry/styles/style-nova.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Match};
 
+#[cfg(debug_assertions)]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static CONTENT_1: Table = rule_table! {
+    from(NOVA, 50, "bg-popover")
+        .bg(k.popover)
+    from(NOVA, 50, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(NOVA, 50, "ring-foreground/10 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 50, "gap-4")
+        .gap(4.0)
+    from(NOVA, 50, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(NOVA, 50, "p-4")
+        .p(4.0)
+    from(NOVA, 50, "data-[size=default]:max-w-xs")
+        .max_w_px(320.0)
+    from(NOVA, 50, "data-[size=default]:sm:max-w-sm")
+        .max_w_px(384.0)
+    from(ALERT_DIALOG, 58, "z-50")
+        .z(50)
+    from(ALERT_DIALOG, 58, "grid")
+        .grid()
+    from(ALERT_DIALOG, 58, "w-full")
+        .w_full()
+    // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
+};
+
+static HEADER_1: Table = rule_table! {
+    from(NOVA, 54, "grid")
+        .grid()
+    from(NOVA, 54, "gap-1.5")
+        .gap(1.5)
+    from(NOVA, 54, "text-center")
+        .text_center()
+    from(NOVA, 54, "has-data-[slot=alert-dialog-media]:gap-x-4")
+        .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(4.0))
+    from(NOVA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
+        .text_left()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 70, "bg-muted/50")
+        .bg(k.muted.gamma_multiply(0.5))
+    from(NOVA, 70, "-mx-4")
+        .mx(-4.0)
+    from(NOVA, 70, "-mb-4")
+        .mb(-4.0)
+    from(NOVA, 70, "rounded-b-xl")
+        .rounded_bl_px(k.radius.xl()).rounded_br_px(k.radius.xl())
+    from(NOVA, 70, "border-t")
+        .border_t(1.0)
+    from(NOVA, 70, "p-4")
+        .p(4.0)
+    from(ALERT_DIALOG, 88, "flex")
+        .flex()
+    from(ALERT_DIALOG, 88, "flex-col-reverse")
+        .flex_col_reverse()
+    from(ALERT_DIALOG, 88, "gap-2")
+        .gap(2.0)
+    from(ALERT_DIALOG, 88, "sm:flex-row")
+        .flex_row()
+    from(ALERT_DIALOG, 88, "sm:justify-end")
+        .justify_end()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(NOVA, 62, "text-base")
+        .text_step(k.text.base)
+    from(NOVA, 62, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(NOVA, 66, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(NOVA, 66, "text-sm")
+        .text_step(k.text.sm)
+};
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(NOVA, 50, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 50, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 50, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 50, "gap-4")
-            .gap(4.0)
-            .from(NOVA, 50, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(NOVA, 50, "p-4")
-            .p(4.0)
-            .from(NOVA, 50, "data-[size=default]:max-w-xs")
-            .max_w_px(320.0)
-            .from(NOVA, 50, "data-[size=default]:sm:max-w-sm")
-            .max_w_px(384.0)
-            .from(ALERT_DIALOG, 58, "z-50")
-            .z(50)
-            .from(ALERT_DIALOG, 58, "grid")
-            .grid()
-            .from(ALERT_DIALOG, 58, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(NOVA, 54, "grid")
-            .grid()
-            .from(NOVA, 54, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 54, "text-center")
-            .text_center()
-            .from(NOVA, 54, "has-data-[slot=alert-dialog-media]:gap-x-4")
-            .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(4.0))
-            .from(NOVA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
-            .text_left()
-    });
-    s.replace(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 70, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(NOVA, 70, "-mx-4")
-            .mx(-4.0)
-            .from(NOVA, 70, "-mb-4")
-            .mb(-4.0)
-            .from(NOVA, 70, "rounded-b-xl")
-            .rounded_bl_px(k.radius.xl()).rounded_br_px(k.radius.xl())
-            .from(NOVA, 70, "border-t")
-            .border_t(1.0)
-            .from(NOVA, 70, "p-4")
-            .p(4.0)
-            .from(ALERT_DIALOG, 88, "flex")
-            .flex()
-            .from(ALERT_DIALOG, 88, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(ALERT_DIALOG, 88, "gap-2")
-            .gap(2.0)
-            .from(ALERT_DIALOG, 88, "sm:flex-row")
-            .flex_row()
-            .from(ALERT_DIALOG, 88, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(NOVA, 62, "text-base")
-            .text_step(k.text.base)
-            .from(NOVA, 62, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(NOVA, 66, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 66, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)
@@ -120,86 +129,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(NOVA, 50, "bg-popover")
-            .bg(k.popover)
-            .from(NOVA, 50, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(NOVA, 50, "ring-foreground/10 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(NOVA, 50, "gap-4")
-            .gap(4.0)
-            .from(NOVA, 50, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(NOVA, 50, "p-4")
-            .p(4.0)
-            .from(NOVA, 50, "data-[size=default]:max-w-xs")
-            .max_w_px(320.0)
-            .from(NOVA, 50, "data-[size=default]:sm:max-w-sm")
-            .max_w_px(384.0)
-            .from(ALERT_DIALOG, 58, "z-50")
-            .z(50)
-            .from(ALERT_DIALOG, 58, "grid")
-            .grid()
-            .from(ALERT_DIALOG, 58, "w-full")
-            .w_full()
-        // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(NOVA, 54, "grid")
-            .grid()
-            .from(NOVA, 54, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 54, "text-center")
-            .text_center()
-            .from(NOVA, 54, "has-data-[slot=alert-dialog-media]:gap-x-4")
-            .has(Match::any().with_slot("alert-dialog-media"), |b| b.gap_x(4.0))
-            .from(NOVA, 54, "sm:group-data-[size=default]/alert-dialog-content:text-left")
-            .text_left()
-    });
-    s.replace(Footer, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 70, "bg-muted/50")
-            .bg(k.muted.gamma_multiply(0.5))
-            .from(NOVA, 70, "-mx-4")
-            .mx(-4.0)
-            .from(NOVA, 70, "-mb-4")
-            .mb(-4.0)
-            .from(NOVA, 70, "rounded-b-xl")
-            .rounded_bl_px(k.radius.xl()).rounded_br_px(k.radius.xl())
-            .from(NOVA, 70, "border-t")
-            .border_t(1.0)
-            .from(NOVA, 70, "p-4")
-            .p(4.0)
-            .from(ALERT_DIALOG, 88, "flex")
-            .flex()
-            .from(ALERT_DIALOG, 88, "flex-col-reverse")
-            .flex_col_reverse()
-            .from(ALERT_DIALOG, 88, "gap-2")
-            .gap(2.0)
-            .from(ALERT_DIALOG, 88, "sm:flex-row")
-            .flex_row()
-            .from(ALERT_DIALOG, 88, "sm:justify-end")
-            .justify_end()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(NOVA, 62, "text-base")
-            .text_step(k.text.base)
-            .from(NOVA, 62, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(NOVA, 66, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(NOVA, 66, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)

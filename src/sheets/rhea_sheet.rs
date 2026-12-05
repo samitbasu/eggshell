@@ -2,139 +2,153 @@
 //! (`registry/bases/radix/ui/sheet.tsx`, `registry/styles/style-rhea.css`). Do not edit.
 
 use crate::owned::dialog;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const RHEA: &str = "registry/styles/style-rhea.css";
+#[cfg(debug_assertions)]
 const SHEET: &str = "registry/bases/radix/ui/sheet.tsx";
+
+static CONTENT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(RHEA, 1239, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 1239, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(RHEA, 1239, "z-50")
+        .z(50)
+    from(RHEA, 1239, "flex")
+        .flex()
+    from(RHEA, 1239, "flex-col")
+        .flex_col()
+    from(RHEA, 1239, "text-sm")
+        .text_step(k.text.sm)
+    from(RHEA, 1239, "shadow-xl")
+        .shadow(k.shadow_xl)
+    from(RHEA, 1239, "ease-in-out")
+        .ease_in_out()
+};
+
+static CONTENT_2: Table = rule_table! {
+    from(RHEA, 1239, "data-[side=bottom]:inset-x-0")
+        .inset_x(0.0)
+    from(RHEA, 1239, "data-[side=bottom]:bottom-0")
+        .bottom(0.0)
+    from(RHEA, 1239, "data-[side=bottom]:h-auto")
+        .h_auto()
+    from(RHEA, 1239, "data-[side=bottom]:border-t")
+        .border_t(1.0)
+};
+
+static CONTENT_3: Table = rule_table! {
+    from(RHEA, 1239, "data-[side=left]:inset-y-0")
+        .inset_y(0.0)
+    from(RHEA, 1239, "data-[side=left]:left-0")
+        .left(0.0)
+    from(RHEA, 1239, "data-[side=left]:h-full")
+        .h_full()
+    from(RHEA, 1239, "data-[side=left]:w-3/4")
+        .w_frac(3.0, 4.0)
+    from(RHEA, 1239, "data-[side=left]:border-r")
+        .border_r(1.0)
+    from(RHEA, 1239, "data-[side=left]:sm:max-w-sm")
+        .max_w_px(384.0)
+};
+
+static CONTENT_4: Table = rule_table! {
+    from(RHEA, 1239, "data-[side=right]:inset-y-0")
+        .inset_y(0.0)
+    from(RHEA, 1239, "data-[side=right]:right-0")
+        .right(0.0)
+    from(RHEA, 1239, "data-[side=right]:h-full")
+        .h_full()
+    from(RHEA, 1239, "data-[side=right]:w-3/4")
+        .w_frac(3.0, 4.0)
+    from(RHEA, 1239, "data-[side=right]:border-l")
+        .border_l(1.0)
+    from(RHEA, 1239, "data-[side=right]:sm:max-w-sm")
+        .max_w_px(384.0)
+};
+
+static CONTENT_5: Table = rule_table! {
+    from(RHEA, 1239, "data-[side=top]:inset-x-0")
+        .inset_x(0.0)
+    from(RHEA, 1239, "data-[side=top]:top-0")
+        .top(0.0)
+    from(RHEA, 1239, "data-[side=top]:h-auto")
+        .h_auto()
+    from(RHEA, 1239, "data-[side=top]:border-b")
+        .border_b(1.0)
+};
+
+static CLOSE_1: Table = rule_table! {
+    from(RHEA, 1243, "absolute")
+        .absolute()
+    from(RHEA, 1243, "top-4")
+        .top(4.0)
+    from(RHEA, 1243, "right-4")
+        .right(4.0)
+    from(RHEA, 1243, "bg-secondary")
+        .bg(k.secondary)
+};
+
+static HEADER_1: Table = rule_table! {
+    from(RHEA, 1247, "gap-1.5")
+        .gap(1.5)
+    from(RHEA, 1247, "p-6")
+        .p(6.0)
+    from(SHEET, 94, "flex")
+        .flex()
+    from(SHEET, 94, "flex-col")
+        .flex_col()
+};
+
+static FOOTER_1: Table = rule_table! {
+    from(RHEA, 1251, "gap-2")
+        .gap(2.0)
+    from(RHEA, 1251, "p-6")
+        .p(6.0)
+    from(SHEET, 104, "mt-auto")
+        .mt_auto()
+    from(SHEET, 104, "flex")
+        .flex()
+    from(SHEET, 104, "flex-col")
+        .flex_col()
+};
+
+static TITLE_1: Table = rule_table! {
+    from(RHEA, 1255, "text-foreground")
+        .text(k.foreground)
+    from(RHEA, 1255, "text-base")
+        .text_step(k.text.base)
+    from(RHEA, 1255, "font-medium")
+        .font_medium()
+};
+
+static DESCRIPTION_1: Table = rule_table! {
+    from(RHEA, 1259, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(RHEA, 1259, "text-sm")
+        .text_step(k.text.sm)
+};
 
 /// TODO(prose): shadcn's `sheet` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(RHEA, 1239, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 1239, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 1239, "z-50")
-            .z(50)
-            .from(RHEA, 1239, "flex")
-            .flex()
-            .from(RHEA, 1239, "flex-col")
-            .flex_col()
-            .from(RHEA, 1239, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 1239, "shadow-xl")
-            .shadow(k.shadow_xl)
-            .from(RHEA, 1239, "ease-in-out")
-            .ease_in_out()
-    });
-    s.rule_when(Content, When::always().attr("side", "bottom"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=bottom]:inset-x-0")
-            .inset_x(0.0)
-            .from(RHEA, 1239, "data-[side=bottom]:bottom-0")
-            .bottom(0.0)
-            .from(RHEA, 1239, "data-[side=bottom]:h-auto")
-            .h_auto()
-            .from(RHEA, 1239, "data-[side=bottom]:border-t")
-            .border_t(1.0)
-    });
-    s.rule_when(Content, When::always().attr("side", "left"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=left]:inset-y-0")
-            .inset_y(0.0)
-            .from(RHEA, 1239, "data-[side=left]:left-0")
-            .left(0.0)
-            .from(RHEA, 1239, "data-[side=left]:h-full")
-            .h_full()
-            .from(RHEA, 1239, "data-[side=left]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(RHEA, 1239, "data-[side=left]:border-r")
-            .border_r(1.0)
-            .from(RHEA, 1239, "data-[side=left]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when(Content, When::always().attr("side", "right"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=right]:inset-y-0")
-            .inset_y(0.0)
-            .from(RHEA, 1239, "data-[side=right]:right-0")
-            .right(0.0)
-            .from(RHEA, 1239, "data-[side=right]:h-full")
-            .h_full()
-            .from(RHEA, 1239, "data-[side=right]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(RHEA, 1239, "data-[side=right]:border-l")
-            .border_l(1.0)
-            .from(RHEA, 1239, "data-[side=right]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when(Content, When::always().attr("side", "top"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=top]:inset-x-0")
-            .inset_x(0.0)
-            .from(RHEA, 1239, "data-[side=top]:top-0")
-            .top(0.0)
-            .from(RHEA, 1239, "data-[side=top]:h-auto")
-            .h_auto()
-            .from(RHEA, 1239, "data-[side=top]:border-b")
-            .border_b(1.0)
-    });
-    s.replace(Close, |t, k| {
-        t
-            .from(RHEA, 1243, "absolute")
-            .absolute()
-            .from(RHEA, 1243, "top-4")
-            .top(4.0)
-            .from(RHEA, 1243, "right-4")
-            .right(4.0)
-            .from(RHEA, 1243, "bg-secondary")
-            .bg(k.secondary)
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(RHEA, 1247, "gap-1.5")
-            .gap(1.5)
-            .from(RHEA, 1247, "p-6")
-            .p(6.0)
-            .from(SHEET, 94, "flex")
-            .flex()
-            .from(SHEET, 94, "flex-col")
-            .flex_col()
-    });
-    s.replace(Footer, |t, _| {
-        t
-            .from(RHEA, 1251, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 1251, "p-6")
-            .p(6.0)
-            .from(SHEET, 104, "mt-auto")
-            .mt_auto()
-            .from(SHEET, 104, "flex")
-            .flex()
-            .from(SHEET, 104, "flex-col")
-            .flex_col()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(RHEA, 1255, "text-foreground")
-            .text(k.foreground)
-            .from(RHEA, 1255, "text-base")
-            .text_step(k.text.base)
-            .from(RHEA, 1255, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(RHEA, 1259, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 1259, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, When::always().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
+    s.set_static(Content, When::always().attr("side", "left"), Replace::Keep, &CONTENT_3);
+    s.set_static(Content, When::always().attr("side", "right"), Replace::Keep, &CONTENT_4);
+    s.set_static(Content, When::always().attr("side", "top"), Replace::Keep, &CONTENT_5);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-closed:slide-out-to-bottom-10 (no `Tw` method for `slide-out-to-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-open:slide-in-from-bottom-10 (no `Tw` method for `slide-in-from-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=left]:data-closed:slide-out-to-left-10 (no `Tw` method for `slide-out-to-left-10`)
@@ -156,130 +170,16 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sheet` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(RHEA, 1239, "bg-popover")
-            .bg(k.popover)
-            .from(RHEA, 1239, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(RHEA, 1239, "z-50")
-            .z(50)
-            .from(RHEA, 1239, "flex")
-            .flex()
-            .from(RHEA, 1239, "flex-col")
-            .flex_col()
-            .from(RHEA, 1239, "text-sm")
-            .text_step(k.text.sm)
-            .from(RHEA, 1239, "shadow-xl")
-            .shadow(k.shadow_xl)
-            .from(RHEA, 1239, "ease-in-out")
-            .ease_in_out()
-    });
-    s.rule_when(Content, When::always().attr("side", "bottom"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=bottom]:inset-x-0")
-            .inset_x(0.0)
-            .from(RHEA, 1239, "data-[side=bottom]:bottom-0")
-            .bottom(0.0)
-            .from(RHEA, 1239, "data-[side=bottom]:h-auto")
-            .h_auto()
-            .from(RHEA, 1239, "data-[side=bottom]:border-t")
-            .border_t(1.0)
-    });
-    s.rule_when(Content, When::always().attr("side", "left"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=left]:inset-y-0")
-            .inset_y(0.0)
-            .from(RHEA, 1239, "data-[side=left]:left-0")
-            .left(0.0)
-            .from(RHEA, 1239, "data-[side=left]:h-full")
-            .h_full()
-            .from(RHEA, 1239, "data-[side=left]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(RHEA, 1239, "data-[side=left]:border-r")
-            .border_r(1.0)
-            .from(RHEA, 1239, "data-[side=left]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when(Content, When::always().attr("side", "right"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=right]:inset-y-0")
-            .inset_y(0.0)
-            .from(RHEA, 1239, "data-[side=right]:right-0")
-            .right(0.0)
-            .from(RHEA, 1239, "data-[side=right]:h-full")
-            .h_full()
-            .from(RHEA, 1239, "data-[side=right]:w-3/4")
-            .w_frac(3.0, 4.0)
-            .from(RHEA, 1239, "data-[side=right]:border-l")
-            .border_l(1.0)
-            .from(RHEA, 1239, "data-[side=right]:sm:max-w-sm")
-            .max_w_px(384.0)
-    });
-    s.rule_when(Content, When::always().attr("side", "top"), |t, _| {
-        t
-            .from(RHEA, 1239, "data-[side=top]:inset-x-0")
-            .inset_x(0.0)
-            .from(RHEA, 1239, "data-[side=top]:top-0")
-            .top(0.0)
-            .from(RHEA, 1239, "data-[side=top]:h-auto")
-            .h_auto()
-            .from(RHEA, 1239, "data-[side=top]:border-b")
-            .border_b(1.0)
-    });
-    s.replace(Close, |t, k| {
-        t
-            .from(RHEA, 1243, "absolute")
-            .absolute()
-            .from(RHEA, 1243, "top-4")
-            .top(4.0)
-            .from(RHEA, 1243, "right-4")
-            .right(4.0)
-            .from(RHEA, 1243, "bg-secondary")
-            .bg(k.secondary)
-    });
-    s.replace(Header, |t, _| {
-        t
-            .from(RHEA, 1247, "gap-1.5")
-            .gap(1.5)
-            .from(RHEA, 1247, "p-6")
-            .p(6.0)
-            .from(SHEET, 94, "flex")
-            .flex()
-            .from(SHEET, 94, "flex-col")
-            .flex_col()
-    });
-    s.replace(Footer, |t, _| {
-        t
-            .from(RHEA, 1251, "gap-2")
-            .gap(2.0)
-            .from(RHEA, 1251, "p-6")
-            .p(6.0)
-            .from(SHEET, 104, "mt-auto")
-            .mt_auto()
-            .from(SHEET, 104, "flex")
-            .flex()
-            .from(SHEET, 104, "flex-col")
-            .flex_col()
-    });
-    s.replace(Title, |t, k| {
-        t
-            .from(RHEA, 1255, "text-foreground")
-            .text(k.foreground)
-            .from(RHEA, 1255, "text-base")
-            .text_step(k.text.base)
-            .from(RHEA, 1255, "font-medium")
-            .font_medium()
-    });
-    s.replace(Description, |t, k| {
-        t
-            .from(RHEA, 1259, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(RHEA, 1259, "text-sm")
-            .text_step(k.text.sm)
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, When::always().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
+    s.set_static(Content, When::always().attr("side", "left"), Replace::Keep, &CONTENT_3);
+    s.set_static(Content, When::always().attr("side", "right"), Replace::Keep, &CONTENT_4);
+    s.set_static(Content, When::always().attr("side", "top"), Replace::Keep, &CONTENT_5);
+    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
+    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-closed:slide-out-to-bottom-10 (no `Tw` method for `slide-out-to-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-open:slide-in-from-bottom-10 (no `Tw` method for `slide-in-from-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=left]:data-closed:slide-out-to-left-10 (no `Tw` method for `slide-out-to-left-10`)

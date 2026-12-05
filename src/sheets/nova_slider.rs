@@ -3,96 +3,105 @@
 
 use egui::Color32;
 use crate::owned::slider;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+#[cfg(debug_assertions)]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
+
+static ROOT_1: Table = rule_table! {
+    from(SLIDER, 33, "relative")
+        .relative()
+    from(SLIDER, 33, "flex")
+        .flex()
+    from(SLIDER, 33, "w-full")
+        .w_full()
+    from(SLIDER, 33, "items-center")
+        .items_center()
+    from(SLIDER, 33, "select-none")
+        .select_none()
+};
+
+static ROOT_2: Table = rule_table! {
+    from(SLIDER, 33, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static TRACK_1: Table = rule_table! {
+    from(NOVA, 1233, "bg-muted")
+        .bg(k.muted)
+    from(NOVA, 1233, "rounded-full")
+        .rounded_full()
+    from(NOVA, 1233, "data-horizontal:h-1")
+        .h(1.0)
+    from(NOVA, 1233, "data-horizontal:w-full")
+        .w_full()
+    from(SLIDER, 40, "relative")
+        .relative()
+    from(SLIDER, 40, "grow")
+        .grow()
+    from(SLIDER, 40, "overflow-hidden")
+        .overflow_hidden()
+    from(SLIDER, 40, "data-horizontal:w-full")
+        .w_full()
+};
+
+static RANGE_1: Table = rule_table! {
+    from(NOVA, 1237, "bg-primary")
+        .bg(k.primary)
+    from(SLIDER, 44, "absolute")
+        .absolute()
+    from(SLIDER, 44, "select-none")
+        .select_none()
+    from(SLIDER, 44, "data-horizontal:h-full")
+        .h_full()
+};
+
+static THUMB_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 1241, "border-ring")
+        .border_color(k.ring)
+    from(NOVA, 1241, "ring-ring/50")
+        .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
+    from(NOVA, 1241, "relative")
+        .relative()
+    from(NOVA, 1241, "size-3")
+        .size(3.0)
+    from(NOVA, 1241, "rounded-full")
+        .rounded_full()
+    from(NOVA, 1241, "border")
+        .border(1.0)
+    from(NOVA, 1241, "bg-white")
+        .bg(Color32::WHITE)
+    from(NOVA, 1241, "hover:ring-3")
+        .hover(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 1241, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    // registry/styles/style-nova.css:1241  focus-visible:outline-hidden: nothing to do
+    from(NOVA, 1241, "active:ring-3")
+        .active(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(SLIDER, 51, "block")
+        .block()
+    from(SLIDER, 51, "shrink-0")
+        .shrink_0()
+    from(SLIDER, 51, "select-none")
+        .select_none()
+};
 
 /// TODO(prose): shadcn's `slider` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(SLIDER, 33, "relative")
-            .relative()
-            .from(SLIDER, 33, "flex")
-            .flex()
-            .from(SLIDER, 33, "w-full")
-            .w_full()
-            .from(SLIDER, 33, "items-center")
-            .items_center()
-            .from(SLIDER, 33, "select-none")
-            .select_none()
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SLIDER, 33, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Track, |t, k| {
-        t
-            .from(NOVA, 1233, "bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 1233, "rounded-full")
-            .rounded_full()
-            .from(NOVA, 1233, "data-horizontal:h-1")
-            .h(1.0)
-            .from(NOVA, 1233, "data-horizontal:w-full")
-            .w_full()
-            .from(SLIDER, 40, "relative")
-            .relative()
-            .from(SLIDER, 40, "grow")
-            .grow()
-            .from(SLIDER, 40, "overflow-hidden")
-            .overflow_hidden()
-            .from(SLIDER, 40, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.replace(Range, |t, k| {
-        t
-            .from(NOVA, 1237, "bg-primary")
-            .bg(k.primary)
-            .from(SLIDER, 44, "absolute")
-            .absolute()
-            .from(SLIDER, 44, "select-none")
-            .select_none()
-            .from(SLIDER, 44, "data-horizontal:h-full")
-            .h_full()
-    });
-    s.replace(Thumb, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1241, "border-ring")
-            .border_color(k.ring)
-            .from(NOVA, 1241, "ring-ring/50")
-            .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
-            .from(NOVA, 1241, "relative")
-            .relative()
-            .from(NOVA, 1241, "size-3")
-            .size(3.0)
-            .from(NOVA, 1241, "rounded-full")
-            .rounded_full()
-            .from(NOVA, 1241, "border")
-            .border(1.0)
-            .from(NOVA, 1241, "bg-white")
-            .bg(Color32::WHITE)
-            .from(NOVA, 1241, "hover:ring-3")
-            .hover(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 1241, "focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-        // registry/styles/style-nova.css:1241  focus-visible:outline-hidden: nothing to do
-            .from(NOVA, 1241, "active:ring-3")
-            .active(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(SLIDER, 51, "block")
-            .block()
-            .from(SLIDER, 51, "shrink-0")
-            .shrink_0()
-            .from(SLIDER, 51, "select-none")
-            .select_none()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
+    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-nova.css:1241  after:-inset-2 (variant `after:`)
     // unmapped: registry/styles/style-nova.css:1241  after:absolute (variant `after:`)
@@ -102,86 +111,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `slider` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.replace(Root, |t, _| {
-        t
-            .from(SLIDER, 33, "relative")
-            .relative()
-            .from(SLIDER, 33, "flex")
-            .flex()
-            .from(SLIDER, 33, "w-full")
-            .w_full()
-            .from(SLIDER, 33, "items-center")
-            .items_center()
-            .from(SLIDER, 33, "select-none")
-            .select_none()
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(SLIDER, 33, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Track, |t, k| {
-        t
-            .from(NOVA, 1233, "bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 1233, "rounded-full")
-            .rounded_full()
-            .from(NOVA, 1233, "data-horizontal:h-1")
-            .h(1.0)
-            .from(NOVA, 1233, "data-horizontal:w-full")
-            .w_full()
-            .from(SLIDER, 40, "relative")
-            .relative()
-            .from(SLIDER, 40, "grow")
-            .grow()
-            .from(SLIDER, 40, "overflow-hidden")
-            .overflow_hidden()
-            .from(SLIDER, 40, "data-horizontal:w-full")
-            .w_full()
-    });
-    s.replace(Range, |t, k| {
-        t
-            .from(NOVA, 1237, "bg-primary")
-            .bg(k.primary)
-            .from(SLIDER, 44, "absolute")
-            .absolute()
-            .from(SLIDER, 44, "select-none")
-            .select_none()
-            .from(SLIDER, 44, "data-horizontal:h-full")
-            .h_full()
-    });
-    s.replace(Thumb, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 1241, "border-ring")
-            .border_color(k.ring)
-            .from(NOVA, 1241, "ring-ring/50")
-            .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
-            .from(NOVA, 1241, "relative")
-            .relative()
-            .from(NOVA, 1241, "size-3")
-            .size(3.0)
-            .from(NOVA, 1241, "rounded-full")
-            .rounded_full()
-            .from(NOVA, 1241, "border")
-            .border(1.0)
-            .from(NOVA, 1241, "bg-white")
-            .bg(Color32::WHITE)
-            .from(NOVA, 1241, "hover:ring-3")
-            .hover(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 1241, "focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-        // registry/styles/style-nova.css:1241  focus-visible:outline-hidden: nothing to do
-            .from(NOVA, 1241, "active:ring-3")
-            .active(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(SLIDER, 51, "block")
-            .block()
-            .from(SLIDER, 51, "shrink-0")
-            .shrink_0()
-            .from(SLIDER, 51, "select-none")
-            .select_none()
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
+    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-nova.css:1241  after:-inset-2 (variant `after:`)
     // unmapped: registry/styles/style-nova.css:1241  after:absolute (variant `after:`)

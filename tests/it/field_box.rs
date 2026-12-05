@@ -581,7 +581,7 @@ fn restyled(b: &mut Builder<'_, '_, App>, _: &App) {
             style
                 .sheet
                 .as_app()
-                .rule(eggshell_ui::owned::input::GroupPart::Root, |t, _| {
+                .rule(eggshell_ui::owned::input::GroupPart::Root, |t| {
                     t.bg(Color32::from_rgb(200, 10, 10))
                 });
         },

@@ -20,6 +20,7 @@ mod merge;
 mod origin;
 mod paint;
 mod rules;
+mod table;
 mod text;
 mod units;
 mod variants;
@@ -34,6 +35,8 @@ pub use ch::Reserve;
 pub(crate) use ch::{MinWidth, TextWidths};
 pub use easing::Easing;
 pub use grid::Track;
+pub(crate) use grid::grid_table;
+pub(crate) use layout::layout_table;
 #[cfg(debug_assertions)]
 pub use merge::Property;
 use merge::{Given, Layout, Touched};
@@ -42,15 +45,19 @@ pub use origin::{Origin, Source};
 pub(crate) use origin::{Origins, trace, tracing};
 #[cfg(debug_assertions)]
 pub use origin::{Step, Why};
+pub(crate) use paint::paint_table;
 pub use paint::{BoxPaint, Divide, Ring, RingPlacement, Sides};
+pub(crate) use rules::facts_table;
 pub use rules::{Aria, Match};
 pub(crate) use rules::{Link, Observed, Ruled, Rules};
+pub(crate) use text::text_table;
 pub use units::{Angle, Mirror, Opacity, Progress};
 pub use variants::{BoxState, Paint};
 pub(crate) use variants::{
     Focusability, Grouping, Look, PointerEvents, Presence, Scrollbar, Sensing, State, Variants,
     Visibility,
 };
+pub(crate) use variants::{behavior_table, box_state_table, state_paint_table};
 
 /// A node's classes: layout, box paint, inherited text and behaviour.
 #[derive(Clone, Debug)]
@@ -162,86 +169,6 @@ impl Tw {
         &self.text
     }
 
-    /// Sibling paint and hit order; never affects layout.
-    pub fn z(mut self, z: i16) -> Self {
-        self.z = Some(z);
-        self
-    }
-
-    /// Makes the subtree non-interactive, like HTML's `inert` attribute: its
-    /// widgets are disabled and take no input or focus.
-    ///
-    /// The owned controls inside it (buttons, checkboxes, sliders, ...) are
-    /// drawn in their disabled look, as inside a `<fieldset disabled>`. Other
-    /// inert content looks unchanged; to dim it, add opacity, which fades
-    /// boxes, text and widgets together (Tailwind's `inert:opacity-50`):
-    ///
-    /// ```
-    /// use eggshell_ui::{Opacity, tw};
-    /// let dimmed = tw().inert().opacity(Opacity::new(0.5));
-    /// ```
-    pub fn inert(mut self) -> Self {
-        self.inert = true;
-        self
-    }
-
-    /// TODO(prose): the size the owned controls inside take unless they set their own.
-    ///
-    /// ```
-    /// use eggshell_ui::contract::Size;
-    /// use eggshell_ui::tw;
-    /// let dense = tw().control_size(Size("sm"));
-    /// ```
-    pub fn control_size(mut self, size: Size) -> Self {
-        self.control_size = Some(size);
-        self
-    }
-
-    /// Lets the pointer through this node and its descendants to what lies
-    /// beneath them, like CSS `pointer-events: none`.
-    ///
-    /// By default a node that paints a background or a border takes the
-    /// pointer from the sensing nodes painted before it that it covers (CSS
-    /// `pointer-events: auto`): a panel over a canvas keeps the canvas from
-    /// hovering, clicking or dragging through it. Use this on a decoration
-    /// that must not take the pointer. It only stops boxes from blocking: a
-    /// node inside that senses the pointer still does, and there is no way to
-    /// turn blocking back on below it.
-    pub fn pointer_events_none(mut self) -> Self {
-        self.pointer_events = PointerEvents::None;
-        self
-    }
-
-    /// TODO(prose): hides the node and its subtree but keeps its box in the
-    /// layout, like Tailwind's `invisible` (CSS `visibility: hidden`):
-    /// nothing of it is painted, takes the pointer or the keyboard focus,
-    /// shows a tooltip or reaches assistive technology, and its neighbours
-    /// stay where they are. A descendant with [`visible`](Self::visible) is
-    /// shown again. [`hidden`](Self::hidden) removes the box instead.
-    ///
-    /// ```
-    /// use eggshell_ui::{Builder, tw};
-    ///
-    /// fn view(b: &mut Builder<'_, '_, ()>, saving: bool) {
-    ///     let spinner = if saving { tw() } else { tw().invisible() };
-    ///     b.div(tw().flex().gap(2.0), |b| {
-    ///         b.span("status", spinner, "Saving…");
-    ///         b.button("save", "Save").add();
-    ///     });
-    /// }
-    /// ```
-    pub fn invisible(mut self) -> Self {
-        self.visibility = Some(Visibility::Hidden);
-        self
-    }
-
-    /// TODO(prose): shows the node again inside an [`invisible`](Self::invisible)
-    /// subtree, like Tailwind's `visible` (CSS `visibility: visible`).
-    pub fn visible(mut self) -> Self {
-        self.visibility = Some(Visibility::Visible);
-        self
-    }
-
     /// TODO(prose): the layout style in points, its lengths given in spacing
     /// units turned into points at `spacing`. [`style`](Self::style) keeps
     /// them in units.
@@ -278,6 +205,100 @@ impl Tw {
         self.write_layout(Given::Units, set);
         self
     }
+}
+
+/// The node setters, on [`Tw`]: a table for
+/// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
+macro_rules! node_table {
+    ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
+        methods {
+    /// Sibling paint and hit order; never affects layout.
+    pub fn z(mut self, z: i16) -> Self as Z([i16]) {
+        self.z = Some(z);
+        self
+    }
+
+    /// Makes the subtree non-interactive, like HTML's `inert` attribute: its
+    /// widgets are disabled and take no input or focus.
+    ///
+    /// The owned controls inside it (buttons, checkboxes, sliders, ...) are
+    /// drawn in their disabled look, as inside a `<fieldset disabled>`. Other
+    /// inert content looks unchanged; to dim it, add opacity, which fades
+    /// boxes, text and widgets together (Tailwind's `inert:opacity-50`):
+    ///
+    /// ```
+    /// use eggshell_ui::{Opacity, tw};
+    /// let dimmed = tw().inert().opacity(Opacity::new(0.5));
+    /// ```
+    pub fn inert(mut self) -> Self as Inert() {
+        self.inert = true;
+        self
+    }
+
+    /// TODO(prose): the size the owned controls inside take unless they set their own.
+    ///
+    /// ```
+    /// use eggshell_ui::contract::Size;
+    /// use eggshell_ui::tw;
+    /// let dense = tw().control_size(Size("sm"));
+    /// ```
+    pub fn control_size(mut self, size: Size) -> Self as ControlSize([Size]) {
+        self.control_size = Some(size);
+        self
+    }
+
+    /// Lets the pointer through this node and its descendants to what lies
+    /// beneath them, like CSS `pointer-events: none`.
+    ///
+    /// By default a node that paints a background or a border takes the
+    /// pointer from the sensing nodes painted before it that it covers (CSS
+    /// `pointer-events: auto`): a panel over a canvas keeps the canvas from
+    /// hovering, clicking or dragging through it. Use this on a decoration
+    /// that must not take the pointer. It only stops boxes from blocking: a
+    /// node inside that senses the pointer still does, and there is no way to
+    /// turn blocking back on below it.
+    pub fn pointer_events_none(mut self) -> Self as PointerEventsNone() {
+        self.pointer_events = PointerEvents::None;
+        self
+    }
+
+    /// TODO(prose): hides the node and its subtree but keeps its box in the
+    /// layout, like Tailwind's `invisible` (CSS `visibility: hidden`):
+    /// nothing of it is painted, takes the pointer or the keyboard focus,
+    /// shows a tooltip or reaches assistive technology, and its neighbours
+    /// stay where they are. A descendant with [`visible`](Self::visible) is
+    /// shown again. [`hidden`](Self::hidden) removes the box instead.
+    ///
+    /// ```
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>, saving: bool) {
+    ///     let spinner = if saving { tw() } else { tw().invisible() };
+    ///     b.div(tw().flex().gap(2.0), |b| {
+    ///         b.span("status", spinner, "Saving…");
+    ///         b.button("save", "Save").add();
+    ///     });
+    /// }
+    /// ```
+    pub fn invisible(mut self) -> Self as Invisible() {
+        self.visibility = Some(Visibility::Hidden);
+        self
+    }
+
+    /// TODO(prose): shows the node again inside an [`invisible`](Self::invisible)
+    /// subtree, like Tailwind's `visible` (CSS `visibility: visible`).
+    pub fn visible(mut self) -> Self as Visible() {
+        self.visibility = Some(Visibility::Visible);
+        self
+    }
+        }
+    } };
+}
+
+pub(crate) use node_table;
+
+impl Tw {
+    node_table!(self::table::tw_setters);
 }
 
 #[cfg(test)]

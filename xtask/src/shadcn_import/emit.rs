@@ -376,6 +376,9 @@ fn equivalent(utility: &str) -> Option<(Option<&'static str>, Kind)> {
         "border-l" => (Some(".border_l(1.0)"), Kind::Equivalent),
         "border-r" => (Some(".border_r(1.0)"), Kind::Equivalent),
         "font-normal" => (Some(".font_weight(Weight::Normal)"), Kind::Equivalent),
+        "tracking-normal" => (Some(".tracking(Tracking::ZERO)"), Kind::Equivalent),
+        "tracking-wide" => (Some(".tracking(Tracking::em(0.025))"), Kind::Equivalent),
+        "tracking-wider" => (Some(".tracking(Tracking::em(0.05))"), Kind::Equivalent),
         "tracking-widest" => (Some(".tracking(Tracking::em(0.1))"), Kind::Equivalent),
         "outline-none" | "outline-hidden" => (None, Kind::NoOp),
         _ => return None,
@@ -546,6 +549,10 @@ impl Classifier<'_> {
                     "fill" => Ok(Leaf::Call(format!(".bg({c})"))),
                     "text" => Ok(Leaf::Call(format!(".text({c})"))),
                     "border" => Ok(Leaf::Call(format!(".border_color({c})"))),
+                    side if side.starts_with("border-") => Ok(Leaf::Call(format!(
+                        ".{}_color({c})",
+                        side.replace('-', "_")
+                    ))),
                     "ring" => Ok(Leaf::RingColor(c)),
                     other => Err(format!("no `Tw` method for the {other}")),
                 }
@@ -1071,6 +1078,18 @@ fn parse_source(source: &str) -> (&str, &str, &str) {
 }
 
 /// `input-group-addon` as `InputGroupAddon`.
+/// `ItemIndicator` → `ITEM_INDICATOR`.
+fn screaming(pascal: &str) -> String {
+    let mut out = String::new();
+    for (i, c) in pascal.chars().enumerate() {
+        if c.is_ascii_uppercase() && i > 0 {
+            out.push('_');
+        }
+        out.push(c.to_ascii_uppercase());
+    }
+    out
+}
+
 fn pascal(slot: &str) -> String {
     slot.split('-')
         .map(|word| {
@@ -1251,19 +1270,14 @@ pub fn emit(
             r.when != "When::always()",
         )
     });
-    let mut body = String::new();
     let mut constants = BTreeMap::new();
-    for half in ["light", "dark"] {
-        let _ = writeln!(
-            body,
-            "\n/// TODO(prose): shadcn's `{component}` in `style-{style}.css`, {half}.\npub(crate) fn {half}(s: &mut Sheet) {{\n    use {}::{}::*;",
-            widget.home.name(),
-            widget.part_enum()
-        );
-        for rule in &rules {
+    // Each rule's table in each half, and the call that writes it.
+    let mut written: Vec<[Option<(String, String)>; 2]> = Vec::new();
+    for rule in &rules {
+        written.push(["light", "dark"].map(|half| {
             let pieces = half_of(rule, half);
             if pieces.is_empty() {
-                continue;
+                return None;
             }
             let base_rule = rules
                 .iter()
@@ -1274,11 +1288,11 @@ pub fn emit(
             let base_colors = base_rule
                 .map(|r| ring_colors(&half_of(r, half)))
                 .unwrap_or_default();
-            let mut calls_text = String::new();
+            let mut table = String::new();
             for (call, sources) in calls(&pieces, (&base, &base_colors)) {
                 if call.is_empty() {
                     for source in &sources {
-                        let _ = writeln!(calls_text, "        // {source}: nothing to do");
+                        let _ = writeln!(table, "    // {source}: nothing to do");
                     }
                     continue;
                 }
@@ -1289,14 +1303,11 @@ pub fn emit(
                     .collect::<Vec<_>>()
                     .join(" ");
                 let constant = file_constant(file);
-                let _ = writeln!(
-                    calls_text,
-                    "            .from({constant}, {line}, {class:?})\n            {call}"
-                );
+                let _ = writeln!(table, "    from({constant}, {line}, {class:?})\n        {call}");
                 constants.insert(constant, file.to_owned());
             }
-            if !calls_text.contains(".from(") {
-                continue;
+            if !table.contains("from(") {
+                return None;
             }
             // Only the part's first rule is its base: a copied part's rules
             // (`copies`) come after the part's own, as rules over it.
@@ -1307,28 +1318,64 @@ pub fn emit(
                     .is_some_and(|first| std::ptr::eq(first, rule));
             if first_base && draws_a_border(&rules, &rule.part, half) {
                 let constant = file_constant(BORDER_BASE.0);
-                calls_text.insert_str(
+                table.insert_str(
                     0,
                     &format!(
-                        "            .from({constant}, {}, \"border-border\")\n            .border_color(k.border)\n",
+                        "    from({constant}, {}, \"border-border\")\n        .border_color(k.border)\n",
                         BORDER_BASE.1
                     ),
                 );
                 constants.insert(constant, BORDER_BASE.0.to_owned());
             }
-            let k = if calls_text.contains("k.") { "k" } else { "_" };
-            let replaces = first_base && !styles_over(widget.component, &rule.part);
-            let (method, when) = match (replaces, rule.when.as_str()) {
-                (true, _) => ("replace".to_owned(), String::new()),
-                (false, "When::always()") => ("rule".to_owned(), String::new()),
-                (false, when) => ("rule_when".to_owned(), format!(", {when}")),
+            let replace = match first_base && !styles_over(widget.component, &rule.part) {
+                true => "Below",
+                false => "Keep",
             };
-            let _ = write!(
-                body,
-                "    s.{method}({}{when}, |t, {k}| {{\n        t\n{calls_text}    }});\n",
-                rule.part
+            Some((table, replace.to_owned()))
+        }));
+    }
+    let mut tables = String::new();
+    let mut calls_of = [String::new(), String::new()];
+    let mut numbered: BTreeMap<&str, usize> = BTreeMap::new();
+    for (rule, halves) in rules.iter().zip(&written) {
+        if halves.iter().all(Option::is_none) {
+            continue;
+        }
+        let n = numbered.entry(&rule.part).or_insert(0);
+        *n += 1;
+        let name = format!("{}_{n}", screaming(&rule.part));
+        let shared = matches!(halves, [Some(light), Some(dark)] if light.0 == dark.0);
+        for (half, written) in ["LIGHT", "DARK"].into_iter().zip(halves) {
+            let Some((table, replace)) = written else {
+                continue;
+            };
+            let name = match (shared, halves.iter().flatten().count()) {
+                (true, _) | (_, 1) => name.clone(),
+                _ => format!("{name}_{half}"),
+            };
+            if !(shared && half == "DARK") {
+                let _ = write!(
+                    tables,
+                    "\nstatic {name}: Table = rule_table! {{\n{table}}};\n"
+                );
+            }
+            let at = usize::from(half == "DARK");
+            let _ = writeln!(
+                calls_of[at],
+                "    s.set_static({}, {}, Replace::{replace}, &{name});",
+                rule.part, rule.when
             );
         }
+    }
+    let mut body = tables;
+    for (half, calls) in ["light", "dark"].into_iter().zip(&calls_of) {
+        let _ = writeln!(
+            body,
+            "\n/// TODO(prose): shadcn's `{component}` in `style-{style}.css`, {half}.\npub(crate) fn {half}(s: &mut Sheet) {{\n    use {}::{}::*;",
+            widget.home.name(),
+            widget.part_enum()
+        );
+        body.push_str(calls);
         for (source, why) in &unmapped {
             let _ = writeln!(body, "    // unmapped: {source} ({why})");
         }
@@ -1369,9 +1416,10 @@ pub fn emit(
         let _ = writeln!(rust, "use crate::contract::{{{}}};", contract.join(", "));
     }
     let _ = writeln!(rust, "use {};", widget.home.module());
+    let _ = writeln!(rust, "use crate::rule::{{Table, rule_table}};");
     let sheet = match body.contains("When::") {
-        true => "{Sheet, When}",
-        false => "Sheet",
+        true => "{Replace, Sheet, When}",
+        false => "{Replace, Sheet}",
     };
     let _ = writeln!(rust, "use crate::sheet::{sheet};");
     if !core.is_empty() {
@@ -1379,7 +1427,10 @@ pub fn emit(
     }
     let _ = writeln!(rust);
     for (constant, path) in &constants {
-        let _ = writeln!(rust, "const {constant}: &str = {path:?};");
+        let _ = writeln!(
+            rust,
+            "#[cfg(debug_assertions)]\nconst {constant}: &str = {path:?};"
+        );
     }
     rust.push_str(&body);
     Emitted {
@@ -1462,6 +1513,8 @@ mod tests {
     pub fn translate_x(self, x: f32) -> Self {
     /// `line-clamp-<lines>`: at most so many lines.
     pub fn line_clamp(self, lines: u32) -> Self {
+    /// `text-[<n>px]`: the font size alone.
+    pub fn font_size(self, size: f32) -> Self {
 "#
         .to_owned()])
     }
@@ -1535,6 +1588,29 @@ mod tests {
             assert_eq!(one(c, "font-normal"), ".font_weight(Weight::Normal)");
             assert!(c.translate("-px-1").is_err(), "padding is never negative");
             assert_eq!(one(c, "tracking-widest"), ".tracking(Tracking::em(0.1))");
+            assert_eq!(one(c, "tracking-wider"), ".tracking(Tracking::em(0.05))");
+            assert_eq!(one(c, "tracking-wide"), ".tracking(Tracking::em(0.025))");
+            assert_eq!(one(c, "tracking-normal"), ".tracking(Tracking::ZERO)");
+            assert_eq!(one(c, "border-b-ring"), ".border_b_color(k.ring)");
+            assert_eq!(
+                one(c, "focus-visible:border-b-ring"),
+                ".focus(|p| p.border_b_color(k.ring))"
+            );
+        });
+    }
+
+    #[test]
+    fn arbitrary_text_sizes_set_the_font_size_in_points_alone() {
+        with(|c| {
+            assert_eq!(one(c, "text-[0.625rem]"), ".font_size(10.0)");
+            assert_eq!(one(c, "text-[0.8rem]"), ".font_size(12.8)");
+            assert_eq!(one(c, "text-[11px]"), ".font_size(11.0)");
+            assert_eq!(one(c, "text-[length:0.75rem]"), ".font_size(12.0)");
+            assert_eq!(
+                one(c, "**:data-[slot=kbd]:text-[0.625rem]"),
+                ".descendants(Match::any().with_slot(\"kbd\"), |t| t.font_size(10.0))"
+            );
+            assert!(c.translate("text-[calc(1rem+2px)]").is_err());
         });
     }
 

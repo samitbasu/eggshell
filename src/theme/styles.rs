@@ -186,6 +186,37 @@ impl ShadcnStyle {
                 t.label_weight = Weight::Medium;
                 t.control_radius = ControlRadius::Xl4;
             }
+            // `style-sera.css`: the button 146-182, the checkbox 275, the
+            // dropdown menu 529-537, the input 669, the label 781, the slider
+            // 1224-1232, the tabs 1312-1316 and the toggle 1330-1346. Every
+            // part is `rounded-none`. The button's `py` is not written: 3
+            // centres `text-xs` in `h-10`.
+            #[cfg(feature = "style-sera")]
+            Self::Sera => {
+                t.radius = Radius::new(0.0);
+                t.control_text = TextStep::Xs;
+                t.control_units = 10.0;
+                t.button_padding = vec2(6.0, 3.0);
+                t.input_padding = vec2(0.0, 1.0);
+                t.own_input_padding_x = 0.0;
+                t.control_gap = 1.5;
+                t.icon_size = 3.5;
+                t.toggle_padding_x = 6.0;
+                t.ring_width = 2.0;
+                t.checkbox_radius = 0;
+                t.slider_track = 0.5;
+                t.slider_thumb = 3.0;
+                t.slider_radius = 0;
+                t.slider_halo = 2.0;
+                t.list_padding = 4.0;
+                t.cell_padding = vec2(4.0, 1.5);
+                t.popup_padding = 1.5;
+                t.item_padding = vec2(3.0, 2.0);
+                t.elevation = Elevation::Flat;
+                t.control_weight = Weight::SemiBold;
+                t.label_weight = Weight::Normal;
+                t.control_radius = ControlRadius::Md;
+            }
             // `style-rhea.css`: the slider 8-16, the checkbox 59, the button
             // 72-112, the input 154, the tabs 426-430, the dropdown menu
             // 790-798, the label 925 and the toggle 1323-1339. The button's

@@ -179,7 +179,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
     style
         .sheet
         .as_app()
-        .rule(eggshell_ui::owned::input::Part::Root, move |t, _| {
+        .rule(eggshell_ui::owned::input::Part::Root, move |t| {
             t.bg(c(10))
                 .border(3.0)
                 .border_color(c(20))
@@ -225,7 +225,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
 fn the_input_frame_is_drawn_from_the_sheets_rule() {
     use eggshell_ui::owned::input;
     let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    style.sheet.as_app().rule(input::Part::Root, |t, _| {
+    style.sheet.as_app().rule(input::Part::Root, |t| {
         t.bg(Color32::from_rgb(1, 2, 3))
             .border_color(Color32::from_rgb(4, 5, 6))
     });
@@ -242,8 +242,8 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
 }
 
 /// shadcn's `toggle-variant-outline`: a one-point `border-input` off and on,
-/// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira, Luma or Rhea), while
-/// the default variant stays borderless.
+/// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira, Luma, Sera or
+/// Rhea), while the default variant stays borderless.
 #[test]
 fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     use eggshell_ui::theme::variant::OUTLINE;
@@ -260,6 +260,11 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     #[cfg(feature = "style-luma")]
     assert!(
         ShadcnStyle::ALL.contains(&ShadcnStyle::Luma),
+        "precondition"
+    );
+    #[cfg(feature = "style-sera")]
+    assert!(
+        ShadcnStyle::ALL.contains(&ShadcnStyle::Sera),
         "precondition"
     );
     #[cfg(feature = "style-rhea")]

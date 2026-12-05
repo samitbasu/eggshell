@@ -6,261 +6,341 @@ use std::time::Duration;
 use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::button;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const BUTTON: &str = "registry/bases/radix/ui/button.tsx";
+#[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(NOVA, 150, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(NOVA, 150, "focus-visible:ring-ring/50 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 150, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(NOVA, 150, "border")
+        .border(1.0)
+    from(NOVA, 150, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(NOVA, 150, "text-sm")
+        .text_step(k.text.sm)
+    from(NOVA, 150, "font-medium")
+        .font_medium()
+    from(NOVA, 150, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(BUTTON, 7, "inline-flex")
+        .flex()
+    from(BUTTON, 7, "shrink-0")
+        .shrink_0()
+    from(BUTTON, 7, "items-center")
+        .items_center()
+    from(BUTTON, 7, "justify-center")
+        .justify_center()
+    from(BUTTON, 7, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(BUTTON, 7, "transition-all")
+        .transition(Duration::from_millis(150))
+    // registry/bases/radix/ui/button.tsx:7  outline-none: nothing to do
+    from(BUTTON, 7, "select-none")
+        .select_none()
+    from(BUTTON, 7, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(BUTTON, 7, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ROOT_2_LIGHT: Table = rule_table! {
+    from(NOVA, 150, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
+        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(NOVA, 150, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+};
+
+static ROOT_2_DARK: Table = rule_table! {
+    from(NOVA, 150, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
+        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(NOVA, 150, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(NOVA, 150, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ROOT_3: Table = rule_table! {
+    from(NOVA, 150, "active:not-aria-[haspopup]:translate-y-px")
+        .active(|p| p.translate_y(1.0))
+};
+
+static ROOT_4: Table = rule_table! {
+    from(BUTTON, 7, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(BUTTON, 7, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ROOT_5: Table = rule_table! {
+    from(NOVA, 154, "bg-primary")
+        .bg(k.primary)
+    from(NOVA, 154, "text-primary-foreground")
+        .text(k.primary_foreground)
+    from(NOVA, 154, "hover:bg-primary/80")
+        .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
+};
+
+static ROOT_6_LIGHT: Table = rule_table! {
+    from(NOVA, 158, "border-border")
+        .border_color(k.border)
+    from(NOVA, 158, "bg-background")
+        .bg(k.background)
+    from(NOVA, 158, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 158, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+};
+
+static ROOT_6_DARK: Table = rule_table! {
+    from(NOVA, 158, "border-border")
+        .border_color(k.border)
+    from(NOVA, 158, "bg-background")
+        .bg(k.background)
+    from(NOVA, 158, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 158, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+    from(NOVA, 158, "dark:bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(NOVA, 158, "dark:border-input")
+        .border_color(k.input)
+    from(NOVA, 158, "dark:hover:bg-input/50")
+        .hover(|p| p.bg(k.input.gamma_multiply(0.5)))
+};
+
+static ROOT_7: Table = rule_table! {
+    from(NOVA, 158, "aria-expanded:bg-muted")
+        .bg(k.muted)
+    from(NOVA, 158, "aria-expanded:text-foreground")
+        .text(k.foreground)
+};
+
+static ROOT_8: Table = rule_table! {
+    from(NOVA, 162, "bg-secondary")
+        .bg(k.secondary)
+    from(NOVA, 162, "text-secondary-foreground")
+        .text(k.secondary_foreground)
+    from(NOVA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
+        .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
+};
+
+static ROOT_9: Table = rule_table! {
+    from(NOVA, 162, "bg-secondary")
+        .bg(k.secondary)
+    from(NOVA, 162, "text-secondary-foreground")
+        .text(k.secondary_foreground)
+    from(NOVA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
+        .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
+};
+
+static ROOT_10: Table = rule_table! {
+    from(NOVA, 162, "aria-expanded:bg-secondary")
+        .bg(k.secondary)
+    from(NOVA, 162, "aria-expanded:text-secondary-foreground")
+        .text(k.secondary_foreground)
+};
+
+static ROOT_11: Table = rule_table! {
+    from(NOVA, 162, "aria-expanded:bg-secondary")
+        .bg(k.secondary)
+    from(NOVA, 162, "aria-expanded:text-secondary-foreground")
+        .text(k.secondary_foreground)
+};
+
+static ROOT_12_LIGHT: Table = rule_table! {
+    from(NOVA, 166, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 166, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+};
+
+static ROOT_12_DARK: Table = rule_table! {
+    from(NOVA, 166, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(NOVA, 166, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+    from(NOVA, 166, "dark:hover:bg-muted/50")
+        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+};
+
+static ROOT_13: Table = rule_table! {
+    from(NOVA, 166, "aria-expanded:bg-muted")
+        .bg(k.muted)
+    from(NOVA, 166, "aria-expanded:text-foreground")
+        .text(k.foreground)
+};
+
+static ROOT_14_LIGHT: Table = rule_table! {
+    from(NOVA, 170, "bg-destructive/10")
+        .bg(k.destructive.gamma_multiply(0.1))
+    from(NOVA, 170, "hover:bg-destructive/20")
+        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+    from(NOVA, 170, "focus-visible:ring-destructive/20")
+        .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(NOVA, 170, "text-destructive")
+        .text(k.destructive)
+    from(NOVA, 170, "focus-visible:border-destructive/40")
+        .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
+};
+
+static ROOT_14_DARK: Table = rule_table! {
+    from(NOVA, 170, "bg-destructive/10")
+        .bg(k.destructive.gamma_multiply(0.1))
+    from(NOVA, 170, "hover:bg-destructive/20")
+        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+    from(NOVA, 170, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40")
+        .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(NOVA, 170, "text-destructive")
+        .text(k.destructive)
+    from(NOVA, 170, "focus-visible:border-destructive/40")
+        .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
+    from(NOVA, 170, "dark:bg-destructive/20")
+        .bg(k.destructive.gamma_multiply(0.2))
+    from(NOVA, 170, "dark:hover:bg-destructive/30")
+        .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
+};
+
+static ROOT_15: Table = rule_table! {
+    from(NOVA, 174, "text-primary")
+        .text(k.primary)
+    from(NOVA, 174, "hover:underline")
+        .hover(|p| p.underline())
+};
+
+static ROOT_16: Table = rule_table! {
+    from(NOVA, 186, "h-8")
+        .h(8.0)
+    from(NOVA, 186, "gap-1.5")
+        .gap(1.5)
+    from(NOVA, 186, "px-2.5")
+        .px(2.5)
+    from(NOVA, 186, "has-data-[icon=inline-end]:pr-2")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
+    from(NOVA, 186, "has-data-[icon=inline-start]:pl-2")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
+};
+
+static ROOT_17: Table = rule_table! {
+    from(NOVA, 178, "h-6")
+        .h(6.0)
+    from(NOVA, 178, "gap-1")
+        .gap(1.0)
+    from(NOVA, 178, "rounded-[min(var(--radius-md),10px)]")
+        .rounded_px(k.radius.md().min(10.0))
+    from(NOVA, 178, "px-2")
+        .px(2.0)
+    from(NOVA, 178, "text-xs")
+        .text_step(k.text.xs)
+    from(NOVA, 178, "has-data-[icon=inline-end]:pr-1.5")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
+    from(NOVA, 178, "has-data-[icon=inline-start]:pl-1.5")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
+    from(NOVA, 178, "[&_svg:not([class*='size-'])]:size-3")
+        .descendants(Match::glyph(), |t| t.size(3.0))
+};
+
+static ROOT_18: Table = rule_table! {
+    from(NOVA, 182, "h-7")
+        .h(7.0)
+    from(NOVA, 182, "gap-1")
+        .gap(1.0)
+    from(NOVA, 182, "rounded-[min(var(--radius-md),12px)]")
+        .rounded_px(k.radius.md().min(12.0))
+    from(NOVA, 182, "px-2.5")
+        .px(2.5)
+    from(NOVA, 182, "text-[0.8rem]")
+        .font_size(12.8)
+    from(NOVA, 182, "has-data-[icon=inline-end]:pr-1.5")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
+    from(NOVA, 182, "has-data-[icon=inline-start]:pl-1.5")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
+    from(NOVA, 182, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+};
+
+static ROOT_19: Table = rule_table! {
+    from(NOVA, 190, "h-9")
+        .h(9.0)
+    from(NOVA, 190, "gap-1.5")
+        .gap(1.5)
+    from(NOVA, 190, "px-2.5")
+        .px(2.5)
+    from(NOVA, 190, "has-data-[icon=inline-end]:pr-2")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
+    from(NOVA, 190, "has-data-[icon=inline-start]:pl-2")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
+};
+
+static ROOT_20: Table = rule_table! {
+    from(NOVA, 202, "size-8")
+        .size(8.0)
+};
+
+static ROOT_21: Table = rule_table! {
+    from(NOVA, 194, "size-6")
+        .size(6.0)
+    from(NOVA, 194, "rounded-[min(var(--radius-md),10px)]")
+        .rounded_px(k.radius.md().min(10.0))
+    from(NOVA, 194, "[&_svg:not([class*='size-'])]:size-3")
+        .descendants(Match::glyph(), |t| t.size(3.0))
+};
+
+static ROOT_22: Table = rule_table! {
+    from(NOVA, 198, "size-7")
+        .size(7.0)
+    from(NOVA, 198, "rounded-[min(var(--radius-md),12px)]")
+        .rounded_px(k.radius.md().min(12.0))
+};
+
+static ROOT_23: Table = rule_table! {
+    from(NOVA, 206, "size-9")
+        .size(9.0)
+};
 
 /// TODO(prose): shadcn's `button` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 150, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(NOVA, 150, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 150, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 150, "border")
-            .border(1.0)
-            .from(NOVA, 150, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(NOVA, 150, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 150, "font-medium")
-            .font_medium()
-            .from(NOVA, 150, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(BUTTON, 7, "inline-flex")
-            .flex()
-            .from(BUTTON, 7, "shrink-0")
-            .shrink_0()
-            .from(BUTTON, 7, "items-center")
-            .items_center()
-            .from(BUTTON, 7, "justify-center")
-            .justify_center()
-            .from(BUTTON, 7, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(BUTTON, 7, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/button.tsx:7  outline-none: nothing to do
-            .from(BUTTON, 7, "select-none")
-            .select_none()
-            .from(BUTTON, 7, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(BUTTON, 7, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(NOVA, 150, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-            .ring(3.0, k.destructive.gamma_multiply(0.2))
-            .from(NOVA, 150, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-    });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
-        t
-            .from(NOVA, 150, "active:not-aria-[haspopup]:translate-y-px")
-            .active(|p| p.translate_y(1.0))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(BUTTON, 7, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(BUTTON, 7, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
-        t
-            .from(NOVA, 154, "bg-primary")
-            .bg(k.primary)
-            .from(NOVA, 154, "text-primary-foreground")
-            .text(k.primary_foreground)
-            .from(NOVA, 154, "hover:bg-primary/80")
-            .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(NOVA, 158, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 158, "bg-background")
-            .bg(k.background)
-            .from(NOVA, 158, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 158, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 158, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 158, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
-        t
-            .from(NOVA, 162, "bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(NOVA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(NOVA, 162, "bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(NOVA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 162, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 162, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
-        t
-            .from(NOVA, 166, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 166, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 166, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 166, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(NOVA, 170, "bg-destructive/10")
-            .bg(k.destructive.gamma_multiply(0.1))
-            .from(NOVA, 170, "hover:bg-destructive/20")
-            .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-            .from(NOVA, 170, "focus-visible:ring-destructive/20")
-            .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))
-            .from(NOVA, 170, "text-destructive")
-            .text(k.destructive)
-            .from(NOVA, 170, "focus-visible:border-destructive/40")
-            .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
-        t
-            .from(NOVA, 174, "text-primary")
-            .text(k.primary)
-            .from(NOVA, 174, "hover:underline")
-            .hover(|p| p.underline())
-    });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(NOVA, 186, "h-8")
-            .h(8.0)
-            .from(NOVA, 186, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 186, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 186, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(NOVA, 186, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-    });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, k| {
-        t
-            .from(NOVA, 178, "h-6")
-            .h(6.0)
-            .from(NOVA, 178, "gap-1")
-            .gap(1.0)
-            .from(NOVA, 178, "rounded-[min(var(--radius-md),10px)]")
-            .rounded_px(k.radius.md().min(10.0))
-            .from(NOVA, 178, "px-2")
-            .px(2.0)
-            .from(NOVA, 178, "text-xs")
-            .text_step(k.text.xs)
-            .from(NOVA, 178, "has-data-[icon=inline-end]:pr-1.5")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
-            .from(NOVA, 178, "has-data-[icon=inline-start]:pl-1.5")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
-            .from(NOVA, 178, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, k| {
-        t
-            .from(NOVA, 182, "h-7")
-            .h(7.0)
-            .from(NOVA, 182, "gap-1")
-            .gap(1.0)
-            .from(NOVA, 182, "rounded-[min(var(--radius-md),12px)]")
-            .rounded_px(k.radius.md().min(12.0))
-            .from(NOVA, 182, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 182, "has-data-[icon=inline-end]:pr-1.5")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
-            .from(NOVA, 182, "has-data-[icon=inline-start]:pl-1.5")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
-            .from(NOVA, 182, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-    });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
-        t
-            .from(NOVA, 190, "h-9")
-            .h(9.0)
-            .from(NOVA, 190, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 190, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 190, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(NOVA, 190, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
-        t
-            .from(NOVA, 202, "size-8")
-            .size(8.0)
-    });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, k| {
-        t
-            .from(NOVA, 194, "size-6")
-            .size(6.0)
-            .from(NOVA, 194, "rounded-[min(var(--radius-md),10px)]")
-            .rounded_px(k.radius.md().min(10.0))
-            .from(NOVA, 194, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, k| {
-        t
-            .from(NOVA, 198, "size-7")
-            .size(7.0)
-            .from(NOVA, 198, "rounded-[min(var(--radius-md),12px)]")
-            .rounded_px(k.radius.md().min(12.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
-        t
-            .from(NOVA, 206, "size-9")
-            .size(9.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, When::always().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_6_LIGHT);
+    s.set_static(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
+    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
+    s.set_static(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
+    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_12_LIGHT);
+    s.set_static(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
+    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_14_LIGHT);
+    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_15);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, When::always().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, When::always().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-nova.css:150  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-nova.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
     // unmapped: registry/styles/style-nova.css:178  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:182  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:182  text-[0.8rem] (arbitrary value `text-[0.8rem]`)
     // unmapped: registry/styles/style-nova.css:194  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:198  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
 }
@@ -268,265 +348,33 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `button` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 150, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(NOVA, 150, "focus-visible:ring-ring/50 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(NOVA, 150, "rounded-lg")
-            .rounded_px(k.radius.lg())
-            .from(NOVA, 150, "border")
-            .border(1.0)
-            .from(NOVA, 150, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(NOVA, 150, "text-sm")
-            .text_step(k.text.sm)
-            .from(NOVA, 150, "font-medium")
-            .font_medium()
-            .from(NOVA, 150, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(BUTTON, 7, "inline-flex")
-            .flex()
-            .from(BUTTON, 7, "shrink-0")
-            .shrink_0()
-            .from(BUTTON, 7, "items-center")
-            .items_center()
-            .from(BUTTON, 7, "justify-center")
-            .justify_center()
-            .from(BUTTON, 7, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(BUTTON, 7, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/button.tsx:7  outline-none: nothing to do
-            .from(BUTTON, 7, "select-none")
-            .select_none()
-            .from(BUTTON, 7, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(BUTTON, 7, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(NOVA, 150, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-            .ring(3.0, k.destructive.gamma_multiply(0.4))
-            .from(NOVA, 150, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(NOVA, 150, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
-        t
-            .from(NOVA, 150, "active:not-aria-[haspopup]:translate-y-px")
-            .active(|p| p.translate_y(1.0))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(BUTTON, 7, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(BUTTON, 7, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
-        t
-            .from(NOVA, 154, "bg-primary")
-            .bg(k.primary)
-            .from(NOVA, 154, "text-primary-foreground")
-            .text(k.primary_foreground)
-            .from(NOVA, 154, "hover:bg-primary/80")
-            .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(NOVA, 158, "border-border")
-            .border_color(k.border)
-            .from(NOVA, 158, "bg-background")
-            .bg(k.background)
-            .from(NOVA, 158, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 158, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-            .from(NOVA, 158, "dark:bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(NOVA, 158, "dark:border-input")
-            .border_color(k.input)
-            .from(NOVA, 158, "dark:hover:bg-input/50")
-            .hover(|p| p.bg(k.input.gamma_multiply(0.5)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 158, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 158, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
-        t
-            .from(NOVA, 162, "bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(NOVA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(NOVA, 162, "bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(NOVA, 162, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 162, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 162, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(NOVA, 162, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
-        t
-            .from(NOVA, 166, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(NOVA, 166, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-            .from(NOVA, 166, "dark:hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(NOVA, 166, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(NOVA, 166, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(NOVA, 170, "bg-destructive/10")
-            .bg(k.destructive.gamma_multiply(0.1))
-            .from(NOVA, 170, "hover:bg-destructive/20")
-            .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-            .from(NOVA, 170, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40")
-            .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.4)))
-            .from(NOVA, 170, "text-destructive")
-            .text(k.destructive)
-            .from(NOVA, 170, "focus-visible:border-destructive/40")
-            .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
-            .from(NOVA, 170, "dark:bg-destructive/20")
-            .bg(k.destructive.gamma_multiply(0.2))
-            .from(NOVA, 170, "dark:hover:bg-destructive/30")
-            .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
-        t
-            .from(NOVA, 174, "text-primary")
-            .text(k.primary)
-            .from(NOVA, 174, "hover:underline")
-            .hover(|p| p.underline())
-    });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(NOVA, 186, "h-8")
-            .h(8.0)
-            .from(NOVA, 186, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 186, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 186, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(NOVA, 186, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-    });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, k| {
-        t
-            .from(NOVA, 178, "h-6")
-            .h(6.0)
-            .from(NOVA, 178, "gap-1")
-            .gap(1.0)
-            .from(NOVA, 178, "rounded-[min(var(--radius-md),10px)]")
-            .rounded_px(k.radius.md().min(10.0))
-            .from(NOVA, 178, "px-2")
-            .px(2.0)
-            .from(NOVA, 178, "text-xs")
-            .text_step(k.text.xs)
-            .from(NOVA, 178, "has-data-[icon=inline-end]:pr-1.5")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
-            .from(NOVA, 178, "has-data-[icon=inline-start]:pl-1.5")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
-            .from(NOVA, 178, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, k| {
-        t
-            .from(NOVA, 182, "h-7")
-            .h(7.0)
-            .from(NOVA, 182, "gap-1")
-            .gap(1.0)
-            .from(NOVA, 182, "rounded-[min(var(--radius-md),12px)]")
-            .rounded_px(k.radius.md().min(12.0))
-            .from(NOVA, 182, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 182, "has-data-[icon=inline-end]:pr-1.5")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
-            .from(NOVA, 182, "has-data-[icon=inline-start]:pl-1.5")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
-            .from(NOVA, 182, "[&_svg:not([class*='size-'])]:size-3.5")
-            .descendants(Match::glyph(), |t| t.size(3.5))
-    });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
-        t
-            .from(NOVA, 190, "h-9")
-            .h(9.0)
-            .from(NOVA, 190, "gap-1.5")
-            .gap(1.5)
-            .from(NOVA, 190, "px-2.5")
-            .px(2.5)
-            .from(NOVA, 190, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(NOVA, 190, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
-        t
-            .from(NOVA, 202, "size-8")
-            .size(8.0)
-    });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, k| {
-        t
-            .from(NOVA, 194, "size-6")
-            .size(6.0)
-            .from(NOVA, 194, "rounded-[min(var(--radius-md),10px)]")
-            .rounded_px(k.radius.md().min(10.0))
-            .from(NOVA, 194, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, k| {
-        t
-            .from(NOVA, 198, "size-7")
-            .size(7.0)
-            .from(NOVA, 198, "rounded-[min(var(--radius-md),12px)]")
-            .rounded_px(k.radius.md().min(12.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
-        t
-            .from(NOVA, 206, "size-9")
-            .size(9.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, When::always().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_6_DARK);
+    s.set_static(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
+    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
+    s.set_static(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
+    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_12_DARK);
+    s.set_static(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
+    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_14_DARK);
+    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_15);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, When::always().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, When::always().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-nova.css:150  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-nova.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
     // unmapped: registry/styles/style-nova.css:178  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:182  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:182  text-[0.8rem] (arbitrary value `text-[0.8rem]`)
     // unmapped: registry/styles/style-nova.css:194  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
     // unmapped: registry/styles/style-nova.css:198  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
 }

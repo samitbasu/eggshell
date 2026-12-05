@@ -2,26 +2,25 @@
 //! (`registry/bases/radix/ui/sonner.tsx`, `registry/styles/style-luma.css`). Do not edit.
 
 use crate::owned::notify;
-use crate::sheet::Sheet;
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+
+static TOAST_1: Table = rule_table! {
+    from(LUMA, 1269, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+};
 
 /// TODO(prose): shadcn's `sonner` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
-        t
-            .from(LUMA, 1269, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }
 
 /// TODO(prose): shadcn's `sonner` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.rule(Toast, |t, k| {
-        t
-            .from(LUMA, 1269, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-    });
+    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
 }

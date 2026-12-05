@@ -162,28 +162,31 @@ impl Colors {
     /// beneath it.
     #[must_use]
     pub fn faded_over(self, opacity: Opacity, surface: Color32) -> Self {
-        let t = f32::from(opacity);
-        let fade = |color: Color32| {
-            if color.a() == 0 {
-                return Color32::TRANSPARENT;
-            }
-            let [r, g, b, a] = color.to_srgba_unmultiplied();
-            let a = f32::from(a) / 255.0;
-            let over = |c: u8, s: u8| f32::from(c) * a + f32::from(s) * (1.0 - a);
-            let [sr, sg, sb, _] = surface.to_array();
-            let covered = Color32::from_rgb(
-                over(r, sr).round() as u8,
-                over(g, sg).round() as u8,
-                over(b, sb).round() as u8,
-            );
-            Color32::from_rgb(surface.r(), surface.g(), surface.b()).lerp_to_gamma(covered, t)
-        };
+        let fade = |color| fade_over(color, f32::from(opacity), surface);
         Self {
             fill: fade(self.fill),
             border: fade(self.border),
             text: fade(self.text),
         }
     }
+}
+
+/// `color` at `opacity` over the opaque `surface`, as an opaque colour: see
+/// [`Colors::faded_over`].
+pub(crate) fn fade_over(color: Color32, opacity: f32, surface: Color32) -> Color32 {
+    if color.a() == 0 {
+        return Color32::TRANSPARENT;
+    }
+    let [r, g, b, a] = color.to_srgba_unmultiplied();
+    let a = f32::from(a) / 255.0;
+    let over = |c: u8, s: u8| f32::from(c) * a + f32::from(s) * (1.0 - a);
+    let [sr, sg, sb, _] = surface.to_array();
+    let covered = Color32::from_rgb(
+        over(r, sr).round() as u8,
+        over(g, sg).round() as u8,
+        over(b, sb).round() as u8,
+    );
+    Color32::from_rgb(surface.r(), surface.g(), surface.b()).lerp_to_gamma(covered, opacity)
 }
 
 impl Colors {
@@ -385,7 +388,6 @@ pub struct TextSize {
 impl TextSize {
     /// `text-<size>/relaxed`: this size on `leading-relaxed`'s line, 1.625
     /// times the size.
-    #[cfg(feature = "style-mira")]
     pub(crate) fn relaxed(self) -> Self {
         Self {
             line_height: 1.625 * self.size,
@@ -1437,13 +1439,27 @@ impl Style {
                 transition,
             }
         };
+        // Sera's label beside a checkbox, radio button or switch is
+        // `peer-data-[slot=checkbox]:text-sm` (`style-sera.css` 781), a step
+        // over its controls' `text-xs`.
+        let label_text = t.text_role_at(t.label_weight);
+        #[cfg(feature = "style-sera")]
+        let label_text = if t.style == crate::theme::ShadcnStyle::Sera {
+            TextSpec {
+                size: t.text.sm.size,
+                line_height: t.text.sm.line_height,
+                ..label_text
+            }
+        } else {
+            label_text
+        };
         let checkbox = {
             let box_at = |gap: f32, text| CheckboxMetrics { gap, text };
             CheckboxStyle {
                 sizes: Keyed::new(Size::DEFAULT, box_at(8.0, None))
                     .with(size::SM, box_at(u(1.5), None))
                     .with(size::XS, box_at(u(1.5), xs_text)),
-                text: Some(t.text_role_at(t.label_weight)),
+                text: Some(label_text.clone()),
             }
         };
         let radio = {
@@ -1452,7 +1468,7 @@ impl Style {
                 sizes: Keyed::new(Size::DEFAULT, circle(8.0, None))
                     .with(size::SM, circle(u(1.5), None))
                     .with(size::XS, circle(u(1.5), xs_text)),
-                text: Some(t.text_role_at(t.label_weight)),
+                text: Some(label_text.clone()),
             }
         };
         let switch = {
@@ -1462,7 +1478,7 @@ impl Style {
                     .with(size::SM, switch_at(None))
                     .with(size::XS, switch_at(xs_text)),
                 gap: 8.0,
-                text: Some(t.text_role_at(t.label_weight)),
+                text: Some(label_text),
                 slide: Duration::from_millis(150),
             }
         };
@@ -1783,7 +1799,7 @@ impl Style {
         }
         crate::owned::table::write_group_band(&mut self.sheet);
         crate::sheets::write(&mut self.sheet, self.tokens.style, self.tokens.theme);
-        crate::owned::input::write_field_sizes(&mut self.sheet, &self.tokens);
+        crate::owned::input::write_field_sizes(&mut self.sheet);
         self.write_exceptions();
         #[cfg(feature = "disclosure")]
         {
@@ -1794,6 +1810,7 @@ impl Style {
             crate::owned::disclosure::write_collapsible_exceptions(
                 &mut self.sheet,
                 self.toggle.transition,
+                self.tokens.style,
             );
         }
         #[cfg(feature = "command")]
@@ -1801,13 +1818,13 @@ impl Style {
         #[cfg(feature = "notify")]
         crate::owned::notify::write_exceptions(&self.notify, &mut self.sheet);
         #[cfg(feature = "alert")]
-        crate::owned::alert::write_exceptions(&mut self.sheet);
+        crate::owned::alert::write_exceptions(&mut self.sheet, self.tokens.style);
         #[cfg(feature = "menubar")]
-        crate::owned::menubar::write_exceptions(&mut self.sheet);
+        crate::owned::menubar::write_exceptions(&mut self.sheet, self.tokens.style);
         #[cfg(feature = "navigation-menu")]
-        crate::owned::navigation_menu::write_exceptions(&mut self.sheet);
+        crate::owned::navigation_menu::write_exceptions(&mut self.sheet, self.tokens.style);
         #[cfg(feature = "badge")]
-        crate::owned::badge::write_exceptions(&mut self.sheet);
+        crate::owned::badge::write_exceptions(&mut self.sheet, self.tokens.style);
         #[cfg(feature = "form")]
         crate::owned::form::write_exceptions(&mut self.sheet);
         #[cfg(feature = "markdown")]
@@ -1830,25 +1847,24 @@ impl Style {
         size: Size,
         aria: Option<crate::Aria>,
     ) {
-        use crate::owned::input::{self, Frame, keys as input_keys};
         let input = &self.input;
-        let size = input.sizes.key_for(size);
-        let mut keys = input_keys(size, false);
-        keys.extend(aria.map(crate::sheet::Key::Aria));
-        let classes = self.sheet.resolve(input::Part::Root, &keys, &self.tokens);
-        let frame = Frame::of(&classes, self.tokens.spacing);
+        let frame = self.input_frame_as(size, aria);
         let v = &mut egui.visuals;
         v.text_edit_bg_color = frame.fill;
         v.weak_text_color = input.hint;
         let radius = egui::CornerRadius::same(frame.radius);
         let clear = Color32::TRANSPARENT;
         let width = frame.border_width;
+        let stroke = |sides: crate::Sides<Option<Color32>>| match frame.sided() {
+            true => clear,
+            false => sides.top.unwrap_or(clear),
+        };
         for (widget, border) in [
             (&mut v.widgets.inactive, frame.rest),
             (&mut v.widgets.hovered, frame.hover),
             (&mut v.widgets.active, frame.focused),
         ] {
-            widget.bg_stroke = egui::Stroke::new(width, border.unwrap_or(clear));
+            widget.bg_stroke = egui::Stroke::new(width, stroke(border));
             if let Some(text) = frame.text {
                 widget.fg_stroke.color = text;
             }
@@ -1856,19 +1872,43 @@ impl Style {
             widget.expansion = 0.0;
         }
         v.selection.bg_fill = self.selection.fill;
-        v.selection.stroke = egui::Stroke::new(width.max(1.0), frame.focused.unwrap_or(clear));
+        // egui strokes a focused field's frame with this and paints selected
+        // text in its colour. A frame painted side by side keeps the colour,
+        // so selected text stays visible, but strokes nothing.
+        let focused = frame.focused;
+        let shown = [focused.top, focused.right, focused.bottom, focused.left]
+            .into_iter()
+            .flatten()
+            .find(|color| color.a() > 0)
+            .unwrap_or(clear);
+        let selection_width = if frame.sided() { 0.0 } else { width.max(1.0) };
+        v.selection.stroke = egui::Stroke::new(selection_width, shown);
         egui.spacing.interact_size.y = frame.height;
         egui.spacing.button_padding = frame.padding;
+    }
+
+    /// The frame of a text field of `size` in the ARIA state `aria`.
+    pub(crate) fn input_frame_as(
+        &self,
+        size: Size,
+        aria: Option<crate::Aria>,
+    ) -> crate::owned::input::Frame {
+        use crate::owned::input::{self, Frame, keys as input_keys};
+        let size = self.input.sizes.key_for(size);
+        let mut keys = input_keys(size, false);
+        keys.extend(aria.map(crate::sheet::Key::Aria));
+        let classes = self.sheet.resolve(input::Part::Root, &keys, &self.tokens);
+        Frame::of(&classes, self.tokens.spacing)
     }
 
     /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
         #[cfg(any(feature = "style-nova", feature = "style-mira"))]
-        crate::owned::button::write_exceptions(&mut self.sheet);
-        crate::owned::input::write_exceptions(&mut self.sheet, &self.input);
+        crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::input::write_exceptions(&mut self.sheet, &self.input, self.tokens.style);
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
         crate::owned::tabs::write_exceptions(&mut self.sheet);
-        crate::owned::menu::write_exceptions(&mut self.sheet);
+        crate::owned::menu::write_exceptions(&mut self.sheet, self.tokens.style);
         // A disabled slider's blends go over its track's.
         crate::owned::write_track_exceptions(&mut self.sheet);
         crate::owned::slider::write_exceptions(&mut self.sheet);

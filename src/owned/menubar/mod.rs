@@ -28,6 +28,7 @@ use crate::owned::button::Face;
 use crate::owned::menu::{self, MenuLink};
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped;
+use crate::rule::k;
 use crate::sheet::{Sheet, When};
 use crate::theme::ShadcnStyle;
 use crate::{Builder, Key, NodeUi as _, tw};
@@ -112,11 +113,10 @@ impl From<menu::Part> for Part {
 /// ([`shortcut_text`](crate::owned::menu::shortcut_text)). An item of the
 /// default variant keeps the generated look, which names only the
 /// destructive one; naming it says so.
-pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::Trigger, |t, k| {
-        let focus = k.focus();
-        let t = t.focus(|p| p.ring(focus.width, focus.color));
-        match k.style {
+pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
+    sheet.rule(Part::Trigger, |t| {
+        let t = t.focus(|p| p.ring(k::focus.width, k::focus.color));
+        match style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => t,
             #[cfg(feature = "style-nova")]
@@ -126,19 +126,19 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             #[cfg(feature = "style-lyra")]
             ShadcnStyle::Lyra => t.py(0.8),
             #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => t.py(0.85).rounded_px(k.radius.md() - 2.0),
+            ShadcnStyle::Mira => t.py(0.85).rounded_px(k::radius.md().offset(-2.0)),
             #[cfg(feature = "style-luma")]
             ShadcnStyle::Luma => t,
+            #[cfg(feature = "style-sera")]
+            ShadcnStyle::Sera => t,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => t,
         }
     });
-    sheet.rule(Part::Shortcut, crate::owned::menu::shortcut_text);
-    sheet.rule_when(
-        Part::Item,
-        When::always().variant(Variant::DEFAULT),
-        |t, _| t,
-    );
+    sheet.rule(Part::Shortcut, |t| {
+        crate::owned::menu::shortcut_text(t, style)
+    });
+    sheet.rule_when(Part::Item, When::always().variant(Variant::DEFAULT), |t| t);
 }
 
 /// Where a bar's menu opens: shadcn's `MenubarContent` defaults,

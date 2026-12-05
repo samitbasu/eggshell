@@ -433,6 +433,15 @@ pub fn text_size(utility: &str) -> Option<(f32, f32)> {
     })
 }
 
+/// An arbitrary text size in rem, `text-[0.625rem]`, spelled in points as
+/// `Tw` documents it: `text-[10px]`.
+fn text_px(utility: &str) -> Option<String> {
+    let value = utility.strip_prefix("text-[")?.strip_suffix(']')?;
+    let value = value.strip_prefix("length:").unwrap_or(value);
+    let px = format!("text-[{}px]", length_points(value)?);
+    (px != utility).then_some(px)
+}
+
 pub struct Classifier<'a> {
     pub tw: &'a TwTable,
     pub tokens: &'a BTreeSet<String>,
@@ -518,9 +527,18 @@ impl Classifier<'_> {
                 paint: None,
             };
         }
+        if let Some(px) = text_px(utility) {
+            return self.utility(&px);
+        }
         for (prefix, what) in [
             ("bg-", "fill"),
             ("text-", "text"),
+            ("border-t-", "border-t"),
+            ("border-r-", "border-r"),
+            ("border-b-", "border-b"),
+            ("border-l-", "border-l"),
+            ("border-x-", "border-x"),
+            ("border-y-", "border-y"),
             ("border-", "border"),
             ("ring-", "ring"),
             ("fill-", "icon fill"),

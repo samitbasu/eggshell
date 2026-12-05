@@ -4,64 +4,80 @@
 use std::time::Duration;
 
 use crate::owned::input;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const INPUT: &str = "registry/bases/radix/ui/input.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 679, "bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+    from(MAIA, 679, "border-input")
+        .border_color(k.input)
+    from(MAIA, 679, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(MAIA, 679, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 679, "h-9")
+        .h(9.0)
+    from(MAIA, 679, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 679, "border")
+        .border(1.0)
+    from(MAIA, 679, "px-3")
+        .px(3.0)
+    from(MAIA, 679, "py-1")
+        .py(1.0)
+    from(MAIA, 679, "text-base")
+        .text_step(k.text.base)
+    from(MAIA, 679, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 679, "md:text-sm")
+        .text_step(k.text.sm)
+    from(INPUT, 10, "w-full")
+        .w_full()
+    from(INPUT, 10, "min-w-0")
+        .min_w_0()
+    // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
+};
+
+static ROOT_2_LIGHT: Table = rule_table! {
+    from(MAIA, 679, "aria-invalid:ring-destructive/20 aria-invalid:ring-[3px]")
+        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(MAIA, 679, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+};
+
+static ROOT_2_DARK: Table = rule_table! {
+    from(MAIA, 679, "aria-invalid:ring-destructive/20 aria-invalid:ring-[3px] dark:aria-invalid:ring-destructive/40")
+        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(MAIA, 679, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(MAIA, 679, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ROOT_3: Table = rule_table! {
+    from(INPUT, 10, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(INPUT, 10, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
 
 /// TODO(prose): shadcn's `input` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 679, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 679, "border-input")
-            .border_color(k.input)
-            .from(MAIA, 679, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(MAIA, 679, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 679, "h-9")
-            .h(9.0)
-            .from(MAIA, 679, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 679, "border")
-            .border(1.0)
-            .from(MAIA, 679, "px-3")
-            .px(3.0)
-            .from(MAIA, 679, "py-1")
-            .py(1.0)
-            .from(MAIA, 679, "text-base")
-            .text_step(k.text.base)
-            .from(MAIA, 679, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 679, "md:text-sm")
-            .text_step(k.text.sm)
-            .from(INPUT, 10, "w-full")
-            .w_full()
-            .from(INPUT, 10, "min-w-0")
-            .min_w_0()
-        // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(MAIA, 679, "aria-invalid:ring-destructive/20 aria-invalid:ring-[3px]")
-            .ring(3.0, k.destructive.gamma_multiply(0.2))
-            .from(MAIA, 679, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(INPUT, 10, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(INPUT, 10, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)
@@ -76,56 +92,9 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(MAIA, 679, "bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-            .from(MAIA, 679, "border-input")
-            .border_color(k.input)
-            .from(MAIA, 679, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(MAIA, 679, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
-            .from(MAIA, 679, "h-9")
-            .h(9.0)
-            .from(MAIA, 679, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(MAIA, 679, "border")
-            .border(1.0)
-            .from(MAIA, 679, "px-3")
-            .px(3.0)
-            .from(MAIA, 679, "py-1")
-            .py(1.0)
-            .from(MAIA, 679, "text-base")
-            .text_step(k.text.base)
-            .from(MAIA, 679, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(MAIA, 679, "md:text-sm")
-            .text_step(k.text.sm)
-            .from(INPUT, 10, "w-full")
-            .w_full()
-            .from(INPUT, 10, "min-w-0")
-            .min_w_0()
-        // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(MAIA, 679, "aria-invalid:ring-destructive/20 aria-invalid:ring-[3px] dark:aria-invalid:ring-destructive/40")
-            .ring(3.0, k.destructive.gamma_multiply(0.4))
-            .from(MAIA, 679, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(MAIA, 679, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(INPUT, 10, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(INPUT, 10, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)

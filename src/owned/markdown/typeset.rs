@@ -7,7 +7,8 @@
 //! that `em` resolved to points.
 
 use crate::contract::Em;
-use crate::{TextSpec, Tracking, Tw, Weight};
+use crate::rule::{RuleTw, k};
+use crate::{TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
 use super::style::{HeadingFlow, RichLook, Style};
@@ -292,57 +293,55 @@ impl Typeset {
         let on = viewport.when(When::always());
         let body = self.text(1.0, self.leading, &self.body, Weight::Normal);
         let em = |ratio: f32| self.em(ratio);
-        sheet.replace_when(Part::Root, on, |t, _| t.flex().flex_col());
+        sheet.replace_when(Part::Root, on, |t| t.flex().flex_col());
         let text = body.clone();
-        sheet.replace_when(Part::Paragraph, on, move |t, k| {
-            t.role(text.clone()).text(k.foreground)
+        sheet.replace_when(Part::Paragraph, on, move |t| {
+            t.role(text.clone()).text(k::foreground)
         });
         self.write_headings(sheet, viewport);
         // `blockquote { border-inline-start: 2px; padding-inline-start: 1em }`
         let padding = em(1.0);
-        sheet.replace_when(Part::Blockquote, on, move |t, k| {
+        sheet.replace_when(Part::Blockquote, on, move |t| {
             t.flex()
                 .flex_col()
                 .border_l(2.0)
-                .border_color(k.border)
+                .border_color(k::border)
                 .pl(padding)
-                .text(k.foreground)
+                .text(k::foreground)
         });
         // `pre { padding: 0.75em 1em }`, in `em` of the code.
         let (x, y) = (em(CODE), 0.75 * em(CODE));
-        sheet.replace_when(Part::CodeBlock, on, move |t, k| {
-            t.bg(k.muted).rounded_px(k.radius.lg()).px(x).py(y)
+        sheet.replace_when(Part::CodeBlock, on, move |t| {
+            t.bg(k::muted).rounded_px(k::radius.lg()).px(x).py(y)
         });
         let code = self.code();
-        sheet.replace_when(Part::Code, on, move |t, _| t.role(code.clone()));
+        sheet.replace_when(Part::Code, on, move |t| t.role(code.clone()));
         // `ul, ol { padding-inline-start: 1.5em }`, `li { margin-block-start:
         // 0.5em; padding-inline-start: 0.4em }`
         let gap = em(0.5);
-        sheet.replace_when(Part::List, on, move |t, _| t.flex().flex_col().gap(gap));
+        sheet.replace_when(Part::List, on, move |t| t.flex().flex_col().gap(gap));
         let gap = em(0.4);
-        sheet.replace_when(Part::ListItem, on, move |t, _| {
+        sheet.replace_when(Part::ListItem, on, move |t| {
             t.flex().flex_row().items_start().gap(gap)
         });
         let indent = em(1.5);
-        sheet.replace_when(Part::ListMarker, on, move |t, k| {
+        sheet.replace_when(Part::ListMarker, on, move |t| {
             t.role(body.clone())
-                .text(k.muted_foreground)
+                .text(k::muted_foreground)
                 .w(indent)
                 .shrink_0()
                 .text_right()
         });
-        sheet.replace_when(Part::Unsupported, on, |t, k| {
+        sheet.replace_when(Part::Unsupported, on, |t| {
             t.flex()
                 .flex_col()
                 .gap(1.0)
                 .p(3.0)
                 .border(1.0)
-                .border_color(k.border)
-                .rounded_px(k.radius.lg())
+                .border_color(k::border)
+                .rounded_px(k::radius.lg())
         });
-        sheet.replace_when(Part::UnsupportedLabel, on, |t, k| {
-            t.text(k.muted_foreground)
-        });
+        sheet.replace_when(Part::UnsupportedLabel, on, |t| t.text(k::muted_foreground));
         self.write_tables(sheet, viewport);
     }
 
@@ -353,29 +352,26 @@ impl Typeset {
     fn write_tables(&self, sheet: &mut Sheet, viewport: Viewport) {
         let base = self.size;
         let ours = viewport.when(When::always()).attr(TABLE.0, TABLE.1);
-        let ruled = |t: Tw, k: &Tokens| t.border_b(1.0).border_b_color(k.border);
-        sheet.replace_when(table::Part::Root, ours, |t, _| t.grid().w_full());
+        let ruled = |t: RuleTw| t.border_b(1.0).border_b_color(k::border);
+        sheet.replace_when(table::Part::Root, ours, |t| t.grid().w_full());
         sheet.replace_when(table::Part::Header, ours, ruled);
         sheet.replace_when(table::Part::Row, ours, ruled);
         let text = self.text(1.0, 1.5, &self.body, Weight::Normal);
-        let cell = move |t: Tw, k: &Tokens| {
+        let cell = |t: RuleTw| {
             t.flex()
                 .items_center()
                 .px_px(base)
                 .role(text.clone())
-                .text(k.foreground)
+                .text(k::foreground)
                 .tabular_nums()
         };
-        let body = cell.clone();
-        sheet.replace_when(table::Part::Cell, ours, move |t, k| {
-            body(t, k).py_px(0.75 * base)
-        });
-        sheet.replace_when(table::Part::Head, ours, move |t, k| {
-            cell(t, k).font_weight(Weight::Medium).py_px(0.65 * base)
+        sheet.replace_when(table::Part::Cell, ours, |t| cell(t).py_px(0.75 * base));
+        sheet.replace_when(table::Part::Head, ours, |t| {
+            cell(t).font_weight(Weight::Medium).py_px(0.65 * base)
         });
         for part in [table::Part::Head, table::Part::Cell] {
             let first = viewport.when(table::Part::first_column().attr(TABLE.0, TABLE.1));
-            sheet.rule_when(part, first, |t, _| t.pl_px(0.0));
+            sheet.rule_when(part, first, |t| t.pl_px(0.0));
         }
     }
 
@@ -383,7 +379,7 @@ impl Typeset {
     fn write_headings(&self, sheet: &mut Sheet, viewport: Viewport) {
         let on = viewport.when(When::always());
         let family = self.heading.as_ref().unwrap_or(&self.body);
-        sheet.replace_when(Part::Heading, on, |t, _| t);
+        sheet.replace_when(Part::Heading, on, |t| t);
         for (level, h) in Level::ALL.into_iter().zip(HEADINGS) {
             let text = self.text(h.size, h.leading, family, h.weight);
             let minor = h.minor;
@@ -391,18 +387,14 @@ impl Typeset {
                 Minor::Small => Tracking::points(0.08 * h.size * self.size),
                 Minor::No | Minor::Muted => Tracking::points(0.0),
             };
-            sheet.rule_when(
-                Part::Heading,
-                on.attr("level", level.attr()),
-                move |t, k| {
-                    let t = t.role(text.clone()).tracking(tracking);
-                    match minor {
-                        Minor::No => t.text(k.foreground),
-                        Minor::Muted => t.text(k.muted_foreground),
-                        Minor::Small => t.text(k.muted_foreground).uppercase(),
-                    }
-                },
-            );
+            sheet.rule_when(Part::Heading, on.attr("level", level.attr()), move |t| {
+                let t = t.role(text.clone()).tracking(tracking);
+                match minor {
+                    Minor::No => t.text(k::foreground),
+                    Minor::Muted => t.text(k::muted_foreground),
+                    Minor::Small => t.text(k::muted_foreground).uppercase(),
+                }
+            });
         }
     }
 

@@ -5,66 +5,129 @@ use std::time::Duration;
 
 use egui::Color32;
 use crate::owned::input;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Opacity};
 
+#[cfg(debug_assertions)]
 const INPUT: &str = "registry/bases/radix/ui/input.tsx";
+#[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1_LIGHT: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LYRA, 653, "border-input")
+        .border_color(k.input)
+    from(LYRA, 653, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(LYRA, 653, "focus-visible:ring-ring/50 focus-visible:ring-1")
+        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 653, "h-8")
+        .h(8.0)
+    from(LYRA, 653, "rounded-none")
+        .rounded_px(0.0)
+    from(LYRA, 653, "border")
+        .border(1.0)
+    from(LYRA, 653, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(LYRA, 653, "px-2.5")
+        .px(2.5)
+    from(LYRA, 653, "py-1")
+        .py(1.0)
+    from(LYRA, 653, "text-xs")
+        .text_step(k.text.xs)
+    from(LYRA, 653, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(LYRA, 653, "md:text-xs")
+        .text_step(k.text.xs)
+    from(INPUT, 10, "w-full")
+        .w_full()
+    from(INPUT, 10, "min-w-0")
+        .min_w_0()
+    // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
+};
+
+static ROOT_1_DARK: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LYRA, 653, "border-input")
+        .border_color(k.input)
+    from(LYRA, 653, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(LYRA, 653, "focus-visible:ring-ring/50 focus-visible:ring-1")
+        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 653, "h-8")
+        .h(8.0)
+    from(LYRA, 653, "rounded-none")
+        .rounded_px(0.0)
+    from(LYRA, 653, "border")
+        .border(1.0)
+    from(LYRA, 653, "bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(LYRA, 653, "px-2.5")
+        .px(2.5)
+    from(LYRA, 653, "py-1")
+        .py(1.0)
+    from(LYRA, 653, "text-xs")
+        .text_step(k.text.xs)
+    from(LYRA, 653, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(LYRA, 653, "md:text-xs")
+        .text_step(k.text.xs)
+    from(INPUT, 10, "w-full")
+        .w_full()
+    from(INPUT, 10, "min-w-0")
+        .min_w_0()
+    // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
+    from(LYRA, 653, "dark:bg-input/30")
+        .bg(k.input.gamma_multiply(0.3))
+};
+
+static ROOT_2_LIGHT: Table = rule_table! {
+    from(LYRA, 653, "aria-invalid:ring-destructive/20 aria-invalid:ring-1")
+        .ring(1.0, k.destructive.gamma_multiply(0.2))
+    from(LYRA, 653, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+};
+
+static ROOT_2_DARK: Table = rule_table! {
+    from(LYRA, 653, "aria-invalid:ring-destructive/20 aria-invalid:ring-1 dark:aria-invalid:ring-destructive/40")
+        .ring(1.0, k.destructive.gamma_multiply(0.4))
+    from(LYRA, 653, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(LYRA, 653, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ROOT_3_LIGHT: Table = rule_table! {
+    from(LYRA, 653, "disabled:bg-input/50")
+        .bg(k.input.gamma_multiply(0.5))
+    from(INPUT, 10, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(INPUT, 10, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ROOT_3_DARK: Table = rule_table! {
+    from(LYRA, 653, "disabled:bg-input/50")
+        .bg(k.input.gamma_multiply(0.5))
+    from(INPUT, 10, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(INPUT, 10, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+    from(LYRA, 653, "dark:disabled:bg-input/80")
+        .bg(k.input.gamma_multiply(0.8))
+};
 
 /// TODO(prose): shadcn's `input` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 653, "border-input")
-            .border_color(k.input)
-            .from(LYRA, 653, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LYRA, 653, "focus-visible:ring-ring/50 focus-visible:ring-1")
-            .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
-            .from(LYRA, 653, "h-8")
-            .h(8.0)
-            .from(LYRA, 653, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 653, "border")
-            .border(1.0)
-            .from(LYRA, 653, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(LYRA, 653, "px-2.5")
-            .px(2.5)
-            .from(LYRA, 653, "py-1")
-            .py(1.0)
-            .from(LYRA, 653, "text-xs")
-            .text_step(k.text.xs)
-            .from(LYRA, 653, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(LYRA, 653, "md:text-xs")
-            .text_step(k.text.xs)
-            .from(INPUT, 10, "w-full")
-            .w_full()
-            .from(INPUT, 10, "min-w-0")
-            .min_w_0()
-        // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(LYRA, 653, "aria-invalid:ring-destructive/20 aria-invalid:ring-1")
-            .ring(1.0, k.destructive.gamma_multiply(0.2))
-            .from(LYRA, 653, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, k| {
-        t
-            .from(LYRA, 653, "disabled:bg-input/50")
-            .bg(k.input.gamma_multiply(0.5))
-            .from(INPUT, 10, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(INPUT, 10, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_LIGHT);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3_LIGHT);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)
@@ -79,62 +142,9 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LYRA, 653, "border-input")
-            .border_color(k.input)
-            .from(LYRA, 653, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LYRA, 653, "focus-visible:ring-ring/50 focus-visible:ring-1")
-            .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
-            .from(LYRA, 653, "h-8")
-            .h(8.0)
-            .from(LYRA, 653, "rounded-none")
-            .rounded_px(0.0)
-            .from(LYRA, 653, "border")
-            .border(1.0)
-            .from(LYRA, 653, "bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(LYRA, 653, "px-2.5")
-            .px(2.5)
-            .from(LYRA, 653, "py-1")
-            .py(1.0)
-            .from(LYRA, 653, "text-xs")
-            .text_step(k.text.xs)
-            .from(LYRA, 653, "transition-colors")
-            .transition(Duration::from_millis(150))
-            .from(LYRA, 653, "md:text-xs")
-            .text_step(k.text.xs)
-            .from(INPUT, 10, "w-full")
-            .w_full()
-            .from(INPUT, 10, "min-w-0")
-            .min_w_0()
-        // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
-            .from(LYRA, 653, "dark:bg-input/30")
-            .bg(k.input.gamma_multiply(0.3))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(LYRA, 653, "aria-invalid:ring-destructive/20 aria-invalid:ring-1 dark:aria-invalid:ring-destructive/40")
-            .ring(1.0, k.destructive.gamma_multiply(0.4))
-            .from(LYRA, 653, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(LYRA, 653, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, k| {
-        t
-            .from(LYRA, 653, "disabled:bg-input/50")
-            .bg(k.input.gamma_multiply(0.5))
-            .from(INPUT, 10, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(INPUT, 10, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-            .from(LYRA, 653, "dark:disabled:bg-input/80")
-            .bg(k.input.gamma_multiply(0.8))
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_DARK);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3_DARK);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)

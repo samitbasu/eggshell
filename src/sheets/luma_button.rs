@@ -6,246 +6,323 @@ use std::time::Duration;
 use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::button;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(debug_assertions)]
 const BUTTON: &str = "registry/bases/radix/ui/button.tsx";
+#[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
+#[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
+
+static ROOT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(LUMA, 72, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(LUMA, 72, "focus-visible:ring-ring/30 focus-visible:ring-3")
+        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+    from(LUMA, 72, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(LUMA, 72, "border")
+        .border(1.0)
+    from(LUMA, 72, "border-transparent")
+        .border_color(Color32::TRANSPARENT)
+    from(LUMA, 72, "text-sm")
+        .text_step(k.text.sm)
+    from(LUMA, 72, "font-medium")
+        .font_medium()
+    from(LUMA, 72, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(BUTTON, 7, "inline-flex")
+        .flex()
+    from(BUTTON, 7, "shrink-0")
+        .shrink_0()
+    from(BUTTON, 7, "items-center")
+        .items_center()
+    from(BUTTON, 7, "justify-center")
+        .justify_center()
+    from(BUTTON, 7, "whitespace-nowrap")
+        .whitespace_nowrap()
+    from(BUTTON, 7, "transition-all")
+        .transition(Duration::from_millis(150))
+    // registry/bases/radix/ui/button.tsx:7  outline-none: nothing to do
+    from(BUTTON, 7, "select-none")
+        .select_none()
+    from(BUTTON, 7, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(BUTTON, 7, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ROOT_2_LIGHT: Table = rule_table! {
+    from(LUMA, 72, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
+        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(LUMA, 72, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+};
+
+static ROOT_2_DARK: Table = rule_table! {
+    from(LUMA, 72, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
+        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(LUMA, 72, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(LUMA, 72, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(0.5))
+};
+
+static ROOT_3: Table = rule_table! {
+    from(LUMA, 72, "active:not-aria-[haspopup]:translate-y-px")
+        .active(|p| p.translate_y(1.0))
+};
+
+static ROOT_4: Table = rule_table! {
+    from(BUTTON, 7, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(BUTTON, 7, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ROOT_5: Table = rule_table! {
+    from(LUMA, 76, "bg-primary")
+        .bg(k.primary)
+    from(LUMA, 76, "text-primary-foreground")
+        .text(k.primary_foreground)
+    from(LUMA, 76, "hover:bg-primary/80")
+        .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
+};
+
+static ROOT_6_LIGHT: Table = rule_table! {
+    from(LUMA, 80, "border-border")
+        .border_color(k.border)
+    from(LUMA, 80, "bg-background")
+        .bg(k.background)
+    from(LUMA, 80, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(LUMA, 80, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+};
+
+static ROOT_6_DARK: Table = rule_table! {
+    from(LUMA, 80, "border-border")
+        .border_color(k.border)
+    from(LUMA, 80, "bg-background")
+        .bg(k.background)
+    from(LUMA, 80, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(LUMA, 80, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+    from(LUMA, 80, "dark:bg-transparent")
+        .bg(Color32::TRANSPARENT)
+    from(LUMA, 80, "dark:hover:bg-input/30")
+        .hover(|p| p.bg(k.input.gamma_multiply(0.3)))
+};
+
+static ROOT_7: Table = rule_table! {
+    from(LUMA, 80, "aria-expanded:bg-muted")
+        .bg(k.muted)
+    from(LUMA, 80, "aria-expanded:text-foreground")
+        .text(k.foreground)
+};
+
+static ROOT_8: Table = rule_table! {
+    from(LUMA, 84, "bg-secondary")
+        .bg(k.secondary)
+    from(LUMA, 84, "text-secondary-foreground")
+        .text(k.secondary_foreground)
+    from(LUMA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
+        .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
+};
+
+static ROOT_9: Table = rule_table! {
+    from(LUMA, 84, "bg-secondary")
+        .bg(k.secondary)
+    from(LUMA, 84, "text-secondary-foreground")
+        .text(k.secondary_foreground)
+    from(LUMA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
+        .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
+};
+
+static ROOT_10: Table = rule_table! {
+    from(LUMA, 84, "aria-expanded:bg-secondary")
+        .bg(k.secondary)
+    from(LUMA, 84, "aria-expanded:text-secondary-foreground")
+        .text(k.secondary_foreground)
+};
+
+static ROOT_11: Table = rule_table! {
+    from(LUMA, 84, "aria-expanded:bg-secondary")
+        .bg(k.secondary)
+    from(LUMA, 84, "aria-expanded:text-secondary-foreground")
+        .text(k.secondary_foreground)
+};
+
+static ROOT_12_LIGHT: Table = rule_table! {
+    from(LUMA, 88, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(LUMA, 88, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+};
+
+static ROOT_12_DARK: Table = rule_table! {
+    from(LUMA, 88, "hover:bg-muted")
+        .hover(|p| p.bg(k.muted))
+    from(LUMA, 88, "hover:text-foreground")
+        .hover(|p| p.text(k.foreground))
+    from(LUMA, 88, "dark:hover:bg-muted/50")
+        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+};
+
+static ROOT_13: Table = rule_table! {
+    from(LUMA, 88, "aria-expanded:bg-muted")
+        .bg(k.muted)
+    from(LUMA, 88, "aria-expanded:text-foreground")
+        .text(k.foreground)
+};
+
+static ROOT_14_LIGHT: Table = rule_table! {
+    from(LUMA, 92, "bg-destructive/10")
+        .bg(k.destructive.gamma_multiply(0.1))
+    from(LUMA, 92, "hover:bg-destructive/20")
+        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+    from(LUMA, 92, "focus-visible:ring-destructive/20")
+        .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(LUMA, 92, "text-destructive")
+        .text(k.destructive)
+    from(LUMA, 92, "focus-visible:border-destructive/40")
+        .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
+};
+
+static ROOT_14_DARK: Table = rule_table! {
+    from(LUMA, 92, "bg-destructive/10")
+        .bg(k.destructive.gamma_multiply(0.1))
+    from(LUMA, 92, "hover:bg-destructive/20")
+        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+    from(LUMA, 92, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40")
+        .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(LUMA, 92, "text-destructive")
+        .text(k.destructive)
+    from(LUMA, 92, "focus-visible:border-destructive/40")
+        .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
+    from(LUMA, 92, "dark:bg-destructive/20")
+        .bg(k.destructive.gamma_multiply(0.2))
+    from(LUMA, 92, "dark:hover:bg-destructive/30")
+        .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
+};
+
+static ROOT_15: Table = rule_table! {
+    from(LUMA, 96, "text-primary")
+        .text(k.primary)
+    from(LUMA, 96, "hover:underline")
+        .hover(|p| p.underline())
+};
+
+static ROOT_16: Table = rule_table! {
+    from(LUMA, 108, "h-9")
+        .h(9.0)
+    from(LUMA, 108, "gap-1.5")
+        .gap(1.5)
+    from(LUMA, 108, "px-3")
+        .px(3.0)
+    from(LUMA, 108, "has-data-[icon=inline-end]:pr-2.5")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.5))
+    from(LUMA, 108, "has-data-[icon=inline-start]:pl-2.5")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.5))
+};
+
+static ROOT_17: Table = rule_table! {
+    from(LUMA, 100, "h-6")
+        .h(6.0)
+    from(LUMA, 100, "gap-1")
+        .gap(1.0)
+    from(LUMA, 100, "px-2.5")
+        .px(2.5)
+    from(LUMA, 100, "text-xs")
+        .text_step(k.text.xs)
+    from(LUMA, 100, "has-data-[icon=inline-end]:pr-2")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
+    from(LUMA, 100, "has-data-[icon=inline-start]:pl-2")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
+    from(LUMA, 100, "[&_svg:not([class*='size-'])]:size-3")
+        .descendants(Match::glyph(), |t| t.size(3.0))
+};
+
+static ROOT_18: Table = rule_table! {
+    from(LUMA, 104, "h-8")
+        .h(8.0)
+    from(LUMA, 104, "gap-1")
+        .gap(1.0)
+    from(LUMA, 104, "px-3")
+        .px(3.0)
+    from(LUMA, 104, "has-data-[icon=inline-end]:pr-2")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
+    from(LUMA, 104, "has-data-[icon=inline-start]:pl-2")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
+};
+
+static ROOT_19: Table = rule_table! {
+    from(LUMA, 112, "h-10")
+        .h(10.0)
+    from(LUMA, 112, "gap-1.5")
+        .gap(1.5)
+    from(LUMA, 112, "px-4")
+        .px(4.0)
+    from(LUMA, 112, "has-data-[icon=inline-end]:pr-3")
+        .has(Match::any().attr("icon", "inline-end"), |b| b.pr(3.0))
+    from(LUMA, 112, "has-data-[icon=inline-start]:pl-3")
+        .has(Match::any().attr("icon", "inline-start"), |b| b.pl(3.0))
+};
+
+static ROOT_20: Table = rule_table! {
+    from(LUMA, 124, "size-9")
+        .size(9.0)
+};
+
+static ROOT_21: Table = rule_table! {
+    from(LUMA, 116, "size-6")
+        .size(6.0)
+    from(LUMA, 116, "[&_svg:not([class*='size-'])]:size-3")
+        .descendants(Match::glyph(), |t| t.size(3.0))
+};
+
+static ROOT_22: Table = rule_table! {
+    from(LUMA, 120, "size-8")
+        .size(8.0)
+};
+
+static ROOT_23: Table = rule_table! {
+    from(LUMA, 128, "size-10")
+        .size(10.0)
+};
 
 /// TODO(prose): shadcn's `button` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 72, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LUMA, 72, "focus-visible:ring-ring/30 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 72, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(LUMA, 72, "border")
-            .border(1.0)
-            .from(LUMA, 72, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(LUMA, 72, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 72, "font-medium")
-            .font_medium()
-            .from(LUMA, 72, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(BUTTON, 7, "inline-flex")
-            .flex()
-            .from(BUTTON, 7, "shrink-0")
-            .shrink_0()
-            .from(BUTTON, 7, "items-center")
-            .items_center()
-            .from(BUTTON, 7, "justify-center")
-            .justify_center()
-            .from(BUTTON, 7, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(BUTTON, 7, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/button.tsx:7  outline-none: nothing to do
-            .from(BUTTON, 7, "select-none")
-            .select_none()
-            .from(BUTTON, 7, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(BUTTON, 7, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(LUMA, 72, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-            .ring(3.0, k.destructive.gamma_multiply(0.2))
-            .from(LUMA, 72, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-    });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
-        t
-            .from(LUMA, 72, "active:not-aria-[haspopup]:translate-y-px")
-            .active(|p| p.translate_y(1.0))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(BUTTON, 7, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(BUTTON, 7, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
-        t
-            .from(LUMA, 76, "bg-primary")
-            .bg(k.primary)
-            .from(LUMA, 76, "text-primary-foreground")
-            .text(k.primary_foreground)
-            .from(LUMA, 76, "hover:bg-primary/80")
-            .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(LUMA, 80, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 80, "bg-background")
-            .bg(k.background)
-            .from(LUMA, 80, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(LUMA, 80, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 80, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(LUMA, 80, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
-        t
-            .from(LUMA, 84, "bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(LUMA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(LUMA, 84, "bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(LUMA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 84, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 84, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
-        t
-            .from(LUMA, 88, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(LUMA, 88, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 88, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(LUMA, 88, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(LUMA, 92, "bg-destructive/10")
-            .bg(k.destructive.gamma_multiply(0.1))
-            .from(LUMA, 92, "hover:bg-destructive/20")
-            .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-            .from(LUMA, 92, "focus-visible:ring-destructive/20")
-            .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))
-            .from(LUMA, 92, "text-destructive")
-            .text(k.destructive)
-            .from(LUMA, 92, "focus-visible:border-destructive/40")
-            .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
-        t
-            .from(LUMA, 96, "text-primary")
-            .text(k.primary)
-            .from(LUMA, 96, "hover:underline")
-            .hover(|p| p.underline())
-    });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(LUMA, 108, "h-9")
-            .h(9.0)
-            .from(LUMA, 108, "gap-1.5")
-            .gap(1.5)
-            .from(LUMA, 108, "px-3")
-            .px(3.0)
-            .from(LUMA, 108, "has-data-[icon=inline-end]:pr-2.5")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.5))
-            .from(LUMA, 108, "has-data-[icon=inline-start]:pl-2.5")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.5))
-    });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, k| {
-        t
-            .from(LUMA, 100, "h-6")
-            .h(6.0)
-            .from(LUMA, 100, "gap-1")
-            .gap(1.0)
-            .from(LUMA, 100, "px-2.5")
-            .px(2.5)
-            .from(LUMA, 100, "text-xs")
-            .text_step(k.text.xs)
-            .from(LUMA, 100, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(LUMA, 100, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-            .from(LUMA, 100, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(LUMA, 104, "h-8")
-            .h(8.0)
-            .from(LUMA, 104, "gap-1")
-            .gap(1.0)
-            .from(LUMA, 104, "px-3")
-            .px(3.0)
-            .from(LUMA, 104, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(LUMA, 104, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-    });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
-        t
-            .from(LUMA, 112, "h-10")
-            .h(10.0)
-            .from(LUMA, 112, "gap-1.5")
-            .gap(1.5)
-            .from(LUMA, 112, "px-4")
-            .px(4.0)
-            .from(LUMA, 112, "has-data-[icon=inline-end]:pr-3")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(3.0))
-            .from(LUMA, 112, "has-data-[icon=inline-start]:pl-3")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
-        t
-            .from(LUMA, 124, "size-9")
-            .size(9.0)
-    });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, _| {
-        t
-            .from(LUMA, 116, "size-6")
-            .size(6.0)
-            .from(LUMA, 116, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, _| {
-        t
-            .from(LUMA, 120, "size-8")
-            .size(8.0)
-    });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
-        t
-            .from(LUMA, 128, "size-10")
-            .size(10.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, When::always().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_6_LIGHT);
+    s.set_static(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
+    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
+    s.set_static(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
+    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_12_LIGHT);
+    s.set_static(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
+    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_14_LIGHT);
+    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_15);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, When::always().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, When::always().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-luma.css:72  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-luma.css:96  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }
@@ -253,248 +330,29 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `button` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
-    s.replace(Root, |t, k| {
-        t
-            .from(REGISTRY, 24, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 72, "focus-visible:border-ring")
-            .focus(|p| p.border_color(k.ring))
-            .from(LUMA, 72, "focus-visible:ring-ring/30 focus-visible:ring-3")
-            .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
-            .from(LUMA, 72, "rounded-4xl")
-            .rounded_px(k.radius.xl4())
-            .from(LUMA, 72, "border")
-            .border(1.0)
-            .from(LUMA, 72, "border-transparent")
-            .border_color(Color32::TRANSPARENT)
-            .from(LUMA, 72, "text-sm")
-            .text_step(k.text.sm)
-            .from(LUMA, 72, "font-medium")
-            .font_medium()
-            .from(LUMA, 72, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(BUTTON, 7, "inline-flex")
-            .flex()
-            .from(BUTTON, 7, "shrink-0")
-            .shrink_0()
-            .from(BUTTON, 7, "items-center")
-            .items_center()
-            .from(BUTTON, 7, "justify-center")
-            .justify_center()
-            .from(BUTTON, 7, "whitespace-nowrap")
-            .whitespace_nowrap()
-            .from(BUTTON, 7, "transition-all")
-            .transition(Duration::from_millis(150))
-        // registry/bases/radix/ui/button.tsx:7  outline-none: nothing to do
-            .from(BUTTON, 7, "select-none")
-            .select_none()
-            .from(BUTTON, 7, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(BUTTON, 7, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Root, When::always().aria(Aria::Invalid), |t, k| {
-        t
-            .from(LUMA, 72, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-            .ring(3.0, k.destructive.gamma_multiply(0.4))
-            .from(LUMA, 72, "aria-invalid:border-destructive")
-            .border_color(k.destructive)
-            .from(LUMA, 72, "dark:aria-invalid:border-destructive/50")
-            .border_color(k.destructive.gamma_multiply(0.5))
-    });
-    s.rule_when(Root, When::always().not_aria(Aria::HasPopup), |t, _| {
-        t
-            .from(LUMA, 72, "active:not-aria-[haspopup]:translate-y-px")
-            .active(|p| p.translate_y(1.0))
-    });
-    s.rule_when(Root, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(BUTTON, 7, "disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(BUTTON, 7, "disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.rule_when(Root, When::always().variant(Variant("primary")), |t, k| {
-        t
-            .from(LUMA, 76, "bg-primary")
-            .bg(k.primary)
-            .from(LUMA, 76, "text-primary-foreground")
-            .text(k.primary_foreground)
-            .from(LUMA, 76, "hover:bg-primary/80")
-            .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")), |t, k| {
-        t
-            .from(LUMA, 80, "border-border")
-            .border_color(k.border)
-            .from(LUMA, 80, "bg-background")
-            .bg(k.background)
-            .from(LUMA, 80, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(LUMA, 80, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-            .from(LUMA, 80, "dark:bg-transparent")
-            .bg(Color32::TRANSPARENT)
-            .from(LUMA, 80, "dark:hover:bg-input/30")
-            .hover(|p| p.bg(k.input.gamma_multiply(0.3)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 80, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(LUMA, 80, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")), |t, k| {
-        t
-            .from(LUMA, 84, "bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(LUMA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")), |t, k| {
-        t
-            .from(LUMA, 84, "bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "text-secondary-foreground")
-            .text(k.secondary_foreground)
-            .from(LUMA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-            .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 84, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 84, "aria-expanded:bg-secondary")
-            .bg(k.secondary)
-            .from(LUMA, 84, "aria-expanded:text-secondary-foreground")
-            .text(k.secondary_foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")), |t, k| {
-        t
-            .from(LUMA, 88, "hover:bg-muted")
-            .hover(|p| p.bg(k.muted))
-            .from(LUMA, 88, "hover:text-foreground")
-            .hover(|p| p.text(k.foreground))
-            .from(LUMA, 88, "dark:hover:bg-muted/50")
-            .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), |t, k| {
-        t
-            .from(LUMA, 88, "aria-expanded:bg-muted")
-            .bg(k.muted)
-            .from(LUMA, 88, "aria-expanded:text-foreground")
-            .text(k.foreground)
-    });
-    s.rule_when(Root, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(LUMA, 92, "bg-destructive/10")
-            .bg(k.destructive.gamma_multiply(0.1))
-            .from(LUMA, 92, "hover:bg-destructive/20")
-            .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-            .from(LUMA, 92, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40")
-            .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.4)))
-            .from(LUMA, 92, "text-destructive")
-            .text(k.destructive)
-            .from(LUMA, 92, "focus-visible:border-destructive/40")
-            .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
-            .from(LUMA, 92, "dark:bg-destructive/20")
-            .bg(k.destructive.gamma_multiply(0.2))
-            .from(LUMA, 92, "dark:hover:bg-destructive/30")
-            .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
-    });
-    s.rule_when(Root, When::always().variant(Variant("link")), |t, k| {
-        t
-            .from(LUMA, 96, "text-primary")
-            .text(k.primary)
-            .from(LUMA, 96, "hover:underline")
-            .hover(|p| p.underline())
-    });
-    s.rule_when(Root, When::always().size(Size("default")), |t, _| {
-        t
-            .from(LUMA, 108, "h-9")
-            .h(9.0)
-            .from(LUMA, 108, "gap-1.5")
-            .gap(1.5)
-            .from(LUMA, 108, "px-3")
-            .px(3.0)
-            .from(LUMA, 108, "has-data-[icon=inline-end]:pr-2.5")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.5))
-            .from(LUMA, 108, "has-data-[icon=inline-start]:pl-2.5")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.5))
-    });
-    s.rule_when(Root, When::always().size(Size("xs")), |t, k| {
-        t
-            .from(LUMA, 100, "h-6")
-            .h(6.0)
-            .from(LUMA, 100, "gap-1")
-            .gap(1.0)
-            .from(LUMA, 100, "px-2.5")
-            .px(2.5)
-            .from(LUMA, 100, "text-xs")
-            .text_step(k.text.xs)
-            .from(LUMA, 100, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(LUMA, 100, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-            .from(LUMA, 100, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("sm")), |t, _| {
-        t
-            .from(LUMA, 104, "h-8")
-            .h(8.0)
-            .from(LUMA, 104, "gap-1")
-            .gap(1.0)
-            .from(LUMA, 104, "px-3")
-            .px(3.0)
-            .from(LUMA, 104, "has-data-[icon=inline-end]:pr-2")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
-            .from(LUMA, 104, "has-data-[icon=inline-start]:pl-2")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
-    });
-    s.rule_when(Root, When::always().size(Size("lg")), |t, _| {
-        t
-            .from(LUMA, 112, "h-10")
-            .h(10.0)
-            .from(LUMA, 112, "gap-1.5")
-            .gap(1.5)
-            .from(LUMA, 112, "px-4")
-            .px(4.0)
-            .from(LUMA, 112, "has-data-[icon=inline-end]:pr-3")
-            .has(Match::any().attr("icon", "inline-end"), |b| b.pr(3.0))
-            .from(LUMA, 112, "has-data-[icon=inline-start]:pl-3")
-            .has(Match::any().attr("icon", "inline-start"), |b| b.pl(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon")), |t, _| {
-        t
-            .from(LUMA, 124, "size-9")
-            .size(9.0)
-    });
-    s.rule_when(Root, When::always().size(Size("icon-xs")), |t, _| {
-        t
-            .from(LUMA, 116, "size-6")
-            .size(6.0)
-            .from(LUMA, 116, "[&_svg:not([class*='size-'])]:size-3")
-            .descendants(Match::glyph(), |t| t.size(3.0))
-    });
-    s.rule_when(Root, When::always().size(Size("icon-sm")), |t, _| {
-        t
-            .from(LUMA, 120, "size-8")
-            .size(8.0)
-    });
-    s.rule_when(Root, When::always().size(Size("icon-lg")), |t, _| {
-        t
-            .from(LUMA, 128, "size-10")
-            .size(10.0)
-    });
+    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, When::always().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
+    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
+    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_6_DARK);
+    s.set_static(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
+    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
+    s.set_static(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
+    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_12_DARK);
+    s.set_static(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
+    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_14_DARK);
+    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_15);
+    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, When::always().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, When::always().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-luma.css:72  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-luma.css:96  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }

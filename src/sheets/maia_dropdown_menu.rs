@@ -3,311 +3,368 @@
 
 use crate::contract::{Variant};
 use crate::owned::menu;
-use crate::sheet::{Sheet, When};
+use crate::rule::{Table, rule_table};
+use crate::sheet::{Replace, Sheet, When};
 use crate::{Aria, Match, Opacity, Tracking};
 
+#[cfg(debug_assertions)]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
+#[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
+
+static CONTENT_1_LIGHT: Table = rule_table! {
+    from(MAIA, 539, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 539, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 539, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 539, "min-w-48")
+        .min_w(48.0)
+    from(MAIA, 539, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(MAIA, 539, "p-1")
+        .p(1.0)
+    from(MAIA, 539, "shadow-2xl")
+        .shadow(k.shadow_2xl)
+    from(DROPDOWN_MENU, 47, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 47, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static CONTENT_1_DARK: Table = rule_table! {
+    from(MAIA, 539, "ring-foreground/5 ring-1 dark:ring-foreground/10")
+        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MAIA, 539, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 539, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 539, "min-w-48")
+        .min_w(48.0)
+    from(MAIA, 539, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(MAIA, 539, "p-1")
+        .p(1.0)
+    from(MAIA, 539, "shadow-2xl")
+        .shadow(k.shadow_2xl)
+    from(DROPDOWN_MENU, 47, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 47, "overflow-x-hidden")
+        .overflow_x_hidden()
+};
+
+static ITEM_1: Table = rule_table! {
+    from(MAIA, 547, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(MAIA, 547, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(MAIA, 547, "gap-2.5")
+        .gap(2.5)
+    from(MAIA, 547, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(MAIA, 547, "px-3")
+        .px(3.0)
+    from(MAIA, 547, "py-2")
+        .py(2.0)
+    from(MAIA, 547, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 547, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 79, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 79, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 79, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 79, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static ITEM_2_LIGHT: Table = rule_table! {
+    from(MAIA, 547, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
+        .children(Match::glyph(), |t| t.text(k.destructive))
+};
+
+static ITEM_2_DARK: Table = rule_table! {
+    from(MAIA, 547, "data-[variant=destructive]:text-destructive")
+        .text(k.destructive)
+    from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+    from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
+        .highlighted(|p| p.text(k.destructive))
+    from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
+        .children(Match::glyph(), |t| t.text(k.destructive))
+    from(MAIA, 547, "dark:data-[variant=destructive]:focus:bg-destructive/20")
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+};
+
+static ITEM_3: Table = rule_table! {
+    from(MAIA, 547, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static ITEM_4: Table = rule_table! {
+    from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static CHECKBOX_ITEM_1: Table = rule_table! {
+    from(MAIA, 551, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(MAIA, 551, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(MAIA, 551, "gap-2.5")
+        .gap(2.5)
+    from(MAIA, 551, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(MAIA, 551, "py-2")
+        .py(2.0)
+    from(MAIA, 551, "pr-8")
+        .pr(8.0)
+    from(MAIA, 551, "pl-3")
+        .pl(3.0)
+    from(MAIA, 551, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 551, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 101, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 101, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 101, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 101, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static CHECKBOX_ITEM_2: Table = rule_table! {
+    from(MAIA, 551, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static CHECKBOX_ITEM_3: Table = rule_table! {
+    from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static ITEM_INDICATOR_1: Table = rule_table! {
+    from(MAIA, 559, "absolute")
+        .absolute()
+    from(MAIA, 559, "right-2")
+        .right(2.0)
+    from(MAIA, 559, "flex")
+        .flex()
+    from(MAIA, 559, "items-center")
+        .items_center()
+    from(MAIA, 559, "justify-center")
+        .justify_center()
+    from(DROPDOWN_MENU, 108, "pointer-events-none")
+        .pointer_events_none()
+    from(MAIA, 559, "absolute")
+        .absolute()
+    from(MAIA, 559, "right-2")
+        .right(2.0)
+    from(MAIA, 559, "flex")
+        .flex()
+    from(MAIA, 559, "items-center")
+        .items_center()
+    from(MAIA, 559, "justify-center")
+        .justify_center()
+    from(DROPDOWN_MENU, 156, "pointer-events-none")
+        .pointer_events_none()
+};
+
+static RADIO_ITEM_1: Table = rule_table! {
+    from(MAIA, 555, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(MAIA, 555, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(MAIA, 555, "gap-2.5")
+        .gap(2.5)
+    from(MAIA, 555, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(MAIA, 555, "py-2")
+        .py(2.0)
+    from(MAIA, 555, "pr-8")
+        .pr(8.0)
+    from(MAIA, 555, "pl-3")
+        .pl(3.0)
+    from(MAIA, 555, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 555, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 150, "relative")
+        .relative()
+    from(DROPDOWN_MENU, 150, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 150, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 150, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static RADIO_ITEM_2: Table = rule_table! {
+    from(MAIA, 555, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static RADIO_ITEM_3: Table = rule_table! {
+    from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
+        .pointer_events_none()
+    from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
+};
+
+static LABEL_1: Table = rule_table! {
+    from(MAIA, 563, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 563, "px-3")
+        .px(3.0)
+    from(MAIA, 563, "py-2.5")
+        .py(2.5)
+    from(MAIA, 563, "text-xs")
+        .text_step(k.text.xs)
+};
+
+static LABEL_2: Table = rule_table! {
+    from(MAIA, 563, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static SEPARATOR_1: Table = rule_table! {
+    from(MAIA, 567, "bg-border/50")
+        .bg(k.border.gamma_multiply(0.5))
+    from(MAIA, 567, "-mx-1")
+        .mx(-1.0)
+    from(MAIA, 567, "my-1")
+        .my(1.0)
+    from(MAIA, 567, "h-px")
+        .h(0.25)
+};
+
+static SHORTCUT_1: Table = rule_table! {
+    from(MAIA, 571, "text-muted-foreground")
+        .text(k.muted_foreground)
+    from(MAIA, 571, "ml-auto")
+        .ml_auto()
+    from(MAIA, 571, "text-xs")
+        .text_step(k.text.xs)
+    from(MAIA, 571, "tracking-widest")
+        .tracking(Tracking::em(0.1))
+};
+
+static SUB_TRIGGER_1: Table = rule_table! {
+    from(MAIA, 575, "focus:bg-accent")
+        .highlighted(|p| p.bg(k.accent))
+    from(MAIA, 575, "focus:text-accent-foreground")
+        .highlighted(|p| p.text(k.accent_foreground))
+    from(MAIA, 575, "gap-2")
+        .gap(2.0)
+    from(MAIA, 575, "rounded-xl")
+        .rounded_px(k.radius.xl())
+    from(MAIA, 575, "px-3")
+        .px(3.0)
+    from(MAIA, 575, "py-2")
+        .py(2.0)
+    from(MAIA, 575, "text-sm")
+        .text_step(k.text.sm)
+    from(MAIA, 575, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+    from(DROPDOWN_MENU, 236, "flex")
+        .flex()
+    from(DROPDOWN_MENU, 236, "items-center")
+        .items_center()
+    // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
+    from(DROPDOWN_MENU, 236, "select-none")
+        .select_none()
+    from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
+        .descendants(Match::glyph(), |t| t.pointer_events_none())
+    from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
+        .descendants(Match::glyph(), |t| t.shrink_0())
+};
+
+static SUB_TRIGGER_2: Table = rule_table! {
+    from(MAIA, 575, "data-open:bg-accent")
+        .bg(k.accent)
+    from(MAIA, 575, "data-open:text-accent-foreground")
+        .text(k.accent_foreground)
+};
+
+static SUB_TRIGGER_3: Table = rule_table! {
+    from(MAIA, 575, "data-inset:pl-9.5")
+        .pl(9.5)
+};
+
+static SUB_CONTENT_1: Table = rule_table! {
+    from(MAIA, 579, "ring-foreground/5 ring-1")
+        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 579, "bg-popover")
+        .bg(k.popover)
+    from(MAIA, 579, "text-popover-foreground")
+        .text(k.popover_foreground)
+    from(MAIA, 579, "min-w-36")
+        .min_w(36.0)
+    from(MAIA, 579, "rounded-2xl")
+        .rounded_px(k.radius.xl2())
+    from(MAIA, 579, "p-1")
+        .p(1.0)
+    from(MAIA, 579, "shadow-2xl")
+        .shadow(k.shadow_2xl)
+    from(DROPDOWN_MENU, 262, "z-50")
+        .z(50)
+    from(DROPDOWN_MENU, 262, "overflow-hidden")
+        .overflow_hidden()
+};
 
 /// TODO(prose): shadcn's `dropdown-menu` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(MAIA, 539, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 539, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 539, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 539, "min-w-48")
-            .min_w(48.0)
-            .from(MAIA, 539, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 539, "p-1")
-            .p(1.0)
-            .from(MAIA, 539, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(DROPDOWN_MENU, 47, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(MAIA, 547, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 547, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 547, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 547, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 547, "px-3")
-            .px(3.0)
-            .from(MAIA, 547, "py-2")
-            .py(2.0)
-            .from(MAIA, 547, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 547, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 79, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 79, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 79, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 79, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(MAIA, 547, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
-            .children(Match::glyph(), |t| t.text(k.destructive))
-    });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 547, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(CheckboxItem, |t, k| {
-        t
-            .from(MAIA, 551, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 551, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 551, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 551, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 551, "py-2")
-            .py(2.0)
-            .from(MAIA, 551, "pr-8")
-            .pr(8.0)
-            .from(MAIA, 551, "pl-3")
-            .pl(3.0)
-            .from(MAIA, 551, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 551, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 101, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 101, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 101, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 101, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 551, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(MAIA, 559, "absolute")
-            .absolute()
-            .from(MAIA, 559, "right-2")
-            .right(2.0)
-            .from(MAIA, 559, "flex")
-            .flex()
-            .from(MAIA, 559, "items-center")
-            .items_center()
-            .from(MAIA, 559, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 108, "pointer-events-none")
-            .pointer_events_none()
-            .from(MAIA, 559, "absolute")
-            .absolute()
-            .from(MAIA, 559, "right-2")
-            .right(2.0)
-            .from(MAIA, 559, "flex")
-            .flex()
-            .from(MAIA, 559, "items-center")
-            .items_center()
-            .from(MAIA, 559, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 156, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(RadioItem, |t, k| {
-        t
-            .from(MAIA, 555, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 555, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 555, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 555, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 555, "py-2")
-            .py(2.0)
-            .from(MAIA, 555, "pr-8")
-            .pr(8.0)
-            .from(MAIA, 555, "pl-3")
-            .pl(3.0)
-            .from(MAIA, 555, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 555, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 150, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 150, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 150, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 150, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 555, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(MAIA, 563, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 563, "px-3")
-            .px(3.0)
-            .from(MAIA, 563, "py-2.5")
-            .py(2.5)
-            .from(MAIA, 563, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 563, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace(Separator, |t, k| {
-        t
-            .from(MAIA, 567, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(MAIA, 567, "-mx-1")
-            .mx(-1.0)
-            .from(MAIA, 567, "my-1")
-            .my(1.0)
-            .from(MAIA, 567, "h-px")
-            .h(0.25)
-    });
-    s.replace(Shortcut, |t, k| {
-        t
-            .from(MAIA, 571, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 571, "ml-auto")
-            .ml_auto()
-            .from(MAIA, 571, "text-xs")
-            .text_step(k.text.xs)
-            .from(MAIA, 571, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
-    s.replace(SubTrigger, |t, k| {
-        t
-            .from(MAIA, 575, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 575, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 575, "gap-2")
-            .gap(2.0)
-            .from(MAIA, 575, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 575, "px-3")
-            .px(3.0)
-            .from(MAIA, 575, "py-2")
-            .py(2.0)
-            .from(MAIA, 575, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 575, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 236, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 236, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 236, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(MAIA, 575, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(MAIA, 575, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 575, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace(SubContent, |t, k| {
-        t
-            .from(MAIA, 579, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 579, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 579, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 579, "min-w-36")
-            .min_w(36.0)
-            .from(MAIA, 579, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 579, "p-1")
-            .p(1.0)
-            .from(MAIA, 579, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(DROPDOWN_MENU, 262, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 262, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)
@@ -349,304 +406,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
-    s.replace(Content, |t, k| {
-        t
-            .from(MAIA, 539, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-            .ring(1.0, k.foreground.gamma_multiply(0.1))
-            .from(MAIA, 539, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 539, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 539, "min-w-48")
-            .min_w(48.0)
-            .from(MAIA, 539, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 539, "p-1")
-            .p(1.0)
-            .from(MAIA, 539, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(DROPDOWN_MENU, 47, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 47, "overflow-x-hidden")
-            .overflow_x_hidden()
-    });
-    s.replace(Item, |t, k| {
-        t
-            .from(MAIA, 547, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 547, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 547, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 547, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 547, "px-3")
-            .px(3.0)
-            .from(MAIA, 547, "py-2")
-            .py(2.0)
-            .from(MAIA, 547, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 547, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 79, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 79, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 79, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:79  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 79, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(Item, When::always().variant(Variant("destructive")), |t, k| {
-        t
-            .from(MAIA, 547, "data-[variant=destructive]:text-destructive")
-            .text(k.destructive)
-            .from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
-            .from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
-            .highlighted(|p| p.text(k.destructive))
-            .from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
-            .children(Match::glyph(), |t| t.text(k.destructive))
-            .from(MAIA, 547, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-            .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
-    });
-    s.rule_when(Item, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 547, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when(Item, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 79, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 79, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(CheckboxItem, |t, k| {
-        t
-            .from(MAIA, 551, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 551, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 551, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 551, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 551, "py-2")
-            .py(2.0)
-            .from(MAIA, 551, "pr-8")
-            .pr(8.0)
-            .from(MAIA, 551, "pl-3")
-            .pl(3.0)
-            .from(MAIA, 551, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 551, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 101, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 101, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 101, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:101  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 101, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(CheckboxItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 551, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when(CheckboxItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 101, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 101, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(ItemIndicator, |t, _| {
-        t
-            .from(MAIA, 559, "absolute")
-            .absolute()
-            .from(MAIA, 559, "right-2")
-            .right(2.0)
-            .from(MAIA, 559, "flex")
-            .flex()
-            .from(MAIA, 559, "items-center")
-            .items_center()
-            .from(MAIA, 559, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 108, "pointer-events-none")
-            .pointer_events_none()
-            .from(MAIA, 559, "absolute")
-            .absolute()
-            .from(MAIA, 559, "right-2")
-            .right(2.0)
-            .from(MAIA, 559, "flex")
-            .flex()
-            .from(MAIA, 559, "items-center")
-            .items_center()
-            .from(MAIA, 559, "justify-center")
-            .justify_center()
-            .from(DROPDOWN_MENU, 156, "pointer-events-none")
-            .pointer_events_none()
-    });
-    s.replace(RadioItem, |t, k| {
-        t
-            .from(MAIA, 555, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 555, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 555, "gap-2.5")
-            .gap(2.5)
-            .from(MAIA, 555, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 555, "py-2")
-            .py(2.0)
-            .from(MAIA, 555, "pr-8")
-            .pr(8.0)
-            .from(MAIA, 555, "pl-3")
-            .pl(3.0)
-            .from(MAIA, 555, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 555, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 150, "relative")
-            .relative()
-            .from(DROPDOWN_MENU, 150, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 150, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:150  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 150, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(RadioItem, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 555, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.rule_when(RadioItem, When::always().aria(Aria::Disabled), |t, _| {
-        t
-            .from(DROPDOWN_MENU, 150, "data-disabled:pointer-events-none")
-            .pointer_events_none()
-            .from(DROPDOWN_MENU, 150, "data-disabled:opacity-50")
-            .opacity(Opacity::new(0.5))
-    });
-    s.replace(Label, |t, k| {
-        t
-            .from(MAIA, 563, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 563, "px-3")
-            .px(3.0)
-            .from(MAIA, 563, "py-2.5")
-            .py(2.5)
-            .from(MAIA, 563, "text-xs")
-            .text_step(k.text.xs)
-    });
-    s.rule_when(Label, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 563, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace(Separator, |t, k| {
-        t
-            .from(MAIA, 567, "bg-border/50")
-            .bg(k.border.gamma_multiply(0.5))
-            .from(MAIA, 567, "-mx-1")
-            .mx(-1.0)
-            .from(MAIA, 567, "my-1")
-            .my(1.0)
-            .from(MAIA, 567, "h-px")
-            .h(0.25)
-    });
-    s.replace(Shortcut, |t, k| {
-        t
-            .from(MAIA, 571, "text-muted-foreground")
-            .text(k.muted_foreground)
-            .from(MAIA, 571, "ml-auto")
-            .ml_auto()
-            .from(MAIA, 571, "text-xs")
-            .text_step(k.text.xs)
-            .from(MAIA, 571, "tracking-widest")
-            .tracking(Tracking::em(0.1))
-    });
-    s.replace(SubTrigger, |t, k| {
-        t
-            .from(MAIA, 575, "focus:bg-accent")
-            .highlighted(|p| p.bg(k.accent))
-            .from(MAIA, 575, "focus:text-accent-foreground")
-            .highlighted(|p| p.text(k.accent_foreground))
-            .from(MAIA, 575, "gap-2")
-            .gap(2.0)
-            .from(MAIA, 575, "rounded-xl")
-            .rounded_px(k.radius.xl())
-            .from(MAIA, 575, "px-3")
-            .px(3.0)
-            .from(MAIA, 575, "py-2")
-            .py(2.0)
-            .from(MAIA, 575, "text-sm")
-            .text_step(k.text.sm)
-            .from(MAIA, 575, "[&_svg:not([class*='size-'])]:size-4")
-            .descendants(Match::glyph(), |t| t.size(4.0))
-            .from(DROPDOWN_MENU, 236, "flex")
-            .flex()
-            .from(DROPDOWN_MENU, 236, "items-center")
-            .items_center()
-        // registry/bases/radix/ui/dropdown-menu.tsx:236  outline-hidden: nothing to do
-            .from(DROPDOWN_MENU, 236, "select-none")
-            .select_none()
-            .from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-            .descendants(Match::glyph(), |t| t.pointer_events_none())
-            .from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-            .descendants(Match::glyph(), |t| t.shrink_0())
-    });
-    s.rule_when(SubTrigger, When::always().aria(Aria::Expanded), |t, k| {
-        t
-            .from(MAIA, 575, "data-open:bg-accent")
-            .bg(k.accent)
-            .from(MAIA, 575, "data-open:text-accent-foreground")
-            .text(k.accent_foreground)
-    });
-    s.rule_when(SubTrigger, When::always().attr("inset", "true"), |t, _| {
-        t
-            .from(MAIA, 575, "data-inset:pl-9.5")
-            .pl(9.5)
-    });
-    s.replace(SubContent, |t, k| {
-        t
-            .from(MAIA, 579, "ring-foreground/5 ring-1")
-            .ring(1.0, k.foreground.gamma_multiply(0.05))
-            .from(MAIA, 579, "bg-popover")
-            .bg(k.popover)
-            .from(MAIA, 579, "text-popover-foreground")
-            .text(k.popover_foreground)
-            .from(MAIA, 579, "min-w-36")
-            .min_w(36.0)
-            .from(MAIA, 579, "rounded-2xl")
-            .rounded_px(k.radius.xl2())
-            .from(MAIA, 579, "p-1")
-            .p(1.0)
-            .from(MAIA, 579, "shadow-2xl")
-            .shadow(k.shadow_2xl)
-            .from(DROPDOWN_MENU, 262, "z-50")
-            .z(50)
-            .from(DROPDOWN_MENU, 262, "overflow-hidden")
-            .overflow_hidden()
-    });
+    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
+    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
+    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)
