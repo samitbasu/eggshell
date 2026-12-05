@@ -62,14 +62,16 @@ impl Style {
     /// TODO(prose): a spinner as large as a control's icon at each of the
     /// style's sizes, turning once a second, as Tailwind's `animate-spin`.
     pub(crate) fn from_base(style: &crate::contract::Base<'_>) -> Self {
-        let buttons = &style.toggle.sizes;
-        let mut sizes = Keyed::new(
-            buttons.default_key(),
-            buttons.get(buttons.default_key()).glyph,
-        );
-        for size in buttons.keys() {
-            sizes.insert(size, buttons.get(size).glyph);
-        }
+        use crate::theme::size;
+        let t = style.tokens;
+        let icon = t.points(t.icon_size);
+        let tiny = t.points(3.0);
+        let sizes = Keyed::new(Size::DEFAULT, icon)
+            .with(size::ICON, icon)
+            .with(size::SM, icon)
+            .with(size::XS, tiny)
+            .with(size::ICON_SM, icon)
+            .with(size::ICON_XS, tiny);
         Self {
             sizes,
             period: Duration::from_secs(1),
