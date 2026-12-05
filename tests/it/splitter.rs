@@ -158,16 +158,18 @@ fn press(d: &mut Driver<App>, modifiers: Modifiers, key: Key) {
 /// The fill of the 1 pt line down the middle of the splitter at `path`.
 fn line_fill(d: &Driver<App>, path: &str) -> Option<Color32> {
     let area = d.rect(Target::suffix(path));
-    support::shapes(d).into_iter().find_map(|shape| match shape {
-        Shape::Rect(line)
-            if area.contains_rect(line.rect)
-                && line.rect.width() == 1.0
-                && line.rect.height() == area.height() =>
-        {
-            Some(line.fill)
-        }
-        _ => None,
-    })
+    support::shapes(d)
+        .into_iter()
+        .find_map(|shape| match shape {
+            Shape::Rect(line)
+                if area.contains_rect(line.rect)
+                    && line.rect.width() == 1.0
+                    && line.rect.height() == area.height() =>
+            {
+                Some(line.fill)
+            }
+            _ => None,
+        })
 }
 
 fn tokens() -> Tokens {
