@@ -1247,12 +1247,16 @@ mod splitter_glow {
     /// The colour of the line painted down the middle of the sidebar's
     /// splitter.
     pub(super) fn line_color(d: &Driver<App>) -> Option<egui::Color32> {
-        let x = rect(d, Part::Splitter(Pane::Sidebar)).center().x;
+        let splitter = rect(d, Part::Splitter(Pane::Sidebar));
         support::shapes(d)
             .into_iter()
             .find_map(|shape| match shape {
-                egui::Shape::LineSegment { points, stroke } if points[0].x == x => {
-                    Some(stroke.color)
+                egui::Shape::Rect(line)
+                    if splitter.contains_rect(line.rect)
+                        && line.rect.width() == 1.0
+                        && line.rect.height() == splitter.height() =>
+                {
+                    Some(line.fill)
                 }
                 _ => None,
             })
