@@ -94,7 +94,7 @@ impl Style {
         v.window_stroke = Stroke::new(1.0, t.border);
         v.window_corner_radius = CornerRadius::same(corner(t.radius.lg()));
         v.menu_corner_radius = CornerRadius::same(corner(t.radius.md()));
-        v.text_cursor.stroke = Stroke::new(2.0, t.foreground);
+        v.text_cursor.stroke = Stroke::new(1.0, t.foreground);
         v.disabled_alpha = 0.5;
         let overlay = Shadow {
             offset: [0, 4],
