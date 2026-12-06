@@ -161,6 +161,9 @@ pub(crate) struct Ambient {
     pub(crate) rules: crate::tw::Rules,
     /// The slot of the nearest part the nodes are built inside.
     pub(crate) part: Option<&'static str>,
+    /// The native window the nodes are drawn in, if not the frame's own
+    /// viewport: the build runs in the page's pass.
+    pub(crate) viewport: Option<egui::ViewportId>,
 }
 
 impl Ambient {
@@ -182,6 +185,7 @@ impl Ambient {
         flex: None,
         rules: crate::tw::Rules::NONE,
         part: None,
+        viewport: None,
     };
 }
 
@@ -457,7 +461,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// The egui viewport the node being built is drawn in.
     pub(crate) fn viewport(&self) -> egui::ViewportId {
-        self.frame.ctx.viewport_id()
+        self.ambient
+            .viewport
+            .unwrap_or_else(|| self.frame.ctx.viewport_id())
     }
 
     /// The id a node declared with `key` has in this scope.
@@ -1106,7 +1112,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.window_hooks(slot.id, hooks);
         let path = self.identify(slot);
         let parent = self.frame.current;
-        let ambient = self.ambient_in(&classes);
+        let native = !self.frame.ctx.embed_viewports();
+        let ambient = Ambient {
+            viewport: native.then(|| decl.viewport()).or(self.ambient.viewport),
+            ..self.ambient_in(&classes)
+        };
         let node = self.node(
             &classes,
             Parts {
@@ -1130,13 +1140,19 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.current = at;
         let mark = self.st.names.push(&slot.label);
         let mut kids = Vec::new();
-        body(&mut Scope(Builder::new(
+        let mut scope = Scope(Builder::new(
             self.st,
             self.frame,
             slot.id,
             &mut kids,
             (&text, ambient.cut(), self.style),
-        )));
+        ));
+        body(&mut scope);
+        if native {
+            // The window keeps its own tooltips; the page's declares only
+            // the page's.
+            crate::owned::tooltip::declare(&mut scope.0);
+        }
         self.st.names.pop_to(mark);
         self.frame.current = parent;
         self.st.tree.set_children(root, &kids);
