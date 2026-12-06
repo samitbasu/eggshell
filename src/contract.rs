@@ -575,33 +575,6 @@ pub struct Metrics {
     pub text: Option<TextSize>,
 }
 
-/// TODO(prose): toggle buttons: their sizes and their looks off and on. A
-/// plain button's look is the [`sheet`](Style::sheet)'s
-/// ([`button::Part`](crate::owned::button::Part)); a toggle's moves there with
-/// its own shadcn source, `toggle.tsx`.
-#[derive(Clone, Debug, PartialEq)]
-#[non_exhaustive]
-pub struct ToggleStyle {
-    // #497 stage 5: each size's text is read nowhere (the type is shared with the select's).
-    /// Metrics of a toggle per size.
-    pub sizes: Keyed<Size, Metrics>,
-    /// Border width of a toggle, off or on, by variant. A variant with no
-    /// entry takes the default variant's.
-    pub border_width: Keyed<Variant, f32>,
-    /// The looks of a toggle that is off, by variant. Variants are chosen
-    /// with [`button::Chain::variant`](crate::owned::button::Chain::variant) for toggles as
-    /// for buttons.
-    pub off: Keyed<Variant, Paint>,
-    /// The looks of a toggle that is on.
-    pub on: Keyed<Variant, Paint>,
-    /// The text role of toggles, or `None` for [`Style::text`].
-    pub text: Option<TextSpec>,
-    /// How far a pressed toggle moves down, in points; zero for none.
-    pub press_shift: f32,
-    /// How long state changes animate.
-    pub transition: Duration,
-}
-
 /// A checkbox's box at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CheckboxMetrics {
@@ -1008,57 +981,6 @@ impl BarReveal {
     };
 }
 
-/// TODO(prose): the colours of a splitter at rest or hot.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SplitterColors {
-    /// TODO(prose): the hit area's fill.
-    pub band: Color32,
-    /// TODO(prose): the line along the middle.
-    pub line: Color32,
-    /// TODO(prose): the grip, where there is one.
-    pub grip: Color32,
-}
-
-impl SplitterColors {
-    /// These colours `progress` of the way to `other`.
-    #[must_use]
-    pub fn towards(self, other: Self, progress: Progress) -> Self {
-        let t = progress.into();
-        Self {
-            band: self.band.lerp_to_gamma(other.band, t),
-            line: self.line.lerp_to_gamma(other.line, t),
-            grip: self.grip.lerp_to_gamma(other.grip, t),
-        }
-    }
-}
-
-/// TODO(prose): a pill at the middle of a splitter's line.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Grip {
-    /// TODO(prose): along the line.
-    pub length: f32,
-    /// TODO(prose): across the line.
-    pub thickness: f32,
-}
-
-/// TODO(prose): splitters.
-#[derive(Clone, Copy, Debug, PartialEq)]
-#[non_exhaustive]
-pub struct SplitterStyle {
-    /// TODO(prose): the hit area across the axis.
-    pub thickness: f32,
-    /// TODO(prose): the line's width.
-    pub line_width: f32,
-    /// TODO(prose): at rest.
-    pub rest: SplitterColors,
-    /// TODO(prose): hovered, dragged or focused.
-    pub hot: SplitterColors,
-    /// TODO(prose): the grip, if any.
-    pub grip: Option<Grip>,
-    /// TODO(prose): how long the change to and from hot takes.
-    pub transition: Duration,
-}
-
 /// TODO(prose): what a table shows where a group ends and rows in no group
 /// follow.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1224,17 +1146,9 @@ impl<T> Themed<T> {
     feature = "spinner"
 ))]
 pub(crate) struct Base<'a> {
-    #[cfg(any(
-        feature = "badge",
-        feature = "hover-card",
-        feature = "notify",
-        feature = "skeleton"
-    ))]
     pub tokens: &'a Tokens,
     #[cfg(any(feature = "badge", feature = "notify"))]
     pub text: &'a TextSpec,
-    #[cfg(any(feature = "badge", feature = "spinner"))]
-    pub toggle: &'a ToggleStyle,
     #[cfg(any(feature = "hover-card", feature = "notify"))]
     pub menu: &'a MenuStyle,
     #[cfg(feature = "hover-card")]
@@ -1249,8 +1163,6 @@ pub struct Style {
     pub text: TextSpec,
     /// The registered family that draws each weight of a family.
     pub faces: Faces,
-    /// TODO(prose): toggle buttons.
-    pub toggle: ToggleStyle,
     /// Checkboxes.
     pub checkbox: CheckboxStyle,
     /// Radio buttons.
@@ -1279,8 +1191,6 @@ pub struct Style {
     pub selection: Selection,
     /// Scroll containers.
     pub scroll: ScrollStyle,
-    /// TODO(prose): splitters.
-    pub splitter: SplitterStyle,
     /// Tables.
     pub table: TableStyle,
     /// What a modal overlay paints over the screen behind its box. Usually
@@ -1360,22 +1270,14 @@ impl Style {
     /// it, in the tokens' theme, and the widgets' look in the sheet: the
     /// generated sheets of the tokens' style and the recorded exceptions.
     pub fn new(tokens: &Tokens) -> Self {
-        use crate::theme::{size, variant};
+        use crate::theme::size;
         let t = tokens;
         let dark = t.theme == Theme::Dark;
         let clear = Color32::TRANSPARENT;
-        let focused = |rest: Colors| Colors {
-            border: t.ring,
-            ..rest
-        };
         let flat = |fill, text| Colors {
             fill,
             border: clear,
             text,
-        };
-        let states = |rest: Colors, hover: Colors| States {
-            focused: focused(rest),
-            ..States::new(rest, hover, t.background)
         };
 
         let control = Metrics {
@@ -1414,60 +1316,7 @@ impl Style {
             glyph: u(3.0),
             text: xs_text,
         };
-        let toggle_metrics = Metrics {
-            min_width: t.control_height(),
-            padding_x: t.points(t.toggle_padding_x),
-            ..control
-        };
-        let square = |metrics: Metrics| Metrics {
-            min_width: t.control_height(),
-            padding_x: 0.0,
-            ..metrics
-        };
-        let sized = |metrics: Metrics| {
-            Keyed::new(Size::DEFAULT, metrics)
-                .with(size::ICON, square(metrics))
-                .with(size::SM, small(metrics))
-                .with(size::XS, tiny(metrics))
-                .with(size::ICON_SM, square(small(metrics)))
-                .with(size::ICON_XS, square(tiny(metrics)))
-        };
-        let accented = flat(t.accent, t.accent_foreground);
-        let transition = Duration::from_millis(150);
 
-        let toggle = {
-            let toggle_hover = flat(t.muted, t.muted_foreground);
-            let outlined = |colors: Colors| Colors {
-                border: t.input,
-                ..colors
-            };
-            let outline = |paint: Paint| match t.elevation.shadow(t.shadow_xs) {
-                Some(shadow) => paint.shadowed(shadow),
-                None => paint,
-            };
-            ToggleStyle {
-                sizes: sized(toggle_metrics),
-                border_width: Keyed::new(Variant::DEFAULT, 0.0).with(variant::OUTLINE, 1.0),
-                off: Keyed::new(
-                    Variant::DEFAULT,
-                    Paint::new(states(flat(clear, t.foreground), toggle_hover)),
-                )
-                .with(
-                    variant::OUTLINE,
-                    outline(Paint::new(states(
-                        outlined(flat(clear, t.foreground)),
-                        outlined(toggle_hover),
-                    ))),
-                ),
-                on: Keyed::new(Variant::DEFAULT, Paint::new(states(accented, accented))).with(
-                    variant::OUTLINE,
-                    outline(Paint::new(states(outlined(accented), outlined(accented)))),
-                ),
-                text: Some(t.text_role_at(t.control_weight)),
-                press_shift: 1.0,
-                transition,
-            }
-        };
         // Sera's label beside a checkbox, radio button or switch is
         // `peer-data-[slot=checkbox]:text-sm` (`style-sera.css` 781), a step
         // over its controls' `text-xs`.
@@ -1642,17 +1491,9 @@ impl Style {
             feature = "spinner"
         ))]
         let base = Base {
-            #[cfg(any(
-                feature = "badge",
-                feature = "hover-card",
-                feature = "notify",
-                feature = "skeleton"
-            ))]
             tokens: t,
             #[cfg(any(feature = "badge", feature = "notify"))]
             text: &text,
-            #[cfg(any(feature = "badge", feature = "spinner"))]
-            toggle: &toggle,
             #[cfg(any(feature = "hover-card", feature = "notify"))]
             menu: &menu,
             #[cfg(feature = "hover-card")]
@@ -1685,7 +1526,6 @@ impl Style {
                 .font
                 .as_ref()
                 .map_or_else(Faces::egui_regular, crate::theme::FontSet::declared),
-            toggle,
             checkbox,
             radio,
             switch,
@@ -1762,24 +1602,6 @@ impl Style {
                 min_thumb_length: 18.0,
                 fade: EdgeFade::OFF,
             },
-            // shadcn's ResizableHandle: a `w-px bg-border` line in a wider hit area,
-            // which a faint band fills while hot.
-            splitter: SplitterStyle {
-                thickness: 6.0,
-                line_width: 1.0,
-                rest: SplitterColors {
-                    band: clear,
-                    line: t.border,
-                    grip: clear,
-                },
-                hot: SplitterColors {
-                    band: t.primary.gamma_multiply(0.15),
-                    line: t.primary,
-                    grip: clear,
-                },
-                grip: None,
-                transition: Duration::from_millis(150),
-            },
             // shadcn's Table: `border-b` rows, none under the last; the stripes
             // and groups are eggshell's own.
             table: TableStyle {
@@ -1839,7 +1661,7 @@ impl Style {
             crate::owned::disclosure::write_exceptions(&mut self.sheet, &disclosure);
             crate::owned::disclosure::write_collapsible_exceptions(
                 &mut self.sheet,
-                self.toggle.transition,
+                Duration::from_millis(150),
                 self.tokens.style,
             );
         }
@@ -1931,10 +1753,11 @@ impl Style {
         Frame::of(&classes, self.tokens.spacing)
     }
 
-    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
+    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
         #[cfg(any(feature = "style-nova", feature = "style-mira"))]
         crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::toggle::write_exceptions(&mut self.sheet);
         crate::owned::input::write_exceptions(&mut self.sheet, &self.input, self.tokens.style);
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
         crate::owned::tabs::write_exceptions(&mut self.sheet);
@@ -1943,6 +1766,7 @@ impl Style {
         crate::owned::write_track_exceptions(&mut self.sheet);
         crate::owned::slider::write_exceptions(&mut self.sheet);
         crate::owned::table::write_exceptions(&mut self.sheet);
+        crate::owned::splitter::write_exceptions(&mut self.sheet);
         crate::owned::field::write_exceptions(
             &mut self.sheet,
             (&self.checkbox, &self.radio, &self.switch),

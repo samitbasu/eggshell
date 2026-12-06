@@ -143,6 +143,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-vega", feature = "command"))] mod vega_command;
 #[cfg(feature = "style-vega")] mod vega_dropdown_menu;
 #[cfg(feature = "style-vega")] mod vega_separator;
+#[cfg(feature = "style-vega")] mod vega_toggle;
 #[cfg(feature = "style-vega")] mod vega_tooltip;
 #[cfg(feature = "style-vega")] mod vega_checkbox;
 #[cfg(feature = "style-vega")] mod vega_radio_group;
@@ -167,6 +168,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-vega", feature = "spinner"))] mod vega_spinner;
 #[cfg(feature = "style-vega")] mod vega_progress;
 #[cfg(feature = "style-vega")] mod vega_tabs;
+#[cfg(feature = "style-vega")] mod vega_resizable;
 #[cfg(feature = "style-nova")] mod nova_button;
 #[cfg(feature = "style-nova")] mod nova_input;
 #[cfg(feature = "style-nova")] mod nova_input_group;
@@ -175,6 +177,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-nova", feature = "command"))] mod nova_command;
 #[cfg(feature = "style-nova")] mod nova_dropdown_menu;
 #[cfg(feature = "style-nova")] mod nova_separator;
+#[cfg(feature = "style-nova")] mod nova_toggle;
 #[cfg(feature = "style-nova")] mod nova_tooltip;
 #[cfg(feature = "style-nova")] mod nova_checkbox;
 #[cfg(feature = "style-nova")] mod nova_radio_group;
@@ -199,6 +202,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-nova", feature = "spinner"))] mod nova_spinner;
 #[cfg(feature = "style-nova")] mod nova_progress;
 #[cfg(feature = "style-nova")] mod nova_tabs;
+#[cfg(feature = "style-nova")] mod nova_resizable;
 #[cfg(feature = "style-maia")] mod maia_button;
 #[cfg(feature = "style-maia")] mod maia_input;
 #[cfg(feature = "style-maia")] mod maia_input_group;
@@ -207,6 +211,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-maia", feature = "command"))] mod maia_command;
 #[cfg(feature = "style-maia")] mod maia_dropdown_menu;
 #[cfg(feature = "style-maia")] mod maia_separator;
+#[cfg(feature = "style-maia")] mod maia_toggle;
 #[cfg(feature = "style-maia")] mod maia_tooltip;
 #[cfg(feature = "style-maia")] mod maia_checkbox;
 #[cfg(feature = "style-maia")] mod maia_radio_group;
@@ -231,6 +236,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-maia", feature = "spinner"))] mod maia_spinner;
 #[cfg(feature = "style-maia")] mod maia_progress;
 #[cfg(feature = "style-maia")] mod maia_tabs;
+#[cfg(feature = "style-maia")] mod maia_resizable;
 #[cfg(feature = "style-lyra")] mod lyra_button;
 #[cfg(feature = "style-lyra")] mod lyra_input;
 #[cfg(feature = "style-lyra")] mod lyra_input_group;
@@ -239,6 +245,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-lyra", feature = "command"))] mod lyra_command;
 #[cfg(feature = "style-lyra")] mod lyra_dropdown_menu;
 #[cfg(feature = "style-lyra")] mod lyra_separator;
+#[cfg(feature = "style-lyra")] mod lyra_toggle;
 #[cfg(feature = "style-lyra")] mod lyra_tooltip;
 #[cfg(feature = "style-lyra")] mod lyra_checkbox;
 #[cfg(feature = "style-lyra")] mod lyra_radio_group;
@@ -263,6 +270,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-lyra", feature = "spinner"))] mod lyra_spinner;
 #[cfg(feature = "style-lyra")] mod lyra_progress;
 #[cfg(feature = "style-lyra")] mod lyra_tabs;
+#[cfg(feature = "style-lyra")] mod lyra_resizable;
 #[cfg(feature = "style-mira")] mod mira_button;
 #[cfg(feature = "style-mira")] mod mira_input;
 #[cfg(feature = "style-mira")] mod mira_input_group;
@@ -271,6 +279,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-mira", feature = "command"))] mod mira_command;
 #[cfg(feature = "style-mira")] mod mira_dropdown_menu;
 #[cfg(feature = "style-mira")] mod mira_separator;
+#[cfg(feature = "style-mira")] mod mira_toggle;
 #[cfg(feature = "style-mira")] mod mira_tooltip;
 #[cfg(feature = "style-mira")] mod mira_checkbox;
 #[cfg(feature = "style-mira")] mod mira_radio_group;
@@ -295,6 +304,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-mira", feature = "spinner"))] mod mira_spinner;
 #[cfg(feature = "style-mira")] mod mira_progress;
 #[cfg(feature = "style-mira")] mod mira_tabs;
+#[cfg(feature = "style-mira")] mod mira_resizable;
 #[cfg(feature = "style-luma")] mod luma_button;
 #[cfg(feature = "style-luma")] mod luma_input;
 #[cfg(feature = "style-luma")] mod luma_input_group;
@@ -303,6 +313,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-luma", feature = "command"))] mod luma_command;
 #[cfg(feature = "style-luma")] mod luma_dropdown_menu;
 #[cfg(feature = "style-luma")] mod luma_separator;
+#[cfg(feature = "style-luma")] mod luma_toggle;
 #[cfg(feature = "style-luma")] mod luma_tooltip;
 #[cfg(feature = "style-luma")] mod luma_checkbox;
 #[cfg(feature = "style-luma")] mod luma_radio_group;
@@ -327,6 +338,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-luma", feature = "spinner"))] mod luma_spinner;
 #[cfg(feature = "style-luma")] mod luma_progress;
 #[cfg(feature = "style-luma")] mod luma_tabs;
+#[cfg(feature = "style-luma")] mod luma_resizable;
 #[cfg(feature = "style-sera")] mod sera_button;
 #[cfg(feature = "style-sera")] mod sera_input;
 #[cfg(feature = "style-sera")] mod sera_input_group;
@@ -335,6 +347,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-sera", feature = "command"))] mod sera_command;
 #[cfg(feature = "style-sera")] mod sera_dropdown_menu;
 #[cfg(feature = "style-sera")] mod sera_separator;
+#[cfg(feature = "style-sera")] mod sera_toggle;
 #[cfg(feature = "style-sera")] mod sera_tooltip;
 #[cfg(feature = "style-sera")] mod sera_checkbox;
 #[cfg(feature = "style-sera")] mod sera_radio_group;
@@ -359,6 +372,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-sera", feature = "spinner"))] mod sera_spinner;
 #[cfg(feature = "style-sera")] mod sera_progress;
 #[cfg(feature = "style-sera")] mod sera_tabs;
+#[cfg(feature = "style-sera")] mod sera_resizable;
 #[cfg(feature = "style-rhea")] mod rhea_button;
 #[cfg(feature = "style-rhea")] mod rhea_input;
 #[cfg(feature = "style-rhea")] mod rhea_input_group;
@@ -367,6 +381,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-rhea", feature = "command"))] mod rhea_command;
 #[cfg(feature = "style-rhea")] mod rhea_dropdown_menu;
 #[cfg(feature = "style-rhea")] mod rhea_separator;
+#[cfg(feature = "style-rhea")] mod rhea_toggle;
 #[cfg(feature = "style-rhea")] mod rhea_tooltip;
 #[cfg(feature = "style-rhea")] mod rhea_checkbox;
 #[cfg(feature = "style-rhea")] mod rhea_radio_group;
@@ -391,6 +406,7 @@ type Half = fn(&mut Sheet);
 #[cfg(all(feature = "style-rhea", feature = "spinner"))] mod rhea_spinner;
 #[cfg(feature = "style-rhea")] mod rhea_progress;
 #[cfg(feature = "style-rhea")] mod rhea_tabs;
+#[cfg(feature = "style-rhea")] mod rhea_resizable;
 
 /// Writes the rules of `style` for `theme` into `sheet`. Their colours are
 /// the style's core tokens, which the sheet is resolved with.
@@ -406,6 +422,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (vega_command::light, vega_command::dark),
             (vega_dropdown_menu::light, vega_dropdown_menu::dark),
             (vega_separator::light, vega_separator::dark),
+            (vega_toggle::light, vega_toggle::dark),
             (vega_tooltip::light, vega_tooltip::dark),
             (vega_checkbox::light, vega_checkbox::dark),
             (vega_radio_group::light, vega_radio_group::dark),
@@ -430,6 +447,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (vega_spinner::light, vega_spinner::dark),
             (vega_progress::light, vega_progress::dark),
             (vega_tabs::light, vega_tabs::dark),
+            (vega_resizable::light, vega_resizable::dark),
         ],
         #[cfg(feature = "style-nova")]
         ShadcnStyle::Nova => &[
@@ -441,6 +459,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (nova_command::light, nova_command::dark),
             (nova_dropdown_menu::light, nova_dropdown_menu::dark),
             (nova_separator::light, nova_separator::dark),
+            (nova_toggle::light, nova_toggle::dark),
             (nova_tooltip::light, nova_tooltip::dark),
             (nova_checkbox::light, nova_checkbox::dark),
             (nova_radio_group::light, nova_radio_group::dark),
@@ -465,6 +484,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (nova_spinner::light, nova_spinner::dark),
             (nova_progress::light, nova_progress::dark),
             (nova_tabs::light, nova_tabs::dark),
+            (nova_resizable::light, nova_resizable::dark),
         ],
         #[cfg(feature = "style-maia")]
         ShadcnStyle::Maia => &[
@@ -476,6 +496,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (maia_command::light, maia_command::dark),
             (maia_dropdown_menu::light, maia_dropdown_menu::dark),
             (maia_separator::light, maia_separator::dark),
+            (maia_toggle::light, maia_toggle::dark),
             (maia_tooltip::light, maia_tooltip::dark),
             (maia_checkbox::light, maia_checkbox::dark),
             (maia_radio_group::light, maia_radio_group::dark),
@@ -500,6 +521,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (maia_spinner::light, maia_spinner::dark),
             (maia_progress::light, maia_progress::dark),
             (maia_tabs::light, maia_tabs::dark),
+            (maia_resizable::light, maia_resizable::dark),
         ],
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => &[
@@ -511,6 +533,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (lyra_command::light, lyra_command::dark),
             (lyra_dropdown_menu::light, lyra_dropdown_menu::dark),
             (lyra_separator::light, lyra_separator::dark),
+            (lyra_toggle::light, lyra_toggle::dark),
             (lyra_tooltip::light, lyra_tooltip::dark),
             (lyra_checkbox::light, lyra_checkbox::dark),
             (lyra_radio_group::light, lyra_radio_group::dark),
@@ -535,6 +558,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (lyra_spinner::light, lyra_spinner::dark),
             (lyra_progress::light, lyra_progress::dark),
             (lyra_tabs::light, lyra_tabs::dark),
+            (lyra_resizable::light, lyra_resizable::dark),
         ],
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => &[
@@ -546,6 +570,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (mira_command::light, mira_command::dark),
             (mira_dropdown_menu::light, mira_dropdown_menu::dark),
             (mira_separator::light, mira_separator::dark),
+            (mira_toggle::light, mira_toggle::dark),
             (mira_tooltip::light, mira_tooltip::dark),
             (mira_checkbox::light, mira_checkbox::dark),
             (mira_radio_group::light, mira_radio_group::dark),
@@ -570,6 +595,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (mira_spinner::light, mira_spinner::dark),
             (mira_progress::light, mira_progress::dark),
             (mira_tabs::light, mira_tabs::dark),
+            (mira_resizable::light, mira_resizable::dark),
         ],
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => &[
@@ -581,6 +607,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (luma_command::light, luma_command::dark),
             (luma_dropdown_menu::light, luma_dropdown_menu::dark),
             (luma_separator::light, luma_separator::dark),
+            (luma_toggle::light, luma_toggle::dark),
             (luma_tooltip::light, luma_tooltip::dark),
             (luma_checkbox::light, luma_checkbox::dark),
             (luma_radio_group::light, luma_radio_group::dark),
@@ -605,6 +632,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (luma_spinner::light, luma_spinner::dark),
             (luma_progress::light, luma_progress::dark),
             (luma_tabs::light, luma_tabs::dark),
+            (luma_resizable::light, luma_resizable::dark),
         ],
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => &[
@@ -616,6 +644,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (sera_command::light, sera_command::dark),
             (sera_dropdown_menu::light, sera_dropdown_menu::dark),
             (sera_separator::light, sera_separator::dark),
+            (sera_toggle::light, sera_toggle::dark),
             (sera_tooltip::light, sera_tooltip::dark),
             (sera_checkbox::light, sera_checkbox::dark),
             (sera_radio_group::light, sera_radio_group::dark),
@@ -640,6 +669,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (sera_spinner::light, sera_spinner::dark),
             (sera_progress::light, sera_progress::dark),
             (sera_tabs::light, sera_tabs::dark),
+            (sera_resizable::light, sera_resizable::dark),
         ],
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => &[
@@ -651,6 +681,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "command")] (rhea_command::light, rhea_command::dark),
             (rhea_dropdown_menu::light, rhea_dropdown_menu::dark),
             (rhea_separator::light, rhea_separator::dark),
+            (rhea_toggle::light, rhea_toggle::dark),
             (rhea_tooltip::light, rhea_tooltip::dark),
             (rhea_checkbox::light, rhea_checkbox::dark),
             (rhea_radio_group::light, rhea_radio_group::dark),
@@ -675,6 +706,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             #[cfg(feature = "spinner")] (rhea_spinner::light, rhea_spinner::dark),
             (rhea_progress::light, rhea_progress::dark),
             (rhea_tabs::light, rhea_tabs::dark),
+            (rhea_resizable::light, rhea_resizable::dark),
         ],
     };
     for (light, dark) in halves {

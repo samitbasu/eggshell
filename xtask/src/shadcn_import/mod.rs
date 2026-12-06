@@ -25,7 +25,7 @@ use registry::Style;
 use source::{Class, Origin, Sources};
 
 /// The components of the spike, by their registry file name.
-const COMPONENTS: [&str; 33] = [
+const COMPONENTS: [&str; 35] = [
     "accordion",
     "alert",
     "alert-dialog",
@@ -55,16 +55,18 @@ const COMPONENTS: [&str; 33] = [
     "table",
     "tabs",
     "textarea",
+    "toggle",
     "tooltip",
     "skeleton",
     "spinner",
     "progress",
+    "resizable",
 ];
 
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
 /// their shadcn variants and sizes: shadcn's `default` button is eggshell's
 /// `primary`, and a button that names no variant is `secondary`.
-const WIDGETS: [emit::Widget; 32] = [
+const WIDGETS: [emit::Widget; 34] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
@@ -230,6 +232,27 @@ const WIDGETS: [emit::Widget; 32] = [
         relations: &[],
         slot_aliases: &[],
         inherited: &[],
+        absent: &[],
+        copies: &[],
+    },
+    emit::Widget {
+        component: "toggle",
+        home: Home::Core("toggle"),
+        checked_in: true,
+        variants: &[],
+        sizes: &[],
+        facts: &[emit::Assumed {
+            variant: "aria-invalid",
+            fact: emit::Fact::Never,
+            why: "a toggle is never invalid",
+        }],
+        parts: None,
+        bases: &[],
+        aliases: &[],
+        relations: &[],
+        slot_aliases: &[],
+        // Radix marks a pressed toggle both ways; eggshell keys it once.
+        inherited: &[("data-[state=on]", "aria-pressed")],
         absent: &[],
         copies: &[],
     },
@@ -705,6 +728,57 @@ const WIDGETS: [emit::Widget; 32] = [
         absent: &[],
         copies: &[],
     },
+    emit::Widget {
+        component: "resizable",
+        home: Home::Core("splitter"),
+        checked_in: true,
+        variants: &[],
+        sizes: &[],
+        facts: &RESIZABLE,
+        parts: Some("Part"),
+        bases: &[],
+        aliases: &[],
+        relations: &[],
+        slot_aliases: &[],
+        // Radix's separator says its own orientation in ARIA; the
+        // splitter's line carries it as the `orientation` attribute.
+        inherited: &[("aria-[orientation=horizontal]", "data-horizontal")],
+        absent: &RESIZABLE_ABSENT,
+        copies: &[],
+    },
+];
+
+/// eggshell's splitter line takes no focus and has no grip, and its hit
+/// area, shadcn's `after:`, is a node of its own around it.
+const RESIZABLE: [emit::Assumed; 3] = {
+    use emit::{Assumed, Fact::*};
+    [
+        Assumed {
+            variant: "focus-visible",
+            fact: Never,
+            why: "the splitter's hit area takes focus and draws the focus ring, not its line (#269)",
+        },
+        Assumed {
+            variant: "after",
+            fact: Never,
+            why: "the hit area is the splitter's `Area` part, around the line, a recorded exception",
+        },
+        Assumed {
+            variant: "[&[aria-orientation=horizontal]>div]",
+            fact: Never,
+            why: "eggshell's splitter has no grip to turn",
+        },
+    ]
+};
+
+/// The parts of shadcn's resizable that eggshell's splitter does not draw:
+/// it is a handle only, between panes the app lays out, with no grip.
+const RESIZABLE_ABSENT: [(&str, &str); 2] = [
+    (
+        "resizable-panel-group",
+        "the app lays out the panes; the splitter is a handle only",
+    ),
+    ("resizable-handle-icon", "eggshell's splitter has no grip"),
 ];
 
 /// The parts of shadcn's item that a form's row does not draw: a row is an
