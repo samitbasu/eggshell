@@ -8,18 +8,14 @@
 //! window's textures are applied there first: egui takes the texture changes
 //! of a frame at the end of the first pass to finish, which is the window's.
 
-use core::time::Duration;
 use std::cell::RefCell;
 
 use egui::epaint::ClippedPrimitive;
 use egui::{Context, Id, ImmediateViewport, Pos2, RawInput, Rect, TexturesDelta, ViewportInfo};
 use egui_kittest::TestRenderer;
 use egui_kittest::wgpu::WgpuTestRenderer;
-use egui_wgpu::{RenderState, ScreenDescriptor, wgpu};
+use egui_wgpu::{RenderState, ScreenDescriptor};
 use image::RgbaImage;
-
-/// How long a capture waits for the renderer, as kittest's own renders do.
-const WAIT: Duration = Duration::from_secs(10);
 
 /// A window's pass, waiting for the end of its step.
 struct Pass {
@@ -170,104 +166,10 @@ impl TestRenderer for Renderer {
     }
 }
 
-/// Paints a window's pass into an image of its size, cleared to
-/// transparent as eframe clears a pop-out's.
+/// Paints a window's pass into an image of its size.
 fn paint(state: &RenderState, painted: &Painted) -> Result<RgbaImage, String> {
-    let [width, height] = painted.screen.size_in_pixels;
-    let largest = state.device.limits().max_texture_dimension_2d;
-    if width == 0 || height == 0 || width > largest || height > largest {
-        return Err(format!(
-            "a window of {width} x {height} pixels can't be painted (at most {largest})"
-        ));
-    }
-    let (device, queue) = (&state.device, &state.queue);
-    let extent = wgpu::Extent3d {
-        width,
-        height,
-        depth_or_array_layers: 1,
-    };
-    let texture = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("eggshell pop-out"),
-        size: extent,
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format: state.target_format,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-        view_formats: &[],
-    });
-    let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-    let mut renderer = state.renderer.write();
-    let buffers = renderer.update_buffers(
-        device,
-        queue,
-        &mut encoder,
-        &painted.primitives,
-        &painted.screen,
-    );
-    {
-        let mut pass = encoder
-            .begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("eggshell pop-out"),
-                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                    view: &view,
-                    resolve_target: None,
-                    ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                        store: wgpu::StoreOp::Store,
-                    },
-                    depth_slice: None,
-                })],
-                ..Default::default()
-            })
-            .forget_lifetime();
-        renderer.render(&mut pass, &painted.primitives, &painted.screen);
-    }
-    drop(renderer);
-    let row = 4 * width;
-    let padded = row.next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-    let read = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("eggshell pop-out pixels"),
-        size: u64::from(padded) * u64::from(height),
-        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
-    encoder.copy_texture_to_buffer(
-        texture.as_image_copy(),
-        wgpu::TexelCopyBufferInfo {
-            buffer: &read,
-            layout: wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(padded),
-                rows_per_image: None,
-            },
-        },
-        extent,
-    );
-    let submitted = queue.submit(buffers.into_iter().chain(std::iter::once(encoder.finish())));
-    let (sender, receiver) = std::sync::mpsc::channel();
-    read.slice(..)
-        .map_async(wgpu::MapMode::Read, move |mapped| drop(sender.send(mapped)));
-    device
-        .poll(wgpu::PollType::Wait {
-            submission_index: Some(submitted),
-            timeout: Some(WAIT),
-        })
-        .map_err(|error| error.to_string())?;
-    receiver
-        .recv()
-        .map_err(|error| error.to_string())?
-        .map_err(|error| error.to_string())?;
-    let mapped = read
-        .slice(..)
-        .get_mapped_range()
-        .map_err(|error| error.to_string())?;
-    let pixels = mapped
-        .chunks_exact(padded as usize)
-        .flat_map(|line| line.iter().take(row as usize))
-        .copied()
-        .collect();
+    let ([width, height], pixels) =
+        crate::window_shot::paint_rgba(state, &painted.primitives, &painted.screen)?;
     RgbaImage::from_raw(width, height, pixels)
         .ok_or_else(|| "the pixels read back short".to_owned())
 }

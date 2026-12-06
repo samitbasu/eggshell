@@ -103,6 +103,7 @@ mod long_press;
 #[cfg(feature = "snapshots")]
 mod long_press_candidates;
 mod markdown;
+mod markdown_blocks;
 mod menu;
 mod menu_fit;
 mod menu_link;

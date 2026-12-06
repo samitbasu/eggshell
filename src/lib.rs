@@ -414,6 +414,11 @@ pub mod theme;
     not(any(target_os = "linux", target_os = "macos", target_os = "windows"))
 ))]
 compile_error!("the `screenshots` feature renders on Linux, macOS and Windows only");
+#[cfg(all(
+    feature = "window-shots",
+    not(any(target_os = "linux", target_os = "macos", target_os = "windows"))
+))]
+compile_error!("the `window-shots` feature paints on Linux, macOS and Windows only");
 mod text;
 mod tiling;
 mod touch_path;
@@ -424,6 +429,11 @@ pub mod vlist;
 pub mod web;
 pub mod widget;
 pub mod window;
+#[cfg(all(
+    feature = "window-shots",
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
+mod window_shot;
 
 pub use builder::{AnyNode, Builder, Current, DragSource, NodeHandle, Scope, SpansHandle};
 pub use clicks::DOUBLE_CLICK;
