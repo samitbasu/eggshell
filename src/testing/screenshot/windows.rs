@@ -1,6 +1,7 @@
 //! Native pop-out windows in shots: the immediate-viewport renderer that
-//! runs each window's pass beside the harness's, and the harness renderer
-//! that paints the windows' passes when a capture asks for them.
+//! runs each window's pass beside the harness's, with the input a driver
+//! sent the window, and the harness renderer that paints the windows'
+//! passes when a capture asks for them.
 //!
 //! egui calls the immediate-viewport renderer inside the harness's step, and
 //! kittest hands the step's textures to the harness renderer right after it,
@@ -89,6 +90,7 @@ fn show(ctx: &Context, viewport: ImmediateViewport<'_>) {
         screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
         time: Some(time),
         predicted_dt,
+        events: super::super::window_input::take(id),
         ..RawInput::default()
     };
     let mut pass_ui = viewport.viewport_ui_cb;
