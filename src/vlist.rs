@@ -115,6 +115,11 @@ const SAME: f32 = 0.01;
 /// viewport it clamps the offset to to pixels, and the layout does not.
 const AT_END: f32 = 1.0;
 
+/// How much of a row may show at the viewport's top and the row not count
+/// as the first visible: a list scrolled to a row by whole pixels leaves up
+/// to a pixel of the row above in view.
+const SLIVER: f32 = 1.0;
+
 /// TODO(prose): the keyboard pattern of a virtual list.
 ///
 /// ```
@@ -502,6 +507,23 @@ impl Shell {
         });
         self.ctx.request_repaint();
     }
+
+    /// The index, in the rows it was given, of the first row of the virtual
+    /// list `list` that reaches into its viewport, as of its last layout. A
+    /// row of which no more than a point shows at the top does not count:
+    /// the list scrolls by whole pixels.
+    /// `None` before the list is laid out and while it has no rows.
+    ///
+    /// A change of the first visible row asks for another frame, so a view
+    /// that reads this while it builds catches up a frame later.
+    pub fn first_visible_row(&self, list: Id) -> Option<usize> {
+        self.kept.with(|kept| {
+            kept.lists
+                .0
+                .get(&list)
+                .and_then(|state| state.first_visible)
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -538,6 +560,8 @@ pub(crate) struct ListState {
     built: Vec<BuiltRow>,
     /// What the last frame held still for the next.
     hold: Option<Hold>,
+    /// The first row in the viewport as last built, by its index.
+    first_visible: Option<usize>,
     /// The key of the highlighted row of a listbox.
     active: Option<IdSalt>,
     /// Where a listbox takes its keys from.
@@ -1328,8 +1352,23 @@ impl<'f, A> ListRun<'f, A> {
     /// `b`, and returns them for [`Laid::settle`].
     pub(crate) fn build(mut self, b: &mut Builder<'_, 'f, A>, view: View) -> Laid {
         let range = self.plan.tops.visible(view.span(self.plan.overscan));
-        let anchor = view.target.unwrap_or_else(|| Anchor {
-            at: self.plan.tops.visible(view.span(0.0)).start,
+        let shown = self.plan.tops.visible(view.span(0.0));
+        let sliver = |at: usize| self.plan.tops.top(at + 1) - view.span(0.0).start < SLIVER;
+        let first_visible = match shown.len() {
+            0 => None,
+            1 => Some(shown.start),
+            _ if sliver(shown.start) => Some(shown.start + 1),
+            _ => Some(shown.start),
+        };
+        let changed = self
+            .plan
+            .with_state(|state| std::mem::replace(&mut state.first_visible, first_visible))
+            != first_visible;
+        if changed {
+            b.ctx().request_repaint();
+        }
+        let anchor = view.target.unwrap_or(Anchor {
+            at: shown.start,
             own: 0.0,
         });
         let pinned = self.pinned(b, &range);
