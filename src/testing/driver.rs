@@ -9,7 +9,7 @@ use egui::accesskit::Role;
 use egui::epaint::Shape;
 use egui::{
     Color32, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers, PointerButton, Pos2, Rect,
-    Theme, Vec2,
+    Theme, Vec2, ViewportId,
 };
 use egui_kittest::kittest::Queryable as _;
 use egui_kittest::{Harness, HarnessBuilder};
@@ -84,6 +84,16 @@ type Setup = Box<dyn FnOnce(&egui::Context)>;
 /// assert!(d.painted().shows("More about this"));
 /// ```
 ///
+/// # Native windows
+///
+/// A pointer action on a node of a pop-out shown in a native window
+/// (egui's `embed_viewports` off) goes to that window, at the node's place
+/// in the window's own coordinates. The window's pass takes that input
+/// when the driver is built on `testing::screenshot::builder`
+/// ([`with_harness`](DriverBuilder::with_harness)), whose renderer runs
+/// and paints the windows; on another harness the action fails. Keys,
+/// text and the other input go to the page.
+///
 /// # Reports
 ///
 /// A driver checks, when it is dropped, that the view raised no
@@ -100,6 +110,8 @@ pub struct Driver<A: 'static> {
     claimed: Vec<Problem>,
     start: f64,
     style: crate::SharedStyle,
+    /// The native window the pointer last went to.
+    pointer: Option<ViewportId>,
 }
 
 /// TODO(prose): what the driver's harness holds: the app, its layout and the last frame
@@ -221,7 +233,9 @@ pub enum Target {
     Text(String),
     /// TODO(prose): the identified node with this id.
     Id(Id),
-    /// TODO(prose): a point in the window.
+    /// TODO(prose): a point where the pointer is: on the page, or in the
+    /// native pop-out window the last pointer action on a node went to,
+    /// while it is open.
     Point(Pos2),
 }
 
@@ -504,6 +518,7 @@ impl<A: 'static> DriverBuilder<A> {
             claimed: Vec::new(),
             start,
             style,
+            pointer: None,
         };
         if after == After::Settle && driver.repainting() {
             driver.unsettled(driver.max_steps).fail();
@@ -600,12 +615,35 @@ impl<A: 'static> Driver<A> {
         }
     }
 
-    /// Queues `events` and runs a frame for each.
+    /// Queues `events` for the page and runs a frame.
     fn send(&mut self, events: impl IntoIterator<Item = Event>) {
-        for event in events {
-            self.harness.event(event);
+        self.send_in(Within::Page, events);
+    }
+
+    /// Queues `events` for the page or the native window `within` and runs
+    /// a frame.
+    #[track_caller]
+    #[expect(clippy::panic, reason = "an assertion fails the test")]
+    fn send_in(&mut self, within: Within, events: impl IntoIterator<Item = Event>) {
+        match within {
+            Within::Page => {
+                for event in events {
+                    self.harness.event(event);
+                }
+                self.harness.step();
+            }
+            Within::Window { viewport, .. } => {
+                super::window_input::send(viewport, events);
+                self.harness.step();
+                if super::window_input::waiting(viewport) {
+                    super::window_input::forget(viewport);
+                    panic!(
+                        "no pass of the native window {viewport:?} took its input: build the \
+                         driver on `testing::screenshot::builder`, whose window renderer does"
+                    );
+                }
+            }
         }
-        self.harness.step();
     }
 }
 
@@ -618,12 +656,32 @@ fn button(at: Pos2, button: PointerButton, modifiers: Modifiers, pressed: bool) 
     }
 }
 
+/// Where the pointer is: on the page, or in the native window of a
+/// pop-out, whose nodes are placed in its own coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Within {
+    Page,
+    Window { viewport: ViewportId, content: Rect },
+}
+
+/// A point a pointer action goes to, and where it is.
+#[derive(Clone, Copy, Debug)]
+struct Aim {
+    at: Pos2,
+    within: Within,
+}
+
 // The pointer.
+//
+// A pointer action on a node in a native pop-out window goes to that
+// window, as a user's pointer does; a point goes to wherever the pointer
+// is. The window renderer of `testing::screenshot::builder` takes the
+// window's input.
 impl<A: 'static> Driver<A> {
     /// TODO(prose): rests the pointer on `at` for three frames.
     #[track_caller]
     pub fn hover(&mut self, at: impl Into<Target>) -> &mut Self {
-        let at = self.point(at.into());
+        let at = self.aim(at.into());
         self.rest_on(at);
         self.after()
     }
@@ -643,7 +701,7 @@ impl<A: 'static> Driver<A> {
         button: PointerButton,
         modifiers: Modifiers,
     ) -> &mut Self {
-        let at = self.press_point(at.into());
+        let at = self.press_aim(at.into());
         self.rest_on(at);
         self.press_and_release(at, button, modifiers);
         self.after()
@@ -653,7 +711,7 @@ impl<A: 'static> Driver<A> {
     /// default step.
     #[track_caller]
     pub fn double_click(&mut self, at: impl Into<Target>) -> &mut Self {
-        let at = self.press_point(at.into());
+        let at = self.press_aim(at.into());
         self.rest_on(at);
         self.press_and_release(at, PointerButton::Primary, Modifiers::NONE);
         self.press_and_release(at, PointerButton::Primary, Modifiers::NONE);
@@ -664,37 +722,65 @@ impl<A: 'static> Driver<A> {
     /// without releasing it.
     #[track_caller]
     pub fn pointer_down(&mut self, at: impl Into<Target>) -> &mut Self {
-        let at = self.press_point(at.into());
-        self.harness.hover_at(at);
-        self.harness.run_steps(2);
-        self.send([button(at, PointerButton::Primary, Modifiers::NONE, true)]);
+        let at = self.press_aim(at.into());
+        self.send_in(at.within, [Event::PointerMoved(at.at)]);
+        self.harness.step();
+        self.send_in(
+            at.within,
+            [button(at.at, PointerButton::Primary, Modifiers::NONE, true)],
+        );
         self.after()
     }
 
     /// TODO(prose): releases the primary button on `at`.
     #[track_caller]
     pub fn pointer_up(&mut self, at: impl Into<Target>) -> &mut Self {
-        let at = self.point(at.into());
-        self.send([button(at, PointerButton::Primary, Modifiers::NONE, false)]);
+        let at = self.aim(at.into());
+        self.send_in(
+            at.within,
+            [button(
+                at.at,
+                PointerButton::Primary,
+                Modifiers::NONE,
+                false,
+            )],
+        );
         self.after()
     }
 
     /// TODO(prose): presses on `from`, carries the pointer to `to` through their
     /// midpoint and releases there; the pointer then leaves the window.
+    ///
+    /// # Panics
+    ///
+    /// If `to` is in another window than `from`.
     #[track_caller]
+    #[expect(clippy::panic, reason = "an assertion fails the test")]
     pub fn drag(&mut self, from: impl Into<Target>, to: impl Into<Target>) -> &mut Self {
-        let from = self.press_point(from.into());
-        let to = self.point(to.into());
+        let from = self.press_aim(from.into());
+        let to = self.aim_from(to.into(), from.within);
+        if to.within != from.within {
+            panic!(
+                "a drag goes from {:?} to {:?}: one window",
+                from.within, to.within
+            );
+        }
         self.rest_on(from);
         for event in [
-            button(from, PointerButton::Primary, Modifiers::NONE, true),
-            Event::PointerMoved(from.lerp(to, 0.5)),
-            Event::PointerMoved(to),
+            button(from.at, PointerButton::Primary, Modifiers::NONE, true),
+            Event::PointerMoved(from.at.lerp(to.at, 0.5)),
+            Event::PointerMoved(to.at),
         ] {
-            self.send([event]);
+            self.send_in(from.within, [event]);
         }
-        self.harness.drop_at(to);
-        self.harness.run_steps(3);
+        self.send_in(
+            to.within,
+            [
+                button(to.at, PointerButton::Primary, Modifiers::NONE, false),
+                Event::PointerGone,
+            ],
+        );
+        self.harness.run_steps(2);
         self.after()
     }
 
@@ -702,68 +788,152 @@ impl<A: 'static> Driver<A> {
     /// moves, without releasing: a drag lifted and held.
     #[track_caller]
     pub fn lift(&mut self, from: impl Into<Target>, past: Vec2) -> &mut Self {
-        let from = self.press_point(from.into());
+        let from = self.press_aim(from.into());
         self.rest_on(from);
-        self.send([button(from, PointerButton::Primary, Modifiers::NONE, true)]);
-        self.send([Event::PointerMoved(from + past / 2.0)]);
-        self.send([Event::PointerMoved(from + past)]);
+        self.send_in(
+            from.within,
+            [button(
+                from.at,
+                PointerButton::Primary,
+                Modifiers::NONE,
+                true,
+            )],
+        );
+        self.send_in(from.within, [Event::PointerMoved(from.at + past / 2.0)]);
+        self.send_in(from.within, [Event::PointerMoved(from.at + past)]);
         self.after()
     }
 
     /// TODO(prose): moves the pointer to `to`, a button held or not.
     #[track_caller]
     pub fn carry_to(&mut self, to: impl Into<Target>) -> &mut Self {
-        let to = self.point(to.into());
-        self.send([Event::PointerMoved(to)]);
+        let to = self.aim(to.into());
+        self.send_in(to.within, [Event::PointerMoved(to.at)]);
         self.after()
     }
 
     /// TODO(prose): rests on `at` and turns the wheel by `delta` points.
     #[track_caller]
     pub fn wheel(&mut self, at: impl Into<Target>, delta: Vec2) -> &mut Self {
-        let at = self.point(at.into());
+        let at = self.aim(at.into());
         self.rest_on(at);
-        self.send([Event::MouseWheel {
-            unit: egui::MouseWheelUnit::Point,
-            delta,
-            modifiers: Modifiers::NONE,
-            phase: egui::TouchPhase::Move,
-            source: egui::MouseWheelSource::Unknown,
-        }]);
+        self.send_in(
+            at.within,
+            [Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta,
+                modifiers: Modifiers::NONE,
+                phase: egui::TouchPhase::Move,
+                source: egui::MouseWheelSource::Unknown,
+            }],
+        );
         self.after()
     }
 
-    fn rest_on(&mut self, at: Pos2) {
-        self.harness.hover_at(at);
-        self.harness.run_steps(3);
+    #[track_caller]
+    fn rest_on(&mut self, at: Aim) {
+        self.send_in(at.within, [Event::PointerMoved(at.at)]);
+        self.harness.run_steps(2);
     }
 
-    fn press_and_release(&mut self, at: Pos2, pressed: PointerButton, modifiers: Modifiers) {
+    #[track_caller]
+    fn press_and_release(&mut self, at: Aim, pressed: PointerButton, modifiers: Modifiers) {
         for down in [true, false] {
-            self.send([button(at, pressed, modifiers, down)]);
+            self.send_in(at.within, [button(at.at, pressed, modifiers, down)]);
         }
     }
 
-    /// The point a pointer action on `target` uses: its centre.
+    /// Where a pointer action on `target` goes: its centre, in the window
+    /// it is drawn in, or a point where the pointer is.
     #[track_caller]
-    fn point(&self, target: Target) -> Pos2 {
-        self.rect(target).center()
+    fn aim(&mut self, target: Target) -> Aim {
+        let pointer = self.pointer();
+        self.aim_from(target, pointer)
     }
 
-    /// The point a press on `target` uses: its centre, which must be in the
+    /// [`aim`](Self::aim), with a point in `pointer`.
+    #[track_caller]
+    #[expect(clippy::panic, reason = "an assertion fails the test")]
+    fn aim_from(&mut self, target: Target, pointer: Within) -> Aim {
+        let aim = match target {
+            Target::Point(at) => Aim {
+                at,
+                within: pointer,
+            },
+            Target::Role(role, name) => match self.by_role(role, &name) {
+                Ok(rect) => Aim {
+                    at: rect.center(),
+                    within: Within::Page,
+                },
+                Err(miss) => panic!("{miss}"),
+            },
+            target => {
+                let frame = self.frame();
+                let placed = resolve_node(frame, &target).and_then(|index| {
+                    let node = frame
+                        .nodes
+                        .get(index)
+                        .ok_or_else(|| format!("{target:?} is not a node"))?;
+                    Ok(Aim {
+                        at: node.rect().center(),
+                        within: frame.window_of(index).map_or(Within::Page, |window| {
+                            Within::Window {
+                                viewport: window.viewport(),
+                                content: window.content,
+                            }
+                        }),
+                    })
+                });
+                placed.unwrap_or_else(|miss| panic!("{miss}"))
+            }
+        };
+        self.pointer = match aim.within {
+            Within::Page => None,
+            Within::Window { viewport, .. } => Some(viewport),
+        };
+        aim
+    }
+
+    /// Where the pointer is: in the native window it last went to, while
+    /// the window is there.
+    fn pointer(&self) -> Within {
+        let frame = self.frame();
+        self.pointer
+            .and_then(|viewport| {
+                frame
+                    .roots
+                    .iter()
+                    .filter_map(crate::roots::PlacedRoot::window)
+                    .find(|window| {
+                        window.viewport() == viewport
+                            && window.presentation == crate::window::Presentation::Native
+                    })
+            })
+            .map_or(Within::Page, |window| Within::Window {
+                viewport: window.viewport(),
+                content: window.content,
+            })
+    }
+
+    /// The point a press on `target` uses: its centre, which must be in its
     /// window, so a node scrolled or placed off screen is never pressed at a
     /// point egui clips. A move or a release may go past the window's edge,
     /// as a held drag does.
     #[track_caller]
     #[expect(clippy::panic, reason = "an assertion fails the test")]
-    fn press_point(&self, target: Target) -> Pos2 {
-        let rect = self.rect(target.clone());
-        let at = rect.center();
-        let window = self.harness.ctx.content_rect();
-        if !window.contains(at) {
-            panic!("{target:?} at {rect:?} is outside the window {window:?}");
+    fn press_aim(&mut self, target: Target) -> Aim {
+        let aim = self.aim(target.clone());
+        let window = match aim.within {
+            Within::Page => self.harness.ctx.content_rect(),
+            Within::Window { content, .. } => content,
+        };
+        if !window.contains(aim.at) {
+            panic!(
+                "{target:?} at {:?} is outside the window {window:?}",
+                aim.at
+            );
         }
-        at
+        aim
     }
 }
 

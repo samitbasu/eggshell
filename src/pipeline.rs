@@ -2414,6 +2414,14 @@ pub struct PlacedFrame {
 }
 
 impl PlacedFrame {
+    /// The native pop-out window the node at `index` is drawn in; none for
+    /// a node on the page.
+    #[cfg(feature = "driver")]
+    pub(crate) fn window_of(&self, index: usize) -> Option<&crate::window::PlacedWindow> {
+        let root = root_of(&self.roots, index)?;
+        Home::of(&self.roots, root).window(&self.roots)
+    }
+
     /// The state of the layout this was placed by.
     pub fn shell(&self) -> Shell {
         Shell::new(&self.ctx, &self.kept)
