@@ -11,6 +11,12 @@ use crate::builder::{Builder, Scope, Slot};
 use crate::kept::Handle;
 use crate::{Tw, tw};
 
+#[cfg(all(
+    feature = "window-shots",
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
+pub use crate::window_shot::{WindowShot, WindowShotError};
+
 /// TODO(prose): where a pop-out's subtree is shown.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Popped {
