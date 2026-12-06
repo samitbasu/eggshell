@@ -20,9 +20,8 @@ use egui::text::CCursor;
 use egui::text_selection::CCursorRange;
 use egui::text_selection::text_cursor_state::{ccursor_next_word, ccursor_previous_word};
 use egui::{
-    Color32, Context, CornerRadius, Event, FontId, FullOutput, Galley, Id, Modifiers, Order,
-    OutputCommand, PointerButton, Pos2, RawInput, Rect, Response, Sense, Shadow, Shape, Stroke,
-    StrokeKind, Ui, Vec2, pos2, vec2,
+    Color32, Context, Event, FontId, FullOutput, Galley, Id, Modifiers, Order, OutputCommand,
+    PointerButton, Pos2, RawInput, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, pos2, vec2,
 };
 
 use crate::contract::Style;
@@ -79,115 +78,38 @@ impl Shown {
     };
 }
 
-/// The ends of a selection, each the caret's rect there, and the box around
-/// its rows.
+/// The box around the rows a selection spans.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Selection {
-    ends: [Rect; 2],
     rows: Rect,
 }
 
-/// TODO(#586): candidate looks, until the user picks one.
-#[doc(hidden)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Candidate {
-    /// No bubble and no handles.
-    Nothing,
-    /// shadcn's tooltip: `bg-primary`, `text-primary-foreground`, `text-xs`,
-    /// with its arrow.
-    #[default]
-    TooltipBubble,
-    /// shadcn's popover: `bg-popover`, a border and `shadow-md`, `text-sm`.
-    PopoverBubble,
-    /// Handles at the selection's ends, no bubble.
-    Handles,
-    /// The tooltip bubble and the handles.
-    TooltipBubbleAndHandles,
-}
-
-impl Candidate {
-    fn bubble(self) -> Option<Bubble> {
-        match self {
-            Self::TooltipBubble | Self::TooltipBubbleAndHandles => Some(Bubble::Tooltip),
-            Self::PopoverBubble => Some(Bubble::Popover),
-            Self::Nothing | Self::Handles => None,
-        }
-    }
-
-    fn handles(self) -> bool {
-        matches!(self, Self::Handles | Self::TooltipBubbleAndHandles)
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Bubble {
-    Tooltip,
-    Popover,
-}
-
-fn candidate_id() -> Id {
-    crate::key::root_id().with("long-press-candidate")
-}
-
-/// TODO(#586): shows `candidate`'s look in `ctx`, until the user picks one.
-#[doc(hidden)]
-pub fn set_candidate(ctx: &Context, candidate: Candidate) {
-    ctx.data_mut(|data| data.insert_temp(candidate_id(), candidate));
-}
-
-fn candidate(ctx: &Context) -> Candidate {
-    ctx.data(|data| data.get_temp(candidate_id()))
-        .unwrap_or_default()
-}
-
+/// The bubble's look: shadcn's tooltip, `bg-primary`,
+/// `text-primary-foreground`, `text-xs`, with its arrow.
 #[derive(Clone, Debug, PartialEq)]
 struct Look {
     fill: Color32,
     text: Color32,
-    border: Stroke,
-    shadow: Shadow,
     radius: f32,
     font: FontId,
     padding: Vec2,
     arrow: Option<f32>,
-    handle: Color32,
 }
 
 impl Look {
-    fn of(ctx: &Context, style: &Style, bubble: Bubble) -> Self {
+    fn of(ctx: &Context, style: &Style) -> Self {
         let tokens = &style.tokens;
-        let units = |units: Vec2| units * f32::from(tokens.spacing);
-        let font = |size: crate::contract::TextSize| {
-            crate::TextSpec {
-                size: size.size,
+        Self {
+            fill: tokens.primary,
+            text: tokens.primary_foreground,
+            radius: tokens.radius.md(),
+            font: crate::TextSpec {
+                size: tokens.text.xs.size,
                 ..style.text.clone()
             }
-            .font_id(ctx)
-        };
-        let handle = tokens.primary;
-        match bubble {
-            Bubble::Tooltip => Self {
-                fill: tokens.primary,
-                text: tokens.primary_foreground,
-                border: Stroke::NONE,
-                shadow: Shadow::NONE,
-                radius: tokens.radius.md(),
-                font: font(tokens.text.xs),
-                padding: units(vec2(3.0, 1.5)),
-                arrow: style.tooltip.arrow.map(|arrow| arrow.size),
-                handle,
-            },
-            Bubble::Popover => Self {
-                fill: tokens.popover,
-                text: tokens.popover_foreground,
-                border: Stroke::new(1.0, tokens.border),
-                shadow: tokens.shadow_md,
-                radius: tokens.radius.md(),
-                font: font(tokens.text.sm),
-                padding: units(vec2(3.0, 1.5)),
-                arrow: None,
-                handle,
-            },
+            .font_id(ctx),
+            padding: vec2(3.0, 1.5) * f32::from(tokens.spacing),
+            arrow: style.tooltip.arrow.map(|arrow| arrow.size),
         }
     }
 }
@@ -294,14 +216,9 @@ pub(crate) fn place(
     let selection = range
         .filter(|range| !range.is_empty())
         .map(|range| selection(galley, origin, range.sorted_cursors()));
-    let bubble = candidate(ctx).bubble().unwrap_or(Bubble::Tooltip);
-    let look = shown.look.or_else(|| {
-        Some(Arc::new(Look::of(
-            ctx,
-            &crate::NodeUi::node_style(ui),
-            bubble,
-        )))
-    });
+    let look = shown
+        .look
+        .or_else(|| Some(Arc::new(Look::of(ctx, &crate::NodeUi::node_style(ui)))));
     set_hold(
         ctx,
         Some(Hold::Selecting {
@@ -313,15 +230,14 @@ pub(crate) fn place(
 }
 
 fn selection(galley: &Galley, origin: Pos2, [first, last]: [CCursor; 2]) -> Selection {
-    let ends = [first, last].map(|end| galley.pos_from_cursor(end).translate(origin.to_vec2()));
-    let [start, end] = ends;
+    let [start, end] =
+        [first, last].map(|end| galley.pos_from_cursor(end).translate(origin.to_vec2()));
     let x = if start.top() == end.top() {
         start.x_range().union(end.x_range())
     } else {
         galley.rect.translate(origin.to_vec2()).x_range()
     };
     Selection {
-        ends,
         rows: Rect::from_x_y_ranges(x, start.y_range().union(end.y_range())),
     }
 }
@@ -450,7 +366,7 @@ fn note_settled(ctx: &Context, output: &FullOutput) {
     }
 }
 
-/// Shows the bubble and the handles of a selection a long press made, once a
+/// Shows the Copy bubble of a selection a long press made, once a
 /// pass: from the draw, as a plugin's end of pass may not add widgets.
 pub(crate) fn show(ctx: &Context) {
     let pass = ctx.cumulative_pass_nr();
@@ -477,11 +393,7 @@ pub(crate) fn show(ctx: &Context) {
     let Some(look) = look else {
         return;
     };
-    let layer = egui::LayerId::new(Order::Tooltip, hold_id().with("handles"));
-    if candidate(ctx).handles() {
-        paint_handles(&ctx.layer_painter(layer), selection, look.handle);
-    }
-    let Some(copy) = copy.filter(|_| candidate(ctx).bubble().is_some()) else {
+    let Some(copy) = copy else {
         return;
     };
     let bubble = show_bubble(ctx, &look, selection.rows);
@@ -532,14 +444,7 @@ fn show_bubble(ctx: &Context, look: &Look, rows: Rect) -> BubbleResponse {
         .show(ctx, |ui| {
             let (rect, response) = ui.allocate_exact_size(size, Sense::click());
             let painter = ui.painter();
-            painter.add(look.shadow.as_shape(rect, CornerRadius::from(look.radius)));
-            painter.rect(
-                rect,
-                look.radius,
-                look.fill,
-                look.border,
-                StrokeKind::Inside,
-            );
+            painter.rect_filled(rect, look.radius, look.fill);
             if arrow > 0.0 {
                 let x = crate::finite::clamp(
                     rows.center().x,
@@ -565,17 +470,6 @@ fn show_bubble(ctx: &Context, look: &Look, rows: Rect) -> BubbleResponse {
     BubbleResponse {
         rect: response.rect,
         clicked: response.clicked(),
-    }
-}
-
-/// The handles at a selection's ends, as iOS draws them: a bar the height
-/// of the row with a knob above the start and below the end.
-fn paint_handles(painter: &egui::Painter, selection: Selection, color: Color32) {
-    let [start, end] = selection.ends;
-    for (end, knob) in [(start, start.top()), (end, end.bottom())] {
-        let bar = Rect::from_x_y_ranges(end.left() - 1.0..=end.left() + 1.0, end.y_range());
-        painter.rect_filled(bar, 0.0, color);
-        painter.circle_filled(pos2(end.left(), knob), 4.5, color);
     }
 }
 

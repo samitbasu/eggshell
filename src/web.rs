@@ -410,8 +410,25 @@ pub fn reveal_text_input(canvas: &web_sys::HtmlCanvasElement) -> Result<(), wasm
     Ok(())
 }
 
-/// Turns off the browser's own answer to a long press on the canvas: text
-/// selection, and iOS's callout.
+/// Turns off the browser's own answer to a long press on the canvas, its
+/// text selection and iOS Safari's callout, so that eggshell's long press
+/// (the word under the finger selected, then a Copy bubble) is the only one.
+///
+/// eframe prevents the browser's default for touches on the canvas, which
+/// already stops both while the page has the window's focus. Without the
+/// focus, [`should_prevent_default`] leaves touches to the browser, and the
+/// canvas then needs `-webkit-touch-callout`, `-webkit-user-select` and
+/// `user-select` set to `none`, which this sets on its inline style. Install
+/// it once, after the runner has the canvas. It changes nothing on desktop.
+///
+/// ```no_run
+/// # #[cfg(target_arch = "wasm32")]
+/// # fn start(canvas: web_sys::HtmlCanvasElement) {
+/// if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
+///     log::warn!("the browser may answer a long press too: {error:?}");
+/// }
+/// # }
+/// ```
 ///
 /// # Errors
 ///
