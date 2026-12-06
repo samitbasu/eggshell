@@ -507,9 +507,18 @@ pub(crate) fn judge<A>(
     if open.iter().any(Open::holds_tab) {
         note_tab_held(ctx);
     }
+    let elsewhere = roots
+        .iter()
+        .filter(|root| root.home != here.home)
+        .filter_map(PlacedRoot::overlay);
     nav::forget_closed(
         kept,
-        &open.iter().map(|open| open.overlay.id).collect::<Vec<_>>(),
+        &open
+            .iter()
+            .map(|open| open.overlay)
+            .chain(elsewhere)
+            .map(|overlay| overlay.id)
+            .collect::<Vec<_>>(),
     );
     let source = Source::last(ctx);
     let shell = Shell::new(ctx, kept);

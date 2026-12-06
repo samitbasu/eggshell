@@ -204,6 +204,8 @@ mod notify_example;
 #[path = "../../examples/crate_ui.rs"]
 mod crate_ui;
 
+mod pop_out_window;
+
 use crate::support;
 
 const SIZE: Vec2 = Vec2::new(800.0, 600.0);

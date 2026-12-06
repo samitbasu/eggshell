@@ -182,6 +182,8 @@ mod driver;
     any(target_os = "linux", target_os = "macos", target_os = "windows")
 ))]
 pub mod screenshot;
+#[cfg(any(feature = "driver", feature = "screenshots"))]
+mod window_input;
 
 #[cfg(feature = "driver")]
 pub use driver::{
