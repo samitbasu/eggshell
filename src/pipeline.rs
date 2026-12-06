@@ -769,6 +769,18 @@ impl LayoutState {
         self.st.kept.with(|kept| kept.clipboard = source);
     }
 
+    /// Sets, or with `None` clears, the wgpu render state that
+    /// [`Shell::screenshot`](crate::Shell::screenshot) paints pop-out windows
+    /// with: eframe's, from `CreationContext::wgpu_render_state` or
+    /// `Frame::wgpu_render_state`.
+    #[cfg(all(
+        feature = "window-shots",
+        any(target_os = "linux", target_os = "macos", target_os = "windows")
+    ))]
+    pub fn set_render_state(&self, state: Option<egui_wgpu::RenderState>) {
+        self.st.kept.with(|kept| kept.shots.set_render_state(state));
+    }
+
     /// Sets, or with `None` clears, the root text style of the builds that
     /// follow. Without one each build follows egui's style.
     pub fn set_base_text(&mut self, base: Option<TextStyle>) {

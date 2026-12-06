@@ -45,6 +45,11 @@ pub(crate) struct Kept {
     pub(crate) style: crate::SharedStyle,
     /// The layout's style as it was last given to egui.
     pub(crate) egui_applied: Option<crate::contract::Themed<std::sync::Arc<crate::Style>>>,
+    #[cfg(all(
+        feature = "window-shots",
+        any(target_os = "linux", target_os = "macos", target_os = "windows")
+    ))]
+    pub(crate) shots: crate::window_shot::Shots,
 }
 
 impl Kept {
@@ -65,6 +70,11 @@ impl Kept {
             clipboard: Default::default(),
             style,
             egui_applied: Default::default(),
+            #[cfg(all(
+                feature = "window-shots",
+                any(target_os = "linux", target_os = "macos", target_os = "windows")
+            ))]
+            shots: Default::default(),
         }
     }
 

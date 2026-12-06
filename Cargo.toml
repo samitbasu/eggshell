@@ -45,7 +45,11 @@ driver = ["dep:egui_kittest"]
 # `testing::screenshot`: renders a harness to PNGs in software, on Mesa
 # lavapipe (Linux; macOS, falling back to Metal) or WARP (Windows). Elsewhere
 # enabling it is a compile error.
-screenshots = ["dep:egui_kittest", "egui_kittest/wgpu", "dep:egui-wgpu", "dep:pollster", "dep:image", "dep:wgpu"]
+screenshots = ["window-shots", "dep:egui_kittest", "egui_kittest/wgpu", "dep:egui-wgpu", "dep:pollster", "dep:image", "dep:wgpu"]
+# `Shell::screenshot`: a native pop-out window, painted again off screen on the
+# application's wgpu render state, as eframe takes no screenshot of one.
+# Linux, macOS and Windows; elsewhere enabling it is a compile error.
+window-shots = ["dep:egui-wgpu"]
 # Golden-image tests: kittest renders them on the screenshot path, so they need
 # Mesa lavapipe. `cargo xtask snapshots` selects it.
 snapshots = ["screenshots", "egui_kittest/snapshot"]
