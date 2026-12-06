@@ -974,6 +974,24 @@ mod native {
     }
 
     #[test]
+    fn a_select_open_in_the_window_settles() {
+        let mut h = harness_native();
+        h.app_mut().select = Some(1);
+        h.frames(4);
+        let trigger = h.rect(Target::suffix("/\"pane\"/\"choose\"")).center();
+        click_in_window(&mut h, trigger);
+        h.frames(2);
+        assert!(
+            window_shows("Two"),
+            "precondition: the list is open in the window"
+        );
+        if let Err(unsettled) = h.try_settle() {
+            panic!("a select open in the window keeps repainting: {unsettled:?}");
+        }
+        assert!(window_shows("Two"), "still open");
+    }
+
+    #[test]
     fn a_tooltip_in_the_window_shows_in_the_window() {
         const TIP: &str = "/\"pane\"/\"tip\"";
         let mut h = harness_native();
