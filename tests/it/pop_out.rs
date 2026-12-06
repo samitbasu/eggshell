@@ -58,6 +58,10 @@ struct App {
     helps: u32,
     menu: bool,
     items: u32,
+    dropdown: bool,
+    picks: u32,
+    select: Option<u8>,
+    tip: bool,
     closure_title: bool,
 }
 
@@ -74,6 +78,10 @@ impl Default for App {
             helps: 0,
             menu: false,
             items: 0,
+            dropdown: false,
+            picks: 0,
+            select: None,
+            tip: false,
             closure_title: false,
         }
     }
@@ -120,6 +128,21 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                             s.button("item", "Item")
                                 .on_click(|app: &mut App| app.items += 1);
                         });
+                }
+                if app.dropdown {
+                    s.dropdown_menu("more", "More").items(|m| {
+                        m.item("pick", "Pick")
+                            .on_click(|app: &mut App| app.picks += 1);
+                    });
+                }
+                if let Some(current) = app.select {
+                    s.select("choose", current, [(1u8, "One"), (2, "Two")])
+                        .named("Choose")
+                        .on_change(|app: &mut App, picked| app.select = Some(picked));
+                }
+                if app.tip {
+                    s.div_id("tip", tw().w_px(80.0).h_px(20.0).shrink_0(), |_| {})
+                        .tooltip("About the pane");
                 }
                 s.scroll("list", tw().h_px(100.0).w_full().shrink_0())
                     .children(|s| {
@@ -410,6 +433,8 @@ mod native {
         commands: Vec<ViewportCommand>,
         /// The widget with focus in the window at the end of its pass.
         focused: Option<egui::Id>,
+        /// The texts the window's last pass painted.
+        painted: Vec<String>,
     }
 
     /// Room for the title bar the native window has around its content.
@@ -425,6 +450,7 @@ mod native {
             builders: Vec::new(),
             commands: Vec::new(),
             focused: None,
+            painted: Vec::new(),
         }) };
     }
 
@@ -453,6 +479,7 @@ mod native {
                     viewports: std::iter::once((id, info)).collect(),
                     screen_rect: Some(Rect::from_min_size(Pos2::ZERO, child.inner)),
                     events: std::mem::take(&mut child.events),
+                    time: Some(ctx.input(|input| input.time)),
                     ..RawInput::default()
                 }
             });
@@ -464,7 +491,16 @@ mod native {
             });
             // Nothing paints the window, so nothing takes its textures.
             output.textures_delta.clear();
+            let painted = output
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    egui::epaint::Shape::Text(text) => Some(text.galley.text().to_owned()),
+                    _ => None,
+                })
+                .collect();
             CHILD.with_borrow_mut(|child| {
+                child.painted = painted;
                 if let Some(out) = output.viewport_output.get(&id) {
                     child.commands.extend(out.commands.iter().cloned());
                 }
@@ -873,6 +909,82 @@ mod native {
         }
         h.frames(2);
         assert_eq!(h.app().items, 1);
+    }
+
+    fn click_in_window(h: &mut H, at: Pos2) {
+        for pressed in [true, false] {
+            CHILD.with_borrow_mut(|child| {
+                child.events.push(Event::PointerMoved(at));
+                child.events.push(Event::PointerButton {
+                    pos: at,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            });
+            h.frames(1);
+        }
+    }
+
+    /// Whether the window's last pass painted `text`.
+    fn window_shows(text: &str) -> bool {
+        CHILD.with_borrow(|child| child.painted.iter().any(|painted| painted == text))
+    }
+
+    #[test]
+    fn a_dropdown_in_the_window_opens_and_its_item_runs() {
+        const MORE: &str = "/\"pane\"/\"more\"";
+        let mut h = harness_native();
+        h.app_mut().dropdown = true;
+        h.frames(4);
+        let more = support::id_of(&h, MORE);
+        let trigger = h.rect(Target::suffix(MORE)).center();
+        click_in_window(&mut h, trigger);
+        h.frames(2);
+        assert!(h.frame().menu_open_with(more), "the click opens the menu");
+        assert!(window_shows("Pick"), "the menu is drawn in the window");
+        let pick = h.rect(Target::suffix("\"pick\""));
+        let window = Rect::from_min_size(Pos2::ZERO, OPENS_AT.size);
+        assert!(window.contains_rect(pick), "in the window: {pick:?}");
+        click_in_window(&mut h, pick.center());
+        h.frames(2);
+        assert_eq!(h.app().picks, 1);
+        assert!(!h.frame().menu_open_with(more));
+    }
+
+    #[test]
+    fn a_select_in_the_window_opens_and_picks() {
+        const CHOOSE: &str = "/\"pane\"/\"choose\"";
+        let mut h = harness_native();
+        h.app_mut().select = Some(1);
+        h.frames(4);
+        assert!(!window_shows("Two"), "precondition: closed");
+        let trigger = h.rect(Target::suffix(CHOOSE)).center();
+        click_in_window(&mut h, trigger);
+        h.frames(2);
+        assert!(window_shows("Two"), "the list is drawn in the window");
+        let two = support::nodes(&h)
+            .into_iter()
+            .find(|(path, _)| path.contains("choose") && path.ends_with("Option(1)"))
+            .map(|(_, rect)| rect);
+        let two = two.unwrap_or_else(|| panic!("no option Two in {:#?}", support::nodes(&h)));
+        click_in_window(&mut h, two.center());
+        h.frames(2);
+        assert_eq!(h.app().select, Some(2));
+    }
+
+    #[test]
+    fn a_tooltip_in_the_window_shows_in_the_window() {
+        const TIP: &str = "/\"pane\"/\"tip\"";
+        let mut h = harness_native();
+        h.app_mut().tip = true;
+        h.frames(4);
+        let tip = h.rect(Target::suffix(TIP)).center();
+        CHILD.with_borrow_mut(|child| child.events.push(Event::PointerMoved(tip)));
+        h.frames(1);
+        h.advance(std::time::Duration::from_secs(2));
+        assert!(window_shows("About the pane"));
+        assert!(!h.painted().shows("About the pane"), "not on the page");
     }
 }
 
