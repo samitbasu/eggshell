@@ -346,12 +346,28 @@ fn builder_on<State>(
     scale: Scale,
     theme: Theme,
 ) -> Result<HarnessBuilder<State>, ScreenshotError> {
-    let renderer = windows::Renderer::new(render_state(routes)?);
+    Ok(builder_with(render_state(routes)?, scale, theme))
+}
+
+/// A wgpu render state that draws `pixels`, for [`builder_with`].
+pub fn wgpu_render_state(pixels: Pixels) -> Result<egui_wgpu::RenderState, ScreenshotError> {
+    render_state(pixels.routes())
+}
+
+/// [`builder`] on `state`, which the application under test can also paint
+/// with, as an eframe app paints on eframe's: what
+/// [`LayoutState::set_render_state`](crate::LayoutState::set_render_state)
+/// takes for [`Shell::screenshot`](crate::Shell::screenshot).
+pub fn builder_with<State>(
+    state: egui_wgpu::RenderState,
+    scale: Scale,
+    theme: Theme,
+) -> HarnessBuilder<State> {
     windows::install();
-    Ok(Harness::builder()
-        .renderer(renderer)
+    Harness::builder()
+        .renderer(windows::Renderer::new(state))
         .with_pixels_per_point(scale.pixels_per_point())
-        .with_theme(theme))
+        .with_theme(theme)
 }
 
 /// TODO(prose): the harness's last frame as an image.
