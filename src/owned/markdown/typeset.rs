@@ -8,10 +8,11 @@
 
 use crate::contract::Em;
 use crate::rule::{RuleTw, k};
-use crate::{TextSpec, Tracking, Weight};
+use crate::{Opacity, TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
 use super::style::{HeadingFlow, RichLook, Style};
+use super::syntax::SyntaxColors;
 use super::{Level, Part};
 use crate::owned::table;
 use crate::sheet::Key as SheetKey;
@@ -342,6 +343,19 @@ impl Typeset {
                 .rounded_px(k::radius.lg())
         });
         sheet.replace_when(Part::UnsupportedLabel, on, |t| t.text(k::muted_foreground));
+        // shadcn's code block: `[data-slot=code-block]>&:absolute top-3 end-3`,
+        // `*:[button]:bg-background ring-1 ring-foreground/10`, `opacity-0
+        // group-hover/code-block:opacity-100`.
+        sheet.replace_when(Part::CopyButton, on, |t| {
+            t.absolute()
+                .top(3.0)
+                .right(3.0)
+                .bg(k::background)
+                .ring(1.0, k::foreground.gamma_multiply(0.1))
+                .opacity(Opacity::TRANSPARENT)
+                .group_hover(|p| p.opacity(Opacity::OPAQUE))
+                .focus(|p| p.opacity(Opacity::OPAQUE))
+        });
         self.write_tables(sheet, viewport);
     }
 
@@ -446,6 +460,7 @@ impl Typeset {
                 code_padding_x: 0.3 * INLINE_CODE * base,
                 code_padding_y: 0.125 * INLINE_CODE * base,
             },
+            syntax: SyntaxColors::of(t),
         }
     }
 }

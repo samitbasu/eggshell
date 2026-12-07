@@ -102,6 +102,7 @@ mod listbox_anchor;
 mod long_list_example;
 mod markdown;
 mod markdown_blocks;
+mod markdown_code;
 mod menu;
 mod menu_fit;
 mod menu_link;
