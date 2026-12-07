@@ -1,6 +1,8 @@
 //! The site's pages, bundled at build time from `content/` in the order
 //! `content/outline.md` gives them.
 
+use eggshell_ui::owned::markdown::Highlights;
+
 /// A section of the outline.
 #[derive(Debug)]
 pub struct Section {
@@ -19,6 +21,9 @@ pub struct Page {
 }
 
 include!(concat!(env!("OUT_DIR"), "/content.rs"));
+
+/// The pages' fenced code, highlighted when the site was built.
+pub static HIGHLIGHTS: Highlights = include!(concat!(env!("OUT_DIR"), "/highlights.rs"));
 
 /// Every page, in outline order.
 pub fn pages() -> impl Iterator<Item = &'static Page> {

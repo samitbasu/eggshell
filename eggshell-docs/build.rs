@@ -1,6 +1,7 @@
 //! Reads `content/outline.md`, checks it against the page files under
 //! `content/`, and writes `content.rs` into `OUT_DIR`: the sections and
-//! their pages, each page's Markdown bundled with `include_str!`.
+//! their pages, each page's Markdown bundled with `include_str!`; and
+//! `highlights.rs`, the pages' code highlighted.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -23,8 +24,18 @@ fn main() {
     if !problems.is_empty() {
         fail(&strings(&problems));
     }
-    let out = PathBuf::from(env::var_os("OUT_DIR").expect("cargo sets it")).join("content.rs");
-    fs::write(out, generate(&content, &sections)).expect("OUT_DIR is writable");
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("cargo sets it"));
+    fs::write(out.join("content.rs"), generate(&content, &sections)).expect("OUT_DIR is writable");
+    let pages: Vec<String> = sections
+        .iter()
+        .flat_map(|section| &section.pages)
+        .map(|page| {
+            fs::read_to_string(content.join(&page.path))
+                .unwrap_or_else(|error| fail(&[format!("content/{}: {error}", page.path)]))
+        })
+        .collect();
+    let highlights = eggshell_highlight::build::generate(pages.iter().map(String::as_str));
+    fs::write(out.join("highlights.rs"), highlights).expect("OUT_DIR is writable");
 }
 
 fn strings(problems: &[outline::Problem]) -> Vec<String> {

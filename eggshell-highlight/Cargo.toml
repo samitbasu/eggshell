@@ -1,0 +1,35 @@
+[package]
+name = "eggshell-highlight"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+description = "Code highlighting for eggshell's Markdown, done when an app is built"
+repository = "https://github.com/samitbasu/eggshell"
+
+[dependencies]
+pulldown-cmark = { version = "0.13.6", default-features = false, optional = true }
+tree-sitter = { version = "0.27.2", optional = true }
+tree-sitter-highlight = { version = "0.27.2", optional = true }
+tree-sitter-rust = { version = "0.24.2", optional = true }
+tree-sitter-toml-ng = { version = "0.7.0", optional = true }
+tree-sitter-bash = { version = "0.25.1", optional = true }
+
+[features]
+# The highlighter, for a build script: tree-sitter and its grammars. An app's
+# own dependency on this crate leaves it off, so none of it ships.
+build = [
+    "dep:pulldown-cmark",
+    "dep:tree-sitter",
+    "dep:tree-sitter-highlight",
+    "dep:tree-sitter-rust",
+    "dep:tree-sitter-toml-ng",
+    "dep:tree-sitter-bash",
+]
+
+# The tests run the highlighter; the browser check builds no tests.
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+eggshell-highlight = { path = ".", features = ["build"] }
+
+[lints]
+workspace = true
