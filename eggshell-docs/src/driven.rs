@@ -192,10 +192,11 @@ fn color_of(d: &Driver<State>, text: &str, piece: &str) -> egui::Color32 {
     }
 }
 
-fn syntax(d: &Driver<State>, class: eggshell_ui::owned::markdown::Class) -> Option<egui::Color32> {
-    let style = d.shell().style();
-    style.markdown.syntax.color(class, &style.tokens)
-}
+/// GitHub's colours, which the site's code is in: keywords in the light
+/// theme and the dark, and comments in the light.
+const KEYWORD_LIGHT: egui::Color32 = egui::Color32::from_rgb(0xcf, 0x22, 0x2e);
+const KEYWORD_DARK: egui::Color32 = egui::Color32::from_rgb(0xff, 0x7b, 0x72);
+const COMMENT_LIGHT: egui::Color32 = egui::Color32::from_rgb(0x6e, 0x77, 0x81);
 
 #[test]
 fn every_fence_of_a_known_language_was_highlighted_when_the_site_was_built() {
@@ -237,27 +238,19 @@ fn fences(markdown: &str) -> Vec<(String, String)> {
 
 #[test]
 fn the_highlighting_page_colours_rust_and_leaves_python_plain() {
-    use eggshell_ui::owned::markdown::Class;
     let mut d = tall(After::Settle);
     open(&mut d, "Placeholder: highlighted code");
     let code = rust_fence();
-    let keyword = syntax(&d, Class::Keyword).expect("keywords are coloured");
     let foreground = d.shell().style().tokens.foreground;
-    assert_ne!(keyword, foreground, "precondition");
-    assert_eq!(color_of(&d, code, "struct"), keyword);
-    assert_eq!(
-        color_of(&d, code, "/// A counter"),
-        syntax(&d, Class::Comment).expect("comments")
-    );
+    assert_eq!(color_of(&d, code, "struct"), KEYWORD_LIGHT);
+    assert_eq!(color_of(&d, code, "/// A counter"), COMMENT_LIGHT);
     let python = "print(\"a language the highlighter does not know\")";
     assert_eq!(color_of(&d, python, "print"), foreground);
     assert_eq!(color_of(&d, python, "\"a language"), foreground);
 
     d.set_theme(Theme::Dark);
     d.frames(4);
-    let dark = syntax(&d, Class::Keyword).expect("keywords are coloured");
-    assert_ne!(dark, keyword, "the dark theme has its own");
-    assert_eq!(color_of(&d, code, "struct"), dark);
+    assert_eq!(color_of(&d, code, "struct"), KEYWORD_DARK);
 }
 
 #[test]

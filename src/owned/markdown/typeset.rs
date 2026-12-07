@@ -12,7 +12,8 @@ use crate::{Opacity, TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
 use super::style::{HeadingFlow, RichLook, Style};
-use super::{Level, Part, Syntax};
+use super::syntax::SyntaxColors;
+use super::{Level, Part};
 use crate::owned::table;
 use crate::sheet::Key as SheetKey;
 use crate::sheet::{Sheet, When};
@@ -52,8 +53,6 @@ pub struct Typeset {
     /// TODO(prose): larger text on a narrow screen; `None` keeps `size`
     /// at every width.
     pub narrow: Option<Narrow>,
-    /// TODO(prose): the colours of highlighted code.
-    pub syntax: Syntax,
 }
 
 /// TODO(prose): shadcn/typeset's larger body text below a viewport width:
@@ -89,7 +88,6 @@ impl Default for Typeset {
             flow: 1.25,
             measure: Measure::Ch80,
             narrow: Some(Narrow::SHADCN),
-            syntax: Syntax::default(),
         }
     }
 }
@@ -462,7 +460,7 @@ impl Typeset {
                 code_padding_x: 0.3 * INLINE_CODE * base,
                 code_padding_y: 0.125 * INLINE_CODE * base,
             },
-            syntax: self.syntax.colors(t),
+            syntax: SyntaxColors::of(t),
         }
     }
 }

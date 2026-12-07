@@ -29,7 +29,7 @@ pub(super) struct Style {
     /// The document's links and inline code, over the page's
     /// [`RichTextStyle`](crate::contract::RichTextStyle).
     pub rich: RichLook,
-    /// The colours of highlighted code.
+    /// The colours of highlighted code, in the tokens' theme.
     pub syntax: super::syntax::SyntaxColors,
 }
 

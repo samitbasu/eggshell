@@ -3,7 +3,6 @@
 //! lines and scrolled sideways, and copied by their button.
 
 use eggshell_highlight::{Class, Highlights, key, pack};
-use eggshell_ui::owned::markdown::Syntax;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, PaintedText, Target};
 use egui::{Color32, Rect, Role, Theme, vec2};
@@ -96,17 +95,16 @@ fn color_at(text: &PaintedText<'_>, at: usize) -> Color32 {
     }
 }
 
-fn keyword_color(d: &Driver<App>) -> Option<Color32> {
-    let style = d.shell().style();
-    style.markdown.syntax.color(Class::Keyword, &style.tokens)
-}
+/// GitHub's keyword colour in the light theme and in the dark.
+const KEYWORD_LIGHT: Color32 = Color32::from_rgb(0xcf, 0x22, 0x2e);
+const KEYWORD_DARK: Color32 = Color32::from_rgb(0xff, 0x7b, 0x72);
 
 #[test]
 fn a_fence_the_highlights_hold_is_coloured_by_class() {
     let d = driver();
     let painted = d.painted();
     let code = painted.expect(shown());
-    let keyword = keyword_color(&d).expect("the style colours keywords");
+    let keyword = KEYWORD_LIGHT;
     let plain = color_at(&code, 3);
     assert_ne!(keyword, plain, "precondition: a keyword stands out");
     assert_eq!(color_at(&code, 0), keyword, "`fn`");
@@ -133,20 +131,13 @@ fn a_fence_they_do_not_hold_is_one_colour() {
 #[test]
 fn the_dark_theme_colours_from_its_own_palette() {
     let mut d = driver();
-    let light = keyword_color(&d).expect("a light keyword colour");
+    assert_eq!(color_at(&d.painted().expect(shown()), 0), KEYWORD_LIGHT);
     d.set_theme(Theme::Dark);
     d.frames(4);
     let style = d.shell().style();
     assert_eq!(style.tokens.theme, Theme::Dark, "precondition: dark tokens");
-    let dark = keyword_color(&d).expect("a dark keyword colour");
-    assert_ne!(light, dark);
-    assert_eq!(
-        Some(dark),
-        Syntax::GitHub.color(Class::Keyword, &style.tokens),
-        "the default palette"
-    );
     let painted = d.painted();
-    assert_eq!(color_at(&painted.expect(shown()), 0), dark);
+    assert_eq!(color_at(&painted.expect(shown()), 0), KEYWORD_DARK);
 }
 
 #[test]

@@ -33,7 +33,6 @@ use egui::cache::{ComputerMut, FrameCache};
 pub use eggshell_highlight::{Class, Highlights};
 pub use parse::{Heading, Level};
 use style::Style;
-pub use syntax::Syntax;
 pub use typeset::{Measure, Narrow, Typeset};
 
 /// TODO(prose): a Markdown document's anatomy for the style's sheet. shadcn
@@ -66,7 +65,9 @@ pub enum Part {
     Unsupported,
     /// TODO(prose): the label naming it, and a pending image's alt text.
     UnsupportedLabel,
-    /// TODO(prose): the button over a code block that copies its text.
+    /// The button in a code block's top right corner that copies the
+    /// block's text. It shows while the pointer is over the block or it has
+    /// focus, and always on a touch screen.
     CopyButton,
 }
 
@@ -164,9 +165,12 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
         }
     }
 
-    /// TODO(prose): colours the document's fenced code by `highlights`,
-    /// which the app's build script wrote (see [`eggshell_highlight`]). A
-    /// fence they do not hold is shown in the code font without colours.
+    /// Colours the document's fenced code by `highlights`, the table the
+    /// app's build script wrote (see [`eggshell_highlight`]): each run of a
+    /// fence's text in the colour of its [`Class`], in GitHub's light or dark
+    /// palette by the theme. A fence the table does not hold, such as one in
+    /// a language the highlighter does not know or one in Markdown written
+    /// while the app runs, is shown in the code font without colours.
     pub fn highlights(self, highlights: &'s Highlights) -> Self {
         Self {
             highlights: Some(highlights),
