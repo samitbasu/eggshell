@@ -263,3 +263,56 @@ fn the_copy_button_shows_on_hover() {
     d.hover(Target::suffix(BLOCK)).frames(4);
     assert!(painted_at(&d), "over the block, it is");
 }
+
+/// What a Copy command copies now: the selection, if there is one.
+fn copy_selection(d: &mut Driver<App>) -> Option<String> {
+    d.event(egui::Event::Copy);
+    copied(d)
+}
+
+#[test]
+fn a_drag_across_a_code_blocks_text_selects_it() {
+    let mut d = driver();
+    let line = {
+        let painted = d.painted();
+        painted
+            .expect(shown())
+            .part_rect("let end = 1;")
+            .expect("on one row")
+    };
+    let block = d.rect(Target::suffix(BLOCK));
+    assert!(
+        block.contains_rect(line),
+        "precondition: the line is in view in its block"
+    );
+    d.drag(
+        line.left_center() + vec2(1.0, 0.0),
+        line.right_center() - vec2(1.0, 0.0),
+    );
+    let selected = copy_selection(&mut d);
+    assert!(
+        selected
+            .as_deref()
+            .is_some_and(|text| text.contains("end = 1")),
+        "selected {selected:?}"
+    );
+}
+
+#[test]
+fn the_copy_button_starts_no_selection() {
+    let mut d = driver();
+    let button = d.rect(Target::suffix(&format!("{BLOCK}/Copy")));
+    let first_line = d
+        .painted()
+        .expect(shown())
+        .part_rect("fn long()")
+        .expect("on one row");
+    assert!(
+        button.top() < first_line.bottom() && first_line.top() < button.bottom(),
+        "precondition: the button lies across the first line's row"
+    );
+    d.click(Target::suffix(&format!("{BLOCK}/Copy")));
+    assert_eq!(copied(&d).as_deref(), Some(shown()));
+    d.frames(2);
+    assert_eq!(copy_selection(&mut d), None, "nothing is selected");
+}

@@ -435,10 +435,13 @@ fn code<'f, A: 'static>(
     let code = s.part(Part::Code, keys, tw());
     // The button's own sheet lays it out; this part only places it.
     let place = s.resolved_part(Part::CopyButton, keys);
+    // The block senses hover only for its copy button, and selectable code
+    // over it takes the pointer, so the block is hovered by its rect.
     s.div_id(key, at.relative().group().sense_hover(), |s| {
-        unwrapped(s, frame, code, spans);
+        unwrapped(s, frame, code.select_text(), spans);
         copy_button(s, place, shown, &context.ctx);
-    });
+    })
+    .hover_by_rect();
 }
 
 /// The text of a code block, coloured by its runs if the document's
@@ -509,6 +512,10 @@ fn copy_button<'f, A: 'static>(
     } else {
         place
     };
+    // egui gives a press's drag to the topmost node that takes drags, so a
+    // button that took only clicks would start a selection of the code
+    // under it.
+    let place = place.sense_click_drag();
     let text = text.to_owned();
     s.button(Node::Copy, (Icon::new(icon), name))
         .variant(variant::GHOST)
