@@ -126,6 +126,7 @@ mod owned;
 mod owned_choice;
 mod owned_number;
 mod page_scroll;
+mod platforms;
 mod pop_out;
 mod popup_style;
 mod ports;

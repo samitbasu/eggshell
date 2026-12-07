@@ -7,6 +7,7 @@
 )]
 
 pub mod button;
+pub mod platforms;
 
 use core::time::Duration;
 use std::sync::Arc;

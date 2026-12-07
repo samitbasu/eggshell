@@ -140,6 +140,8 @@ wgpu = { version = "30", optional = true, default-features = false, features = [
 egui = { version = "0.37", features = ["default_fonts"] }
 eframe = "0.37"
 egui_kittest = "0.37"
+# The filter the platform adapters apply, for `support::platforms`.
+accesskit_consumer = "0.39"
 trybuild = "1"
 # Highlights written by hand, as a build script would.
 eggshell-highlight = { path = "eggshell-highlight" }
