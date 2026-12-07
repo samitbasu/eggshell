@@ -743,6 +743,23 @@ pub fn text_color<S: Seen>(seen: &S, inside: Rect, text: &str) -> Color32 {
         .unwrap_or_else(|| panic!("no text {text:?} in {inside:?}"))
 }
 
+/// Whether a selection highlight of `fill` is painted behind the text `text`
+/// painted with its origin inside `inside`: egui adds it to the galley's
+/// rows after their glyphs' vertices.
+pub fn selection_painted<S: Seen>(seen: &S, inside: Rect, text: &str, fill: Color32) -> bool {
+    shapes(seen).into_iter().any(|shape| match shape {
+        Shape::Text(t) if painted_as(t.galley.text(), text) && inside.contains(t.pos) => {
+            t.galley.rows.iter().any(|placed| {
+                let visuals = &placed.row.visuals;
+                visuals.mesh.vertices[visuals.glyph_vertex_range.end..]
+                    .iter()
+                    .any(|vertex| vertex.color == fill)
+            })
+        }
+        _ => false,
+    })
+}
+
 /// Records `harness` while a parameter steps over `values`: `apply` sets the
 /// parameter, one frame is run for it, and `idle` frames at the end let
 /// animations and the layout settle. `apply` is told the index of the frame
