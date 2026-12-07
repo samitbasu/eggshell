@@ -757,7 +757,7 @@ impl<A> Walk<'_, A> {
         HitTest { id, sense }: HitTest,
         boxes: &Boxes,
         inherited: Inherited,
-    ) -> (Response, Merged) {
+    ) -> Response {
         let sense = if node.senses() && !sense.interactive() {
             sense | Sense::CLICK
         } else {
@@ -795,7 +795,7 @@ impl<A> Walk<'_, A> {
             // widget, which a box in its subtree covers.
             response.request_focus();
         }
-        (response, merged)
+        response
     }
 
     /// Adds to the response of the sensing node at `index` what the boxes of
@@ -1162,17 +1162,16 @@ impl<A> Walk<'_, A> {
         };
         self.noting(index, |walk| {
             let boxes = Boxes::of(node, walk.grid);
-            if visibility == Visibility::Visible
-                && let Some(test) = walk.sense_of(index)
-            {
-                walk.interact(index, node, test, &boxes, hidden);
-            }
+            let response = walk
+                .sense_of(index)
+                .filter(|_| visibility == Visibility::Visible)
+                .map(|test| walk.interact(index, node, test, &boxes, hidden));
             let members = Inherited {
                 accessibility_parent: walk.members_parent(index, node, hidden.accessibility_parent),
                 ..hidden
             };
             if visibility == Visibility::Visible && node.draws_widgets() {
-                walk.run_draw(index, &boxes, members, node.text(), (None, None));
+                walk.run_draw(index, &boxes, members, node.text(), (response.as_ref(), None));
             }
             if visibility == Visibility::Visible
                 && let Some(crate::relation::NamedBy::Text(title)) =
@@ -1262,22 +1261,18 @@ impl<A> Walk<'_, A> {
             );
         }
 
-        let (response, merged) = match self.sense_of(index).filter(|_| shown) {
-            Some(test) => {
-                let (response, merged) = self.interact(
-                    index,
-                    node,
-                    test,
-                    &boxes,
-                    Inherited {
-                        inertness,
-                        ..parent
-                    },
-                );
-                (Some(response), merged)
-            }
-            None => (None, Merged::Own),
-        };
+        let response = self.sense_of(index).filter(|_| shown).map(|test| {
+            self.interact(
+                index,
+                node,
+                test,
+                &boxes,
+                Inherited {
+                    inertness,
+                    ..parent
+                },
+            )
+        });
         if let Some(response) = &response {
             dnd::show_grab(self.shell, nodes, index, response);
         }
@@ -1452,8 +1447,7 @@ impl<A> Walk<'_, A> {
             }
         }
         if shown {
-            let bubbled = response.as_ref().filter(|_| merged == Merged::Bubbled);
-            self.run_draw(index, &boxes, inherited, &text, (bubbled, elided));
+            self.run_draw(index, &boxes, inherited, &text, (response.as_ref(), elided));
         }
 
         if let Some(scroll) = node.as_scroll() {
@@ -1482,7 +1476,7 @@ impl<A> Walk<'_, A> {
         boxes: &Boxes,
         inherited: Inherited,
         text: &TextStyle,
-        (bubbled, elided): (Option<&Response>, Option<Elided>),
+        (response, elided): (Option<&Response>, Option<Elided>),
     ) {
         let Some(node) = self.nodes.node(index) else {
             return;
@@ -1515,10 +1509,10 @@ impl<A> Walk<'_, A> {
                     data.insert_temp(scope, PaddingTag(boxes.padding));
                     data.insert_temp(scope, DragsTag(inherited.drags));
                     data.insert_temp(scope, StyleTag(node.style.clone()));
-                    if let Some(response) = bubbled {
-                        data.insert_temp(scope, BubbledTag(response.clone()));
+                    if let Some(response) = response {
+                        data.insert_temp(scope, ResponseTag(response.clone()));
                     } else {
-                        data.remove::<BubbledTag>(scope);
+                        data.remove::<ResponseTag>(scope);
                     }
                     if let Some(elided) = elided {
                         data.insert_temp(scope, elided);
@@ -2614,10 +2608,10 @@ pub(crate) fn elided_text(ui: &Ui) -> Option<Arc<str>> {
         .map(|tag| tag.0)
 }
 
-/// The node's response with what its subtree's boxes won merged in, for
-/// [`NodeUi::node_response`].
+/// The response of the node's hit test this pass, with what its subtree's
+/// boxes won merged in, for [`NodeUi::node_response`].
 #[derive(Clone)]
-struct BubbledTag(Response);
+struct ResponseTag(Response);
 
 /// Whether a sensing node's response has anything of its subtree's boxes.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -2838,11 +2832,15 @@ impl NodeUi for Ui {
         let Some(id) = node_id_or_report(self, "`node_response`") else {
             return self.response();
         };
-        if let Some(BubbledTag(response)) = self.data(|data| data.get_temp(self.unique_id())) {
+        let scope = self.unique_id();
+        if let Some(ResponseTag(response)) = self.data(|data| data.get_temp(scope)) {
             return response;
         }
-        self.ctx()
-            .read_response(id)
-            .unwrap_or_else(|| self.interact(self.max_rect(), id, Sense::hover()))
+        // Made this pass, not read from the last: egui places a widget's
+        // accessibility node by the `Ui` it was made in this pass, and puts
+        // one it has no place for at the root.
+        let response = self.interact(self.max_rect(), id, Sense::hover());
+        self.data_mut(|data| data.insert_temp(scope, ResponseTag(response.clone())));
+        response
     }
 }

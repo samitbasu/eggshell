@@ -302,3 +302,252 @@ fn a_groups_title_is_a_label_in_it_that_names_it() {
         "the title is read in its group"
     );
 }
+
+/// The name of each control [`every_control`] puts in a row of its own, and
+/// the row's label.
+const CONTROLS: [&str; 26] = [
+    "Button",
+    "Toggle",
+    "Toggle item",
+    "Checkbox",
+    "Labelled checkbox",
+    "Switch",
+    "Labelled switch",
+    "Radio group",
+    "Segmented",
+    "Select",
+    "Slider",
+    "Number field",
+    "Text field",
+    "Splitter",
+    "Custom",
+    "Number",
+    "Dropdown",
+    "Disclosure",
+    "Section",
+    "Accordion",
+    "Tabs",
+    "Command list",
+    "Combobox",
+    "Autosuggest",
+    "Progress",
+    "Spinner",
+];
+
+const ABC: [(u8, &str); 2] = [(0, "A"), (1, "B")];
+
+/// Every kind of control, each alone in a labelled row of a section,
+/// named as the row is labelled.
+fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
+    use eggshell_ui::owned::splitter::PaneSize;
+    use eggshell_ui::owned::toggle_group;
+    let mut names = CONTROLS.into_iter();
+    let mut name = move || names.next().expect("a name for each control");
+    b.form_section("every").title("Every").children(|b| {
+        let n = name();
+        b.labeled(n, |b| b.button("button", n).add());
+        let n = name();
+        b.labeled(n, |b| b.toggle("toggle", n, false).on_change(|_, _| {}));
+        let n = name();
+        b.labeled(n, |b| {
+            let group = toggle_group::Group::new("tools", 0u8).on_change(|_: &mut App, _| {});
+            b.toggle_item(&group, 0, n).add();
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.checkbox_unlabelled("checkbox", false)
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| b.checkbox("labelled-checkbox", n, false).on_change(|_, _| {}));
+        let n = name();
+        b.labeled(n, |b| {
+            b.switch_unlabelled("switch", false)
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| b.switch("labelled-switch", n, false).on_change(|_, _| {}));
+        let n = name();
+        b.labeled(n, |b| {
+            b.radio_group("radio", 0u8, ABC).named(n).on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.segmented("segmented", 0u8, ABC).named(n).on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| b.select("select", 0u8, ABC).named(n).on_change(|_, _| {}));
+        let n = name();
+        b.labeled(n, |b| {
+            b.slider("slider", 4.0, 0.0..=10.0)
+                .named(n)
+                .classes(tw().w_px(120.0))
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.number_field("number-field", 4.0, 0.0..=10.0)
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.text_field("text-field", "Text").named(n).on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.div(tw().flex().h_px(20.0).w_px(120.0), |b| {
+                b.div(tw().w_px(40.0), |_| {});
+                b.splitter("splitter")
+                    .before(PaneSize::new(40.0))
+                    .named(n)
+                    .on_resize(|_, _| {});
+                b.div(tw().flex_1(), |_| {});
+            });
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.custom("custom", tw().w_px(20.0).h_px(20.0).sense_click())
+                .named(n)
+                .ui(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.number("number", 4.0, 0.0..=10.0)
+                .named(n)
+                .editable(|text| text.parse().ok())
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.dropdown_menu("dropdown", n).items(|m| {
+                m.item("copy", "Copy").on_click(|_| {});
+            });
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.disclosure("disclosure", Shown::Closed)
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.section("section", n, Shown::Closed)
+                .on_change(|_, _| {})
+                .children(|_| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.accordion("accordion", Single::collapsible(None::<&str>))
+                .named(n)
+                .on_change(|_, _| {})
+                .items(|items| items.item("item", n).children(|_| {}));
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.tabs("tabs", 0u8, ABC)
+                .named(n)
+                .on_change(|_, _| {})
+                .panel(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.command_list("command-list").named(n).items(|items| {
+                items.item("alpha", "Alpha").on_pick(|_| {});
+            });
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            let options = ABC.map(|(value, label)| (value, label.to_owned()));
+            b.combobox("combobox", Some(0u8), options)
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.autosuggest("autosuggest", "Text", ["Texts".to_owned()])
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.progress("progress", eggshell_ui::Progress::new(0.4))
+                .named(n)
+                .classes(tw().w_px(120.0))
+                .add();
+        });
+        let n = name();
+        b.labeled(n, |b| b.spinner("spinner").named(n).add());
+    });
+}
+
+/// The text of the first label in `group`, outside any group in it.
+fn label_in(group: egui_kittest::kittest::AccessKitNode<'_>) -> Option<String> {
+    group.children().find_map(|child| match child.role() {
+        Role::Label => child.value(),
+        Role::GenericContainer => label_in(child),
+        _ => None,
+    })
+}
+
+/// The label text of the row `node` is in: the text of the label inside
+/// the nearest group around it that holds one.
+fn row_of(node: egui_kittest::kittest::AccessKitNode<'_>) -> Option<String> {
+    let mut at = node.parent();
+    while let Some(node) = at {
+        if node.role() == Role::Group
+            && let Some(label) = label_in(node)
+        {
+            return Some(label);
+        }
+        at = node.parent();
+    }
+    None
+}
+
+/// Each kind of control sits inside its labelled row in every pass, and
+/// the row inside its section: none escapes to the root of the tree.
+#[test]
+fn every_control_is_in_its_row() {
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let mut d = support::driver(
+        vec2(420.0, 2400.0),
+        TextStyle::new(tokens.text_role(), tokens.foreground),
+        App::default(),
+        every_control,
+    )
+    .build();
+    let mut escaped = Vec::new();
+    // egui reads a widget's response from the last pass when this one has
+    // none, so a widget can escape in every other pass only.
+    for pass in 0..4 {
+        d.frames(1);
+        for name in CONTROLS {
+            let nodes: Vec<_> = d
+                .harness()
+                .query_all(egui_kittest::kittest::by().label_contains(name))
+                .map(|node| node.accesskit_node())
+                .filter(|node| {
+                    let label = node.label().unwrap_or_default();
+                    let row = node.role() == Role::Group && label_in(*node).as_deref() == Some(name);
+                    (label == name || label.ends_with(&format!(" {name}")))
+                        && node.role() != Role::GenericContainer
+                        && !row
+                })
+                .collect();
+            assert!(
+                !nodes.is_empty(),
+                "precondition: {name} is in the tree in pass {pass}"
+            );
+            for node in nodes {
+                let row = row_of(node);
+                if row.as_deref() != Some(name) {
+                    escaped.push(format!("pass {pass}: {:?} {name:?} in {row:?}", node.role()));
+                }
+            }
+        }
+    }
+    assert!(escaped.is_empty(), "{escaped:#?}");
+}

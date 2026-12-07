@@ -1085,3 +1085,31 @@ pub fn container_of(
     }
     None
 }
+
+/// The accessibility tree under `node`, one node to a line, indented by
+/// depth: its role, its name, and a label's text. egui's unnamed containers
+/// are left out, their children lifted to their place.
+pub fn outline(node: egui_kittest::kittest::AccessKitNode<'_>) -> String {
+    fn walk(node: egui_kittest::kittest::AccessKitNode<'_>, depth: usize, out: &mut String) {
+        for child in node.children() {
+            if child.role() == egui::Role::GenericContainer && child.label().is_none() {
+                walk(child, depth, out);
+                continue;
+            }
+            let text = match child.role() {
+                egui::Role::Label => child.value(),
+                _ => child.label(),
+            };
+            out.push_str(&"  ".repeat(depth));
+            out.push_str(&format!("{:?}", child.role()));
+            if let Some(text) = text {
+                out.push_str(&format!(" {text:?}"));
+            }
+            out.push('\n');
+            walk(child, depth + 1, out);
+        }
+    }
+    let mut out = String::new();
+    walk(node, 0, &mut out);
+    out
+}
