@@ -1262,7 +1262,11 @@ fn text_field(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 /// The field `text_field` draws, focused, its text all selected.
-fn selected_field(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Style)) -> (Harn, Rect) {
+fn selected_field(
+    theme: Theme,
+    shadcn: ShadcnStyle,
+    edit: impl FnOnce(&mut Style),
+) -> (Harn, Rect) {
     let mut d = harness_with(theme, shadcn, edit, text_field);
     let target = Target::suffix("/\"text\"");
     let field = d.rect(target.clone());

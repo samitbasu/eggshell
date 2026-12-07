@@ -1726,7 +1726,9 @@ impl Style {
         v.selection.bg_fill = self.selection.fill;
         // egui paints selected text in this colour; the field's own is the
         // one its `TextEdit` takes.
-        let text = v.override_text_color.unwrap_or(v.widgets.inactive.fg_stroke.color);
+        let text = v
+            .override_text_color
+            .unwrap_or(v.widgets.inactive.fg_stroke.color);
         v.selection.stroke = egui::Stroke::new(width, text);
         egui.spacing.interact_size.y = frame.height;
         egui.spacing.button_padding = frame.padding;
