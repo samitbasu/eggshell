@@ -848,12 +848,8 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
             let id = response.id;
             let moved = ui.input(|input| input.pointer.delta()) != Vec2::ZERO;
             if let Some(mark) = mark {
-                let toggled = match mark {
-                    Mark::On => egui::accesskit::Toggled::True,
-                    Mark::Off => egui::accesskit::Toggled::False,
-                };
                 ui.ctx()
-                    .accesskit_node_builder(id, |node| node.set_toggled(toggled));
+                    .accesskit_node_builder(id, |node| mark.announce(node));
             }
             if enablement == Enablement::Disabled {
                 ui.ctx()

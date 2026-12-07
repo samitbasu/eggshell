@@ -186,13 +186,14 @@ fn the_rows_are_eggshell_nodes_with_the_option_role() {
         list.rect()
             .contains_rect(d.rect(Target::suffix(&row(LIST, 0))))
     );
+    let chosen = d
+        .harness()
+        .get_by_role_and_label(Role::ListBoxOption, "Europe")
+        .accesskit_node();
     assert_eq!(
-        d.harness()
-            .get_by_role_and_label(Role::ListBoxOption, "Europe")
-            .accesskit_node()
-            .toggled(),
-        Some(egui::accesskit::Toggled::True),
-        "the chosen option is selected"
+        (chosen.is_selected(), chosen.toggled()),
+        (Some(true), None),
+        "the chosen option is selected, not checked"
     );
 }
 
@@ -591,4 +592,70 @@ fn a_highlighted_look_never_shows_on_a_node_that_is_not_an_item() {
         d.hover(Target::suffix(&path)).frames(3);
         assert_eq!(support::fill_of(&d, &path), look, "{key}");
     }
+}
+
+/// The nodes under `node` that a screen reader counts: every one but egui's
+/// containers, whose children it reads in their place.
+fn counted(
+    node: egui_kittest::kittest::AccessKitNode<'_>,
+) -> Vec<egui_kittest::kittest::AccessKitNode<'_>> {
+    node.children()
+        .flat_map(|child| match child.role() {
+            Role::GenericContainer => counted(child),
+            _ => vec![child],
+        })
+        .collect()
+}
+
+/// The examples' style select as a screen reader finds it: a combobox
+/// named "Style" whose value is the chosen style, and, open, a listbox of
+/// one option per style and nothing else, each named by its style and
+/// selected, not checked, when chosen. A checked option is read by
+/// VoiceOver as its state ("Text"), with its name lost.
+#[test]
+fn the_style_selects_trigger_and_options_are_named_and_its_list_holds_nothing_else() {
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        eggshell_examples::common::style_select(b, "style");
+    }
+    let mut d = support::driver(SCREEN, base_text(), (), view).build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(4);
+    let chosen = eggshell_examples::common::style_of(d.ctx()).name();
+    let trigger = d
+        .harness()
+        .get_by_role_and_label(Role::ComboBox, "Style")
+        .accesskit_node();
+    assert_eq!(trigger.value().as_deref(), Some(chosen));
+    d.click(Target::suffix(r#"/"style""#)).frames(6);
+    let list = d
+        .harness()
+        .get_by_role_and_label(Role::ListBox, "Style")
+        .accesskit_node();
+    let options: Vec<_> = counted(list)
+        .into_iter()
+        .map(|option| {
+            (
+                option.role(),
+                option.label(),
+                option.toggled(),
+                option.is_selected(),
+            )
+        })
+        .collect();
+    let expected: Vec<_> = eggshell_ui::theme::ShadcnStyle::ALL
+        .iter()
+        .map(|style| {
+            (
+                Role::ListBoxOption,
+                Some(style.name().to_owned()),
+                None,
+                Some(style.name() == chosen),
+            )
+        })
+        .collect();
+    assert!(
+        expected.len() > 1,
+        "precondition: the select has several styles"
+    );
+    assert_eq!(options, expected);
 }

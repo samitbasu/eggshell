@@ -2646,16 +2646,8 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self.edit(|context| context.selection = Some(mark));
         self.draw(move |_, ui| {
             let id = ui.node_response().id;
-            let on = mark == crate::owned::Mark::On;
             ui.ctx()
-                .accesskit_node_builder(id, |node| match node.role() {
-                    egui::accesskit::Role::RadioButton => node.set_toggled(if on {
-                        egui::accesskit::Toggled::True
-                    } else {
-                        egui::accesskit::Toggled::False
-                    }),
-                    _ => node.set_selected(on),
-                });
+                .accesskit_node_builder(id, |node| mark.announce(node));
         })
     }
 

@@ -174,6 +174,30 @@ pub enum Mark {
     On,
 }
 
+impl Mark {
+    /// Announces the mark on `node` as its role says it: checked on a
+    /// checkbox, switch, radio button, toggle button or their menu items;
+    /// selected on anything else, such as an option or a tab. The macOS
+    /// adapter reads a checked state as the value, which would hide an
+    /// option's name, and Windows reads it as a toggle, not a selection.
+    pub(crate) fn announce(self, node: &mut egui::accesskit::Node) {
+        let on = self == Self::On;
+        match node.role() {
+            Role::CheckBox
+            | Role::Switch
+            | Role::RadioButton
+            | Role::Button
+            | Role::MenuItemCheckBox
+            | Role::MenuItemRadio => node.set_toggled(if on {
+                egui::accesskit::Toggled::True
+            } else {
+                egui::accesskit::Toggled::False
+            }),
+            _ => node.set_selected(on),
+        }
+    }
+}
+
 impl From<bool> for Mark {
     fn from(on: bool) -> Self {
         if on { Self::On } else { Self::Off }
@@ -477,10 +501,12 @@ pub(crate) fn describe(
     name: &str,
 ) {
     let enabled = enablement == Enablement::Enabled;
-    response.widget_info(|| match selected {
-        Some(mark) => WidgetInfo::selected(role, enabled, mark == Mark::On, name),
-        None => WidgetInfo::labeled(role, enabled, name),
-    });
+    response.widget_info(|| WidgetInfo::labeled(role, enabled, name));
+    if let Some(mark) = selected {
+        response
+            .ctx
+            .accesskit_node_builder(response.id, |node| mark.announce(node));
+    }
 }
 
 /// The classes that paint a box with `colors`. A control's text is not

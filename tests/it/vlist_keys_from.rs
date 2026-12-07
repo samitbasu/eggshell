@@ -264,9 +264,12 @@ fn a_click_on_a_heading_picks_and_highlights_nothing() {
 #[test]
 fn a_row_with_a_mark_announces_it() {
     let harness = harness();
-    let toggled = |label: &str| harness.get_by_label(label).accesskit_node().toggled();
-    assert_eq!(toggled("Row 5"), Some(egui::accesskit::Toggled::True));
-    assert_eq!(toggled("Row 4"), None);
+    let marked = |label: &str| {
+        let node = harness.get_by_label(label).accesskit_node();
+        (node.is_selected(), node.toggled())
+    };
+    assert_eq!(marked("Row 5"), (Some(true), None), "selected, not checked");
+    assert_eq!(marked("Row 4"), (None, None));
 }
 
 #[test]

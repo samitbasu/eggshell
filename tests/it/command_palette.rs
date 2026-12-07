@@ -7,7 +7,7 @@
 mod example;
 
 use eggshell_ui::{TextSpec, TextStyle, Weight};
-use egui::accesskit::{Role, Toggled};
+use egui::accesskit::Role;
 use egui::{Color32, FontFamily, Key, Modifiers, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -169,7 +169,15 @@ fn a_checked_command_says_so_and_a_disabled_one_is_passed_by() {
     harness.state_mut().app.grid = true;
     open_palette(&mut harness);
     let grid = harness.get_by_role_and_label(Role::ListBoxOption, "Show grid");
-    assert_eq!(grid.accesskit_node().toggled(), Some(Toggled::True));
+    // Selected, not checked: VoiceOver reads a checked option's state in
+    // place of its name.
+    assert_eq!(
+        (
+            grid.accesskit_node().is_selected(),
+            grid.accesskit_node().toggled()
+        ),
+        (Some(true), None)
+    );
     let delete = harness.get_by_role_and_label(Role::ListBoxOption, "Delete");
     assert!(delete.accesskit_node().is_disabled());
     harness
