@@ -231,10 +231,11 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
     assert_eq!(v.widgets.hovered.expansion, 0.0);
     assert_eq!(v.weak_text_color, Some(c(99)));
     assert_eq!(v.selection.bg_fill, c(77));
+    assert_eq!(v.widgets.active.bg_stroke, egui::Stroke::new(3.0, c(23)));
     assert_eq!(
-        v.selection.stroke,
-        egui::Stroke::new(3.0, c(23)),
-        "the focus border is the focused one, whatever the selected text's colour"
+        v.selection.stroke.color,
+        c(30),
+        "selected text keeps the field's colour, whatever the page text's"
     );
     assert_eq!(
         egui_style.spacing.button_padding,
