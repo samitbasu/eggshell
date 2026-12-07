@@ -295,11 +295,6 @@ macro_rules! static_value {
             LenOp::LineHeight($($v)*)
         )] $($ops)*)
     };
-    ($kind:tt; @ [$($v:tt)*] . relaxed() $($ops:tt)*) => {
-        crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
-            TextOp::Relaxed($($v)*)
-        )] $($ops)*)
-    };
     ($kind:tt; @ [$($v:tt)*] . scale($a:expr) $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
             LenOp::Scale($($v)*, crate::rule::F32($a))

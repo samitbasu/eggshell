@@ -4,6 +4,7 @@
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
+use crate::{Leading};
 
 #[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
@@ -21,6 +22,8 @@ static ROOT_1: Table = rule_table! {
         .overflow_hidden()
     from(MIRA, 245, "rounded-lg")
         .rounded_px(k.radius.lg())
+    from(MIRA, 245, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")
@@ -38,7 +41,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:245  gap-(--card-spacing) (no `Tw` method for `gap-(--card-spacing)`)
     // unmapped: registry/styles/style-mira.css:245  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
     // unmapped: registry/styles/style-mira.css:245  py-(--card-spacing) (no `Tw` method for `py-(--card-spacing)`)
-    // unmapped: registry/styles/style-mira.css:245  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `card` in `style-mira.css`, dark.
@@ -52,5 +54,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:245  gap-(--card-spacing) (no `Tw` method for `gap-(--card-spacing)`)
     // unmapped: registry/styles/style-mira.css:245  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
     // unmapped: registry/styles/style-mira.css:245  py-(--card-spacing) (no `Tw` method for `py-(--card-spacing)`)
-    // unmapped: registry/styles/style-mira.css:245  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

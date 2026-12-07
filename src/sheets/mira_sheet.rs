@@ -4,6 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
+use crate::{Leading};
 
 #[cfg(debug_assertions)]
 const MIRA: &str = "registry/styles/style-mira.css";
@@ -25,6 +26,8 @@ static CONTENT_1: Table = rule_table! {
         .flex()
     from(MIRA, 1086, "flex-col")
         .flex_col()
+    from(MIRA, 1086, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 1086, "shadow-lg")
         .shadow(k.shadow_lg)
     from(MIRA, 1086, "ease-in-out")
@@ -128,6 +131,8 @@ static TITLE_1: Table = rule_table! {
 static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 1106, "text-muted-foreground")
         .text(k.muted_foreground)
+    from(MIRA, 1106, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-mira.css`, light.
@@ -158,9 +163,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1086  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-mira.css:1086  duration-200 (no `Tw` method for `duration-200`)
     // unmapped: registry/styles/style-mira.css:1086  fixed (no `Tw` method for `fixed`)
-    // unmapped: registry/styles/style-mira.css:1086  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1086  transition (no `Tw` method for `transition`)
-    // unmapped: registry/styles/style-mira.css:1106  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `sheet` in `style-mira.css`, dark.
@@ -191,7 +194,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1086  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-mira.css:1086  duration-200 (no `Tw` method for `duration-200`)
     // unmapped: registry/styles/style-mira.css:1086  fixed (no `Tw` method for `fixed`)
-    // unmapped: registry/styles/style-mira.css:1086  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1086  transition (no `Tw` method for `transition`)
-    // unmapped: registry/styles/style-mira.css:1106  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity, Tracking};
+use crate::{Aria, Leading, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
 const COMMAND: &str = "registry/bases/radix/ui/command.tsx";
@@ -165,6 +165,8 @@ static INPUT_WRAPPER_1: Table = rule_table! {
 static INPUT_1: Table = rule_table! {
     from(MIRA, 378, "w-full")
         .w_full()
+    from(MIRA, 378, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
 };
 
@@ -216,6 +218,8 @@ static EMPTY_1: Table = rule_table! {
         .py(6.0)
     from(MIRA, 386, "text-center")
         .text_center()
+    from(MIRA, 386, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
 };
 
 static GROUP_1: Table = rule_table! {
@@ -269,6 +273,8 @@ static ITEM_1: Table = rule_table! {
         .px(2.5)
     from(MIRA, 398, "py-1.5")
         .py(1.5)
+    from(MIRA, 398, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     // registry/styles/style-mira.css:398  outline-hidden: nothing to do
     from(MIRA, 398, "select-none")
         .select_none()
@@ -342,13 +348,10 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1396  has-[textarea]:rounded-md (variant `has-[textarea]:`)
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
-    // unmapped: registry/styles/style-mira.css:378  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:382  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)
-    // unmapped: registry/styles/style-mira.css:386  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:398  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/styles/style-mira.css:398  data-selected:*:[svg]:text-foreground (a rule (`*:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:398  in-data-[slot=dialog-content]:rounded-md (variant `in-data-[slot=dialog-content]:`)
-    // unmapped: registry/styles/style-mira.css:398  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:406  group-data-selected/command-item:text-foreground (variant `group-data-selected/command-item:`)
 }
 
@@ -384,12 +387,9 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1396  has-[textarea]:rounded-md (variant `has-[textarea]:`)
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
-    // unmapped: registry/styles/style-mira.css:378  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:382  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)
-    // unmapped: registry/styles/style-mira.css:386  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:398  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/styles/style-mira.css:398  data-selected:*:[svg]:text-foreground (a rule (`*:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:398  in-data-[slot=dialog-content]:rounded-md (variant `in-data-[slot=dialog-content]:`)
-    // unmapped: registry/styles/style-mira.css:398  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:406  group-data-selected/command-item:text-foreground (variant `group-data-selected/command-item:`)
 }
