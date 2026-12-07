@@ -1,8 +1,8 @@
 //! Code highlighting for eggshell's Markdown, done when an app is built
 //! rather than when it runs.
 //!
-//! A build script runs the highlighter ([`build`], behind the `build`
-//! feature) over the app's Markdown and writes the result: for every fenced
+//! A build script runs the highlighter (the `build` module, behind the
+//! `build` feature) over the app's Markdown and writes the result: for every fenced
 //! code block in a language it knows, the runs of the block's text and the
 //! [`Class`] of each, keyed by the fence's language and text. The app
 //! includes that file as a [`Highlights`] and hands it to its Markdown,
@@ -139,7 +139,7 @@ pub const fn pack(len: usize, class: Class) -> u32 {
 }
 
 /// The highlighted fences of an app's Markdown, as its build script wrote
-/// them ([`build::generate`]): each fence's runs, by [`key`].
+/// them (`build::generate`): each fence's runs, by [`key`].
 #[derive(Clone, Copy, Debug)]
 pub struct Highlights {
     /// Sorted by key.
