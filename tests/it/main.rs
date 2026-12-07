@@ -152,8 +152,6 @@ mod scrollbar_none;
 mod segmented_classes;
 mod select;
 mod selection;
-#[cfg(feature = "snapshots")]
-mod selection_candidates;
 mod separator;
 mod shadow_pixels;
 mod shared_options;

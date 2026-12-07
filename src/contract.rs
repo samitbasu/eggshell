@@ -886,9 +886,6 @@ pub struct Selection {
     pub text: Option<Color32>,
 }
 
-/// TEMP(#596 candidates): 0 = main (ring-coloured text), 1 = A, 2 = B.
-pub static SELECTION_CANDIDATE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
-
 /// The scroll bars of scroll containers.
 ///
 /// A bar overlays the edge of the container's viewport, on an axis where the
@@ -1726,22 +1723,11 @@ impl Style {
             widget.corner_radius = radius;
             widget.expansion = 0.0;
         }
-        let text = v.widgets.inactive.fg_stroke.color;
-        let (fill, selected) = match SELECTION_CANDIDATE.load(std::sync::atomic::Ordering::Relaxed) {
-            0 => {
-                let focused = frame.focused;
-                let shown = [focused.top, focused.right, focused.bottom, focused.left]
-                    .into_iter()
-                    .flatten()
-                    .find(|color| color.a() > 0)
-                    .unwrap_or(clear);
-                (self.selection.fill, shown)
-            }
-            1 => (self.selection.fill, text),
-            _ => (self.tokens.primary, self.tokens.primary_foreground),
-        };
-        v.selection.bg_fill = fill;
-        v.selection.stroke = egui::Stroke::new(width.max(1.0), selected);
+        v.selection.bg_fill = self.selection.fill;
+        // egui paints selected text in this colour; the field's own is the
+        // one its `TextEdit` takes.
+        let text = v.override_text_color.unwrap_or(v.widgets.inactive.fg_stroke.color);
+        v.selection.stroke = egui::Stroke::new(width, text);
         egui.spacing.interact_size.y = frame.height;
         egui.spacing.button_padding = frame.padding;
     }

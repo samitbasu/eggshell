@@ -22,7 +22,7 @@ use egui::epaint::Shape;
 use egui::{Color32, FontFamily, Rect, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
-use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::testing::{Driver, Focused, Target};
 
 use crate::support::{self, box_at, rect_of, shapes, text_color};
 
@@ -1225,26 +1225,110 @@ fn number_field(b: &mut Builder<'_, '_, App>, _: &App) {
     });
 }
 
-/// A double click selects a number field's value, and egui paints selected
-/// text in the selection's stroke colour: the value stays painted, in every
-/// style, Sera's underlined field too.
+/// A double click selects a number field's value, which stays painted in
+/// every style, Sera's underlined field too.
 #[test]
 fn a_focused_number_field_still_paints_its_value() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, number_field);
         let field = d.rect(Target::suffix("/\"number\""));
-        let unselected = text_color(&d, field, "3");
-        assert!(unselected.a() > 0, "precondition: {theme:?} {shadcn:?}");
+        let fill = d.app().style.selection.fill;
+        assert!(
+            !support::selection_painted(&d, field, "3", fill),
+            "precondition: {theme:?} {shadcn:?} starts unselected"
+        );
         d.double_click(Target::suffix("/\"number\""));
         d.frames(14);
-        let selected = text_color(&d, field, "3");
-        assert_ne!(
-            selected, unselected,
+        assert!(
+            support::selection_painted(&d, field, "3", fill),
             "precondition: {theme:?} {shadcn:?} selects the value"
         );
         assert!(
-            selected.a() > 0,
+            text_color(&d, field, "3").a() > 0,
             "{theme:?} {shadcn:?}: the selected value is painted"
         );
     }
+}
+
+const NAME: &str = "Ada Lovelace";
+const FOCUS_BORDER: Color32 = Color32::from_rgb(230, 30, 30);
+
+fn text_field(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().w_px(200.0), |b| {
+        b.text_field("text", NAME)
+            .named("Name")
+            .on_change(|_: &mut App, _| {});
+    });
+}
+
+/// The field `text_field` draws, focused, its text all selected.
+fn selected_field(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Style)) -> (Harn, Rect) {
+    let mut d = harness_with(theme, shadcn, edit, text_field);
+    let target = Target::suffix("/\"text\"");
+    let field = d.rect(target.clone());
+    d.click(target);
+    d.frames(2);
+    d.select_all();
+    d.frames(4);
+    assert!(
+        matches!(
+            d.focused(),
+            Some(Focused::Widget { within: Some(path) } | Focused::Node(path)) if path.ends_with("\"text\"")
+        ),
+        "precondition: {theme:?} {shadcn:?}: the field is focused, not {:?}",
+        d.focused()
+    );
+    let fill = d.app().style.selection.fill;
+    assert!(
+        support::selection_painted(&d, field, NAME, fill),
+        "precondition: {theme:?} {shadcn:?}: the text is selected"
+    );
+    (d, field)
+}
+
+/// A field's input rule with every colour told apart: text, rest border and
+/// focus border.
+fn told_apart(style: &mut Style) {
+    style
+        .sheet
+        .as_app()
+        .rule(eggshell_ui::owned::input::Part::Root, |t| {
+            t.border(2.0)
+                .border_color(Color32::from_rgb(20, 20, 20))
+                .text(Color32::from_rgb(30, 30, 30))
+                .focus(|p| p.border_color(FOCUS_BORDER))
+        });
+}
+
+/// The colour `text_field`'s text is painted in, unfocused.
+fn unselected(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Style)) -> Color32 {
+    let d = harness_with(theme, shadcn, edit, text_field);
+    text_color(&d, d.rect(Target::suffix("/\"text\"")), NAME)
+}
+
+/// Selected text in a field keeps the field's text colour (#596), not the
+/// focus border's, which egui would paint it in.
+#[test]
+fn selected_field_text_keeps_the_fields_colour() {
+    let own = unselected(Theme::Light, ShadcnStyle::Vega, told_apart);
+    let (d, field) = selected_field(Theme::Light, ShadcnStyle::Vega, told_apart);
+    let selected = text_color(&d, field, NAME);
+    assert_ne!(selected, FOCUS_BORDER);
+    assert_eq!(selected, own);
+    for (theme, shadcn) in COMBINATIONS {
+        let own = unselected(theme, shadcn, |_| {});
+        let (d, field) = selected_field(theme, shadcn, |_| {});
+        assert_eq!(text_color(&d, field, NAME), own, "{theme:?} {shadcn:?}");
+    }
+}
+
+/// A focused field with a selection is still outlined in its focus border
+/// colour, not its text's.
+#[test]
+fn a_focused_field_keeps_its_focus_border() {
+    let (d, field) = selected_field(Theme::Light, ShadcnStyle::Vega, told_apart);
+    assert_eq!(
+        box_at(&d, field).stroke,
+        egui::Stroke::new(2.0, FOCUS_BORDER)
+    );
 }
