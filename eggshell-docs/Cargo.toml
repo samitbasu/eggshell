@@ -13,8 +13,12 @@ eggshell-examples = { path = "../eggshell-examples" }
 egui = "0.37"
 eframe = "0.37"
 
+[build-dependencies]
+eggshell-highlight = { path = "../eggshell-highlight", features = ["build"] }
+
 [dev-dependencies]
 eggshell-ui = { path = "..", features = ["driver", "markdown"] }
+eggshell-highlight = { path = "../eggshell-highlight" }
 
 [lints]
 workspace = true

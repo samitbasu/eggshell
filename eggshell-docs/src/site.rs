@@ -425,6 +425,7 @@ fn page<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns
             b.div(column(), |b| {
                 b.markdown(Part::Doc, loaded.page.source)
                     .on_link(move |state: &mut State, href: &str| state.follow(&nav, href))
+                    .highlights(&content::HIGHLIGHTS)
                     .block(block);
             });
         });
