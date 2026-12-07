@@ -32,7 +32,7 @@ const DIRS: [(Dir, &str); 2] = [(Dir::North, "North"), (Dir::South, "South")];
 
 /// ```html
 /// <fieldset><legend>Audio</legend>
-///   <div role="group" aria-label="Gain"><button>Reset</button></div>
+///   <div role="group"><label for="reset">Gain</label><button id="reset">Reset</button></div>
 /// </fieldset>
 /// <div role="radiogroup" aria-label="Heading">North South</div>
 /// <div class="segmented" aria-label="Bearing">North South</div>
@@ -108,17 +108,31 @@ fn group(role: Role, label: &str) -> Option<(Role, Option<String>)> {
     Some((role, Some(label.to_owned())))
 }
 
+/// The nearest group around `node` that is more than a container.
+fn group_around(
+    node: egui_kittest::kittest::AccessKitNode<'_>,
+) -> Option<egui_kittest::kittest::AccessKitNode<'_>> {
+    let mut at = node.parent();
+    while let Some(node) = at {
+        match node.role() {
+            Role::GenericContainer => at = node.parent(),
+            Role::Window => return None,
+            _ => return Some(node),
+        }
+    }
+    None
+}
+
 #[test]
 fn a_form_rows_control_is_in_its_row_and_the_row_in_its_section() {
     let d = driver();
-    assert_eq!(
-        container(&d, Role::Button, "Reset"),
-        group(Role::Group, "Gain")
-    );
-    assert_eq!(
-        container(&d, Role::Group, "Gain"),
-        group(Role::Group, "Audio")
-    );
+    let button = d
+        .harness()
+        .get_by_role_and_label(Role::Button, "Gain")
+        .accesskit_node();
+    let row = group_around(button).expect("the button is in its row");
+    assert_eq!((row.role(), row.label()), (Role::Group, None));
+    assert_eq!(container_of(row), group(Role::Group, "Audio"));
     assert_eq!(container(&d, Role::Group, "Audio"), None);
 }
 
@@ -223,22 +237,15 @@ fn a_culled_groups_members_stay_in_it() {
     )
     .build();
     d.frames(6);
-    let far = d
-        .harness()
-        .get_by_role_and_label(Role::Button, "Far away")
-        .rect();
+    let far = d.harness().get_by_role_and_label(Role::Button, "Far");
     assert!(
-        far.min.y > 200.0,
-        "precondition: the button is scrolled out of view, at {far:?}"
+        far.rect().min.y > 200.0,
+        "precondition: the button is scrolled out of view, at {:?}",
+        far.rect()
     );
-    assert_eq!(
-        container(&d, Role::Button, "Far away"),
-        group(Role::Group, "Far")
-    );
-    assert_eq!(
-        container(&d, Role::Group, "Far"),
-        group(Role::Group, "Below")
-    );
+    let row = group_around(far.accesskit_node()).expect("the button is in its row");
+    assert_eq!(row_of(far.accesskit_node()).as_deref(), Some("Far"));
+    assert_eq!(container_of(row), group(Role::Group, "Below"));
 }
 
 #[test]
@@ -275,12 +282,12 @@ fn a_controls_face_is_no_text_of_its_own() {
     let d = driver();
     assert!(
         d.harness()
-            .query_by_role_and_label(Role::Button, "Reset")
+            .query_by_role_and_label(Role::Button, "Loose")
             .is_some(),
         "precondition: the button is named by its face"
     );
     assert!(
-        d.harness().query_by_value("Reset").is_none(),
+        d.harness().query_by_value("Loose").is_none(),
         "its face is not read again as text"
     );
 }
@@ -288,19 +295,46 @@ fn a_controls_face_is_no_text_of_its_own() {
 #[test]
 fn a_groups_title_is_a_label_in_it_that_names_it() {
     let d = driver();
-    let gain = d.harness().get_by_role_and_label(Role::Group, "Gain");
-    let title = gain
+    let audio = d.harness().get_by_role_and_label(Role::Group, "Audio");
+    let title = audio
         .accesskit_node()
         .labelled_by()
         .next()
-        .expect("the row is named by its label");
+        .expect("the section is named by its title");
     assert_eq!(title.role(), Role::Label);
-    assert_eq!(title.value().as_deref(), Some("Gain"));
+    assert_eq!(title.value().as_deref(), Some("Audio"));
     assert_eq!(
         container_of(title),
-        group(Role::Group, "Gain"),
+        group(Role::Group, "Audio"),
         "the title is read in its group"
     );
+}
+
+/// A row is shadcn's `Field`: a group with no name, whose label names its
+/// control in place of the control's own name, as a `<label>` does.
+#[test]
+fn a_rows_label_names_its_control_and_not_the_row() {
+    let d = driver();
+    assert!(
+        d.harness()
+            .query_by_role_and_label(Role::Button, "Reset")
+            .is_none(),
+        "the button's face no longer names it"
+    );
+    let button = d
+        .harness()
+        .get_by_role_and_label(Role::Button, "Gain")
+        .accesskit_node();
+    let labels: Vec<_> = button
+        .labelled_by()
+        .map(|label| (label.role(), label.value()))
+        .collect();
+    assert_eq!(labels, [(Role::Label, Some("Gain".to_owned()))]);
+    let label = button.labelled_by().next().expect("checked above");
+    let row = group_around(button).expect("the button is in its row");
+    assert_eq!(group_around(label).map(|at| at.id()), Some(row.id()));
+    assert_eq!(row.label(), None, "the row has no name of its own");
+    assert_eq!(row.labelled_by().count(), 0);
 }
 
 /// The name of each control [`every_control`] puts in a row of its own, and
@@ -360,7 +394,10 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| b.checkbox("labelled-checkbox", n, false).on_change(|_, _| {}));
+        b.labeled(n, |b| {
+            b.checkbox("labelled-checkbox", n, false)
+                .on_change(|_, _| {})
+        });
         let n = name();
         b.labeled(n, |b| {
             b.switch_unlabelled("switch", false)
@@ -368,17 +405,25 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| b.switch("labelled-switch", n, false).on_change(|_, _| {}));
-        let n = name();
         b.labeled(n, |b| {
-            b.radio_group("radio", 0u8, ABC).named(n).on_change(|_, _| {});
+            b.switch("labelled-switch", n, false).on_change(|_, _| {})
         });
         let n = name();
         b.labeled(n, |b| {
-            b.segmented("segmented", 0u8, ABC).named(n).on_change(|_, _| {});
+            b.radio_group("radio", 0u8, ABC)
+                .named(n)
+                .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| b.select("select", 0u8, ABC).named(n).on_change(|_, _| {}));
+        b.labeled(n, |b| {
+            b.segmented("segmented", 0u8, ABC)
+                .named(n)
+                .on_change(|_, _| {});
+        });
+        let n = name();
+        b.labeled(n, |b| {
+            b.select("select", 0u8, ABC).named(n).on_change(|_, _| {})
+        });
         let n = name();
         b.labeled(n, |b| {
             b.slider("slider", 4.0, 0.0..=10.0)
@@ -394,7 +439,9 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, |b| {
-            b.text_field("text-field", "Text").named(n).on_change(|_, _| {});
+            b.text_field("text-field", "Text")
+                .named(n)
+                .on_change(|_, _| {});
         });
         let n = name();
         b.labeled(n, |b| {
@@ -483,13 +530,31 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
     });
 }
 
-/// The text of the first label in `group`, outside any group in it.
-fn label_in(group: egui_kittest::kittest::AccessKitNode<'_>) -> Option<String> {
+/// The first label in `group`, outside any group in it.
+fn first_label(
+    group: egui_kittest::kittest::AccessKitNode<'_>,
+) -> Option<egui_kittest::kittest::AccessKitNode<'_>> {
     group.children().find_map(|child| match child.role() {
-        Role::Label => child.value(),
-        Role::GenericContainer => label_in(child),
+        Role::Label => Some(child),
+        Role::GenericContainer => first_label(child),
         _ => None,
     })
+}
+
+/// The text of the first label in `group`, outside any group in it.
+fn label_in(group: egui_kittest::kittest::AccessKitNode<'_>) -> Option<String> {
+    first_label(group).and_then(|label| label.value())
+}
+
+fn every_control_driver() -> Driver<App> {
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    support::driver(
+        vec2(420.0, 2400.0),
+        TextStyle::new(tokens.text_role(), tokens.foreground),
+        App::default(),
+        every_control,
+    )
+    .build()
 }
 
 /// The label text of the row `node` is in: the text of the label inside
@@ -511,14 +576,7 @@ fn row_of(node: egui_kittest::kittest::AccessKitNode<'_>) -> Option<String> {
 /// the row inside its section: none escapes to the root of the tree.
 #[test]
 fn every_control_is_in_its_row() {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
-    let mut d = support::driver(
-        vec2(420.0, 2400.0),
-        TextStyle::new(tokens.text_role(), tokens.foreground),
-        App::default(),
-        every_control,
-    )
-    .build();
+    let mut d = every_control_driver();
     let mut escaped = Vec::new();
     // egui reads a widget's response from the last pass when this one has
     // none, so a widget can escape in every other pass only.
@@ -531,7 +589,8 @@ fn every_control_is_in_its_row() {
                 .map(|node| node.accesskit_node())
                 .filter(|node| {
                     let label = node.label().unwrap_or_default();
-                    let row = node.role() == Role::Group && label_in(*node).as_deref() == Some(name);
+                    let row =
+                        node.role() == Role::Group && label_in(*node).as_deref() == Some(name);
                     (label == name || label.ends_with(&format!(" {name}")))
                         && node.role() != Role::GenericContainer
                         && !row
@@ -544,10 +603,66 @@ fn every_control_is_in_its_row() {
             for node in nodes {
                 let row = row_of(node);
                 if row.as_deref() != Some(name) {
-                    escaped.push(format!("pass {pass}: {:?} {name:?} in {row:?}", node.role()));
+                    escaped.push(format!(
+                        "pass {pass}: {:?} {name:?} in {row:?}",
+                        node.role()
+                    ));
                 }
             }
         }
     }
     assert!(escaped.is_empty(), "{escaped:#?}");
+}
+
+/// Every node below `node`, in pre-order.
+fn descendants(
+    node: egui_kittest::kittest::AccessKitNode<'_>,
+) -> Vec<egui_kittest::kittest::AccessKitNode<'_>> {
+    node.children()
+        .flat_map(|child| std::iter::once(child).chain(descendants(child)))
+        .collect()
+}
+
+/// The controls of [`CONTROLS`] that a label of their own names, which the
+/// row's label leaves alone.
+const SELF_LABELLED: [&str; 2] = ["Labelled checkbox", "Labelled switch"];
+
+/// Each row's label names the first control in it, as a `<label>` does,
+/// whether the control's accessibility node is its layout node's or a
+/// widget its draw closure made (a text field's editor); and the row has
+/// no name of its own.
+#[test]
+fn every_rows_label_names_its_first_control() {
+    let mut d = every_control_driver();
+    d.frames(4);
+    let section = d.harness().get_by_role_and_label(Role::Group, "Every");
+    let rows: Vec<_> = descendants(section.accesskit_node())
+        .into_iter()
+        .filter(|node| node.role() == Role::Group && node.label().is_none())
+        .filter(|node| label_in(*node).is_some_and(|label| CONTROLS.contains(&label.as_str())))
+        .collect();
+    assert_eq!(
+        rows.len(),
+        CONTROLS.len(),
+        "precondition: a row with no name for each control"
+    );
+    let mut wrong = Vec::new();
+    for row in rows {
+        let label = first_label(row).expect("checked above");
+        let name = label.value().unwrap_or_default();
+        let named: Vec<_> = descendants(row)
+            .into_iter()
+            .filter(|node| node.labelled_by().any(|by| by.id() == label.id()))
+            .map(|node| (node.role(), node.label()))
+            .collect();
+        let expected = usize::from(!SELF_LABELLED.contains(&name.as_str()));
+        if named.len() != expected
+            || named
+                .iter()
+                .any(|(_, label)| label.as_deref() != Some(&name))
+        {
+            wrong.push(format!("{name}: {named:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

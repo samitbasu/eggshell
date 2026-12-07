@@ -379,6 +379,7 @@ impl TextEdit {
         }
         crate::draw::drags(ui).claim_first_touch(ui.ctx(), &response);
         announce(&response, self.name.as_deref());
+        crate::draw::note_drawn_control(ui, response.id);
         announce_role(&response, self.role);
         if self.lines != Lines::Single
             && response.has_focus()

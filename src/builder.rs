@@ -1214,7 +1214,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.roots.push(RootDecl {
             mount,
             ..RootDecl::layer(Layer {
-                kind: LayerKind::Overlay(decl),
+                kind: LayerKind::Overlay(Box::new(decl)),
                 parent,
                 node: root,
             })
@@ -2363,6 +2363,19 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// of a name of its own: a group by its visible title.
     pub(crate) fn named_by(mut self, by: crate::relation::NamedBy) -> Self {
         self.edit(|context| context.description.get_or_insert_default().named_by = Some(by));
+        self
+    }
+
+    /// Names the first control among the node's members by what `by` shows,
+    /// as a `<label>` around a control does: a form row by its label.
+    #[cfg(feature = "form")]
+    pub(crate) fn names_its_control(mut self, by: crate::relation::NamedBy) -> Self {
+        self.edit(|context| {
+            context
+                .description
+                .get_or_insert_default()
+                .names_its_control = Some(by);
+        });
         self
     }
 

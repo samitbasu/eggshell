@@ -974,6 +974,39 @@ impl<A> Walk<'_, A> {
         self.own_group(index, node).is_some()
     }
 
+    /// Names the first control in the subtree at `index` by what the node
+    /// says names it, as a `<label>` names the first control inside it, once
+    /// the subtree is drawn: many controls set their role only while drawing.
+    fn name_its_control(&self, index: usize, node: &PlacedNode) {
+        let Some(by) = node.description().and_then(|d| d.names_its_control) else {
+            return;
+        };
+        if let Some(control) = self.first_control_in(index) {
+            crate::relation::note(self.ui.ctx(), by.naming_control(control));
+        }
+    }
+
+    /// The id of the first node below the node at `index`, in layout order,
+    /// that is in the accessibility tree as more than a container or a
+    /// text: a node's own, or the widget its draw closure made for it.
+    fn first_control_in(&self, index: usize) -> Option<Id> {
+        let ctx = self.ui.ctx();
+        let is_control = |id: Id| {
+            ctx.has_accesskit_node(id)
+                && ctx
+                    .accesskit_node_builder(id, |built| built.role())
+                    .is_some_and(|role| !matches!(role, Role::GenericContainer | Role::Label))
+        };
+        self.nodes.children(index).find_map(|child| {
+            let own = self.nodes.node(child).and_then(PlacedNode::id);
+            let drawn = own.and_then(|id| drawn_control(ctx, id));
+            own.into_iter()
+                .chain(drawn)
+                .find(|&id| is_control(id))
+                .or_else(|| self.first_control_in(child))
+        })
+    }
+
     /// Whether the scroll container at `index` is a Tab stop in this layout.
     fn scroller_takes_focus(&self, index: usize) -> bool {
         let Some(node) = self.nodes.node(index) else {
@@ -1171,23 +1204,31 @@ impl<A> Walk<'_, A> {
                 ..hidden
             };
             if visibility == Visibility::Visible && node.draws_widgets() {
-                walk.run_draw(index, &boxes, members, node.text(), (response.as_ref(), None));
+                walk.run_draw(
+                    index,
+                    &boxes,
+                    members,
+                    node.text(),
+                    (response.as_ref(), None),
+                );
             }
             if visibility == Visibility::Visible
-                && let Some(crate::relation::NamedBy::Text(title)) =
-                    node.description().and_then(|d| d.named_by)
+                && let Some(crate::relation::NamedBy::Text(title)) = node
+                    .description()
+                    .and_then(|d| d.named_by.or(d.names_its_control))
             {
                 walk.read_culled_title(index, title, members);
             }
             for child in nodes.in_paint_order(index) {
                 walk.register_culled(child, members);
             }
+            walk.name_its_control(index, node);
         });
     }
 
     /// Reads the text node `title` in the culled subtree at `index`, which
-    /// names the node at `index`: a group scrolled out of view keeps its
-    /// name.
+    /// names the node at `index` or its control: a group scrolled out of
+    /// view keeps its name, and a row's control its label.
     fn read_culled_title(&mut self, index: usize, title: Id, inherited: Inherited) {
         let nodes = self.nodes;
         let Some(at) = nodes
@@ -1460,6 +1501,7 @@ impl<A> Walk<'_, A> {
                 self.paint_dividers(node, index, inherited);
             }
         }
+        self.name_its_control(index, node);
         if let Some(first) = moved_from {
             let about = node.rect().center().to_vec2() * (1.0 - staged_scale);
             self.transform_shapes_since(first, TSTransform::new(about + translate, staged_scale));
@@ -2599,6 +2641,28 @@ struct StyleTag(Arc<Style>);
 /// The full text of the node's own text, which was drawn cut short.
 #[derive(Clone)]
 pub(crate) struct Elided(Arc<str>);
+
+/// The widget a node's draw closure made for it, where its accessibility
+/// node is not the node's own: a text field's editor.
+#[derive(Clone, Copy)]
+struct DrawnControl(Id);
+
+fn drawn_control_key(node: Id) -> Id {
+    node.with("eggshell-drawn-control")
+}
+
+/// Notes `control` as the widget the node of the draw closure `ui` is
+/// given drew for it, which a label of a group around it can name.
+pub(crate) fn note_drawn_control(ui: &Ui, control: Id) {
+    if let Some(node) = ui.node_id() {
+        ui.data_mut(|data| data.insert_temp(drawn_control_key(node), DrawnControl(control)));
+    }
+}
+
+fn drawn_control(ctx: &egui::Context, node: Id) -> Option<Id> {
+    ctx.data(|data| data.get_temp::<DrawnControl>(drawn_control_key(node)))
+        .map(|drawn| drawn.0)
+}
 
 /// The full text of the node whose draw closure is running, if its own text
 /// was drawn cut short this pass.

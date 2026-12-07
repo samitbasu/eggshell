@@ -217,8 +217,8 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
     }
 }
 
-/// A labelled row: `label` leading, `value` trailing, a group named by the
-/// label.
+/// A labelled row: `label` leading, `value` trailing, a group with no name
+/// of its own whose label names its first control, as shadcn's `Field` is.
 fn row<'f, A: 'static>(
     b: &mut Builder<'_, 'f, A>,
     label: String,
@@ -245,7 +245,7 @@ fn row<'f, A: 'static>(
         })
         .role(Role::Group);
     if let Some(label) = label_id {
-        node.named_by(NamedBy::Text(label));
+        node.names_its_control(NamedBy::Text(label));
     }
 }
 

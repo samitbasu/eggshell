@@ -18,6 +18,9 @@ pub(crate) enum Relation {
     /// `target` is the visible label that names `node`, in place of the
     /// name `node` gave itself: the `aria-labelledby` of the web.
     LabelledBy { node: Id, target: Id },
+    /// `target` is the label of a group whose first control is `node`:
+    /// it names `node` unless a [`LabelledBy`](Self::LabelledBy) does.
+    LabelledByAround { node: Id, target: Id },
 }
 
 /// What on screen names a node: the `aria-labelledby` target a widget
@@ -34,12 +37,27 @@ pub(crate) enum NamedBy {
 impl NamedBy {
     /// The relation that names `node` by it.
     pub(crate) fn naming(self, node: Id) -> Relation {
-        let target = match self {
+        Relation::LabelledBy {
+            node,
+            target: self.target(),
+        }
+    }
+
+    /// The relation that names `node`, the first control of the group it
+    /// labels, by it.
+    pub(crate) fn naming_control(self, node: Id) -> Relation {
+        Relation::LabelledByAround {
+            node,
+            target: self.target(),
+        }
+    }
+
+    fn target(self) -> Id {
+        match self {
             Self::Text(text) => crate::draw::text_label_id(text),
             #[cfg(any(feature = "disclosure", feature = "tabs"))]
             Self::Node(target) => target,
-        };
-        Relation::LabelledBy { node, target }
+        }
     }
 }
 
@@ -48,7 +66,8 @@ impl Relation {
         match self {
             Self::Controls { node, target }
             | Self::ActiveDescendant { node, target }
-            | Self::LabelledBy { node, target } => (node, target),
+            | Self::LabelledBy { node, target }
+            | Self::LabelledByAround { node, target } => (node, target),
         }
     }
 
@@ -64,6 +83,12 @@ impl Relation {
             Self::LabelledBy { .. } => {
                 built.clear_label();
                 built.push_labelled_by(target);
+            }
+            Self::LabelledByAround { .. } => {
+                if built.labelled_by().is_empty() {
+                    built.clear_label();
+                    built.push_labelled_by(target);
+                }
             }
         }
     }
@@ -99,7 +124,11 @@ impl Collecting {
     pub(crate) fn announce(self, more: impl IntoIterator<Item = Relation>) {
         let ctx = &self.ctx;
         let noted = with_noted(ctx, |noted| noted.take().unwrap_or_default());
-        for relation in noted.into_iter().chain(more) {
+        let (around, own): (Vec<_>, Vec<_>) = noted
+            .into_iter()
+            .chain(more)
+            .partition(|relation| matches!(relation, Relation::LabelledByAround { .. }));
+        for relation in own.into_iter().chain(around) {
             let (node, target) = relation.ends();
             if ctx.has_accesskit_node(node) && ctx.has_accesskit_node(target) {
                 ctx.accesskit_node_builder(node, |built| relation.write(built));
@@ -168,12 +197,13 @@ mod tests {
     }
 
     /// Each kind of relation, from "field" to "target".
-    fn every_kind() -> [Relation; 3] {
+    fn every_kind() -> [Relation; 4] {
         let (node, target) = (id("field"), id("target"));
         [
             Relation::Controls { node, target },
             Relation::ActiveDescendant { node, target },
             Relation::LabelledBy { node, target },
+            Relation::LabelledByAround { node, target },
         ]
     }
 
@@ -182,7 +212,9 @@ mod tests {
         match relation {
             Relation::Controls { .. } => field.controls().to_vec(),
             Relation::ActiveDescendant { .. } => field.active_descendant().into_iter().collect(),
-            Relation::LabelledBy { .. } => field.labelled_by().to_vec(),
+            Relation::LabelledBy { .. } | Relation::LabelledByAround { .. } => {
+                field.labelled_by().to_vec()
+            }
         }
     }
 
@@ -256,6 +288,26 @@ mod tests {
         );
         let field = node(&tree, "field").expect("precondition: the field is in the tree");
         assert_eq!(field.label(), None);
+    }
+
+    #[test]
+    fn a_label_of_its_own_wins_over_the_label_around_noted_before_it() {
+        let field = id("field");
+        let tree = tree(
+            &["field", "own", "around"],
+            &[
+                Relation::LabelledByAround {
+                    node: field,
+                    target: id("around"),
+                },
+                Relation::LabelledBy {
+                    node: field,
+                    target: id("own"),
+                },
+            ],
+        );
+        let field = node(&tree, "field").expect("precondition: the field is in the tree");
+        assert_eq!(field.labelled_by(), [id("own").accesskit_id()]);
     }
 
     #[test]

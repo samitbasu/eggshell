@@ -470,6 +470,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
                 controls: None,
                 parent: None,
                 named_by: None,
+                names_its_control: None,
                 description: None,
                 member: Member::ByRole,
                 current: None,
@@ -956,6 +957,9 @@ pub(crate) struct Description {
     /// What on screen names the node, in place of its name, while it is in
     /// the tree.
     pub(crate) named_by: Option<crate::relation::NamedBy>,
+    /// What on screen names the first control among its members, unless the
+    /// control is named by a label of its own: a form row's label.
+    pub(crate) names_its_control: Option<crate::relation::NamedBy>,
     /// The accessible description, read after the name.
     pub(crate) description: Option<String>,
     /// Whether the node is an item of its group by what it declared rather

@@ -978,7 +978,7 @@ impl<'f, A> Built<'f, A> {
                     at += 1;
                     continue;
                 }
-                LayerKind::Overlay(overlay) => overlay,
+                LayerKind::Overlay(overlay) => *overlay,
             };
             let home = Home::of(&roots, parent);
             let (viewport, area) = home
