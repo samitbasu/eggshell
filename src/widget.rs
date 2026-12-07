@@ -325,7 +325,10 @@ impl TextEdit {
             (Framing::Inset, _) => edit = edit.frame(Frame::NONE.inner_margin(placed.margin)),
             (Framing::Framed, _) => {
                 let frame = crate::owned::input_frame(&Sizer::for_ui(ui).contract, self.size);
-                edit = edit.margin(Margin::from(frame.padding));
+                edit = match focused_frame(ui, id, frame.padding) {
+                    Some(focused) => edit.frame(focused),
+                    None => edit.margin(Margin::from(frame.padding)),
+                };
             }
         }
         if self.enter() == Enter::KeepFocus {
@@ -497,6 +500,23 @@ impl Fit {
     fn scrolls(&self) -> bool {
         self.natural.y > self.size.y
     }
+}
+
+/// The frame of a framed field that was active last pass, which egui would
+/// otherwise stroke in the selection colour, the colour it also paints
+/// selected text in.
+fn focused_frame(ui: &Ui, id: egui::Id, padding: Vec2) -> Option<Frame> {
+    let state = ui.ctx().read_response(id)?.widget_state();
+    (state == egui::widget_style::WidgetState::Active).then(|| {
+        let active = &ui.visuals().widgets.active;
+        Frame {
+            fill: ui.visuals().text_edit_bg_color(),
+            corner_radius: active.corner_radius,
+            stroke: active.bg_stroke,
+            inner_margin: Margin::from(padding) - Margin::from(active.bg_stroke.width),
+            ..Frame::NONE
+        }
+    })
 }
 
 impl Stock for TextEdit {
