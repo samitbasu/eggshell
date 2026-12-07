@@ -139,19 +139,12 @@ fn a_form_rows_control_is_in_its_row_and_the_row_in_its_section() {
 #[test]
 fn radio_buttons_are_in_their_radio_group() {
     let d = driver();
-    let mut groups: Vec<_> = d
-        .harness()
-        .get_all_by_role_and_label(Role::RadioButton, "South")
-        .map(|node| container_of(node.accesskit_node()))
-        .collect();
-    groups.sort();
-    assert_eq!(
-        groups,
-        [
-            group(Role::RadioGroup, "Bearing"),
-            group(Role::RadioGroup, "Heading")
-        ]
-    );
+    for name in ["Bearing", "Heading"] {
+        assert_eq!(
+            container(&d, Role::RadioButton, &format!("{name}, South")),
+            group(Role::RadioGroup, name)
+        );
+    }
 }
 
 #[test]
@@ -665,4 +658,133 @@ fn every_rows_label_names_its_first_control() {
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[derive(Default)]
+struct Choices {
+    heading: Dir,
+    bearing: Dir,
+    course: Dir,
+    plan: Dir,
+    loose: Dir,
+}
+
+/// ```html
+/// <fieldset><legend>Route</legend>
+///   <div role="group"><label>Heading</label><div role="radiogroup">North South</div></div>
+///   <div role="group"><label>Bearing</label><div class="segmented" aria-label="Bearing">North South</div></div>
+///   <div role="group"><label>Course</label><div class="segmented">Fore Aft</div></div>
+/// </fieldset>
+/// <div role="radiogroup" aria-label="Plan" class="cards">North South</div>
+/// <div role="radiogroup">North South</div>
+/// ```
+fn choices<'f>(b: &mut Builder<'_, 'f, Choices>, app: &'f Choices) {
+    b.div(tw().flex().flex_col().gap(2.0).p(2.0).w_px(380.0), |b| {
+        b.form_section("route").title("Route").children(|b| {
+            b.labeled("Heading", |b| {
+                b.radio_group("heading", app.heading, DIRS)
+                    .on_change(|app: &mut Choices, dir| app.heading = dir);
+            });
+            b.labeled("Bearing", |b| {
+                b.segmented("bearing", app.bearing, DIRS)
+                    .named("Bearing")
+                    .on_change(|app: &mut Choices, dir| app.bearing = dir);
+            });
+            b.labeled("Course", |b| {
+                b.segmented(
+                    "course",
+                    app.course,
+                    [(Dir::North, "Fore"), (Dir::South, "Aft")],
+                )
+                .on_change(|app: &mut Choices, dir| app.course = dir);
+            });
+        });
+        b.radio_group("plan", app.plan, DIRS)
+            .cards()
+            .named("Plan")
+            .on_change(|app: &mut Choices, dir| app.plan = dir);
+        b.radio_group("loose", app.loose, DIRS)
+            .on_change(|app: &mut Choices, dir| app.loose = dir);
+    });
+}
+
+fn choices_driver() -> Driver<Choices> {
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let mut d = support::driver(
+        vec2(420.0, 900.0),
+        TextStyle::new(tokens.text_role(), tokens.foreground),
+        Choices::default(),
+        choices,
+    )
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(8);
+    d
+}
+
+/// Each radio group in the tree, by its name, with the names of the
+/// options in it.
+fn radio_groups(d: &Driver<Choices>) -> Vec<(Option<String>, Vec<String>)> {
+    descendants(d.harness().root().accesskit_node())
+        .into_iter()
+        .filter(|node| node.role() == Role::RadioGroup)
+        .map(|group| {
+            let options = descendants(group)
+                .into_iter()
+                .filter(|node| node.role() == Role::RadioButton)
+                .map(|option| option.label().unwrap_or_default())
+                .collect();
+            (group.label(), options)
+        })
+        .collect()
+}
+
+/// An option of a named choice group is named by the group's name, then
+/// its own, whether the group is named by `.named` or by its row's label:
+/// a screen reader that tabs onto it hears which field it is in. An option
+/// of a group with no name keeps its own.
+#[test]
+fn an_option_of_a_named_choice_group_is_named_by_the_group_first() {
+    let d = choices_driver();
+    let groups = radio_groups(&d);
+    let named = |group: &str, options: [&str; 2]| {
+        (
+            Some(group.to_owned()),
+            options.map(|option| format!("{group}, {option}")).to_vec(),
+        )
+    };
+    assert_eq!(
+        groups,
+        [
+            named("Heading", ["North", "South"]),
+            named("Bearing", ["North", "South"]),
+            named("Course", ["Fore", "Aft"]),
+            named("Plan", ["North", "South"]),
+            (None, vec!["North".to_owned(), "South".to_owned()]),
+        ]
+    );
+    for (group, options) in &groups {
+        assert_eq!(options.len(), 2, "precondition: {group:?} has its options");
+        if let Some(group) = group {
+            let prefix = format!("{group}, ");
+            assert!(
+                options.iter().all(|option| option.starts_with(&prefix)),
+                "{group}: {options:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_driver_finds_an_option_of_a_named_group_by_its_own_name() {
+    let mut d = choices_driver();
+    assert_eq!(
+        d.harness()
+            .query_all_by_role_and_label(Role::RadioButton, "Course, Aft")
+            .count(),
+        1,
+        "precondition: the option's name starts with its group's"
+    );
+    d.click(Target::role(Role::RadioButton, "Aft")).frames(4);
+    assert_eq!(d.app().course, Dir::South);
 }

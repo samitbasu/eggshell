@@ -11,7 +11,7 @@ use egui::{
     Color32, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers, PointerButton, Pos2, Rect,
     Theme, Vec2, ViewportId,
 };
-use egui_kittest::kittest::Queryable as _;
+use egui_kittest::kittest::{By, Queryable as _};
 use egui_kittest::{Harness, HarnessBuilder};
 
 use super::{PixelsPerPoint, PlacedFrame, list};
@@ -227,7 +227,8 @@ pub enum Target {
     /// path is this wins over those it is only the end of.
     Suffix(String),
     /// TODO(prose): the one control with this accessibility role and name, found
-    /// through kittest.
+    /// through kittest. An option of a named choice group, whose name starts
+    /// with the group's, is found by its own name too.
     Role(Role, String),
     /// TODO(prose): the one node that shows this text, as [`Query::text`](super::Query::text).
     Text(String),
@@ -1307,9 +1308,20 @@ impl<A: 'static> Driver<A> {
     }
 
     fn by_role(&self, role: Role, name: &str) -> Result<Rect, String> {
+        let named = |node: &egui_kittest::kittest::AccessKitNode<'_>| {
+            let Some(label) = node.label() else {
+                return false;
+            };
+            label == name
+                || std::iter::successors(node.parent(), |at| at.parent()).any(|group| {
+                    group
+                        .label()
+                        .is_some_and(|group| label == crate::relation::option_name(&group, name))
+                })
+        };
         let found: Vec<Rect> = self
             .harness
-            .query_all_by_role_and_label(role, name)
+            .query_all(By::new().role(role).predicate(named))
             .map(|node| node.rect())
             .collect();
         match found[..] {

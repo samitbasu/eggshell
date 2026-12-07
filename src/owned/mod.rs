@@ -455,6 +455,18 @@ fn described(ui: &Ui, role: Role, selected: Option<Mark>, name: &str, tip: &Tip)
     response
 }
 
+/// Names the option `response` of the choice group `group` by the group's
+/// name, then its own.
+pub(crate) fn option_of(response: &Response, group: Id) {
+    crate::relation::note(
+        &response.ctx,
+        crate::relation::Relation::OptionOf {
+            node: response.id,
+            target: group,
+        },
+    );
+}
+
 /// Describes `response` to assistive technology as a `role` named `name`,
 /// and as on or off when it is `selected`.
 pub(crate) fn describe(

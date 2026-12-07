@@ -21,6 +21,16 @@ pub(crate) enum Relation {
     /// `target` is the label of a group whose first control is `node`:
     /// it names `node` unless a [`LabelledBy`](Self::LabelledBy) does.
     LabelledByAround { node: Id, target: Id },
+    /// `node` is an option of the choice group `target`: its name begins
+    /// with the group's, so a screen reader that lands on it from Tab hears
+    /// which field it is part of.
+    OptionOf { node: Id, target: Id },
+}
+
+/// The accessible name of an option of a group named `group`, whose own
+/// name is `own`.
+pub(crate) fn option_name(group: &str, own: &str) -> String {
+    format!("{group}, {own}")
 }
 
 /// What on screen names a node: the `aria-labelledby` target a widget
@@ -67,7 +77,8 @@ impl Relation {
             Self::Controls { node, target }
             | Self::ActiveDescendant { node, target }
             | Self::LabelledBy { node, target }
-            | Self::LabelledByAround { node, target } => (node, target),
+            | Self::LabelledByAround { node, target }
+            | Self::OptionOf { node, target } => (node, target),
         }
     }
 
@@ -75,23 +86,94 @@ impl Relation {
         clippy::disallowed_methods,
         reason = "the one writer of relations, behind the check that both ends are in the tree"
     )]
-    fn write(self, built: &mut egui::accesskit::Node) {
-        let target = self.ends().1.accesskit_id();
+    fn apply(self, ctx: &Context, written: &[Relation]) {
+        let (node, target) = self.ends();
+        let write = |f: &dyn Fn(&mut egui::accesskit::Node)| {
+            ctx.accesskit_node_builder(node, f);
+        };
+        let target = target.accesskit_id();
         match self {
-            Self::Controls { .. } => built.push_controlled(target),
-            Self::ActiveDescendant { .. } => built.set_active_descendant(target),
-            Self::LabelledBy { .. } => {
+            Self::Controls { .. } => write(&|built| built.push_controlled(target)),
+            Self::ActiveDescendant { .. } => write(&|built| built.set_active_descendant(target)),
+            Self::LabelledBy { .. } => write(&|built| {
                 built.clear_label();
                 built.push_labelled_by(target);
-            }
-            Self::LabelledByAround { .. } => {
+            }),
+            Self::LabelledByAround { .. } => write(&|built| {
                 if built.labelled_by().is_empty() {
                     built.clear_label();
                     built.push_labelled_by(target);
                 }
-            }
+            }),
+            Self::OptionOf { node, target } => name_option(ctx, node, target, written),
         }
     }
+
+    /// The order in which relations are written: a node's own label before
+    /// the label around it, and both before an option reads the names they
+    /// give.
+    fn stage(self) -> u8 {
+        match self {
+            Self::Controls { .. } | Self::ActiveDescendant { .. } | Self::LabelledBy { .. } => 0,
+            Self::LabelledByAround { .. } => 1,
+            Self::OptionOf { .. } => 2,
+        }
+    }
+
+    fn labels(self) -> Option<(Id, Id)> {
+        match self {
+            Self::LabelledBy { node, target } | Self::LabelledByAround { node, target } => {
+                Some((node, target))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// The name of `node` as AccessKit reads it: its own label, else the text
+/// of the nodes that `written` label it by.
+fn name_of(ctx: &Context, node: Id, written: &[Relation]) -> Option<String> {
+    let (label, labelled_by) = ctx.accesskit_node_builder(node, |built| {
+        (
+            built.label().map(str::to_owned),
+            built.labelled_by().to_vec(),
+        )
+    })?;
+    if label.is_some() {
+        return label;
+    }
+    let text_of = |target: Id| {
+        ctx.accesskit_node_builder(target, |built| {
+            if built.role() == egui::Role::Label {
+                built.value().map(str::to_owned)
+            } else {
+                built.label().map(str::to_owned)
+            }
+        })
+        .flatten()
+    };
+    let parts: Vec<String> = labelled_by
+        .iter()
+        .filter_map(|&wanted| {
+            written
+                .iter()
+                .filter_map(|relation| relation.labels())
+                .find(|&(of, target)| of == node && target.accesskit_id() == wanted)
+                .and_then(|(_, target)| text_of(target))
+        })
+        .collect();
+    (!parts.is_empty()).then(|| parts.join(" "))
+}
+
+/// Names the option `option` of the group `group` by both their names.
+fn name_option(ctx: &Context, option: Id, group: Id, written: &[Relation]) {
+    let (Some(group), Some(own)) = (name_of(ctx, group, written), name_of(ctx, option, written))
+    else {
+        return;
+    };
+    ctx.accesskit_node_builder(option, |built| {
+        built.set_label(option_name(&group, &own));
+    });
 }
 
 /// Runs `f` on the relations noted in the viewport's collection: `None`
@@ -124,15 +206,17 @@ impl Collecting {
     pub(crate) fn announce(self, more: impl IntoIterator<Item = Relation>) {
         let ctx = &self.ctx;
         let noted = with_noted(ctx, |noted| noted.take().unwrap_or_default());
-        let (around, own): (Vec<_>, Vec<_>) = noted
+        let mut relations: Vec<Relation> = noted
             .into_iter()
             .chain(more)
-            .partition(|relation| matches!(relation, Relation::LabelledByAround { .. }));
-        for relation in own.into_iter().chain(around) {
-            let (node, target) = relation.ends();
-            if ctx.has_accesskit_node(node) && ctx.has_accesskit_node(target) {
-                ctx.accesskit_node_builder(node, |built| relation.write(built));
-            }
+            .filter(|relation| {
+                let (node, target) = relation.ends();
+                ctx.has_accesskit_node(node) && ctx.has_accesskit_node(target)
+            })
+            .collect();
+        relations.sort_by_key(|relation| relation.stage());
+        for &relation in &relations {
+            relation.apply(ctx, &relations);
         }
     }
 }
@@ -215,6 +299,7 @@ mod tests {
             Relation::LabelledBy { .. } | Relation::LabelledByAround { .. } => {
                 field.labelled_by().to_vec()
             }
+            Relation::OptionOf { .. } => Vec::new(),
         }
     }
 
@@ -308,6 +393,26 @@ mod tests {
         );
         let field = node(&tree, "field").expect("precondition: the field is in the tree");
         assert_eq!(field.labelled_by(), [id("own").accesskit_id()]);
+    }
+
+    #[test]
+    fn an_option_is_named_by_its_group_then_itself_once_the_group_is_named() {
+        let option = |group: &str| Relation::OptionOf {
+            node: id("option"),
+            target: id(group),
+        };
+        let tree = tree(
+            &["option", "group", "title"],
+            &[
+                option("group"),
+                Relation::LabelledBy {
+                    node: id("group"),
+                    target: id("title"),
+                },
+            ],
+        );
+        let option = node(&tree, "option").expect("precondition: the option is in the tree");
+        assert_eq!(option.label(), Some("title, option"));
     }
 
     #[test]

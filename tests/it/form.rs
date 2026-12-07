@@ -376,8 +376,8 @@ Group \"Audio\"
   Group
     Label \"Sample rate\"
     RadioGroup \"Sample rate\"
-      RadioButton \"44.1 kHz\"
-      RadioButton \"48 kHz\"
+      RadioButton \"Sample rate, 44.1 kHz\"
+      RadioButton \"Sample rate, 48 kHz\"
   Group
     Label \"Latency\"
     Label \"5.3 ms\"
