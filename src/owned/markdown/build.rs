@@ -6,15 +6,21 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::owned::options::Configure as _;
 use crate::owned::table::{Cells, Column};
-use crate::{Builder, Key, Scope, Shell, Spans, Track, Tw, child_id, tw};
+use std::time::Duration;
+
+use crate::owned::options::Configure as _;
+use crate::scroll::Axis;
+use crate::theme::{size, variant};
+use crate::{
+    Builder, Icon, Key, Opacity, Scope, Shell, Span, Spans, Track, Tw, child_id, icons, tw,
+};
 use egui::load::{SizeHint, TexturePoll};
 use egui::{Align, Id, ImageSource, TextureOptions};
 
 use super::parse::{Block, Construct, Item, List, Table, Task};
 use super::typeset::Viewport;
-use super::{Directive, Directives, OnLink, Part, Style};
+use super::{Directive, Directives, Highlights, OnLink, Part, Style};
 use crate::owned::separator::{self, Orientation};
 use crate::sheet::Key as SheetKey;
 
@@ -23,6 +29,7 @@ pub(super) struct Context<'s, 'f, A> {
     pub viewport: Viewport,
     pub links: Rc<Links<A>>,
     pub directives: Option<(&'s Directives<A>, &'f A)>,
+    pub highlights: Option<&'s Highlights>,
     pub ctx: egui::Context,
 }
 
@@ -96,6 +103,9 @@ enum Node {
     Marker,
     Content,
     Source,
+    Sizer,
+    Scroll,
+    Copy,
     Table,
     Cell,
 }
@@ -418,11 +428,97 @@ fn code<'f, A: 'static>(
         s.div_id(key, at, |s| mount(s, app, &directive));
         return;
     }
-    let block = s.part(Part::CodeBlock, context.viewport.keys(), at);
-    let code = s.part(Part::Code, context.viewport.keys(), tw());
-    s.div_id(key, block, |s| {
-        s.span(Node::Source, code, text.trim_end_matches('\n'));
+    let shown = text.trim_end_matches('\n');
+    let spans = highlighted(context, info, text, shown);
+    let keys = context.viewport.keys();
+    let frame = s.part(Part::CodeBlock, keys, tw());
+    let code = s.part(Part::Code, keys, tw());
+    // The button's own sheet lays it out; this part only places it.
+    let place = s.resolved_part(Part::CopyButton, keys);
+    s.div_id(key, at.relative().group().sense_hover(), |s| {
+        unwrapped(s, frame, code, spans);
+        copy_button(s, place, shown, &context.ctx);
     });
+}
+
+/// The text of a code block, coloured by its runs if the document's
+/// highlights hold the fence.
+fn highlighted<A>(context: &Context<'_, '_, A>, info: &str, text: &str, shown: &str) -> Spans {
+    let Some(runs) = context.highlights.and_then(|all| all.runs(info, text)) else {
+        return Spans::from(shown);
+    };
+    runs.filter_map(|(range, class)| {
+        let piece = shown.get(range.start..range.end.min(shown.len()))?;
+        let span = Span::new(piece);
+        Some(match context.style.syntax.color(class) {
+            Some(color) => span.color(color),
+            None => span,
+        })
+    })
+    .collect()
+}
+
+/// Text whose lines keep to their rows, in `frame`, which scrolls sideways
+/// when a line is longer than it is wide.
+fn unwrapped<'f, A: 'static>(s: &mut Scope<'_, 'f, A>, frame: Tw, text: Tw, spans: Spans) {
+    // A scroller's content is laid out apart from the tree around it, so
+    // the scroller cannot take its height from it: an unseen copy of the
+    // text, no wider than nothing, gives the block its height, and the
+    // scroller covers the block.
+    s.div_id(Node::Sizer, frame.clone().invisible(), |s| {
+        s.spans(
+            Node::Source,
+            text.clone().whitespace_nowrap().w_px(0.0),
+            spans.clone(),
+        );
+    });
+    s.scroll(Node::Scroll, frame.absolute().inset(0.0).flex())
+        .axis(Axis::X)
+        .children(|s| {
+            s.spans(Node::Source, text.whitespace_nowrap().shrink_0(), spans);
+        });
+}
+
+/// How long a copy button shows that it copied.
+const COPIED_FOR: Duration = Duration::from_secs(2);
+
+/// shadcn's code block copy button: a ghost icon button that copies the
+/// block's text, then shows a check for a while.
+fn copy_button<'f, A: 'static>(
+    s: &mut Scope<'_, 'f, A>,
+    place: Tw,
+    text: &str,
+    ctx: &egui::Context,
+) {
+    let id = s.id_of(Node::Copy);
+    let now = ctx.input(|input| input.time);
+    let since = ctx
+        .data(|data| data.get_temp::<f64>(id))
+        .and_then(|copied| Duration::try_from_secs_f64(now - copied).ok())
+        .filter(|since| *since < COPIED_FOR);
+    if let Some(left) = since.and_then(|since| COPIED_FOR.checked_sub(since)) {
+        ctx.request_repaint_after(left);
+    }
+    let (icon, name) = match since {
+        Some(_) => (icons::CHECK, "Copied"),
+        None => (icons::COPY, "Copy"),
+    };
+    // No pointer hovers on a touch screen, so the button is always shown.
+    let place = if ctx.input(|input| input.has_touch_screen()) {
+        place.opacity(Opacity::OPAQUE)
+    } else {
+        place
+    };
+    let text = text.to_owned();
+    s.button(Node::Copy, (Icon::new(icon), name))
+        .variant(variant::GHOST)
+        .size(size::ICON_XS)
+        .classes(place)
+        .on_click_with(move |_, ctx| {
+            ctx.copy_text(text);
+            let now = ctx.input(|input| input.time);
+            ctx.data_mut(|data| data.insert_temp(id, now));
+        });
 }
 
 fn image<'f, A: 'static>(
@@ -481,6 +577,8 @@ fn unsupported<'f, A: 'static>(
     );
     s.div_id(key, block, |s| {
         s.text(named, label);
-        s.span(Node::Source, code, source);
+        s.div_id(Node::Content, tw().relative(), |s| {
+            unwrapped(s, tw(), code, Spans::from(source));
+        });
     });
 }

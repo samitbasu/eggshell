@@ -18,6 +18,9 @@ log = "0.4"
 egui_kittest = { version = "0.37", optional = true }
 pulldown-cmark = { version = "0.13.6", default-features = false, optional = true }
 unicode-normalization = { version = "0.1.25", optional = true }
+# The format of build-time highlighting; its `build` feature, the highlighter,
+# is for build scripts.
+eggshell-highlight = { path = "eggshell-highlight", version = "0.1.0", optional = true }
 
 [features]
 default = [
@@ -75,7 +78,7 @@ dialog = []
 disclosure = []
 form = []
 hover-card = []
-markdown = ["dep:pulldown-cmark"]
+markdown = ["dep:pulldown-cmark", "dep:eggshell-highlight"]
 menubar = []
 navigation-menu = []
 notify = []
@@ -138,6 +141,8 @@ egui = { version = "0.37", features = ["default_fonts"] }
 eframe = "0.37"
 egui_kittest = "0.37"
 trybuild = "1"
+# Highlights written by hand, as a build script would.
+eggshell-highlight = { path = "eggshell-highlight" }
 # The examples' shared code and their embeddable views.
 eggshell-examples = { path = "eggshell-examples" }
 # eggshell's own tests drive views through `testing::Driver`.
@@ -180,7 +185,7 @@ name = "frame"
 harness = false
 
 [workspace]
-members = ["eggshell-docs", "eggshell-examples", "xtask"]
+members = ["eggshell-docs", "eggshell-examples", "eggshell-highlight", "xtask"]
 
 # clippy.toml's disallowed macros and methods are denied in library code by
 # each library's crate attributes; tests, examples and benches may use them.

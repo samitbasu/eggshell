@@ -20,6 +20,7 @@
 mod build;
 mod parse;
 mod style;
+mod syntax;
 mod typeset;
 
 use std::collections::HashMap;
@@ -29,8 +30,10 @@ use std::sync::Arc;
 use crate::{Builder, Key, Problem, Scope};
 use egui::cache::{ComputerMut, FrameCache};
 
+pub use eggshell_highlight::{Class, Highlights};
 pub use parse::{Heading, Level};
 use style::Style;
+pub use syntax::Syntax;
 pub use typeset::{Measure, Narrow, Typeset};
 
 /// TODO(prose): a Markdown document's anatomy for the style's sheet. shadcn
@@ -63,6 +66,8 @@ pub enum Part {
     Unsupported,
     /// TODO(prose): the label naming it, and a pending image's alt text.
     UnsupportedLabel,
+    /// TODO(prose): the button over a code block that copies its text.
+    CopyButton,
 }
 
 impl crate::sheet::Part for Part {
@@ -81,6 +86,7 @@ impl crate::sheet::Part for Part {
             Self::ListMarker => "markdown-list-marker",
             Self::Unsupported => "markdown-unsupported",
             Self::UnsupportedLabel => "markdown-unsupported-label",
+            Self::CopyButton => "markdown-copy-button",
         }
     }
 }
@@ -123,6 +129,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             source,
             on_link: None,
             directives: None,
+            highlights: None,
         }
     }
 }
@@ -135,6 +142,7 @@ pub struct Markdown<'s, 'b, 'f, A, K> {
     source: &'s str,
     on_link: Option<OnLink<A>>,
     directives: Option<(&'s Directives<A>, &'f A)>,
+    highlights: Option<&'s Highlights>,
 }
 
 type OnLink<A> = Rc<dyn Fn(&mut A, &str)>;
@@ -152,6 +160,16 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     pub fn directives(self, directives: &'s Directives<A>, app: &'f A) -> Self {
         Self {
             directives: Some((directives, app)),
+            ..self
+        }
+    }
+
+    /// TODO(prose): colours the document's fenced code by `highlights`,
+    /// which the app's build script wrote (see [`eggshell_highlight`]). A
+    /// fence they do not hold is shown in the code font without colours.
+    pub fn highlights(self, highlights: &'s Highlights) -> Self {
+        Self {
+            highlights: Some(highlights),
             ..self
         }
     }
@@ -212,6 +230,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
             viewport,
             links: Rc::new(links),
             directives: self.directives,
+            highlights: self.highlights,
             ctx,
         };
         (self.b, self.key, parsed, context)

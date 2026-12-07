@@ -20,6 +20,8 @@ pub(crate) fn install(ctx: &Context) {
 pub const CLOSE: ImageSource<'static> = include_image!("lucide/x.svg");
 /// TODO(prose): lucide `check`.
 pub const CHECK: ImageSource<'static> = include_image!("lucide/check.svg");
+/// TODO(prose): lucide `copy`.
+pub const COPY: ImageSource<'static> = include_image!("lucide/copy.svg");
 /// TODO(prose): lucide `chevron-down`.
 pub const CHEVRON_DOWN: ImageSource<'static> = include_image!("lucide/chevron-down.svg");
 /// TODO(prose): lucide `chevron-up`.
