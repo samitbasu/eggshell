@@ -1906,11 +1906,18 @@ impl<A> Walk<'_, A> {
                 if let Some(color) = selection.text {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
-                let response = ui.interact(content, id, inherited.drags.sense() - Sense::FOCUSABLE);
+                let sense = if crate::long_press::takes_drags(ui.ctx(), id) {
+                    Drags::Block.sense()
+                } else {
+                    inherited.drags.sense()
+                };
+                let response = ui.interact(content, id, sense - Sense::FOCUSABLE);
                 inherited.drags.claim_first_touch(ui.ctx(), &response);
+                crate::long_press::follow(&response);
                 response.widget_info(|| {
                     WidgetInfo::labeled(Role::Label, ui.is_enabled(), galley.text())
                 });
+                crate::long_press::place(ui, id, (&galley, anchor), None);
                 LabelSelectionState::label_text_selection(
                     ui,
                     &response,
@@ -2426,6 +2433,7 @@ impl<A> Painting<A> {
             subtrees: &pass.subtrees,
         });
         tooltip::end(&ctx, kept, interruption, &quiet);
+        crate::long_press::show(&ctx);
         crate::mount::settle(&ctx, kept, (nodes, by_id), (roots, here), typing);
         scroll_keys::note_press(&ctx, kept, nodes);
         scroll_keys::apply_keys(&ctx, kept, nodes);

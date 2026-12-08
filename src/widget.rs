@@ -349,10 +349,20 @@ impl TextEdit {
         if let Some(hint) = &self.hint {
             edit = edit.hint_text(hint.as_str());
         }
+        if crate::long_press::takes_drags(ui.ctx(), id) {
+            ui.memory_mut(|memory| memory.request_focus(id));
+        }
         let caret = caret::take_over(ui);
         let show = |ui: &mut Ui, edit: egui::TextEdit<'_>| {
             let output = edit.show(ui);
             caret::paint(ui, &output, caret);
+            let origin = output.galley_pos - vec2(output.galley.rect.left(), 0.0);
+            crate::long_press::place(
+                ui,
+                output.response.response.id,
+                (&output.galley, origin),
+                output.cursor_range,
+            );
             output.response.response
         };
         let response = match self.lines {
@@ -381,6 +391,7 @@ impl TextEdit {
             }
         }
         crate::draw::drags(ui).claim_first_touch(ui.ctx(), &response);
+        crate::long_press::follow(&response);
         announce(&response, self.name.as_deref());
         crate::draw::note_drawn_control(ui, response.id);
         announce_role(&response, self.role);
