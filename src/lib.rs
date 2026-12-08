@@ -420,6 +420,7 @@ compile_error!("the `screenshots` feature renders on Linux, macOS and Windows on
 ))]
 compile_error!("the `window-shots` feature paints on Linux, macOS and Windows only");
 mod text;
+mod text_select;
 mod tiling;
 mod touch_path;
 mod transition;
