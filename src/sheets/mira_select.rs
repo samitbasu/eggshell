@@ -7,7 +7,7 @@ use crate::contract::{Size};
 use crate::owned::select;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const MIRA: &str = "registry/styles/style-mira.css";
@@ -42,6 +42,8 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
         .px(2.0)
     from(MIRA, 1004, "py-1.5")
         .py(1.5)
+    from(MIRA, 1004, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 1004, "transition-colors")
         .transition(Duration::from_millis(150))
     from(MIRA, 1004, "*:data-[slot=select-value]:flex")
@@ -94,6 +96,8 @@ static TRIGGER_1_DARK: Table = rule_table! {
         .px(2.0)
     from(MIRA, 1004, "py-1.5")
         .py(1.5)
+    from(MIRA, 1004, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 1004, "transition-colors")
         .transition(Duration::from_millis(150))
     from(MIRA, 1004, "*:data-[slot=select-value]:flex")
@@ -210,6 +214,8 @@ static ITEM_1: Table = rule_table! {
         .px(2.0)
     from(MIRA, 1032, "py-1")
         .py(1.0)
+    from(MIRA, 1032, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 1032, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::glyph(), |t| t.size(3.5))
     from(SELECT, 127, "relative")
@@ -278,7 +284,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/select.tsx:80  origin-(--radix-select-content-transform-origin) (no `Tw` method for `origin-(--radix-select-content-transform-origin)`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/select.tsx:81  popper (no `Tw` method for `popper`)
-    // unmapped: registry/styles/style-mira.css:1004  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1020  data-closed:animate-out (no `Tw` method for `animate-out`)
     // unmapped: registry/styles/style-mira.css:1020  data-closed:fade-out-0 (no `Tw` method for `fade-out-0`)
     // unmapped: registry/styles/style-mira.css:1020  data-closed:zoom-out-95 (no `Tw` method for `zoom-out-95`)
@@ -290,7 +295,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1032  *:[span]:last:gap-2 (variant `[span]:`)
     // unmapped: registry/styles/style-mira.css:1032  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-mira.css:1032  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:1032  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1044  scroll-my-1 (no `Tw` method for `scroll-my-1`)
 }
 
@@ -316,7 +320,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/select.tsx:80  origin-(--radix-select-content-transform-origin) (no `Tw` method for `origin-(--radix-select-content-transform-origin)`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/select.tsx:81  popper (no `Tw` method for `popper`)
-    // unmapped: registry/styles/style-mira.css:1004  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1020  data-closed:animate-out (no `Tw` method for `animate-out`)
     // unmapped: registry/styles/style-mira.css:1020  data-closed:fade-out-0 (no `Tw` method for `fade-out-0`)
     // unmapped: registry/styles/style-mira.css:1020  data-closed:zoom-out-95 (no `Tw` method for `zoom-out-95`)
@@ -328,6 +331,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1032  *:[span]:last:gap-2 (variant `[span]:`)
     // unmapped: registry/styles/style-mira.css:1032  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-mira.css:1032  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:1032  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1044  scroll-my-1 (no `Tw` method for `scroll-my-1`)
 }

@@ -1179,6 +1179,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 presence::First::Enters,
             ) {
                 Step::Closed { exited } => {
+                    if exited {
+                        self.frame.exits.push(slot.id);
+                    }
                     if let Some(then) = on_exited.filter(|_| exited) {
                         self.frame.on_exited(then);
                     }
@@ -1461,6 +1464,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// `<kbd>`. Inside a tooltip it takes the look the style gives a chip on
     /// a tooltip ([`KbdStyle`](crate::contract::KbdStyle)).
     pub fn kbd(&mut self, keys: impl Into<String>) {
+        let keys = keys.into();
+        self.kbd_with(|b| b.text(tw(), keys));
+    }
+
+    /// A key chip holding what `body` adds, such as an icon for a key with
+    /// no name to print, as shadcn's `Kbd` holds its children.
+    pub fn kbd_with(&mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let style = self.style.clone();
         let kbd = &style.kbd;
         let colors = match self.surface() {
@@ -1486,8 +1496,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             Some(spec) => classes.role(spec),
             None => classes,
         };
-        let keys = keys.into();
-        self.div(classes, |b| b.text(tw(), keys));
+        self.div(classes, body);
     }
 
     /// An anonymous icon, one em square unless sized by classes.

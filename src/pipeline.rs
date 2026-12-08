@@ -394,6 +394,8 @@ pub(crate) struct FrameCore<'f> {
     pub size_in_flight: bool,
     /// Every mount declared, in the order they were.
     pub mounts: Vec<crate::mount::MountDecl>,
+    /// The overlays whose exit finished in this frame.
+    pub exits: Vec<Id>,
 }
 
 /// One frame's closures. `'f` is how long the build may borrow application data.
@@ -468,6 +470,7 @@ impl<'f, A> Frame<'f, A> {
                 current: 0,
                 size_in_flight: false,
                 mounts: Vec::new(),
+                exits: Vec::new(),
             },
             draws: Vec::new(),
             drag: Decls::default(),
@@ -1270,6 +1273,7 @@ impl<'f, A> Built<'f, A> {
                     pop_outs,
                     size_in_flight,
                     mounts,
+                    exits,
                     ..
                 },
             draws,
@@ -1299,6 +1303,7 @@ impl<'f, A> Built<'f, A> {
             windows,
             pop_outs,
             exited,
+            exits,
             commands,
             size_in_flight,
         }
@@ -2383,6 +2388,8 @@ pub struct Placed<A> {
     /// Every pop-out declared, inline or popped out.
     pub(crate) pop_outs: Vec<Id>,
     pub(crate) exited: Vec<AppFn<A>>,
+    /// The overlays whose exit finished in this frame.
+    pub(crate) exits: Vec<Id>,
     /// The command tables declared, the page's and the mounts'.
     pub(crate) commands: Vec<Declared<A>>,
     /// Whether a collapsible is opening or closing in this frame.

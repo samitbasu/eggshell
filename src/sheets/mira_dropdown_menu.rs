@@ -5,7 +5,7 @@ use crate::contract::{Variant};
 use crate::owned::menu;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity, Tracking};
+use crate::{Aria, Leading, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
@@ -48,6 +48,8 @@ static ITEM_1: Table = rule_table! {
         .px(2.0)
     from(MIRA, 546, "py-1")
         .py(1.0)
+    from(MIRA, 546, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 546, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::glyph(), |t| t.size(3.5))
     from(DROPDOWN_MENU, 79, "relative")
@@ -371,7 +373,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:538  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:538  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:546  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:546  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:550  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:554  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:570  group-focus/dropdown-menu-item:text-accent-foreground (variant `group-focus/dropdown-menu-item:`)
@@ -433,7 +434,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:538  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:538  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:546  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:546  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:550  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:554  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:570  group-focus/dropdown-menu-item:text-accent-foreground (variant `group-focus/dropdown-menu-item:`)

@@ -22,6 +22,7 @@ use super::{Filter, Filtering, Options, Pending, filter};
 
 type Pick<A> = Rc<dyn Fn(&mut A, &Context)>;
 type After<A> = Rc<dyn Fn(&mut A)>;
+type Content<A> = Rc<dyn Fn(&mut Scope<'_, '_, A>)>;
 
 /// The key of a row: the item's group and its own key, the same from frame
 /// to frame while the query narrows the rows.
@@ -37,6 +38,7 @@ struct Entry<A> {
     state: CommandState,
     enablement: Enablement,
     pick: Option<Pick<A>>,
+    content: Option<Content<A>>,
 }
 
 /// TODO(prose): the items of a list, in groups, as [`List::items`](super::List::items) is given them.
@@ -78,6 +80,7 @@ impl<A: 'static> Items<A> {
             state: CommandState::Plain,
             enablement: Enablement::Enabled,
             pick: None,
+            content: None,
         });
         let at = self.entries.len() - 1;
         ItemChain { items: self, at }
@@ -143,6 +146,17 @@ impl<A> ItemChain<'_, A> {
     pub fn enablement(mut self, enablement: Enablement) -> Self {
         if let Some(entry) = self.entry() {
             entry.enablement = enablement;
+        }
+        self
+    }
+
+    /// What the row shows in place of its label, as shadcn's `CommandItem`
+    /// shows its children: an icon, text cut to a line. The label is still
+    /// what the row is named and found by. The shortcut and the check
+    /// follow it.
+    pub fn content(mut self, body: impl Fn(&mut Scope<'_, '_, A>) + 'static) -> Self {
+        if let Some(entry) = self.entry() {
+            entry.content = Some(Rc::new(body));
         }
         self
     }
@@ -730,7 +744,7 @@ fn palette_heading<A: 'static>(s: &mut Scope<'_, '_, A>, place: Place, heading: 
 /// A palette's command, in a row that is its `Part::Item`: its
 /// label, its shortcut and its check.
 fn palette_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
-    s.div(tw().grow().min_w_0(), |s| s.text(tw(), entry.label.clone()));
+    label(s, entry);
     if let Some(shortcut) = &entry.shortcut {
         let classes = s.part(Part::Shortcut, &[], tw());
         s.text(classes, shortcut.clone());
@@ -745,13 +759,21 @@ fn palette_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
     }
 }
 
+/// The item's label, or what it shows in its place.
+fn label<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
+    match &entry.content {
+        Some(content) => content(s),
+        None => s.div(tw().grow().min_w_0(), |s| s.text(tw(), entry.label.clone())),
+    }
+}
+
 /// The key a checked command's mark carries, as shadcn's item does.
 const CHECKED: (&str, &str) = ("checked", "true");
 
 /// A combobox's option, in a row that is its `ComboboxPart::Item`: its
 /// label, its shortcut and the room for its check, shadcn's item indicator.
 fn combobox_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
-    s.div(tw().grow().min_w_0(), |s| s.text(tw(), entry.label.clone()));
+    label(s, entry);
     if let Some(shortcut) = &entry.shortcut {
         s.text(tw().ml_auto(), shortcut.clone());
     }

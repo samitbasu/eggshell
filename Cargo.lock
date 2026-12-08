@@ -1152,6 +1152,7 @@ dependencies = [
  "eggshell-highlight",
  "eggshell-ui",
  "egui",
+ "egui_kittest",
 ]
 
 [[package]]

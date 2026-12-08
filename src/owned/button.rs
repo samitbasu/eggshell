@@ -35,15 +35,12 @@ impl crate::sheet::Part for Part {
 
 /// Writes the button's recorded exceptions over its generated look: Nova's
 /// `sm` text is `text-[0.8rem]` (`style-nova.css` 182), which keeps
-/// `text-sm`'s line height as a ratio of the size. Mira's text is
-/// `text-xs/relaxed` (`style-mira.css` 150-190), `text-[0.625rem]` at `xs`
-/// (178), whose line stays `relaxed`.
-#[cfg(any(feature = "style-nova", feature = "style-mira"))]
+/// `text-sm`'s line height as a ratio of the size.
+#[cfg(feature = "style-nova")]
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
     use crate::rule::k;
     use crate::sheet::When;
     use crate::theme::{ShadcnStyle, size};
-    #[cfg(feature = "style-nova")]
     sheet.rule_when(Part::Root, When::always().size(size::SM), |t| {
         if style == ShadcnStyle::Nova {
             let size = k::text.base.size().scale(0.8);
@@ -53,24 +50,6 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
             t
         }
     });
-    #[cfg(feature = "style-mira")]
-    {
-        sheet.rule(Part::Root, |t| {
-            if style == ShadcnStyle::Mira {
-                t.text_step(k::text.xs.relaxed())
-            } else {
-                t
-            }
-        });
-        sheet.rule_when(Part::Root, When::always().size(size::XS), |t| {
-            if style == ShadcnStyle::Mira {
-                let size = k::text.base.size().scale(0.625);
-                t.text_size(&size, size.scale(1.625))
-            } else {
-                t
-            }
-        });
-    }
 }
 
 /// Whether pressing a button shifts it down, as web buttons commonly do.

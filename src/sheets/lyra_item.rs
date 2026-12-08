@@ -8,7 +8,7 @@ use crate::contract::{Size, Variant};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Weight};
+use crate::{Leading, Weight};
 
 #[cfg(debug_assertions)]
 const ITEM: &str = "registry/bases/radix/ui/item.tsx";
@@ -120,6 +120,8 @@ static DESCRIPTION_1: Table = rule_table! {
         .text(k.muted_foreground)
     from(LYRA, 731, "text-left")
         .text_left()
+    from(LYRA, 731, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(ITEM, 140, "line-clamp-2")
         .line_clamp(2)
     from(ITEM, 140, "font-normal")
@@ -160,7 +162,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:723  group-data-[size=xs]/item:gap-0 (variant `group-data-[size=xs]/item:`)
     // unmapped: registry/styles/style-lyra.css:727  underline-offset-4 (no `Tw` method for `underline-offset-4`)
     // unmapped: registry/styles/style-lyra.css:731  group-data-[size=xs]/item:text-xs/relaxed (variant `group-data-[size=xs]/item:`)
-    // unmapped: registry/styles/style-lyra.css:731  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `item` in `style-lyra.css`, dark.
@@ -188,5 +189,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:723  group-data-[size=xs]/item:gap-0 (variant `group-data-[size=xs]/item:`)
     // unmapped: registry/styles/style-lyra.css:727  underline-offset-4 (no `Tw` method for `underline-offset-4`)
     // unmapped: registry/styles/style-lyra.css:731  group-data-[size=xs]/item:text-xs/relaxed (variant `group-data-[size=xs]/item:`)
-    // unmapped: registry/styles/style-lyra.css:731  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

@@ -715,7 +715,7 @@ pub(crate) fn text_field_classes<A: 'static>(
     let leaf = tw().rounded_px(f32::from(root.paint.radius.nw));
     let own_text = style.input.sizes.get(style.input.sizes.key_for(size)).text;
     let leaf = match (own_text, root.text.size, root.text.line_height) {
-        (None, Some(size), Some(line_height)) => leaf.text_size(size, line_height),
+        (None, Some(size), Some(line_height)) => leaf.text_size(size, line_height.at(size)),
         _ => leaf,
     };
     let leaf = match aria {

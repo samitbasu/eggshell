@@ -72,6 +72,11 @@ impl Transition {
         }
     }
 
+    /// Where the transition started.
+    pub(crate) fn from(&self) -> Progress {
+        self.from
+    }
+
     pub(crate) fn in_flight(&self, now: f64) -> bool {
         self.elapsed(now) < Progress::END
     }

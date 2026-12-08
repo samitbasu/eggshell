@@ -333,6 +333,21 @@ pub fn block_count(source: &str) -> usize {
     parse::parse(source).blocks.len()
 }
 
+/// The text of each top-level block of `source`, one per block that
+/// [`Markdown::block`] builds: what a reader reads in it, without its
+/// Markdown, on one line.
+pub fn block_texts(source: &str) -> Vec<String> {
+    parse::parse(source)
+        .blocks
+        .iter()
+        .map(|block| {
+            let mut text = String::new();
+            block.plain_text(&mut text);
+            text.split_whitespace().collect::<Vec<_>>().join(" ")
+        })
+        .collect()
+}
+
 /// A heading, and the top-level block it is in.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BlockHeading {

@@ -4,6 +4,7 @@
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
+use crate::{Leading};
 
 #[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
@@ -23,6 +24,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(k.radius.lg())
     from(MIRA, 669, "p-2.5")
         .p(2.5)
+    from(MIRA, 669, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 669, "shadow-md")
         .shadow(k.shadow_md)
     from(HOVER_CARD, 34, "z-50")
@@ -46,7 +49,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:669  data-open:fade-in-0 (no `Tw` method for `fade-in-0`)
     // unmapped: registry/styles/style-mira.css:669  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:669  duration-100 (no `Tw` method for `duration-100`)
-    // unmapped: registry/styles/style-mira.css:669  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `hover-card` in `style-mira.css`, dark.
@@ -65,5 +67,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:669  data-open:fade-in-0 (no `Tw` method for `fade-in-0`)
     // unmapped: registry/styles/style-mira.css:669  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:669  duration-100 (no `Tw` method for `duration-100`)
-    // unmapped: registry/styles/style-mira.css:669  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
