@@ -11,7 +11,7 @@ use eggshell_ui::{
     Builder, Chord, Command, CommandState, Commands, Icon, InText, Shell, TextSpec, TextStyle,
     Weight, tw,
 };
-use egui::{Color32, FontFamily, Key, Modifiers, Role, vec2};
+use egui::{Color32, FontFamily, Key, KeyboardShortcut, Modifiers, Role, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, focused_path};
@@ -79,6 +79,8 @@ const SAVE_AS: Chord = chord(
     Key::S,
 );
 
+const HELP_TOO: Chord = chord(Modifiers::NONE, Key::F1);
+
 fn page_commands(app: &App) -> Commands<App> {
     let table = Commands::new()
         .add(
@@ -107,7 +109,8 @@ fn page_commands(app: &App) -> Commands<App> {
         .add(
             Cmd::Help,
             Command::new("Help", |app: &mut App| app.log.push("help"))
-                .shortcut(chord(Modifiers::NONE, Key::H)),
+                .shortcut(chord(Modifiers::NONE, Key::H))
+                .alternate_shortcut(HELP_TOO),
         )
         .add(
             Cmd::Jump,
@@ -346,6 +349,29 @@ fn paste_is_a_press_of_command_v_where_it_fires_in_a_text_field() {
 }
 
 #[test]
+fn an_alternate_shortcut_runs_its_command_too() {
+    let mut d = harness();
+    press(&mut d, Modifiers::NONE, Key::F1);
+    assert_eq!(log(&d), ["help"]);
+    press(&mut d, Modifiers::NONE, Key::H);
+    assert_eq!(log(&d), ["help", "help"]);
+}
+
+#[test]
+fn a_command_shows_only_its_shortcut_and_runs_on_its_alternates() {
+    let d = harness();
+    let table = page_commands(&App::default());
+    let help = table.get(Cmd::Help).expect("Help is in the table");
+    let h = KeyboardShortcut::new(Modifiers::NONE, Key::H);
+    assert_eq!(help.chord(), Some(h));
+    assert_eq!(
+        help.shortcut_text(d.ctx()),
+        Some(d.ctx().format_shortcut(&h))
+    );
+    assert_eq!(help.chords().collect::<Vec<_>>(), [h, HELP_TOO.into()]);
+}
+
+#[test]
 fn a_chord_that_is_not_pressed_exactly_does_not_run() {
     let mut d = harness();
     press(&mut d, Modifiers::NONE, Key::S);
@@ -355,7 +381,6 @@ fn a_chord_that_is_not_pressed_exactly_does_not_run() {
 
 mod claimed {
     use eggshell_ui::web::ClaimedChords;
-    use egui::KeyboardShortcut;
 
     use super::*;
 
@@ -370,6 +395,13 @@ mod claimed {
         assert!(claims(&d, Modifiers::MAC_CMD | Modifiers::COMMAND, Key::S));
         assert!(!claims(&d, Modifiers::COMMAND, Key::G));
         assert!(!claims(&d, Modifiers::COMMAND | Modifiers::SHIFT, Key::S));
+    }
+
+    #[test]
+    fn an_alternate_shortcut_is_claimed() {
+        let d = harness();
+        assert!(claims(&d, Modifiers::NONE, Key::F1));
+        assert!(claims(&d, Modifiers::NONE, Key::H));
     }
 
     #[test]

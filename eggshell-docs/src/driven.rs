@@ -325,6 +325,24 @@ fn the_shortcut_opens_the_search_dialog_listing_the_pages() {
 }
 
 #[test]
+fn cmd_f_and_ctrl_f_open_it_too_and_keep_the_browsers_find_off() {
+    let find = egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::F);
+    let mac_cmd = egui::Modifiers::MAC_CMD | egui::Modifiers::COMMAND;
+    let ctrl = egui::Modifiers::CTRL | egui::Modifiers::COMMAND;
+    for held in [mac_cmd, ctrl] {
+        let mut d = wide();
+        assert!(!d.exists(search_dialog()));
+        assert!(
+            eggshell_ui::web::ClaimedChords::of(d.ctx()).claims(find),
+            "the web build prevents the browser's find"
+        );
+        d.press(egui::KeyboardShortcut::new(held, egui::Key::F));
+        d.frames(4);
+        assert!(d.exists(search_dialog()), "{held:?}");
+    }
+}
+
+#[test]
 fn the_bars_search_button_opens_it_in_every_layout() {
     for size in [vec2(1400.0, 900.0), vec2(1000.0, 800.0), vec2(360.0, 700.0)] {
         let mut d = driver(size);

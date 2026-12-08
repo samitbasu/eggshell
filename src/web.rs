@@ -565,6 +565,27 @@ mod tests {
     }
 
     #[test]
+    fn a_claimed_find_chord_is_claimed_from_cmd_and_ctrl_and_no_other_f() {
+        let claimed = claimed(vec![KeyboardShortcut::new(Modifiers::COMMAND, Key::F)]);
+        let ctrl = [false, true, false, false];
+        for held in [META, ctrl] {
+            let pressed = down("f", "KeyF", held).chord();
+            assert!(
+                pressed.is_some_and(|pressed| claimed.claims(pressed)),
+                "{held:?}"
+            );
+        }
+        let shift_meta = [false, false, true, true];
+        for held in [[false; 4], shift_meta, CTRL_ALT] {
+            let pressed = down("f", "KeyF", held).chord();
+            assert!(
+                pressed.is_some_and(|pressed| !claimed.claims(pressed)),
+                "{held:?}"
+            );
+        }
+    }
+
+    #[test]
     fn cut_copy_and_paste_are_never_claimed() {
         let claimed = claimed(
             [Key::X, Key::C, Key::V]

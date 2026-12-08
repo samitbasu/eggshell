@@ -290,14 +290,16 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     });
 }
 
-fn search_shortcut() -> Chord {
-    const { Chord::new(Modifiers::COMMAND, Key::K).expect("not reserved") }
-}
-
+/// `Cmd+F` as well as shadcn's `Cmd+K`, since a browser's find is what
+/// people reach for, and it cannot find the canvas's text.
 fn commands() -> Commands<State> {
     Commands::new().add(
         Part::Search,
-        Command::new("Search documentation...", State::open_search).shortcut(search_shortcut()),
+        Command::new("Search documentation...", State::open_search)
+            .shortcut(const { Chord::new(Modifiers::COMMAND, Key::K).expect("not reserved") })
+            .alternate_shortcut(
+                const { Chord::new(Modifiers::COMMAND, Key::F).expect("not reserved") },
+            ),
     )
 }
 
