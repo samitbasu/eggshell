@@ -105,16 +105,37 @@ pub struct NodeFrame {
     pub slide: Option<Slide>,
 }
 
+/// Where an overlay is in its entrance or exit in one frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum OverlayStage {
+    /// There, with no motion running.
+    Shown,
+    /// Entering, by a transition that started at `from`:
+    /// [`Progress::START`] for an entrance from closed, more for one that
+    /// reversed an exit.
+    Entering {
+        /// Where the entrance started.
+        from: Progress,
+    },
+    /// Leaving.
+    Exiting,
+}
+
 /// One floating or modal overlay as one frame placed it, for the checks that
 /// judge placement ([`OffScreen`](ViolationKind::OffScreen),
-/// [`Reflip`](ViolationKind::Reflip)). Overlays whose anchor cannot be seen
-/// are not drawn and are not recorded.
+/// [`Reflip`](ViolationKind::Reflip)) and for [`gaps`](Timeline::gaps).
+/// Overlays whose anchor cannot be seen are not drawn and are not recorded.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OverlayFrame {
     /// The overlay root's egui id: the id of its [`NodeFrame`].
     pub id: Id,
     /// The overlay root's readable key path.
     pub path: String,
+    /// The identified nodes of the overlay, its root first; not those of the
+    /// overlays declared in it.
+    pub nodes: Vec<Id>,
+    /// Where it is in its entrance or exit.
+    pub stage: OverlayStage,
     /// The part of the window the overlay may be in.
     pub bounds: Rect,
     /// The anchor's rect.
@@ -136,6 +157,13 @@ pub(crate) struct RecordedPass {
     /// The identified nodes the pass left out because they were outside the
     /// viewport of a scroll container. Not painting them is not a gap.
     pub(crate) culled: Vec<Id>,
+    /// The identified nodes of the overlays the pass did not draw because
+    /// their anchor was `Detached`: clipped away by its containers or outside
+    /// the window (`docs/overlays.md` section 8). Not painting them is not a
+    /// gap.
+    pub(crate) detached: Vec<Id>,
+    /// The overlays whose exit finished in the pass.
+    pub(crate) exited: Vec<Id>,
     pub(crate) overlays: Vec<OverlayFrame>,
 }
 
@@ -173,6 +201,8 @@ pub(crate) fn store(ctx: &Context, recorded: RecordedPass) {
                 last.nodes.extend(recorded.nodes);
                 last.laid_out.extend(recorded.laid_out);
                 last.culled.extend(recorded.culled);
+                last.detached.extend(recorded.detached);
+                last.exited.extend(recorded.exited);
                 last.overlays.extend(recorded.overlays);
             }
             _ => history.passes.push(recorded),
@@ -401,6 +431,10 @@ pub struct Timeline {
     frames: Vec<Vec<NodeFrame>>,
     /// Per frame, the nodes left out as outside a viewport.
     culled: Vec<HashSet<Id>>,
+    /// Per frame, the nodes of the overlays left out as detached.
+    detached: Vec<HashSet<Id>>,
+    /// Per frame, the overlays whose exit finished.
+    exited: Vec<HashSet<Id>>,
     /// Per frame, the overlays that were placed.
     overlays: Vec<Vec<OverlayFrame>>,
     max_step: Points,
@@ -454,13 +488,24 @@ impl Timeline {
                 .map(|history| history.passes)
                 .unwrap_or_default()
         });
-        let culled = passes
-            .iter()
-            .map(|pass| pass.culled.iter().copied().collect())
-            .collect();
+        Self::from_passes(passes)
+    }
+
+    fn from_passes(passes: Vec<RecordedPass>) -> Self {
+        let sets = |of: fn(&RecordedPass) -> &[Id]| -> Vec<HashSet<Id>> {
+            passes
+                .iter()
+                .map(|pass| of(pass).iter().copied().collect())
+                .collect()
+        };
+        let culled = sets(|pass| &pass.culled);
+        let detached = sets(|pass| &pass.detached);
+        let exited = sets(|pass| &pass.exited);
         let overlays = passes.iter().map(|pass| pass.overlays.clone()).collect();
         Self {
             culled,
+            detached,
+            exited,
             overlays,
             ..Self::from_frames(passes.into_iter().map(|pass| pass.nodes).collect())
         }
@@ -469,6 +514,8 @@ impl Timeline {
     fn from_frames(frames: Vec<Vec<NodeFrame>>) -> Self {
         Self {
             culled: vec![HashSet::new(); frames.len()],
+            detached: vec![HashSet::new(); frames.len()],
+            exited: vec![HashSet::new(); frames.len()],
             overlays: vec![Vec::new(); frames.len()],
             frames,
             max_step: Points::new(40.0),
@@ -716,10 +763,18 @@ impl Timeline {
         found
     }
 
-    /// Nodes absent for exactly one frame, unless the frame left them out as
-    /// outside a scroll container's viewport, and nodes whose opacity differs
+    /// Nodes absent for exactly one frame, and nodes whose opacity differs
     /// from both neighbouring frames, which agree with each other, by more
     /// than [`max_opacity_blip`](Self::max_opacity_blip).
+    ///
+    /// An absence is not a gap when the frame recorded why the node was left
+    /// out:
+    /// - it was outside a scroll container's viewport;
+    /// - it is in an overlay whose anchor was `Detached`, clipped away or
+    ///   outside the window, which `docs/overlays.md` section 8 hides for as
+    ///   long as it lasts;
+    /// - it is in an overlay that was exiting in the frame before, finished
+    ///   its exit in this one, and enters again from closed in the next.
     pub fn gaps(&self) -> Vec<Violation> {
         let step = f32::from(self.max_opacity_step);
         let by_id = self.by_id();
@@ -729,9 +784,7 @@ impl Timeline {
             for (id, before) in prev {
                 let Some(after) = next.get(id) else { continue };
                 let kind = match now.get(id) {
-                    None if self.culled.get(k).is_some_and(|culled| culled.contains(id)) => {
-                        continue;
-                    }
+                    None if self.left_out(k, *id) || self.entered_again(k, *id) => continue,
                     None => ViolationKind::Gap,
                     Some(during) => {
                         let (a, d, z) = (
@@ -760,6 +813,39 @@ impl Timeline {
         }
         found.sort_by(|a, b| (a.frame, &a.path).cmp(&(b.frame, &b.path)));
         found
+    }
+
+    fn left_out(&self, frame: usize, id: Id) -> bool {
+        [&self.culled, &self.detached]
+            .into_iter()
+            .any(|sets| sets.get(frame).is_some_and(|set| set.contains(&id)))
+    }
+
+    /// Whether the node `id`, absent in `frame`, is in an overlay whose exit
+    /// finished there after running in the frame before, and which enters
+    /// from closed in the frame after.
+    fn entered_again(&self, frame: usize, id: Id) -> bool {
+        let holding = |at: usize| {
+            self.overlays
+                .get(at)?
+                .iter()
+                .find(|overlay| overlay.nodes.contains(&id))
+        };
+        let (Some(before), Some(after)) =
+            (frame.checked_sub(1).and_then(holding), holding(frame + 1))
+        else {
+            return false;
+        };
+        before.id == after.id
+            && before.stage == OverlayStage::Exiting
+            && self
+                .exited
+                .get(frame)
+                .is_some_and(|exited| exited.contains(&before.id))
+            && after.stage
+                == (OverlayStage::Entering {
+                    from: Progress::START,
+                })
     }
 
     /// Ids painted more than once in a frame.
@@ -1067,6 +1153,8 @@ mod tests {
         let overlay = OverlayFrame {
             id: Id::NULL,
             path: "/menu".to_owned(),
+            nodes: vec![Id::NULL],
+            stage: OverlayStage::Shown,
             bounds: WINDOW,
             anchor: Rect::from_min_size(egui::pos2(anchor_x, 100.0), Vec2::splat(20.0)),
             natural: rect.size(),
@@ -1189,5 +1277,114 @@ mod tests {
     fn a_slide_that_advances_is_on_its_path() {
         Timeline::from_frames(vec![frame(0.0), frame(0.5), frame(1.0), frame(1.0)])
             .assert_slides_stay_on_path();
+    }
+
+    fn popover_node() -> NodeFrame {
+        let rect = Rect::from_min_size(egui::pos2(20.0, 20.0), Vec2::splat(40.0));
+        NodeFrame {
+            id: Id::NULL.with("popover"),
+            path: "/popover".to_owned(),
+            layout_rect: rect,
+            painted_rect: rect,
+            ancestors: Vec2::ZERO,
+            scrolled: Vec2::ZERO,
+            opacity: Opacity::new(1.0),
+            motion: Motion::Presents,
+            slide: None,
+        }
+    }
+
+    /// A pass that draws the popover at `stage`.
+    fn drawn(stage: OverlayStage) -> RecordedPass {
+        let node = popover_node();
+        RecordedPass {
+            overlays: vec![OverlayFrame {
+                id: node.id,
+                path: node.path.clone(),
+                nodes: vec![node.id],
+                stage,
+                bounds: WINDOW,
+                anchor: Rect::from_min_size(egui::pos2(20.0, 0.0), Vec2::splat(20.0)),
+                natural: node.layout_rect.size(),
+                side: Some(Side::Bottom),
+            }],
+            nodes: vec![node],
+            ..RecordedPass::default()
+        }
+    }
+
+    fn gap_frames(passes: Vec<RecordedPass>) -> Vec<usize> {
+        Timeline::from_passes(passes)
+            .gaps()
+            .into_iter()
+            .filter(|violation| violation.kind == ViolationKind::Gap)
+            .map(|violation| violation.frame)
+            .collect()
+    }
+
+    #[test]
+    fn an_overlay_left_out_while_its_anchor_is_detached_is_not_a_gap() {
+        let detached = RecordedPass {
+            detached: vec![popover_node().id],
+            ..RecordedPass::default()
+        };
+        let passes = vec![
+            drawn(OverlayStage::Shown),
+            detached,
+            drawn(OverlayStage::Shown),
+        ];
+        assert_eq!(gap_frames(passes), Vec::<usize>::new());
+    }
+
+    #[test]
+    fn an_overlay_missing_while_its_anchor_is_attached_is_a_gap() {
+        let passes = vec![
+            drawn(OverlayStage::Shown),
+            RecordedPass::default(),
+            drawn(OverlayStage::Shown),
+        ];
+        assert_eq!(gap_frames(passes), [1]);
+    }
+
+    fn exited() -> RecordedPass {
+        RecordedPass {
+            exited: vec![popover_node().id],
+            ..RecordedPass::default()
+        }
+    }
+
+    const FROM_CLOSED: OverlayStage = OverlayStage::Entering {
+        from: Progress::START,
+    };
+
+    #[test]
+    fn an_overlay_that_finishes_its_exit_and_enters_again_is_not_a_gap() {
+        let passes = vec![drawn(OverlayStage::Exiting), exited(), drawn(FROM_CLOSED)];
+        assert_eq!(gap_frames(passes), Vec::<usize>::new());
+    }
+
+    #[test]
+    fn an_overlay_missing_with_no_exit_recorded_is_a_gap() {
+        let passes = vec![
+            drawn(OverlayStage::Exiting),
+            RecordedPass::default(),
+            drawn(FROM_CLOSED),
+        ];
+        assert_eq!(gap_frames(passes), [1]);
+    }
+
+    #[test]
+    fn an_overlay_missing_before_an_exit_ran_is_a_gap() {
+        let passes = vec![drawn(OverlayStage::Shown), exited(), drawn(FROM_CLOSED)];
+        assert_eq!(gap_frames(passes), [1]);
+    }
+
+    #[test]
+    fn an_overlay_that_comes_back_mid_fade_is_a_gap() {
+        let midway = OverlayStage::Entering {
+            from: Progress::new(0.6),
+        };
+        let passes = vec![drawn(OverlayStage::Exiting), exited(), drawn(midway)];
+        assert_eq!(gap_frames(passes), [1]);
     }
 }
