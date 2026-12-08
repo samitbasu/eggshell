@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::owned::input;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Opacity};
+use crate::{Aria, Leading, Opacity};
 
 #[cfg(debug_assertions)]
 const INPUT: &str = "registry/bases/radix/ui/input.tsx";
@@ -40,6 +40,8 @@ static ROOT_1_LIGHT: Table = rule_table! {
         .text_step(k.text.sm)
     from(MIRA, 678, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 678, "md:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -72,6 +74,8 @@ static ROOT_1_DARK: Table = rule_table! {
         .text_step(k.text.sm)
     from(MIRA, 678, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 678, "md:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -119,7 +123,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:678  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:h-6 (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:text-xs/relaxed (variant `file:`)
-    // unmapped: registry/styles/style-mira.css:678  md:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `input` in `style-mira.css`, dark.
@@ -137,5 +140,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:678  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:h-6 (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:text-xs/relaxed (variant `file:`)
-    // unmapped: registry/styles/style-mira.css:678  md:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

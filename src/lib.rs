@@ -462,8 +462,8 @@ pub use shell::{Shell, ShellExt};
 pub use sizing::Width;
 pub use spans::{Span, Spans};
 pub use text::{
-    Face, Faces, FontStyle, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec, TextStyle,
-    Tracking, Weight, WhiteSpace,
+    Face, Faces, FontStyle, Leading, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec,
+    TextStyle, Tracking, Weight, WhiteSpace,
 };
 #[doc(hidden)]
 pub use transition::{cycle, tracked_layout_nodes};
