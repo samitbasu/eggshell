@@ -306,3 +306,95 @@ fn a_controls_tooltip_opens_over_it_and_not_in_the_row_beside_it() {
         .frames(37);
     assert!(open(&d), "its tooltip opens over it");
 }
+
+/// The gallery as the example shows it: on the page's scroll container.
+fn on_page(b: &mut eggshell_ui::Builder<'_, '_, State>, state: &State) {
+    common::page(b, |b| view(b, state));
+}
+
+/// A finger held on the gallery's plain text selects the word under it, as
+/// on any page: on a phone, through the events eframe web sends.
+#[test]
+fn a_long_press_on_the_gallerys_text_selects_a_word() {
+    use egui::{Event, OutputCommand, Pos2, TouchDeviceId, TouchId, TouchPhase};
+    for (window, text) in [
+        (vec2(390.0, 844.0), "Section"),
+        (vec2(390.0, 844.0), "widget::TextEdit"),
+        (WINDOW, "widget::TextEdit"),
+        (WINDOW, "Some text"),
+        (WINDOW, "Grows with its content, up to a cap"),
+    ] {
+        let mut d = support::prepared_driver(
+            window,
+            controls_gallery::base_text(),
+            State::default(),
+            on_page,
+            prepare,
+        )
+        .build();
+        d.frames(4);
+        let at = {
+            let painted = d.painted();
+            let painted = painted.expect(text);
+            let rect = painted.rect();
+            Pos2::new(rect.left() + 8.0, rect.top() + 8.0)
+        };
+        let touch = |phase| Event::Touch {
+            device_id: TouchDeviceId(0),
+            id: TouchId(0),
+            phase,
+            pos: at,
+            force: None,
+        };
+        let button = |pressed| Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        let h = d.harness_mut();
+        // `pointerdown` runs a frame of its own, then `touchstart` presses
+        // again, and a resting finger still reports small moves.
+        h.input_mut().events.push(button(true));
+        h.step();
+        h.input_mut()
+            .events
+            .extend([button(true), touch(TouchPhase::Start)]);
+        h.step();
+        for frame in 0..60 {
+            if frame % 10 == 5 {
+                let jitter = at + egui::vec2(1.0, 1.0);
+                h.input_mut().events.extend([
+                    Event::PointerMoved(jitter),
+                    Event::Touch {
+                        device_id: TouchDeviceId(0),
+                        id: TouchId(0),
+                        phase: TouchPhase::Move,
+                        pos: jitter,
+                        force: None,
+                    },
+                ]);
+            }
+            h.step();
+        }
+        h.input_mut()
+            .events
+            .extend([button(false), Event::PointerGone, touch(TouchPhase::End)]);
+        let mut settled = Vec::new();
+        for _ in 0..4 {
+            h.step();
+            settled.extend(
+                h.output()
+                    .platform_output
+                    .commands
+                    .iter()
+                    .filter_map(|command| match command {
+                        OutputCommand::TextSelectionSettled(text) => Some(text.clone()),
+                        _ => None,
+                    }),
+            );
+        }
+        let word = text.split([':', ' ']).next().unwrap_or(text).to_owned();
+        assert_eq!(settled, [word], "{text} in a {window:?} window");
+    }
+}
