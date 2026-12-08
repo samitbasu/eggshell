@@ -819,3 +819,88 @@ fn a_sliver_of_a_row_at_the_top_is_not_the_first_visible_row() {
     );
     assert_eq!(d.shell().first_visible_row(list_id(&d)), Some(25));
 }
+
+/// The offset that puts `row` where `align` asks, given every row's real
+/// height, clamped to the content.
+fn aligned_offset(app: &App, row: u32, align: Option<Align>, from: f32) -> f32 {
+    let height = |at: u32| app.height_of(Row(at), app.width);
+    let top: f32 = (0..row).map(height).sum();
+    let bottom = top + height(row);
+    let total: f32 = (0..app.rows.len() as u32).map(height).sum();
+    let wanted = match align {
+        Some(align) => {
+            let at = align.to_factor();
+            top + (bottom - top) * at - VIEWPORT * at
+        }
+        None if top < from => top,
+        None if bottom > from + VIEWPORT => bottom - VIEWPORT,
+        None => from,
+    };
+    wanted.clamp(0.0, (total - VIEWPORT).max(0.0))
+}
+
+/// Asks for `row` with `align`, and says how it missed if, once the rows are
+/// measured, the list does not sit where the real heights put the row.
+fn missed(mut d: Driver<App>, row: u32, align: Option<Align>, case: &str) -> Option<String> {
+    let from = viewport(&d).offset().y;
+    d.shell().scroll_to_row(list_id(&d), Row(row), align);
+    d.frames(1);
+    run_while_repainting(&mut d, 30);
+    let want = aligned_offset(d.app(), row, align, from);
+    let got = viewport(&d).offset().y;
+    ((got - want).abs() >= 1.0)
+        .then(|| format!("{case}: row {row} {align:?} lands at offset {got}, wants {want}"))
+}
+
+const ALIGNS: [Option<Align>; 4] = [
+    Some(Align::Min),
+    Some(Align::Center),
+    Some(Align::Max),
+    None,
+];
+
+#[test]
+fn scroll_to_a_row_near_the_end_lands_where_the_measured_heights_put_it() {
+    // (estimate, real height): rows taller, then shorter, than estimated.
+    let mut misses = Vec::new();
+    for (estimate, real) in [(20.0, 40.0), (60.0, 20.0)] {
+        for row in [30, 38, 42, 45, 49] {
+            for align in ALIGNS {
+                let mut app = App::new(50, VList::estimated(estimate), Rows::Tall(real));
+                for at in (0..50).step_by(3) {
+                    app.tall.insert(Row(at), real * 1.5);
+                }
+                misses.extend(missed(
+                    harness_of(app),
+                    row,
+                    align,
+                    &format!("estimate {estimate}, real {real}"),
+                ));
+            }
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("\n"));
+}
+
+#[test]
+fn scroll_back_from_the_end_lands_where_the_measured_heights_put_it() {
+    let mut misses = Vec::new();
+    for (estimate, real) in [(20.0, 40.0), (60.0, 20.0)] {
+        for row in [1, 5, 20] {
+            for align in ALIGNS {
+                let mut app = App::new(200, VList::estimated(estimate), Rows::Tall(real));
+                app.start_at_end = true;
+                for at in (0..200).step_by(3) {
+                    app.tall.insert(Row(at), real * 1.5);
+                }
+                misses.extend(missed(
+                    harness_of(app),
+                    row,
+                    align,
+                    &format!("from the end, estimate {estimate}, real {real}"),
+                ));
+            }
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("\n"));
+}

@@ -1059,6 +1059,9 @@ pub(crate) struct View {
     /// The row a [`Shell::scroll_to_row`] asked for this frame, which the list keeps in
     /// place while it measures the rows around it.
     target: Option<Anchor>,
+    /// That request, asked again while the rows it was placed by are measured
+    /// for the first time.
+    request: Option<ScrollTo>,
 }
 
 /// The row a list keeps where it is on the screen while it measures the
@@ -1178,6 +1181,7 @@ impl<'f, A> ListRun<'f, A> {
             viewport,
             content: node.extent.y,
             target: None,
+            request: None,
         };
         let shell = Shell::new(ctx, &self.plan.kept);
         self.navigate(ctx, &view);
@@ -1219,6 +1223,7 @@ impl<'f, A> ListRun<'f, A> {
                 None => 0.0,
             };
             view.target = Some(Anchor { at, own });
+            view.request = Some(request);
         }
         view
     }
@@ -1423,6 +1428,7 @@ impl<'f, A> ListRun<'f, A> {
             scroll: self.scroll,
             built,
             anchor,
+            request: view.request,
             column_top,
             end: view.at_end().then_some(view.offset),
             offset: view.offset,
@@ -1455,6 +1461,7 @@ pub(crate) struct Laid {
     scroll: NodeId,
     built: Vec<Built>,
     anchor: Anchor,
+    request: Option<ScrollTo>,
     /// Where the column of visible rows was placed, if any were built.
     column_top: Option<f32>,
     /// The offset, if the content was scrolled to its end.
@@ -1476,6 +1483,7 @@ impl Laid {
             scroll,
             built,
             anchor,
+            request,
             column_top,
             end,
             offset,
@@ -1487,10 +1495,14 @@ impl Laid {
         let mut top = column_top.unwrap_or(0.0);
         let mut rows_kept = Vec::with_capacity(built.len());
         let mut heights = Vec::with_capacity(built.len());
+        let mut differ = Vec::new();
         for row in &built {
             let height = tree.layout(row.node).size.height;
             let used = plan.tops.height(row.at);
-            changed |= (height - used).abs() > SAME;
+            if (height - used).abs() > SAME {
+                changed = true;
+                differ.push(row.key);
+            }
             if row.flow == Flow::Column {
                 if row.at < anchor.at {
                     moved += height - used;
@@ -1542,6 +1554,9 @@ impl Laid {
         } = plan;
         kept.with(|kept| {
             let state = kept.lists.0.entry(list).or_default();
+            // A request was placed, and clamped, by estimated heights: it is
+            // asked again until a frame measures no new row off its estimate.
+            let estimated = differ.iter().any(|key| !state.heights.contains_key(key));
             if let RowHeights::Measured { .. } = rows {
                 state.heights.extend(heights);
             }
@@ -1553,6 +1568,9 @@ impl Laid {
             state.hold = end.map(|offset| Hold::End { offset }).or(first);
             let intended = offset + moved;
             state.owed = intended - clamp(intended, 0.0, limit);
+            if estimated && let Some(request) = request {
+                kept.scrolls.rows.entry(list).or_insert(request);
+            }
         });
     }
 }
