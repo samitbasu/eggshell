@@ -92,7 +92,7 @@ macro_rules! text_table {
         uppercase, "`uppercase`.", Uppercase, |t| t.case = Some(TextCase::Upper);
         capitalize, "`capitalize`.", Capitalize, |t| t.case = Some(TextCase::Capitalize);
         normal_case, "`normal-case`.", NormalCase, |t| t.case = Some(TextCase::Normal);
-        select_text, "`select-text`: selectable even inside a node that senses the pointer.", SelectText, |t| t.select = Some(UserSelect::Text);
+        select_text, "`select-text`: selectable even inside a node that takes clicks or drags.", SelectText, |t| t.select = Some(UserSelect::Text);
         select_none, "`select-none`.", SelectNone, |t| t.select = Some(UserSelect::None);
         leading_none, "`leading-none`: a line as tall as the text's size.", LeadingNone, |t| t.leading = Some(Leading::None.ratio());
         leading_tight, "`leading-tight`: lines 1.25 times the size.", LeadingTight, |t| t.leading = Some(Leading::Tight.ratio());
