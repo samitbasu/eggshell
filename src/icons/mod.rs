@@ -22,6 +22,10 @@ pub const CLOSE: ImageSource<'static> = include_image!("lucide/x.svg");
 pub const CHECK: ImageSource<'static> = include_image!("lucide/check.svg");
 /// Lucide `copy`: two overlapping sheets, for an action that copies.
 pub const COPY: ImageSource<'static> = include_image!("lucide/copy.svg");
+/// Lucide `arrow-right`, for an item that goes to a page.
+pub const ARROW_RIGHT: ImageSource<'static> = include_image!("lucide/arrow-right.svg");
+/// Lucide `corner-down-left`: the Enter key.
+pub const CORNER_DOWN_LEFT: ImageSource<'static> = include_image!("lucide/corner-down-left.svg");
 /// TODO(prose): lucide `chevron-down`.
 pub const CHEVRON_DOWN: ImageSource<'static> = include_image!("lucide/chevron-down.svg");
 /// TODO(prose): lucide `chevron-up`.

@@ -117,6 +117,8 @@ enum Shape<A> {
     },
 }
 
+type Footer<'f, A> = Box<dyn FnOnce(&mut Scope<'_, 'f, A>) + 'f>;
+
 /// TODO(prose): a command list, started with [`Ext::command_list`] or [`Ext::command_dialog`] and finished with [`items`](Self::items).
 ///
 /// Its shared options come from [`Configure`], [`Interactive`] and
@@ -130,6 +132,7 @@ pub struct List<'s, 'b, 'f, A> {
     key: Id,
     shape: Shape<A>,
     options: Options<'f, A>,
+    footer: Option<Footer<'f, A>>,
 }
 
 /// What a command list, a combobox and an autosuggest all take.
@@ -263,6 +266,13 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
         self
     }
 
+    /// A bar under a command dialog's list, as shadcn's docs search shows
+    /// the key that picks. An inline list ignores it.
+    pub fn footer(mut self, body: impl FnOnce(&mut Scope<'_, 'f, A>) + 'f) -> Self {
+        self.footer = Some(Box::new(body));
+        self
+    }
+
     /// TODO(prose): adds the list, whose items `items` gives, in groups.
     pub fn items(self, items: impl FnOnce(&mut Items<A>)) {
         let Self {
@@ -270,6 +280,7 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
             key,
             shape,
             options,
+            footer,
         } = self;
         let mut given = Items::new(b);
         items(&mut given);
@@ -297,6 +308,9 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
                         let classes = s.part(Part::Dialog, &[], tw());
                         s.div_id(Node::Box, classes, |s| {
                             list::show(s, key, given, options, ListOptions::palette(Some(close)));
+                            if let Some(footer) = footer {
+                                footer(s);
+                            }
                         });
                     });
             }
@@ -311,6 +325,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             b: self,
             shape: Shape::Inline,
             options: Options::default(),
+            footer: None,
         }
     }
 
@@ -330,6 +345,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
                 on_dismiss: None,
             },
             options: Options::default(),
+            footer: None,
         }
     }
 

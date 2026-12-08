@@ -2,7 +2,9 @@
 //! list: spaced as the whole document is, its headings found by block, and
 //! its heading links passed to `on_link`.
 
-use eggshell_ui::owned::markdown::{BlockHeading, Level, block_count, headings_by_block};
+use eggshell_ui::owned::markdown::{
+    BlockHeading, Level, block_count, block_texts, headings_by_block,
+};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, tw};
@@ -97,6 +99,29 @@ fn headings_are_found_with_the_top_level_block_they_are_in() {
         ]
     );
     assert_eq!(block_count(SOURCE), 10);
+}
+
+#[test]
+fn each_blocks_text_is_what_a_reader_reads_in_it() {
+    assert_eq!(
+        block_texts(SOURCE),
+        [
+            "First",
+            "Lorem ipsum, see the second.",
+            "Second",
+            "Third",
+            "Dolor sit amet.",
+            "one two",
+            "Quoted quoted text",
+            "",
+            "After the rule",
+            "code",
+        ]
+    );
+    assert_eq!(
+        block_texts("| a | b |\n|---|---|\n| `c` | d |\n\n![alt text](x.png)\n\n<div>html</div>\n"),
+        ["a b c d", "alt text", ""]
+    );
 }
 
 #[test]
