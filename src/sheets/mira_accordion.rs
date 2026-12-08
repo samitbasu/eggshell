@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::owned::accordion;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const ACCORDION: &str = "registry/bases/radix/ui/accordion.tsx";
@@ -49,6 +49,8 @@ static TRIGGER_1: Table = rule_table! {
         .p(2.0)
     from(MIRA, 12, "text-left")
         .text_left()
+    from(MIRA, 12, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 12, "font-medium")
         .font_medium()
     from(MIRA, 12, "hover:underline")
@@ -93,6 +95,8 @@ static TRIGGER_ICON_1: Table = rule_table! {
 static CONTENT_1: Table = rule_table! {
     from(MIRA, 16, "px-2")
         .px(2.0)
+    from(MIRA, 16, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };
@@ -119,10 +123,8 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_p:not(:last-child)]:mb-4 (variant `[&_p:not(:last-child)]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  h-(--radix-accordion-content-height) (no `Tw` method for `h-(--radix-accordion-content-height)`)
-    // unmapped: registry/styles/style-mira.css:12  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:16  data-closed:animate-accordion-up (no `Tw` method for `animate-accordion-up`)
     // unmapped: registry/styles/style-mira.css:16  data-open:animate-accordion-down (no `Tw` method for `animate-accordion-down`)
-    // unmapped: registry/styles/style-mira.css:16  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:8  not-last:border-b (variant `not-last:`)
 }
 
@@ -141,9 +143,7 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_p:not(:last-child)]:mb-4 (variant `[&_p:not(:last-child)]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  h-(--radix-accordion-content-height) (no `Tw` method for `h-(--radix-accordion-content-height)`)
-    // unmapped: registry/styles/style-mira.css:12  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:16  data-closed:animate-accordion-up (no `Tw` method for `animate-accordion-up`)
     // unmapped: registry/styles/style-mira.css:16  data-open:animate-accordion-down (no `Tw` method for `animate-accordion-down`)
-    // unmapped: registry/styles/style-mira.css:16  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:8  not-last:border-b (variant `not-last:`)
 }

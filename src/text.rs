@@ -48,6 +48,62 @@ impl TextSpec {
     }
 }
 
+/// A line height as a multiple of the size, as Tailwind's `leading-none`
+/// to `leading-loose` name them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Leading {
+    /// `leading-none`: a line as tall as the size.
+    None,
+    /// `leading-tight`: 1.25 times the size.
+    Tight,
+    /// `leading-snug`: 1.375 times the size.
+    Snug,
+    /// `leading-normal`: 1.5 times the size.
+    Normal,
+    /// `leading-relaxed`: 1.625 times the size.
+    Relaxed,
+    /// `leading-loose`: twice the size.
+    Loose,
+}
+
+impl Leading {
+    /// The line height over the size.
+    #[must_use]
+    pub fn ratio(self) -> f32 {
+        match self {
+            Self::None => 1.0,
+            Self::Tight => 1.25,
+            Self::Snug => 1.375,
+            Self::Normal => 1.5,
+            Self::Relaxed => 1.625,
+            Self::Loose => 2.0,
+        }
+    }
+}
+
+/// A node's own line height: in points, or as a multiple of whatever size
+/// the text ends up, as CSS's unitless `line-height`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum LineHeight {
+    Points(f32),
+    Ratio(f32),
+}
+
+impl LineHeight {
+    pub(crate) fn at(self, size: f32) -> f32 {
+        match self {
+            Self::Points(points) => points,
+            Self::Ratio(ratio) => ratio * size,
+        }
+    }
+
+    pub(crate) fn value(self) -> f32 {
+        match self {
+            Self::Points(v) | Self::Ratio(v) => v,
+        }
+    }
+}
+
 /// A font weight, as Tailwind's `font-normal`, `font-medium`,
 /// `font-semibold` and `font-bold` name them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -525,7 +581,7 @@ impl TextStyle {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TextClasses {
     pub(crate) size: Option<f32>,
-    pub(crate) line_height: Option<f32>,
+    pub(crate) line_height: Option<LineHeight>,
     /// Line height as a multiple of the size, Tailwind's `leading-*`: it
     /// wins over `line_height`, as `leading-*` follows `text-*` in
     /// Tailwind's order.
@@ -574,7 +630,7 @@ impl TextClasses {
                 line_height: self
                     .leading
                     .map(|leading| leading * size)
-                    .or(self.line_height)
+                    .or(self.line_height.map(|line| line.at(size)))
                     .unwrap_or(inherited.spec.line_height),
                 family: self
                     .family

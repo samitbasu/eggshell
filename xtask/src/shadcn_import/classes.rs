@@ -433,6 +433,14 @@ pub fn text_size(utility: &str) -> Option<(f32, f32)> {
     })
 }
 
+/// A text step with its line height, `text-xs/relaxed`, as the two classes
+/// it stands for: `text-xs` and `leading-relaxed`.
+pub fn text_leading(utility: &str) -> Option<(&str, String)> {
+    let (size, leading) = utility.split_once('/')?;
+    text_step(size)?;
+    Some((size, format!("leading-{leading}")))
+}
+
 /// An arbitrary text size in rem, `text-[0.625rem]`, spelled in points as
 /// `Tw` documents it: `text-[10px]`.
 fn text_px(utility: &str) -> Option<String> {
@@ -529,6 +537,15 @@ impl Classifier<'_> {
         }
         if let Some(px) = text_px(utility) {
             return self.utility(&px);
+        }
+        if let Some((size, leading)) = text_leading(utility)
+            && let Fate::Token { value, .. } = self.utility(size)
+            && let Fate::Tw { call } = self.utility(&leading)
+        {
+            return Fate::Token {
+                value: format!("{value} {call}"),
+                paint: None,
+            };
         }
         for (prefix, what) in [
             ("bg-", "fill"),
@@ -718,5 +735,46 @@ mod tests {
             }
         ));
         assert!(matches!(c.classify("cn-button"), Fate::Marker));
+        assert!(
+            matches!(
+                c.classify("text-xs/relaxed"),
+                Fate::Gap {
+                    gap: Gap::NoTwMethod,
+                    ..
+                }
+            ),
+            "no `leading-relaxed` in this table"
+        );
+    }
+
+    #[test]
+    fn a_text_step_with_a_leading_is_its_size_token_and_the_leading_call() {
+        let tw = TwTable::read(&[
+            "    /// `leading-relaxed`: lines 1.625 times the size.\n    \
+             pub fn leading_relaxed(self) -> Self {\n"
+                .to_owned(),
+        ]);
+        let tokens: BTreeSet<String> = ["muted"].map(str::to_owned).into();
+        let c = Classifier {
+            tw: &tw,
+            tokens: &tokens,
+            radius: Radius { base: 10.0 },
+        };
+        assert_eq!(
+            text_leading("text-xs/relaxed"),
+            Some(("text-xs", "leading-relaxed".to_owned()))
+        );
+        assert_eq!(text_leading("text-muted/50"), None);
+        assert_eq!(
+            c.classify("text-xs/relaxed"),
+            Fate::Token {
+                value: "text 12/16 .leading_relaxed()".into(),
+                paint: None
+            }
+        );
+        assert!(matches!(
+            c.classify("text-muted/50"),
+            Fate::Token { paint: Some(_), .. }
+        ));
     }
 }

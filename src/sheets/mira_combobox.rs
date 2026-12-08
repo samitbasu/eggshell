@@ -7,7 +7,7 @@ use egui::Shadow;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
@@ -230,6 +230,8 @@ static ITEM_1: Table = rule_table! {
         .px(2.0)
     from(MIRA, 309, "py-1")
         .py(1.0)
+    from(MIRA, 309, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 309, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::glyph(), |t| t.size(3.5))
     from(COMBOBOX, 162, "relative")
@@ -300,6 +302,8 @@ static EMPTY_1: Table = rule_table! {
         .py(2.0)
     from(MIRA, 321, "text-center")
         .text_center()
+    from(MIRA, 321, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 321, "group-data-empty/combobox-content:flex")
         .flex()
 };
@@ -352,8 +356,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:301  data-[side=inline-end]:slide-in-from-left-2 (no `Tw` method for `slide-in-from-left-2`)
     // unmapped: registry/styles/style-mira.css:301  data-[side=inline-start]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
     // unmapped: registry/styles/style-mira.css:309  not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:309  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:321  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:325  max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] (arbitrary value `max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))]`)
     // unmapped: registry/styles/style-mira.css:325  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/styles/style-mira.css:325  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)
@@ -407,8 +409,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:301  data-[side=inline-end]:slide-in-from-left-2 (no `Tw` method for `slide-in-from-left-2`)
     // unmapped: registry/styles/style-mira.css:301  data-[side=inline-start]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
     // unmapped: registry/styles/style-mira.css:309  not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:309  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:321  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:325  max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] (arbitrary value `max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))]`)
     // unmapped: registry/styles/style-mira.css:325  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/styles/style-mira.css:325  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)

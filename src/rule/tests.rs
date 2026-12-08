@@ -83,6 +83,12 @@ impl Sample for Reserve {
     }
 }
 
+impl Sample for Leading {
+    fn sample() -> Self {
+        Leading::Snug
+    }
+}
+
 impl Sample for FontFamily {
     fn sample() -> Self {
         FontFamily::Monospace
@@ -362,7 +368,6 @@ fn ops_compute_from_their_values() {
     assert_eq!(get(k::points(3.5)), k.points(3.5));
     assert_eq!(get(k::text.sm.size()), k.text.sm.size);
     assert_eq!(get(k::text.sm.line_height()), k.text.sm.line_height);
-    assert_eq!(k::text.xs.relaxed().get(&k), k.text.xs.relaxed());
     assert_eq!(get(k::focus.width), k.focus().width);
     assert_eq!(k::focus.color.get(&k), k.focus().color);
     let faded = crate::contract::Colors {
@@ -539,7 +544,7 @@ static OPS: Table = crate::rule::rule_table! {
         .ring(k.focus().width, k.focus().color)
         .h(k.text.sm.line_height().add(2.0).sub(k.points(1.0)))
         .w(k.text.sm.size().mul(2.0).div(k.control_height))
-        .text_step(k.text.sm.relaxed())
+        .text_step(k.text.sm)
 };
 
 /// [`OPS`], recorded.
@@ -550,7 +555,7 @@ fn ops() -> Rule {
             .ring(&k::focus.width, &k::focus.color)
             .h(k::text.sm.line_height().add(2.0).sub(k::points(1.0)))
             .w(k::text.sm.size().mul(2.0).div(k::control_height))
-            .text_step(k::text.sm.relaxed())
+            .text_step(k::text.sm)
     })
 }
 
@@ -690,13 +695,7 @@ fn a_value_describes_itself_by_its_tokens() {
         "(text.sm line height + 2) - (spacing * 1)"
     );
     assert_eq!(len(k::text.sm.size()), "text.sm size");
-    assert_eq!(
-        len(k::text.sm.relaxed().line_height()),
-        "text.sm relaxed line height"
-    );
     assert_eq!(len(k::text.sm.size().scale(2.0)), "text.sm size * 2");
-    // Text ops.
-    assert_eq!(k::text.sm.relaxed().describe(), "text.sm relaxed");
 }
 
 #[cfg(debug_assertions)]

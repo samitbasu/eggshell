@@ -71,9 +71,8 @@ const TONES: [(Variant, Value<egui::Color32>); 3] = [
 /// nudged down `translate-y-0.5` in Vega, Nova, Maia, Mira, Luma and Rhea (as
 /// a top margin; `style-nova.css` 21, `style-maia.css` 50, `style-mira.css`
 /// 50, `style-luma.css` 510, `style-rhea.css` 510). The title's `col-start-2` beside an icon is
-/// what auto-placement gives it, so it is not written. Lyra's description is
-/// `text-xs/relaxed`, and its action sits `1.25` in from the corner. Mira's
-/// alert and description are `text-xs/relaxed` (`style-mira.css` 50 and 66).
+/// what auto-placement gives it, so it is not written. Lyra's action sits
+/// `1.25` in from the corner.
 /// Sera's alert has a 2 pt bar over its left border, in the foreground, the
 /// destructive or the tone's colour (`after:-inset-y-px after:-left-px
 /// after:w-0.5 after:bg-foreground`, `style-sera.css` 21-29): a 2 pt left
@@ -109,42 +108,6 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
             b.grid_cols_tracks(&[Track::auto(), Track::fr(1.0)])
         })
         .children(Match::glyph(), |t| t.row_span(2).size(icon).mt(nudge))
-    });
-    sheet.rule(Part::Root, |t| match style {
-        #[cfg(feature = "style-vega")]
-        ShadcnStyle::Vega => t,
-        #[cfg(feature = "style-nova")]
-        ShadcnStyle::Nova => t,
-        #[cfg(feature = "style-maia")]
-        ShadcnStyle::Maia => t,
-        #[cfg(feature = "style-lyra")]
-        ShadcnStyle::Lyra => t,
-        #[cfg(feature = "style-mira")]
-        ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
-        #[cfg(feature = "style-luma")]
-        ShadcnStyle::Luma => t,
-        #[cfg(feature = "style-sera")]
-        ShadcnStyle::Sera => t,
-        #[cfg(feature = "style-rhea")]
-        ShadcnStyle::Rhea => t,
-    });
-    sheet.rule(Part::Description, |t| match style {
-        #[cfg(feature = "style-vega")]
-        ShadcnStyle::Vega => t,
-        #[cfg(feature = "style-nova")]
-        ShadcnStyle::Nova => t,
-        #[cfg(feature = "style-maia")]
-        ShadcnStyle::Maia => t,
-        #[cfg(feature = "style-lyra")]
-        ShadcnStyle::Lyra => t.text_step(k::text.xs).leading_relaxed(),
-        #[cfg(feature = "style-mira")]
-        ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
-        #[cfg(feature = "style-luma")]
-        ShadcnStyle::Luma => t,
-        #[cfg(feature = "style-sera")]
-        ShadcnStyle::Sera => t,
-        #[cfg(feature = "style-rhea")]
-        ShadcnStyle::Rhea => t,
     });
     sheet.rule(Part::Action, |t| match style {
         #[cfg(feature = "style-vega")]

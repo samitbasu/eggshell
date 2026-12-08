@@ -197,8 +197,8 @@ use std::sync::Arc;
 use egui::{Id, Rect, Theme, Vec2};
 
 pub use crate::continuity::{
-    Interrupted, Motion, NodeFrame, NodeRef, OverlayFrame, Points, Slide, SlideId, Timeline,
-    Violation, ViolationKind, laid_out_rect, leaves_bounds, record,
+    Interrupted, Motion, NodeFrame, NodeRef, OverlayFrame, OverlayStage, Points, Slide, SlideId,
+    Timeline, Violation, ViolationKind, laid_out_rect, leaves_bounds, record,
 };
 use crate::contract::Themed;
 use crate::key::{Key, child_id};
