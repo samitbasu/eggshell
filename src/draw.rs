@@ -180,7 +180,7 @@ impl Drags {
 /// Whether a primary press landed on the selectable text `text` this pass.
 /// The text senses at most clicks, so egui hovers it exactly when no widget
 /// that takes presses lies above it.
-fn press_lands_on_text(ctx: &egui::Context, text: Id) -> bool {
+pub(crate) fn press_lands_on_text(ctx: &egui::Context, text: Id) -> bool {
     ctx.input(|input| input.pointer.primary_pressed())
         && ctx.interaction_snapshot(|snapshot| snapshot.hovered.contains(&text))
 }
@@ -1750,18 +1750,27 @@ impl<A> Walk<'_, A> {
                 if let Some(color) = selection.text {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
-                if ui.is_enabled() {
+                let long_press = crate::long_press::takes_drags(ui.ctx(), id);
+                if long_press {
+                    crate::long_press::hold_drag(ui.ctx(), id);
+                } else if ui.is_enabled() {
                     inherited.drags.take_text_press(ui.ctx(), id);
                 }
-                let sense = if ui.ctx().is_being_dragged(id) {
+                // egui selects the held word as a double click, which needs
+                // the text to sense clicks.
+                let sense = if long_press || crate::long_press::lifts_from(ui.ctx(), id) {
+                    Drags::Block.sense() - Sense::FOCUSABLE
+                } else if ui.ctx().is_being_dragged(id) {
                     own | Sense::DRAG
                 } else {
                     own
                 };
                 let response = ui.interact(content, id, sense);
+                crate::long_press::follow(&response);
                 response.widget_info(|| {
                     WidgetInfo::labeled(Role::Label, ui.is_enabled(), galley.text())
                 });
+                crate::long_press::place(ui, id, (&galley, anchor), None);
                 LabelSelectionState::label_text_selection(
                     ui,
                     &response,
@@ -2272,6 +2281,7 @@ impl<A> Painting<A> {
             subtrees: &pass.subtrees,
         });
         tooltip::end(&ctx, kept, interruption, &quiet);
+        crate::long_press::show(&ctx);
         crate::mount::settle(&ctx, kept, (nodes, by_id), (roots, here), typing);
         scroll_keys::note_press(&ctx, kept, nodes);
         scroll_keys::apply_keys(&ctx, kept, nodes);

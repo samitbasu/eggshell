@@ -80,6 +80,23 @@
 //! eggshell_ui::web::paint_page_background(ui.ctx());
 //! # }
 //! ```
+//!
+//! ## Long press
+//!
+//! A finger held on text selects a word and shows eggshell's Copy bubble.
+//! While the page lacks the window's focus, `should_prevent_default` leaves
+//! touches to the browser, and iOS Safari would answer a long press with its
+//! own selection and callout. `leave_long_press_to_the_app` (wasm32 only)
+//! turns those off on the canvas.
+//!
+//! ```no_run
+//! # #[cfg(target_arch = "wasm32")]
+//! # fn start(canvas: web_sys::HtmlCanvasElement) {
+//! if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
+//!     log::warn!("the browser may answer a long press too: {error:?}");
+//! }
+//! # }
+//! ```
 
 use std::sync::{Arc, Mutex};
 
@@ -390,6 +407,44 @@ pub fn reveal_text_input(canvas: &web_sys::HtmlCanvasElement) -> Result<(), wasm
     // The listeners are the page's for good: dropping the closure would
     // detach them. The observer stays registered on `parent` without a handle.
     check.forget();
+    Ok(())
+}
+
+/// Turns off the browser's own answer to a long press on the canvas, its
+/// text selection and iOS Safari's callout, so that eggshell's long press
+/// (the word under the finger selected, then a Copy bubble) is the only one.
+///
+/// eframe prevents the browser's default for touches on the canvas, which
+/// already stops both while the page has the window's focus. Without the
+/// focus, [`should_prevent_default`] leaves touches to the browser, and the
+/// canvas then needs `-webkit-touch-callout`, `-webkit-user-select` and
+/// `user-select` set to `none`, which this sets on its inline style. Install
+/// it once, after the runner has the canvas. It changes nothing on desktop.
+///
+/// ```no_run
+/// # #[cfg(target_arch = "wasm32")]
+/// # fn start(canvas: web_sys::HtmlCanvasElement) {
+/// if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
+///     log::warn!("the browser may answer a long press too: {error:?}");
+/// }
+/// # }
+/// ```
+///
+/// # Errors
+///
+/// If the browser refuses the canvas's style.
+#[cfg(target_arch = "wasm32")]
+pub fn leave_long_press_to_the_app(
+    canvas: &web_sys::HtmlCanvasElement,
+) -> Result<(), wasm_bindgen::JsValue> {
+    let style = canvas.style();
+    for property in [
+        "-webkit-touch-callout",
+        "-webkit-user-select",
+        "user-select",
+    ] {
+        style.set_property(property, "none")?;
+    }
     Ok(())
 }
 

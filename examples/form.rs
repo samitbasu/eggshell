@@ -225,7 +225,7 @@ fn section<'f>(b: &mut B<'_, 'f>, title: &str, rows: impl FnOnce(&mut B<'_, 'f>)
     });
 }
 
-/// A select over `options`, `FIELD_WIDTH` wide.
+/// A select over `options`, `FIELD_WIDTH` wide where the row has room.
 fn choose(
     b: &mut B<'_, '_>,
     key: impl Key,
@@ -238,7 +238,7 @@ fn choose(
     b.select(key, current, options.iter().copied().enumerate())
         .named(name)
         .enablement(enablement)
-        .classes(tw().w_px(FIELD_WIDTH))
+        .classes(tw().w_full().max_w_px(FIELD_WIDTH))
         .on_change(move |state: &mut State, chosen| *lens(state) = chosen);
 }
 
@@ -395,8 +395,8 @@ fn notifications(s: &mut S<'_, '_>, state: &State) {
 /// ```html
 /// <section class="flex flex-col gap-3">
 ///   <h2>Preferences</h2>
-///   <div class="flex items-start gap-4"><label>Language</label><select class="w-[240px]">…</select></div>
-///   <div class="flex items-start gap-4"><label>Region</label><select class="w-[240px] opacity-50" disabled>…</select></div>
+///   <div class="flex items-start gap-4"><label>Language</label><select class="w-full max-w-[240px]">…</select></div>
+///   <div class="flex items-start gap-4"><label>Region</label><select class="w-full max-w-[240px] opacity-50" disabled>…</select></div>
 ///   <div class="flex items-start gap-4"><label>Theme</label><div class="segmented">Light Dark System</div></div>
 ///   <div class="flex items-start gap-4"><label>Text style</label><div class="flex gap-1">B I U</div></div>
 ///   <div class="flex items-start gap-4"><label>Accent</label><div class="grid grid-cols-4 gap-2 w-[152px]">…8 swatches…</div></div>
