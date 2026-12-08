@@ -9,14 +9,15 @@ use std::rc::Rc;
 
 use eggshell_examples::common;
 use eggshell_ui::overlay::Shown;
-use eggshell_ui::owned::Enablement;
+use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::variant;
-use eggshell_ui::{Builder, Shell, Tw, tw};
-use egui::{Align, Id};
+use eggshell_ui::theme::{size, variant};
+use eggshell_ui::{Builder, Chord, Command, Commands, Icon, Scope, Shell, Tw, icons, tw};
+use egui::{Align, Color32, Id, Key, Modifiers, Shadow};
 
 use crate::content::{self, Page};
+use crate::search::{self, Kind};
 
 /// The widths from which the side columns show, and the columns' sizes:
 /// Starlight's 50rem and 72rem, its 18.75rem sidebar, 45rem content and
@@ -66,6 +67,9 @@ pub enum Part {
     Menu,
     Title,
     Search,
+    SearchDialog,
+    /// A page's group of results, by its index in outline order.
+    Results(usize),
     Theme,
     Outline,
     Section(usize),
@@ -159,6 +163,25 @@ pub struct State {
     sections: Vec<Shown>,
     /// Whether the outline is shown in place of the page, in one column.
     menu: Shown,
+    /// The search dialog, while it is open.
+    search: Option<Found>,
+}
+
+/// What the search dialog has found: the query, and the pages that match
+/// it with their entries, as [`search::search`] gives them.
+#[derive(Default)]
+struct Found {
+    query: String,
+    pages: Vec<(usize, Vec<&'static search::Entry>)>,
+}
+
+impl Found {
+    fn new(query: &str) -> Self {
+        Self {
+            query: query.to_owned(),
+            pages: search::search(query),
+        }
+    }
 }
 
 impl Default for State {
@@ -175,7 +198,17 @@ impl State {
             current: 0,
             sections: vec![Shown::Open; content::SECTIONS.len()],
             menu: Shown::Closed,
+            search: None,
         }
+    }
+
+    fn open_search(&mut self) {
+        self.search = Some(Found::default());
+    }
+
+    /// Whether the search dialog is open.
+    pub fn searching(&self) -> bool {
+        self.search.is_some()
     }
 
     /// The page shown.
@@ -257,8 +290,20 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     });
 }
 
+fn search_shortcut() -> Chord {
+    const { Chord::new(Modifiers::COMMAND, Key::K).expect("not reserved") }
+}
+
+fn commands() -> Commands<State> {
+    Commands::new().add(
+        Part::Search,
+        Command::new("Search documentation...", State::open_search).shortcut(search_shortcut()),
+    )
+}
+
 fn site<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, columns: Columns) {
     let tokens = common::tokens(b.ctx());
+    b.commands(&commands(), state);
     let nav = Nav {
         shell: b.shell(),
         lists: (0..state.pages.len())
@@ -283,6 +328,7 @@ fn site<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, columns: Columns) 
             });
         },
     );
+    search_dialog(b, state, &nav);
 }
 
 /// In one column the theme switch moves into the menu, as Starlight's does.
@@ -325,14 +371,174 @@ fn bar(b: &mut Builder<'_, '_, State>, state: &State, columns: Columns) {
             "eggshell",
         );
         b.div(tw().grow(), |_| {});
-        b.button(Part::Search, "Search")
-            .variant(variant::OUTLINE)
-            .enablement(Enablement::Disabled)
-            .add();
+        search_button(b, columns);
         if columns != Columns::One {
             common::theme_toggle(b, Part::Theme);
         }
     });
+}
+
+/// shadcn's docs search trigger, which says "Search documentation..."
+/// from its `xl` width and "Search..." below; in one column, where
+/// shadcn's has no room, a search icon.
+///
+/// ```html
+/// <button class="h-8 w-40 xl:w-64 justify-start rounded-lg border-none bg-muted pl-3 shadow-none hover:bg-muted/50">Search...</button>
+/// ```
+fn search_button(b: &mut Builder<'_, '_, State>, columns: Columns) {
+    let tokens = common::tokens(b.ctx());
+    let (label, width) = match columns {
+        Columns::One => {
+            b.button(
+                Part::Search,
+                (Icon::new(icons::SEARCH), "Search documentation"),
+            )
+            .size(size::ICON)
+            .variant(variant::GHOST)
+            .on_click(State::open_search);
+            return;
+        }
+        Columns::Two => ("Search...", 40.0),
+        Columns::Three => ("Search documentation...", 64.0),
+    };
+    let look = tw()
+        .h(8.0)
+        .w(width)
+        .shrink()
+        .min_w_0()
+        .justify_start()
+        .rounded_lg()
+        .border(0.0)
+        .bg(tokens.muted)
+        .pl(3.0)
+        .text(tokens.foreground)
+        .font_normal()
+        .shadow(Shadow::NONE)
+        .hover(|p| p.bg(tokens.muted.gamma_multiply(0.5)));
+    b.button(Part::Search, label)
+        .variant(variant::OUTLINE)
+        .classes(look)
+        .on_click(State::open_search);
+}
+
+/// shadcn's docs search, a command dialog: with no query, the pages by
+/// section; with one, the pages that match, each with its matching title,
+/// headings and text.
+///
+/// ```html
+/// <CommandDialog>
+///   <CommandInput placeholder="Search documentation..." />
+///   <CommandList>
+///     <CommandEmpty>No results found.</CommandEmpty>
+///     <CommandGroup heading="Page title"><CommandItem>Heading or text</CommandItem> …</CommandGroup> …
+///   </CommandList>
+///   <footer><kbd><CornerDownLeftIcon /></kbd> Go to Page</footer>
+/// </CommandDialog>
+/// ```
+fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
+    let tokens = common::tokens(b.ctx());
+    let muted = tokens.muted_foreground;
+    let nav = nav.clone();
+    b.command_dialog(
+        Part::SearchDialog,
+        Open::from(state.searching()),
+        |state: &mut State| state.search = None,
+    )
+    .placeholder("Search documentation...")
+    .named("Search documentation...")
+    .filtering(Filtering::App(Pending::Settled))
+    .on_query(|state: &mut State, query| state.search = Some(Found::new(query)))
+    .footer(move |s| {
+        let look = tw()
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap(2.0)
+            .h(10.0)
+            .px(4.0)
+            .border_t(1.0)
+            .border_color(tokens.border)
+            .bg(tokens.muted)
+            .text_size(12.0, 16.0)
+            .font_medium()
+            .text(tokens.muted_foreground);
+        s.div(look, |s| {
+            s.kbd_with(|b| b.glyph(tw().size(3.0), Icon::new(icons::CORNER_DOWN_LEFT)));
+            s.text(tw(), "Go to Page");
+        });
+    })
+    .items(|items| match &state.search {
+        Some(found) if !found.query.trim().is_empty() => results(items, &nav, found),
+        _ => pages(items, &nav, muted),
+    });
+}
+
+/// Every page, under its section's heading.
+fn pages(items: &mut Items<State>, nav: &Nav, muted: Color32) {
+    let mut index = 0;
+    for section in content::SECTIONS {
+        items.group(section.title, |items| {
+            for page in section.pages {
+                let at = index;
+                index += 1;
+                let nav = nav.clone();
+                items
+                    .item(at, page.title)
+                    .content(page_row(page.title, muted))
+                    .on_pick(move |state: &mut State| state.open(&nav, at, 0));
+            }
+        });
+    }
+}
+
+/// The pages `found`, each under its title.
+fn results(items: &mut Items<State>, nav: &Nav, found: &Found) {
+    for (page, entries) in &found.pages {
+        let page = *page;
+        let title = content::pages().nth(page).map_or("", |page| page.title);
+        items.group(title, |items| {
+            for entry in entries {
+                let nav = nav.clone();
+                let block = entry.block;
+                let text = shown(entry, &found.query);
+                items
+                    .item((entry.kind, block, entry.anchor), entry.text)
+                    .content(one_line(&text))
+                    .on_pick(move |state: &mut State| state.open(&nav, page, block));
+            }
+        });
+    }
+}
+
+/// What a result's row shows of `entry`: a text's words from a little
+/// before the match.
+fn shown(entry: &search::Entry, query: &str) -> String {
+    match entry.kind {
+        Kind::Text => search::snippet(entry.text, query).into_owned(),
+        Kind::Page | Kind::Heading => entry.text.to_owned(),
+    }
+}
+
+/// A page's row: an arrow, and its title.
+fn page_row(title: &str, muted: Color32) -> impl Fn(&mut Scope<'_, '_, State>) + 'static {
+    let text = one_line(title);
+    move |s| {
+        s.glyph(
+            tw().size(4.0).shrink_0().text(muted),
+            Icon::new(icons::ARROW_RIGHT),
+        );
+        text(s);
+    }
+}
+
+/// A row's text, cut to one line: shadcn's `line-clamp-1`.
+fn one_line(text: &str) -> impl Fn(&mut Scope<'_, '_, State>) + 'static {
+    let text = text.to_owned();
+    move |s| {
+        s.div(tw().grow().min_w_0(), |s| {
+            s.text(tw().line_clamp(1), text.clone());
+        });
+    }
 }
 
 /// ```html
