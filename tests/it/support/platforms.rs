@@ -25,7 +25,7 @@
 //! line.
 
 use accesskit_consumer::{FilterResult, common_filter};
-use egui::accesskit::{Role, Toggled};
+use egui::accesskit::{Action, ActionRequest, Role, Toggled};
 use egui_kittest::kittest::AccessKitNode;
 
 /// The `accesskit_macos` whose `node.rs` the macOS column copies.
@@ -286,4 +286,42 @@ pub fn platform_outline(root: AccessKitNode<'_>) -> String {
     let mut out = String::new();
     walk(root, 0, &mut out);
     out
+}
+
+/// What VoiceOver asks of the app when its cursor reaches `node`, as
+/// accesskit_macos passes it on: with "keyboard focus follows the VoiceOver
+/// cursor" it focuses the node (`setAccessibilityFocused:`), and in a list
+/// it selects the item (`setAccessibilitySelected:`), which the adapter
+/// turns into a click.
+pub fn voiceover_reaches(node: &AccessKitNode<'_>) -> Vec<ActionRequest> {
+    let mut requests = Vec::new();
+    if node.is_focusable(&common_filter) {
+        requests.push(request(node, Action::Focus));
+    }
+    let item_like = node.is_item_like() && node.role() != Role::Tab;
+    if node.is_clickable(&common_filter)
+        && item_like
+        && node.is_selectable()
+        && node.is_selected() != Some(true)
+    {
+        requests.push(request(node, Action::Click));
+    }
+    requests
+}
+
+/// What VoiceOver asks of the app on VO-Space over `node`
+/// (`accessibilityPerformPress`), as accesskit_macos passes it on.
+pub fn voiceover_presses(node: &AccessKitNode<'_>) -> Option<ActionRequest> {
+    node.is_clickable(&common_filter)
+        .then(|| request(node, Action::Click))
+}
+
+fn request(node: &AccessKitNode<'_>, action: Action) -> ActionRequest {
+    let (target_node, target_tree) = node.locate();
+    ActionRequest {
+        action,
+        target_tree,
+        target_node,
+        data: None,
+    }
 }

@@ -136,13 +136,13 @@ fn the_open_style_select_as_macos_and_windows_receive_it() {
 AXPopUpButton title="Style" value="Vega" | ComboBox name="Style" value="Vega"
 AXList title="Style" | List name="Style"
   AXStaticText value="Vega" | ListItem name="Vega" selected=true
-  AXStaticText value="Nova" | ListItem name="Nova" selected=false
-  AXStaticText value="Maia" | ListItem name="Maia" selected=false
-  AXStaticText value="Lyra" | ListItem name="Lyra" selected=false
-  AXStaticText value="Mira" | ListItem name="Mira" selected=false
-  AXStaticText value="Luma" | ListItem name="Luma" selected=false
-  AXStaticText value="Sera" | ListItem name="Sera" selected=false
-  AXStaticText value="Rhea" | ListItem name="Rhea" selected=false
+  AXStaticText value="Nova" | ListItem name="Nova"
+  AXStaticText value="Maia" | ListItem name="Maia"
+  AXStaticText value="Lyra" | ListItem name="Lyra"
+  AXStaticText value="Mira" | ListItem name="Mira"
+  AXStaticText value="Luma" | ListItem name="Luma"
+  AXStaticText value="Sera" | ListItem name="Sera"
+  AXStaticText value="Rhea" | ListItem name="Rhea"
 "#
         .trim_start()
     );

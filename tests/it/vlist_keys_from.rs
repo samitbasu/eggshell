@@ -3,7 +3,7 @@
 //! move the list's highlight, Enter activates it, and the field announces
 //! the list and the highlighted row.
 
-use eggshell_ui::owned::{Enablement, Mark};
+use eggshell_ui::owned::Enablement;
 use eggshell_ui::prelude::*;
 use eggshell_ui::vlist::RowKind;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
@@ -68,7 +68,6 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .named("Results")
             .row_name(|row: Row| format!("Row {}", row.0))
             .row_enablement(move |row: Row| Enablement::from(!disabled.contains(&row.0)))
-            .row_mark(|row: Row| (row.0 == 5).then_some(Mark::On))
             .row_kind(move |row: Row| match headings.contains(&row.0) {
                 true => RowKind::Heading,
                 false => RowKind::Option,
@@ -261,15 +260,22 @@ fn a_click_on_a_heading_picks_and_highlights_nothing() {
     assert_eq!(active(&harness), before, "the highlight stays");
 }
 
+/// The highlighted row is the one selected, and no other row is
+/// selectable: VoiceOver selects each selectable row its cursor passes, and
+/// AccessKit makes that selection a click.
 #[test]
-fn a_row_with_a_mark_announces_it() {
-    let harness = harness();
-    let marked = |label: &str| {
-        let node = harness.get_by_label(label).accesskit_node();
-        (node.is_selected(), node.toggled())
-    };
-    assert_eq!(marked("Row 5"), (Some(true), None), "selected, not checked");
-    assert_eq!(marked("Row 4"), (None, None));
+fn only_the_highlighted_row_is_selected() {
+    let mut harness = harness();
+    harness.key_press(Key::ArrowDown);
+    harness.run_steps(4);
+    let selected: Vec<_> = harness
+        .query_all_by_role(Role::ListBoxOption)
+        .filter_map(|node| {
+            let node = node.accesskit_node();
+            node.is_selected().map(|selected| (node.label(), selected))
+        })
+        .collect();
+    assert_eq!(selected, [(Some("Row 1".to_owned()), true)]);
 }
 
 #[test]

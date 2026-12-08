@@ -164,19 +164,24 @@ fn a_picked_command_runs() {
 }
 
 #[test]
-fn a_checked_command_says_so_and_a_disabled_one_is_passed_by() {
+fn a_checked_command_is_neither_checked_nor_selectable_and_a_disabled_one_is_passed_by() {
     let mut harness = harness();
     harness.state_mut().app.grid = true;
     open_palette(&mut harness);
     let grid = harness.get_by_role_and_label(Role::ListBoxOption, "Show grid");
-    // Selected, not checked: VoiceOver reads a checked option's state in
-    // place of its name.
+    assert_ne!(
+        active(&harness, "Command palette").as_deref(),
+        Some("Show grid"),
+        "precondition: the checked command is not highlighted"
+    );
+    // VoiceOver reads a checked option's state in place of its name, and
+    // selects, so runs, a selectable option its cursor passes.
     assert_eq!(
         (
             grid.accesskit_node().is_selected(),
             grid.accesskit_node().toggled()
         ),
-        (Some(true), None)
+        (None, None)
     );
     let delete = harness.get_by_role_and_label(Role::ListBoxOption, "Delete");
     assert!(delete.accesskit_node().is_disabled());

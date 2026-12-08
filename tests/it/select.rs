@@ -609,9 +609,11 @@ fn counted(
 
 /// The examples' style select as a screen reader finds it: a combobox
 /// named "Style" whose value is the chosen style, and, open, a listbox of
-/// one option per style and nothing else, each named by its style and
-/// selected, not checked, when chosen. A checked option is read by
-/// VoiceOver as its state ("Text"), with its name lost.
+/// one option per style and nothing else, each named by its style. No
+/// option is checked: VoiceOver reads a checked option's state ("Text") in
+/// place of its name. Only the highlighted one, the chosen style as the
+/// list opens, is selected; the others have no selected state, so that
+/// VoiceOver's cursor cannot select, and so choose, them.
 #[test]
 fn the_style_selects_trigger_and_options_are_named_and_its_list_holds_nothing_else() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
@@ -649,7 +651,7 @@ fn the_style_selects_trigger_and_options_are_named_and_its_list_holds_nothing_el
                 Role::ListBoxOption,
                 Some(style.name().to_owned()),
                 None,
-                Some(style.name() == chosen),
+                (style.name() == chosen).then_some(true),
             )
         })
         .collect();

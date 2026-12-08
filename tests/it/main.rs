@@ -61,6 +61,7 @@ mod embeddable;
 mod esc_owner;
 mod escape_field;
 mod expanded;
+mod explore;
 mod field_box;
 mod field_focus;
 mod field_focus_example;

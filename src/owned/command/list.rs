@@ -578,7 +578,6 @@ pub(crate) fn show<'f, A: 'static>(
             Rc::clone(&listing),
             Rc::clone(&listing),
         );
-        let marks = Rc::clone(&listing);
         let after = shape.after.clone();
         let rows_of = Rc::clone(&listing);
         let kinds = Rc::clone(&listing);
@@ -606,12 +605,6 @@ pub(crate) fn show<'f, A: 'static>(
                             .map(|(heading, _)| heading.clone())
                     })
                     .unwrap_or_default()
-            })
-            .row_mark(move |row| {
-                marks.entries.get(&row).and_then(|entry| match entry.state {
-                    CommandState::Plain => None,
-                    CommandState::Checked(mark) | CommandState::Chosen(mark) => Some(mark),
-                })
             })
             .row_enablement(move |row| {
                 enabled

@@ -45,7 +45,7 @@ use crate::kept::Handle;
 use crate::key::{Key, child_id};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
-use crate::owned::{Enablement, Mark};
+use crate::owned::Enablement;
 use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollStyle, TabRule};
 use crate::shell::Shell;
 use crate::tw::{Tw, tw};
@@ -188,7 +188,6 @@ pub struct ListChain<'a, 'f, A, R: Clone> {
     first: FirstRow,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
-    mark: Option<RowMark<R>>,
 }
 
 impl<'a, 'f, A, R: Clone> ListChain<'a, 'f, A, R> {
@@ -220,7 +219,6 @@ pub enum RowKind {
     /// TODO(prose): a heading.
     Heading,
 }
-type RowMark<R> = std::rc::Rc<dyn Fn(R) -> Option<Mark>>;
 
 /// Whether a listbox highlights its first row as its rows change.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -247,7 +245,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             first: FirstRow::Left,
             enablement: None,
             kinds: None,
-            mark: None,
         }
     }
 
@@ -291,12 +288,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     /// TODO(prose): what each row of a listbox is: an option, or a heading.
     pub fn row_kind(mut self, kind: impl Fn(R) -> RowKind + 'static) -> Self {
         self.kinds = Some(std::rc::Rc::new(kind));
-        self
-    }
-
-    /// TODO(prose): the check of each row of a listbox that has one, announced as checked or not: a chosen option, a setting that is on.
-    pub fn row_mark(mut self, mark: impl Fn(R) -> Option<Mark> + 'static) -> Self {
-        self.mark = Some(std::rc::Rc::new(mark));
         self
     }
 
@@ -441,7 +432,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             first,
             enablement,
             kinds,
-            mark,
         } = self;
         let listbox = (nav == ListNav::Listbox).then_some(keys);
         let scroll = match listbox {
@@ -482,7 +472,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             keys,
             enablement: enablement.clone(),
             kinds: kinds.clone(),
-            mark,
         });
         if first == FirstRow::Highlighted
             && let Some(keys) = listbox
@@ -706,7 +695,6 @@ pub(crate) struct Listbox<A, R> {
     keys: Keys,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
-    mark: Option<RowMark<R>>,
 }
 
 impl<A, R: Copy> Listbox<A, R> {
@@ -829,7 +817,6 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
         }
         let on_activate = listbox.on_activate.clone();
         let enablement = listbox.enablement(row);
-        let mark = listbox.mark.as_ref().and_then(|mark| mark(row));
         let handle = b
             .div_id(row, classes.sense_click().group().focusable_none(), |s| {
                 item(s, row)
@@ -847,10 +834,7 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
             let response = ui.node_response();
             let id = response.id;
             let moved = ui.input(|input| input.pointer.delta()) != Vec2::ZERO;
-            if let Some(mark) = mark {
-                ui.ctx()
-                    .accesskit_node_builder(id, |node| mark.announce(node));
-            }
+            crate::nav::announce_highlight(ui.ctx(), &kept, id);
             if enablement == Enablement::Disabled {
                 ui.ctx()
                     .accesskit_node_builder(id, |node| node.set_disabled());

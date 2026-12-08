@@ -177,12 +177,18 @@ pub enum Mark {
 impl Mark {
     /// Announces the mark on `node` as its role says it: checked on a
     /// checkbox, switch, radio button, toggle button or their menu items;
-    /// selected on anything else, such as an option or a tab. The macOS
-    /// adapter reads a checked state as the value, which would hide an
-    /// option's name, and Windows reads it as a toggle, not a selection.
+    /// selected on anything else, such as a tab. The macOS adapter reads a
+    /// checked state as the value, which would hide an option's name, and
+    /// Windows reads it as a toggle, not a selection.
+    ///
+    /// A listbox option takes no mark: its selected state is its listbox's
+    /// highlight ([`announce_highlight`](crate::nav::announce_highlight)).
+    /// VoiceOver selects each selectable option its cursor passes, and
+    /// AccessKit turns that selection into a click, which would choose it.
     pub(crate) fn announce(self, node: &mut egui::accesskit::Node) {
         let on = self == Self::On;
         match node.role() {
+            Role::ListBoxOption => {}
             Role::CheckBox
             | Role::Switch
             | Role::RadioButton
