@@ -201,6 +201,9 @@ pub(crate) enum Phase {
 pub(crate) struct Staged {
     pub(crate) phase: Phase,
     pub(crate) progress: Progress,
+    /// Where the transition running now started: [`Progress::START`] for an
+    /// entrance from closed, more for one that reversed an exit.
+    pub(crate) from: Progress,
     pub(crate) entrance: Entrance,
 }
 
@@ -209,6 +212,7 @@ impl Staged {
     pub(crate) const STEADY: Self = Self {
         phase: Phase::Open,
         progress: Progress::END,
+        from: Progress::END,
         entrance: Entrance::Fade,
     };
 
@@ -326,6 +330,7 @@ impl Presences {
         Step::Present(Staged {
             phase,
             progress,
+            from: transition.from(),
             entrance: motion.entrance,
         })
     }
@@ -514,6 +519,7 @@ mod tests {
         let staged = Staged {
             phase: Phase::Entering,
             progress: Progress::START,
+            from: Progress::START,
             entrance: Entrance::Slide(Side::Right),
         };
         let form = Form::Modal(crate::overlay::Modal::Edge(Side::Right));

@@ -1116,6 +1116,29 @@ fn a_tooltip_follows_a_trigger_that_a_resize_reflows() {
     .expect("holds");
 }
 
+#[test]
+fn a_scroll_popover_is_painted_in_every_frame_of_a_resize() {
+    run(&[
+        Action::ResizeWindow(354, 312),
+        Action::OpenAnchorPopover,
+        Action::ResizeWindow(426, 220),
+    ])
+    .expect("holds");
+}
+
+#[test]
+fn a_tooltip_is_painted_in_every_frame_of_a_resize() {
+    run(&[
+        Action::OpenPopover,
+        Action::HoverTrigger(4),
+        Action::ShiftTab,
+        Action::ResizeWindow(426, 220),
+        Action::ShiftTab,
+        Action::ResizeWindow(240, 220),
+    ])
+    .expect("holds");
+}
+
 /// Esc on a confirmation answered by its cancel button gives focus back to
 /// the button that opened it once the exit has run.
 #[test]

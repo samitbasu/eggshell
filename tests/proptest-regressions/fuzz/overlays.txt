@@ -23,3 +23,5 @@ cc 390607e3ac9f402f0a6221cbd14abe560222e00408328c1004904b2cc703c985 # shrinks to
 cc 20ccb39aac25f462290d41fdd4c6361f742dfa57a7e7abda500a2838a0f09a51 # shrinks to session = [ResizeWindow(281, 220), ClickAt(82, 71)]
 cc abf1f56e9cdfef77aa23d403f5513743081bbf01c991bae4911e683f24199db9 # shrinks to actions = [OpenContextMenu(82, 0), ResizeWindow(302, 248), ClickItem(0)]
 cc ddef469e6ecefe8a3c0a28505b5c1384565671b0a8f25afe503b75e39f646d6f # shrinks to actions = [OpenContextMenu(0, 0), ResizeWindow(240, 220), Tab, ResizeWindow(240, 262)]
+cc 99d36ab850424a8071ac1c840e8de24cd31d64a3a57544866376b0a8c516dc86 # shrinks to actions = [ResizeWindow(354, 312), OpenAnchorPopover, ResizeWindow(426, 220)]
+cc b0aea537a17a19610145eed3c293e76f57607b4012585fbb5208dff586958479 # shrinks to actions = [OpenPopover, HoverTrigger(4), ShiftTab, ResizeWindow(426, 220), ShiftTab, ResizeWindow(240, 220)]

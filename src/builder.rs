@@ -1179,6 +1179,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 presence::First::Enters,
             ) {
                 Step::Closed { exited } => {
+                    if exited {
+                        self.frame.exits.push(slot.id);
+                    }
                     if let Some(then) = on_exited.filter(|_| exited) {
                         self.frame.on_exited(then);
                     }
