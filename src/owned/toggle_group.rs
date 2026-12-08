@@ -1,33 +1,116 @@
-//! The owned toggle group: toggles of which exactly one is on.
+//! The owned toggle group: toggles of which exactly one is on, or any
+//! number.
 
 use std::fmt::{self, Debug};
 use std::hash::Hash;
 use std::rc::Rc;
 
-use egui::Id;
+use egui::{Id, Role};
 
 use super::toggle::{self};
-use super::{button, button::Face};
+use super::{Mark, button, button::Face};
 use crate::key::child_id;
 use crate::{Builder, Key};
 
-type OnChange<A, T> = Rc<dyn Fn(&mut A, &egui::Context, T)>;
+type OnChange<A, V> = Rc<dyn Fn(&mut A, &egui::Context, V)>;
 
-/// A set of toggles of which exactly one is on, as Radix's Group of
-/// `type="single"`: radio semantics with toggle looks, with icons, labels or
-/// any [`children`](super::button::Chain::children) as the members' content.
+/// How many members of a [`Group`] may be on: [`Single`] or [`Multiple`],
+/// as Radix's `type`.
+pub trait Kind: sealed::Sealed + 'static {
+    /// What the application holds as the group's value, and what
+    /// `on_change` is given.
+    type Value<T: Copy + PartialEq + 'static>: Clone + 'static;
+
+    #[doc(hidden)]
+    fn mark<T: Copy + PartialEq + 'static>(current: &Self::Value<T>, value: T) -> Mark;
+
+    /// The value after `value`'s member is pressed, or `None` when the
+    /// press changes nothing.
+    #[doc(hidden)]
+    fn pressed<T: Copy + PartialEq + 'static>(
+        current: &Self::Value<T>,
+        value: T,
+    ) -> Option<Self::Value<T>>;
+
+    #[doc(hidden)]
+    const GROUP_ROLE: Role;
+    #[doc(hidden)]
+    const MEMBER_ROLE: Role;
+}
+
+mod sealed {
+    pub trait Sealed {}
+    impl Sealed for super::Single {}
+    impl Sealed for super::Multiple {}
+}
+
+/// Exactly one member is on, as Radix's `type="single"`: the value is the
+/// member's. Pressing the member that is on keeps it on. Assistive
+/// technology sees a radio group of radio buttons.
+#[derive(Clone, Copy, Debug)]
+pub struct Single;
+
+/// Any number of members are on, as Radix's `type="multiple"`: the value is
+/// theirs, in the order they were turned on. Pressing a member turns it on
+/// or off. Assistive technology sees a group of toggle buttons, each pressed
+/// or not.
+#[derive(Clone, Copy, Debug)]
+pub struct Multiple;
+
+impl Kind for Single {
+    type Value<T: Copy + PartialEq + 'static> = T;
+
+    fn mark<T: Copy + PartialEq + 'static>(current: &T, value: T) -> Mark {
+        Mark::from(*current == value)
+    }
+
+    fn pressed<T: Copy + PartialEq + 'static>(current: &T, value: T) -> Option<T> {
+        (*current != value).then_some(value)
+    }
+
+    const GROUP_ROLE: Role = Role::RadioGroup;
+    const MEMBER_ROLE: Role = Role::RadioButton;
+}
+
+impl Kind for Multiple {
+    type Value<T: Copy + PartialEq + 'static> = Vec<T>;
+
+    fn mark<T: Copy + PartialEq + 'static>(current: &Vec<T>, value: T) -> Mark {
+        Mark::from(current.contains(&value))
+    }
+
+    fn pressed<T: Copy + PartialEq + 'static>(current: &Vec<T>, value: T) -> Option<Vec<T>> {
+        let mut next = current.clone();
+        match next.iter().position(|&on| on == value) {
+            Some(at) => {
+                next.remove(at);
+            }
+            None => next.push(value),
+        }
+        Some(next)
+    }
+
+    const GROUP_ROLE: Role = Role::Group;
+    const MEMBER_ROLE: Role = Role::Button;
+}
+
+/// A set of toggles of which exactly one is on ([`new`](Self::new)), or any
+/// number ([`multiple`](Self::multiple)), as Radix's Toggle Group, with
+/// icons, labels or any [`children`](super::button::Chain::children) as the
+/// members' content.
 ///
 /// A group is a plain value: its key, the application's current value and
-/// the options and handler the members share. A member is on exactly when the
-/// current value is its own, and the current value is read from the
-/// application each frame, so a write from elsewhere shows up. Members are
-/// placed with [`Builder::toggle_item`], anywhere below the builder, with
-/// other nodes between them; the group is borrowed, so nested closures can
-/// place members from it.
+/// the options and handler the members share. Whether a member is on is
+/// read from the current value, which is read from the application each
+/// frame, so a write from elsewhere shows up. Members are placed with
+/// [`Builder::toggle_item`], anywhere below the builder, with other nodes
+/// between them; the group is borrowed, so nested closures can place
+/// members from it.
 ///
-/// Pressing a member calls the group's `on_change` with the member's value.
-/// Pressing the member that is already on keeps it on and does not call
-/// `on_change`.
+/// Pressing a member calls the group's `on_change` with the new value: in a
+/// single group the member's value, unless that member is already on, in
+/// which case it stays on and `on_change` is not called; in a multiple
+/// group the members that are on, with the pressed one turned on or off.
 ///
 /// A member's key is the group's key with the member's value, so two members
 /// with the same value in one scope are a duplicate path, a bug that a debug
@@ -36,8 +119,7 @@ type OnChange<A, T> = Rc<dyn Fn(&mut A, &egui::Context, T)>;
 /// a cell's position is a stable identity, whereas members of a group are
 /// placed one at a time and may be shown conditionally, and keying them by
 /// position would hand a hidden member's identity (focus, animation) to the
-/// next one. Members are reported to assistive technology as radio
-/// buttons.
+/// next one.
 ///
 /// ```
 /// use eggshell_ui::prelude::*;
@@ -46,7 +128,9 @@ type OnChange<A, T> = Rc<dyn Fn(&mut A, &egui::Context, T)>;
 ///
 /// #[derive(Clone, Copy, Debug, Hash, PartialEq)]
 /// enum Tool { Select, Pan, Zoom }
-/// struct App { tool: Tool }
+/// #[derive(Clone, Copy, Debug, Hash, PartialEq)]
+/// enum Mark { Bold, Italic }
+/// struct App { tool: Tool, marks: Vec<Mark> }
 ///
 /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 ///     let tools = Group::new("tools", app.tool)
@@ -59,22 +143,42 @@ type OnChange<A, T> = Rc<dyn Fn(&mut A, &egui::Context, T)>;
 ///         });
 ///         b.toggle_item(&tools, Tool::Zoom, "Zoom").tooltip("Z").add();
 ///     });
+///     let marks = Group::multiple("marks", app.marks.iter().copied())
+///         .named("Text style")
+///         .on_change(|app: &mut App, marks| app.marks = marks);
+///     b.div(tw().flex().gap(1.0), |b| {
+///         b.toggle_item(&marks, Mark::Bold, "Bold").add();
+///         b.toggle_item(&marks, Mark::Italic, "Italic").add();
+///     });
 /// }
 /// ```
-pub struct Group<A, T> {
+pub struct Group<A, T: Copy + PartialEq + 'static, K: Kind = Single> {
     id: Id,
     label: Rc<str>,
-    current: T,
+    current: K::Value<T>,
     name: Option<String>,
     options: button::Options,
     // Shared by reference count: each member's click closure is `'static` and
     // outlives the borrow of the group, and the handler is not `Clone`.
-    on_change: Option<OnChange<A, T>>,
+    on_change: Option<OnChange<A, K::Value<T>>>,
 }
 
 impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
-    /// A group named `key` whose `current` member is on.
+    /// A group named `key` of which exactly the `current` member is on.
     pub fn new<K: Key>(key: K, current: T) -> Self {
+        Self::of(key, current)
+    }
+}
+
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Multiple> {
+    /// A group named `key` whose members in `on` are on, any number of them.
+    pub fn multiple<K: Key>(key: K, on: impl IntoIterator<Item = T>) -> Self {
+        Self::of(key, on.into_iter().collect())
+    }
+}
+
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K> {
+    fn of<Q: Key>(key: Q, current: K::Value<T>) -> Self {
         Self {
             id: child_id(Id::NULL, &key),
             label: format!("{key:?}").into(),
@@ -102,10 +206,9 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
         self
     }
 
-    /// Runs `on_change` with a member's value when it is pressed and was not
-    /// on.
+    /// Runs `on_change` with the group's new value when a press changes it.
     #[track_caller]
-    pub fn on_change(self, on_change: impl Fn(&mut A, T) + 'static) -> Self {
+    pub fn on_change(self, on_change: impl Fn(&mut A, K::Value<T>) + 'static) -> Self {
         self.on_change_with(move |app, _, value| on_change(app, value))
     }
 
@@ -114,7 +217,7 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
     #[track_caller]
     pub fn on_change_with(
         mut self,
-        on_change: impl Fn(&mut A, &egui::Context, T) + 'static,
+        on_change: impl Fn(&mut A, &egui::Context, K::Value<T>) + 'static,
     ) -> Self {
         self.on_change = Some(Rc::new(on_change));
         self
@@ -125,31 +228,36 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
         b: Builder<'a, 'f, A>,
         value: T,
         face: Face,
-    ) -> toggle::ItemChain<'a, 'f, A, T> {
+    ) -> toggle::ItemChain<'a, 'f, A, K::Value<T>> {
         let key = MemberKey {
             group: self.id,
             label: self.label.clone(),
             value,
         };
-        toggle::Chain::new(b, key, face, self.current)
+        toggle::Chain::new(b, key, face, ())
             .with_options(self.options.clone())
             .member(Member {
-                value,
+                mark: K::mark(&self.current, value),
+                next: K::pressed(&self.current, value),
                 on_change: self.on_change.clone(),
+                role: K::MEMBER_ROLE,
                 group: crate::members::VirtualGroup {
                     id: self.id.with("eggshell-toggle-group"),
-                    role: egui::Role::RadioGroup,
+                    role: K::GROUP_ROLE,
                     name: self.name.clone(),
                 },
             })
     }
 }
 
-/// What a [`toggle::ItemChain`] knows of its group: its own value, the
-/// group's handler, and the group assistive technology finds it in.
-pub struct Member<A, T> {
-    pub(super) value: T,
-    pub(super) on_change: Option<OnChange<A, T>>,
+/// What a [`toggle::ItemChain`] knows of its group: whether it is on, the
+/// group's value after a press and the handler that takes it, and the group
+/// assistive technology finds it in.
+pub struct Member<A, V> {
+    pub(super) mark: Mark,
+    pub(super) next: Option<V>,
+    pub(super) on_change: Option<OnChange<A, V>>,
+    pub(super) role: Role,
     pub(super) group: crate::members::VirtualGroup,
 }
 

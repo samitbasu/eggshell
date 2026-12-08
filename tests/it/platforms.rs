@@ -1,7 +1,7 @@
 //! What macOS and Windows receive for the examples' trees, through
 //! [`support::platforms`]: the form sections, the open style select, the
 //! sample-rate segmented control, the command palette's actions, the toggle
-//! groups and the open combobox.
+//! groups, the form's text style row and the open combobox.
 
 use eggshell_ui::Builder;
 use eggshell_ui::testing::Target;
@@ -187,6 +187,44 @@ mod palette_example;
 #[allow(dead_code, reason = "the example's main is not run here")]
 #[path = "../../examples/toggle_group.rs"]
 mod toggle_group_example;
+
+#[allow(dead_code, reason = "the example's main is not run here")]
+#[path = "../../examples/form.rs"]
+mod form_example;
+
+/// The form's text style row: a group named once, by the row's text, whose
+/// toggles say it first and are pressed or not on their own.
+#[test]
+fn the_forms_text_style_row_as_macos_and_windows_receive_it() {
+    let mut d = support::driver(
+        vec2(760.0, 900.0),
+        base(),
+        form_example::State::default(),
+        form_example::view,
+    )
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(4);
+    d.click(Target::role(Role::Button, "Italic")).frames(2);
+    assert_eq!(d.app().marks, [form_example::Mark::Italic], "precondition");
+    let outline = platforms::platform_outline(d.harness().root().accesskit_node());
+    let row: Vec<&str> = outline
+        .lines()
+        .skip_while(|line| !line.contains(r#"value="Text style""#))
+        .take(5)
+        .collect();
+    assert_eq!(
+        row,
+        [
+            r#"AXStaticText value="Text style" | Text name="Text style""#,
+            r#"AXGroup:AXApplicationGroup title="Text style" | Group name="Text style""#,
+            r#"  AXCheckBox:AXToggle title="Text style, Bold" value=false | Button name="Text style, Bold" toggle=False"#,
+            r#"  AXCheckBox:AXToggle title="Text style, Italic" value=true | Button name="Text style, Italic" toggle=True"#,
+            r#"  AXCheckBox:AXToggle title="Text style, Underline" value=false | Button name="Text style, Underline" toggle=False"#,
+        ],
+        "{outline}"
+    );
+}
 
 fn palette() -> eggshell_ui::testing::Driver<palette_example::State> {
     let mut d = support::driver(

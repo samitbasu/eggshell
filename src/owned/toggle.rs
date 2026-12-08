@@ -1,10 +1,8 @@
 //! The owned toggle: a button that shows whether it is on.
 
-use egui::Role;
-
 use super::options::{self, Configure, Interactive, Respond};
 use super::toggle_group::Member;
-use super::{Mark, OnResponse, Unset, button, button::Face, flip};
+use super::{OnResponse, Unset, button, button::Face, flip};
 use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, When};
@@ -75,10 +73,10 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     });
 }
 
-/// A member of a [`toggle_group::Group`](super::toggle_group::Group): a toggle with the
-/// group's options, finished with [`add`](Chain::add). Start one with
-/// [`Builder::toggle_item`].
-pub type ItemChain<'a, 'f, A, T> = Chain<'a, 'f, A, T, Member<A, T>>;
+/// A member of a [`toggle_group::Group`](super::toggle_group::Group) whose
+/// value is a `V`: a toggle with the group's options, finished with
+/// [`add`](Chain::add). Start one with [`Builder::toggle_item`].
+pub type ItemChain<'a, 'f, A, V> = Chain<'a, 'f, A, (), Member<A, V>>;
 
 /// A toggle button drawn from the sheet's rules for its [`Part`],
 /// with an icon, a label or both. Start one with [`Builder::toggle`] and
@@ -121,20 +119,6 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             button: button::Chain::new(b, key, face),
             current,
             values: Unset,
-        }
-    }
-
-    /// Makes the toggle a member of a toggle group: on when `current` is the
-    /// member's value, reported as a radio button, and finished with
-    /// [`add`](Chain::add).
-    pub(super) fn member(self, member: Member<A, T>) -> ItemChain<'a, 'f, A, T> {
-        Chain {
-            button: self
-                .button
-                .role(Role::RadioButton)
-                .in_virtual_group(member.group.clone()),
-            current: self.current,
-            values: member,
         }
     }
 
@@ -235,21 +219,36 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
     }
 }
 
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> ItemChain<'a, 'f, A, T> {
-    /// Adds the member. It is on when the group's current value is its own;
-    /// pressing it calls the group's `on_change` with its value, unless it is
-    /// already on.
+impl<'a, 'f, A: 'static> Chain<'a, 'f, A, ()> {
+    /// Makes the toggle a member of a toggle group, finished with
+    /// [`add`](Chain::add).
+    pub(super) fn member<V>(self, member: Member<A, V>) -> ItemChain<'a, 'f, A, V> {
+        Chain {
+            button: self
+                .button
+                .role(member.role)
+                .in_virtual_group(member.group.clone()),
+            current: (),
+            values: member,
+        }
+    }
+}
+
+impl<'a, 'f, A: 'static, V: Clone + 'static> ItemChain<'a, 'f, A, V> {
+    /// Adds the member, on as the group's current value says. Pressing it
+    /// calls the group's `on_change` with the group's new value, unless the
+    /// press changes nothing.
     #[track_caller]
     pub fn add(self) {
         let Member {
-            value, on_change, ..
+            mark,
+            next,
+            on_change,
+            ..
         } = self.values;
-        let mark = Mark::from(self.current == value);
         self.button.marked(mark).on_click_with(move |app, ctx| {
-            if mark == Mark::Off
-                && let Some(on_change) = on_change
-            {
-                on_change(app, ctx, value);
+            if let (Some(next), Some(on_change)) = (&next, &on_change) {
+                on_change(app, ctx, next.clone());
             }
         });
     }
@@ -268,16 +267,21 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
         Chain::new(self.reborrow(), key, face.into(), current)
     }
 
-    /// A member of `group` that is on when the group's current value is
-    /// `value`, showing `face`. Members may sit anywhere below the builder
-    /// that places them, with other nodes between them. Assistive technology
-    /// sees each member as a `Role::RadioButton`.
-    pub fn toggle_item<T: Copy + PartialEq + std::hash::Hash + std::fmt::Debug + 'static>(
+    /// A member of `group` whose value is `value`, showing `face`, on when
+    /// the group's current value holds it. Members may sit anywhere below
+    /// the builder that places them, with other nodes between them.
+    /// Assistive technology sees each member of a single group as a
+    /// `Role::RadioButton`, and of a multiple group as a `Role::Button`,
+    /// toggled on or off.
+    pub fn toggle_item<
+        T: Copy + PartialEq + std::hash::Hash + std::fmt::Debug + 'static,
+        K: super::toggle_group::Kind,
+    >(
         &mut self,
-        group: &super::toggle_group::Group<A, T>,
+        group: &super::toggle_group::Group<A, T, K>,
         value: T,
         face: impl Into<Face>,
-    ) -> ItemChain<'_, 'f, A, T> {
+    ) -> ItemChain<'_, 'f, A, K::Value<T>> {
         group.item(self.reborrow(), value, face.into())
     }
 }

@@ -2,8 +2,9 @@
 //! selects, toggle buttons and swatches, with accessible names checked.
 
 use eggshell_ui::testing::{Driver, Target};
-use egui::{Key, Vec2, vec2};
-use egui_kittest::kittest::Queryable as _;
+use egui::accesskit::Toggled;
+use egui::{Key, Role, Vec2, vec2};
+use egui_kittest::kittest::{AccessKitNode, NodeT as _, Queryable as _};
 
 use eggshell_examples::common;
 
@@ -36,6 +37,15 @@ fn path(section: Section, part: impl Debug) -> String {
 /// The track of the switch named `part`, which is what is focused and clicked.
 fn track_path(part: Notifications) -> String {
     format!("/Notifications/{part:?}/Track")
+}
+
+/// The toggle of `mark` in the text style group.
+fn mark_path(mark: Mark) -> String {
+    format!(
+        "/{:?}/{:?}={mark:?}",
+        Section::Preferences,
+        Preferences::Marks
+    )
 }
 
 fn field_path(part: Profile) -> String {
@@ -77,7 +87,7 @@ fn tab_visits_the_controls_top_to_bottom_and_skips_what_is_inert() {
         .chain([Notifications::EmailAlerts, Notifications::PushAlerts].map(track_path))
         .chain([path(Section::Preferences, Preferences::Language)])
         .chain((0..3).map(|cell| format!("/Preferences/\"theme\"/{cell}")))
-        .chain(Mark::ALL.map(|mark| path(Section::Preferences, Preferences::Mark(mark))))
+        .chain(Mark::ALL.map(mark_path))
         .chain(
             form::SWATCHES
                 .map(|swatch| path(Section::Preferences, Preferences::Accent(swatch.name))),
@@ -238,25 +248,14 @@ fn a_segmented_control_chooses_the_theme() {
 #[test]
 fn toggle_buttons_are_independent_and_the_keyboard_presses_them() {
     let mut d = harness();
-    d.click(Target::suffix(&path(
-        Section::Preferences,
-        Preferences::Mark(Mark::Bold),
-    )));
-    d.click(Target::suffix(&path(
-        Section::Preferences,
-        Preferences::Mark(Mark::Italic),
-    )))
-    .frames(2);
+    d.click(Target::suffix(&mark_path(Mark::Bold)));
+    d.click(Target::suffix(&mark_path(Mark::Italic))).frames(2);
     assert_eq!(d.app().marks, [Mark::Bold, Mark::Italic]);
 
-    d.click(Target::suffix(&path(
-        Section::Preferences,
-        Preferences::Mark(Mark::Bold),
-    )))
-    .frames(2);
+    d.click(Target::suffix(&mark_path(Mark::Bold))).frames(2);
     assert_eq!(d.app().marks, [Mark::Italic]);
 
-    let target = path(Section::Preferences, Preferences::Mark(Mark::Underline));
+    let target = mark_path(Mark::Underline);
     for _ in 0..40 {
         if focused_node(&d).as_ref() == Some(&target) {
             break;
@@ -266,6 +265,58 @@ fn toggle_buttons_are_independent_and_the_keyboard_presses_them() {
     assert_eq!(focused_node(&d), Some(target), "precondition");
     d.press(Key::Space).frames(1);
     assert_eq!(d.app().marks, [Mark::Italic, Mark::Underline]);
+}
+
+/// The text style toggles as assistive technology reads them: each member
+/// says the group's name first, and whether it is pressed.
+fn text_style(d: &Driver<State>) -> Vec<(String, Toggled)> {
+    let group = d
+        .harness()
+        .get_by_role_and_label(Role::Group, "Text style")
+        .accesskit_node();
+    fn members(node: AccessKitNode<'_>) -> Vec<(String, Toggled)> {
+        node.children()
+            .flat_map(|child| match child.role() {
+                Role::Button => vec![(
+                    child.label().unwrap_or_default(),
+                    child.toggled().expect("a toggle has a pressed state"),
+                )],
+                _ => members(child),
+            })
+            .collect()
+    }
+    members(group)
+}
+
+fn pressed(on: [bool; 3]) -> Vec<(String, Toggled)> {
+    ["Bold", "Italic", "Underline"]
+        .into_iter()
+        .zip(on)
+        .map(|(name, on)| {
+            let toggled = if on { Toggled::True } else { Toggled::False };
+            (format!("Text style, {name}"), toggled)
+        })
+        .collect()
+}
+
+#[test]
+fn the_text_style_toggles_are_one_named_group_each_pressed_on_its_own() {
+    let mut d = harness();
+    assert!(
+        d.harness()
+            .query_by_role_and_label(Role::Label, "Text style")
+            .is_some(),
+        "precondition: the row's label is in the tree"
+    );
+    assert_eq!(text_style(&d), pressed([false, false, false]));
+
+    d.click(Target::role(Role::Button, "Italic")).frames(2);
+    assert_eq!(text_style(&d), pressed([false, true, false]));
+    d.click(Target::role(Role::Button, "Bold")).frames(2);
+    assert_eq!(text_style(&d), pressed([true, true, false]));
+    d.click(Target::role(Role::Button, "Italic")).frames(2);
+    assert_eq!(text_style(&d), pressed([true, false, false]));
+    assert_eq!(d.app().marks, [Mark::Bold]);
 }
 
 #[test]
@@ -303,7 +354,7 @@ fn a_focused_field_and_a_focused_toggle_ring_themselves() {
     let mut d = harness();
     let (email, bold) = (
         path(Section::Profile, Profile::Email),
-        path(Section::Preferences, Preferences::Mark(Mark::Bold)),
+        mark_path(Mark::Bold),
     );
     assert!(!rings(&d, &email), "precondition: nothing is focused");
 

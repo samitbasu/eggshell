@@ -14,6 +14,7 @@ use eggshell_examples::common;
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::button::Face;
 use eggshell_ui::owned::text_field::Field;
+use eggshell_ui::owned::toggle_group::{Group, Multiple};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, Key, NodeUi as _, Scope, Tw, tw};
@@ -125,7 +126,7 @@ pub enum Notifications {
 pub enum Preferences {
     Language,
     Region,
-    Mark(Mark),
+    Marks,
     Accent(&'static str),
 }
 
@@ -172,15 +173,6 @@ impl State {
     /// A name and an address that could be one.
     pub fn can_save(&self) -> bool {
         !self.name.trim().is_empty() && self.email.contains('@')
-    }
-
-    fn toggle(&mut self, mark: Mark) {
-        match self.marks.iter().position(|&on| on == mark) {
-            Some(at) => {
-                self.marks.remove(at);
-            }
-            None => self.marks.push(mark),
-        }
     }
 }
 
@@ -255,20 +247,16 @@ fn switch(
         .on_change(set);
 }
 
-/// A toggle button: pressed while its mark is on, independent of the others.
+/// A toggle button of the text style group, pressed while its mark is on.
 ///
 /// ```html
 /// <button data-slot="toggle" aria-pressed="true">B</button>
 /// ```
-fn toggle(b: &mut B<'_, '_>, state: &State, mark: Mark) {
-    b.toggle(
-        Preferences::Mark(mark),
-        Face::Empty(mark.name().to_owned()),
-        state.marks.contains(&mark),
-    )
-    .variant(variant::OUTLINE)
-    .children(move |s| s.text(mark.styled(), mark.letter()))
-    .on_change(move |state: &mut State, _| state.toggle(mark));
+fn toggle(b: &mut B<'_, '_>, marks: &Group<State, Mark, Multiple>, mark: Mark) {
+    b.toggle_item(marks, mark, Face::Empty(mark.name().to_owned()))
+        .variant(variant::OUTLINE)
+        .children(move |s| s.text(mark.styled(), mark.letter()))
+        .add();
 }
 
 /// A swatch: a coloured square that is ringed while it is the accent.
@@ -398,7 +386,7 @@ fn notifications(s: &mut S<'_, '_>, state: &State) {
 ///   <div class="flex items-start gap-4"><label>Language</label><select class="w-full max-w-[240px]">…</select></div>
 ///   <div class="flex items-start gap-4"><label>Region</label><select class="w-full max-w-[240px] opacity-50" disabled>…</select></div>
 ///   <div class="flex items-start gap-4"><label>Theme</label><div class="segmented">Light Dark System</div></div>
-///   <div class="flex items-start gap-4"><label>Text style</label><div class="flex gap-1">B I U</div></div>
+///   <div class="flex items-start gap-4"><label>Text style</label><div role="group" aria-label="Text style" class="flex gap-1">B I U</div></div>
 ///   <div class="flex items-start gap-4"><label>Accent</label><div class="grid grid-cols-4 gap-2 w-[152px]">…8 swatches…</div></div>
 /// </section>
 /// ```
@@ -440,9 +428,12 @@ fn preferences(s: &mut S<'_, '_>, state: &State) {
             );
         });
         row(b, "Text style", |b| {
+            let marks = Group::multiple(Preferences::Marks, state.marks.iter().copied())
+                .named("Text style")
+                .on_change(|state: &mut State, marks| state.marks = marks);
             b.div(tw().flex().gap(1.0), |b| {
                 for mark in Mark::ALL {
-                    toggle(b, state, mark);
+                    toggle(b, &marks, mark);
                 }
             });
         });

@@ -422,3 +422,97 @@ fn a_rows_label_names_the_group_in_place_of_its_name() {
         )
     );
 }
+
+#[derive(Default)]
+struct Marks {
+    on: Vec<Tool>,
+    changes: Vec<Vec<Tool>>,
+}
+
+/// ```html
+/// <div role="group" aria-label="Tools" class="flex">
+///   <button aria-pressed>Select</button> <div><button aria-pressed>Pan</button></div>
+///   <button aria-pressed>Zoom</button>
+/// </div>
+/// ```
+fn multiple_view(b: &mut Builder<'_, '_, Marks>, marks: &Marks) {
+    let tools = toggle_group::Group::multiple(Part::Tools, marks.on.iter().copied())
+        .named("Tools")
+        .on_change(|marks: &mut Marks, on: Vec<Tool>| {
+            marks.changes.push(on.clone());
+            marks.on = on;
+        });
+    b.div(tw().flex().gap(4.0), |b| {
+        b.toggle_item(&tools, Tool::Select, "Select").add();
+        b.div(tw().flex(), |b| {
+            b.toggle_item(&tools, Tool::Pan, "Pan").add();
+        });
+        b.toggle_item(&tools, Tool::Zoom, "Zoom").add();
+    });
+}
+
+/// The members of a multiple group: toggle buttons in one group, read with
+/// its name first, each pressed or not.
+fn pressed(d: &Driver<Marks>) -> (Role, Vec<(String, egui::accesskit::Toggled)>) {
+    let select = d
+        .harness()
+        .get_by_role_and_label(Role::Button, "Tools, Select")
+        .accesskit_node();
+    let group = std::iter::successors(select.parent(), |node| node.parent())
+        .find(|node| node.role() != Role::GenericContainer)
+        .expect("precondition: Select is in a group");
+    assert_eq!(group.label().as_deref(), Some("Tools"), "precondition");
+    fn members(
+        node: egui_kittest::kittest::AccessKitNode<'_>,
+    ) -> Vec<(String, egui::accesskit::Toggled)> {
+        node.children()
+            .flat_map(|child| match child.role() {
+                Role::Button => vec![(
+                    child.label().unwrap_or_default(),
+                    child.toggled().expect("a member has a pressed state"),
+                )],
+                _ => members(child),
+            })
+            .collect()
+    }
+    (group.role(), members(group))
+}
+
+#[test]
+fn a_multiple_groups_members_toggle_on_their_own_and_report_the_whole_value() {
+    use egui::accesskit::Toggled::{False, True};
+    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let mut d = support::driver(
+        vec2(500.0, 200.0),
+        TextStyle::new(tokens.text_role(), tokens.foreground),
+        Marks::default(),
+        multiple_view,
+    )
+    .build();
+    d.frames(6);
+    let state = |on: [bool; 3]| {
+        let names = ["Tools, Select", "Tools, Pan", "Tools, Zoom"];
+        let members = names
+            .into_iter()
+            .zip(on)
+            .map(|(name, on)| (name.to_owned(), if on { True } else { False }))
+            .collect();
+        (Role::Group, members)
+    };
+    assert_eq!(pressed(&d), state([false, false, false]));
+
+    d.click(Target::role(Role::Button, "Pan")).frames(4);
+    d.click(Target::role(Role::Button, "Select")).frames(4);
+    assert_eq!(pressed(&d), state([true, true, false]));
+    d.click(Target::role(Role::Button, "Pan")).frames(4);
+    assert_eq!(pressed(&d), state([true, false, false]));
+    assert_eq!(
+        d.app().changes,
+        [
+            vec![Tool::Pan],
+            vec![Tool::Pan, Tool::Select],
+            vec![Tool::Select]
+        ],
+        "each press reports the members that are on, in the order they came on"
+    );
+}
