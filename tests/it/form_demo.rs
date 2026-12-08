@@ -322,3 +322,37 @@ fn a_focused_field_and_a_focused_toggle_ring_themselves() {
     assert!(rings(&d, &bold));
     assert!(!rings(&d, &email), "the field let go");
 }
+
+/// On a 390 pt phone every node of the form lies inside the window, and the
+/// selects are still beside their labels, narrowed to the room there is.
+#[test]
+fn the_form_fits_a_phone_wide_window() {
+    const PHONE: Vec2 = vec2(390.0, 844.0);
+    let mut d = support::driver(
+        PHONE,
+        common::base_text(egui::Theme::Light),
+        State::default(),
+        view,
+    )
+    .build();
+    d.frames(3);
+    let nodes = support::nodes(&d);
+    let select = d.rect(Target::suffix(&path(
+        Section::Preferences,
+        Preferences::Language,
+    )));
+    assert!(
+        nodes.len() > 50 && select.width() > 0.0,
+        "precondition: the form was laid out ({} nodes)",
+        nodes.len()
+    );
+    let past: Vec<_> = nodes
+        .iter()
+        .filter(|(_, rect)| rect.max.x > PHONE.x + 0.01)
+        .collect();
+    assert!(past.is_empty(), "nodes past the right edge: {past:#?}");
+    assert!(
+        select.width() < 240.0,
+        "the select gave up width it had at the desktop: {select:?}"
+    );
+}
