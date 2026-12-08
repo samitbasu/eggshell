@@ -421,7 +421,7 @@ fn search_button(b: &mut Builder<'_, '_, State>, columns: Columns) {
         .shrink()
         .min_w_0()
         .justify_start()
-        .rounded_lg()
+        .rounded_px(tokens.radius.lg())
         .border(0.0)
         .bg(tokens.muted)
         .pl(3.0)

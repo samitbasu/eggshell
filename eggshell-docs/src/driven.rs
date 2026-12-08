@@ -368,6 +368,27 @@ fn cmd_f_and_ctrl_f_open_it_too_and_keep_the_browsers_find_off() {
     }
 }
 
+/// shadcn's `rounded-lg` is the theme's `--radius`, not Tailwind's fixed
+/// 0.5rem.
+#[test]
+fn the_search_buttons_corners_are_the_themes_large_radius() {
+    for size in [vec2(1400.0, 900.0), vec2(1000.0, 800.0)] {
+        let d = driver(size);
+        let search = d
+            .frame()
+            .nodes()
+            .find(|node| node.path().ends_with("/Search"))
+            .expect("the bar's search button");
+        let lg = d.shell().style().tokens.radius.lg();
+        assert!(
+            lg > 8.0,
+            "precondition: the theme's radius is not Tailwind's 8"
+        );
+        assert_eq!(f32::from(search.paint().radius.nw), lg, "{size:?}");
+        assert_eq!(f32::from(search.paint().radius.se), lg, "{size:?}");
+    }
+}
+
 #[test]
 fn cmd_k_and_cmd_f_close_the_open_dialog_and_give_the_focus_back() {
     let claims = |d: &Driver<State>, key| {
