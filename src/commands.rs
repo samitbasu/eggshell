@@ -79,24 +79,38 @@ impl<A> Copy for Shows<A> {}
 struct Binding<A> {
     enabled: fn(&A) -> bool,
     shortcut: Option<Chord>,
+    alternates: Vec<Chord>,
     in_text: Option<InText>,
 }
 
 impl<A> Clone for Binding<A> {
     fn clone(&self) -> Self {
-        *self
+        Self {
+            enabled: self.enabled,
+            shortcut: self.shortcut,
+            alternates: self.alternates.clone(),
+            in_text: self.in_text,
+        }
     }
 }
-
-impl<A> Copy for Binding<A> {}
 
 impl<A> Default for Binding<A> {
     fn default() -> Self {
         Self {
             enabled: |_| true,
             shortcut: None,
+            alternates: Vec::new(),
             in_text: None,
         }
+    }
+}
+
+impl<A> Binding<A> {
+    fn chords(&self) -> impl Iterator<Item = KeyboardShortcut> + '_ {
+        self.shortcut
+            .iter()
+            .chain(&self.alternates)
+            .map(|&chord| KeyboardShortcut::from(chord))
     }
 }
 
@@ -222,6 +236,12 @@ impl<A> PasteCommand<A> {
         self
     }
 
+    /// Another chord that runs the command, as [`Command::alternate_shortcut`].
+    pub fn alternate_shortcut(mut self, shortcut: Chord) -> Self {
+        self.binding.alternates.push(shortcut);
+        self
+    }
+
     /// Whether the command can run now, as [`Command::enabled`].
     pub fn enabled(mut self, enabled: fn(&A) -> bool) -> Self {
         self.binding.enabled = enabled;
@@ -275,11 +295,14 @@ impl<A> Copy for Run<A> {}
 
 impl<A> Clone for Command<A> {
     fn clone(&self) -> Self {
-        *self
+        Self {
+            title: self.title,
+            run: self.run,
+            binding: self.binding.clone(),
+            shows: self.shows,
+        }
     }
 }
-
-impl<A> Copy for Command<A> {}
 
 impl<A> Command<A> {
     /// A command that is always enabled and has no shortcut. `title` is what a
@@ -326,6 +349,15 @@ impl<A> Command<A> {
         self
     }
 
+    /// Another chord that runs the command, for a habit the
+    /// [`shortcut`](Self::shortcut) does not cover (`Cmd+F` beside `Cmd+K`
+    /// for search). Menus and palettes show only the shortcut. Each call adds
+    /// one.
+    pub fn alternate_shortcut(mut self, shortcut: Chord) -> Self {
+        self.binding.alternates.push(shortcut);
+        self
+    }
+
     /// Whether the command can run now. A disabled command's menu item is
     /// disabled and its chord is left alone, so whatever is underneath it
     /// still gets the key.
@@ -366,9 +398,16 @@ impl<A> Command<A> {
         self.title
     }
 
-    /// The chord that runs the command.
+    /// The chord that runs the command and that its menu items show: its
+    /// [`shortcut`](Self::shortcut).
     pub fn chord(&self) -> Option<KeyboardShortcut> {
         self.binding.shortcut.map(KeyboardShortcut::from)
+    }
+
+    /// Every chord that runs the command: its shortcut, then its
+    /// [alternates](Self::alternate_shortcut).
+    pub fn chords(&self) -> impl Iterator<Item = KeyboardShortcut> + '_ {
+        self.binding.chords()
     }
 
     /// TODO(prose): the chord as the platform writes it, as a menu item for the command shows it.
@@ -410,13 +449,14 @@ impl<A> Command<A> {
         }
     }
 
-    /// The command's chord, if a press of it would run the command now.
-    fn armed(&self, typing: Typing, app: &A) -> Option<KeyboardShortcut> {
-        let shortcut = self.chord()?;
-        if typing == Typing::Yes && !self.fires_while_typing(shortcut) {
-            return None;
+    /// The command's chords a press of which would run the command now.
+    fn armed(&self, typing: Typing, app: &A) -> Vec<KeyboardShortcut> {
+        if !self.is_enabled(app) {
+            return Vec::new();
         }
-        self.is_enabled(app).then_some(shortcut)
+        self.chords()
+            .filter(|&chord| typing == Typing::No || self.fires_while_typing(chord))
+            .collect()
     }
 
     fn fires_while_typing(&self, shortcut: KeyboardShortcut) -> bool {
@@ -456,7 +496,7 @@ impl<A> Clone for Entry<A> {
         Self {
             id: self.id,
             readable: self.readable.clone(),
-            command: self.command,
+            command: self.command.clone(),
         }
     }
 }
@@ -540,29 +580,28 @@ impl<A> Commands<A> {
                     )
                 });
             }
-            let Some(shortcut) = command.chord() else {
-                continue;
-            };
-            if host == Host::Web && cfg!(debug_assertions) && browser_keeps(shortcut) {
-                report(ctx, Problem::BrowserChord, Some(entry.id), || {
-                    format!(
-                        "command {readable} is bound to {}, which the browser keeps: on the web the chord never reaches the app",
-                        ctx.format_shortcut(&shortcut)
-                    )
-                });
-            }
-            if let Some(other) = earlier.iter().find(|other| {
-                other
-                    .command
-                    .chord()
-                    .is_some_and(|other| same_chord(other, shortcut))
-            }) {
-                report(ctx, Problem::DuplicateChord, Some(entry.id), || {
-                    format!(
-                        "commands {} and {readable} are bound to the same chord; the first runs",
-                        other.readable
-                    )
-                });
+            for shortcut in command.chords() {
+                if host == Host::Web && cfg!(debug_assertions) && browser_keeps(shortcut) {
+                    report(ctx, Problem::BrowserChord, Some(entry.id), || {
+                        format!(
+                            "command {readable} is bound to {}, which the browser keeps: on the web the chord never reaches the app",
+                            ctx.format_shortcut(&shortcut)
+                        )
+                    });
+                }
+                if let Some(other) = earlier.iter().find(|other| {
+                    other
+                        .command
+                        .chords()
+                        .any(|other| same_chord(other, shortcut))
+                }) {
+                    report(ctx, Problem::DuplicateChord, Some(entry.id), || {
+                        format!(
+                            "commands {} and {readable} are bound to the same chord; the first runs",
+                            other.readable
+                        )
+                    });
+                }
             }
         }
     }
@@ -724,11 +763,11 @@ pub(crate) fn look_up<A>(
         .into_iter()
         .filter_map(|root| tables.iter().find(|(at, _)| *at == root))
         .find_map(|(_, table)| table.find(id))
-        .copied()?;
+        .cloned()?;
     Some(Bound {
-        command,
         enablement: command.is_enabled(app).into(),
         state: command.state(app),
+        command,
     })
 }
 
@@ -766,17 +805,19 @@ impl<A> Commands<A> {
         visit: &mut Visit<'_>,
     ) {
         for Entry { command, .. } in &self.entries {
-            let Some(shortcut) = command.armed(typing, app) else {
-                continue;
-            };
+            let armed = command.armed(typing, app);
             match visit {
                 Visit::Fire => {
-                    if let Some(press) = consume(ctx, shortcut) {
+                    let pressed = armed
+                        .into_iter()
+                        .filter_map(|chord| consume(ctx, chord))
+                        .reduce(|first, _| first);
+                    if let Some(press) = pressed {
                         command.fire(app, press.pasted(), shell);
                         ctx.request_repaint();
                     }
                 }
-                Visit::Claim(chords) => chords.push(shortcut),
+                Visit::Claim(chords) => chords.extend(armed),
             }
         }
     }
