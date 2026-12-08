@@ -1,9 +1,11 @@
 //! The menu a secondary click on selectable text opens: Copy and Select all,
 //! the word under the pointer selected first, and an app's own context menu
-//! taking the click instead.
+//! taking the click instead. Cmd/Ctrl+A is the menu's Select all while no
+//! text field has the keyboard.
 
+use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, TextStyle, tw};
+use eggshell_ui::{Builder, Chord, Command, Commands, TextStyle, tw};
 use egui::{
     Event, Key, KeyboardShortcut, Modifiers, OutputCommand, PointerButton, Pos2, Rect, Role, pos2,
     vec2,
@@ -16,10 +18,29 @@ use crate::support;
 const FIRST: &str = "Alpha bravo charlie";
 const SECOND: &str = "Delta echo foxtrot";
 const OWNED: &str = "Golf hotel india";
+const FIELD: &str = "Juliet kilo";
 
 #[derive(Default)]
 struct App {
     app_menu: u32,
+    field: String,
+    select_all_command: Option<u32>,
+}
+
+const SELECT_ALL: Chord = Chord::new(Modifiers::COMMAND, Key::A).expect("not reserved");
+
+fn commands(app: &App) -> Commands<App> {
+    let table = Commands::new();
+    if app.select_all_command.is_none() {
+        return table;
+    }
+    table.add(
+        "select-all",
+        Command::new("Select everything", |app: &mut App| {
+            *app.select_all_command.get_or_insert(0) += 1;
+        })
+        .shortcut(SELECT_ALL),
+    )
 }
 
 /// ```html
@@ -27,9 +48,12 @@ struct App {
 ///   <p>Alpha bravo charlie</p>
 ///   <p>Delta echo foxtrot</p>
 ///   <div oncontextmenu="…"><p class="select-text">Golf hotel india</p></div>
+///   <input value="Juliet kilo">
 /// </div>
 /// ```
-fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
+    let table = commands(app);
+    b.commands(&table, app);
     b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
         b.div_id("first", tw(), |b| b.text(tw(), FIRST));
         b.div_id("second", tw(), |b| b.text(tw(), SECOND));
@@ -38,6 +62,8 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 m.item("mine", "Mine")
                     .on_click(|app: &mut App| app.app_menu += 1);
             });
+        b.text_field_with("field", Field::singleline(&app.field).named("Field"))
+            .on_change(|app: &mut App, text| app.field = text);
     });
 }
 
@@ -47,7 +73,15 @@ fn base() -> TextStyle {
 }
 
 fn harness() -> Driver<App> {
-    let mut d = support::driver(vec2(320.0, 240.0), base(), App::default(), view).build();
+    harness_of(App::default())
+}
+
+fn harness_of(app: App) -> Driver<App> {
+    let app = App {
+        field: FIELD.to_owned(),
+        ..app
+    };
+    let mut d = support::driver(vec2(320.0, 240.0), base(), app, view).build();
     d.frames(6);
     d
 }
@@ -199,4 +233,101 @@ fn the_menu_is_announced_as_a_menu() {
     let rect = text(&d, FIRST);
     right_click(&mut d, on_char(rect, FIRST, 8));
     assert_eq!(d.harness().query_all_by_role(Role::Menu).count(), 1);
+}
+
+fn shows_in_the_menu(d: &Driver<App>, written: &str) -> bool {
+    let menu = d.harness().get_by_role(Role::Menu).rect();
+    support::shapes(d).into_iter().any(|shape| {
+        matches!(shape, egui::Shape::Text(text)
+            if text.galley.text() == written && menu.contains(text.pos))
+    })
+}
+
+#[test]
+fn the_menu_shows_the_platforms_shortcuts() {
+    for (os, command) in [
+        (egui::os::OperatingSystem::Mac, "\u{2318}"),
+        (egui::os::OperatingSystem::Nix, "Ctrl"),
+        (egui::os::OperatingSystem::Windows, "Ctrl"),
+    ] {
+        let mut d = harness();
+        d.ctx().set_os(os);
+        let rect = text(&d, FIRST);
+        right_click(&mut d, on_char(rect, FIRST, 8));
+        for (key, item) in [(Key::C, "Copy"), (Key::A, "Select all")] {
+            assert_eq!(items(&d, item), 1, "precondition: {item} is in the menu");
+            let written = d
+                .ctx()
+                .format_shortcut(&KeyboardShortcut::new(Modifiers::COMMAND, key));
+            assert!(written.contains(command), "{os:?} writes {written:?}");
+            assert!(
+                shows_in_the_menu(&d, &written),
+                "{written:?} is not in the menu on {os:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn cmd_a_with_nothing_focused_selects_every_text_of_the_page() {
+    let mut d = harness();
+    assert!(
+        !d.ctx().text_edit_focused(),
+        "precondition: no field has the keyboard"
+    );
+    assert_eq!(ctrl_c(&mut d), None, "precondition: nothing is selected");
+    d.select_all();
+    d.frames(2);
+    let all = ctrl_c(&mut d).expect("everything is selected");
+    for text in [FIRST, SECOND, OWNED] {
+        assert!(all.contains(text), "{all:?} holds {text:?}");
+    }
+    assert!(!all.contains(FIELD), "{all:?} leaves the field alone");
+}
+
+#[test]
+fn cmd_a_in_a_label_holding_the_cursor_selects_the_page_not_the_label() {
+    let mut d = harness();
+    let rect = text(&d, FIRST);
+    d.drag(on_char(rect, FIRST, 0), on_char(rect, FIRST, 4));
+    assert!(
+        ctrl_c(&mut d).is_some(),
+        "precondition: the label holds the cursor"
+    );
+    d.select_all();
+    d.frames(2);
+    let all = ctrl_c(&mut d).expect("everything is selected");
+    for text in [FIRST, SECOND, OWNED] {
+        assert!(all.contains(text), "{all:?} holds {text:?}");
+    }
+}
+
+#[test]
+fn cmd_a_in_a_text_field_selects_the_field_only() {
+    let mut d = harness();
+    d.click(Target::suffix("\"field\""));
+    d.frames(2);
+    assert!(
+        d.ctx().text_edit_focused(),
+        "precondition: the field has the keyboard"
+    );
+    d.select_all();
+    d.frames(2);
+    assert_eq!(ctrl_c(&mut d).as_deref(), Some(FIELD));
+}
+
+#[test]
+fn an_app_command_bound_to_cmd_a_wins() {
+    let mut d = harness_of(App {
+        select_all_command: Some(0),
+        ..App::default()
+    });
+    assert!(
+        !d.ctx().text_edit_focused(),
+        "precondition: no field has the keyboard"
+    );
+    d.select_all();
+    d.frames(2);
+    assert_eq!(d.app().select_all_command, Some(1), "the command ran");
+    assert_eq!(ctrl_c(&mut d), None, "the page's text was not selected");
 }

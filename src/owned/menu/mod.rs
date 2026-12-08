@@ -1345,10 +1345,17 @@ fn declare_text_menu(b: &mut Builder<'_, '_, ()>) {
     if b.kept().with(|kept| kept.menus.is_open(owner)) {
         crate::text_select::chrome_shown(b.ctx());
     }
+    let keys = |chord| b.ctx().format_shortcut(&chord);
+    let (copy, select_all) = (
+        keys(crate::text_select::COPY),
+        keys(crate::text_select::SELECT_ALL),
+    );
     context(b.reborrow(), owner, "<text>", |menu| {
         menu.item("copy", "Copy")
+            .shortcut(copy)
             .on_click_with(|(), ctx| crate::text_select::copy(ctx));
         menu.item("select-all", "Select all")
+            .shortcut(select_all)
             .on_click_with(|(), ctx| {
                 if let Some(layer) = crate::text_select::layer(ctx) {
                     crate::text_select::select_all(ctx, layer);

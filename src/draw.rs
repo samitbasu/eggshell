@@ -2288,9 +2288,16 @@ impl<A> Painting<A> {
         );
         let tables = (commands.as_slice(), commanding.as_slice());
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut Visit::Fire);
+        let page_live = commanding.contains(&here.root);
+        if page_live {
+            crate::text_select::note_page(&ctx, ui.layer_id());
+        }
         let mut claimed = Vec::new();
         let mut claim = Visit::Claim(&mut claimed);
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut claim);
+        if page_live && crate::text_select::page_takes_select_all(&ctx) {
+            claimed.push(crate::text_select::SELECT_ALL);
+        }
         crate::web::ClaimedChords::of(&ctx).record(&ctx, claimed);
         scroll_keys::hold_arrows(&ctx, kept, nodes);
         let _drawing = crate::shell::Drawing::enter(&ctx, kept);

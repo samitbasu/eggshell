@@ -126,6 +126,23 @@ fn a_selection_survives_scrolling_its_rows_out_of_view() {
 }
 
 #[test]
+fn cmd_a_selects_every_row_and_copies_the_unbuilt_ones() {
+    let mut d = harness();
+    assert!(
+        text_of(&d, ROWS - 1).is_none(),
+        "precondition: the last row is not built"
+    );
+    assert!(
+        !d.ctx().text_edit_focused(),
+        "precondition: no field has the keyboard"
+    );
+    d.select_all();
+    d.frames(2);
+    let all = copied(&mut d).expect("everything is selected");
+    assert_eq!(copied_lines(&all), lines(0..=ROWS - 1));
+}
+
+#[test]
 fn a_selection_dragged_past_unbuilt_rows_copies_them_too() {
     let mut d = harness();
     let first = row_rect(&d, 0);

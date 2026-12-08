@@ -25,9 +25,17 @@ use egui::text_selection::text_cursor_state::{
 use egui::text_selection::visuals::{RowVertexIndices, paint_text_selection};
 use egui::text_selection::{CCursorRange, TextCursorState};
 use egui::{
-    Color32, Context, CursorIcon, Event, Id, LayerId, Pos2, Rect, Response, Stroke, Ui,
-    ViewportIdMap,
+    Color32, Context, CursorIcon, Event, Id, KeyboardShortcut, LayerId, Modifiers, Pos2, Rect,
+    Response, Stroke, Ui, ViewportIdMap,
 };
+
+/// The chord that copies the selection, as the text menu shows it.
+pub(crate) const COPY: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, egui::Key::C);
+
+/// The chord that selects every text of the page, as the text menu's
+/// Select all does.
+pub(crate) const SELECT_ALL: KeyboardShortcut =
+    KeyboardShortcut::new(Modifiers::COMMAND, egui::Key::A);
 
 /// Where a selection end's text is: what a virtual list keeps built, and
 /// the draw keeps drawn, for the end to be found.
@@ -139,6 +147,8 @@ struct State {
     copying: bool,
     chrome: Chrome,
     painted_selections: Vec<(ShapeIdx, Vec<RowVertexIndices>)>,
+    /// The layer [`SELECT_ALL`] selects this pass, if a page is live.
+    page: Option<LayerId>,
 }
 
 impl Default for State {
@@ -160,6 +170,7 @@ impl Default for State {
             copying: false,
             chrome: Chrome::Away,
             painted_selections: Vec::new(),
+            page: None,
         }
     }
 }
@@ -254,12 +265,22 @@ pub(crate) fn copy(ctx: &Context) {
 
 /// Selects every text of `layer`.
 pub(crate) fn select_all(ctx: &Context, layer: LayerId) {
-    with_state(ctx, |state| {
-        state.selection = Some(Selection::All(layer));
-        state.granular = None;
-        state.selection_is_dirty = true;
-    });
+    with_state(ctx, |state| state.select_all(layer));
     ctx.request_repaint();
+}
+
+/// Whether [`SELECT_ALL`] selects the page's text now: not while a text
+/// field has the keyboard, whose own select-all it is.
+pub(crate) fn page_takes_select_all(ctx: &Context) -> bool {
+    !ctx.text_edit_focused()
+}
+
+/// Notes `page` as the layer [`SELECT_ALL`] selects this pass, unless a layout
+/// drawn earlier in the pass noted its own.
+pub(crate) fn note_page(ctx: &Context, page: LayerId) {
+    with_state(ctx, |state| {
+        state.page.get_or_insert(page);
+    });
 }
 
 /// The layer of the selection, if there is one.
@@ -386,13 +407,33 @@ impl State {
         self.last_copied_galley_rect = None;
         self.painted_selections.clear();
         self.chrome = Chrome::Away;
+        self.page = None;
         self.report_selection = self.selection_is_dirty && !ui.input(|i| i.pointer.any_down());
+    }
+
+    fn select_all(&mut self, layer: LayerId) {
+        self.selection = Some(Selection::All(layer));
+        self.granular = None;
+        self.selection_is_dirty = true;
+    }
+
+    /// Takes [`SELECT_ALL`] once every layout has drawn, so that a command
+    /// bound to it in any of them runs instead.
+    fn select_all_on_chord(&mut self, ctx: &Context) {
+        if let Some(page) = self.page
+            && page_takes_select_all(ctx)
+            && crate::commands::take(ctx, SELECT_ALL)
+        {
+            self.select_all(page);
+            ctx.request_repaint();
+        }
     }
 
     fn on_end_pass(&mut self, ui: &Ui) {
         if self.is_dragging {
             ui.set_cursor_icon(CursorIcon::Text);
         }
+        self.select_all_on_chord(ui.ctx());
 
         let unseen = matches!(self.selection, Some(Selection::Range(_)))
             && (!self.has_reached_primary || !self.has_reached_secondary);
