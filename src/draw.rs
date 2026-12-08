@@ -177,12 +177,23 @@ impl Drags {
     }
 }
 
-/// Whether a primary press landed on the selectable text `text` this pass.
-/// The text senses at most clicks, so egui hovers it exactly when no widget
-/// that takes presses lies above it.
+/// Whether a primary press landed on the selectable text `text` this pass:
+/// the text is under the pointer, and no widget that would take the press
+/// lies above it. egui's hover says the same until a widget is dragged, but
+/// a scroll container that senses only drags is dragged in the very pass of
+/// the press, and then egui hovers nothing else.
 pub(crate) fn press_lands_on_text(ctx: &egui::Context, text: Id) -> bool {
     ctx.input(|input| input.pointer.primary_pressed())
-        && ctx.interaction_snapshot(|snapshot| snapshot.hovered.contains(&text))
+        && ctx.viewport(|viewport| {
+            let hits = &viewport.hits;
+            let order = |id| hits.close.iter().position(|hit| hit.id == id);
+            let taker = [hits.click, hits.drag]
+                .into_iter()
+                .flatten()
+                .filter_map(|hit| order(hit.id))
+                .max();
+            hits.contains_pointer.iter().any(|hit| hit.id == text) && order(text) >= taker
+        })
 }
 
 /// What a node passes down to its subtree.

@@ -464,3 +464,43 @@ fn a_long_press_selects_a_word_on_a_phone_slow_to_lay_out_the_gallery() {
         assert_eq!(settled, [word], "{text} in {section:?}");
     }
 }
+
+/// A finger held on the gallery's labels selects the word under it after
+/// an earlier touch, on a phone held sideways: there the page is taller
+/// than the window, and once egui has seen a touch the page's scroll
+/// container takes every touch press's drag.
+#[test]
+fn a_long_press_selects_a_word_after_a_tap_on_a_page_that_scrolls() {
+    let window = vec2(844.0, 390.0);
+    for text in ["radio group", "segmented", "checkbox"] {
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(window)
+            .build_ui(common::app_frame(
+                State {
+                    section: controls_gallery::Section::Choices,
+                    ..State::default()
+                },
+                prepare,
+                view,
+            ));
+        h.run_steps(4);
+        let shown = |h: &egui_kittest::Harness<'_>, text: &str| {
+            painted_texts(h)
+                .into_iter()
+                .find(|(painted, rect)| painted == text && rect.height() > 8.0)
+                .map(|(_, rect)| rect)
+        };
+        assert!(
+            shown(&h, "choice, refused").is_none(),
+            "precondition: the page runs past the window"
+        );
+        let tapped = shown(&h, "checkbox").expect("checkbox shows");
+        long_press_on_the_web(&mut h, tapped.center(), 0);
+        h.run_steps(4);
+        let rect = shown(&h, text).unwrap_or_else(|| panic!("{text} shows"));
+        let settled =
+            long_press_on_the_web(&mut h, egui::pos2(rect.left() + 6.0, rect.center().y), 8);
+        let word = text.split(' ').next().unwrap_or(text).to_owned();
+        assert_eq!(settled, [word], "{text}");
+    }
+}
