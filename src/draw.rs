@@ -17,7 +17,7 @@ use egui::{
 use taffy::Overflow;
 
 use crate::commands::{Declared, Visit};
-use crate::continuity::{self, Motion, NodeFrame, OverlayFrame, RecordedPass};
+use crate::continuity::{self, Motion, NodeFrame, OverlayFrame, OverlayStage, RecordedPass};
 use crate::contract::{Selection, Style};
 use crate::debug::{self, Debug, Phase, Timer};
 use crate::dnd::{self, Decls, Stakes};
@@ -35,7 +35,7 @@ use crate::pipeline::{
     ColorSource, DismissFn, DrawFn, Flow, NodeKind, Placed, PlacedFrame, PlacedNode, ScrollRef,
 };
 use crate::plane::Axis;
-use crate::presence::Staged;
+use crate::presence::{self, Staged};
 use crate::prim::{Icon, Prim};
 use crate::roots::{
     Form, Here, Home, PlacedRoot, covers_screen, root_and_node, root_at, root_of, stacked_top_down,
@@ -2014,6 +2014,7 @@ impl<A> Placed<A> {
             windows,
             pop_outs,
             exited,
+            exits,
             commands,
             size_in_flight,
         } = self;
@@ -2047,7 +2048,7 @@ impl<A> Placed<A> {
         for then in exited {
             then(app);
         }
-        painting.record(ui.ctx());
+        painting.record(ui.ctx(), exits);
         drop(timer);
         #[cfg(debug_assertions)]
         crate::inspect::dump_why(ui.ctx(), &painting.nodes);
@@ -2312,7 +2313,7 @@ impl<A> Painting<A> {
     }
 
     /// Hands the continuity recorder what the frame drew, if it is recording.
-    fn record(&mut self, ctx: &egui::Context) {
+    fn record(&mut self, ctx: &egui::Context, exited: Vec<Id>) {
         let Some(frame) = self.shared.recording.take() else {
             return;
         };
@@ -2329,6 +2330,8 @@ impl<A> Painting<A> {
                 nodes: frame,
                 laid_out,
                 culled: std::mem::take(&mut self.shared.culled),
+                detached: detached_nodes(&self.nodes, &self.roots),
+                exited,
                 overlays: placed_overlays(&self.nodes, &self.roots),
             },
         );
@@ -2345,6 +2348,14 @@ fn placed_overlays(nodes: &Nodes, roots: &[PlacedRoot]) -> Vec<OverlayFrame> {
             (overlay.anchored == Anchored::Attached).then(|| OverlayFrame {
                 id: overlay.id,
                 path: node.path().to_owned(),
+                nodes: identified(nodes, root.first),
+                stage: match overlay.staged.phase {
+                    presence::Phase::Open => OverlayStage::Shown,
+                    presence::Phase::Entering => OverlayStage::Entering {
+                        from: overlay.staged.from,
+                    },
+                    presence::Phase::Exiting => OverlayStage::Exiting,
+                },
                 bounds: overlay.bounds,
                 anchor: overlay.anchor,
                 natural: overlay.natural,
@@ -2354,6 +2365,27 @@ fn placed_overlays(nodes: &Nodes, roots: &[PlacedRoot]) -> Vec<OverlayFrame> {
                 },
             })
         })
+        .collect()
+}
+
+/// The identified nodes of the overlays the frame does not draw because their
+/// anchor cannot be seen.
+fn detached_nodes(nodes: &Nodes, roots: &[PlacedRoot]) -> Vec<Id> {
+    roots
+        .iter()
+        .filter(|root| {
+            root.overlay()
+                .is_some_and(|overlay| overlay.anchored == Anchored::Detached)
+        })
+        .flat_map(|root| identified(nodes, root.first))
+        .collect()
+}
+
+fn identified(nodes: &Nodes, index: usize) -> Vec<Id> {
+    nodes
+        .subtree(index)
+        .iter()
+        .filter_map(PlacedNode::id)
         .collect()
 }
 
