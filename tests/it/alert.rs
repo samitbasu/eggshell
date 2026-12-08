@@ -184,7 +184,7 @@ fn announce_sets_the_role_and_the_live_region() {
     let status = h.get_by_role_and_label(Role::Status, "Polite");
     assert_eq!(status.accesskit_node().data().live(), Some(Live::Polite));
     assert_eq!(status.accesskit_node().description(), None);
-    let saved = h.get_by_value("Saved.");
+    let saved = h.get_by(support::text("Saved."));
     assert_eq!(
         support::container_of(saved.accesskit_node()),
         Some((Role::Status, Some("Polite".to_owned()))),

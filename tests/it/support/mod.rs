@@ -1106,10 +1106,14 @@ pub fn container_of(
 
 /// The accessibility tree under `node`, one node to a line, indented by
 /// depth: its role, its name, and a label's text. egui's unnamed containers
-/// are left out, their children lifted to their place.
+/// are left out, their children lifted to their place. A selectable text's
+/// runs are folded into it, and shown only where they spell other text.
 pub fn outline(node: egui_kittest::kittest::AccessKitNode<'_>) -> String {
     fn walk(node: egui_kittest::kittest::AccessKitNode<'_>, depth: usize, out: &mut String) {
         for child in node.children() {
+            if child.role() == egui::Role::TextRun {
+                continue;
+            }
             if child.role() == egui::Role::GenericContainer && child.label().is_none() {
                 walk(child, depth, out);
                 continue;
@@ -1120,8 +1124,13 @@ pub fn outline(node: egui_kittest::kittest::AccessKitNode<'_>) -> String {
             };
             out.push_str(&"  ".repeat(depth));
             out.push_str(&format!("{:?}", child.role()));
-            if let Some(text) = text {
+            if let Some(text) = &text {
                 out.push_str(&format!(" {text:?}"));
+            }
+            if let Some(runs) = text_runs(child)
+                && Some(&runs) != text.as_ref()
+            {
+                out.push_str(&format!(" runs={runs:?}"));
             }
             out.push('\n');
             walk(child, depth + 1, out);
@@ -1130,4 +1139,21 @@ pub fn outline(node: egui_kittest::kittest::AccessKitNode<'_>) -> String {
     let mut out = String::new();
     walk(node, 0, &mut out);
     out
+}
+
+/// Matches the text `value`: its `Label` node, not the runs a selectable
+/// text has beside it.
+pub fn text(value: &'static str) -> impl Fn(&egui_kittest::kittest::AccessKitNode<'_>) -> bool {
+    move |node| node.role() == egui::Role::Label && node.value().as_deref() == Some(value)
+}
+
+/// The text of `node`'s text runs, the children egui gives a selectable
+/// text for a screen reader to move through: `None` when it has none.
+pub fn text_runs(node: egui_kittest::kittest::AccessKitNode<'_>) -> Option<String> {
+    let runs: Vec<_> = node
+        .children()
+        .filter(|child| child.role() == egui::Role::TextRun)
+        .map(|run| run.value().unwrap_or_default())
+        .collect();
+    (!runs.is_empty()).then(|| runs.concat())
 }

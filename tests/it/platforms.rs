@@ -103,6 +103,36 @@ AXGroup:AXApplicationGroup | Group
     );
 }
 
+/// A selectable text's runs, which egui adds for a screen reader to move
+/// through it, are no nodes of their own on either platform: the text is
+/// one static text with its whole value.
+#[test]
+fn a_selectable_texts_runs_are_read_as_one_static_text() {
+    let mut harness = support::harness(
+        vec2(460.0, 560.0),
+        base(),
+        form_sections_example::Settings::default(),
+        form_sections_example::view,
+    );
+    harness.state_mut().companion = support::Companion::Alone;
+    harness.run_steps(4);
+    let gain = harness.get_by(support::text("Gain"));
+    assert_eq!(
+        support::text_runs(gain.accesskit_node()).as_deref(),
+        Some("Gain"),
+        "the label is selectable text with runs"
+    );
+    let tree = platforms::platform_outline(harness.root().accesskit_node());
+    let gains: Vec<&str> = tree.lines().filter(|line| line.contains("Gain")).collect();
+    assert_eq!(
+        gains,
+        [
+            r#"    AXStaticText value="Gain" | Text name="Gain""#,
+            r#"    AXSlider title="Gain" value=60 | Slider name="Gain" range=60"#,
+        ]
+    );
+}
+
 /// Each option of the sample rate says which field it is in, on both
 /// platforms, and its chosen state.
 #[test]

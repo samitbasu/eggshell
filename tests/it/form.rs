@@ -131,16 +131,21 @@ fn the_section_is_a_group_named_by_its_title_and_each_row_a_group_with_no_name()
 #[test]
 fn a_text_value_is_a_label_beside_its_rows_label() {
     let harness = harness();
-    let value = harness.get_by_value("48 kHz");
-    assert_eq!(value.accesskit_node().role(), Role::Label);
+    let value = harness.get_by(support::text("48 kHz"));
+    assert_eq!(
+        support::text_runs(value.accesskit_node()).as_deref(),
+        Some("48 kHz"),
+        "selectable, its runs spell its text"
+    );
     assert_eq!(value.accesskit_node().labelled_by().count(), 0);
     assert_eq!(
         support::container_of(value.accesskit_node()),
         Some((Role::Group, None)),
         "in its row, which has no name"
     );
-    let label = harness.get_by_value("Sample rate").accesskit_node();
-    assert_eq!(label.role(), Role::Label);
+    let label = harness
+        .get_by(support::text("Sample rate"))
+        .accesskit_node();
     assert_eq!(
         nearest_group(label).map(|at| at.id()),
         nearest_group(value.accesskit_node()).map(|at| at.id()),
@@ -390,7 +395,7 @@ Group \"Device\"
     Label \"Buffer\"
     ProgressIndicator \"Buffer\"
   Group
-    Label \"A label too long for one line is cut short with an ellipsis\"
+    Label \"A label too long for one line is cut short with an ellipsis\" runs=\"A label too long for one line is cut short with …\"
     Label \"Value\"
 Group
   Label \"Version\"
