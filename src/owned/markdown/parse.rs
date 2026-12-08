@@ -512,6 +512,38 @@ impl Walk {
     }
 }
 
+impl Block {
+    /// The words a reader reads in the block: its text, a code block's
+    /// code and an image's alt text, the parts of a list, a quote or a
+    /// table each followed by a space; nothing for a rule or HTML.
+    pub(crate) fn plain_text(&self, into: &mut String) {
+        let mut part = |text: &str| {
+            if !text.is_empty() {
+                into.push_str(text);
+                into.push(' ');
+            }
+        };
+        match self {
+            Self::Paragraph(spans) => part(&spans.text()),
+            Self::Heading(heading) => part(&heading.text()),
+            Self::Code { text, .. } => part(text.trim_end()),
+            Self::Image { alt, .. } => part(alt),
+            Self::Table(table) => table
+                .header
+                .iter()
+                .chain(table.rows.iter().flatten())
+                .for_each(|cell| part(&cell.text())),
+            Self::List(list) => list
+                .items
+                .iter()
+                .flat_map(|item| &item.blocks)
+                .for_each(|block| block.plain_text(into)),
+            Self::Quote(blocks) => blocks.iter().for_each(|block| block.plain_text(into)),
+            Self::Rule | Self::Unsupported { .. } => {}
+        }
+    }
+}
+
 /// Every heading of `blocks`, in document order.
 pub(crate) fn headings(blocks: &[Block]) -> Vec<Heading> {
     let mut found = Vec::new();
