@@ -91,7 +91,7 @@ impl<A: 'static> Items<A> {
         let shell = self.shell.clone();
         self.group(heading, |items| {
             for (at, command) in table.iter().enumerate() {
-                let command: Command<A> = *command;
+                let command: Command<A> = command.clone();
                 let shell = shell.clone();
                 let shortcut = command.shortcut_text(shell.ctx());
                 let mut item = items

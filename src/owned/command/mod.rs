@@ -14,7 +14,7 @@ use crate::owned::{Enablement, Mark, OnResponse, tip_describes, tipped_whole};
 
 use crate::pipeline::DismissFn;
 use crate::sheet::Key as SheetKey;
-use crate::{Aria, Builder, CommandState, Icon, Key, Scope, Tw, icons, tw};
+use crate::{Aria, Builder, CommandState, Commands, Icon, Key, Scope, Tw, icons, tw};
 use egui::{Context, Id, Role};
 
 pub use filter::{Candidate, Score, word_prefix};
@@ -133,6 +133,7 @@ pub struct List<'s, 'b, 'f, A> {
     shape: Shape<A>,
     options: Options<'f, A>,
     footer: Option<Footer<'f, A>>,
+    commands: Option<(Commands<A>, &'f A)>,
 }
 
 /// What a command list, a combobox and an autosuggest all take.
@@ -273,6 +274,14 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
         self
     }
 
+    /// The command dialog's own commands, declared inside it as
+    /// [`Builder::commands`] declares them, so their chords run while it is
+    /// open and the page's do not. An inline list ignores them.
+    pub fn commands(mut self, table: Commands<A>, app: &'f A) -> Self {
+        self.commands = Some((table, app));
+        self
+    }
+
     /// TODO(prose): adds the list, whose items `items` gives, in groups.
     pub fn items(self, items: impl FnOnce(&mut Items<A>)) {
         let Self {
@@ -281,6 +290,7 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
             shape,
             options,
             footer,
+            commands,
         } = self;
         let mut given = Items::new(b);
         items(&mut given);
@@ -305,6 +315,9 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
                     .dismiss_on(dismiss_on)
                     .on_dismiss_with(on_dismiss)
                     .children(|s| {
+                        if let Some((table, app)) = commands {
+                            s.commands(&table, app);
+                        }
                         let classes = s.part(Part::Dialog, &[], tw());
                         s.div_id(Node::Box, classes, |s| {
                             list::show(s, key, given, options, ListOptions::palette(Some(close)));
@@ -326,6 +339,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             shape: Shape::Inline,
             options: Options::default(),
             footer: None,
+            commands: None,
         }
     }
 
@@ -346,6 +360,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             },
             options: Options::default(),
             footer: None,
+            commands: None,
         }
     }
 

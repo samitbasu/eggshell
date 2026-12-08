@@ -391,10 +391,9 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             CommandState::Checked(mark) => (Role::MenuItemCheckBox, Lead::Check(mark)),
             CommandState::Chosen(mark) => (Role::MenuItemRadio, Lead::Dot(mark)),
         };
+        let title = command.title().to_owned();
         let run = CommandItem::new(move |app| command.run(app, &shell));
-        let mut item = self
-            .chain(id, command.title().to_owned(), run, role, lead)
-            .allowed(enablement);
+        let mut item = self.chain(id, title, run, role, lead).allowed(enablement);
         item.shortcut = keys;
         item
     }
