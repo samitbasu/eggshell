@@ -472,9 +472,13 @@ fn a_long_press_selects_a_word_on_a_phone_slow_to_lay_out_the_gallery() {
 #[test]
 fn a_long_press_selects_a_word_after_a_tap_on_a_page_that_scrolls() {
     let window = vec2(844.0, 390.0);
-    for text in ["radio group", "segmented", "checkbox"] {
+    for (step, text) in [1.0 / 60.0, 0.25]
+        .into_iter()
+        .flat_map(|step| ["radio group", "segmented", "checkbox"].map(|text| (step, text)))
+    {
         let mut h = egui_kittest::Harness::builder()
             .with_size(window)
+            .with_step_dt(step)
             .build_ui(common::app_frame(
                 State {
                     section: controls_gallery::Section::Choices,
@@ -496,11 +500,12 @@ fn a_long_press_selects_a_word_after_a_tap_on_a_page_that_scrolls() {
         );
         let tapped = shown(&h, "checkbox").expect("checkbox shows");
         long_press_on_the_web(&mut h, tapped.center(), 0);
-        h.run_steps(4);
+        h.run_steps(20);
         let rect = shown(&h, text).unwrap_or_else(|| panic!("{text} shows"));
+        let hold = (2.0 / step).ceil() as usize;
         let settled =
-            long_press_on_the_web(&mut h, egui::pos2(rect.left() + 6.0, rect.center().y), 8);
+            long_press_on_the_web(&mut h, egui::pos2(rect.left() + 6.0, rect.center().y), hold);
         let word = text.split(' ').next().unwrap_or(text).to_owned();
-        assert_eq!(settled, [word], "{text}");
+        assert_eq!(settled, [word], "{text}, passes {step} s apart");
     }
 }
