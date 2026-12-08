@@ -157,7 +157,10 @@ fn a_cut_title_shows_its_whole_text_in_a_tooltip_and_one_that_fits_does_not() {
         [true, false],
         "the tooltip draws the whole title over the cut one"
     );
-    d.harness().get_by_label(CUT);
+    assert!(
+        d.harness().get_all_by_label(CUT).next().is_some(),
+        "the whole title is in the tree"
+    );
 }
 
 fn announced(b: &mut Builder<'_, '_, App>, _: &App) {

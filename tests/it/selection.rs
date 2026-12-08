@@ -162,3 +162,104 @@ fn a_live_selection_does_not_move_anything() {
     assert!(copied(&mut d).is_some(), "there is a selection");
     assert_eq!(support::nodes(&d), before);
 }
+
+#[test]
+fn a_click_on_select_text_in_a_clickable_row_still_activates_it() {
+    let mut d = harness(Select::Text);
+    let at = d.painted().expect("Clickable row").rect().center();
+    assert!(
+        d.rect(Target::suffix("/\"row\"")).contains(at),
+        "precondition: the text lies over the row"
+    );
+    press_and_release(&mut d, at);
+    d.frames(2);
+    assert_eq!(d.app().row_clicks, 1);
+}
+
+/// Text in nodes that sense only the pointer's hover: a card with a hover
+/// look, and a span with a tooltip.
+mod hover_only {
+    use super::*;
+    use egui::Color32;
+
+    const CARD: &str = "Golf hotel india";
+    const TIPPED: &str = "Juliet kilo lima";
+    const LIT: Color32 = Color32::RED;
+
+    /// ```html
+    /// <div class="flex flex-col gap-4 p-4">
+    ///   <div id="card" class="p-2 bg-gray hover:bg-red"><p>Golf hotel india</p></div>
+    ///   <span id="tipped" title="A tip">Juliet kilo lima</span>
+    /// </div>
+    /// ```
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
+            b.div_id(
+                "card",
+                tw().p(8.0).bg(Color32::GRAY).hover(|p| p.bg(LIT)),
+                |b| b.text(tw(), CARD),
+            );
+            b.span("tipped", tw(), TIPPED).tooltip("A tip");
+        });
+    }
+
+    fn harness() -> Driver<()> {
+        let mut d = support::driver(vec2(300.0, 200.0), base(), (), view).build();
+        d.frames(6);
+        d
+    }
+
+    fn copied(d: &mut Driver<()>) -> Option<String> {
+        d.event(Event::Copy);
+        d.harness()
+            .output()
+            .platform_output
+            .commands
+            .iter()
+            .find_map(|command| match command {
+                OutputCommand::CopyText(text) => Some(text.clone()),
+                _ => None,
+            })
+    }
+
+    fn card_text(d: &Driver<()>) -> Rect {
+        d.painted().expect(CARD).rect()
+    }
+
+    #[test]
+    fn text_in_a_node_with_a_hover_look_selects() {
+        let mut d = harness();
+        let rect = card_text(&d);
+        d.drag(inside(rect, 1.0), inside(rect, rect.width() - 1.0));
+        assert_eq!(copied(&mut d).as_deref(), Some(CARD));
+    }
+
+    #[test]
+    fn the_node_stays_hovered_while_the_pointer_is_over_its_text() {
+        let mut d = harness();
+        assert_ne!(support::fill_of(&d, "/\"card\""), Some(LIT), "precondition");
+        let at = card_text(&d).center();
+        assert!(
+            d.rect(Target::suffix("/\"card\"")).contains(at),
+            "precondition: the text lies in the card"
+        );
+        d.hover(at).frames(4);
+        assert_eq!(support::fill_of(&d, "/\"card\""), Some(LIT));
+    }
+
+    #[test]
+    fn a_tooltip_on_selectable_text_opens_over_it() {
+        let mut d = harness();
+        let text = d.painted().expect(TIPPED).rect();
+        d.hover(text.center());
+        support::rest_for_tooltip(&mut d);
+        assert!(
+            support::nodes(&d)
+                .iter()
+                .any(|(path, _)| path.contains("Tooltip(")),
+            "the tooltip opened"
+        );
+        d.drag(inside(text, 1.0), inside(text, text.width() - 1.0));
+        assert_eq!(copied(&mut d).as_deref(), Some(TIPPED));
+    }
+}

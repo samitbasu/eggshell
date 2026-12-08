@@ -31,6 +31,11 @@ impl Sensing {
         matches!(self, Self::Drag | Self::ClickDrag)
     }
 
+    /// Whether the node takes presses: clicks or drags, not only hover.
+    pub(crate) fn presses(self) -> bool {
+        self.clicks() || self.drags()
+    }
+
     pub(crate) fn or(self, other: Self) -> Self {
         match (
             self.clicks() || other.clicks(),

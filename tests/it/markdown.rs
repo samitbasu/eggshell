@@ -487,6 +487,29 @@ fn a_link_in_a_cell_calls_on_link() {
 }
 
 #[test]
+fn a_drag_across_a_cells_text_selects_it_and_copy_copies_it() {
+    let mut d = driver();
+    let words = d
+        .painted()
+        .expect(
+            "a longer cell, whose text wraps when the table is wider than the page, as a \
+             paragraph's does",
+        )
+        .part_rect("a longer cell")
+        .expect("on one row");
+    assert!(
+        d.rect(Target::suffix(&cell("Row(1)", 0)))
+            .contains_rect(words),
+        "precondition: the words are in the cell"
+    );
+    d.drag(
+        words.left_center() + vec2(1.0, 0.0),
+        words.right_center() - vec2(1.0, 0.0),
+    );
+    assert_eq!(copied(&mut d).as_deref(), Some("a longer cell"));
+}
+
+#[test]
 fn every_row_lines_up_with_the_header_and_its_alignment() {
     let d = driver();
     for column in 0..3 {
