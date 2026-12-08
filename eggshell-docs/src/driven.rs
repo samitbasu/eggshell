@@ -1,8 +1,9 @@
 //! The site through the real path: built, laid out, drawn and clicked.
 
 use eggshell_examples::common;
-use eggshell_ui::testing::{After, Driver, Target};
+use eggshell_ui::testing::{After, Driver, Focused, Target};
 use egui::{Theme, Vec2, vec2};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::site::{Part, State, view};
 
@@ -283,4 +284,155 @@ fn a_code_blocks_button_copies_its_text() {
     assert_eq!(copied.as_deref(), Some(code));
     d.frames(2);
     assert!(d.exists(Target::role(Role::Button, "Copied")));
+}
+
+fn search_shortcut() -> egui::KeyboardShortcut {
+    egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::K)
+}
+
+fn search_dialog() -> Target {
+    Target::role(egui::Role::Dialog, "Search documentation...")
+}
+
+/// The rows of the search dialog's list, by their names.
+fn results(d: &Driver<State>) -> Vec<String> {
+    d.harness()
+        .query_all_by_role(egui::accesskit::Role::ListBoxOption)
+        .filter_map(|node| node.accesskit_node().label())
+        .collect()
+}
+
+/// Opens the search dialog with its shortcut and types `query` into it.
+fn search(d: &mut Driver<State>, query: &str) {
+    d.press(search_shortcut());
+    d.frames(4);
+    assert!(d.app().searching(), "precondition: the shortcut opened it");
+    d.type_text(query);
+    d.frames(4);
+}
+
+#[test]
+fn the_shortcut_opens_the_search_dialog_listing_the_pages() {
+    let mut d = wide();
+    assert!(!d.exists(search_dialog()));
+    d.press(search_shortcut());
+    d.frames(4);
+    assert!(d.exists(search_dialog()));
+    let titles: Vec<String> = crate::content::pages()
+        .map(|page| page.title.to_owned())
+        .collect();
+    assert_eq!(results(&d), titles, "with no query, every page");
+}
+
+#[test]
+fn the_bars_search_button_opens_it_in_every_layout() {
+    for size in [vec2(1400.0, 900.0), vec2(1000.0, 800.0), vec2(360.0, 700.0)] {
+        let mut d = driver(size);
+        let bar = d.rect(part(Part::Bar));
+        let button = d.rect(part(Part::Search));
+        assert!(
+            bar.contains_rect(button),
+            "{size:?}: the button fits the bar"
+        );
+        if size.x < 800.0 {
+            assert!(
+                d.exists(Target::role(egui::Role::Button, "Search documentation")),
+                "in one column, an icon button named for what it does"
+            );
+        }
+        d.click(part(Part::Search));
+        d.frames(4);
+        assert!(d.exists(search_dialog()), "{size:?}");
+    }
+}
+
+#[test]
+fn typing_filters_the_results_to_the_matching_headings_and_text() {
+    let mut d = wide();
+    search(&mut d, "subsection 9");
+    assert_eq!(results(&d), ["Placeholder subsection 9.1"]);
+    d.type_text("x");
+    d.frames(4);
+    assert_eq!(results(&d), Vec::<String>::new());
+    assert!(
+        d.painted().shows("No results found."),
+        "shadcn's empty state"
+    );
+}
+
+#[test]
+fn text_is_found_and_grouped_under_its_page() {
+    let mut d = wide();
+    search(&mut d, "placeholder target");
+    let shown = results(&d);
+    assert_eq!(
+        shown.first().map(String::as_str),
+        Some("Placeholder target")
+    );
+    assert!(
+        d.painted().shows("Placeholder: links"),
+        "the page's title heads its group"
+    );
+    let mut d = wide();
+    search(&mut d, "eiusmod");
+    assert!(
+        results(&d).iter().all(|row| row.contains("eiusmod")),
+        "every row has the word: {:?}",
+        results(&d)
+    );
+    assert!(!results(&d).is_empty());
+}
+
+#[test]
+fn enter_goes_to_the_highlighted_results_page_and_heading() {
+    let mut d = wide();
+    search(&mut d, "subsection 3");
+    assert_eq!(results(&d), ["Placeholder subsection 3.1"]);
+    d.press(egui::Key::Enter);
+    d.frames(8);
+    assert!(!d.app().searching(), "a pick closes the dialog");
+    assert!(!d.exists(search_dialog()));
+    assert_eq!(d.app().page().title, "Placeholder: long page");
+    let block = d.app().block_of("placeholder-subsection-31");
+    assert!(block > 10, "precondition: the heading is far down the page");
+    assert_eq!(first_visible(&d), Some(block));
+}
+
+#[test]
+fn the_arrows_move_through_the_results() {
+    let mut d = wide();
+    search(&mut d, "subsection");
+    let shown = results(&d);
+    assert!(shown.len() > 2, "precondition: several results: {shown:?}");
+    d.press(egui::Key::ArrowDown);
+    d.press(egui::Key::Enter);
+    d.frames(8);
+    let block = d.app().block_of("placeholder-subsection-61");
+    assert_eq!(shown[1], "Placeholder subsection 6.1");
+    assert_eq!(first_visible(&d), Some(block));
+}
+
+#[test]
+fn escape_closes_the_dialog_and_gives_the_focus_back() {
+    let mut d = wide();
+    d.focus(part(Part::Search));
+    d.frames(2);
+    let before = d.focused();
+    assert!(
+        matches!(&before, Some(Focused::Node(path)) if path.ends_with("/Search")),
+        "precondition: the button has the focus: {before:?}"
+    );
+    search(&mut d, "sub");
+    d.press(egui::Key::Escape);
+    d.frames(8);
+    assert!(!d.app().searching());
+    assert!(!d.exists(search_dialog()));
+    assert_eq!(d.focused(), before);
+    d.press(search_shortcut());
+    d.frames(4);
+    assert_eq!(
+        results(&d).len(),
+        crate::content::pages().count(),
+        "it opens afresh"
+    );
 }

@@ -6,7 +6,9 @@
 pub mod content;
 #[cfg(test)]
 mod driven;
+pub mod index;
 pub mod outline;
+mod search;
 mod site;
 
 use eggshell_examples::common;
