@@ -5,7 +5,7 @@ use crate::contract::{Variant};
 use crate::owned::menubar;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity, Tracking};
+use crate::{Aria, Leading, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
 const MENUBAR: &str = "registry/bases/radix/ui/menubar.tsx";
@@ -36,6 +36,8 @@ static TRIGGER_1: Table = rule_table! {
         .hover(|p| p.bg(k.muted))
     from(MIRA, 803, "px-2")
         .px(2.0)
+    from(MIRA, 803, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 803, "font-medium")
         .font_medium()
     from(MENUBAR, 56, "flex")
@@ -88,6 +90,8 @@ static ITEM_1: Table = rule_table! {
         .px(2.0)
     from(MIRA, 815, "py-1")
         .py(1.0)
+    from(MIRA, 815, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 815, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::glyph(), |t| t.size(3.5))
     from(MENUBAR, 103, "relative")
@@ -391,7 +395,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/menubar.tsx:79  origin-(--radix-menubar-content-transform-origin) (no `Tw` method for `origin-(--radix-menubar-content-transform-origin)`)
     // unmapped: registry/styles/style-mira.css:803  py-[calc(--spacing(0.85))] (arbitrary value `py-[calc(--spacing(0.85))]`)
     // unmapped: registry/styles/style-mira.css:803  rounded-[calc(var(--radius-md)-2px)] (arbitrary value `rounded-[calc(var(--radius-md)-2px)]`)
-    // unmapped: registry/styles/style-mira.css:803  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:807  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-mira.css:807  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
     // unmapped: registry/styles/style-mira.css:807  data-[side=right]:slide-in-from-left-2 (no `Tw` method for `slide-in-from-left-2`)
@@ -401,7 +404,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:807  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:807  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:815  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:815  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:819  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:827  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:843  group-focus/menubar-item:text-accent-foreground (variant `group-focus/menubar-item:`)
@@ -453,7 +455,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/menubar.tsx:79  origin-(--radix-menubar-content-transform-origin) (no `Tw` method for `origin-(--radix-menubar-content-transform-origin)`)
     // unmapped: registry/styles/style-mira.css:803  py-[calc(--spacing(0.85))] (arbitrary value `py-[calc(--spacing(0.85))]`)
     // unmapped: registry/styles/style-mira.css:803  rounded-[calc(var(--radius-md)-2px)] (arbitrary value `rounded-[calc(var(--radius-md)-2px)]`)
-    // unmapped: registry/styles/style-mira.css:803  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:807  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-mira.css:807  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
     // unmapped: registry/styles/style-mira.css:807  data-[side=right]:slide-in-from-left-2 (no `Tw` method for `slide-in-from-left-2`)
@@ -463,7 +464,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:807  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:807  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:815  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
-    // unmapped: registry/styles/style-mira.css:815  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:819  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:827  focus:**:text-accent-foreground (a rule (`**:`) under a state of this node)
     // unmapped: registry/styles/style-mira.css:843  group-focus/menubar-item:text-accent-foreground (variant `group-focus/menubar-item:`)

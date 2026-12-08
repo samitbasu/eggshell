@@ -762,13 +762,6 @@ pub enum TextToken {
     Control,
 }
 
-/// The ops that make a text step.
-#[derive(Debug, PartialEq, Eq, Hash)]
-pub enum TextOp {
-    /// `text-<size>/relaxed`: the size on a line 1.625 times it.
-    Relaxed(Value<TextSize>),
-}
-
 impl Value<TextSize> {
     /// The step's size.
     pub fn size(&self) -> Value<f32> {
@@ -779,17 +772,11 @@ impl Value<TextSize> {
     pub fn line_height(&self) -> Value<f32> {
         Value::op(LenOp::LineHeight(self.clone()))
     }
-
-    /// `text-<size>/relaxed`: the size on `leading-relaxed`'s line, 1.625
-    /// times the size.
-    pub fn relaxed(&self) -> Self {
-        Self::op(TextOp::Relaxed(self.clone()))
-    }
 }
 
 impl Kind for TextSize {
     type Token = TextToken;
-    type Op = TextOp;
+    type Op = NoOp;
 
     fn token(token: TextToken, k: &Tokens) -> Self {
         match token {
@@ -801,10 +788,8 @@ impl Kind for TextSize {
         }
     }
 
-    fn op(op: &TextOp, k: &Tokens) -> Self {
-        match op {
-            TextOp::Relaxed(text) => text.get(k).relaxed(),
-        }
+    fn op(op: &NoOp, _: &Tokens) -> Self {
+        match *op {}
     }
 
     fn same(&self, other: &Self) -> bool {
@@ -827,10 +812,8 @@ impl Kind for TextSize {
     }
 
     #[cfg(debug_assertions)]
-    fn describe_op(op: &TextOp, out: &mut String, _: bool) {
-        match op {
-            TextOp::Relaxed(text) => describe!(@postfix out; text [" relaxed"]),
-        }
+    fn describe_op(op: &NoOp, _: &mut String, _: bool) {
+        match *op {}
     }
 }
 

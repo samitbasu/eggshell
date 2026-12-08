@@ -4,6 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
+use crate::{Leading};
 
 #[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
@@ -25,6 +26,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(k.radius.xl())
     from(MIRA, 468, "p-4")
         .p(4.0)
+    from(MIRA, 468, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 468, "sm:max-w-sm")
         .max_w_px(384.0)
     from(DIALOG, 61, "z-50")
@@ -77,6 +80,8 @@ static TITLE_1: Table = rule_table! {
 static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 488, "text-muted-foreground")
         .text(k.muted_foreground)
+    from(MIRA, 488, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-mira.css`, light.
@@ -101,11 +106,9 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:468  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:468  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:468  max-w-[calc(100%-2rem)] (arbitrary value `max-w-[calc(100%-2rem)]`)
-    // unmapped: registry/styles/style-mira.css:468  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:488  *:[a]:hover:text-foreground (variant `[a]:`)
     // unmapped: registry/styles/style-mira.css:488  *:[a]:underline (variant `[a]:`)
     // unmapped: registry/styles/style-mira.css:488  *:[a]:underline-offset-3 (variant `[a]:`)
-    // unmapped: registry/styles/style-mira.css:488  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `dialog` in `style-mira.css`, dark.
@@ -130,9 +133,7 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:468  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
     // unmapped: registry/styles/style-mira.css:468  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:468  max-w-[calc(100%-2rem)] (arbitrary value `max-w-[calc(100%-2rem)]`)
-    // unmapped: registry/styles/style-mira.css:468  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:488  *:[a]:hover:text-foreground (variant `[a]:`)
     // unmapped: registry/styles/style-mira.css:488  *:[a]:underline (variant `[a]:`)
     // unmapped: registry/styles/style-mira.css:488  *:[a]:underline-offset-3 (variant `[a]:`)
-    // unmapped: registry/styles/style-mira.css:488  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

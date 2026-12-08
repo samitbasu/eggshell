@@ -9,7 +9,7 @@ use crate::contract::{Size};
 use crate::owned::input;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const INPUT: &str = "registry/bases/radix/ui/input.tsx";
@@ -47,6 +47,8 @@ static INPUT_1_LIGHT: Table = rule_table! {
         .text_step(k.text.sm)
     from(MIRA, 678, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 678, "md:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -91,6 +93,8 @@ static INPUT_1_DARK: Table = rule_table! {
         .text_step(k.text.sm)
     from(MIRA, 678, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 678, "md:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -170,6 +174,8 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
         .text_step(k.text.sm)
     from(MIRA, 1336, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 1336, "md:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(TEXTAREA, 9, "flex")
         .flex()
     from(TEXTAREA, 9, "min-h-16")
@@ -216,6 +222,8 @@ static TEXTAREA_1_DARK: Table = rule_table! {
         .text_step(k.text.sm)
     from(MIRA, 1336, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 1336, "md:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(TEXTAREA, 9, "flex")
         .flex()
     from(TEXTAREA, 9, "min-h-16")
@@ -275,6 +283,8 @@ static ADDON_1: Table = rule_table! {
         .gap(1.0)
     from(MIRA, 1400, "py-2")
         .py(2.0)
+    from(MIRA, 1400, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 1400, "font-medium")
         .font_medium()
     from(MIRA, 1400, "**:data-[slot=kbd]:px-1")
@@ -335,6 +345,8 @@ static BUTTON_1: Table = rule_table! {
         .gap(2.0)
     from(MIRA, 1420, "rounded-md")
         .rounded_px(k.radius.md())
+    from(MIRA, 1420, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(INPUT_GROUP, 67, "flex")
         .flex()
     from(INPUT_GROUP, 67, "items-center")
@@ -488,6 +500,8 @@ static TEXT_1: Table = rule_table! {
         .text(k.muted_foreground)
     from(MIRA, 1440, "gap-2")
         .gap(2.0)
+    from(MIRA, 1440, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 1440, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::glyph(), |t| t.size(4.0))
     from(INPUT_GROUP, 106, "flex")
@@ -538,7 +552,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  field-sizing-content (no `Tw` method for `field-sizing-content`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  placeholder:text-muted-foreground (variant `placeholder:`)
-    // unmapped: registry/styles/style-mira.css:1336  md:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1336  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/styles/style-mira.css:1396  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`*:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-mira.css:1396  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`*:`) under `has`, which sets box classes only)
@@ -546,7 +559,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-mira.css:1400  **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] (arbitrary value `rounded-[calc(var(--radius-sm)-2px)]`)
-    // unmapped: registry/styles/style-mira.css:1400  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1404  has-[>button]:ml-[-0.275rem] (variant `has-[>button]:`)
     // unmapped: registry/styles/style-mira.css:1404  has-[>kbd]:ml-[-0.275rem] (variant `has-[>kbd]:`)
     // unmapped: registry/styles/style-mira.css:1408  has-[>button]:mr-[-0.275rem] (variant `has-[>button]:`)
@@ -555,13 +567,10 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1412  group-has-[>input]/input-group:pt-2 (variant `group-has-[>input]/input-group:`)
     // unmapped: registry/styles/style-mira.css:1416  [.border-t]:pt-2 (variant `[.border-t]:`)
     // unmapped: registry/styles/style-mira.css:1416  group-has-[>input]/input-group:pb-2 (variant `group-has-[>input]/input-group:`)
-    // unmapped: registry/styles/style-mira.css:1420  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1424  rounded-[calc(var(--radius-sm)-2px)] (arbitrary value `rounded-[calc(var(--radius-sm)-2px)]`)
-    // unmapped: registry/styles/style-mira.css:1440  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:678  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:h-6 (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:text-xs/relaxed (variant `file:`)
-    // unmapped: registry/styles/style-mira.css:678  md:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `input-group` in `style-mira.css`, dark.
@@ -604,7 +613,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  field-sizing-content (no `Tw` method for `field-sizing-content`)
     // unmapped: registry/bases/radix/ui/textarea.tsx:9  placeholder:text-muted-foreground (variant `placeholder:`)
-    // unmapped: registry/styles/style-mira.css:1336  md:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1336  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/styles/style-mira.css:1396  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`*:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-mira.css:1396  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`*:`) under `has`, which sets box classes only)
@@ -612,7 +620,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-mira.css:1396  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-mira.css:1400  **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] (arbitrary value `rounded-[calc(var(--radius-sm)-2px)]`)
-    // unmapped: registry/styles/style-mira.css:1400  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1404  has-[>button]:ml-[-0.275rem] (variant `has-[>button]:`)
     // unmapped: registry/styles/style-mira.css:1404  has-[>kbd]:ml-[-0.275rem] (variant `has-[>kbd]:`)
     // unmapped: registry/styles/style-mira.css:1408  has-[>button]:mr-[-0.275rem] (variant `has-[>button]:`)
@@ -621,11 +628,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:1412  group-has-[>input]/input-group:pt-2 (variant `group-has-[>input]/input-group:`)
     // unmapped: registry/styles/style-mira.css:1416  [.border-t]:pt-2 (variant `[.border-t]:`)
     // unmapped: registry/styles/style-mira.css:1416  group-has-[>input]/input-group:pb-2 (variant `group-has-[>input]/input-group:`)
-    // unmapped: registry/styles/style-mira.css:1420  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:1424  rounded-[calc(var(--radius-sm)-2px)] (arbitrary value `rounded-[calc(var(--radius-sm)-2px)]`)
-    // unmapped: registry/styles/style-mira.css:1440  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:678  file:font-medium (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:h-6 (variant `file:`)
     // unmapped: registry/styles/style-mira.css:678  file:text-xs/relaxed (variant `file:`)
-    // unmapped: registry/styles/style-mira.css:678  md:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

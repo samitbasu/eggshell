@@ -8,7 +8,7 @@ use crate::contract::{Size, Variant};
 use crate::owned::button;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const BUTTON: &str = "registry/bases/radix/ui/button.tsx";
@@ -30,6 +30,8 @@ static ROOT_1: Table = rule_table! {
         .border(1.0)
     from(MIRA, 150, "border-transparent")
         .border_color(Color32::TRANSPARENT)
+    from(MIRA, 150, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 150, "font-medium")
         .font_medium()
     from(MIRA, 150, "[&_svg:not([class*='size-'])]:size-4")
@@ -218,6 +220,8 @@ static ROOT_16: Table = rule_table! {
         .gap(1.0)
     from(MIRA, 186, "px-2")
         .px(2.0)
+    from(MIRA, 186, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 186, "has-data-[icon=inline-end]:pr-1.5")
         .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
     from(MIRA, 186, "has-data-[icon=inline-start]:pl-1.5")
@@ -252,6 +256,8 @@ static ROOT_18: Table = rule_table! {
         .gap(1.0)
     from(MIRA, 182, "px-2")
         .px(2.0)
+    from(MIRA, 182, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 182, "has-data-[icon=inline-end]:pr-1.5")
         .has(Match::any().attr("icon", "inline-end"), |b| b.pr(1.5))
     from(MIRA, 182, "has-data-[icon=inline-start]:pl-1.5")
@@ -267,6 +273,8 @@ static ROOT_19: Table = rule_table! {
         .gap(1.0)
     from(MIRA, 190, "px-2.5")
         .px(2.5)
+    from(MIRA, 190, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 190, "has-data-[icon=inline-end]:pr-2")
         .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
     from(MIRA, 190, "has-data-[icon=inline-start]:pl-2")
@@ -332,11 +340,7 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
     s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-mira.css:150  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
-    // unmapped: registry/styles/style-mira.css:150  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-mira.css:182  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:186  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:190  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `button` in `style-mira.css`, dark.
@@ -366,9 +370,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
     s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-mira.css:150  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
-    // unmapped: registry/styles/style-mira.css:150  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-mira.css:182  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:186  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:190  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

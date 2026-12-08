@@ -53,7 +53,7 @@ use crate::Source;
 use crate::contract::{Size, TextSize};
 use crate::theme::Tokens;
 use crate::tw::{BoxState, BoxTw, Paint, Reserve, State, Track};
-use crate::{Aria, Match, Opacity, TextSpec, Tracking, Tw, Weight};
+use crate::{Aria, Leading, Match, Opacity, TextSpec, Tracking, Tw, Weight};
 
 mod hash;
 pub(crate) mod table;

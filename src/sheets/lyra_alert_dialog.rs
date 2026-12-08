@@ -4,7 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Match};
+use crate::{Leading, Match};
 
 #[cfg(debug_assertions)]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
@@ -73,6 +73,8 @@ static TITLE_1: Table = rule_table! {
 static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 66, "text-muted-foreground")
         .text(k.muted_foreground)
+    from(LYRA, 66, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-lyra.css`, light.
@@ -106,7 +108,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:66  *:[a]:underline-offset-3 (variant `[a]:`)
     // unmapped: registry/styles/style-lyra.css:66  md:text-pretty (no `Tw` method for `text-pretty`)
     // unmapped: registry/styles/style-lyra.css:66  text-balance (no `Tw` method for `text-balance`)
-    // unmapped: registry/styles/style-lyra.css:66  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-lyra.css`, dark.
@@ -140,5 +141,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:66  *:[a]:underline-offset-3 (variant `[a]:`)
     // unmapped: registry/styles/style-lyra.css:66  md:text-pretty (no `Tw` method for `text-pretty`)
     // unmapped: registry/styles/style-lyra.css:66  text-balance (no `Tw` method for `text-balance`)
-    // unmapped: registry/styles/style-lyra.css:66  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
