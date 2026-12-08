@@ -65,6 +65,7 @@ pub struct Group<A, T> {
     id: Id,
     label: Rc<str>,
     current: T,
+    name: Option<String>,
     options: button::Options,
     // Shared by reference count: each member's click closure is `'static` and
     // outlives the borrow of the group, and the handler is not `Clone`.
@@ -78,9 +79,20 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
             id: child_id(Id::NULL, &key),
             label: format!("{key:?}").into(),
             current,
+            name: None,
             options: button::Options::new(),
             on_change: None,
         }
+    }
+
+    /// Names the group for assistive technology, as a label beside it
+    /// would: each member is then read with the group's name first
+    /// ("Tools, Pan"), as the options of a named segmented control or radio
+    /// group are. Without a name the members are read by their own. A form
+    /// row's label around the group names it in place of this name.
+    pub fn named(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
     }
 
     /// Options every member starts from; a member's own settings override
@@ -127,7 +139,7 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
                 group: crate::members::VirtualGroup {
                     id: self.id.with("eggshell-toggle-group"),
                     role: egui::Role::RadioGroup,
-                    name: None,
+                    name: self.name.clone(),
                 },
             })
     }

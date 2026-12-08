@@ -318,3 +318,107 @@ fn the_members_are_in_one_radio_group_wherever_they_sit() {
         "one group: {groups:?}"
     );
 }
+
+/// The accessible name of the group of the member Select, and of the
+/// members in it.
+fn names(d: &Driver<App>) -> (Option<String>, Vec<String>) {
+    fn members(
+        node: egui_kittest::kittest::AccessKitNode<'_>,
+    ) -> Vec<egui_kittest::kittest::AccessKitNode<'_>> {
+        node.children()
+            .flat_map(|child| match child.role() {
+                Role::RadioButton => vec![child],
+                _ => members(child),
+            })
+            .collect()
+    }
+    let select = d
+        .harness()
+        .get_by(|node| {
+            node.role() == Role::RadioButton
+                && node
+                    .label()
+                    .is_some_and(|label| label == "Select" || label.ends_with(", Select"))
+        })
+        .accesskit_node();
+    let group = std::iter::successors(select.parent(), |node| node.parent())
+        .find(|node| node.role() != Role::GenericContainer)
+        .expect("precondition: Select is in a group");
+    assert_eq!(group.role(), Role::RadioGroup, "precondition");
+    let names = members(group)
+        .into_iter()
+        .filter_map(|member| member.label())
+        .collect();
+    (group.label(), names)
+}
+
+#[test]
+fn an_unnamed_groups_members_are_read_by_their_own_names() {
+    let d = harness_of(view);
+    assert_eq!(
+        names(&d),
+        (
+            None,
+            ["Select", "Pan", "Zoom", "Pen"].map(str::to_owned).to_vec()
+        )
+    );
+}
+
+fn named_view(b: &mut Builder<'_, '_, App>, app: &App) {
+    let tools = group(app).named("Tools");
+    b.div(tw().flex().gap(4.0), |b| {
+        b.toggle_item(&tools, Tool::Select, "Select").add();
+        b.div(tw().flex(), |b| {
+            b.toggle_item(&tools, Tool::Pan, "Pan").add();
+        });
+    });
+}
+
+#[test]
+fn a_named_groups_members_say_its_name_first() {
+    let mut d = harness_of(named_view);
+    assert_eq!(
+        names(&d),
+        (
+            Some("Tools".to_owned()),
+            ["Tools, Select", "Tools, Pan"].map(str::to_owned).to_vec()
+        )
+    );
+    d.click(Target::role(Role::RadioButton, "Pan")).frames(4);
+    assert_eq!(
+        d.app().changes,
+        [Tool::Pan],
+        "a member is still found by its own name"
+    );
+}
+
+fn row_view(b: &mut Builder<'_, '_, App>, app: &App) {
+    let tools = group(app).named("Tools");
+    b.form_section("form").children(|b| {
+        b.labeled("Tool", |b| {
+            b.toggle_item(&tools, Tool::Select, "Select").add();
+            b.toggle_item(&tools, Tool::Pan, "Pan").add();
+        });
+    });
+}
+
+/// A form row's label names the group, not its first member, and in place
+/// of the group's own name, as it does a segmented control's: the members
+/// say the row's label once.
+#[test]
+fn a_rows_label_names_the_group_in_place_of_its_name() {
+    let d = harness_of(row_view);
+    assert!(
+        d.harness()
+            .query_by_role_and_label(Role::Label, "Tool")
+            .is_some(),
+        "precondition: the row's label is in the tree"
+    );
+    assert_eq!(
+        names(&d),
+        (
+            Some("Tool".to_owned()),
+            ["Tool, Select", "Tool, Pan"].map(str::to_owned).to_vec()
+        )
+    );
+}

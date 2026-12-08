@@ -7,7 +7,7 @@
 mod example;
 
 use eggshell_ui::{TextSpec, TextStyle, Weight};
-use egui::accesskit::Role;
+use egui::accesskit::{Role, Toggled};
 use egui::{Color32, FontFamily, Key, Modifiers, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -72,9 +72,18 @@ fn active(harness: &Harness<'_, Rig<State>>, name: &str) -> Option<String> {
         .and_then(|node| node.label())
 }
 
+/// Whether `role` is a row of a list: an option, or a palette's setting.
+fn is_row(role: Role) -> bool {
+    matches!(
+        role,
+        Role::ListBoxOption | Role::MenuItemCheckBox | Role::MenuItemRadio
+    )
+}
+
+/// The labels of the open list's rows, in order.
 fn options(harness: &Harness<'_, Rig<State>>) -> Vec<String> {
     harness
-        .query_all_by_role(Role::ListBoxOption)
+        .query_all(egui_kittest::kittest::by().predicate(|node| is_row(node.role())))
         .filter_map(|node| node.accesskit_node().label())
         .collect()
 }
@@ -164,24 +173,25 @@ fn a_picked_command_runs() {
 }
 
 #[test]
-fn a_checked_command_is_neither_checked_nor_selectable_and_a_disabled_one_is_passed_by() {
+fn a_checked_command_is_a_checked_menu_checkbox_item_and_a_disabled_one_is_passed_by() {
     let mut harness = harness();
     harness.state_mut().app.grid = true;
     open_palette(&mut harness);
-    let grid = harness.get_by_role_and_label(Role::ListBoxOption, "Show grid");
+    let grid = harness.get_by_role_and_label(Role::MenuItemCheckBox, "Show grid");
     assert_ne!(
         active(&harness, "Command palette").as_deref(),
         Some("Show grid"),
         "precondition: the checked command is not highlighted"
     );
-    // VoiceOver reads a checked option's state in place of its name, and
-    // selects, so runs, a selectable option its cursor passes.
+    // A menu checkbox item keeps its name on macOS beside its checked
+    // state, and with no selected state VoiceOver's cursor selects, so
+    // runs, nothing.
     assert_eq!(
         (
             grid.accesskit_node().is_selected(),
             grid.accesskit_node().toggled()
         ),
-        (None, None)
+        (None, Some(Toggled::True))
     );
     let delete = harness.get_by_role_and_label(Role::ListBoxOption, "Delete");
     assert!(delete.accesskit_node().is_disabled());
@@ -510,7 +520,7 @@ fn the_highlight_keeps_four_points_from_the_lists_edges_as_the_arrows_scroll_it(
     let highlighted = |harness: &Harness<'_, Rig<State>>| {
         let label = active(harness, "Command palette").expect("a highlight");
         harness
-            .get_by_role_and_label(Role::ListBoxOption, &label)
+            .get_by(move |node| is_row(node.role()) && node.label().as_deref() == Some(&*label))
             .rect()
     };
     let rows = options(&harness).len();
@@ -764,8 +774,11 @@ mod dismissal {
 fn a_headed_groups_options_are_in_a_group_named_by_its_heading() {
     let mut harness = harness();
     open_palette(&mut harness);
-    for (option, heading) in [("Getting started", "Pages"), ("Show grid", "Actions")] {
-        let node = harness.get_by_role_and_label(Role::ListBoxOption, option);
+    for (role, option, heading) in [
+        (Role::ListBoxOption, "Getting started", "Pages"),
+        (Role::MenuItemCheckBox, "Show grid", "Actions"),
+    ] {
+        let node = harness.get_by_role_and_label(role, option);
         assert_eq!(
             support::container_of(node.accesskit_node()),
             Some((Role::Group, Some(heading.to_owned()))),

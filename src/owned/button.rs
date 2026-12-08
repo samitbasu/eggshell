@@ -341,6 +341,8 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
 
     /// Puts the button in `group` for assistive technology, a group that
     /// no layout node draws: a toggle group's members, wherever they sit.
+    /// The button is an option of the group, read with its name first when
+    /// it has one.
     pub(super) fn in_virtual_group(mut self, group: crate::members::VirtualGroup) -> Self {
         self.group = Some(group);
         self
@@ -665,12 +667,16 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             Some(action) => node.action(action),
             None => node,
         };
+        let option_of = group.as_ref().map(|group| group.id);
         let node = match group {
             Some(group) => node.in_virtual_group(group),
             None => node,
         };
         node.draw(move |app, ui| {
             let response = described(ui, role, selected, &name, &tooltip);
+            if let Some(group) = option_of {
+                super::option_of(&response, group);
+            }
             autofocus.apply(ui.ctx(), &response);
             if response.clicked() || crate::nav::take_activation(ui, response.id) {
                 on_click(app, ui.ctx());

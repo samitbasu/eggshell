@@ -786,7 +786,7 @@ impl<A> Walk<'_, A> {
             );
         }
         if let Some(by) = node.description().and_then(|d| d.named_by) {
-            crate::relation::note(self.ui.ctx(), by.naming(id));
+            crate::relation::note(self.ui.ctx(), by.naming(self.ui.ctx(), id));
         }
         let merged = self.merge_hot(index, &mut response);
         let lost_focus = had_focus && !self.ui.ctx().memory(|memory| memory.has_focus(id));
@@ -884,7 +884,7 @@ impl<A> Walk<'_, A> {
                 if let Some(description) = described {
                     description.announce(&response, ui.is_enabled().into(), Role::GenericContainer);
                     if let Some(by) = description.named_by {
-                        crate::relation::note(ui.ctx(), by.naming(id));
+                        crate::relation::note(ui.ctx(), by.naming(ui.ctx(), id));
                     }
                 }
                 if modal {
@@ -988,7 +988,9 @@ impl<A> Walk<'_, A> {
 
     /// The id of the first node below the node at `index`, in layout order,
     /// that is in the accessibility tree as more than a container or a
-    /// text: a node's own, or the widget its draw closure made for it.
+    /// text: a node's own, or the widget its draw closure made for it. A
+    /// control that is a member of a group no layout node draws (a toggle
+    /// group's) stands for that group, which is the first in the tree.
     fn first_control_in(&self, index: usize) -> Option<Id> {
         let ctx = self.ui.ctx();
         let is_control = |id: Id| {
@@ -998,11 +1000,20 @@ impl<A> Walk<'_, A> {
                     .is_some_and(|role| !matches!(role, Role::GenericContainer | Role::Label))
         };
         self.nodes.children(index).find_map(|child| {
-            let own = self.nodes.node(child).and_then(PlacedNode::id);
+            let node = self.nodes.node(child);
+            let own = node.and_then(PlacedNode::id);
             let drawn = own.and_then(|id| drawn_control(ctx, id));
+            let virtual_group = node
+                .and_then(PlacedNode::description)
+                .and_then(|d| match &d.parent {
+                    Some(crate::members::Parent::Virtual(group)) => Some(group.id),
+                    _ => None,
+                })
+                .filter(|&group| is_control(group));
             own.into_iter()
                 .chain(drawn)
                 .find(|&id| is_control(id))
+                .map(|control| virtual_group.unwrap_or(control))
                 .or_else(|| self.first_control_in(child))
         })
     }
@@ -2699,7 +2710,7 @@ pub(crate) fn note_drawn_control(ui: &Ui, control: Id) {
     }
 }
 
-fn drawn_control(ctx: &egui::Context, node: Id) -> Option<Id> {
+pub(crate) fn drawn_control(ctx: &egui::Context, node: Id) -> Option<Id> {
     ctx.data(|data| data.get_temp::<DrawnControl>(drawn_control_key(node)))
         .map(|drawn| drawn.0)
 }

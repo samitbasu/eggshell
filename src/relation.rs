@@ -25,6 +25,13 @@ pub(crate) enum Relation {
     /// with the group's, so a screen reader that lands on it from Tab hears
     /// which field it is part of.
     OptionOf { node: Id, target: Id },
+    /// `node` is named as `target` is: by `target` when it has a name of
+    /// its own, else by the labels that name `target`. AccessKit reads a
+    /// name from a node's labels only, not from its labels' labels: a
+    /// combobox's open list named after the combobox, which a form row's
+    /// label may name.
+    #[cfg(feature = "command")]
+    NamedLike { node: Id, target: Id },
 }
 
 /// The accessible name of an option of a group named `group`, whose own
@@ -42,14 +49,29 @@ pub(crate) enum NamedBy {
     /// A node announced on its own, such as the tab of a tab panel.
     #[cfg(any(feature = "disclosure", feature = "tabs"))]
     Node(Id),
+    /// Whatever names this node, or the widget its draw closure made (a
+    /// text field's editor): a combobox, whose list is named after it.
+    #[cfg(feature = "command")]
+    NameOf(Id),
 }
 
 impl NamedBy {
     /// The relation that names `node` by it.
-    pub(crate) fn naming(self, node: Id) -> Relation {
-        Relation::LabelledBy {
-            node,
-            target: self.target(),
+    pub(crate) fn naming(
+        self,
+        #[cfg_attr(not(feature = "command"), expect(unused_variables))] ctx: &Context,
+        node: Id,
+    ) -> Relation {
+        match self {
+            #[cfg(feature = "command")]
+            Self::NameOf(target) => Relation::NamedLike {
+                node,
+                target: crate::draw::drawn_control(ctx, target).unwrap_or(target),
+            },
+            _ => Relation::LabelledBy {
+                node,
+                target: self.target(),
+            },
         }
     }
 
@@ -67,6 +89,8 @@ impl NamedBy {
             Self::Text(text) => crate::draw::text_label_id(text),
             #[cfg(any(feature = "disclosure", feature = "tabs"))]
             Self::Node(target) => target,
+            #[cfg(feature = "command")]
+            Self::NameOf(target) => target,
         }
     }
 }
@@ -79,6 +103,8 @@ impl Relation {
             | Self::LabelledBy { node, target }
             | Self::LabelledByAround { node, target }
             | Self::OptionOf { node, target } => (node, target),
+            #[cfg(feature = "command")]
+            Self::NamedLike { node, target } => (node, target),
         }
     }
 
@@ -106,6 +132,8 @@ impl Relation {
                 }
             }),
             Self::OptionOf { node, target } => name_option(ctx, node, target, written),
+            #[cfg(feature = "command")]
+            Self::NamedLike { node, target: of } => name_like(ctx, node, of),
         }
     }
 
@@ -117,6 +145,8 @@ impl Relation {
             Self::Controls { .. } | Self::ActiveDescendant { .. } | Self::LabelledBy { .. } => 0,
             Self::LabelledByAround { .. } => 1,
             Self::OptionOf { .. } => 2,
+            #[cfg(feature = "command")]
+            Self::NamedLike { .. } => 2,
         }
     }
 
@@ -173,6 +203,31 @@ fn name_option(ctx: &Context, option: Id, group: Id, written: &[Relation]) {
     };
     ctx.accesskit_node_builder(option, |built| {
         built.set_label(option_name(&group, &own));
+    });
+}
+
+/// Names `node` by `of` when `of` has a name of its own, else by the
+/// labels that name `of`, once they are written.
+#[cfg(feature = "command")]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "part of the one writer of relations, behind the check that both ends are in the tree"
+)]
+fn name_like(ctx: &Context, node: Id, of: Id) {
+    let Some(labels) = ctx.accesskit_node_builder(of, |built| match built.label() {
+        Some(_) => vec![of.accesskit_id()],
+        None => built.labelled_by().to_vec(),
+    }) else {
+        return;
+    };
+    if labels.is_empty() {
+        return;
+    }
+    ctx.accesskit_node_builder(node, |built| {
+        built.clear_label();
+        for label in labels {
+            built.push_labelled_by(label);
+        }
     });
 }
 
@@ -300,6 +355,8 @@ mod tests {
                 field.labelled_by().to_vec()
             }
             Relation::OptionOf { .. } => Vec::new(),
+            #[cfg(feature = "command")]
+            Relation::NamedLike { .. } => field.labelled_by().to_vec(),
         }
     }
 

@@ -12,7 +12,7 @@ use eggshell_ui::owned::command::Ext as _;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use egui::accesskit::{ActionRequest, Role};
-use egui::{Event, Key, Modifiers, vec2};
+use egui::{Event, Key, KeyboardShortcut, Modifiers, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, platforms};
@@ -255,12 +255,19 @@ fn voiceovers_cursor_in_the_command_palette_runs_nothing() {
         harness.state().app.palette,
         "precondition: the palette is open"
     );
+    assert!(
+        harness
+            .query_by_role_and_label(Role::MenuItemCheckBox, "Show grid")
+            .is_some(),
+        "precondition: the cursor passes the setting the palette can run"
+    );
     let before = harness.state().app.grid;
     for _ in 0..3 {
         harness.key_press(Key::ArrowDown);
         harness.run_steps(4);
-        let requests: Vec<_> = harness
-            .query_all_by_role(Role::ListBoxOption)
+        let requests: Vec<_> = [Role::ListBoxOption, Role::MenuItemCheckBox]
+            .into_iter()
+            .flat_map(|role| harness.query_all_by_role(role))
             .flat_map(|node| platforms::voiceover_reaches(&node.accesskit_node()))
             .collect();
         for request in requests {
@@ -270,6 +277,64 @@ fn voiceovers_cursor_in_the_command_palette_runs_nothing() {
     }
     assert!(harness.state().app.palette, "the palette stays open");
     assert_eq!(harness.state().app.grid, before, "no command ran");
+}
+
+fn palette_driver() -> Driver<palette_example::State> {
+    let mut d = support::driver(
+        vec2(800.0, 700.0),
+        eggshell_examples::common::base_text(egui::Theme::Light),
+        palette_example::State::default(),
+        palette_example::view,
+    )
+    .build();
+    d.frames(4);
+    d.press(KeyboardShortcut::new(Modifiers::COMMAND, Key::K))
+        .frames(20);
+    assert!(d.app().palette, "precondition: the palette is open");
+    d
+}
+
+/// VoiceOver's cursor on the checked setting, highlighted or not, runs
+/// nothing; its press runs it, as Enter does.
+#[test]
+fn voiceovers_cursor_on_a_palette_setting_runs_nothing_and_its_press_runs_it() {
+    let mut d = palette_driver();
+    let grid = |d: &Driver<palette_example::State>| {
+        d.harness()
+            .get_by_role_and_label(Role::MenuItemCheckBox, "Show grid")
+            .accesskit_node()
+            .locate()
+            .0
+    };
+    let reach = |d: &Driver<palette_example::State>| {
+        let node = d
+            .harness()
+            .get_by_role_and_label(Role::MenuItemCheckBox, "Show grid");
+        platforms::voiceover_reaches(&node.accesskit_node())
+    };
+    assert!(reach(&d).is_empty(), "not highlighted: nothing to select");
+    d.type_text("show").frames(6);
+    let highlighted = d
+        .harness()
+        .get_by_role_and_label(Role::ComboBox, "Command palette")
+        .accesskit_node()
+        .active_descendant()
+        .map(|node| node.locate().0);
+    assert_eq!(
+        highlighted,
+        Some(grid(&d)),
+        "precondition: the setting is highlighted"
+    );
+    assert!(reach(&d).is_empty(), "highlighted: already selected");
+    assert!(!d.app().grid, "nothing ran");
+    let press = platforms::voiceover_presses(
+        &d.harness()
+            .get_by_role_and_label(Role::MenuItemCheckBox, "Show grid")
+            .accesskit_node(),
+    )
+    .expect("the setting can be pressed");
+    d.event(Event::AccessKitActionRequest(press)).frames(6);
+    assert!(d.app().grid, "VO-Space runs it");
 }
 
 /// Choosing a style restyles the whole page, and the trigger keeps its

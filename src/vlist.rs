@@ -45,7 +45,7 @@ use crate::kept::Handle;
 use crate::key::{Key, child_id};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
-use crate::owned::Enablement;
+use crate::owned::{Enablement, Mark};
 use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollStyle, TabRule};
 use crate::shell::Shell;
 use crate::tw::{Tw, tw};
@@ -208,16 +208,34 @@ type RowEnablement<R> = std::rc::Rc<dyn Fn(R) -> Enablement>;
 type RowKinds<R> = std::rc::Rc<dyn Fn(R) -> RowKind>;
 type RowGroup<R> = std::rc::Rc<dyn Fn(R) -> Option<crate::members::VirtualGroup>>;
 
-/// TODO(prose): what a row of a listbox is: one of its options, or a heading
-/// over the options after it, which is not an option: it is not announced as
-/// one or counted among them, and the keys, the pointer and activation pass
-/// it by.
+/// TODO(prose): what a row of a listbox is: one of its options, a setting
+/// or a choice it runs, or a heading over the rows after it, which is not an
+/// option: it is not announced as one or counted among them, and the keys,
+/// the pointer and activation pass it by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RowKind {
     /// TODO(prose): an option.
     Option,
+    /// TODO(prose): a setting that is on or off, as a palette's "Show grid":
+    /// announced as a menu checkbox item, checked or not, so that it keeps
+    /// its name on macOS, where a checked option is read by its state alone.
+    Check(Mark),
+    /// TODO(prose): one choice among several, as a menu radio item is.
+    Radio(Mark),
     /// TODO(prose): a heading.
     Heading,
+}
+
+impl RowKind {
+    /// The role a row of this kind is announced in, and the mark it says.
+    fn announced(self) -> (Role, Option<Mark>) {
+        match self {
+            Self::Option => (Role::ListBoxOption, None),
+            Self::Check(mark) => (Role::MenuItemCheckBox, Some(mark)),
+            Self::Radio(mark) => (Role::MenuItemRadio, Some(mark)),
+            Self::Heading => (Role::Heading, None),
+        }
+    }
 }
 
 /// Whether a listbox highlights its first row as its rows change.
@@ -722,7 +740,7 @@ fn selectable<R: Copy>(
     kinds: Option<&dyn Fn(R) -> RowKind>,
     row: R,
 ) -> bool {
-    kinds.is_none_or(|kind| kind(row) == RowKind::Option)
+    kinds.is_none_or(|kind| kind(row) != RowKind::Heading)
         && enablement.is_none_or(|of| of(row) == Enablement::Enabled)
 }
 
@@ -817,11 +835,12 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
         }
         let on_activate = listbox.on_activate.clone();
         let enablement = listbox.enablement(row);
+        let (role, mark) = listbox.kind(row).announced();
         let handle = b
             .div_id(row, classes.sense_click().group().focusable_none(), |s| {
                 item(s, row)
             })
-            .role(Role::ListBoxOption);
+            .role(role);
         let handle = match &listbox.row_name {
             Some(name) => handle.named(name(row)),
             None => handle,
@@ -835,6 +854,10 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
             let id = response.id;
             let moved = ui.input(|input| input.pointer.delta()) != Vec2::ZERO;
             crate::nav::announce_highlight(ui.ctx(), &kept, id);
+            if let Some(mark) = mark {
+                ui.ctx()
+                    .accesskit_node_builder(id, |node| mark.announce(node));
+            }
             if enablement == Enablement::Disabled {
                 ui.ctx()
                     .accesskit_node_builder(id, |node| node.set_disabled());

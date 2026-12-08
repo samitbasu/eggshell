@@ -1,12 +1,14 @@
 //! What macOS and Windows receive for the examples' trees, through
-//! [`support::platforms`]: the form sections, the open style select and
-//! the sample-rate segmented control.
+//! [`support::platforms`]: the form sections, the open style select, the
+//! sample-rate segmented control, the command palette's actions, the toggle
+//! groups and the open combobox.
 
 use eggshell_ui::Builder;
 use eggshell_ui::testing::Target;
 use eggshell_ui::theme::{ShadcnStyle, Tokens};
+use egui::accesskit::Role;
 use egui::{Theme, vec2};
-use egui_kittest::kittest::NodeT as _;
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, platforms};
 
@@ -146,4 +148,175 @@ AXList title="Style" | List name="Style"
 "#
         .trim_start()
     );
+}
+
+#[allow(dead_code, reason = "the example's main is not run here")]
+#[path = "../../examples/command_palette.rs"]
+mod palette_example;
+
+#[allow(dead_code, reason = "the example's main is not run here")]
+#[path = "../../examples/toggle_group.rs"]
+mod toggle_group_example;
+
+fn palette() -> eggshell_ui::testing::Driver<palette_example::State> {
+    let mut d = support::driver(
+        vec2(800.0, 700.0),
+        base(),
+        palette_example::State::default(),
+        palette_example::view,
+    )
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(4);
+    d
+}
+
+/// The lines of `outline` from the first that contains `from`, as many as
+/// are indented past it.
+fn subtree<'a>(outline: &'a str, from: &str) -> Vec<&'a str> {
+    let mut lines = outline.lines().skip_while(|line| !line.contains(from));
+    let Some(first) = lines.next() else {
+        return Vec::new();
+    };
+    let depth = first.len() - first.trim_start().len();
+    std::iter::once(first)
+        .chain(lines.take_while(|line| line.len() - line.trim_start().len() > depth))
+        .collect()
+}
+
+/// A checked command is a menu checkbox item: macOS keeps its name as the
+/// title beside its checked value, and Windows gets a checkbox with the
+/// Toggle pattern. Neither is a selectable list item.
+#[test]
+fn the_palettes_actions_as_macos_and_windows_receive_them() {
+    let mut d = palette();
+    d.app_mut().grid = true;
+    d.press(egui::KeyboardShortcut::new(
+        egui::Modifiers::COMMAND,
+        egui::Key::K,
+    ))
+    .frames(20);
+    assert!(d.app().palette, "precondition: the palette is open");
+    let outline = platforms::platform_outline(d.harness().root().accesskit_node());
+    assert_eq!(
+        subtree(&outline, r#"name="Actions""#),
+        [
+            r#"    AXGroup:AXApplicationGroup title="Actions" | Group name="Actions""#,
+            r#"      Heading title="Actions" | Text name="Actions""#,
+            r#"      AXStaticText value="Search…" | ListItem name="Search…""#,
+            r#"      AXStaticText value="New file" | ListItem name="New file""#,
+            r#"      AXStaticText value="Save" | ListItem name="Save""#,
+            r#"      AXMenuItem title="Show grid" value=true | CheckBox name="Show grid" toggle=True"#,
+            r#"      AXStaticText value="Delete" | ListItem name="Delete""#,
+        ]
+    );
+}
+
+/// A named toggle group's members say its name first on both platforms.
+#[test]
+fn the_toggle_group_example_as_macos_and_windows_receive_it() {
+    let mut d = support::driver(
+        vec2(500.0, 400.0),
+        base(),
+        toggle_group_example::State::default(),
+        toggle_group_example::view,
+    )
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(4);
+    assert_eq!(
+        platforms::platform_outline(d.harness().root().accesskit_node()),
+        r#"
+AXStaticText value="Tools" | Text name="Tools"
+AXRadioGroup title="Tools" | Group name="Tools"
+  AXRadioButton title="Tools, Select" value=true help="Select" | RadioButton name="Tools, Select" selected=true help="Select"
+  AXRadioButton title="Tools, Pan" value=false help="Pan" | RadioButton name="Tools, Pan" selected=false help="Pan"
+  AXRadioButton title="Tools, Zoom" value=false help="Zoom" | RadioButton name="Tools, Zoom" selected=false help="Zoom"
+  AXRadioButton title="Tools, Add port" value=false | RadioButton name="Tools, Add port" selected=false
+  AXRadioButton title="Tools, Delete" value=false | RadioButton name="Tools, Delete" selected=false
+AXButton title="Port options" | Button name="Port options"
+AXStaticText value="Lettering" | Text name="Lettering"
+AXRadioGroup title="Lettering" | Group name="Lettering"
+  AXRadioButton title="Lettering, Sans" value=true | RadioButton name="Lettering, Sans" selected=true
+  AXRadioButton title="Lettering, Mono" value=false | RadioButton name="Lettering, Mono" selected=false
+  AXRadioButton title="Lettering, Display" value=false | RadioButton name="Lettering, Display" selected=false
+  AXRadioButton title="Lettering, Compact" value=false | RadioButton name="Lettering, Compact" selected=false
+"#
+        .trim_start()
+    );
+}
+
+/// The combobox's open list is named after the combobox, by the same
+/// label rather than a copy.
+#[test]
+fn the_open_combobox_as_macos_and_windows_receive_it() {
+    let mut d = palette();
+    d.click(Target::suffix("Chevron)")).frames(8);
+    let outline = platforms::platform_outline(d.harness().root().accesskit_node());
+    assert_eq!(
+        subtree(&outline, "AXList"),
+        [
+            r#"AXList title="Framework" | List name="Framework""#,
+            r#"  AXStaticText value="Next.js" | ListItem name="Next.js" selected=true"#,
+            r#"  AXStaticText value="SvelteKit" | ListItem name="SvelteKit""#,
+            r#"  AXStaticText value="Nuxt.js" | ListItem name="Nuxt.js""#,
+            r#"  AXStaticText value="Remix" | ListItem name="Remix""#,
+            r#"  AXStaticText value="Astro" | ListItem name="Astro""#,
+        ]
+    );
+    let list = d.harness().get_by_role(Role::ListBox);
+    let combobox = d
+        .harness()
+        .get_by_role_and_label(Role::ComboBox, "Framework");
+    assert_eq!(
+        list.accesskit_node()
+            .labelled_by()
+            .map(|label| label.id())
+            .collect::<Vec<_>>(),
+        [combobox.accesskit_node().id()],
+        "the list is labelled by the combobox, not a copy of its name"
+    );
+}
+
+/// A combobox in a form row is named by the row's label, and so is its
+/// open list: by the same label, since AccessKit reads no label's label.
+#[test]
+fn a_combobox_in_a_row_names_its_open_list_by_the_rows_label() {
+    use eggshell_ui::owned::command::Ext as _;
+    use eggshell_ui::prelude::*;
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.form_section("form").children(|b| {
+            b.labeled("Fruit", |b| {
+                b.combobox(
+                    "fruit",
+                    None,
+                    [(0u8, "Apple".to_owned()), (1, "Pear".to_owned())],
+                )
+                .on_change(|_, _| {});
+            });
+        });
+    }
+    let mut d = support::driver(vec2(400.0, 400.0), base(), (), view).build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(4);
+    d.click(Target::suffix("Chevron)")).frames(8);
+    let harness = d.harness();
+    let combobox = harness
+        .get_by_role_and_label(Role::ComboBox, "Fruit")
+        .accesskit_node();
+    let label = combobox
+        .labelled_by()
+        .next()
+        .expect("precondition: the row's label names the combobox");
+    assert_eq!(
+        combobox.data().label(),
+        None,
+        "precondition: it has no name of its own"
+    );
+    let list = harness.get_by_role(Role::ListBox).accesskit_node();
+    assert_eq!(
+        list.labelled_by().map(|by| by.id()).collect::<Vec<_>>(),
+        [label.id()]
+    );
+    assert_eq!(list.label().as_deref(), Some("Fruit"));
 }

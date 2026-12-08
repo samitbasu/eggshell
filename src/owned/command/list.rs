@@ -423,10 +423,17 @@ impl<A> Listing<A> {
         }
     }
 
-    fn kind(&self, row: Row) -> RowKind {
-        match self.headings.contains_key(&row) {
-            true => RowKind::Heading,
-            false => RowKind::Option,
+    /// What `row` is in a list of `looks`. A combobox's chosen option is
+    /// an option, whose choice is the field's value.
+    fn kind(&self, row: Row, looks: Looks) -> RowKind {
+        if self.headings.contains_key(&row) {
+            return RowKind::Heading;
+        }
+        let state = self.entries.get(&row).map(|entry| entry.state);
+        match (looks, state) {
+            (Looks::Command, Some(CommandState::Checked(mark))) => RowKind::Check(mark),
+            (Looks::Command, Some(CommandState::Chosen(mark))) => RowKind::Radio(mark),
+            _ => RowKind::Option,
         }
     }
 }
@@ -570,7 +577,7 @@ pub(crate) fn show<'f, A: 'static>(
         {
             let rows_of = Rc::clone(&listing);
             list = list.row_part(move |b, row| {
-                if rows_of.kind(row) == RowKind::Heading {
+                if rows_of.kind(row, looks) == RowKind::Heading {
                     return tw();
                 }
                 let enablement = rows_of
@@ -584,6 +591,7 @@ pub(crate) fn show<'f, A: 'static>(
                 looks.part(b, (ListPart::Item, keys), tw())
             });
         }
+        let named = name.is_some();
         if let Some(name) = name {
             list = list.named(name);
         }
@@ -596,7 +604,9 @@ pub(crate) fn show<'f, A: 'static>(
         let rows_of = Rc::clone(&listing);
         let kinds = Rc::clone(&listing);
         let grouped = Rc::clone(&listing);
-        list.row_kind(move |row| kinds.kind(row))
+        let named_like = (!named).then_some(field);
+        let list = list
+            .row_kind(move |row| kinds.kind(row, looks))
             .row_group(move |row| {
                 grouped
                     .grouped
@@ -657,6 +667,9 @@ pub(crate) fn show<'f, A: 'static>(
                     }
                 }
             });
+        if let Some(field) = named_like {
+            list.named_by(crate::relation::NamedBy::NameOf(field));
+        }
     });
 }
 
