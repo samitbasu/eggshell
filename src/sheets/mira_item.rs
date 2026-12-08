@@ -8,7 +8,7 @@ use crate::contract::{Size, Variant};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Weight};
+use crate::{Leading, Weight};
 
 #[cfg(debug_assertions)]
 const ITEM: &str = "registry/bases/radix/ui/item.tsx";
@@ -24,6 +24,8 @@ static ROOT_1: Table = rule_table! {
         .rounded_px(k.radius.md())
     from(MIRA, 704, "border")
         .border(1.0)
+    from(MIRA, 704, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(ITEM, 37, "flex")
         .flex()
     from(ITEM, 37, "w-full")
@@ -99,6 +101,8 @@ static CONTENT_1: Table = rule_table! {
 static TITLE_1: Table = rule_table! {
     from(MIRA, 752, "gap-2")
         .gap(2.0)
+    from(MIRA, 752, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 752, "leading-snug")
         .leading_snug()
     from(MIRA, 752, "font-medium")
@@ -118,6 +122,8 @@ static DESCRIPTION_1: Table = rule_table! {
         .text(k.muted_foreground)
     from(MIRA, 756, "text-left")
         .text_left()
+    from(MIRA, 756, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(ITEM, 140, "line-clamp-2")
         .line_clamp(2)
     from(ITEM, 140, "font-normal")
@@ -154,12 +160,9 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/item.tsx:37  [a]:transition-colors (variant `[a]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:37  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:704  [a]:hover:bg-muted (variant `[a]:`)
-    // unmapped: registry/styles/style-mira.css:704  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:728  in-data-[slot=dropdown-menu-content]:p-0 (variant `in-data-[slot=dropdown-menu-content]:`)
     // unmapped: registry/styles/style-mira.css:748  group-data-[size=xs]/item:gap-0.5 (variant `group-data-[size=xs]/item:`)
-    // unmapped: registry/styles/style-mira.css:752  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:752  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-mira.css:756  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `item` in `style-mira.css`, dark.
@@ -183,10 +186,7 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/item.tsx:37  [a]:transition-colors (variant `[a]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:37  duration-100 (no `Tw` method for `duration-100`)
     // unmapped: registry/styles/style-mira.css:704  [a]:hover:bg-muted (variant `[a]:`)
-    // unmapped: registry/styles/style-mira.css:704  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:728  in-data-[slot=dropdown-menu-content]:p-0 (variant `in-data-[slot=dropdown-menu-content]:`)
     // unmapped: registry/styles/style-mira.css:748  group-data-[size=xs]/item:gap-0.5 (variant `group-data-[size=xs]/item:`)
-    // unmapped: registry/styles/style-mira.css:752  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:752  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-mira.css:756  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

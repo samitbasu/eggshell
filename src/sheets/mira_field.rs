@@ -5,7 +5,7 @@ use crate::contract::{Variant};
 use crate::owned::field;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity, Weight};
+use crate::{Aria, Leading, Match, Opacity, Weight};
 
 #[cfg(debug_assertions)]
 const FIELD: &str = "registry/bases/radix/ui/field.tsx";
@@ -61,6 +61,11 @@ static LEGEND_1: Table = rule_table! {
 };
 
 static LEGEND_2: Table = rule_table! {
+    from(MIRA, 624, "data-[variant=label]:text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
+};
+
+static LEGEND_3: Table = rule_table! {
     from(MIRA, 624, "data-[variant=legend]:text-sm")
         .text_step(k.text.sm)
 };
@@ -142,6 +147,8 @@ static LABEL_4: Table = rule_table! {
 static TITLE_1: Table = rule_table! {
     from(MIRA, 648, "gap-2")
         .gap(2.0)
+    from(MIRA, 648, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 648, "font-medium")
         .font_medium()
     from(FIELD, 114, "flex")
@@ -162,6 +169,8 @@ static DESCRIPTION_1: Table = rule_table! {
         .text(k.muted_foreground)
     from(MIRA, 652, "text-left")
         .text_left()
+    from(MIRA, 652, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(FIELD, 125, "leading-normal")
         .leading_normal()
     from(FIELD, 125, "font-normal")
@@ -177,7 +186,8 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
     s.set_static(Root, When::always().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
     s.set_static(Legend, When::always(), Replace::Below, &LEGEND_1);
-    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, When::always().variant(Variant("label")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
     s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     s.set_static(Label, When::always(), Replace::Below, &LABEL_1_LIGHT);
     s.set_static(Label, When::always().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
@@ -202,10 +212,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:has-[>[data-slot=field-content]]:items-start (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:items-center (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  [&>.sr-only]:w-auto (variant `[&>.sr-only]:`)
-    // unmapped: registry/styles/style-mira.css:624  data-[variant=label]:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:648  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:652  [[data-variant=legend]+&]:-mt-1.5 (variant `[[data-variant=legend]+&]:`)
-    // unmapped: registry/styles/style-mira.css:652  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `field` in `style-mira.css`, dark.
@@ -217,7 +224,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
     s.set_static(Root, When::always().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
     s.set_static(Legend, When::always(), Replace::Below, &LEGEND_1);
-    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, When::always().variant(Variant("label")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
     s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
     s.set_static(Label, When::always(), Replace::Below, &LABEL_1_DARK);
     s.set_static(Label, When::always().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
@@ -242,8 +250,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:has-[>[data-slot=field-content]]:items-start (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:items-center (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  [&>.sr-only]:w-auto (variant `[&>.sr-only]:`)
-    // unmapped: registry/styles/style-mira.css:624  data-[variant=label]:text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
-    // unmapped: registry/styles/style-mira.css:648  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:652  [[data-variant=legend]+&]:-mt-1.5 (variant `[[data-variant=legend]+&]:`)
-    // unmapped: registry/styles/style-mira.css:652  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

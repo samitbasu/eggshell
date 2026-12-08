@@ -5,7 +5,7 @@ use crate::contract::{Variant};
 use crate::owned::alert;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Match};
+use crate::{Leading, Match};
 
 #[cfg(debug_assertions)]
 const ALERT: &str = "registry/bases/radix/ui/alert.tsx";
@@ -69,6 +69,8 @@ static TITLE_1: Table = rule_table! {
 static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 37, "text-muted-foreground")
         .text(k.muted_foreground)
+    from(LYRA, 37, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
 };
 
 static ACTION_1: Table = rule_table! {
@@ -101,7 +103,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:37  [&_p:not(:last-child)]:mb-2 (variant `[&_p:not(:last-child)]:`)
     // unmapped: registry/styles/style-lyra.css:37  md:text-pretty (no `Tw` method for `text-pretty`)
     // unmapped: registry/styles/style-lyra.css:37  text-balance (no `Tw` method for `text-balance`)
-    // unmapped: registry/styles/style-lyra.css:37  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-lyra.css:41  right-[calc(--spacing(1.25))] (arbitrary value `right-[calc(--spacing(1.25))]`)
     // unmapped: registry/styles/style-lyra.css:41  top-[calc(--spacing(1.25))] (arbitrary value `top-[calc(--spacing(1.25))]`)
 }
@@ -131,7 +132,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:37  [&_p:not(:last-child)]:mb-2 (variant `[&_p:not(:last-child)]:`)
     // unmapped: registry/styles/style-lyra.css:37  md:text-pretty (no `Tw` method for `text-pretty`)
     // unmapped: registry/styles/style-lyra.css:37  text-balance (no `Tw` method for `text-balance`)
-    // unmapped: registry/styles/style-lyra.css:37  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-lyra.css:41  right-[calc(--spacing(1.25))] (arbitrary value `right-[calc(--spacing(1.25))]`)
     // unmapped: registry/styles/style-lyra.css:41  top-[calc(--spacing(1.25))] (arbitrary value `top-[calc(--spacing(1.25))]`)
 }
