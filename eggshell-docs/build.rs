@@ -1,7 +1,8 @@
 //! Reads `content/outline.md`, checks it against the page files under
 //! `content/`, and writes `content.rs` into `OUT_DIR`: the sections and
-//! their pages, each page's Markdown bundled with `include_str!`; and
-//! `highlights.rs`, the pages' code highlighted.
+//! their pages, each page's Markdown bundled with `include_str!`;
+//! `highlights.rs`, the pages' code highlighted; and `index.rs`, the
+//! search index.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -10,6 +11,9 @@ use std::{env, fs, process};
 #[path = "src/outline.rs"]
 #[allow(dead_code, reason = "the build script uses only part of it")]
 mod outline;
+
+#[path = "src/index.rs"]
+mod index;
 
 fn main() {
     let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("cargo sets it"));
@@ -36,6 +40,12 @@ fn main() {
         .collect();
     let highlights = eggshell_highlight::build::generate(pages.iter().map(String::as_str));
     fs::write(out.join("highlights.rs"), highlights).expect("OUT_DIR is writable");
+    let titles = sections
+        .iter()
+        .flat_map(|section| &section.pages)
+        .map(|page| page.title.as_str());
+    let index = index::generate(titles.zip(pages.iter().map(String::as_str)));
+    fs::write(out.join("index.rs"), index).expect("OUT_DIR is writable");
 }
 
 fn strings(problems: &[outline::Problem]) -> Vec<String> {
