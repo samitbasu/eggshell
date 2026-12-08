@@ -4,9 +4,9 @@
 //! egui selects a word on the second press of a double click, and a drag
 //! from there extends the selection by words, in a text field and across
 //! selectable text alike. Once a touch has been held still on text for
-//! [`DEADLINE`], the next passes lift the finger and press it again where it
-//! is (the plugin's `input_hook`, see [`Step`]), and egui takes the hold for
-//! that second press. The text takes the pointer from the deadline until the
+//! [`DEADLINE`], the next passes press, lift and press the finger again
+//! where it is (the plugin's `input_hook`, see [`Step`]), and egui takes the
+//! hold for that second press. The text takes the pointer from the deadline until the
 //! finger lifts, so moving extends the selection instead of scrolling.
 //!
 //! The bubble copies the text egui reports as the settled selection
@@ -48,8 +48,8 @@ enum Hold {
         origin: Pos2,
         since: Duration,
     },
-    /// The finger rested past the deadline at `at`: the next passes lift it
-    /// and press there again, one `step` a pass.
+    /// The finger rested past the deadline at `at`: the next passes press,
+    /// lift and press there again, one `step` a pass.
     Replaying { text: Id, at: Pos2, step: Step },
     /// The text took the second press, and selects by words until the
     /// finger lifts.
@@ -68,10 +68,13 @@ enum Hold {
 /// each in a pass of its own.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Step {
-    /// The pointer leaves, so egui forgets the widget the finger first
-    /// pressed, which the lift would otherwise click: selectable text lets
-    /// the click of a press reach what lies beneath it.
-    Leave,
+    /// The finger presses afresh and the pointer leaves. egui counts a
+    /// release as a click only within `max_click_duration` of its press,
+    /// which a finger resting past the deadline on a slow pass may outlast.
+    /// Leaving makes egui forget the widget pressed, which the lift would
+    /// otherwise click: selectable text lets the click of a press reach what
+    /// lies beneath it.
+    PressAndLeave,
     /// The finger lifts: egui counts a click, but clicks no widget.
     Lift,
     /// The finger presses again. A pass of its own, as egui hovers no widget
@@ -291,7 +294,7 @@ fn begin_pass(ctx: &Context) {
                 Hold::Replaying {
                     text,
                     at,
-                    step: Step::Leave,
+                    step: Step::PressAndLeave,
                 }
             } else {
                 ctx.request_repaint_after(DEADLINE.saturating_sub(held));
@@ -369,7 +372,8 @@ fn replay(ctx: &Context, input: &mut RawInput) {
         modifiers: Modifiers::NONE,
     };
     let next = match step {
-        Step::Leave => {
+        Step::PressAndLeave => {
+            input.events.insert(0, button(true));
             input.events.push(Event::PointerGone);
             Hold::Replaying {
                 text,

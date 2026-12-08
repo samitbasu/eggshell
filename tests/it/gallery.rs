@@ -312,11 +312,66 @@ fn on_page(b: &mut eggshell_ui::Builder<'_, '_, State>, state: &State) {
     common::page(b, |b| view(b, state));
 }
 
+/// A finger held at `at` for `hold` steps, then lifted, through the events
+/// eframe web sends on a phone: `pointerdown` runs a frame of its own, then
+/// `touchstart` presses again, and a resting finger still reports small
+/// moves. What egui reported as selected once the finger lifted.
+fn long_press_on_the_web<S>(
+    h: &mut egui_kittest::Harness<'_, S>,
+    at: egui::Pos2,
+    hold: usize,
+) -> Vec<String> {
+    use egui::{Event, OutputCommand, TouchDeviceId, TouchId, TouchPhase};
+    let touch = |phase, pos| Event::Touch {
+        device_id: TouchDeviceId(0),
+        id: TouchId(0),
+        phase,
+        pos,
+        force: None,
+    };
+    let button = |pressed| Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    h.input_mut().events.push(button(true));
+    h.step();
+    h.input_mut()
+        .events
+        .extend([button(true), touch(TouchPhase::Start, at)]);
+    h.step();
+    for step in 0..hold {
+        if step % 10 == 5 {
+            let jitter = at + egui::vec2(1.0, 1.0);
+            h.input_mut()
+                .events
+                .extend([Event::PointerMoved(jitter), touch(TouchPhase::Move, jitter)]);
+        }
+        h.step();
+    }
+    h.input_mut().events.extend([
+        button(false),
+        Event::PointerGone,
+        touch(TouchPhase::End, at),
+    ]);
+    let mut settled = Vec::new();
+    for _ in 0..4 {
+        h.step();
+        settled.extend(h.output().platform_output.commands.iter().filter_map(
+            |command| match command {
+                OutputCommand::TextSelectionSettled(text) => Some(text.clone()),
+                _ => None,
+            },
+        ));
+    }
+    settled
+}
+
 /// A finger held on the gallery's plain text selects the word under it, as
 /// on any page: on a phone, through the events eframe web sends.
 #[test]
 fn a_long_press_on_the_gallerys_text_selects_a_word() {
-    use egui::{Event, OutputCommand, Pos2, TouchDeviceId, TouchId, TouchPhase};
     for (window, text) in [
         (vec2(390.0, 844.0), "Section"),
         (vec2(390.0, 844.0), "widget::TextEdit"),
@@ -337,64 +392,75 @@ fn a_long_press_on_the_gallerys_text_selects_a_word() {
             let painted = d.painted();
             let painted = painted.expect(text);
             let rect = painted.rect();
-            Pos2::new(rect.left() + 8.0, rect.top() + 8.0)
+            egui::pos2(rect.left() + 8.0, rect.top() + 8.0)
         };
-        let touch = |phase| Event::Touch {
-            device_id: TouchDeviceId(0),
-            id: TouchId(0),
-            phase,
-            pos: at,
-            force: None,
-        };
-        let button = |pressed| Event::PointerButton {
-            pos: at,
-            button: egui::PointerButton::Primary,
-            pressed,
-            modifiers: egui::Modifiers::NONE,
-        };
-        let h = d.harness_mut();
-        // `pointerdown` runs a frame of its own, then `touchstart` presses
-        // again, and a resting finger still reports small moves.
-        h.input_mut().events.push(button(true));
-        h.step();
-        h.input_mut()
-            .events
-            .extend([button(true), touch(TouchPhase::Start)]);
-        h.step();
-        for frame in 0..60 {
-            if frame % 10 == 5 {
-                let jitter = at + egui::vec2(1.0, 1.0);
-                h.input_mut().events.extend([
-                    Event::PointerMoved(jitter),
-                    Event::Touch {
-                        device_id: TouchDeviceId(0),
-                        id: TouchId(0),
-                        phase: TouchPhase::Move,
-                        pos: jitter,
-                        force: None,
-                    },
-                ]);
-            }
-            h.step();
-        }
-        h.input_mut()
-            .events
-            .extend([button(false), Event::PointerGone, touch(TouchPhase::End)]);
-        let mut settled = Vec::new();
-        for _ in 0..4 {
-            h.step();
-            settled.extend(
-                h.output()
-                    .platform_output
-                    .commands
-                    .iter()
-                    .filter_map(|command| match command {
-                        OutputCommand::TextSelectionSettled(text) => Some(text.clone()),
-                        _ => None,
-                    }),
-            );
-        }
+        let settled = long_press_on_the_web(d.harness_mut(), at, 60);
         let word = text.split([':', ' ']).next().unwrap_or(text).to_owned();
         assert_eq!(settled, [word], "{text} in a {window:?} window");
+    }
+}
+
+/// The texts painted in the last step, with where they show.
+fn painted_texts(h: &egui_kittest::Harness<'_>) -> Vec<(String, egui::Rect)> {
+    fn collect(shape: &egui::Shape, clip: egui::Rect, out: &mut Vec<(String, egui::Rect)>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| collect(shape, clip, out)),
+            egui::Shape::Text(text) => out.push((
+                text.galley.text().to_owned(),
+                text.galley
+                    .rect
+                    .translate(text.pos.to_vec2())
+                    .intersect(clip),
+            )),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    for clipped in &h.output().shapes {
+        collect(&clipped.shape, clipped.clip_rect, &mut out);
+    }
+    out
+}
+
+/// A finger held on the gallery's labels selects the word under it on a
+/// phone that runs the gallery's passes a quarter second apart, through the
+/// app as the example runs it (theme bar, page). egui counts a release as a
+/// click only within `max_click_duration` of its press, which the deadline
+/// and the passes of the replay outlast there.
+#[test]
+fn a_long_press_selects_a_word_on_a_phone_slow_to_lay_out_the_gallery() {
+    const SLOW: f32 = 0.25;
+    assert!(
+        f64::from(0.5 + 2.0 * SLOW) > egui::InputOptions::default().max_click_duration,
+        "precondition: the deadline and two passes outlast a click"
+    );
+    for (section, text) in [
+        (controls_gallery::Section::Values, "slider"),
+        (controls_gallery::Section::Values, "Section"),
+        (controls_gallery::Section::Cells, "Cell width (points)"),
+        (controls_gallery::Section::Cells, "Some text"),
+    ] {
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(vec2(390.0, 844.0))
+            .with_step_dt(SLOW)
+            .build_ui(common::app_frame(
+                State {
+                    section,
+                    ..State::default()
+                },
+                prepare,
+                view,
+            ));
+        h.run_steps(4);
+        let rect = painted_texts(&h)
+            .into_iter()
+            .find(|(painted, _)| painted == text)
+            .unwrap_or_else(|| panic!("{text} is painted"))
+            .1;
+        assert!(rect.width() > 8.0, "precondition: {text} shows: {rect:?}");
+        let settled =
+            long_press_on_the_web(&mut h, egui::pos2(rect.left() + 6.0, rect.center().y), 8);
+        let word = text.split(' ').next().unwrap_or(text).to_owned();
+        assert_eq!(settled, [word], "{text} in {section:?}");
     }
 }

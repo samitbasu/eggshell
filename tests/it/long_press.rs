@@ -39,9 +39,15 @@ type H = Harness<'static, Rig<App>>;
 const STEP: f32 = 1.0 / 120.0;
 
 fn harness() -> H {
+    harness_stepped(STEP)
+}
+
+/// Steps of `step` seconds: a pass each, as a phone runs a page that is slow
+/// to lay out.
+fn harness_stepped(step: f32) -> H {
     let mut h = support::harness_stepped(
         vec2(300.0, 400.0),
-        STEP,
+        step,
         base(),
         App {
             text: FIELD_TEXT.to_owned(),
@@ -153,6 +159,29 @@ fn a_finger_held_on_selectable_text_selects_the_word_under_it() {
     finger_down(&mut h, at);
     h.run_steps(steps(0.6));
     assert_eq!(lift(&mut h, at), ["delta"]);
+}
+
+/// egui counts a release as a click only within `max_click_duration` (0.8 s)
+/// of its press: on a page whose passes are a quarter second apart, the
+/// replayed lift comes later than that after the finger went down.
+#[test]
+fn a_long_press_selects_a_word_on_a_page_slow_to_lay_out() {
+    const SLOW: f32 = 0.25;
+    let max_click = egui::InputOptions::default().max_click_duration;
+    assert!(
+        f64::from(0.5 + 2.0 * SLOW) > max_click,
+        "precondition: the deadline and two passes outlast a click"
+    );
+    for (at, word) in [
+        (on_field_word as fn(&H) -> Pos2, "bravo"),
+        (on_prose_word, "delta"),
+    ] {
+        let mut h = harness_stepped(SLOW);
+        let at = at(&h);
+        finger_down(&mut h, at);
+        h.run_steps(8);
+        assert_eq!(lift(&mut h, at), [word]);
+    }
 }
 
 #[test]
@@ -343,8 +372,12 @@ mod in_a_clicking_card {
     }
 
     fn harness() -> Harness<'static, Rig<Card>> {
+        harness_stepped(STEP)
+    }
+
+    fn harness_stepped(step: f32) -> Harness<'static, Rig<Card>> {
         let mut h =
-            support::harness_stepped(vec2(300.0, 400.0), STEP, base(), Card { clicks: 0 }, view);
+            support::harness_stepped(vec2(300.0, 400.0), step, base(), Card { clicks: 0 }, view);
         h.run_steps(4);
         h
     }
@@ -376,6 +409,18 @@ mod in_a_clicking_card {
         let at = on_word(&h);
         finger_down(&mut h, at);
         h.run_steps(steps(0.6));
+        finger_up(&mut h, at);
+        let settled = settled_over(&mut h, 4);
+        assert_eq!(h.state().app.clicks, 0, "the card was clicked");
+        assert_eq!(settled, ["foxtrot"]);
+    }
+
+    #[test]
+    fn on_a_page_slow_to_lay_out_a_long_press_selects_a_word_and_does_not_click_the_card() {
+        let mut h = harness_stepped(0.25);
+        let at = on_word(&h);
+        finger_down(&mut h, at);
+        h.run_steps(8);
         finger_up(&mut h, at);
         let settled = settled_over(&mut h, 4);
         assert_eq!(h.state().app.clicks, 0, "the card was clicked");
