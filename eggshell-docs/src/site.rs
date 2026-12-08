@@ -290,16 +290,28 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     });
 }
 
-/// `Cmd+F` as well as shadcn's `Cmd+K`, since a browser's find is what
-/// people reach for, and it cannot find the canvas's text.
+const SEARCH: Chord = Chord::new(Modifiers::COMMAND, Key::K).expect("not reserved");
+/// A browser's find is what people reach for, and it cannot find the
+/// canvas's text.
+const FIND: Chord = Chord::new(Modifiers::COMMAND, Key::F).expect("not reserved");
+
 fn commands() -> Commands<State> {
     Commands::new().add(
         Part::Search,
         Command::new("Search documentation...", State::open_search)
-            .shortcut(const { Chord::new(Modifiers::COMMAND, Key::K).expect("not reserved") })
-            .alternate_shortcut(
-                const { Chord::new(Modifiers::COMMAND, Key::F).expect("not reserved") },
-            ),
+            .shortcut(SEARCH)
+            .alternate_shortcut(FIND),
+    )
+}
+
+/// The search dialog's own: its shortcuts close it again, as shadcn's
+/// toggle.
+fn dialog_commands() -> Commands<State> {
+    Commands::new().add(
+        Part::SearchDialog,
+        Command::new("Close search", |state: &mut State| state.search = None)
+            .shortcut(SEARCH)
+            .alternate_shortcut(FIND),
     )
 }
 
@@ -448,6 +460,7 @@ fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav
     )
     .placeholder("Search documentation...")
     .named("Search documentation...")
+    .commands(dialog_commands(), state)
     .filtering(Filtering::App(Pending::Settled))
     .on_query(|state: &mut State, query| state.search = Some(Found::new(query)))
     .footer(move |s| {

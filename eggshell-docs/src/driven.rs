@@ -343,6 +343,38 @@ fn cmd_f_and_ctrl_f_open_it_too_and_keep_the_browsers_find_off() {
 }
 
 #[test]
+fn cmd_k_and_cmd_f_close_the_open_dialog_and_give_the_focus_back() {
+    let claims = |d: &Driver<State>, key| {
+        eggshell_ui::web::ClaimedChords::of(d.ctx())
+            .claims(egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, key))
+    };
+    for key in [egui::Key::K, egui::Key::F] {
+        let mut d = wide();
+        d.focus(part(Part::Search));
+        d.frames(2);
+        let button = d.focused();
+        assert!(
+            matches!(&button, Some(Focused::Node(path)) if path.ends_with("/Search")),
+            "precondition: the button has the focus: {button:?}"
+        );
+        d.click(part(Part::Search));
+        d.frames(4);
+        assert!(d.app().searching(), "precondition: the button opened it");
+        d.type_text("sub");
+        d.frames(4);
+        assert!(
+            claims(&d, egui::Key::K) && claims(&d, egui::Key::F),
+            "the open dialog keeps the browser off both"
+        );
+        d.press(egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, key));
+        d.frames(8);
+        assert!(!d.app().searching(), "{key:?}");
+        assert!(!d.exists(search_dialog()), "{key:?}");
+        assert_eq!(d.focused(), button, "{key:?}");
+    }
+}
+
+#[test]
 fn the_bars_search_button_opens_it_in_every_layout() {
     for size in [vec2(1400.0, 900.0), vec2(1000.0, 800.0), vec2(360.0, 700.0)] {
         let mut d = driver(size);
