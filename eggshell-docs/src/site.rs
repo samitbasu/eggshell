@@ -706,6 +706,10 @@ impl State {
         self.current
     }
 
+    pub(crate) fn contents_len(&self) -> usize {
+        self.pages[self.current].contents.len()
+    }
+
     pub(crate) fn contents_block(&self, entry: usize) -> usize {
         self.pages[self.current].contents[entry].block
     }

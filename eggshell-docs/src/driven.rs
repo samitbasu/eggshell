@@ -119,6 +119,32 @@ fn on_this_page_scrolls_to_a_heading_and_marks_it_current() {
 }
 
 #[test]
+fn every_heading_lands_at_the_top_or_the_page_scrolls_to_its_end() {
+    let opened = || {
+        let mut d = wide();
+        open(&mut d, "Placeholder: long page");
+        d
+    };
+    let entries = opened().app().contents_len();
+    assert!(entries > 10, "precondition: a long page");
+    for entry in 0..entries {
+        let mut d = opened();
+        d.click(part(Part::Heading(entry)));
+        d.frames(8);
+        let block = d.app().contents_block(entry);
+        let view = d.shell().viewport(list(&d)).expect("the page is laid out");
+        let end = view.content.height() - view.rect.height();
+        let at_end = view.offset().y >= end - 1.0;
+        let first = first_visible(&d);
+        assert!(
+            first == Some(block) || (at_end && first < Some(block)),
+            "heading {entry} (block {block}): first visible {first:?}, offset {} of {end}",
+            view.offset().y
+        );
+    }
+}
+
+#[test]
 fn links_go_to_headings_and_other_pages() {
     let mut d = driver(vec2(1400.0, 400.0));
     open(&mut d, "Placeholder: links");
@@ -436,15 +462,18 @@ fn text_is_found_and_grouped_under_its_page() {
 #[test]
 fn enter_goes_to_the_highlighted_results_page_and_heading() {
     let mut d = wide();
-    search(&mut d, "subsection 3");
-    assert_eq!(results(&d), ["Placeholder subsection 3.1"]);
+    search(&mut d, "subsection 9");
+    assert_eq!(results(&d), ["Placeholder subsection 9.1"]);
     d.press(egui::Key::Enter);
     d.frames(8);
     assert!(!d.app().searching(), "a pick closes the dialog");
     assert!(!d.exists(search_dialog()));
     assert_eq!(d.app().page().title, "Placeholder: long page");
-    let block = d.app().block_of("placeholder-subsection-31");
-    assert!(block > 10, "precondition: the heading is far down the page");
+    let block = d.app().block_of("placeholder-subsection-91");
+    assert!(
+        block > 30,
+        "precondition: the heading is near the page's end"
+    );
     assert_eq!(first_visible(&d), Some(block));
 }
 
