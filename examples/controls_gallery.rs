@@ -517,7 +517,8 @@ fn natural_edit(
         edit = edit.hint_text(hint);
     }
     ui.scope(|ui| {
-        style.map_input(ui.style_mut(), eggshell_ui::contract::Size::DEFAULT);
+        let focus = eggshell_ui::WindowFocus::of(ui.ctx());
+        style.map_input(ui.style_mut(), eggshell_ui::contract::Size::DEFAULT, focus);
         ui.add(edit)
     })
     .inner

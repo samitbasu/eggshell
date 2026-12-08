@@ -865,14 +865,72 @@ pub struct InputStyle {
     pub icon: Color32,
 }
 
-/// Selected text.
+/// Selected text, as a browser draws it: one look while the window has the
+/// focus and another while it does not.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Selection {
-    /// The highlight behind selected text.
+    /// Selected text while the window has the focus.
+    pub focused: Highlight,
+    /// Selected text while another window has the focus.
+    pub unfocused: Highlight,
+}
+
+impl Selection {
+    /// One look whether or not the window has the focus.
+    pub fn new(highlight: Highlight) -> Self {
+        Self {
+            focused: highlight,
+            unfocused: highlight,
+        }
+    }
+
+    /// The look of selected text while the window's focus is `focus`.
+    pub fn get(&self, focus: WindowFocus) -> Highlight {
+        match focus {
+            WindowFocus::Focused => self.focused,
+            WindowFocus::Blurred => self.unfocused,
+        }
+    }
+}
+
+/// The look of selected text.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Highlight {
+    /// The highlight behind selected text. Translucent, as a browser's, it
+    /// tints what lies behind the text.
     pub fill: Color32,
-    /// The colour of selected text, if it is not the text's own.
+    /// The colour of selected text, or `None` to keep each glyph's own.
     pub text: Option<Color32>,
+}
+
+impl Highlight {
+    /// A highlight of `fill` behind text in the colour `text`, or in its own.
+    pub fn new(fill: Color32, text: Option<Color32>) -> Self {
+        Self { fill, text }
+    }
+}
+
+/// Whether the window has the platform's focus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowFocus {
+    /// The window is the one the user is in.
+    Focused,
+    /// The user went to another window.
+    Blurred,
+}
+
+impl WindowFocus {
+    /// The focus of the window `ctx` draws in, as egui reports it. On the web
+    /// eframe reports only the canvas losing the page's focus, so the page
+    /// losing the window's is read from the browser too.
+    pub fn of(ctx: &Context) -> Self {
+        let window = ctx.input(|i| i.focused);
+        #[cfg(target_arch = "wasm32")]
+        let window = window && crate::web::PageFocus::now() == crate::web::PageFocus::Focused;
+        if window { Self::Focused } else { Self::Blurred }
+    }
 }
 
 /// The scroll bars of scroll containers.
@@ -1574,10 +1632,10 @@ impl Style {
             },
             rich,
             input,
-            selection: Selection {
-                fill: t.primary.gamma_multiply(0.3),
-                text: Some(t.foreground),
-            },
+            selection: Selection::new(Highlight::new(
+                t.primary.gamma_multiply(0.3),
+                Some(t.foreground),
+            )),
             // shadcn's ScrollArea: `w-2.5` bar, `bg-border` `rounded-full` thumb;
             // Radix's keeps its thumb at least 18 px long.
             scroll: ScrollStyle {
@@ -1672,12 +1730,12 @@ impl Style {
         crate::owned::markdown::Typeset::default().write_rules(&mut self.sheet);
     }
 
-    /// Writes the [`InputStyle`] and the selection colours into `egui`, the
-    /// style of the `Ui` a text field is drawn in, so that egui's `TextEdit`
-    /// draws as the style says, at `size`. See [`InputStyle`] for what is
-    /// approximated.
-    pub fn map_input(&self, egui: &mut egui::Style, size: Size) {
-        self.map_input_as(egui, size, None);
+    /// Writes the [`InputStyle`] and the selection colours for a window whose
+    /// focus is `focus` into `egui`, the style of the `Ui` a text field is
+    /// drawn in, so that egui's `TextEdit` draws as the style says, at `size`.
+    /// See [`InputStyle`] for what is approximated.
+    pub fn map_input(&self, egui: &mut egui::Style, size: Size, focus: WindowFocus) {
+        self.map_input_as(egui, (size, focus), None);
     }
 
     /// [`map_input`](Self::map_input) for a field in the ARIA state `aria`,
@@ -1685,7 +1743,7 @@ impl Style {
     pub(crate) fn map_input_as(
         &self,
         egui: &mut egui::Style,
-        size: Size,
+        (size, focus): (Size, WindowFocus),
         aria: Option<crate::Aria>,
     ) {
         let input = &self.input;
@@ -1712,7 +1770,7 @@ impl Style {
             widget.corner_radius = radius;
             widget.expansion = 0.0;
         }
-        v.selection.bg_fill = self.selection.fill;
+        v.selection.bg_fill = self.selection.get(focus).fill;
         // egui paints selected text in this colour; the field's own is the
         // one its `TextEdit` takes.
         let text = v

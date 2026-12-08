@@ -1,11 +1,11 @@
 //! `eggshell_ui::Style`: the neutral default, installing and caching, and open
 //! keys that fall back to the default entry and are reported.
 
-use eggshell_ui::contract::{Keyed, Size, Variant};
+use eggshell_ui::contract::{Highlight, Keyed, Selection, Size, Variant};
 use eggshell_ui::testing::{Headless, assert_no_reports, assert_reported};
 use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::{Builder, Problem, Style};
+use eggshell_ui::{Builder, Problem, Style, WindowFocus};
 use egui::{Color32, Theme, vec2};
 
 #[test]
@@ -214,11 +214,14 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
                 .hover(|p| p.border_color(c(21)))
                 .focus(|p| p.border_color(c(23)))
         });
-    style.selection.fill = c(77);
-    style.selection.text = Some(c(88));
+    style.selection = Selection::new(Highlight::new(c(77), Some(c(88))));
 
     let mut egui_style = egui::Style::default();
-    style.map_input(&mut egui_style, eggshell_ui::contract::Size::DEFAULT);
+    style.map_input(
+        &mut egui_style,
+        eggshell_ui::contract::Size::DEFAULT,
+        WindowFocus::Focused,
+    );
     let v = &egui_style.visuals;
     assert_eq!(v.text_edit_bg_color, Some(c(10)));
     assert_eq!(v.widgets.inactive.bg_stroke, egui::Stroke::new(3.0, c(20)));
@@ -254,7 +257,7 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
             .border_color(Color32::from_rgb(4, 5, 6))
     });
     let mut egui_style = egui::Style::default();
-    style.map_input(&mut egui_style, eggshell_ui::contract::Size::DEFAULT);
+    style.map_input(&mut egui_style, Size::DEFAULT, WindowFocus::Focused);
     assert_eq!(
         egui_style.visuals.text_edit_bg_color,
         Some(Color32::from_rgb(1, 2, 3))
