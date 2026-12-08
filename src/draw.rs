@@ -1750,20 +1750,18 @@ impl<A> Walk<'_, A> {
                 if let Some(color) = selection.text {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
-                let long_press = crate::long_press::takes_drags(ui.ctx(), id);
-                if long_press {
+                let sense = if crate::long_press::takes_pointer(ui.ctx(), id) {
                     crate::long_press::hold_drag(ui.ctx(), id);
-                } else if ui.is_enabled() {
-                    inherited.drags.take_text_press(ui.ctx(), id);
-                }
-                // egui selects the held word as a double click, which needs
-                // the text to sense clicks.
-                let sense = if long_press || crate::long_press::lifts_from(ui.ctx(), id) {
                     Drags::Block.sense() - Sense::FOCUSABLE
-                } else if ui.ctx().is_being_dragged(id) {
-                    own | Sense::DRAG
                 } else {
-                    own
+                    if ui.is_enabled() {
+                        inherited.drags.take_text_press(ui.ctx(), id);
+                    }
+                    if ui.ctx().is_being_dragged(id) {
+                        own | Sense::DRAG
+                    } else {
+                        own
+                    }
                 };
                 let response = ui.interact(content, id, sense);
                 crate::long_press::follow(&response);

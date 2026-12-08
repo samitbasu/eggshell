@@ -349,7 +349,7 @@ impl TextEdit {
         if let Some(hint) = &self.hint {
             edit = edit.hint_text(hint.as_str());
         }
-        if crate::long_press::takes_drags(ui.ctx(), id) {
+        if crate::long_press::takes_pointer(ui.ctx(), id) {
             ui.memory_mut(|memory| memory.request_focus(id));
         }
         crate::long_press::hold_drag(ui.ctx(), id);

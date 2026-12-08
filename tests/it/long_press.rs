@@ -64,7 +64,7 @@ fn offset(h: &H) -> f32 {
         .map_or(f32::NAN, |viewport| viewport.offset().y)
 }
 
-fn node_rect(h: &H, key: &str) -> Rect {
+fn node_rect<A>(h: &Harness<'static, Rig<A>>, key: &str) -> Rect {
     let path = h
         .state()
         .nodes
@@ -87,7 +87,7 @@ fn on_prose_word(h: &H) -> Pos2 {
 }
 
 /// The selections egui reported as settled in the last step.
-fn settled(h: &H) -> impl Iterator<Item = String> + '_ {
+fn settled<'a, A>(h: &'a Harness<'static, Rig<A>>) -> impl Iterator<Item = String> + 'a {
     h.output()
         .platform_output
         .commands
@@ -100,7 +100,7 @@ fn settled(h: &H) -> impl Iterator<Item = String> + '_ {
 
 /// The selections egui reported as settled in the last step and `count`
 /// more.
-fn settled_over(h: &mut H, count: usize) -> Vec<String> {
+fn settled_over<A>(h: &mut Harness<'static, Rig<A>>, count: usize) -> Vec<String> {
     let mut all: Vec<String> = settled(h).collect();
     for _ in 0..count {
         h.step();
@@ -320,4 +320,65 @@ fn a_tap_on_another_word_of_selectable_text_clears_the_selection() {
     h.run_steps(2);
     frame(&mut h, [Event::Copy]);
     assert_eq!(copied(&h), Vec::<String>::new());
+}
+
+/// Selectable text in a card that takes clicks, as a table's row: a tap on
+/// the text clicks the card.
+mod in_a_clicking_card {
+    use super::*;
+
+    const CARD_TEXT: &str = "foxtrot golf";
+
+    struct Card {
+        clicks: u32,
+    }
+
+    fn view(b: &mut Builder<'_, '_, Card>, _: &Card) {
+        b.div(tw().p(4.0), |b| {
+            b.div_id("card", tw().p(8.0).sense_click(), |b| {
+                b.text(tw().select_text(), CARD_TEXT);
+            })
+            .on_click(|card: &mut Card| card.clicks += 1);
+        });
+    }
+
+    fn harness() -> Harness<'static, Rig<Card>> {
+        let mut h =
+            support::harness_stepped(vec2(300.0, 400.0), STEP, base(), Card { clicks: 0 }, view);
+        h.run_steps(4);
+        h
+    }
+
+    fn on_word(h: &Harness<'static, Rig<Card>>) -> Pos2 {
+        let text = rect_of(h, "/\"card\"/<text>");
+        let at = Pos2::new(text.left() + 8.0, text.center().y);
+        assert!(
+            node_rect(h, "card").contains(at),
+            "precondition: the text lies in the card"
+        );
+        at
+    }
+
+    #[test]
+    fn a_tap_on_the_text_clicks_the_card() {
+        let mut h = harness();
+        let at = on_word(&h);
+        finger_down(&mut h, at);
+        h.run_steps(2);
+        finger_up(&mut h, at);
+        h.run_steps(2);
+        assert_eq!(h.state().app.clicks, 1);
+    }
+
+    #[test]
+    fn a_long_press_on_the_text_selects_a_word_and_does_not_click_the_card() {
+        let mut h = harness();
+        let at = on_word(&h);
+        finger_down(&mut h, at);
+        h.run_steps(steps(0.6));
+        finger_up(&mut h, at);
+        let settled = settled_over(&mut h, 4);
+        assert_eq!(h.state().app.clicks, 0, "the card was clicked");
+        assert_eq!(settled, ["foxtrot"]);
+    }
 }

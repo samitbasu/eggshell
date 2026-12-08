@@ -4,10 +4,10 @@
 //! egui selects a word on the second press of a double click, and a drag
 //! from there extends the selection by words, in a text field and across
 //! selectable text alike. Once a touch has been held still on text for
-//! [`DEADLINE`], the next pass lifts the finger and presses it again where it
-//! is (the plugin's `input_hook`), and egui takes the hold for that second
-//! press. The text takes drags from the pass before the second press until
-//! the finger lifts, so moving extends the selection instead of scrolling.
+//! [`DEADLINE`], the next passes lift the finger and press it again where it
+//! is (the plugin's `input_hook`, see [`Step`]), and egui takes the hold for
+//! that second press. The text takes the pointer from the deadline until the
+//! finger lifts, so moving extends the selection instead of scrolling.
 //!
 //! The bubble copies the text egui reports as the settled selection
 //! (`OutputCommand::TextSelectionSettled`), read in the plugin's
@@ -48,9 +48,9 @@ enum Hold {
         origin: Pos2,
         since: Duration,
     },
-    /// The finger rested past the deadline at `at`: the next pass presses
-    /// there again.
-    Due { text: Id, at: Pos2 },
+    /// The finger rested past the deadline at `at`: the next passes lift it
+    /// and press there again, one `step` a pass.
+    Replaying { text: Id, at: Pos2, step: Step },
     /// The text took the second press, and selects by words until the
     /// finger lifts.
     Selecting { text: Id, at: Pos2, shown: Shown },
@@ -62,6 +62,21 @@ enum Hold {
         copy: Option<String>,
         bubble: Option<Rect>,
     },
+}
+
+/// A step of replaying a held finger as the second press of a double click,
+/// each in a pass of its own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Step {
+    /// The pointer leaves, so egui forgets the widget the finger first
+    /// pressed, which the lift would otherwise click: selectable text lets
+    /// the click of a press reach what lies beneath it.
+    Leave,
+    /// The finger lifts: egui counts a click, but clicks no widget.
+    Lift,
+    /// The finger presses again. A pass of its own, as egui hovers no widget
+    /// in a pass where the pointer is released and still down.
+    Press,
 }
 
 /// Where the selection is on screen, and the look its bubble takes from the
@@ -132,11 +147,12 @@ fn set_hold(ctx: &Context, hold: Option<Hold>) {
     });
 }
 
-/// Whether the text `text` takes drags: a long press selects in it.
-pub(crate) fn takes_drags(ctx: &Context, text: Id) -> bool {
+/// Whether the text `text` takes the pointer, clicks and drags alike: a
+/// long press selects in it.
+pub(crate) fn takes_pointer(ctx: &Context, text: Id) -> bool {
     matches!(
         hold(ctx),
-        Some(Hold::Due { text: held, .. } | Hold::Selecting { text: held, .. }) if held == text
+        Some(Hold::Replaying { text: held, .. } | Hold::Selecting { text: held, .. }) if held == text
     )
 }
 
@@ -151,20 +167,15 @@ pub(crate) fn hold_drag(ctx: &Context, text: Id) {
     }
 }
 
-/// Whether the finger lifted this pass from a long press that selected in
-/// the text `text`. egui counts the lift as the second click of a double
-/// click, which selects the word.
-pub(crate) fn lifts_from(ctx: &Context, text: Id) -> bool {
-    matches!(hold(ctx), Some(Hold::Selected { text: held, .. }) if held == text)
-        && ctx.input(|input| input.pointer.any_released())
-}
-
 /// Follows a touch on the text `response` is for: one that goes down on it
 /// starts the wait.
 pub(crate) fn follow(response: &Response) {
     let ctx = &response.ctx;
     register(ctx);
-    if matches!(hold(ctx), Some(Hold::Selecting { .. } | Hold::Due { .. })) {
+    if matches!(
+        hold(ctx),
+        Some(Hold::Selecting { .. } | Hold::Replaying { .. })
+    ) {
         return;
     }
     if !response.is_pointer_button_down_on() && !crate::draw::press_lands_on_text(ctx, response.id)
@@ -277,7 +288,11 @@ fn begin_pass(ctx: &Context) {
             let held = now(ctx).saturating_sub(since);
             if held >= DEADLINE {
                 ctx.request_repaint();
-                Hold::Due { text, at }
+                Hold::Replaying {
+                    text,
+                    at,
+                    step: Step::Leave,
+                }
             } else {
                 ctx.request_repaint_after(DEADLINE.saturating_sub(held));
                 Hold::Waiting {
@@ -331,27 +346,56 @@ fn clear_text_selection(ctx: &Context) {
         .clear_selection();
 }
 
-/// Lifts and presses the finger again where it rests, before the pass's own
-/// input, once the hold is due.
-fn repress(ctx: &Context, input: &mut RawInput) {
-    let Some(Hold::Due { text, at }) = hold(ctx) else {
+/// Takes the next step of replaying a held finger, around the pass's own
+/// input. A finger that lifts meanwhile ends the hold.
+fn replay(ctx: &Context, input: &mut RawInput) {
+    let Some(Hold::Replaying { text, at, step }) = hold(ctx) else {
         return;
     };
+    let lifted = input.events.iter().any(|event| {
+        matches!(
+            event,
+            Event::PointerGone | Event::PointerButton { pressed: false, .. }
+        )
+    });
+    if lifted {
+        set_hold(ctx, None);
+        return;
+    }
     let button = |pressed| Event::PointerButton {
         pos: at,
         button: PointerButton::Primary,
         pressed,
         modifiers: Modifiers::NONE,
     };
-    input.events.splice(0..0, [button(false), button(true)]);
-    set_hold(
-        ctx,
-        Some(Hold::Selecting {
-            text,
-            at,
-            shown: Shown::NONE,
-        }),
-    );
+    let next = match step {
+        Step::Leave => {
+            input.events.push(Event::PointerGone);
+            Hold::Replaying {
+                text,
+                at,
+                step: Step::Lift,
+            }
+        }
+        Step::Lift => {
+            input.events.insert(0, button(false));
+            Hold::Replaying {
+                text,
+                at,
+                step: Step::Press,
+            }
+        }
+        Step::Press => {
+            input.events.insert(0, button(true));
+            Hold::Selecting {
+                text,
+                at,
+                shown: Shown::NONE,
+            }
+        }
+    };
+    set_hold(ctx, Some(next));
+    ctx.request_repaint();
 }
 
 /// Keeps what egui reports as selected once the finger has lifted, for the
@@ -508,7 +552,7 @@ impl egui::Plugin for LongPress {
     }
 
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
-        repress(ctx, input);
+        replay(ctx, input);
     }
 
     fn on_begin_pass(&mut self, ui: &mut Ui) {
