@@ -401,16 +401,17 @@ impl TextCase {
 /// Whether the pointer selects a node's text, like CSS `user-select`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum UserSelect {
-    /// Selectable unless the node, or an ancestor, senses the pointer.
+    /// Selectable unless the node, or an ancestor, takes clicks or drags. A
+    /// node that senses only hover leaves its text selectable.
     #[default]
     Auto,
-    /// Always selectable, even inside a node that senses the pointer.
+    /// Always selectable, even inside a node that takes clicks or drags.
     Text,
     /// Never selectable.
     None,
 }
 
-/// Whether a node is, or is inside, one that senses the pointer.
+/// Whether a node is, or is inside, one that takes clicks or drags.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Interactive {
     Within,

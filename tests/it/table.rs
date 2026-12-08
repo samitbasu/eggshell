@@ -448,6 +448,62 @@ mod selection {
         );
     }
 
+    fn copied(d: &mut Driver<App>) -> Option<String> {
+        d.event(egui::Event::Copy);
+        d.harness()
+            .output()
+            .platform_output
+            .commands
+            .iter()
+            .find_map(|command| match command {
+                egui::OutputCommand::CopyText(text) => Some(text.clone()),
+                _ => None,
+            })
+    }
+
+    /// Where the text `shown` is painted, checked to lie over the band `row`.
+    fn text_over(d: &Driver<App>, shown: &str, row: &str) -> Rect {
+        let text = d.painted().expect(shown).rect();
+        assert!(
+            d.rect(Target::suffix(&band(row))).contains_rect(text),
+            "precondition: {shown} lies over {row}"
+        );
+        text
+    }
+
+    #[test]
+    fn a_click_on_a_cells_text_selects_its_row() {
+        let mut d = harness(Selection::On);
+        let text = text_over(&d, "INV-31", "Row(31)");
+        support::press_and_release(&mut d, text.center());
+        d.frames(4);
+        assert_eq!(d.app().selected, Some(31));
+    }
+
+    #[test]
+    fn a_drag_across_a_cells_text_selects_the_text_and_not_the_row() {
+        let mut d = harness(Selection::On);
+        let text = text_over(&d, "INV-1024", "Row(1024)");
+        d.drag(
+            text.left_center() + vec2(1.0, 0.0),
+            text.right_center() - vec2(1.0, 0.0),
+        );
+        assert_eq!(copied(&mut d).as_deref(), Some("INV-1024"));
+        assert_eq!(d.app().selections, Vec::<u32>::new());
+    }
+
+    /// As a browser's `dblclick` on text in a clickable `<tr>`: the word is
+    /// selected and the row takes the clicks.
+    #[test]
+    fn a_double_click_on_a_cells_word_selects_the_word_and_the_row() {
+        let mut d = harness(Selection::On);
+        let text = text_over(&d, "Pending", "Row(1024)");
+        d.double_click(text.center());
+        d.frames(4);
+        assert_eq!(copied(&mut d).as_deref(), Some("Pending"));
+        assert_eq!(d.app().selected, Some(1024));
+    }
+
     #[test]
     fn a_button_in_a_row_does_not_select_it() {
         let mut d = harness(Selection::On);

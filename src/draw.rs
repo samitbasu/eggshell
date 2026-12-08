@@ -144,6 +144,22 @@ impl Drags {
         }
     }
 
+    /// Gives the drag of a primary press on selectable text `text` to what
+    /// takes the subtree's drags: the text, which then selects from where
+    /// the press landed, or a scroll container on the first touch (see
+    /// [`Self::claim_first_touch`]). The press's click stays with what lies
+    /// beneath, so a press released without dragging clicks it.
+    pub(crate) fn take_text_press(self, ctx: &egui::Context, text: Id) {
+        if !press_lands_on_text(ctx, text) {
+            return;
+        }
+        match self {
+            Self::Block => ctx.set_dragged_id(text),
+            Self::Scroll(area) if scroll::drags_began_scrolling(ctx) => ctx.set_dragged_id(area),
+            Self::Scroll(_) | Self::PassThrough => {}
+        }
+    }
+
     /// Gives the scroll container the drag of a press on `response`'s
     /// widget that is down in the frame of the first touch. egui chose that
     /// press's drag target from the widgets of the frame before, which
@@ -159,6 +175,25 @@ impl Drags {
             ctx.set_dragged_id(area);
         }
     }
+}
+
+/// Whether a primary press landed on the selectable text `text` this pass:
+/// the text is under the pointer, and no widget that would take the press
+/// lies above it. egui's hover says the same until a widget is dragged, but
+/// a scroll container that senses only drags is dragged in the very pass of
+/// the press, and then egui hovers nothing else.
+pub(crate) fn press_lands_on_text(ctx: &egui::Context, text: Id) -> bool {
+    ctx.input(|input| input.pointer.primary_pressed())
+        && ctx.viewport(|viewport| {
+            let hits = &viewport.hits;
+            let order = |id| hits.close.iter().position(|hit| hit.id == id);
+            let taker = [hits.click, hits.drag]
+                .into_iter()
+                .flatten()
+                .filter_map(|hit| order(hit.id))
+                .max();
+            hits.contains_pointer.iter().any(|hit| hit.id == text) && order(text) >= taker
+        })
 }
 
 /// What a node passes down to its subtree.
@@ -1477,7 +1512,7 @@ impl<A> Walk<'_, A> {
             } else {
                 None
             },
-            interactive: if node.senses() {
+            interactive: if node.interaction.sensing.presses() {
                 Interactive::Within
             } else {
                 parent.interactive
@@ -1828,8 +1863,13 @@ impl<A> Walk<'_, A> {
         let id = self.text_id(index, node);
         let links = marks.filter(|marks| spans::has_links(marks));
         let response = if text.select.selects(inherited.interactive) {
+            let own = if links.is_some() {
+                Sense::CLICK
+            } else {
+                Sense::hover()
+            };
             Some(self.select_text(
-                id,
+                (id, own),
                 (galley, anchor),
                 content,
                 (text, node.style.selection),
@@ -1896,12 +1936,14 @@ impl<A> Walk<'_, A> {
     /// highlight, follows drags across labels and copies on Ctrl+C. The
     /// galley and its position are the ones plain painting uses, so layout
     /// and pixels are the same without a selection. The whole content box
-    /// takes the pointer, so a drag may end in the blank beside the text.
-    /// Where drags pass through, as to a scroll area on a touch screen, the
-    /// text takes clicks alone: a drag scrolls, as a browser's does.
+    /// is the text's, so a drag may end in the blank beside the text.
+    ///
+    /// The text senses `own` of the pointer (clicks, for its links), and
+    /// drags only while it holds a press (see [`Drags::take_text_press`]):
+    /// hover and clicks reach what lies beneath it, as in CSS.
     fn select_text(
         &mut self,
-        id: Id,
+        (id, own): (Id, Sense),
         (galley, anchor): (Arc<Galley>, Pos2),
         content: Rect,
         (text, selection): (&TextStyle, Selection),
@@ -1917,13 +1959,20 @@ impl<A> Walk<'_, A> {
                 if let Some(color) = selection.text {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
-                let sense = if crate::long_press::takes_drags(ui.ctx(), id) {
-                    Drags::Block.sense()
+                let sense = if crate::long_press::takes_pointer(ui.ctx(), id) {
+                    crate::long_press::hold_drag(ui.ctx(), id);
+                    Drags::Block.sense() - Sense::FOCUSABLE
                 } else {
-                    inherited.drags.sense()
+                    if ui.is_enabled() {
+                        inherited.drags.take_text_press(ui.ctx(), id);
+                    }
+                    if ui.ctx().is_being_dragged(id) {
+                        own | Sense::DRAG
+                    } else {
+                        own
+                    }
                 };
-                let response = ui.interact(content, id, sense - Sense::FOCUSABLE);
-                inherited.drags.claim_first_touch(ui.ctx(), &response);
+                let response = ui.interact(content, id, sense);
                 crate::long_press::follow(&response);
                 response.widget_info(|| {
                     WidgetInfo::labeled(Role::Label, ui.is_enabled(), galley.text())
