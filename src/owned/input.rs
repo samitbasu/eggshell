@@ -8,7 +8,7 @@
 use egui::{Color32, Vec2};
 
 use crate::contract::{InputStyle, Size, Spacing};
-use crate::rule::{RuleTw, Value, k};
+use crate::rule::{Value, k};
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::ShadcnStyle;
 use crate::{Aria, Match, Sides, Tw};
@@ -71,43 +71,12 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 
 /// Writes the input's recorded exceptions (#446) over the generated look,
 /// at the sheet's current layer: a disabled group fades as a whole, the
-/// sizes other than the default keep their metrics, Mira's text is
-/// `text-xs/relaxed`, and Maia's and Luma's groups around a textarea are
-/// `rounded-xl` and `rounded-2xl`.
+/// sizes other than the default keep their metrics, and Maia's and Luma's
+/// groups around a textarea are `rounded-xl` and `rounded-2xl`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle, style: ShadcnStyle) {
     write_disabled_exception(sheet);
-    write_text_exception(sheet, style);
     write_size_exceptions(sheet, input);
     write_textarea_exception(sheet, style);
-}
-
-/// Mira's field is `text-sm md:text-xs/relaxed` (`style-mira.css` 678, its
-/// textarea 1336), whose `text-xs/relaxed` the importer cannot map yet; the
-/// `md:` width is the one eggshell draws at.
-fn write_text_exception(sheet: &mut Sheet, style: ShadcnStyle) {
-    let text = |t: RuleTw| -> RuleTw {
-        match style {
-            #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => t,
-            #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => t,
-            #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => t,
-            #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => t,
-            #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => t.text_step(k::text.xs.relaxed()),
-            #[cfg(feature = "style-luma")]
-            ShadcnStyle::Luma => t,
-            #[cfg(feature = "style-sera")]
-            ShadcnStyle::Sera => t,
-            #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => t,
-        }
-    };
-    sheet.rule(Part::Root, text);
-    sheet.rule(GroupPart::Input, text);
-    sheet.rule(GroupPart::Textarea, text);
 }
 
 /// Maia's group is `has-[textarea]:rounded-xl` (`style-maia.css` 1395) and

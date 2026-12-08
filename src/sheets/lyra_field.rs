@@ -5,7 +5,7 @@ use crate::contract::{Variant};
 use crate::owned::field;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity, Weight};
+use crate::{Aria, Leading, Match, Opacity, Weight};
 
 #[cfg(debug_assertions)]
 const FIELD: &str = "registry/bases/radix/ui/field.tsx";
@@ -153,6 +153,8 @@ static LABEL_4: Table = rule_table! {
 static TITLE_1: Table = rule_table! {
     from(LYRA, 623, "gap-2")
         .gap(2.0)
+    from(LYRA, 623, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(FIELD, 114, "flex")
         .flex()
     from(FIELD, 114, "w-fit")
@@ -171,6 +173,8 @@ static DESCRIPTION_1: Table = rule_table! {
         .text(k.muted_foreground)
     from(LYRA, 627, "text-left")
         .text_left()
+    from(LYRA, 627, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(FIELD, 125, "leading-normal")
         .leading_normal()
     from(FIELD, 125, "font-normal")
@@ -212,9 +216,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:has-[>[data-slot=field-content]]:items-start (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:items-center (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  [&>.sr-only]:w-auto (variant `[&>.sr-only]:`)
-    // unmapped: registry/styles/style-lyra.css:623  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-lyra.css:627  [[data-variant=legend]+&]:-mt-1.5 (variant `[[data-variant=legend]+&]:`)
-    // unmapped: registry/styles/style-lyra.css:627  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `field` in `style-lyra.css`, dark.
@@ -252,7 +254,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:has-[>[data-slot=field-content]]:items-start (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  @md/field-group:items-center (variant `@md/field-group:`)
     // unmapped: registry/bases/radix/ui/field.tsx:56  [&>.sr-only]:w-auto (variant `[&>.sr-only]:`)
-    // unmapped: registry/styles/style-lyra.css:623  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-lyra.css:627  [[data-variant=legend]+&]:-mt-1.5 (variant `[[data-variant=legend]+&]:`)
-    // unmapped: registry/styles/style-lyra.css:627  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

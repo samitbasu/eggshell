@@ -5,7 +5,7 @@ use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Match};
+use crate::{Leading, Match};
 
 #[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
@@ -23,6 +23,8 @@ static ROOT_1: Table = rule_table! {
         .overflow_hidden()
     from(LYRA, 233, "rounded-none")
         .rounded_px(0.0)
+    from(LYRA, 233, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(LYRA, 233, "has-data-[slot=card-footer]:pb-0")
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
     from(CARD, 13, "flex")
@@ -48,7 +50,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:233  gap-(--card-spacing) (no `Tw` method for `gap-(--card-spacing)`)
     // unmapped: registry/styles/style-lyra.css:233  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
     // unmapped: registry/styles/style-lyra.css:233  py-(--card-spacing) (no `Tw` method for `py-(--card-spacing)`)
-    // unmapped: registry/styles/style-lyra.css:233  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `card` in `style-lyra.css`, dark.
@@ -63,5 +64,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:233  gap-(--card-spacing) (no `Tw` method for `gap-(--card-spacing)`)
     // unmapped: registry/styles/style-lyra.css:233  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
     // unmapped: registry/styles/style-lyra.css:233  py-(--card-spacing) (no `Tw` method for `py-(--card-spacing)`)
-    // unmapped: registry/styles/style-lyra.css:233  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }

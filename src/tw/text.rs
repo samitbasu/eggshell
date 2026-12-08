@@ -6,8 +6,8 @@ use egui::{Color32, FontFamily};
 use super::Property;
 use super::Tw;
 use crate::text::{
-    FontStyle, Numerals, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec, Tracking,
-    UserSelect, Weight, WhiteSpace,
+    FontStyle, Leading, LineHeight, Numerals, TextAlign, TextCase, TextClasses, TextDecoration,
+    TextSpec, Tracking, UserSelect, Weight, WhiteSpace,
 };
 
 /// The properties `after` sets differently from `before`.
@@ -54,10 +54,14 @@ impl Tw {
         #[cfg(debug_assertions)]
         let changed = changed_text(&before, &after);
         self.text = self.lengths.keep(before, after, |text| {
-            [text.size, text.line_height, text.leading]
-                .into_iter()
-                .flatten()
-                .all(f32::is_finite)
+            [
+                text.size,
+                text.line_height.map(LineHeight::value),
+                text.leading,
+            ]
+            .into_iter()
+            .flatten()
+            .all(f32::is_finite)
         });
         #[cfg(debug_assertions)]
         if self.lengths != super::Lengths::Rejected {
@@ -90,11 +94,12 @@ macro_rules! text_table {
         normal_case, "`normal-case`.", NormalCase, |t| t.case = Some(TextCase::Normal);
         select_text, "`select-text`: selectable even inside a node that senses the pointer.", SelectText, |t| t.select = Some(UserSelect::Text);
         select_none, "`select-none`.", SelectNone, |t| t.select = Some(UserSelect::None);
-        leading_none, "`leading-none`: a line as tall as the text's size.", LeadingNone, |t| t.leading = Some(1.0);
-        leading_tight, "`leading-tight`: lines 1.25 times the size.", LeadingTight, |t| t.leading = Some(1.25);
-        leading_snug, "`leading-snug`: lines 1.375 times the size.", LeadingSnug, |t| t.leading = Some(1.375);
-        leading_normal, "`leading-normal`: lines 1.5 times the size.", LeadingNormal, |t| t.leading = Some(1.5);
-        leading_relaxed, "`leading-relaxed`: lines 1.625 times the size.", LeadingRelaxed, |t| t.leading = Some(1.625);
+        leading_none, "`leading-none`: a line as tall as the text's size.", LeadingNone, |t| t.leading = Some(Leading::None.ratio());
+        leading_tight, "`leading-tight`: lines 1.25 times the size.", LeadingTight, |t| t.leading = Some(Leading::Tight.ratio());
+        leading_snug, "`leading-snug`: lines 1.375 times the size.", LeadingSnug, |t| t.leading = Some(Leading::Snug.ratio());
+        leading_normal, "`leading-normal`: lines 1.5 times the size.", LeadingNormal, |t| t.leading = Some(Leading::Normal.ratio());
+        leading_relaxed, "`leading-relaxed`: lines 1.625 times the size.", LeadingRelaxed, |t| t.leading = Some(Leading::Relaxed.ratio());
+        leading_loose, "`leading-loose`: lines twice the size.", LeadingLoose, |t| t.leading = Some(Leading::Loose.ratio());
         tabular_nums, "`tabular-nums`: every digit as wide as the widest, so a number's width does not depend on its digits.", TabularNums, |t| t.numerals = Some(Numerals::Tabular);
         proportional_nums, "`proportional-nums`.", ProportionalNums, |t| t.numerals = Some(Numerals::Proportional);
         }
@@ -104,7 +109,7 @@ macro_rules! text_table {
     pub fn role(self, spec: TextSpec) -> Self as Role({TextSpec}) {
         self.texted(|t| {
             t.size = Some(spec.size);
-            t.line_height = Some(spec.line_height);
+            t.line_height = Some(LineHeight::Points(spec.line_height));
             t.family = Some(spec.family);
             t.weight = Some(spec.weight);
         })
@@ -124,7 +129,7 @@ macro_rules! text_table {
     pub fn text_size(self, size: f32, line_height: f32) -> Self as TextSize(Len, Len) {
         self.texted(|t| {
             t.size = Some(size);
-            t.line_height = Some(line_height);
+            t.line_height = Some(LineHeight::Points(line_height));
         })
     }
 
@@ -138,6 +143,17 @@ macro_rules! text_table {
     /// `text-sm` is `text_step(k.text.sm)`.
     pub fn text_step(self, step: crate::contract::TextSize) -> Self as TextStep(TextSize) {
         self.text_size(step.size, step.line_height)
+    }
+
+    /// `text-<step>/<leading>`: a step's size on a `leading-*` line. Unlike
+    /// `leading-*`, a later size with its line height replaces it, and a
+    /// size alone (`text-[10px]`) keeps the multiple.
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn text_step_leading(self, step: crate::contract::TextSize, leading: Leading) -> Self as TextStepLeading(TextSize, [Leading]) {
+        self.texted(|t| {
+            t.size = Some(step.size);
+            t.line_height = Some(LineHeight::Ratio(leading.ratio()));
+        })
     }
 
     /// `font-normal`, `font-medium`, `font-semibold` or `font-bold`.
@@ -288,6 +304,31 @@ mod tests {
         assert_eq!(got.spec.line_height, 14.0, "leading-none over text-sm");
         let got = resolved(tw().leading_normal().text_size(12.0, 16.0));
         assert_eq!(got.spec.line_height, 18.0, "it wins whatever the order");
+    }
+
+    #[test]
+    fn a_step_on_a_leading_line_is_replaced_by_a_later_size_and_kept_by_a_size_alone() {
+        let xs = crate::contract::TextSize {
+            size: 12.0,
+            line_height: 16.0,
+        };
+        let got = resolved(tw().text_step_leading(xs, Leading::Relaxed));
+        assert_eq!((got.spec.size, got.spec.line_height), (12.0, 19.5));
+        let got = resolved(tw().text_step_leading(xs, Leading::Relaxed).font_size(10.0));
+        assert_eq!(
+            got.spec.line_height, 16.25,
+            "a size alone keeps the multiple"
+        );
+        let merged = tw()
+            .text_step_leading(xs, Leading::Relaxed)
+            .merge(tw().text_size(21.0, 28.0));
+        assert_eq!(
+            resolved(merged).spec.line_height,
+            28.0,
+            "a later size replaces it"
+        );
+        let got = resolved(tw().leading_none().text_step_leading(xs, Leading::Loose));
+        assert_eq!(got.spec.line_height, 12.0, "`leading-*` still wins");
     }
 
     #[test]

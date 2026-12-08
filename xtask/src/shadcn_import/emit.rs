@@ -484,6 +484,21 @@ impl Classifier<'_> {
                 _ => Err(format!("no negative form of `{margin}`")),
             };
         }
+        if let Some((size, leading)) = super::classes::text_leading(utility) {
+            let step = super::classes::text_step(size).expect("a text step");
+            let Leaf::Call(call) = self.leaf(&leading, kinds)? else {
+                return Err(format!("no line height of `{utility}`"));
+            };
+            let name = call
+                .strip_prefix(".leading_")
+                .and_then(|name| name.strip_suffix("()"))
+                .ok_or_else(|| format!("no `Leading` of `{leading}`"))?;
+            let leading: String = name[..1].to_uppercase() + &name[1..];
+            kinds.insert(Kind::Token);
+            return Ok(Leaf::Call(format!(
+                ".text_step_leading(k.text.{step}, Leading::{leading})"
+            )));
+        }
         if let Some((call, kind)) = equivalent(utility) {
             kinds.insert(kind);
             return Ok(Leaf::Call(call.unwrap_or_default().to_owned()));
@@ -1396,6 +1411,7 @@ pub fn emit(
     let mut core = Vec::new();
     for (needle, name) in [
         ("Aria::", "Aria"),
+        ("Leading::", "Leading"),
         ("Match::", "Match"),
         ("Opacity::", "Opacity"),
         ("Tracking::", "Tracking"),
@@ -1597,6 +1613,43 @@ mod tests {
                 ".focus(|p| p.border_b_color(k.ring))"
             );
         });
+    }
+
+    #[test]
+    fn a_text_step_with_a_leading_is_the_step_on_that_leading_s_line() {
+        let tw = TwTable::read(&[include_str!("../../../src/tw/text.rs").to_owned()]);
+        let tokens: BTreeSet<String> = ["destructive"].map(str::to_owned).into();
+        let c = Classifier {
+            tw: &tw,
+            tokens: &tokens,
+            radius: Radius { base: 10.0 },
+        };
+        for leading in ["none", "tight", "snug", "normal", "relaxed", "loose"] {
+            assert_eq!(
+                one(&c, &format!("text-xs/{leading}")),
+                format!(
+                    ".text_step_leading(k.text.xs, Leading::{}{})",
+                    leading[..1].to_uppercase(),
+                    &leading[1..]
+                )
+            );
+        }
+        assert_eq!(
+            one(&c, "text-sm/relaxed"),
+            ".text_step_leading(k.text.sm, Leading::Relaxed)"
+        );
+        assert_eq!(
+            one(&c, "data-[size=sm]:text-lg/tight"),
+            ".text_step_leading(k.text.lg, Leading::Tight)"
+        );
+        assert_eq!(
+            one(&c, "text-destructive/90"),
+            ".text(k.destructive.gamma_multiply(0.9))",
+            "a colour's alpha is no leading"
+        );
+        assert!(c.translate("text-xs/6").is_err(), "no `leading-<units>`");
+        assert!(c.translate("text-xs/[1.3]").is_err());
+        assert!(c.translate("text-[0.625rem]/relaxed").is_err());
     }
 
     #[test]

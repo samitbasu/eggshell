@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::owned::navigation_menu;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const MIRA: &str = "registry/styles/style-mira.css";
@@ -24,6 +24,8 @@ static TRIGGER_1: Table = rule_table! {
         .px(2.5)
     from(MIRA, 864, "py-1.5")
         .py(1.5)
+    from(MIRA, 864, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 864, "font-medium")
         .font_medium()
     from(MIRA, 864, "transition-all")
@@ -145,6 +147,8 @@ static LINK_1: Table = rule_table! {
         .rounded_px(k.radius.lg())
     from(MIRA, 868, "p-2")
         .p(2.0)
+    from(MIRA, 868, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(MIRA, 868, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-mira.css:868  outline-none: nothing to do
@@ -217,12 +221,10 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:864  data-open:focus:bg-muted (variant `focus:`)
     // unmapped: registry/styles/style-mira.css:864  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/styles/style-mira.css:864  focus:bg-muted (variant `focus:`)
-    // unmapped: registry/styles/style-mira.css:864  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:868  data-[active=true]:focus:bg-muted (variant `focus:`)
     // unmapped: registry/styles/style-mira.css:868  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/styles/style-mira.css:868  focus:bg-muted (variant `focus:`)
     // unmapped: registry/styles/style-mira.css:868  in-data-[slot=navigation-menu-content]:rounded-md (variant `in-data-[slot=navigation-menu-content]:`)
-    // unmapped: registry/styles/style-mira.css:868  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:872  duration-300 (no `Tw` method for `duration-300`)
     // unmapped: registry/styles/style-mira.css:872  group-data-open/navigation-menu-trigger:rotate-180 (variant `group-data-open/navigation-menu-trigger:`)
     // unmapped: registry/styles/style-mira.css:872  transition (no `Tw` method for `transition`)
@@ -274,12 +276,10 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:864  data-open:focus:bg-muted (variant `focus:`)
     // unmapped: registry/styles/style-mira.css:864  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/styles/style-mira.css:864  focus:bg-muted (variant `focus:`)
-    // unmapped: registry/styles/style-mira.css:864  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:868  data-[active=true]:focus:bg-muted (variant `focus:`)
     // unmapped: registry/styles/style-mira.css:868  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/styles/style-mira.css:868  focus:bg-muted (variant `focus:`)
     // unmapped: registry/styles/style-mira.css:868  in-data-[slot=navigation-menu-content]:rounded-md (variant `in-data-[slot=navigation-menu-content]:`)
-    // unmapped: registry/styles/style-mira.css:868  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
     // unmapped: registry/styles/style-mira.css:872  duration-300 (no `Tw` method for `duration-300`)
     // unmapped: registry/styles/style-mira.css:872  group-data-open/navigation-menu-trigger:rotate-180 (variant `group-data-open/navigation-menu-trigger:`)
     // unmapped: registry/styles/style-mira.css:872  transition (no `Tw` method for `transition`)

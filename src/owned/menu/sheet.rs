@@ -94,7 +94,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
 
 /// A menu shortcut's text over its generated look: Mira's is
 /// `text-[0.625rem]` (`style-mira.css` 406, 570 and 843) on its item's
-/// `relaxed` line, which the importer cannot map yet.
+/// `relaxed` line, which CSS inherits as a ratio of the size and eggshell
+/// in points.
 pub(crate) fn shortcut_text(t: RuleTw, style: ShadcnStyle) -> RuleTw {
     match style {
         #[cfg(feature = "style-vega")]

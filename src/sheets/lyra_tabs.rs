@@ -8,7 +8,7 @@ use crate::contract::{Variant};
 use crate::owned::tabs;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const LYRA: &str = "registry/styles/style-lyra.css";
@@ -188,6 +188,8 @@ static TRIGGER_3_DARK: Table = rule_table! {
 };
 
 static CONTENT_1: Table = rule_table! {
+    from(LYRA, 1304, "text-xs/relaxed")
+        .text_step_leading(k.text.xs, Leading::Relaxed)
     from(TABS, 83, "flex-1")
         .flex_1()
     // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do
@@ -213,7 +215,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:bottom-[-5px] (variant `after:`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:h-0.5 (variant `after:`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:inset-x-0 (variant `after:`)
-    // unmapped: registry/styles/style-lyra.css:1304  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
 
 /// TODO(prose): shadcn's `tabs` in `style-lyra.css`, dark.
@@ -236,5 +237,4 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:bottom-[-5px] (variant `after:`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:h-0.5 (variant `after:`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:inset-x-0 (variant `after:`)
-    // unmapped: registry/styles/style-lyra.css:1304  text-xs/relaxed (no `Tw` method for `text-xs/relaxed`)
 }
