@@ -846,7 +846,7 @@ pub struct InputMetrics {
 /// | the part's border colour, at rest and hovered, and its width | exact; the focus border is at least 1 pt wide so that focus always shows |
 /// | the part's text colour | exact: the colour of typed text in every state |
 /// | the part's other states and variants | not drawn: egui has one fill and one text colour |
-/// | the part's focused border | approximated: egui draws the focus border in the colour of selected text, so [`Selection::text`] wins when set |
+/// | the part's focused border | approximated: egui draws the focus border in the colour of selected text, which in a field is the field's own text colour |
 /// | the part's shadow and focus ring | not drawn: egui's frame has no shadow and its ring is the 1 pt border |
 /// | the part's radius, padding and height | exact |
 /// | `hint` | exact when set; otherwise egui's own grey-out of the text colour |
