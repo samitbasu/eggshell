@@ -1,7 +1,7 @@
 //! How the Markdown widget looks.
 
 use crate::Weight;
-use crate::contract::Em;
+use crate::contract::{Em, LinkFocus};
 use egui::Color32;
 
 use super::parse::Level;
@@ -39,6 +39,7 @@ pub(super) struct RichLook {
     pub link: Color32,
     pub link_underline: Color32,
     pub link_weight: Weight,
+    pub link_focus: LinkFocus,
     /// Behind inline code.
     pub code_fill: Color32,
     pub code_radius: u8,
@@ -56,6 +57,7 @@ impl Style {
         rich.link = look.link;
         rich.link_underline = Some(look.link_underline);
         rich.link_weight = look.link_weight;
+        rich.link_focus = look.link_focus.clone();
         rich.code.fill = look.code_fill;
         rich.code.radius = look.code_radius;
         rich.code.size = look.code_size;

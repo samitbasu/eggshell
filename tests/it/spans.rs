@@ -5,10 +5,12 @@ use std::sync::Arc;
 
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, FontStyle, Span, Spans, Weight, tw};
+use egui::accesskit::Role as AccessRole;
 use egui::epaint::Shape;
 use egui::{
     Color32, CursorIcon, Event, FontFamily, Galley, OutputCommand, Pos2, Rect, Theme, pos2, vec2,
 };
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, press_and_release};
 
@@ -367,5 +369,171 @@ fn the_example_width_slider_reflows_its_paragraphs() {
     assert!(
         after.height() > before.height(),
         "the narrower paragraph wraps onto more rows"
+    );
+}
+
+/// Tabs from the start of the window until the link `label` has focus.
+fn tab_to_link(d: &mut Driver<App>, label: &str) {
+    for _ in 0..4 {
+        d.press(egui::Key::Tab).frames(2);
+        let on_link = d
+            .harness()
+            .query_by_role_and_label(AccessRole::Link, label)
+            .is_some_and(|node| node.accesskit_node().is_focused());
+        if on_link {
+            return;
+        }
+    }
+    panic!("Tab never reached the link {label:?}");
+}
+
+#[test]
+fn a_link_is_an_accessible_link_with_its_url() {
+    let d = driver(Select::Auto);
+    for (label, href) in [(LINK, HREF), (EXTERNAL, URL)] {
+        let node = d.harness().get_by_role_and_label(AccessRole::Link, label);
+        assert_eq!(node.accesskit_node().data().url(), Some(href), "{label}");
+    }
+}
+
+#[test]
+fn tab_reaches_each_link_in_order_and_enter_follows_it() {
+    let mut d = driver(Select::Auto);
+    tab_to_link(&mut d, LINK);
+    d.press(egui::Key::Enter).frames(2);
+    assert_eq!(d.app().followed, vec![HREF.to_owned()]);
+    d.press(egui::Key::Tab).frames(2);
+    let mut opened = Vec::new();
+    d.event(Event::Key {
+        key: egui::Key::Enter,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+    opened.extend(support::opened_urls(&d));
+    d.event(Event::Key {
+        key: egui::Key::Enter,
+        physical_key: None,
+        pressed: false,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+    opened.extend(support::opened_urls(&d));
+    assert_eq!(
+        opened,
+        vec![URL.to_owned()],
+        "the second Tab is on the external link"
+    );
+    assert_eq!(d.app().followed, vec![HREF.to_owned()]);
+}
+
+#[test]
+fn a_link_in_unselectable_text_takes_the_keyboard_too() {
+    let mut d = driver(Select::None);
+    tab_to_link(&mut d, LINK);
+    d.press(egui::Key::Enter).frames(2);
+    assert_eq!(d.app().followed, vec![HREF.to_owned()]);
+}
+
+/// The rings painted in the style's link focus colour.
+fn focus_rings(d: &Driver<App>) -> Vec<Rect> {
+    let color = d.shell().style().rich.link_focus.ring.color;
+    support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::Rect(rect) if rect.stroke.color == color && rect.stroke.width > 0.0 => {
+                Some(rect.rect)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_focused_link_and_only_it_has_a_ring_around_its_glyphs() {
+    let mut d = driver(Select::Auto);
+    assert!(focus_rings(&d).is_empty(), "no ring before focus");
+    tab_to_link(&mut d, LINK);
+    let link = rect_of_part(&d, LINK);
+    let rings = focus_rings(&d);
+    assert_eq!(rings.len(), 1, "one ring: {rings:?}");
+    let ring = rings[0];
+    assert!(
+        ring.min.x <= link.min.x + 0.5
+            && ring.max.x >= link.max.x - 0.5
+            && ring.y_range().contains(link.center().y),
+        "the ring {ring:?} is around the link {link:?}"
+    );
+    let external = rect_of_part(&d, EXTERNAL);
+    assert!(
+        !ring.intersects(external),
+        "the ring {ring:?} is not around the other link {external:?}"
+    );
+}
+
+#[test]
+fn clicking_a_link_does_not_give_it_the_focus_ring() {
+    let mut d = driver(Select::Auto);
+    let link = rect_of_part(&d, LINK);
+    press_and_release(&mut d, link.center());
+    d.frames(2);
+    assert!(focus_rings(&d).is_empty());
+}
+
+/// The colours of the lines painted under `part`.
+fn underline_colors(d: &Driver<App>, part: Rect) -> Vec<Color32> {
+    support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::LineSegment { points, stroke }
+                if (points[0].y - points[1].y).abs() < 0.01
+                    && points[0].y > part.center().y
+                    && points[0].y < part.max.y + 8.0
+                    && points[0].x <= part.center().x
+                    && points[1].x >= part.center().x =>
+            {
+                Some(stroke.color)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+const FAINT: Color32 = Color32::from_rgb(200, 0, 0);
+
+#[test]
+fn hovering_a_link_draws_its_underline_in_the_text_colour() {
+    let mut d = support::driver(
+        vec2(520.0, 120.0),
+        common::base_text(Theme::Light),
+        App::default(),
+        |b: &mut Builder<'_, '_, App>, _: &App| {
+            b.styled(
+                |style| style.rich.link_underline = Some(FAINT),
+                |b| {
+                    b.div(tw().p(4.0), |b| {
+                        b.spans("para", tw(), sample());
+                    });
+                },
+            );
+        },
+    )
+    .build();
+    d.frames(4);
+    let (link, other) = (rect_of_part(&d, LINK), rect_of_part(&d, EXTERNAL));
+    assert_eq!(
+        underline_colors(&d, link),
+        vec![FAINT],
+        "precondition: idle"
+    );
+    d.hover(link.center());
+    d.frames(1);
+    let text = d.shell().style().rich.link;
+    assert_eq!(underline_colors(&d, link), vec![text]);
+    assert_eq!(
+        underline_colors(&d, other),
+        vec![FAINT],
+        "the other link stays"
     );
 }

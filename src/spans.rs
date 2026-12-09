@@ -395,40 +395,82 @@ pub(crate) fn code_tints(
         .collect()
 }
 
-/// The link under `pointer`, for `galley` drawn at `anchor`.
-pub(crate) fn link_at<'m>(
-    runs: &[Run],
+/// The links of a drawn galley: each a stretch of consecutive spans with
+/// one href, as one `<a>` may hold several styled spans.
+pub(crate) struct Links<'m> {
     marks: &'m [Mark],
-    anchor: Pos2,
-    pointer: Pos2,
-) -> Option<&'m str> {
-    let local = pos2(pointer.x - anchor.x, pointer.y - anchor.y);
-    runs.iter()
-        .find(|run| run.row.contains(local))
-        .and_then(|run| marks.get(run.span)?.link.as_deref())
+    links: Vec<Link<'m>>,
 }
 
-/// Shows the pointing hand over a link, and follows the link `response`'s
-/// click lands on: the platform opens an external one, and the node's
+/// One link of a galley.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Link<'m> {
+    pub spans: std::ops::Range<usize>,
+    pub href: &'m str,
+}
+
+impl<'m> Links<'m> {
+    /// The links of `marks`, or none if no span is a link.
+    pub(crate) fn of(marks: &'m [Mark]) -> Option<Self> {
+        let mut links: Vec<Link<'m>> = Vec::new();
+        for (span, mark) in marks.iter().enumerate() {
+            let Some(href) = mark.link.as_deref() else {
+                continue;
+            };
+            match links.last_mut() {
+                Some(last) if last.spans.end == span && last.href == href => last.spans.end += 1,
+                _ => links.push(Link {
+                    spans: span..span + 1,
+                    href,
+                }),
+            }
+        }
+        (!links.is_empty()).then_some(Self { marks, links })
+    }
+
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &Link<'m>> {
+        self.links.iter()
+    }
+
+    /// The index of the link under `pointer`, for the galley of `runs` drawn
+    /// at `anchor`.
+    pub(crate) fn at(&self, runs: &[Run], anchor: Pos2, pointer: Pos2) -> Option<usize> {
+        let local = pos2(pointer.x - anchor.x, pointer.y - anchor.y);
+        let span = runs.iter().find(|run| run.row.contains(local))?.span;
+        self.links
+            .iter()
+            .position(|link| link.spans.contains(&span))
+    }
+
+    /// The font boxes of link `index`'s runs, drawn at `anchor`.
+    pub(crate) fn boxes(&self, index: usize, runs: &[Run], anchor: Pos2) -> Vec<Rect> {
+        let Some(link) = self.links.get(index) else {
+            return Vec::new();
+        };
+        runs.iter()
+            .filter(|run| link.spans.contains(&run.span))
+            .map(|run| run.ink.translate(anchor.to_vec2()))
+            .collect()
+    }
+
+    /// The text of `link`.
+    pub(crate) fn text(&self, link: &Link<'_>, galley: &Galley) -> String {
+        let chars = |spans: std::ops::Range<usize>| -> usize {
+            self.marks
+                .iter()
+                .take(spans.end)
+                .skip(spans.start)
+                .map(|mark| mark.chars)
+                .sum()
+        };
+        let (skip, len) = (chars(0..link.spans.start), chars(link.spans.clone()));
+        galley.text().chars().skip(skip).take(len).collect()
+    }
+}
+
+/// Follows `href`: the platform opens an external link, and the node's
 /// `on_link` takes an internal one.
-pub(crate) fn follow(
-    response: &egui::Response,
-    runs: &[Run],
-    marks: &[Mark],
-    anchor: Pos2,
-    node: egui::Id,
-) {
-    let over = |pointer| link_at(runs, marks, anchor, pointer);
-    let ctx = &response.ctx;
-    if response.hover_pos().and_then(over).is_some() {
-        ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-    }
-    if !response.clicked() {
-        return;
-    }
-    let Some(href) = response.interact_pointer_pos().and_then(over) else {
-        return;
-    };
+pub(crate) fn follow(ctx: &egui::Context, node: egui::Id, href: &str) {
     if is_external(href) {
         ctx.open_url(egui::OpenUrl {
             url: href.to_owned(),
@@ -450,11 +492,6 @@ pub(crate) fn is_external(href: &str) -> bool {
         .next()
         .is_some_and(|first| first.is_ascii_alphabetic())
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
-}
-
-/// Whether any span is a link.
-pub(crate) fn has_links(marks: &[Mark]) -> bool {
-    marks.iter().any(|mark| mark.link.is_some())
 }
 
 #[derive(Clone, Default)]
