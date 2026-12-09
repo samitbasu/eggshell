@@ -393,6 +393,7 @@ pub enum Blur {
 /// layout before any draw closure runs.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Keys {
+    pub(crate) to: KeysTo,
     /// Whether Esc was pressed, even if it was then taken.
     pub(crate) escape: bool,
     /// Whether Tab was pressed, even if a menu then took it.
@@ -401,6 +402,16 @@ pub(crate) struct Keys {
     pub(crate) default: Option<Id>,
     /// Why a text field that loses focus in this pass does.
     pub(crate) blur: Blur,
+}
+
+/// Whose keys a layout's pass acts on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum KeysTo {
+    Layout,
+    /// The layout's text menu is open, above every overlay of the layout,
+    /// and drawn after it: its keys are the menu's, which the layout leaves
+    /// alone.
+    TextMenu,
 }
 
 /// Decides who Esc and Return belong to and takes them from the frame's
@@ -415,13 +426,14 @@ pub(crate) fn claim_keys(
     nodes: &Nodes,
     (roots, here): (&[PlacedRoot], Here),
     drag: Drag,
+    to: KeysTo,
 ) -> Keys {
     Source::note(ctx);
     Pointing::note(ctx);
     crate::scroll::note_drags(ctx);
     register_hold_tab(ctx);
     let open = open_overlays(roots, here);
-    let pressed = |key| ctx.input(|input| input.key_pressed(key));
+    let pressed = |key| to == KeysTo::Layout && ctx.input(|input| input.key_pressed(key));
     let escape = pressed(Key::Escape);
     let input = Input {
         escape,
@@ -463,6 +475,7 @@ pub(crate) fn claim_keys(
         Blur::Elsewhere
     };
     Keys {
+        to,
         escape,
         tab,
         default,
@@ -621,6 +634,9 @@ pub(crate) fn judge<A>(
             anchor: open.anchor_node(),
         })
         .collect();
+    if keys.to == KeysTo::TextMenu {
+        return popups;
+    }
     for id in nav::navigate(ctx, kept, &menus) {
         if let Some(then) = dismiss.remove(&id) {
             then(app, Dismissed::Keys);
