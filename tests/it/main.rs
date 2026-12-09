@@ -180,6 +180,7 @@ mod tabs;
 mod tabular_nums;
 mod text_field_ring;
 mod text_menu;
+mod text_rows;
 mod text_size;
 mod theme_toggle;
 mod todo_demo;
