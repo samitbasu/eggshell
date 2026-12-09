@@ -567,8 +567,8 @@ pub struct Metrics {
 /// A checkbox's box at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CheckboxMetrics {
-    /// Gap between the box and its label.
-    pub gap: f32,
+    /// Gap between the box and its label, or `None` for the field's.
+    pub gap: Option<f32>,
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
@@ -586,8 +586,8 @@ pub struct CheckboxStyle {
 /// A radio button's circle at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RadioMetrics {
-    /// Gap between the circle and its label.
-    pub gap: f32,
+    /// Gap between the circle and its label, or `None` for the field's.
+    pub gap: Option<f32>,
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
@@ -615,8 +615,8 @@ pub struct SwitchMetrics {
 pub struct SwitchStyle {
     /// Track and thumb per size.
     pub sizes: Keyed<Size, SwitchMetrics>,
-    /// Gap between the track and its label.
-    pub gap: f32,
+    /// Gap between the track and its label, or `None` for the field's.
+    pub gap: Option<f32>,
     /// The text role of the label, or `None` for [`Style::text`].
     pub text: Option<TextSpec>,
     /// How long the thumb takes to slide.
@@ -1390,20 +1390,20 @@ impl Style {
             label_text
         };
         let checkbox = {
-            let box_at = |gap: f32, text| CheckboxMetrics { gap, text };
+            let box_at = |gap: Option<f32>, text| CheckboxMetrics { gap, text };
             CheckboxStyle {
-                sizes: Keyed::new(Size::DEFAULT, box_at(8.0, None))
-                    .with(size::SM, box_at(u(1.5), None))
-                    .with(size::XS, box_at(u(1.5), xs_text)),
+                sizes: Keyed::new(Size::DEFAULT, box_at(None, None))
+                    .with(size::SM, box_at(Some(u(1.5)), None))
+                    .with(size::XS, box_at(Some(u(1.5)), xs_text)),
                 text: Some(label_text.clone()),
             }
         };
         let radio = {
-            let circle = |gap: f32, text| RadioMetrics { gap, text };
+            let circle = |gap: Option<f32>, text| RadioMetrics { gap, text };
             RadioStyle {
-                sizes: Keyed::new(Size::DEFAULT, circle(8.0, None))
-                    .with(size::SM, circle(u(1.5), None))
-                    .with(size::XS, circle(u(1.5), xs_text)),
+                sizes: Keyed::new(Size::DEFAULT, circle(None, None))
+                    .with(size::SM, circle(Some(u(1.5)), None))
+                    .with(size::XS, circle(Some(u(1.5)), xs_text)),
                 text: Some(label_text.clone()),
             }
         };
@@ -1413,7 +1413,7 @@ impl Style {
                 sizes: Keyed::new(Size::DEFAULT, switch_at(None))
                     .with(size::SM, switch_at(None))
                     .with(size::XS, switch_at(xs_text)),
-                gap: 8.0,
+                gap: None,
                 text: Some(label_text),
                 slide: Duration::from_millis(150),
             }

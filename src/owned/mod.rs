@@ -743,17 +743,21 @@ impl Chevron {
 }
 
 /// The classes of the row that holds a checkbox, radio button or switch and
-/// its label.
+/// its label: the field's, with `gap` over its gap if given.
 ///
-/// TODO(#446): the gap and the text role are the control's own section's,
-/// given here until the field's rules hold them.
+/// TODO(#446): the text role, and the gap at eggshell's own sizes, are the
+/// control's own section's, given here until the field's rules hold them.
 fn choice_row<A>(
     b: &mut Builder<'_, '_, A>,
     text: &TextSpec,
     (enablement, validity): (Enablement, &Validity),
-    gap: f32,
+    gap: Option<f32>,
 ) -> Tw {
-    let own = tw().gap_px(gap).role(TextSpec {
+    let own = match gap {
+        Some(gap) => tw().gap_px(gap),
+        None => tw(),
+    };
+    let own = own.role(TextSpec {
         line_height: text.size,
         ..text.clone()
     });

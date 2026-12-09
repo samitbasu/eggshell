@@ -317,7 +317,10 @@ fn sizes_are_what_the_classes_imply() {
     let boxed = d.rect(Target::suffix("/(\"check\", Enabled)/Box"));
     let label = d.rect(Target::suffix("/(\"check\", Enabled)/Label"));
     assert_eq!(boxed.size(), vec2(16.0, 16.0));
-    assert!((label.min.x - boxed.max.x - 8.0).abs() < 0.01, "gap-2");
+    assert!(
+        (label.min.x - boxed.max.x - 12.0).abs() < 0.01,
+        "the field's gap-3"
+    );
     let again = support::nodes(&d).len();
     assert!(again > 0);
     d.frames(1);
