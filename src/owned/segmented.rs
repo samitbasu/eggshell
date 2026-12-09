@@ -9,9 +9,7 @@ use super::Mark;
 use super::choice::{self, Choice, IntoChoice};
 use super::options::Refused;
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
-use super::{
-    Enablement, OnResponse, Tip, announce_group, described, tabs, tip_describes, tipped_whole,
-};
+use super::{Enablement, OnResponse, Tip, described, option_of, tabs, tip_describes, tipped_whole};
 use crate::builder::Slot;
 use crate::contract::Size;
 use crate::focus::Autofocus;
@@ -267,6 +265,7 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
     } = group;
     let target = choice::focus_target(&options, &current, enablement);
     let control_tip = tooltip.clone();
+    let group_id = slot.id;
     let handle = b.div_id_with(&slot, container, |b| {
         for (index, option) in options.into_iter().enumerate() {
             let (enablement, tooltip) = option.gated(enablement, refused);
@@ -292,6 +291,7 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
             let clicked = move |app: &mut A, ui: &mut egui::Ui| {
                 let mark = Mark::from(state == Cell::Pressed);
                 let response = described(ui, Role::RadioButton, Some(mark), &name, &tooltip);
+                option_of(&response, group_id);
                 autofocus.apply(ui.ctx(), &response);
                 if tooltip.is_none() {
                     tip_describes(&response, &control_tip);
@@ -321,10 +321,11 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
             }
         }
     });
-    handle.tile_hits().senses_for(&tooltip).draw(move |_, ui| {
-        tipped_whole(ui, &tooltip);
-        announce_group(ui, Role::RadioGroup, name.as_deref());
-    });
+    handle
+        .tile_hits()
+        .senses_for(&tooltip)
+        .group_of(Role::RadioGroup, name)
+        .draw(move |_, ui| tipped_whole(ui, &tooltip));
 }
 
 /// The options of a segmented control, as its chain left them.

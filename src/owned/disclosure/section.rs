@@ -214,7 +214,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
         let header = Header {
             style: &style,
             face,
-            name: name.clone(),
+            name,
             header_children,
             classes,
             enablement,
@@ -235,12 +235,18 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
                 tw()
             };
             let region_classes = b.part(accordion::Part::Content, keys, region_classes);
-            b.collapsible(Node::Region, current)
+            let region_node = b
+                .collapsible(Node::Region, current)
                 .classes(region_classes)
                 .content(content)
-                .children_with_header(|b, open| header.build(b, open, region), body)
-                .role(Role::Region)
-                .named(name);
+                .children_with_header(|b, open| header.build(b, open, region), body);
+            // A closed region is out of the tree, and the header controls
+            // nothing.
+            if current.is_open() {
+                region_node
+                    .role(Role::Region)
+                    .named_by(crate::relation::NamedBy::Node(trigger));
+            }
         });
     }
 }

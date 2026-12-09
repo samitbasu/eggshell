@@ -27,6 +27,7 @@
 //! ```
 
 use crate::owned::field;
+use crate::relation::NamedBy;
 use crate::rule::k;
 use crate::sheet::{Key as SheetKey, Part};
 use crate::{Builder, Key, Match, tw};
@@ -179,15 +180,16 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             &[SheetKey::Variant(crate::contract::Variant("label"))],
             tw(),
         );
+        let mut legend_id = None;
         let section = b.div_id(key, tw().flex().flex_col().sense_hover(), |b| {
-            if let Some(title) = &title {
-                b.text(legend, title.clone());
+            if let Some(title) = title {
+                legend_id = Some(b.keyed_text(LEGEND, legend, title).id());
             }
             b.div_id("Box", frame, |b| rows(b));
         });
         let section = section.role(Role::Group);
-        if let Some(title) = title {
-            section.named(title);
+        if let Some(legend) = legend_id {
+            section.named_by(NamedBy::Text(legend));
         }
     }
 }
@@ -203,26 +205,23 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
     }
 
     fn labeled(&mut self, label: impl Into<String>, value: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        row(self, label.into(), None, value);
+        row(self, label.into(), value);
     }
 
     fn labeled_text(&mut self, label: impl Into<String>, text: impl Into<String>) {
         let text = text.into();
-        let shown = text.clone();
-        row(self, label.into(), Some(text), |b| {
+        row(self, label.into(), |b| {
             let classes = b.part(ItemPart::Description, &[], tw());
-            b.text(classes, shown)
+            b.text(classes, text)
         });
     }
 }
 
-/// A labelled row: `label` leading, `value` trailing, a group named by the
-/// label. A text value is also the group's description, because core does
-/// not put plain text in the accessibility tree.
+/// A labelled row: `label` leading, `value` trailing, a group with no name
+/// of its own whose label names its first control, as shadcn's `Field` is.
 fn row<'f, A: 'static>(
     b: &mut Builder<'_, 'f, A>,
     label: String,
-    description: Option<String>,
     value: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
     let item = [
@@ -236,14 +235,20 @@ fn row<'f, A: 'static>(
     );
     let actions = b.part(ItemPart::Actions, &[], tw().shrink_0());
     let key = ("eggshell-labeled", next_row(b));
+    let mut label_id = None;
     let node = b
         .div_id(key, classes, |b| {
-            b.div(content, |b| b.text(title, label.clone()));
+            b.div(content, |b| {
+                label_id = Some(b.keyed_text(LABEL, title, label).id())
+            });
             b.div_id("Value", actions, |b| value(b));
         })
-        .role(Role::Group)
-        .named(label);
-    if let Some(description) = description {
-        node.description(description);
+        .role(Role::Group);
+    if let Some(label) = label_id {
+        node.names_its_control(NamedBy::Text(label));
     }
 }
+
+/// The keys of a section's legend and a row's label.
+const LEGEND: &str = "Legend";
+const LABEL: &str = "Label";

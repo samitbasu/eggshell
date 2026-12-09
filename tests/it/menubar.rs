@@ -4,7 +4,7 @@
 
 use egui::{Key, Modifiers, Role, vec2};
 use egui_kittest::Harness;
-use egui_kittest::kittest::{AccessKitNode, NodeT as _, Queryable as _};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, Rig, click_node, focused_path, hover_node};
 
@@ -65,19 +65,6 @@ fn open(harness: &Harness<'_, Rig<State>>) -> Vec<&'static str> {
         .collect()
 }
 
-/// The role and name of the nearest ancestor of `node` that is more than a
-/// container.
-fn owner(node: AccessKitNode<'_>) -> Option<(Role, Option<String>)> {
-    let mut at = node.parent();
-    while let Some(node) = at {
-        if node.role() != Role::GenericContainer {
-            return Some((node.role(), node.label()));
-        }
-        at = node.parent();
-    }
-    None
-}
-
 #[test]
 fn the_bar_is_a_named_menu_bar_and_its_triggers_menu_items() {
     let harness = harness();
@@ -95,7 +82,7 @@ fn the_bar_is_a_named_menu_bar_and_its_triggers_menu_items() {
             "{name}"
         );
         assert_eq!(
-            owner(trigger.accesskit_node()),
+            support::container_of(trigger.accesskit_node()),
             Some((Role::MenuBar, Some("Menu bar".to_owned()))),
             "{name} is the bar's"
         );
@@ -226,4 +213,16 @@ fn a_menu_of_the_bar_vanishes_at_once_so_a_switch_shows_one_menu() {
     harness.key_press(Key::Escape);
     harness.run_steps(1);
     assert!(open(&harness).is_empty(), "Edit is gone as Esc closes it");
+}
+
+#[test]
+fn an_open_menus_items_are_in_the_menu() {
+    let mut harness = harness();
+    click_node(&mut harness, VIEW);
+    settle(&mut harness);
+    let grid = harness.get_by_role_and_label(Role::MenuItemCheckBox, "Show Grid");
+    assert_eq!(
+        support::container_of(grid.accesskit_node()).map(|(role, _)| role),
+        Some(Role::Menu)
+    );
 }

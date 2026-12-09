@@ -39,5 +39,6 @@ disallowed-methods = [
     { path = "egui::accesskit::Node::set_next_on_line", reason = "the adapters panic on a relation to a node not in the tree: note a `relation::Relation`" },
     { path = "egui::accesskit::Node::set_previous_on_line", reason = "the adapters panic on a relation to a node not in the tree: note a `relation::Relation`" },
     { path = "egui::accesskit::Node::set_popup_for", reason = "the adapters panic on a relation to a node not in the tree: note a `relation::Relation`" },
+    { path = "egui::UiBuilder::accessibility_parent", reason = "a `Ui` goes inside the group it is drawn in: use `members::inside` or `members::virtual_group`" },
     { path = "std::sync::Mutex::lock", reason = "use `sync::lock`, which takes the guard back from a poisoned lock" },
 ]

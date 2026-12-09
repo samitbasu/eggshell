@@ -164,6 +164,36 @@ pub enum Mark {
     On,
 }
 
+impl Mark {
+    /// Announces the mark on `node` as its role says it: checked on a
+    /// checkbox, switch, radio button, toggle button or their menu items;
+    /// selected on anything else, such as a tab. The macOS adapter reads a
+    /// checked state as the value, which would hide an option's name, and
+    /// Windows reads it as a toggle, not a selection.
+    ///
+    /// A listbox option takes no mark: its selected state is its listbox's
+    /// highlight ([`announce_highlight`](crate::nav::announce_highlight)).
+    /// VoiceOver selects each selectable option its cursor passes, and
+    /// AccessKit turns that selection into a click, which would choose it.
+    pub(crate) fn announce(self, node: &mut egui::accesskit::Node) {
+        let on = self == Self::On;
+        match node.role() {
+            Role::ListBoxOption => {}
+            Role::CheckBox
+            | Role::Switch
+            | Role::RadioButton
+            | Role::Button
+            | Role::MenuItemCheckBox
+            | Role::MenuItemRadio => node.set_toggled(if on {
+                egui::accesskit::Toggled::True
+            } else {
+                egui::accesskit::Toggled::False
+            }),
+            _ => node.set_selected(on),
+        }
+    }
+}
+
 impl From<bool> for Mark {
     fn from(on: bool) -> Self {
         if on { Self::On } else { Self::Off }
@@ -445,16 +475,16 @@ fn described(ui: &Ui, role: Role, selected: Option<Mark>, name: &str, tip: &Tip)
     response
 }
 
-/// Announces the node of `ui` to assistive technology as a group of `role`,
-/// named `name` if it has one.
-pub(crate) fn announce_group(ui: &Ui, role: Role, name: Option<&str>) {
-    let id = ui.node_response().id;
-    ui.ctx().accesskit_node_builder(id, |node| {
-        node.set_role(role);
-        if let Some(name) = name {
-            node.set_label(name);
-        }
-    });
+/// Names the option `response` of the choice group `group` by the group's
+/// name, then its own.
+pub(crate) fn option_of(response: &Response, group: Id) {
+    crate::relation::note(
+        &response.ctx,
+        crate::relation::Relation::OptionOf {
+            node: response.id,
+            target: group,
+        },
+    );
 }
 
 /// Describes `response` to assistive technology as a `role` named `name`,
@@ -467,10 +497,12 @@ pub(crate) fn describe(
     name: &str,
 ) {
     let enabled = enablement == Enablement::Enabled;
-    response.widget_info(|| match selected {
-        Some(mark) => WidgetInfo::selected(role, enabled, mark == Mark::On, name),
-        None => WidgetInfo::labeled(role, enabled, name),
-    });
+    response.widget_info(|| WidgetInfo::labeled(role, enabled, name));
+    if let Some(mark) = selected {
+        response
+            .ctx
+            .accesskit_node_builder(response.id, |node| mark.announce(node));
+    }
 }
 
 /// The classes that paint a box with `colors`. A control's text is not

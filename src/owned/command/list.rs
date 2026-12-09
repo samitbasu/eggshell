@@ -355,6 +355,9 @@ pub(crate) struct Listing<A> {
     /// The heading rows, each before its group's items: the group's heading
     /// and whether it is the list's first row.
     headings: HashMap<Row, (String, Place)>,
+    /// The rows of each group with a heading, the heading's among them: the
+    /// group's place among the groups, and its heading.
+    grouped: HashMap<Row, (usize, String)>,
 }
 
 /// Where a group's heading is: first in the list, or after another group.
@@ -387,18 +390,27 @@ impl<A> Listing<A> {
         let mut rows = Vec::new();
         let mut kept = HashMap::new();
         let mut headings = HashMap::new();
+        let mut grouped = HashMap::new();
         for (at, group) in by_group.into_iter().enumerate() {
             let ranked = filter::ranked(group);
-            if let (Some(Some(heading)), false) = (groups.get(at), ranked.is_empty()) {
+            let heading = match (groups.get(at), ranked.is_empty()) {
+                (Some(Some(heading)), false) => Some(heading),
+                _ => None,
+            };
+            if let Some(heading) = heading {
                 let row = Row(Id::NULL.with(("heading", at)));
                 let place = match rows.is_empty() {
                     true => Place::First,
                     false => Place::After,
                 };
                 headings.insert(row, (heading.clone(), place));
+                grouped.insert(row, (at, heading.clone()));
                 rows.push(row);
             }
             for entry in ranked {
+                if let Some(heading) = heading {
+                    grouped.insert(entry.row, (at, heading.clone()));
+                }
                 rows.push(entry.row);
                 kept.insert(entry.row, entry);
             }
@@ -407,13 +419,21 @@ impl<A> Listing<A> {
             rows,
             entries: kept,
             headings,
+            grouped,
         }
     }
 
-    fn kind(&self, row: Row) -> RowKind {
-        match self.headings.contains_key(&row) {
-            true => RowKind::Heading,
-            false => RowKind::Option,
+    /// What `row` is in a list of `looks`. A combobox's chosen option is
+    /// an option, whose choice is the field's value.
+    fn kind(&self, row: Row, looks: Looks) -> RowKind {
+        if self.headings.contains_key(&row) {
+            return RowKind::Heading;
+        }
+        let state = self.entries.get(&row).map(|entry| entry.state);
+        match (looks, state) {
+            (Looks::Command, Some(CommandState::Checked(mark))) => RowKind::Check(mark),
+            (Looks::Command, Some(CommandState::Chosen(mark))) => RowKind::Radio(mark),
+            _ => RowKind::Option,
         }
     }
 }
@@ -557,7 +577,7 @@ pub(crate) fn show<'f, A: 'static>(
         {
             let rows_of = Rc::clone(&listing);
             list = list.row_part(move |b, row| {
-                if rows_of.kind(row) == RowKind::Heading {
+                if rows_of.kind(row, looks) == RowKind::Heading {
                     return tw();
                 }
                 let enablement = rows_of
@@ -571,6 +591,7 @@ pub(crate) fn show<'f, A: 'static>(
                 looks.part(b, (ListPart::Item, keys), tw())
             });
         }
+        let named = name.is_some();
         if let Some(name) = name {
             list = list.named(name);
         }
@@ -579,11 +600,23 @@ pub(crate) fn show<'f, A: 'static>(
             Rc::clone(&listing),
             Rc::clone(&listing),
         );
-        let marks = Rc::clone(&listing);
         let after = shape.after.clone();
         let rows_of = Rc::clone(&listing);
         let kinds = Rc::clone(&listing);
-        list.row_kind(move |row| kinds.kind(row))
+        let grouped = Rc::clone(&listing);
+        let named_like = (!named).then_some(field);
+        let list = list
+            .row_kind(move |row| kinds.kind(row, looks))
+            .row_group(move |row| {
+                grouped
+                    .grouped
+                    .get(&row)
+                    .map(|(at, heading)| crate::members::VirtualGroup {
+                        id: key.with(("command group", *at)),
+                        role: Role::Group,
+                        name: Some(heading.clone()),
+                    })
+            })
             .row_name(move |row| {
                 labels
                     .entries
@@ -596,12 +629,6 @@ pub(crate) fn show<'f, A: 'static>(
                             .map(|(heading, _)| heading.clone())
                     })
                     .unwrap_or_default()
-            })
-            .row_mark(move |row| {
-                marks.entries.get(&row).and_then(|entry| match entry.state {
-                    CommandState::Plain => None,
-                    CommandState::Checked(mark) | CommandState::Chosen(mark) => Some(mark),
-                })
             })
             .row_enablement(move |row| {
                 enabled
@@ -640,6 +667,9 @@ pub(crate) fn show<'f, A: 'static>(
                     }
                 }
             });
+        if let Some(field) = named_like {
+            list.named_by(crate::relation::NamedBy::NameOf(field));
+        }
     });
 }
 
