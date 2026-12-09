@@ -1595,13 +1595,13 @@ impl Style {
             select,
             menu,
             // shadcn's TooltipContent: a 10 pt arrow, flush with the trigger.
-            // Radix's default delay, deliberately not shadcn's 0 ms, which
-            // assumes tooltips are rare (desktop apps use them densely); the
-            // grace is Radix's `skipDelayDuration`.
+            // The delay is deliberately not shadcn's 0 ms, which assumes
+            // tooltips are rare (desktop apps use them densely); the grace is
+            // Radix's `skipDelayDuration`.
             tooltip: TooltipStyle {
                 arrow: Some(Arrow { size: 10.0 }),
                 offset: Distance::new(0.0),
-                delay: Duration::from_millis(700),
+                delay: Duration::from_millis(300),
                 grace: Duration::from_millis(300),
             },
             // shadcn's Kbd: `bg-muted text-muted-foreground h-5 min-w-5 rounded-sm
