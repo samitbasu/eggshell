@@ -4549,52 +4549,13 @@ fn notify_notice_lyra_dark() {
     );
 }
 
-/// The selection colour candidates of #618, for review (the look is the
-/// user's choice):
-/// `cargo test --features snapshots --test it selection_candidates -- --ignored`
-/// with `EGGSHELL_SELECTION_DIR` naming where the PNGs go, and
-/// `VK_ICD_FILENAMES` the software renderer.
-mod selection_candidates {
+/// Selected text in the default style, as a browser on macOS draws it: blue
+/// while the window has the focus, grey while it does not (#618).
+mod selected_text {
     use super::*;
-    use eggshell_ui::contract::{Highlight, Selection};
     use egui::text::CCursor;
 
-    const TEXT: &str = "Placeholder page. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor";
-
-    fn out() -> std::path::PathBuf {
-        let dir = std::env::var("EGGSHELL_SELECTION_DIR")
-            .expect("EGGSHELL_SELECTION_DIR names the output directory");
-        std::fs::create_dir_all(&dir).expect("the directory can be made");
-        dir.into()
-    }
-
-    fn rgba(r: u8, g: u8, b: u8, a: u8) -> Color32 {
-        Color32::from_rgba_unmultiplied(r, g, b, a)
-    }
-
-    /// The candidates: a name and the selection look in the theme of `tokens`.
-    fn candidates(tokens: &Tokens) -> Vec<(&'static str, Selection)> {
-        let gray = |v| Color32::from_rgb(v, v, v);
-        let mut mac = Selection::new(Highlight::new(rgba(128, 188, 255, 153), None));
-        mac.unfocused = Highlight::new(rgba(196, 196, 196, 153), None);
-        let mut windows =
-            Selection::new(Highlight::new(rgba(0, 65, 198, 204), Some(Color32::WHITE)));
-        windows.unfocused = Highlight::new(rgba(163, 163, 163, 153), Some(gray(0x32)));
-        let mut windows_legible = windows;
-        windows_legible.unfocused.text = None;
-        vec![
-            (
-                "0_current",
-                Selection::new(Highlight::new(
-                    tokens.primary.gamma_multiply(0.3),
-                    Some(tokens.foreground),
-                )),
-            ),
-            ("a_macos", mac),
-            ("b_windows", windows),
-            ("c_windows_unfocused_own_text", windows_legible),
-        ]
-    }
+    const TEXT: &str = "Placeholder page. Lorem ipsum dolor sit amet, consectetur adipiscing elit";
 
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.div(tw().px(2.0).py(1.5), |b| b.text(tw(), TEXT));
@@ -4617,23 +4578,18 @@ mod selection_candidates {
             .expect("the paragraph is painted")
     }
 
-    fn render(theme: egui::Theme, (name, selection): (&str, Selection)) {
+    /// The paragraph with its characters 4 to 40 dragged across, then the
+    /// window given or denied the focus.
+    fn selected(name: &str, theme: egui::Theme, focused: bool) {
+        report_renderer();
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
-        let mut spec = tokens.text_role();
-        spec.size = 16.0;
-        spec.line_height = 28.0;
         let mut harness = support::harness_at(
-            Vec2::new(536.0, 40.0),
-            2.0,
-            TextStyle::new(spec, tokens.foreground),
+            Vec2::new(520.0, 40.0),
+            1.0,
+            TextStyle::new(tokens.text_role(), tokens.foreground),
             (),
             view,
         );
-        harness
-            .state_mut()
-            .set_style(support::shadcn_with(move |style| {
-                style.selection = selection
-            }));
         harness.state_mut().page = support::Page::Themed;
         harness.state_mut().companion = support::Companion::Alone;
         harness.ctx.set_theme(theme);
@@ -4647,34 +4603,32 @@ mod selection_candidates {
         harness.run_steps(2);
         harness.drop_at(to);
         harness.run_steps(4);
-        let label = if theme == egui::Theme::Light {
-            "light"
-        } else {
-            "dark"
-        };
-        for (focused, state) in [(true, "focused"), (false, "unfocused")] {
-            harness.input_mut().focused = focused;
-            harness
-                .input_mut()
-                .events
-                .push(egui::Event::WindowFocused(focused));
-            harness.run_steps(3);
-            harness
-                .render()
-                .expect("renders")
-                .save(out().join(format!("eggshell-{name}-{label}-{state}.png")))
-                .expect("saves");
-        }
+        harness.input_mut().focused = focused;
+        harness
+            .input_mut()
+            .events
+            .push(egui::Event::WindowFocused(focused));
+        harness.run_steps(3);
+        harness.snapshot(name);
     }
 
     #[test]
-    #[ignore = "writes review images, see the module comment"]
-    fn selection_candidates() {
-        report_renderer();
-        for theme in [egui::Theme::Light, egui::Theme::Dark] {
-            for candidate in candidates(&Tokens::for_theme(theme, ShadcnStyle::Vega)) {
-                render(theme, candidate);
-            }
-        }
+    fn selected_text_focused_light() {
+        selected("selected_text_focused_light", egui::Theme::Light, true);
+    }
+
+    #[test]
+    fn selected_text_focused_dark() {
+        selected("selected_text_focused_dark", egui::Theme::Dark, true);
+    }
+
+    #[test]
+    fn selected_text_unfocused_light() {
+        selected("selected_text_unfocused_light", egui::Theme::Light, false);
+    }
+
+    #[test]
+    fn selected_text_unfocused_dark() {
+        selected("selected_text_unfocused_dark", egui::Theme::Dark, false);
     }
 }

@@ -885,6 +885,17 @@ impl Selection {
         }
     }
 
+    /// The highlight of a browser on macOS, Chrome's and Safari's alike, on a
+    /// page that sets no `color-scheme`, as shadcn's do: light blue while the
+    /// window has the focus, light grey while it does not, each blended over
+    /// the page as the browsers do, and the text in its own colours.
+    pub fn browser() -> Self {
+        Self {
+            focused: Highlight::new(Color32::from_rgba_unmultiplied(128, 188, 255, 153), None),
+            unfocused: Highlight::new(Color32::from_rgba_unmultiplied(196, 196, 196, 153), None),
+        }
+    }
+
     /// The look of selected text while the window's focus is `focus`.
     pub fn get(&self, focus: WindowFocus) -> Highlight {
         match focus {
@@ -1632,10 +1643,7 @@ impl Style {
             },
             rich,
             input,
-            selection: Selection::new(Highlight::new(
-                t.primary.gamma_multiply(0.3),
-                Some(t.foreground),
-            )),
+            selection: Selection::browser(),
             // shadcn's ScrollArea: `w-2.5` bar, `bg-border` `rounded-full` thumb;
             // Radix's keeps its thumb at least 18 px long.
             scroll: ScrollStyle {
