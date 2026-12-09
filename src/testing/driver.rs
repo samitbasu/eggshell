@@ -16,6 +16,7 @@ use egui_kittest::{Harness, HarnessBuilder};
 
 use super::{PixelsPerPoint, PlacedFrame, list};
 use crate::contract::Themed;
+pub use crate::contract::WindowFocus;
 use crate::key::{Key, child_id};
 use crate::{Builder, Chord, LayoutState, Problem, Report, Shell, Style, TextStyle};
 
@@ -153,15 +154,6 @@ pub enum Reports {
     Guarded,
     /// TODO(prose): reports are left for the test to read, or not.
     Unchecked,
-}
-
-/// TODO(prose): whether the window has the platform's focus.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WindowFocus {
-    /// TODO(prose): the window is the one the user is in.
-    Focused,
-    /// TODO(prose): the user went to another window.
-    Blurred,
 }
 
 /// TODO(prose): keys to press: a [`Key`](egui::Key) alone, or with modifiers held as a

@@ -442,7 +442,7 @@ pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};
 pub use collapse::{CollapseAxis, CollapsibleChain, Flight};
 pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand};
-pub use contract::{Style, Tone};
+pub use contract::{Style, Tone, WindowFocus};
 pub use debug::Debug;
 pub use dnd::{
     Cause, DragEnd, DragImage, Dragging, Drop, EdgeBand, EdgeScroll, File, Files, Over,
@@ -455,7 +455,7 @@ pub use mount::MountChain;
 pub use overlay::{Boundary, Distance, InsetBoundary};
 pub use overlay_input::Blur;
 pub use pipeline::{Built, LayoutState, NodeKind, Placed, PlacedNode, SharedStyle};
-pub use prim::{Icon, TurningIcon};
+pub use prim::{Icon, SwappingIcon, TurningIcon};
 pub use region::RegionInfo;
 pub(crate) use report::report;
 pub use report::{Problem, Report};
