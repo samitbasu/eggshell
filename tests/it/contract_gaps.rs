@@ -1232,7 +1232,7 @@ fn a_focused_number_field_still_paints_its_value() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, number_field);
         let field = d.rect(Target::suffix("/\"number\""));
-        let fill = d.app().style.selection.fill;
+        let fill = d.app().style.selection.focused.fill;
         assert!(
             !support::selection_painted(&d, field, "3", fill),
             "precondition: {theme:?} {shadcn:?} starts unselected"
@@ -1282,7 +1282,7 @@ fn selected_field(
         "precondition: {theme:?} {shadcn:?}: the field is focused, not {:?}",
         d.focused()
     );
-    let fill = d.app().style.selection.fill;
+    let fill = d.app().style.selection.focused.fill;
     assert!(
         support::selection_painted(&d, field, NAME, fill),
         "precondition: {theme:?} {shadcn:?}: the text is selected"
