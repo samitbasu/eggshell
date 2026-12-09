@@ -38,6 +38,10 @@ pub(crate) enum LinkLook {
     /// In its text's own colour and weight, underlined only under the
     /// pointer, `underline_offset` points below the baseline: a heading
     /// that links to itself.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
     Quiet { underline_offset: f32 },
 }
 
@@ -47,6 +51,10 @@ enum Shown {
     #[default]
     Always,
     /// Only while the pointer is on its link; it takes its space always.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
     LinkHovered,
 }
 
@@ -131,6 +139,10 @@ impl Span {
     }
 
     /// A link to `href` in `look`.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
     #[must_use]
     pub(crate) fn link_in(self, href: impl Into<String>, look: LinkLook) -> Self {
         Self {
@@ -142,6 +154,10 @@ impl Span {
 
     /// Painted only while the pointer is on the span's link, as CSS
     /// `opacity-0 group-hover:opacity-100` inside the `<a>`.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
     #[must_use]
     pub(crate) fn shown_on_link_hover(self) -> Self {
         Self {
@@ -151,6 +167,10 @@ impl Span {
     }
 
     /// `points` of space before the span, as CSS `margin-left`.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
     #[must_use]
     pub(crate) fn leading(self, points: f32) -> Self {
         Self {
