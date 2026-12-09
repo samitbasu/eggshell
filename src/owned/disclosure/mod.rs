@@ -39,7 +39,7 @@ use crate::{Builder, Key, NodeUi as _, Problem, Progress, tw};
 use egui::{Color32, Role};
 
 pub use section::SectionChain;
-pub use style::{HeaderStyle, Style};
+pub use style::Style;
 
 /// TODO(prose): a section's `on_change`, not yet given.
 pub struct Unset;
@@ -50,23 +50,13 @@ pub struct OnChange<A>(ChangeFn<A>);
 /// What a section runs with the state its header asks for.
 type ChangeFn<A> = Rc<dyn Fn(&mut A, &egui::Context, Shown)>;
 
-/// TODO(prose): writes the looks the user chose where they differ from
-/// shadcn's accordion (#350, #384) over a preset's generated sheet: the
-/// header keeps its gap between the title and the chevron, and the chevron
-/// its nudge down to the title's line.
-///
 /// shadcn rules its items off with `not-last:border-b` on each item. An
 /// accordion's items are built one at a time, so whether an item is the last
 /// is not known when its classes are; the accordion's column draws the same
 /// lines between its items with `divide-y`, which, unlike a border, takes no
 /// room, as the separator has always been drawn.
-pub fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: &Style) {
+pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     sheet.rule(accordion::Part::Root, |t| t.divide_y(1.0, k::border));
-    let (gap, nudge) = (style.header.gap, style.nudge);
-    sheet.rule(accordion::Part::Trigger, move |t| t.gap_px(gap));
-    sheet.rule(accordion::Part::TriggerIcon, move |t| {
-        t.mt_px(nudge).mb_px(-nudge)
-    });
 }
 
 /// TODO(prose): a disclosure button's anatomy for the style's sheet, as
