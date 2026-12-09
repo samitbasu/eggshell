@@ -43,6 +43,9 @@ pub(crate) struct Kept {
     pub(crate) clipboard: Option<std::sync::Arc<dyn crate::ClipboardSource>>,
     /// The layout's style: the handle it was made from.
     pub(crate) style: crate::SharedStyle,
+    /// Where the text menu was asked to open, until the layout's draw opens
+    /// it.
+    pub(crate) text_menu_at: Option<egui::Pos2>,
     /// The layout's style as it was last given to egui.
     pub(crate) egui_applied: Option<crate::contract::Themed<std::sync::Arc<crate::Style>>>,
     #[cfg(all(
@@ -68,6 +71,7 @@ impl Kept {
             mounts: Default::default(),
             viewports: Default::default(),
             clipboard: Default::default(),
+            text_menu_at: None,
             style,
             egui_applied: Default::default(),
             #[cfg(all(
@@ -113,6 +117,11 @@ impl Handle {
     /// What a layout of `style` keeps, before its first frame.
     pub(crate) fn new(style: crate::SharedStyle) -> Self {
         Self(Arc::new(Mutex::new(Kept::new(style))))
+    }
+
+    /// Tells this layout's state from the others of a context.
+    pub(crate) fn identity(&self) -> egui::Id {
+        egui::Id::NULL.with(Arc::as_ptr(&self.0) as usize)
     }
 
     pub(crate) fn with<R>(&self, f: impl FnOnce(&mut Kept) -> R) -> R {

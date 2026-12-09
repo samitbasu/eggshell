@@ -1254,17 +1254,114 @@ pub(crate) fn context<'f, A: 'static>(
         .children_fitted(|s, fit| menu_box(s, &shared, ((0, tw()), fit), items));
 }
 
-/// Opens the context menu of `owner` at the pointer on a secondary click.
+/// Opens the context menu of `owner` at the pointer on a secondary click,
+/// or below the node when it has the focus and the context-menu key is
+/// pressed.
 pub(crate) fn open_on_secondary_click(ui: &egui::Ui, shared_kept: &Handle, owner: Id) {
     let response = ui.node_response();
-    if let Some(at) = response
+    let clicked = response
         .secondary_clicked()
         .then(|| response.interact_pointer_pos())
-        .flatten()
-    {
+        .flatten();
+    let keyed = || {
+        (response.has_focus() && context_menu_key(ui.ctx())).then(|| response.rect.left_bottom())
+    };
+    if let Some(at) = clicked.or_else(keyed) {
         shared_kept.with(|kept| kept.menus.open(owner, Some(at)));
         ui.ctx().request_repaint();
     }
+}
+
+/// Takes the key that opens a context menu from the keyboard, if it was
+/// pressed: Shift+F10, or the Menu key of a Windows keyboard.
+fn context_menu_key(ctx: &Context) -> bool {
+    ctx.input_mut(|input| {
+        input.consume_key(egui::Modifiers::SHIFT, EguiKey::F10)
+            || input.consume_key(egui::Modifiers::NONE, EguiKey::Menu)
+    })
+}
+
+/// The key of the text menu among the menus of its layout.
+fn text_menu() -> Id {
+    crate::key::root_id().with("text-menu")
+}
+
+/// Opens the text menu of the layout `kept` is of at `at`, when the
+/// layout's draw ends.
+pub(crate) fn open_text_menu(ctx: &Context, kept: &Handle, at: Pos2) {
+    kept.with(|kept| kept.text_menu_at = Some(at));
+    ctx.request_repaint();
+}
+
+/// The text menu of a layout, while it is open: a layout of its own, drawn
+/// after the layout's, as its items act on the context alone and the
+/// layout's app type may borrow, which a menu item's handler may not.
+pub(crate) type TextMenuSlot = std::rc::Rc<std::cell::RefCell<Option<Box<crate::LayoutState>>>>;
+
+/// Opens the text menu below the selection when the context-menu key is
+/// pressed and nothing took it: a node with a context menu of its own that
+/// has the focus opens that one first, and a text field keeps its keys.
+pub(crate) fn open_text_menu_by_key(ctx: &Context, kept: &Handle) {
+    if crate::text_select::layout(ctx) != Some(kept.identity()) || ctx.egui_wants_keyboard_input() {
+        return;
+    }
+    let Some(shown) = crate::text_select::shown_at(ctx) else {
+        return;
+    };
+    if context_menu_key(ctx) {
+        open_text_menu(ctx, kept, shown.left_bottom());
+    }
+}
+
+/// Opens the text menu asked for, and draws it over `area` while it is
+/// open.
+pub(crate) fn draw_text_menu(
+    ui: &mut egui::Ui,
+    (kept, slot): (&Handle, &TextMenuSlot),
+    area: egui::Rect,
+) {
+    let (asked, style) = kept.with(|kept| (kept.text_menu_at.take(), kept.style.clone()));
+    let mut slot = slot.borrow_mut();
+    if let Some(at) = asked {
+        slot.get_or_insert_with(|| Box::new(crate::LayoutState::new(&style)))
+            .kept()
+            .with(|menu| menu.menus.open(text_menu(), Some(at)));
+    }
+    let Some(menu) = slot.as_mut() else {
+        return;
+    };
+    let ctx = ui.ctx().clone();
+    menu.build(&ctx, declare_text_menu)
+        .layout(area)
+        .draw(&mut (), ui);
+    if !menu.kept().with(|menu| menu.menus.is_open(text_menu())) {
+        *slot = None;
+    }
+}
+
+/// Declares the text menu while it is open: Copy, and Select all.
+fn declare_text_menu(b: &mut Builder<'_, '_, ()>) {
+    let owner = text_menu();
+    if b.kept().with(|kept| kept.menus.is_open(owner)) {
+        crate::text_select::chrome_shown(b.ctx());
+    }
+    let keys = |chord| b.ctx().format_shortcut(&chord);
+    let (copy, select_all) = (
+        keys(crate::text_select::COPY),
+        keys(crate::text_select::SELECT_ALL),
+    );
+    context(b.reborrow(), owner, "<text>", |menu| {
+        menu.item("copy", "Copy")
+            .shortcut(copy)
+            .on_click_with(|(), ctx| crate::text_select::copy(ctx));
+        menu.item("select-all", "Select all")
+            .shortcut(select_all)
+            .on_click_with(|(), ctx| {
+                if let Some(layer) = crate::text_select::layer(ctx) {
+                    crate::text_select::select_all(ctx, layer);
+                }
+            });
+    });
 }
 
 impl<A, K> Configure for Chain<'_, '_, A, K> {

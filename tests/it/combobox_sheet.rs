@@ -78,7 +78,7 @@ fn without_a_preset_the_highlighted_option_takes_the_accent_token() {
     let style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
     let accent = style.tokens.accent;
     assert_ne!(
-        accent, style.selection.fill,
+        accent, style.selection.focused.fill,
         "precondition: the accent is not the selection's colour"
     );
     let d = opened(Some(style));

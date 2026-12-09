@@ -420,6 +420,7 @@ compile_error!("the `screenshots` feature renders on Linux, macOS and Windows on
 ))]
 compile_error!("the `window-shots` feature paints on Linux, macOS and Windows only");
 mod text;
+mod text_select;
 mod tiling;
 mod touch_path;
 mod transition;
@@ -440,7 +441,7 @@ pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};
 pub use collapse::{CollapseAxis, CollapsibleChain, Flight};
 pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand};
-pub use contract::{Style, Tone};
+pub use contract::{Style, Tone, WindowFocus};
 pub use debug::Debug;
 pub use dnd::{
     Cause, DragEnd, DragImage, Dragging, Drop, EdgeBand, EdgeScroll, File, Files, Over,
