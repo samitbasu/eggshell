@@ -2,6 +2,7 @@
 
 mod cli;
 mod clock;
+mod docs;
 mod examples;
 mod loc;
 mod process;
