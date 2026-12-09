@@ -392,3 +392,72 @@ fn a_restyle_from_the_style_select_keeps_its_trigger_and_focus() {
     assert_eq!(focused.map(|id| id.accesskit_id()), Some(trigger));
 }
 
+/// VO-Space on the combobox opens its list, as a press on its chevron does
+/// and as Down does.
+#[test]
+fn voiceovers_press_on_the_combobox_opens_its_list() {
+    let mut d = support::driver(
+        vec2(800.0, 700.0),
+        eggshell_examples::common::base_text(egui::Theme::Light),
+        palette_example::State::default(),
+        palette_example::view,
+    )
+    .build();
+    d.frames(4);
+    let reached = platforms::voiceover_reaches(
+        &d.harness()
+            .get_by_role_and_label(Role::ComboBox, "Framework")
+            .accesskit_node(),
+    );
+    for request in reached {
+        d.event(Event::AccessKitActionRequest(request)).frames(3);
+    }
+    assert!(
+        d.harness().query_by_role(Role::ListBox).is_none(),
+        "precondition: reaching it opens nothing"
+    );
+    let press = platforms::voiceover_presses(
+        &d.harness()
+            .get_by_role_and_label(Role::ComboBox, "Framework")
+            .accesskit_node(),
+    )
+    .expect("the combobox can be pressed");
+    d.event(Event::AccessKitActionRequest(press)).frames(8);
+    assert!(
+        d.harness().query_by_role(Role::ListBox).is_some(),
+        "VO-Space opens the list"
+    );
+}
+
+/// VO-Space on the autosuggest shows the suggestions Esc put away, as
+/// typing does.
+#[test]
+fn voiceovers_press_on_the_autosuggest_shows_its_suggestions_again() {
+    let mut d = support::driver(
+        vec2(800.0, 700.0),
+        eggshell_examples::common::base_text(egui::Theme::Light),
+        palette_example::State::default(),
+        palette_example::view,
+    )
+    .build();
+    d.frames(4);
+    d.click(Target::role(Role::ComboBox, "City")).frames(3);
+    d.type_text("b").frames(6);
+    let shown = |d: &Driver<palette_example::State>| {
+        d.harness()
+            .query_by_role_and_label(Role::ListBoxOption, "Bern")
+            .is_some()
+    };
+    assert!(shown(&d), "precondition: typing shows them");
+    d.press(Key::Escape).frames(6);
+    assert!(!shown(&d), "precondition: Esc puts them away");
+    let press = platforms::voiceover_presses(
+        &d.harness()
+            .get_by_role_and_label(Role::ComboBox, "City")
+            .accesskit_node(),
+    )
+    .expect("the autosuggest can be pressed");
+    d.event(Event::AccessKitActionRequest(press)).frames(8);
+    assert!(shown(&d), "VO-Space shows them again");
+    assert_eq!(d.app().city, "b", "and changes nothing");
+}
