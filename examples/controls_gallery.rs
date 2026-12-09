@@ -13,22 +13,37 @@
 //! The buttons, choices and values sections show every control built from
 //! eggshell nodes, which have no size computation to check, and the labels
 //! section the alerts, badges, chips, spinners and skeletons of `eggshell-ui-extras`.
+//! The disclosure, navigation, overlay, data and form sections show one of
+//! each of the other controls: an overlay behind a button that opens it.
 
 use eggshell_examples::common;
 
+use core::time::Duration;
 use eggshell_ui::prelude::*;
 use std::collections::BTreeMap;
 
 use common::glyphs::{self, Glyph};
 use eggshell_ui::contract::{Style, Variant};
+use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
+use eggshell_ui::owned::accordion::Single;
+use eggshell_ui::owned::choice::Choice;
+use eggshell_ui::owned::command::Open;
+use eggshell_ui::owned::dialog::Dialog;
+use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
+use eggshell_ui::owned::separator::Orientation;
+use eggshell_ui::owned::splitter::PaneSize;
+use eggshell_ui::owned::table::{Align, Column};
 use eggshell_ui::owned::text_field::{self, Field};
+use eggshell_ui::owned::{Mark, toggle_group};
 use eggshell_ui::rule::k;
 use eggshell_ui::sheet::When;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
 use eggshell_ui::widget::{Lines, TextEdit};
-use eggshell_ui::{Aria, Builder, Icon, Progress, Scope, TextStyle, Tw, icons, tw};
-use egui::{Color32, Context, Rect, Response, Stroke, StrokeKind, Ui, UiBuilder, vec2};
+use eggshell_ui::{
+    Aria, Builder, Distance, Icon, Progress, Scope, TextStyle, Track, Tw, icons, tw,
+};
+use egui::{Color32, Context, Rect, Response, Role, Stroke, StrokeKind, Ui, UiBuilder, vec2};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 type S<'b, 'f> = Scope<'b, 'f, State>;
@@ -246,6 +261,11 @@ pub struct State {
     /// The preset's base colour and theme colour, applied to the whole page.
     pub base: BaseColor,
     pub theme_color: ThemeColor,
+    pub disclosure: Disclosures,
+    pub navigation: Navigation,
+    pub overlays: Overlays,
+    pub data: Data,
+    pub forms: Forms,
 }
 
 /// The size of the window the example opens with.
@@ -264,15 +284,30 @@ pub enum Section {
     Values,
     /// The extras' badges, chips, alerts, spinners and skeletons.
     Labels,
+    /// The accordion, the collapsible section and the disclosure button.
+    Disclosure,
+    /// Tabs, a toggle group, the menu bar and the navigation menu.
+    Navigation,
+    /// A button for each overlay that opens it, and the hover card.
+    Overlays,
+    /// The table, separators, a splitter, Markdown and key chips.
+    Data,
+    /// A form section, fields with icons and the choice cards.
+    Forms,
 }
 
 impl Section {
-    const ALL: [(Self, &'static str); 5] = [
+    pub const ALL: [(Self, &'static str); 10] = [
         (Self::Cells, "text"),
         (Self::Buttons, "button"),
         (Self::Choices, "choice"),
         (Self::Values, "value"),
         (Self::Labels, "label"),
+        (Self::Disclosure, "disclosure"),
+        (Self::Navigation, "navigation"),
+        (Self::Overlays, "overlay"),
+        (Self::Data, "data"),
+        (Self::Forms, "form"),
     ];
 }
 
@@ -308,6 +343,11 @@ impl Default for State {
             owned_tags: TAGS.to_vec(),
             base: BaseColor::Neutral,
             theme_color: common::ACCENT,
+            disclosure: Disclosures::default(),
+            navigation: Navigation::default(),
+            overlays: Overlays::default(),
+            data: Data::default(),
+            forms: Forms::default(),
         }
     }
 }
@@ -746,6 +786,11 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             Section::Choices => b.scope(Section::Choices, |s| choices_section(s, state)),
             Section::Values => b.scope(Section::Values, |s| values_section(s, state)),
             Section::Labels => b.scope(Section::Labels, |s| labels_section(s, state)),
+            Section::Disclosure => b.scope(Section::Disclosure, |s| disclosure_section(s, state)),
+            Section::Navigation => b.scope(Section::Navigation, |s| navigation_section(s, state)),
+            Section::Overlays => b.scope(Section::Overlays, |s| overlays_section(s, state)),
+            Section::Data => b.scope(Section::Data, |s| data_section(s, state)),
+            Section::Forms => b.scope(Section::Forms, |s| forms_section(s, state)),
         },
     );
 }
@@ -1144,6 +1189,909 @@ fn labels_section(s: &mut S<'_, '_>, state: &State) {
 
 const REGIONS: [&str; 3] = ["Europe", "North America", "Asia Pacific"];
 const REGION_OPTIONS: [(usize, &str); 3] = [(0, REGIONS[0]), (1, REGIONS[1]), (2, REGIONS[2])];
+
+/// What the disclosure section's controls hold.
+#[derive(Default)]
+pub struct Disclosures {
+    pub accordion: Option<usize>,
+    pub section: Shown,
+    pub disclosure: Shown,
+}
+
+/// The accordion's sections, as the accordion example has them.
+const ACCORDION: [(&str, &str); 3] = [
+    (
+        "Is it accessible?",
+        "Yes. Every box is a real node, so the accessibility tree is the layout tree.",
+    ),
+    (
+        "Is it animated?",
+        "Yes. A section is as tall as its content wants times how far it has opened.",
+    ),
+    (
+        "Does it stretch the text?",
+        "No. The content keeps its own size and is clipped.",
+    ),
+];
+
+/// The accordion, a collapsible section and a lone disclosure button.
+fn disclosure_section(s: &mut S<'_, '_>, state: &State) {
+    let open = &state.disclosure;
+    rows(s, |b| {
+        row_of(b, "accordion", LABELS_COLUMN, |b| {
+            b.div(tw().w_full(), |b| {
+                b.accordion("accordion", Single::collapsible(open.accordion))
+                    .on_change(|s: &mut State, open| s.disclosure.accordion = open)
+                    .items(|items| {
+                        for (index, (title, body)) in ACCORDION.into_iter().enumerate() {
+                            items.item(index, title).children(|s| s.text(tw(), body));
+                        }
+                    });
+            });
+        });
+        row_of(b, "collapsible", LABELS_COLUMN, |b| {
+            b.div(tw().w_full(), |b| {
+                b.section("section", "Environment", open.section)
+                    .on_change(|s: &mut State, shown| s.disclosure.section = shown)
+                    .children(|b| {
+                        b.div(tw().flex().flex_col().gap(1.0), |b| {
+                            for line in ["Branch: main", "Runtime: local"] {
+                                b.text(tw(), line);
+                            }
+                        });
+                    });
+            });
+        });
+        row(b, "disclosure", |b| {
+            b.disclosure("disclosure", open.disclosure)
+                .named("src")
+                .on_change(|s: &mut State, shown| s.disclosure.disclosure = shown);
+        });
+    });
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ReportTab {
+    Overview,
+    Analytics,
+    Exports,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Appearance {
+    Light,
+    Dark,
+    System,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Tool {
+    Select,
+    Pan,
+    Zoom,
+}
+
+const TOOLS: [(Tool, Glyph, &str); 3] = [
+    (Tool::Select, Glyph::Sun, "Select"),
+    (Tool::Pan, Glyph::Moon, "Pan"),
+    (Tool::Zoom, Glyph::Monitor, "Zoom"),
+];
+
+/// What the navigation section's controls hold.
+pub struct Navigation {
+    pub report: ReportTab,
+    pub appearance: Appearance,
+    pub tool: Tool,
+    pub grid: bool,
+    pub page: &'static str,
+}
+
+impl Default for Navigation {
+    fn default() -> Self {
+        Self {
+            report: ReportTab::Overview,
+            appearance: Appearance::Light,
+            tool: Tool::Select,
+            grid: false,
+            page: "Introduction",
+        }
+    }
+}
+
+/// The navigation menu's panels, as the navigation menu example has them.
+const STARTED: [(&str, &str); 3] = [
+    (
+        "Introduction",
+        "Re-usable components built using Radix UI and Tailwind CSS.",
+    ),
+    (
+        "Installation",
+        "How to install dependencies and structure your app.",
+    ),
+    ("Typography", "Styles for headings, paragraphs, lists...etc"),
+];
+
+const COMPONENTS: [(&str, &str); 4] = [
+    (
+        "Alert Dialog",
+        "A modal dialog that interrupts the user with important content and expects a response.",
+    ),
+    (
+        "Hover Card",
+        "For sighted users to preview content available behind a link.",
+    ),
+    (
+        "Progress",
+        "Displays an indicator showing the completion progress of a task.",
+    ),
+    (
+        "Tabs",
+        "A set of layered sections of content that are displayed one at a time.",
+    ),
+];
+
+fn nav_links(b: &mut B<'_, '_>, current: &'static str, links: &[(&'static str, &'static str)]) {
+    for &(title, description) in links {
+        b.nav_link(title, title)
+            .description(description)
+            .current(title == current)
+            .on_click(move |s: &mut State| s.navigation.page = title);
+    }
+}
+
+/// Tabs plain and with icons, a toggle group, the menu bar and the
+/// navigation menu.
+fn navigation_section(s: &mut S<'_, '_>, state: &State) {
+    let nav = &state.navigation;
+    rows(s, |b| {
+        row_of(b, "tabs", LABELS_COLUMN, |b| {
+            b.tabs(
+                "tabs",
+                nav.report,
+                [
+                    Choice::new(ReportTab::Overview, "Overview"),
+                    Choice::new(ReportTab::Analytics, "Analytics"),
+                    Choice::new(ReportTab::Exports, "Exports")
+                        .enablement(owned::Enablement::Disabled),
+                ],
+            )
+            .named("Reports")
+            .on_change(|s: &mut State, report| s.navigation.report = report)
+            .panel(|b, report| {
+                b.text(tw(), format!("The {report:?} report."));
+            });
+        });
+        row_of(b, "tabs, icons", LABELS_COLUMN, |b| {
+            let icon = |glyph| glyphs::icon(b.ctx(), glyph);
+            let options = [
+                Choice::new(Appearance::Light, "Light").icon(icon(Glyph::Sun)),
+                Choice::new(Appearance::Dark, "Dark").icon(icon(Glyph::Moon)),
+                Choice::new(Appearance::System, "System")
+                    .icon(icon(Glyph::Monitor))
+                    .refused("Not on this platform"),
+            ];
+            b.tabs("tabs-icons", nav.appearance, options)
+                .named("Appearance")
+                .on_change(|s: &mut State, appearance| s.navigation.appearance = appearance)
+                .panel(|b, appearance| {
+                    b.text(tw(), format!("{appearance:?} is chosen."));
+                });
+        });
+        row(b, "toggle group", |b| {
+            let tools = toggle_group::Group::new("tools", nav.tool)
+                .with_options(owned::button::Options::new().size(size::ICON))
+                .on_change(|s: &mut State, tool| s.navigation.tool = tool);
+            b.div_id("tools", tw().flex().items_center().gap(1.0), |b| {
+                for (tool, glyph, name) in TOOLS {
+                    let face = glyphs::icon(b.ctx(), glyph);
+                    b.toggle_item(&tools, tool, (face, name))
+                        .tooltip(name)
+                        .add();
+                }
+            });
+        });
+        row_of(b, "menubar", LABELS_COLUMN, |b| menubar(b, nav));
+        row_of(b, "navigation menu", LABELS_COLUMN, |b| {
+            let current = nav.page;
+            b.navigation_menu("navigation")
+                .named("Main")
+                .panel("started", "Getting started", move |p| {
+                    p.div(tw().flex().flex_col().gap(1.0).w_px(300.0), |g| {
+                        nav_links(g, current, &STARTED);
+                    });
+                })
+                .panel("components", "Components", move |p| {
+                    p.div(tw().grid().grid_cols(2).gap(2.0).w_px(500.0), |g| {
+                        nav_links(g, current, &COMPONENTS);
+                    });
+                })
+                .link("docs", "Docs", move |link| {
+                    link.current(current == "Docs")
+                        .on_click(|s: &mut State| s.navigation.page = "Docs");
+                })
+                .add();
+        });
+    });
+}
+
+/// The menu bar example's File, Edit, View and disabled Help, as plain
+/// items: the gallery claims no shortcuts.
+fn menubar(b: &mut B<'_, '_>, nav: &Navigation) {
+    let grid = nav.grid;
+    let said = |_: &mut State| {};
+    b.menubar("menubar").menus(|bar| {
+        bar.menu("file", "File").items(|m| {
+            m.item("new", "New").shortcut("Ctrl+N").on_click(said);
+            m.item("open", "Open…").shortcut("Ctrl+O").on_click(said);
+            m.submenu("recent", "Open Recent", |m| {
+                for name in ["notes.md", "budget.csv", "draft.txt"] {
+                    m.item(("recent", name), name).on_click(said);
+                }
+            });
+            m.separator();
+            m.item("save", "Save").shortcut("Ctrl+S").on_click(said);
+        });
+        bar.menu("edit", "Edit").items(|m| {
+            m.item("undo", "Undo").shortcut("Ctrl+Z").on_click(said);
+            m.item("redo", "Redo")
+                .shortcut("Ctrl+Shift+Z")
+                .enablement(owned::Enablement::Disabled)
+                .on_click(said);
+            m.separator();
+            m.item("cut", "Cut").shortcut("Ctrl+X").on_click(said);
+            m.item("copy", "Copy").shortcut("Ctrl+C").on_click(said);
+            m.item("paste", "Paste").shortcut("Ctrl+V").on_click(said);
+        });
+        bar.menu("view", "View").items(|m| {
+            m.checkbox_item("grid", "Show Grid", Mark::from(grid))
+                .on_change(|s: &mut State, mark| s.navigation.grid = mark == Mark::On);
+        });
+        bar.menu("help", "Help")
+            .enablement(owned::Enablement::Disabled)
+            .items(|m| {
+                m.item("about", "About").on_click(said);
+            });
+    });
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Framework {
+    Next,
+    SvelteKit,
+    Nuxt,
+    Remix,
+    Astro,
+}
+
+const FRAMEWORKS: [(Framework, &str); 5] = [
+    (Framework::Next, "Next.js"),
+    (Framework::SvelteKit, "SvelteKit"),
+    (Framework::Nuxt, "Nuxt.js"),
+    (Framework::Remix, "Remix"),
+    (Framework::Astro, "Astro"),
+];
+
+const CITIES: [&str; 8] = [
+    "Amsterdam",
+    "Athens",
+    "Berlin",
+    "Bern",
+    "Lisbon",
+    "London",
+    "Paris",
+    "Zürich",
+];
+
+const PAGES: [(&str, &[&str]); 4] = [
+    ("Getting started", &["install", "intro"]),
+    ("Layout", &["flex", "grid"]),
+    ("Overlays", &["popover", "menu", "dialog"]),
+    ("Theming", &["shadcn", "colours"]),
+];
+
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, Default)]
+pub enum MenuSize {
+    Small,
+    #[default]
+    Medium,
+    Large,
+}
+
+impl MenuSize {
+    const ALL: [(Self, &'static str); 3] = [
+        (Self::Small, "Small"),
+        (Self::Medium, "Medium"),
+        (Self::Large, "Large"),
+    ];
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum NoticeAction {
+    CopyDetails,
+    OpenLog,
+}
+
+/// What the overlays section's controls hold, and which of the overlays it
+/// owns are open.
+#[derive(Default)]
+pub struct Overlays {
+    pub dialog: Shown,
+    pub alert_dialog: Shown,
+    pub sheet: Shown,
+    pub popover: bool,
+    pub palette: bool,
+    pub name: String,
+    pub snap: bool,
+    pub size: MenuSize,
+    pub framework: Option<Framework>,
+    pub city: String,
+    pub toast: Option<Notice>,
+    pub notices: Vec<Notice<NoticeAction>>,
+    pub posted: u64,
+}
+
+impl Overlays {
+    fn next_notice(&mut self) -> NoticeId {
+        self.posted += 1;
+        NoticeId::new(self.posted)
+    }
+}
+
+/// A button per overlay that opens it, the dropdown and context menus, the
+/// combobox and autosuggest, and a hover card's handle; then the overlays the
+/// buttons open.
+fn overlays_section(s: &mut S<'_, '_>, state: &State) {
+    let o = &state.overlays;
+    rows(s, |b| {
+        row(b, "dialog", |b| {
+            b.button("dialog", "Edit profile")
+                .variant(variant::OUTLINE)
+                .on_click(|s: &mut State| s.overlays.dialog = Shown::Open);
+        });
+        row(b, "alert dialog", |b| {
+            b.button("alert-dialog", "Delete profile")
+                .variant(variant::OUTLINE)
+                .on_click(|s: &mut State| s.overlays.alert_dialog = Shown::Open);
+        });
+        row(b, "sheet", |b| {
+            b.button("sheet", "Open sheet")
+                .variant(variant::OUTLINE)
+                .on_click(|s: &mut State| s.overlays.sheet = Shown::Open);
+        });
+        row(b, "popover", |b| {
+            b.button("popover", "Open popover")
+                .variant(variant::OUTLINE)
+                .opens_popup()
+                .on_click(|s: &mut State| s.overlays.popover = !s.overlays.popover);
+            if o.popover {
+                popover(b);
+            }
+        });
+        row(b, "dropdown menu", |b| dropdown_menu(b, o));
+        row(b, "context menu", |b| context_menu(b));
+        row(b, "command palette", |b| {
+            b.button("command-palette", "Search…")
+                .variant(variant::OUTLINE)
+                .on_click(|s: &mut State| s.overlays.palette = true);
+        });
+        row_of(b, "combobox", LABELS_COLUMN, |b| {
+            b.combobox(
+                "combobox",
+                o.framework,
+                FRAMEWORKS.map(|(value, label)| (value, label.to_owned())),
+            )
+            .placeholder("Select framework…")
+            .named("Framework")
+            .classes(tw().w_px(200.0))
+            .on_clear(|s: &mut State| s.overlays.framework = None)
+            .on_change(|s: &mut State, value| s.overlays.framework = Some(value));
+        });
+        row_of(b, "autosuggest", LABELS_COLUMN, |b| {
+            b.autosuggest("autosuggest", &o.city, CITIES.map(str::to_owned))
+                .placeholder("City")
+                .named("City")
+                .classes(tw().w_px(200.0))
+                .on_change(|s: &mut State, city| s.overlays.city = city);
+        });
+        row(b, "hover card", |b| {
+            b.hover_card("hover-card")
+                .trigger(tw().flex(), |t| {
+                    t.button("handle", "@nextjs")
+                        .variant(variant::GHOST)
+                        .on_click(|_: &mut State| {});
+                })
+                .content(|c| {
+                    profile(
+                        c,
+                        "@nextjs",
+                        "The React Framework – created and maintained by @vercel.",
+                        "December 2021",
+                    );
+                });
+        });
+        row(b, "toast", |b| {
+            b.button("toast", "Show toast")
+                .variant(variant::OUTLINE)
+                .on_click(|s: &mut State| {
+                    let id = s.overlays.next_notice();
+                    s.overlays.toast = Some(Notice::new(id, "Copied to the clipboard."));
+                });
+        });
+        row(b, "notice", |b| {
+            b.button("notice", "Post notice")
+                .variant(variant::OUTLINE)
+                .on_click(|s: &mut State| {
+                    let id = s.overlays.next_notice();
+                    s.overlays.notices.push(
+                        Notice::new(id, "Export failed.")
+                            .action("Copy details", NoticeAction::CopyDetails)
+                            .action("Open log", NoticeAction::OpenLog),
+                    );
+                });
+        });
+    });
+    dialog(s, o);
+    alert_dialog(s, o);
+    sheet(s, o);
+    command_palette(s, o);
+    notifications(s, o);
+}
+
+/// shadcn's popover demo's heading and description.
+fn popover(b: &mut B<'_, '_>) {
+    let trigger = b.id_of("popover");
+    b.overlay("popover-content")
+        .anchor(Anchor::Node(trigger))
+        .placement(Placement::below().gap(Distance::new(4.0)))
+        .named("Dimensions")
+        .on_dismiss(|s: &mut State| s.overlays.popover = false)
+        .popover(|s| {
+            s.text(tw().font_medium(), "Dimensions");
+            s.text(tw(), "Set the dimensions for the layer.");
+        });
+}
+
+/// The menu example's Actions, with no commands behind its items.
+fn dropdown_menu(b: &mut B<'_, '_>, o: &Overlays) {
+    let (snap, size) = (o.snap, o.size);
+    b.dropdown_menu("dropdown-menu", "Actions")
+        .variant(variant::OUTLINE)
+        .chevron()
+        .items(|m| {
+            m.item("copy", "Copy").on_click(|_: &mut State| {});
+            m.item("paste", "Paste")
+                .enablement(owned::Enablement::Disabled)
+                .on_click(|_: &mut State| {});
+            m.separator();
+            m.label("View");
+            m.checkbox_item("snap", "Snap to guides", Mark::from(snap))
+                .on_change(|s: &mut State, mark| s.overlays.snap = mark == Mark::On);
+            m.separator();
+            m.label("Size");
+            for (each, label) in MenuSize::ALL {
+                m.radio_item(("size", label), label, Mark::from(each == size))
+                    .on_click(move |s: &mut State| s.overlays.size = each);
+            }
+            m.separator();
+            m.submenu("arrange", "Arrange", |m| {
+                m.item("front", "Bring to front")
+                    .on_click(|_: &mut State| {});
+                m.item("back", "Send to back").on_click(|_: &mut State| {});
+            });
+            m.separator();
+            m.item("delete", "Delete")
+                .shortcut("Del")
+                .destructive()
+                .on_click(|_: &mut State| {});
+        });
+}
+
+/// A box that opens a context menu on a secondary click.
+///
+/// ```html
+/// <div class="flex h-16 w-full items-center justify-center rounded-md border">Right-click here</div>
+/// ```
+fn context_menu(b: &mut B<'_, '_>) {
+    let t = common::tokens(b.ctx());
+    b.div_id(
+        "context-menu",
+        tw().flex()
+            .h_px(64.0)
+            .w_full()
+            .items_center()
+            .justify_center()
+            .rounded_md()
+            .border(1.0)
+            .border_color(t.border),
+        |b| b.text(tw(), "Right-click here"),
+    )
+    .context_menu(|m| {
+        m.item("back", "Back").on_click(|_: &mut State| {});
+        m.item("forward", "Forward")
+            .enablement(owned::Enablement::Disabled)
+            .on_click(|_: &mut State| {});
+        m.item("reload", "Reload").on_click(|_: &mut State| {});
+        m.submenu("more", "More Tools", |m| {
+            m.item("save-page", "Save Page…")
+                .on_click(|_: &mut State| {});
+            m.item("developer", "Developer Tools")
+                .on_click(|_: &mut State| {});
+        });
+        m.separator();
+        m.item("delete", "Delete")
+            .destructive()
+            .on_click(|_: &mut State| {});
+    });
+}
+
+fn calendar() -> Icon {
+    Icon::new(egui::ImageSource::Bytes {
+        uri: "bytes://lucide-calendar.svg".into(),
+        bytes: br##"<svg color="#fff" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>"##
+            .as_slice()
+            .into(),
+    })
+}
+
+/// The hover card example's profile: an avatar, the handle, the bio and when
+/// they joined.
+fn profile(b: &mut B<'_, '_>, handle: &str, bio: &str, joined: &str) {
+    let t = common::tokens(b.ctx());
+    let initial = handle
+        .chars()
+        .nth(1)
+        .map(|c| c.to_uppercase().to_string())
+        .unwrap_or_default();
+    b.div(tw().flex().gap(4.0), |b| {
+        b.div(
+            tw().size_px(40.0)
+                .rounded_full()
+                .bg(t.muted)
+                .flex()
+                .items_center()
+                .justify_center()
+                .shrink_0(),
+            |b| b.text(tw().font_semibold(), initial),
+        );
+        b.div(tw().flex().flex_col().gap(1.0), |b| {
+            b.text(
+                tw().font_semibold().role(common::sized(14.0)),
+                handle.to_owned(),
+            );
+            b.text(tw().role(common::sized(14.0)), bio.to_owned());
+            b.div(tw().flex().items_center().pt(2.0).gap(2.0), |b| {
+                b.glyph(tw().size_px(16.0).text(t.muted_foreground), calendar());
+                b.text(
+                    tw().text(t.muted_foreground).role(common::sized(12.0)),
+                    format!("Joined {joined}"),
+                );
+            });
+        });
+    });
+}
+
+/// The dialog example's profile editor, without its nested role picker.
+fn dialog(b: &mut B<'_, '_>, o: &Overlays) {
+    let name = o.name.clone();
+    b.overlay("dialog-content")
+        .modal(Modal::Center)
+        .shown(o.dialog)
+        .on_dismiss(|s: &mut State| s.overlays.dialog = Shown::Closed)
+        .dialog(
+            Dialog::new("Edit profile")
+                .description("Make changes to your profile here. Click save when you're done."),
+            |d| {
+                d.body(|s| {
+                    s.div(tw().flex().flex_col().gap(2.0), |s| {
+                        s.text(tw().role(common::sized(14.0)).font_medium(), "Name");
+                        common::text_box(
+                            s,
+                            "name",
+                            ("Name", Role::TextInput),
+                            (Field::singleline(&name).hint("Your name"), None),
+                            |s: &mut State| &mut s.overlays.name,
+                        );
+                    });
+                });
+                d.footer(|f| {
+                    f.cancel("Cancel", |button| button.add())
+                        .default("Save changes", |button| {
+                            button.on_click(|s: &mut State| s.overlays.dialog = Shown::Closed);
+                        })
+                });
+            },
+        );
+}
+
+fn alert_dialog(b: &mut B<'_, '_>, o: &Overlays) {
+    b.overlay("alert-dialog-content")
+        .modal(Modal::Center)
+        .shown(o.alert_dialog)
+        .on_dismiss(|s: &mut State| s.overlays.alert_dialog = Shown::Closed)
+        .alert_dialog(
+            Dialog::new("Are you absolutely sure?")
+                .description(
+                    "This action cannot be undone. This will permanently delete your profile.",
+                )
+                .classes(tw().max_w_px(448.0)),
+            |d| {
+                d.footer(|f| {
+                    f.cancel("Cancel", |button| button.add())
+                        .default("Continue", |button| {
+                            button
+                                .variant(variant::DESTRUCTIVE)
+                                .on_click(|s: &mut State| {
+                                    s.overlays.alert_dialog = Shown::Closed;
+                                });
+                        })
+                });
+            },
+        );
+}
+
+fn sheet(b: &mut B<'_, '_>, o: &Overlays) {
+    b.overlay("sheet-content")
+        .modal(Modal::Edge(Side::Right))
+        .shown(o.sheet)
+        .on_dismiss(|s: &mut State| s.overlays.sheet = Shown::Closed)
+        .dialog(
+            Dialog::new("Settings").description(
+                "Adjust how the app behaves. Esc or a click outside closes the sheet.",
+            ),
+            |d| {
+                d.footer(|f| f.cancel("Close", |button| button.add()));
+            },
+        );
+}
+
+fn command_palette(b: &mut B<'_, '_>, o: &Overlays) {
+    b.command_dialog(
+        "command-palette-content",
+        Open::from(o.palette),
+        |s: &mut State| s.overlays.palette = false,
+    )
+    .placeholder("Type a command or search…")
+    .named("Command palette")
+    .items(|items| {
+        items.group("Pages", |items| {
+            for (title, tags) in PAGES {
+                items
+                    .item(title, title)
+                    .keywords(tags.iter().copied())
+                    .on_pick(|_: &mut State| {});
+            }
+        });
+    });
+}
+
+fn notifications(b: &mut B<'_, '_>, o: &Overlays) {
+    b.notifications("toast-stack", o.toast.as_slice())
+        .at(ScreenAnchor::BottomCenter, Distance::new(24.0))
+        .lifetime(Lifetime::Dwell(Duration::from_millis(4000)))
+        .on_dismiss(|s: &mut State, _, _| s.overlays.toast = None)
+        .add();
+    b.notifications("notice-stack", &o.notices)
+        .at(ScreenAnchor::TopRight, Distance::new(24.0))
+        .on_action(|_: &mut State, _, _| {})
+        .on_dismiss(|s: &mut State, id, _| s.overlays.notices.retain(|notice| notice.id != id))
+        .add();
+}
+
+/// What the data section's splitter holds.
+pub struct Data {
+    pub pane: PaneSize,
+}
+
+impl Default for Data {
+    fn default() -> Self {
+        Self {
+            pane: PaneSize::new(140.0),
+        }
+    }
+}
+
+/// The first of the table example's invoices.
+const INVOICES: [(&str, &str, &str, &str); 3] = [
+    ("INV-001", "Paid", "Credit card", "$250.00"),
+    ("INV-002", "Pending", "PayPal", "$150.00"),
+    ("INV-003", "Unpaid", "Bank transfer", "$350.00"),
+];
+
+const MARKDOWN: &str =
+    "A paragraph with **strong**, *emphasis* and `inline code`.\n\n- A bullet\n- Another";
+
+/// A table, separators, a splitter between two panes, Markdown and key
+/// chips.
+fn data_section(s: &mut S<'_, '_>, state: &State) {
+    let pane = state.data.pane;
+    rows(s, |b| {
+        row_of(b, "table", LABELS_COLUMN, |b| {
+            b.table("table")
+                .named("Invoices")
+                .columns([
+                    Column::new(Track::auto()),
+                    Column::new(Track::auto()),
+                    Column::new(Track::fr(1.0)),
+                    Column::new(Track::auto()).align(Align::End),
+                ])
+                .header(|h| {
+                    for heading in ["Invoice", "Status", "Method", "Amount"] {
+                        h.cell_text(heading);
+                    }
+                })
+                .rows(
+                    &INVOICES,
+                    |(id, ..)| *id,
+                    |row, (id, status, method, amount)| {
+                        row.cell(|b| b.text(tw().font_medium(), *id));
+                        row.cell_text(*status);
+                        row.cell_text(*method);
+                        row.cell_text(*amount);
+                    },
+                )
+                .add();
+        });
+        row_of(b, "separator", LABELS_COLUMN, |b| {
+            b.div_id("separator", tw().flex().flex_col().gap(2.0).w_full(), |b| {
+                b.text(tw(), "Radix Primitives");
+                b.separator(Orientation::Horizontal);
+                b.div(tw().flex().h_px(20.0).items_center().gap(4.0), |b| {
+                    b.text(tw(), "Blog");
+                    b.separator(Orientation::Vertical);
+                    b.text(tw(), "Docs");
+                    b.separator(Orientation::Vertical);
+                    b.text(tw(), "Source");
+                });
+            });
+        });
+        row_of(b, "splitter", LABELS_COLUMN, |b| {
+            let t = common::tokens(b.ctx());
+            b.div(
+                tw().flex()
+                    .h_px(80.0)
+                    .w_full()
+                    .rounded_md()
+                    .border(1.0)
+                    .border_color(t.border)
+                    .overflow_hidden(),
+                |b| {
+                    b.div(
+                        tw().p(2.0)
+                            .w_px(pane.into())
+                            .min_w_0()
+                            .overflow_hidden()
+                            .bg(t.muted),
+                        |b| b.text(tw(), "One"),
+                    );
+                    b.splitter("splitter")
+                        .before(pane)
+                        .range(80.0..=280.0)
+                        .reset_to(140.0)
+                        .named("Pane")
+                        .on_resize(|s: &mut State, size| s.data.pane = size);
+                    b.div(tw().p(2.0).flex_1().min_w_0(), |b| b.text(tw(), "Two"));
+                },
+            );
+        });
+        row_of(b, "markdown", LABELS_COLUMN, |b| {
+            b.div(tw().w_full(), |b| b.markdown("markdown", MARKDOWN).add());
+        });
+        row(b, "kbd", |b| {
+            b.div_id("kbd", tw().flex().items_center().gap(1.0), |b| {
+                b.kbd("Ctrl");
+                b.kbd("K");
+            });
+        });
+    });
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Compute {
+    Kubernetes,
+    Machine,
+    Bare,
+}
+
+/// What the forms section's controls hold.
+pub struct Forms {
+    pub gain: f64,
+    pub mute: bool,
+    pub query: String,
+    pub compute: Compute,
+    pub backups: bool,
+    pub shared: bool,
+}
+
+impl Default for Forms {
+    fn default() -> Self {
+        Self {
+            gain: 60.0,
+            mute: false,
+            query: String::new(),
+            compute: Compute::Kubernetes,
+            backups: false,
+            shared: true,
+        }
+    }
+}
+
+/// A form section of labelled rows, fields with icons and the choice cards.
+fn forms_section(s: &mut S<'_, '_>, state: &State) {
+    let f = &state.forms;
+    rows(s, |b| {
+        row_of(b, "form section", LABELS_COLUMN, |b| {
+            b.div(tw().w_full(), |b| {
+                b.form_section("form-section")
+                    .title("Audio")
+                    .divided()
+                    .children(|b| {
+                        b.labeled("Gain", |b| {
+                            b.div(tw().w_px(120.0), |b| {
+                                b.slider("gain", f.gain, 0.0..=100.0)
+                                    .named("Gain")
+                                    .on_change(|s: &mut State, v| s.forms.gain = v);
+                            });
+                        });
+                        b.labeled("Mute", |b| {
+                            b.switch_unlabelled("mute", f.mute)
+                                .named("Mute")
+                                .on_change(|s: &mut State, on| s.forms.mute = on);
+                        });
+                        b.labeled_text("Latency", "5.3 ms");
+                    });
+            });
+        });
+        row(b, "field, leading icon", |b| {
+            b.text_field("field-leading", f.query.clone())
+                .named("Search")
+                .hint("Search")
+                .classes(tw().w_full())
+                .leading(Icon::new(icons::SEARCH))
+                .on_change(|s: &mut State, query| s.forms.query = query);
+        });
+        row(b, "field, trailing icon", |b| {
+            b.text_field("field-trailing", "lucide")
+                .named("Clearable")
+                .classes(tw().w_full())
+                .trailing(Icon::new(icons::CLOSE))
+                .on_change(|_: &mut State, _| {});
+        });
+        row_of(b, "radio cards", LABELS_COLUMN, |b| {
+            b.radio_group(
+                "radio-cards",
+                f.compute,
+                [
+                    Choice::new(Compute::Kubernetes, "Kubernetes")
+                        .description("Run GPU workloads on a K8s configured cluster."),
+                    Choice::new(Compute::Machine, "Virtual Machine")
+                        .description("Access a VM configured cluster to run workloads."),
+                    Choice::new(Compute::Bare, "Bare metal")
+                        .description("Not available in this region.")
+                        .enablement(owned::Enablement::Disabled),
+                ],
+            )
+            .cards()
+            .classes(tw().w_full())
+            .on_change(|s: &mut State, compute| s.forms.compute = compute);
+        });
+        row_of(b, "checkbox card", LABELS_COLUMN, |b| {
+            b.checkbox("checkbox-card", "Nightly backups", f.backups)
+                .card()
+                .description("Keep a snapshot of every volume for seven days.")
+                .classes(tw().w_full())
+                .on_change(|s: &mut State, backups| s.forms.backups = backups);
+        });
+        row_of(b, "switch card", LABELS_COLUMN, |b| {
+            b.switch("switch-card", "Share across devices", f.shared)
+                .card()
+                .description(
+                    "Focus is shared across devices, and turns off when you leave the app.",
+                )
+                .classes(tw().w_full())
+                .on_change(|s: &mut State, shared| s.forms.shared = shared);
+        });
+    });
+}
 
 /// The text style the gallery's layout starts from.
 pub fn base_text() -> TextStyle {

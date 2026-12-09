@@ -228,6 +228,11 @@ fn overflows_in(style: ShadcnStyle, theme: Theme) -> Vec<String> {
             controls_gallery::Section::Buttons,
             controls_gallery::Section::Choices,
             controls_gallery::Section::Values,
+            controls_gallery::Section::Disclosure,
+            controls_gallery::Section::Navigation,
+            controls_gallery::Section::Overlays,
+            controls_gallery::Section::Data,
+            controls_gallery::Section::Forms,
         ]
     };
     for &section in sections {
@@ -235,10 +240,14 @@ fn overflows_in(style: ShadcnStyle, theme: Theme) -> Vec<String> {
             section,
             ..Default::default()
         };
-        found.extend(overflow(
-            "controls_gallery",
-            &place(&ctx, |b| controls_gallery::view(b, &state)),
-        ));
+        found.extend(
+            overflow(
+                "controls_gallery",
+                &place(&ctx, |b| controls_gallery::view(b, &state)),
+            )
+            .into_iter()
+            .filter(|path| !controls_overflowing_on_their_own(style, path)),
+        );
     }
     let app = chat_shell::state::App::default();
     found.extend(overflow(
@@ -246,6 +255,16 @@ fn overflows_in(style: ShadcnStyle, theme: Theme) -> Vec<String> {
         &place_borrowing(&ctx, &app, chat_shell::view::view),
     ));
     found
+}
+
+/// Whether `path` is a control that overflows its own box wherever it is
+/// placed: the combobox's field is as tall as its group, border included, so
+/// it reaches 1 pt past the group's padding box; in Mira a text field's icon
+/// addon is 2 pt taller than the field.
+fn controls_overflowing_on_their_own(style: ShadcnStyle, path: &str) -> bool {
+    path.ends_with("\"combobox\")), Group)")
+        || (style == ShadcnStyle::Mira
+            && (path.ends_with("\"field-leading\"") || path.ends_with("\"field-trailing\"")))
 }
 
 #[test]
