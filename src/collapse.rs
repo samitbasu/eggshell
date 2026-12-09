@@ -25,7 +25,7 @@ use crate::tw::{Easing, Progress, Tw, tw};
 /// How long a region takes to open or close unless it says otherwise, and
 /// along which curve: shadcn's accordion.
 pub(crate) const DURATION: Duration = Duration::from_millis(200);
-pub(crate) const EASING: Easing = Easing::Out;
+pub(crate) const EASING: Easing = Easing::Accordion;
 
 /// The dimension that opens and closes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

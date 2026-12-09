@@ -1,6 +1,6 @@
 //! How section headers and disclosure buttons look.
 
-use crate::{Angle, Icon, TurningIcon, icons};
+use crate::{Angle, Icon, SwappingIcon, TurningIcon, icons};
 
 /// TODO(prose): the look of [`section`](super::SectionExt::section) headers
 /// and [`disclosure`](super::Ext::disclosure) buttons, one
@@ -20,7 +20,7 @@ use crate::{Angle, Icon, TurningIcon, icons};
 #[non_exhaustive]
 pub struct Style {
     /// A section header's chevron.
-    pub section: TurningIcon,
+    pub section: SwappingIcon,
     /// A disclosure button's chevron.
     pub tree: TurningIcon,
     /// How far a section's chevron sits below the top of its header's
@@ -40,11 +40,15 @@ pub struct HeaderStyle {
 
 impl Style {
     /// TODO(prose): headers in the style's text, medium, with a muted
-    /// `chevron-down` that turns over trailing a section's title and a
+    /// `chevron-down` trailing a section's title that is `chevron-up` while
+    /// the section is open, and a
     /// `chevron-right` that turns down in a disclosure button.
     pub(crate) fn shadcn() -> Self {
         Self {
-            section: TurningIcon::new(Icon::new(icons::CHEVRON_DOWN), Angle::degrees(180.0)),
+            section: SwappingIcon::new(
+                Icon::new(icons::CHEVRON_DOWN),
+                Icon::new(icons::CHEVRON_UP),
+            ),
             tree: TurningIcon::new(Icon::new(icons::CHEVRON_RIGHT), Angle::degrees(90.0)),
             nudge: 2.0,
             header: HeaderStyle { gap: 16.0 },

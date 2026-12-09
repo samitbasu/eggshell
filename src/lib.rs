@@ -454,7 +454,7 @@ pub use mount::MountChain;
 pub use overlay::{Boundary, Distance, InsetBoundary};
 pub use overlay_input::Blur;
 pub use pipeline::{Built, LayoutState, NodeKind, Placed, PlacedNode, SharedStyle};
-pub use prim::{Icon, TurningIcon};
+pub use prim::{Icon, SwappingIcon, TurningIcon};
 pub use region::RegionInfo;
 pub(crate) use report::report;
 pub use report::{Problem, Report};

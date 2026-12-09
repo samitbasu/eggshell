@@ -18,6 +18,10 @@ pub enum Easing {
     InOut,
     /// `animate-pulse`'s: `cubic-bezier(0.4, 0, 0.6, 1)`.
     Pulse,
+    /// `animate-accordion-down` and `-up`'s (tw-animate-css): CSS's own
+    /// `ease-out` keyword, `cubic-bezier(0, 0, 0.58, 1)`, not Tailwind's
+    /// `ease-out` class.
+    Accordion,
     /// What `transition` uses without an `ease-*` class: Tailwind's default
     /// `cubic-bezier(0.4, 0, 0.2, 1)`.
     #[default]
@@ -91,6 +95,7 @@ impl Easing {
             Self::Out => bezier(0.0, 0.0, 0.2, 1.0),
             Self::InOut | Self::Default => bezier(0.4, 0.0, 0.2, 1.0),
             Self::Pulse => bezier(0.4, 0.0, 0.6, 1.0),
+            Self::Accordion => bezier(0.0, 0.0, 0.58, 1.0),
         }
     }
 
@@ -107,12 +112,13 @@ impl Easing {
 mod tests {
     use super::*;
 
-    const ALL: [Easing; 6] = [
+    const ALL: [Easing; 7] = [
         Easing::Linear,
         Easing::In,
         Easing::Out,
         Easing::InOut,
         Easing::Pulse,
+        Easing::Accordion,
         Easing::Default,
     ];
 
@@ -150,6 +156,7 @@ mod tests {
             (Easing::InOut, [0.2366, 0.7756, 0.9594]),
             (Easing::In, [0.0986, 0.3248, 0.6301]),
             (Easing::Out, [0.5776, 0.8392, 0.9642]),
+            (Easing::Accordion, [0.3781, 0.6846, 0.9065]),
         ];
         for (easing, expected) in cases {
             for (p, want) in [0.25, 0.5, 0.75].into_iter().zip(expected) {
