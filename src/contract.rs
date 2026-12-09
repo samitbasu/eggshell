@@ -681,27 +681,17 @@ pub struct SelectStyle {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct MenuStyle {
-    // #497 stage 5: read only by the command list.
-    /// Padding between the box and its items.
-    pub padding: f32,
     /// The gap between a trigger and its dropdown menu or select list.
     pub offset: Distance,
     // #497 stage 5: read only by the command list.
     /// Left-right and top-bottom padding of an item.
     pub item_padding: Vec2,
     // #497 stage 5: read only by the command list.
-    /// Space between the parts of an item: its indicator, label and shortcut.
-    pub item_gap: f32,
-    // #497 stage 5: read only by the command list.
     /// The text role of items and headings, or `None` for [`Style::text`].
     pub text: Option<TextSpec>,
     // #497 stage 5: read only by the command list.
     /// The text role of a shortcut.
     pub shortcut_text: TextSpec,
-    // #497 stage 5: read only by the command list.
-    /// Side of the square an item keeps for its check or radio mark, and of
-    /// the submenu chevron.
-    pub indicator: f32,
 }
 
 /// A tooltip's arrow: a square turned 45 degrees, filled like the box, half
@@ -860,9 +850,6 @@ pub struct InputStyle {
     pub sizes: Keyed<Size, InputMetrics>,
     /// The colour of hint text, or `None` for egui's grey-out of the text.
     pub hint: Option<Color32>,
-    // #497 stage 5: read only by the command list.
-    /// The colour of a leading or trailing icon.
-    pub icon: Color32,
 }
 
 /// Selected text, as a browser draws it: one look while the window has the
@@ -1205,7 +1192,7 @@ impl<T> Themed<T> {
 ))]
 pub(crate) struct Base<'a> {
     pub tokens: &'a Tokens,
-    #[cfg(any(feature = "badge", feature = "notify"))]
+    #[cfg(feature = "notify")]
     pub text: &'a TextSpec,
     #[cfg(any(feature = "hover-card", feature = "notify"))]
     pub menu: &'a MenuStyle,
@@ -1469,7 +1456,6 @@ impl Style {
                     .with(size::XS, field_at(xs_text)),
                 // input.tsx: `placeholder:text-muted-foreground`.
                 hint: Some(t.muted_foreground),
-                icon: t.muted_foreground,
             }
         };
         // shadcn's `animate-in` (150 ms) for popovers, dropdown menus and
@@ -1510,13 +1496,10 @@ impl Style {
             chevron: 16.0,
             chevron_opacity: Opacity::new(0.5),
         };
-        // shadcn's DropdownMenu: `p-1`, items `px-2 py-1.5 gap-2`, a 16 pt
-        // check and chevron, and a `text-xs` shortcut. The look is the
-        // generated sheet's.
+        // shadcn's DropdownMenu: items `px-2 py-1.5` and a `text-xs`
+        // shortcut. The look is the generated sheet's.
         let menu = MenuStyle {
-            padding: t.points(t.popup_padding),
             item_padding: t.points_vec(t.item_padding),
-            item_gap: t.points(t.item_padding.x),
             offset: Distance::new(4.0),
             text: None,
             shortcut_text: TextSpec {
@@ -1525,7 +1508,6 @@ impl Style {
                 family: FontFamily::Proportional,
                 weight: Weight::Normal,
             },
-            indicator: 16.0,
         };
         // shadcn's typography: a link is `font-medium text-primary underline`,
         // inline code `rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm`.
@@ -1550,7 +1532,7 @@ impl Style {
         ))]
         let base = Base {
             tokens: t,
-            #[cfg(any(feature = "badge", feature = "notify"))]
+            #[cfg(feature = "notify")]
             text: &text,
             #[cfg(any(feature = "hover-card", feature = "notify"))]
             menu: &menu,
@@ -1701,9 +1683,6 @@ impl Style {
     /// and theme, eggshell's own rules around them, the recorded exceptions
     /// over them, and the tokens' refinements over all of those.
     fn write_look(&mut self) {
-        if self.tokens.theme == Theme::Dark {
-            crate::owned::field::write_dark_card_label(&mut self.sheet);
-        }
         crate::owned::table::write_group_band(&mut self.sheet);
         crate::sheets::write(&mut self.sheet, self.tokens.style, self.tokens.theme);
         crate::owned::input::write_field_sizes(&mut self.sheet);

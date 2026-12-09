@@ -149,7 +149,6 @@ fn badges(b: &mut Builder<'_, '_, App>, _: &App) {
 fn each_badge_variant_draws_its_styles_rest_colours() {
     let d = harness(badges, App::default());
     let style = d.shell().style().badge.clone();
-    assert_eq!(style.height, 20.0, "precondition: the preset's style, h-5");
     for variant in VARIANTS {
         assert!(
             style.variants.keys().any(|key| key == variant),
@@ -157,7 +156,7 @@ fn each_badge_variant_draws_its_styles_rest_colours() {
         );
         let rest = style.variants.get(variant).paint.states.rest;
         let badge = d.rect(Target::suffix(&format!("/{variant:?}")));
-        assert_eq!(badge.height(), style.height, "{variant}");
+        assert_eq!(badge.height(), 20.0, "h-5: {variant}");
         let drawn = box_at(&d, badge);
         assert_eq!(drawn.fill, rest.fill, "{variant}");
         assert_eq!(drawn.stroke.color, rest.border, "{variant}");

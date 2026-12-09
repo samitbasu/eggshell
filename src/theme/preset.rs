@@ -1,7 +1,7 @@
 use crate::contract;
 #[cfg(feature = "badge")]
 use crate::contract::{Colors, Focus, Keyed, Look as BoxLook, States};
-#[cfg(any(feature = "badge", feature = "form", feature = "notify"))]
+#[cfg(feature = "notify")]
 use crate::{TextSpec, Weight};
 #[cfg(any(feature = "badge", feature = "notify"))]
 use egui::Color32;
@@ -225,7 +225,6 @@ impl Shadcn {
     ///     .style()
     ///     .badge;
     /// assert_eq!(badge.variants.default_key(), variant::PRIMARY);
-    /// assert_eq!(badge.height, 20.0);
     /// ```
     #[cfg(feature = "badge")]
     pub(crate) fn badge(t: &Tokens, style: &contract::Base<'_>) -> crate::owned::badge::Style {
@@ -294,32 +293,6 @@ impl Shadcn {
                 },
             ),
         );
-        badge.height = 20.0;
-        badge.padding_x = 8.0;
-        badge.gap = 4.0;
-        badge.radius = match t.style {
-            #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => u8::MAX,
-            #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => u8::MAX,
-            #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => u8::MAX,
-            #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => 0,
-            #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => u8::MAX,
-            #[cfg(feature = "style-luma")]
-            ShadcnStyle::Luma => contract::corner(t.radius.xl3()),
-            #[cfg(feature = "style-sera")]
-            ShadcnStyle::Sera => 0,
-            #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => contract::corner(t.radius.xl2()),
-        };
-        badge.text = TextSpec {
-            size: 12.0,
-            line_height: 16.0,
-            ..t.text_role_at(Weight::Medium)
-        };
         badge.transition = Duration::from_millis(150);
         badge
     }

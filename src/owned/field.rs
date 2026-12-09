@@ -224,14 +224,3 @@ fn switch_scale(size: Size) -> f32 {
 pub(crate) fn switch_track(k: &Tokens, size: Size) -> egui::Vec2 {
     k.switch_track * switch_scale(size)
 }
-
-/// field.tsx, a choice card's label in the dark theme:
-/// `dark:has-data-checked:bg-primary/10 dark:has-data-checked:border-primary/20`.
-pub(crate) fn write_dark_card_label(sheet: &mut Sheet) {
-    sheet.rule(Part::Label, |t| {
-        t.has(Match::aria(Aria::Checked), |b| {
-            b.bg(k::primary.gamma_multiply(0.1))
-                .border_color(k::primary.gamma_multiply(0.2))
-        })
-    });
-}

@@ -97,13 +97,6 @@ const CLEAR: &str = r#"/"Page"/"sized"/"clear""#;
 const BOTH: &str = r#"/"Page"/"sized"/"both""#;
 const CUSTOM: &str = r#"/"Page"/"custom""#;
 
-fn input() -> eggshell_ui::contract::InputStyle {
-    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-        .style()
-        .input
-        .clone()
-}
-
 /// The space between the border and an icon, and between the icon and the
 /// text: shadcn's at the default size (`pl-2` on the addon, `pl-1.5` on the
 /// control, style-vega.css:1406 and 1398), the size's metrics at the others
@@ -281,7 +274,7 @@ fn a_field_may_have_both_icons() {
 fn the_icons_are_drawn_in_the_styles_icon_colour() {
     let d = driver(Size::DEFAULT);
     let boxed = d.rect(Target::suffix(SEARCH));
-    let icon = input().icon;
+    let icon = d.shell().style().tokens.muted_foreground;
     let tinted = support::textured(&d).into_iter().any(|mesh| {
         boxed.contains_rect(mesh.calc_bounds())
             && mesh.vertices.iter().all(|vertex| vertex.color == icon)

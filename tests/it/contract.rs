@@ -197,7 +197,6 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
         eggshell_ui::contract::InputMetrics { text: None },
     );
     input.hint = Some(c(99));
-    input.icon = c(55);
     style.input = input;
     style
         .sheet

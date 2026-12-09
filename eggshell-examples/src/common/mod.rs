@@ -719,7 +719,7 @@ pub fn popup_box<S>(b: &Builder<'_, '_, S>) -> Tw {
         .border(1.0)
         .border_color(k.border)
         .rounded_px(menu_radius(b, menu::Part::Content, &[]))
-        .p_px(style.menu.padding)
+        .p_px(k.points(k.popup_padding))
         .text(k.popover_foreground)
         .shadow(k.shadow_md)
 }
