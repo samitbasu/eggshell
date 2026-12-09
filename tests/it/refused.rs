@@ -293,8 +293,8 @@ mod choices {
         d.click(Target::suffix("/\"group\"/1"));
         d.frames(2);
         assert!(d.app().picked.is_empty());
-        assert!(disabled(&d, "Alpha") && disabled(&d, "Beta"));
-        assert_eq!(description(&d, "Alpha").as_deref(), Some("Locked"));
+        assert!(disabled(&d, "Group, Alpha") && disabled(&d, "Group, Beta"));
+        assert_eq!(description(&d, "Group, Alpha").as_deref(), Some("Locked"));
     }
 
     #[test]

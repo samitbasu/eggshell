@@ -157,10 +157,7 @@ fn a_cut_title_shows_its_whole_text_in_a_tooltip_and_one_that_fits_does_not() {
         [true, false],
         "the tooltip draws the whole title over the cut one"
     );
-    assert!(
-        d.harness().get_all_by_label(CUT).next().is_some(),
-        "the whole title is in the tree"
-    );
+    d.harness().get_by_role_and_label(Role::Status, CUT);
 }
 
 fn announced(b: &mut Builder<'_, '_, App>, _: &App) {
@@ -184,14 +181,16 @@ fn announced(b: &mut Builder<'_, '_, App>, _: &App) {
 fn announce_sets_the_role_and_the_live_region() {
     let d = harness(announced);
     let h = d.harness();
-    let status = h.get_by_role(Role::Status);
+    let status = h.get_by_role_and_label(Role::Status, "Polite");
     assert_eq!(status.accesskit_node().data().live(), Some(Live::Polite));
+    assert_eq!(status.accesskit_node().description(), None);
+    let saved = h.get_by(support::text("Saved."));
     assert_eq!(
-        status.accesskit_node().description().as_deref(),
-        Some("Saved."),
-        "the description is the node's accessible description"
+        support::container_of(saved.accesskit_node()),
+        Some((Role::Status, Some("Polite".to_owned()))),
+        "the description is text in the live region, read as it changes"
     );
-    let alert = h.get_by_role(Role::Alert);
+    let alert = h.get_by_role_and_label(Role::Alert, "Assertive");
     assert_eq!(alert.accesskit_node().data().live(), Some(Live::Assertive));
     let group = h.get_by_role_and_label(Role::Group, "Heads up");
     assert_eq!(group.accesskit_node().data().live(), None);

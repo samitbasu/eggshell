@@ -216,14 +216,14 @@ fn every_control_takes_the_invalid_border_and_only_when_invalid() {
 #[test]
 fn every_control_tells_assistive_technology_it_is_invalid() {
     let d = harness(Theme::Light);
+    let named = |key: &str, name: &str| match name {
+        "free" => format!("{key} plan, {key} free"),
+        _ => format!("{key} {name}"),
+    };
     for name in ["age", "role", "terms", "free", "news", "fruit"] {
+        assert_eq!(invalid_said(&d, &named("ok", name)), (None, None), "{name}");
         assert_eq!(
-            invalid_said(&d, &format!("ok {name}")),
-            (None, None),
-            "{name}"
-        );
-        assert_eq!(
-            invalid_said(&d, &format!("bad {name}")),
+            invalid_said(&d, &named("bad", name)),
             (Some(Invalid::True), Some("Required".into())),
             "{name}"
         );

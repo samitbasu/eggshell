@@ -183,11 +183,11 @@ pub struct ListChain<'a, 'f, A, R: Clone> {
     row_part: Option<RowPart<'f, A, R>>,
     on_activate: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
+    row_group: Option<RowGroup<R>>,
     keys: Keys,
     first: FirstRow,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
-    mark: Option<RowMark<R>>,
 }
 
 impl<'a, 'f, A, R: Clone> ListChain<'a, 'f, A, R> {
@@ -206,19 +206,39 @@ type Activate<A, R> = std::rc::Rc<dyn Fn(&mut A, R)>;
 type RowPart<'f, A, R> = Box<dyn FnMut(&mut Builder<'_, 'f, A>, R) -> Tw + 'f>;
 type RowEnablement<R> = std::rc::Rc<dyn Fn(R) -> Enablement>;
 type RowKinds<R> = std::rc::Rc<dyn Fn(R) -> RowKind>;
+type RowGroup<R> = std::rc::Rc<dyn Fn(R) -> Option<crate::members::VirtualGroup>>;
 
-/// TODO(prose): what a row of a listbox is: one of its options, or a heading
-/// over the options after it, which is not an option: it is not announced as
-/// one or counted among them, and the keys, the pointer and activation pass
-/// it by.
+/// TODO(prose): what a row of a listbox is: one of its options, a setting
+/// or a choice it runs, or a heading over the rows after it, which is not an
+/// option: it is not announced as one or counted among them, and the keys,
+/// the pointer and activation pass it by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RowKind {
     /// TODO(prose): an option.
     Option,
+    /// TODO(prose): a setting that is on or off, as a palette's "Show grid":
+    /// announced as a checkbox, checked or not. Not a menu checkbox item:
+    /// macOS reads a menu item's checked state only from a mark character,
+    /// which AccessKit does not set, and a checked option by its state alone.
+    Check(Mark),
+    /// TODO(prose): one choice among several: announced as a radio button,
+    /// for the same reason.
+    Radio(Mark),
     /// TODO(prose): a heading.
     Heading,
 }
-type RowMark<R> = std::rc::Rc<dyn Fn(R) -> Option<Mark>>;
+
+impl RowKind {
+    /// The role a row of this kind is announced in, and the mark it says.
+    fn announced(self) -> (Role, Option<Mark>) {
+        match self {
+            Self::Option => (Role::ListBoxOption, None),
+            Self::Check(mark) => (Role::CheckBox, Some(mark)),
+            Self::Radio(mark) => (Role::RadioButton, Some(mark)),
+            Self::Heading => (Role::Heading, None),
+        }
+    }
+}
 
 /// Whether a listbox highlights its first row as its rows change.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -240,11 +260,11 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             row_part: None,
             on_activate: None,
             row_name: None,
+            row_group: None,
             keys: Keys::Own,
             first: FirstRow::Left,
             enablement: None,
             kinds: None,
-            mark: None,
         }
     }
 
@@ -291,12 +311,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         self
     }
 
-    /// TODO(prose): the check of each row of a listbox that has one, announced as checked or not: a chosen option, a setting that is on.
-    pub fn row_mark(mut self, mark: impl Fn(R) -> Option<Mark> + 'static) -> Self {
-        self.mark = Some(std::rc::Rc::new(mark));
-        self
-    }
-
     /// TODO(prose): [`ListNav::Listbox`] makes the list one Tab stop with a virtual highlight moved by the arrow, Home, End and Page keys; [`ListNav::None`] is the default.
     pub fn nav(mut self, nav: ListNav) -> Self {
         self.nav = nav;
@@ -312,6 +326,17 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     /// TODO(prose): the accessible name `name` gives each row of a listbox.
     pub fn row_name(mut self, name: impl Fn(R) -> String + 'static) -> Self {
         self.row_name = Some(std::rc::Rc::new(name));
+        self
+    }
+
+    /// The group, if any, each row of a listbox is in for assistive
+    /// technology: a run of options under a heading.
+    #[cfg(feature = "command")]
+    pub(crate) fn row_group(
+        mut self,
+        group: impl Fn(R) -> Option<crate::members::VirtualGroup> + 'static,
+    ) -> Self {
+        self.row_group = Some(std::rc::Rc::new(group));
         self
     }
 
@@ -422,11 +447,11 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             row_part,
             on_activate,
             row_name,
+            row_group,
             keys,
             first,
             enablement,
             kinds,
-            mark,
         } = self;
         let listbox = (nav == ListNav::Listbox).then_some(keys);
         let scroll = match listbox {
@@ -463,10 +488,10 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             kept: kept.clone(),
             on_activate,
             row_name,
+            row_group,
             keys,
             enablement: enablement.clone(),
             kinds: kinds.clone(),
-            mark,
         });
         if first == FirstRow::Highlighted
             && let Some(keys) = listbox
@@ -686,13 +711,17 @@ pub(crate) struct Listbox<A, R> {
     kept: Handle,
     on_activate: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
+    row_group: Option<RowGroup<R>>,
     keys: Keys,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
-    mark: Option<RowMark<R>>,
 }
 
 impl<A, R: Copy> Listbox<A, R> {
+    fn group(&self, row: R) -> Option<crate::members::VirtualGroup> {
+        self.row_group.as_ref().and_then(|group| group(row))
+    }
+
     fn enablement(&self, row: R) -> Enablement {
         self.enablement
             .as_ref()
@@ -713,7 +742,7 @@ fn selectable<R: Copy>(
     kinds: Option<&dyn Fn(R) -> RowKind>,
     row: R,
 ) -> bool {
-    kinds.is_none_or(|kind| kind(row) == RowKind::Option)
+    kinds.is_none_or(|kind| kind(row) != RowKind::Heading)
         && enablement.is_none_or(|of| of(row) == Enablement::Enabled)
 }
 
@@ -795,6 +824,10 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
                 Some(name) => handle.named(name(row)),
                 None => handle,
             };
+            let handle = match listbox.group(row) {
+                Some(group) => handle.in_virtual_group(group),
+                None => handle,
+            };
             let handle = handle.draw(move |_, ui| {
                 if ui.node_response().clicked() {
                     keep_focus(ui, &kept, list, keys);
@@ -804,27 +837,29 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
         }
         let on_activate = listbox.on_activate.clone();
         let enablement = listbox.enablement(row);
-        let mark = listbox.mark.as_ref().and_then(|mark| mark(row));
+        let (role, mark) = listbox.kind(row).announced();
         let handle = b
             .div_id(row, classes.sense_click().group().focusable_none(), |s| {
                 item(s, row)
             })
-            .role(Role::ListBoxOption);
+            .role(role)
+            .nav_item();
         let handle = match &listbox.row_name {
             Some(name) => handle.named(name(row)),
+            None => handle,
+        };
+        let handle = match listbox.group(row) {
+            Some(group) => handle.in_virtual_group(group),
             None => handle,
         };
         let handle = handle.draw(move |app, ui| {
             let response = ui.node_response();
             let id = response.id;
             let moved = ui.input(|input| input.pointer.delta()) != Vec2::ZERO;
+            crate::nav::announce_highlight(ui.ctx(), &kept, id);
             if let Some(mark) = mark {
-                let toggled = match mark {
-                    Mark::On => egui::accesskit::Toggled::True,
-                    Mark::Off => egui::accesskit::Toggled::False,
-                };
                 ui.ctx()
-                    .accesskit_node_builder(id, |node| node.set_toggled(toggled));
+                    .accesskit_node_builder(id, |node| mark.announce(node));
             }
             if enablement == Enablement::Disabled {
                 ui.ctx()

@@ -110,7 +110,8 @@ impl Control {
     /// the control is: a group's option, or the control itself.
     fn input_label(self) -> &'static str {
         match self {
-            Self::RadioGroup | Self::Segmented | Self::Tabs => "Zero",
+            Self::RadioGroup | Self::Segmented => "Target, Zero",
+            Self::Tabs => "Zero",
             _ => self.label(),
         }
     }

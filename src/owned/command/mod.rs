@@ -585,7 +585,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                 let tabbed_away = tab && response.lost_focus();
                 if tabbed_away {
                     Typing::CLOSED.store(&handled, key);
-                } else if (down && focused && !open) || response.clicked() {
+                } else if (down && focused && !open) || pressed(response) {
                     Typing::opened().store(&handled, key);
                 }
                 response.ctx.accesskit_node_builder(response.id, |node| {
@@ -714,7 +714,8 @@ enum Suggesting {
     /// Until they are dismissed: the frame Esc is pressed in, egui has
     /// already taken the field's focus, and the Esc is theirs.
     Shown,
-    /// Not until the next edit: put away by Esc, a pick or a press outside.
+    /// Not until the next edit or press on the field: put away by Esc, a
+    /// pick or a press outside.
     Dismissed,
 }
 
@@ -783,7 +784,13 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
             field = field.hint(placeholder);
         }
         let on_response = std::mem::take(&mut options.on_response);
-        field = field.on_response(move |app, response| on_response.run(app, response));
+        let reopened = ctx.clone();
+        field = field.on_response(move |app, response| {
+            if pressed(response) && Suggesting::load(&reopened, field_id) == Suggesting::Dismissed {
+                Suggesting::Yes.store(&reopened, field_id);
+            }
+            on_response.run(app, response);
+        });
         let (typed, reset) = (Rc::clone(&on_change), ctx.clone());
         field.on_change_with(move |app, ctx, text| {
             Suggesting::Yes.store(&reset, field_id);
@@ -854,6 +861,16 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
                 });
             });
     }
+}
+
+/// Whether the field of `response` was pressed: clicked, or pressed by
+/// assistive technology (VoiceOver's VO-Space), whose click egui's text
+/// edit drops so that a Space typed in it is not one.
+fn pressed(response: &egui::Response) -> bool {
+    response.clicked()
+        || response.ctx.input(|input| {
+            input.has_accesskit_action_request(response.id, egui::accesskit::Action::Click)
+        })
 }
 
 /// The classes of a combobox's trigger or clear, `part`: shadcn's

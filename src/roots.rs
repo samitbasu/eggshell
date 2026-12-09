@@ -27,7 +27,7 @@ use crate::scroll::Description;
 /// What a root over the base is, and what only that kind of root declares.
 pub(crate) enum LayerKind {
     /// A floating layer placed against an anchor.
-    Overlay(OverlayDecl),
+    Overlay(Box<OverlayDecl>),
     /// A popped-out subtree, in a window of its own.
     Window(crate::window::WindowDecl),
 }
@@ -93,7 +93,7 @@ impl RootDecl {
 
     pub(crate) fn overlay(&self) -> Option<&OverlayDecl> {
         match &self.layer.as_ref()?.kind {
-            LayerKind::Overlay(overlay) => Some(overlay),
+            LayerKind::Overlay(overlay) => Some(overlay.as_ref()),
             LayerKind::Window(_) => None,
         }
     }

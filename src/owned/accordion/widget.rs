@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use crate::overlay::{Nav, Shown};
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
-use crate::owned::{OnResponse, announce_group, button::Face, tipped_whole};
+use crate::owned::{OnResponse, button::Face, tipped_whole};
 use crate::{Builder, Key, Scope, Tw, tw};
 use egui::{Context, Role};
 
@@ -231,12 +231,11 @@ impl<'f, A: 'static, K: Key, M: Mode<T, Change = C>, T: Value, C: 'static>
             })
             .nav(Nav::Column)
             .senses_for(&tooltip);
-        handle.draw(move |_, ui| {
-            tipped_whole(ui, &tooltip);
-            if name.is_some() {
-                announce_group(ui, Role::Group, name.as_deref());
-            }
-        });
+        let handle = match name {
+            Some(name) => handle.group_of(Role::Group, Some(name)),
+            None => handle,
+        };
+        handle.draw(move |_, ui| tipped_whole(ui, &tooltip));
     }
 }
 

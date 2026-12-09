@@ -93,22 +93,59 @@ fn a_rows_value_is_inset_by_the_items_padding() {
 }
 
 #[test]
-fn the_section_and_each_row_are_groups_named_by_their_title_and_label() {
+fn the_section_is_a_group_named_by_its_title_and_each_row_a_group_with_no_name() {
     let harness = harness();
     let groups: Vec<_> = harness
         .query_all_by_role(Role::Group)
-        .filter_map(|node| node.accesskit_node().label())
+        .map(|node| node.accesskit_node().label())
         .collect();
     assert_eq!(
         groups,
-        ["Audio", "Gain", "Sample rate", "Outside"],
-        "in reading order"
+        [Some("Audio".to_owned()), None, None, None],
+        "the section, then its two rows and the row outside it, in reading order"
     );
-    let rate = harness.get_by_role_and_label(Role::Group, "Sample rate");
+    let section = harness.get_by_role_and_label(Role::Group, "Audio");
+    let titles: Vec<_> = section
+        .accesskit_node()
+        .labelled_by()
+        .map(|title| (title.role(), title.value()))
+        .collect();
+    assert_eq!(titles, [(Role::Label, Some("Audio".to_owned()))]);
+    let button = harness.get_by_role_and_label(Role::Button, "Gain");
+    let labels: Vec<_> = button
+        .accesskit_node()
+        .labelled_by()
+        .map(|label| (label.role(), label.value()))
+        .collect();
     assert_eq!(
-        rate.accesskit_node().description().map(|d| d.to_string()),
-        Some("48 kHz".to_owned()),
-        "a text value is read with its row: core puts no plain text in the tree"
+        labels,
+        [(Role::Label, Some("Gain".to_owned()))],
+        "the row's label names its control"
+    );
+}
+
+#[test]
+fn a_text_value_is_a_label_beside_its_rows_label() {
+    let harness = harness();
+    let value = harness.get_by(support::text("48 kHz"));
+    assert_eq!(
+        support::text_runs(value.accesskit_node()).as_deref(),
+        Some("48 kHz"),
+        "selectable, its runs spell its text"
+    );
+    assert_eq!(value.accesskit_node().labelled_by().count(), 0);
+    assert_eq!(
+        support::container_of(value.accesskit_node()),
+        Some((Role::Group, None)),
+        "in its row, which has no name"
+    );
+    let label = harness
+        .get_by(support::text("Sample rate"))
+        .accesskit_node();
+    assert_eq!(
+        nearest_group(label).map(|at| at.id()),
+        nearest_group(value.accesskit_node()).map(|at| at.id()),
+        "the label and its value share the row"
     );
 }
 
@@ -253,4 +290,94 @@ fn a_sections_frame_is_shadcns_card_with_the_sections_padding() {
     );
     let first = rect_of(&harness, GAIN);
     assert_eq!(first.top() - frame.top(), 8.0, "the section's padding");
+}
+
+/// The nearest group around `node`.
+fn nearest_group(
+    node: egui_kittest::kittest::AccessKitNode<'_>,
+) -> Option<egui_kittest::kittest::AccessKitNode<'_>> {
+    let mut at = node.parent();
+    while let Some(node) = at {
+        if node.role() == Role::Group {
+            return Some(node);
+        }
+        at = node.parent();
+    }
+    None
+}
+
+/// The form sections example as a screen reader walks it: each section a
+/// group named by its title, each row a group with no name, and each
+/// control in its row named by the row's label, so the label is heard
+/// once, with the control.
+#[test]
+fn the_examples_sections_are_named_and_its_rows_name_their_controls() {
+    let mut harness = support::harness(
+        vec2(460.0, 560.0),
+        base(),
+        form_sections_example::Settings::default(),
+        form_sections_example::view,
+    );
+    harness.state_mut().companion = support::Companion::Alone;
+    harness.run_steps(4);
+    for (role, name) in [
+        (Role::Slider, "Gain"),
+        (Role::Switch, "Mute"),
+        (Role::RadioGroup, "Sample rate"),
+        (Role::ProgressIndicator, "Buffer"),
+    ] {
+        let control = harness.get_by_role_and_label(role, name).accesskit_node();
+        let labels: Vec<_> = control
+            .labelled_by()
+            .map(|label| (label.role(), label.value()))
+            .collect();
+        assert_eq!(
+            labels,
+            [(Role::Label, Some(name.to_owned()))],
+            "{name} is named by its row's label"
+        );
+        let label = control.labelled_by().next().expect("checked above");
+        let row = nearest_group(control).expect("the control is in a row");
+        assert_eq!(row.label(), None, "{name}'s row has no name");
+        assert_eq!(
+            nearest_group(label).map(|at| at.id()),
+            Some(row.id()),
+            "{name} and its label share the row"
+        );
+    }
+    assert_eq!(
+        support::outline(harness.root().accesskit_node()),
+        "\
+Group \"Audio\"
+  Label \"Audio\"
+  Group
+    Label \"Gain\"
+    Slider \"Gain\"
+  Group
+    Label \"Mute\"
+    Switch \"Mute\"
+  Group
+    Label \"Sample rate\"
+    RadioGroup \"Sample rate\"
+      RadioButton \"Sample rate, 44.1 kHz\"
+      RadioButton \"Sample rate, 48 kHz\"
+  Group
+    Label \"Latency\"
+    Label \"5.3 ms\"
+Group \"Device\"
+  Label \"Device\"
+  Group
+    Label \"Name\"
+    Label \"Built-in Output\"
+  Group
+    Label \"Buffer\"
+    ProgressIndicator \"Buffer\"
+  Group
+    Label \"A label too long for one line is cut short with an ellipsis\" runs=\"A label too long for one line is cut short with …\"
+    Label \"Value\"
+Group
+  Label \"Version\"
+  Label \"0.1.0\"
+"
+    );
 }

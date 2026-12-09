@@ -535,6 +535,16 @@ pub(crate) fn highlight_row(kept: &Handle, list: Id, item: Id, keys: Keys) {
     });
 }
 
+/// Announces the option `item` as selected while it is its listbox's
+/// highlight, and as neither selected nor unselected otherwise, so that
+/// VoiceOver, which selects each selectable option its cursor reaches,
+/// finds nothing to select: AccessKit would make that selection a click.
+pub(crate) fn announce_highlight(ctx: &Context, kept: &Handle, item: Id) {
+    if is_highlighted(kept, item) {
+        ctx.accesskit_node_builder(item, |node| node.set_selected(true));
+    }
+}
+
 /// Whether `item` is the highlighted item of a listbox.
 pub(crate) fn is_highlighted(kept: &Handle, item: Id) -> bool {
     kept.with(|kept| kept.listbox.0.values().any(|h| h.item == item))
