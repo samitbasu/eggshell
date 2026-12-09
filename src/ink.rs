@@ -7,10 +7,12 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use egui::emath::GuiRounding as _;
-use egui::epaint::text::Glyph;
+use egui::epaint::FontColorTransferFunction;
+use egui::epaint::text::{Glyph, TextOptions};
 use egui::{ColorImage, Context, Galley, Id, Pos2, Rangef};
 
-/// A glyph's coverage as the atlas holds it, one alpha per texel.
+/// A glyph's coverage, one value per texel: the share of the texel its
+/// outline covers, out of 255.
 #[derive(Debug)]
 struct Coverage {
     width: usize,
@@ -18,12 +20,15 @@ struct Coverage {
 }
 
 impl Coverage {
-    fn of(atlas: &ColorImage, glyph: &Glyph) -> Self {
+    /// Read from the atlas, whose alphas are the coverage put through
+    /// `transfer`, which this undoes.
+    fn of(atlas: &ColorImage, glyph: &Glyph, transfer: FontColorTransferFunction) -> Self {
         let [x0, y0] = glyph.uv_rect.min.map(usize::from);
         let [x1, y1] = glyph.uv_rect.max.map(usize::from);
         let alpha = (y0..y1)
             .flat_map(|y| (x0..x1).map(move |x| (x, y)))
             .map(|(x, y)| atlas.pixels.get(y * atlas.size[0] + x).map_or(0, |p| p.a()))
+            .map(|alpha| untransfer(alpha, transfer))
             .collect();
         Self {
             width: x1 - x0,
@@ -33,6 +38,21 @@ impl Coverage {
 
     fn rows(&self) -> impl ExactSizeIterator<Item = &[u8]> {
         self.alpha.chunks_exact(self.width.max(1))
+    }
+}
+
+/// The coverage an atlas alpha stands for under `transfer`.
+fn untransfer(alpha: u8, transfer: FontColorTransferFunction) -> u8 {
+    let a = f32::from(alpha) / 255.0;
+    let coverage = match transfer {
+        FontColorTransferFunction::Off => a,
+        FontColorTransferFunction::Gamma(gamma) if gamma > 0.0 => a.powf(gamma.recip()),
+        FontColorTransferFunction::Gamma(_) => a,
+        FontColorTransferFunction::TwoCoverageMinusCoverageSq => 1.0 - (1.0 - a).max(0.0).sqrt(),
+    };
+    match alpha {
+        0 => 0,
+        _ => crate::finite::clamp((coverage * 255.0).round(), 1.0, 255.0) as u8,
     }
 }
 
@@ -58,12 +78,14 @@ impl Key {
     }
 }
 
-/// Coverages already read, for the atlas as it stood at `fill` and
-/// `pixels_per_point`. The atlas only grows until egui rebuilds it, so a
-/// fill below the last one seen means the rects now hold other glyphs.
+/// Coverages already read, for the atlas as it stood at `fill`,
+/// `pixels_per_point` and `options`. The atlas only grows until egui
+/// rebuilds it, so a fill below the last one seen means the rects now hold
+/// other glyphs; new options (a theme's coverage curve) rebuild it too.
 #[derive(Clone, Default)]
 struct Cache {
     pixels_per_point: f32,
+    options: Option<TextOptions>,
     fill: f32,
     glyphs: HashMap<Key, Arc<Coverage>>,
 }
@@ -78,12 +100,16 @@ impl Ink {
     pub(crate) fn of(ctx: &Context, galley: &Galley) -> Self {
         let id = Id::NULL.with("eggshell-ink");
         let pixels_per_point = ctx.pixels_per_point();
-        let fill = ctx.fonts(|fonts| fonts.font_atlas_fill_ratio());
+        let (fill, options) = ctx.fonts(|fonts| (fonts.font_atlas_fill_ratio(), *fonts.options()));
         let mut cache =
             ctx.data_mut(|data| std::mem::take(data.get_temp_mut_or_default::<Cache>(id)));
-        if cache.pixels_per_point != pixels_per_point || fill < cache.fill {
+        if cache.pixels_per_point != pixels_per_point
+            || cache.options != Some(options)
+            || fill < cache.fill
+        {
             cache = Cache {
                 pixels_per_point,
+                options: Some(options),
                 ..Cache::default()
             };
         }
@@ -96,10 +122,9 @@ impl Ink {
             let atlas = ctx.fonts(|fonts| fonts.image());
             for glyph in glyphs() {
                 if let Some(key) = Key::of(glyph) {
-                    cache
-                        .glyphs
-                        .entry(key)
-                        .or_insert_with(|| Arc::new(Coverage::of(&atlas, glyph)));
+                    cache.glyphs.entry(key).or_insert_with(|| {
+                        Arc::new(Coverage::of(&atlas, glyph, options.color_transfer_function))
+                    });
                 }
             }
         }
@@ -287,6 +312,30 @@ mod tests {
     fn skip_widens_each_cut_out_to_whole_pixels() {
         let pieces = skip(Rangef::new(0.0, 10.0), &[Rangef::new(4.3, 5.2)], (0.5, 1.0));
         assert_eq!(pieces, vec![Rangef::new(0.0, 3.0), Rangef::new(6.0, 10.0)]);
+    }
+
+    #[test]
+    fn untransfer_undoes_each_coverage_curve() {
+        let half = 0.5_f32;
+        let through = |transfer, alpha: f32| untransfer((alpha * 255.0).round() as u8, transfer);
+        for (transfer, alpha) in [
+            (FontColorTransferFunction::Off, half),
+            (FontColorTransferFunction::Gamma(0.7), half.powf(0.7)),
+            (FontColorTransferFunction::Gamma(0.85), half.powf(0.85)),
+            (
+                FontColorTransferFunction::TwoCoverageMinusCoverageSq,
+                2.0 * half - half * half,
+            ),
+        ] {
+            let coverage = through(transfer, alpha);
+            assert!(coverage.abs_diff(128) <= 1, "{transfer:?}: {coverage}");
+        }
+        assert_eq!(untransfer(0, FontColorTransferFunction::Gamma(0.7)), 0);
+        assert_eq!(
+            untransfer(1, FontColorTransferFunction::Gamma(0.5)),
+            1,
+            "ink stays ink"
+        );
     }
 
     #[test]

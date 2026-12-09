@@ -1,5 +1,6 @@
 use crate::contract::{Focus, Radius, Spacing, TextScale, TextSize, TextStep, corner};
 use crate::{TextSpec, Weight};
+use egui::epaint::FontColorTransferFunction;
 use egui::{Color32, Shadow, Theme, Vec2, vec2};
 
 use super::palette::{Palette, Scheme};
@@ -169,6 +170,12 @@ pub struct Tokens {
     /// The weight of a label (`.cn-label`): beside a checkbox, radio button
     /// or switch, and over a group of menu items.
     pub label_weight: Weight,
+    /// How glyph coverage becomes the text colour's alpha (egui's
+    /// `TextOptions::color_transfer_function`): `coverage^0.85` in light and
+    /// `coverage^0.7` in dark, which match how heavy Chrome draws text; egui's
+    /// own defaults (linear in light, `2c - c²` in dark) draw it lighter in
+    /// light and heavier in dark.
+    pub text_coverage: FontColorTransferFunction,
     /// TODO(prose): the egui theme these colours are for: light or dark.
     pub theme: Theme,
 }
@@ -202,6 +209,7 @@ impl Tokens {
             warning_foreground: rgb(0x461901),
             info: rgb(0x00bcff),
             info_foreground: rgb(0x052f4a),
+            text_coverage: FontColorTransferFunction::Gamma(0.7),
             theme: Theme::Dark,
             ..Self::sizes(style)
         }
@@ -321,6 +329,7 @@ impl Tokens {
             control_weight: Weight::Normal,
             label_weight: Weight::Normal,
             accepted_contrast: Vec::new(),
+            text_coverage: FontColorTransferFunction::Gamma(0.85),
             theme: Theme::Light,
         };
         style.shape(&mut tokens);
