@@ -415,6 +415,7 @@ mod web {
                         if let Err(error) = eggshell_ui::web::reveal_text_input(&canvas) {
                             log::warn!("the keyboard may cover the field being edited: {error:?}");
                         }
+                        eggshell_ui::web::remove_loader_on_first_frame(&cc.egui_ctx, &canvas);
                         Ok(Box::new(App(ui_fun)))
                     }),
                 )
