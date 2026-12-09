@@ -1200,6 +1200,46 @@ owned_section_goldens! {
     controls_gallery_data_light, controls_gallery_data_dark: Data;
     controls_gallery_forms_light, controls_gallery_forms_dark: Forms;
     controls_gallery_cards_light, controls_gallery_cards_dark: Cards;
+    controls_gallery_splitters_light, controls_gallery_splitters_dark: Splitters;
+}
+
+#[test]
+fn controls_gallery_splitters_grip_light() {
+    splitters_with_grip("controls_gallery_splitters_grip_light", egui::Theme::Light);
+}
+
+#[test]
+fn controls_gallery_splitters_grip_dark() {
+    splitters_with_grip("controls_gallery_splitters_grip_dark", egui::Theme::Dark);
+}
+
+/// The gallery's splitters after a click on its `with_handle()` checkbox.
+fn splitters_with_grip(name: &str, theme: egui::Theme) {
+    owned_section_after(
+        name,
+        controls_gallery::Section::Splitters,
+        theme,
+        |harness| {
+            let grip = harness
+                .state()
+                .nodes
+                .iter()
+                .map(|(path, _)| path.clone())
+                .find(|path| path.ends_with("\"grip\"/Box"))
+                .expect("the grip checkbox");
+            support::click_node(harness, &grip);
+            harness.hover_at(egui::pos2(1200.0, 700.0));
+            harness.set_render_cursor(false);
+            harness.run_steps(6);
+            let shown = harness
+                .state()
+                .nodes
+                .iter()
+                .filter(|(path, _)| path.ends_with("\"line\"/\"grip\""))
+                .count();
+            assert_eq!(shown, 2, "a grip on each splitter");
+        },
+    );
 }
 
 /// The enabled number field with its field focused: the ring surrounds the field.

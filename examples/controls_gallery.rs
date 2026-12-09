@@ -265,6 +265,7 @@ pub struct State {
     pub navigation: Navigation,
     pub overlays: Overlays,
     pub data: Data,
+    pub splitters: Splitters,
     pub forms: Forms,
 }
 
@@ -296,10 +297,12 @@ pub enum Section {
     Forms,
     /// The choice cards: a radio group, a checkbox and a switch as cards.
     Cards,
+    /// Splitters between filled panes, with or without the grip.
+    Splitters,
 }
 
 impl Section {
-    pub const ALL: [(Self, &'static str); 11] = [
+    pub const ALL: [(Self, &'static str); 12] = [
         (Self::Cells, "text"),
         (Self::Buttons, "button"),
         (Self::Choices, "choice"),
@@ -311,6 +314,7 @@ impl Section {
         (Self::Data, "data"),
         (Self::Forms, "form"),
         (Self::Cards, "card"),
+        (Self::Splitters, "splitter"),
     ];
 }
 
@@ -350,6 +354,7 @@ impl Default for State {
             navigation: Navigation::default(),
             overlays: Overlays::default(),
             data: Data::default(),
+            splitters: Splitters::default(),
             forms: Forms::default(),
         }
     }
@@ -796,6 +801,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             Section::Data => b.scope(Section::Data, |s| data_section(s, state)),
             Section::Forms => b.scope(Section::Forms, |s| forms_section(s, state)),
             Section::Cards => b.scope(Section::Cards, |s| cards_section(s, state)),
+            Section::Splitters => b.scope(Section::Splitters, |s| splitters_section(s, state)),
         },
     );
 }
@@ -1892,6 +1898,102 @@ impl Default for Data {
             pane: PaneSize::new(140.0),
         }
     }
+}
+
+/// What the splitter section's panes and grip are.
+pub struct Splitters {
+    pub side: PaneSize,
+    pub top: PaneSize,
+    pub grip: bool,
+}
+
+impl Default for Splitters {
+    fn default() -> Self {
+        Self {
+            side: PaneSize::new(160.0),
+            top: PaneSize::new(90.0),
+            grip: false,
+        }
+    }
+}
+
+/// shadcn's Resizable demo with every pane filled `bg-muted`, so the
+/// splitter's line and the room its hit area takes beside it show against
+/// the panes: a group of two side by side, the second split top and bottom.
+///
+/// ```html
+/// <ResizablePanelGroup orientation="horizontal" class="rounded-lg border">
+///   <ResizablePanel class="bg-muted">One</ResizablePanel>
+///   <ResizableHandle withHandle? />
+///   <ResizablePanel>
+///     <ResizablePanelGroup orientation="vertical">
+///       <ResizablePanel class="bg-muted">Two</ResizablePanel>
+///       <ResizableHandle withHandle? />
+///       <ResizablePanel class="bg-muted">Three</ResizablePanel>
+///     </ResizablePanelGroup>
+///   </ResizablePanel>
+/// </ResizablePanelGroup>
+/// ```
+fn splitters_section(s: &mut S<'_, '_>, state: &State) {
+    let panes = &state.splitters;
+    let (side, top, grip) = (panes.side, panes.top, panes.grip);
+    rows(s, |b| {
+        row(b, "grip", |b| {
+            b.checkbox("grip", "with_handle()", grip)
+                .on_change(|s: &mut State, on| s.splitters.grip = on);
+        });
+        row_of(b, "splitters", LABELS_COLUMN, |b| {
+            let t = common::tokens(b.ctx());
+            let pane = |b: &mut B<'_, '_>, key: &'static str, classes: Tw| {
+                b.div_id(
+                    key,
+                    classes
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .min_w_0()
+                        .min_h_0()
+                        .bg(t.muted),
+                    |b| b.text(tw().font_medium(), key),
+                );
+            };
+            b.div_id(
+                "group",
+                tw().flex()
+                    .h_px(240.0)
+                    .w_full()
+                    .rounded_lg()
+                    .border(1.0)
+                    .border_color(t.border)
+                    .overflow_hidden(),
+                |b| {
+                    pane(b, "One", tw().w_px(side.into()).shrink_0());
+                    let splitter = b.splitter("side").before(side).range(80.0..=280.0);
+                    let splitter = if grip {
+                        splitter.with_handle()
+                    } else {
+                        splitter
+                    };
+                    splitter
+                        .named("Sides")
+                        .on_resize(|s: &mut State, size| s.splitters.side = size);
+                    b.div(tw().flex().flex_col().flex_1().min_w_0(), |b| {
+                        pane(b, "Two", tw().h_px(top.into()).shrink_0());
+                        let splitter = b.splitter("top").before(top).range(40.0..=180.0);
+                        let splitter = if grip {
+                            splitter.with_handle()
+                        } else {
+                            splitter
+                        };
+                        splitter
+                            .named("Top")
+                            .on_resize(|s: &mut State, size| s.splitters.top = size);
+                        pane(b, "Three", tw().flex_1());
+                    });
+                },
+            );
+        });
+    });
 }
 
 /// The first of the table example's invoices.
