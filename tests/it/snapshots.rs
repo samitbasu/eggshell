@@ -1240,41 +1240,91 @@ owned_section_goldens! {
     controls_gallery_splitters_light, controls_gallery_splitters_dark: Splitters;
 }
 
-#[test]
-fn controls_gallery_splitters_grip_light() {
-    splitters_with_grip("controls_gallery_splitters_grip_light", egui::Theme::Light);
+/// How a splitters golden drives the gallery's splitter section.
+#[derive(Clone, Copy)]
+struct SplitterShot {
+    /// The pane content's segmented cell to click, if not the default.
+    content: Option<&'static str>,
+    grip: bool,
+    /// Scroll each pane's text down this far.
+    scrolled: Option<f32>,
 }
 
-#[test]
-fn controls_gallery_splitters_grip_dark() {
-    splitters_with_grip("controls_gallery_splitters_grip_dark", egui::Theme::Dark);
+macro_rules! splitter_goldens {
+    ($($light:ident, $dark:ident: $shot:expr;)*) => {$(
+        #[test]
+        fn $light() {
+            splitters_shot(stringify!($light), egui::Theme::Light, $shot);
+        }
+
+        #[test]
+        fn $dark() {
+            splitters_shot(stringify!($dark), egui::Theme::Dark, $shot);
+        }
+    )*};
 }
 
-/// The gallery's splitters after a click on its `with_handle()` checkbox.
-fn splitters_with_grip(name: &str, theme: egui::Theme) {
+splitter_goldens! {
+    controls_gallery_splitters_grip_light, controls_gallery_splitters_grip_dark:
+        SplitterShot { content: None, grip: true, scrolled: None };
+    controls_gallery_splitters_text_light, controls_gallery_splitters_text_dark:
+        SplitterShot { content: Some("Scrolling text"), grip: false, scrolled: None };
+    controls_gallery_splitters_text_grip_light, controls_gallery_splitters_text_grip_dark:
+        SplitterShot { content: Some("Scrolling text"), grip: true, scrolled: None };
+    controls_gallery_splitters_text_scrolled_light, controls_gallery_splitters_text_scrolled_dark:
+        SplitterShot { content: Some("Scrolling text"), grip: false, scrolled: Some(400.0) };
+    controls_gallery_splitters_colours_light, controls_gallery_splitters_colours_dark:
+        SplitterShot { content: Some("Colours"), grip: false, scrolled: None };
+    controls_gallery_splitters_colours_grip_light, controls_gallery_splitters_colours_grip_dark:
+        SplitterShot { content: Some("Colours"), grip: true, scrolled: None };
+}
+
+/// The gallery's splitters after `shot`'s clicks and scrolls, with the
+/// pointer away and not drawn.
+fn splitters_shot(name: &str, theme: egui::Theme, shot: SplitterShot) {
     owned_section_after(
         name,
         controls_gallery::Section::Splitters,
         theme,
         |harness| {
-            let grip = harness
-                .state()
-                .nodes
-                .iter()
-                .map(|(path, _)| path.clone())
-                .find(|path| path.ends_with("\"grip\"/Box"))
-                .expect("the grip checkbox");
-            support::click_node(harness, &grip);
+            let path_ending =
+                |harness: &Harness<'static, support::Rig<controls_gallery::State>>, end: &str| {
+                    harness
+                        .state()
+                        .nodes
+                        .iter()
+                        .map(|(path, _)| path.clone())
+                        .find(|path| path.ends_with(end))
+                        .unwrap_or_else(|| panic!("a node ending {end}"))
+                };
+            if let Some(label) = shot.content {
+                use egui_kittest::kittest::Queryable as _;
+                harness.get_by_label(label).click();
+                harness.run_steps(6);
+            }
+            if shot.grip {
+                let grip = path_ending(harness, "\"grip\"/Box");
+                support::click_node(harness, &grip);
+                harness.run_steps(6);
+                let shown = harness
+                    .state()
+                    .nodes
+                    .iter()
+                    .filter(|(path, _)| path.ends_with("\"line\"/\"grip\""))
+                    .count();
+                assert_eq!(shown, 2, "a grip on each splitter");
+            }
+            if let Some(by) = shot.scrolled {
+                for pane in ["One", "Two", "Three"] {
+                    let path = path_ending(harness, &format!("\"{pane}\""));
+                    let id = support::id_of(harness, &path);
+                    support::shell(harness).scroll_by(id, Vec2::new(0.0, by));
+                }
+                harness.run_steps(6);
+            }
             harness.hover_at(egui::pos2(1200.0, 700.0));
             harness.set_render_cursor(false);
             harness.run_steps(6);
-            let shown = harness
-                .state()
-                .nodes
-                .iter()
-                .filter(|(path, _)| path.ends_with("\"line\"/\"grip\""))
-                .count();
-            assert_eq!(shown, 2, "a grip on each splitter");
         },
     );
 }

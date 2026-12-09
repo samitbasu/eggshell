@@ -37,6 +37,7 @@ use eggshell_ui::owned::table::{Align, Column};
 use eggshell_ui::owned::text_field::{self, Field};
 use eggshell_ui::owned::{Mark, toggle_group};
 use eggshell_ui::rule::k;
+use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::When;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
 use eggshell_ui::widget::{Lines, TextEdit};
@@ -1900,11 +1901,12 @@ impl Default for Data {
     }
 }
 
-/// What the splitter section's panes and grip are.
+/// What the splitter section's panes hold, the grip, and their sizes.
 pub struct Splitters {
     pub side: PaneSize,
     pub top: PaneSize,
     pub grip: bool,
+    pub content: PaneContent,
 }
 
 impl Default for Splitters {
@@ -1913,49 +1915,104 @@ impl Default for Splitters {
             side: PaneSize::new(160.0),
             top: PaneSize::new(90.0),
             grip: false,
+            content: PaneContent::Muted,
         }
     }
 }
 
-/// shadcn's Resizable demo with every pane filled `bg-muted`, so the
-/// splitter's line and the room its hit area takes beside it show against
-/// the panes: a group of two side by side, the second split top and bottom.
+/// What fills the splitter section's panes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum PaneContent {
+    /// Each pane `bg-muted`, its name centred.
+    Muted,
+    /// Each pane a scroll area of paragraphs longer than the pane.
+    Text,
+    /// Each pane a different solid colour, edge to edge.
+    Colours,
+}
+
+/// Tailwind's sky, amber and emerald 500: far apart in hue and lightness
+/// from each other and from the page in both themes.
+const PANE_COLOURS: [Color32; 3] = [
+    Color32::from_rgb(0x0e, 0xa5, 0xe9),
+    Color32::from_rgb(0xf5, 0x9e, 0x0b),
+    Color32::from_rgb(0x10, 0xb9, 0x81),
+];
+
+const PANE_TEXT: [&str; 4] = [
+    "A splitter sits between two panes and sizes one of them. Drag it, or Tab to it and use the arrow keys.",
+    "This text scrolls inside its own pane, so where the pane ends, the text is cut off by the pane's edge and nothing else.",
+    "The line down the middle of a splitter is one point wide. The splitter's hit area around it is six points wide and takes that room in the layout.",
+    "Scroll down to see the last paragraph meet the bottom of the pane.",
+];
+
+/// shadcn's Resizable demo, a pane beside two stacked ones, with its panes
+/// filled as `content` says, so the splitter's line and the room its hit
+/// area takes beside it show against what the panes hold.
 ///
 /// ```html
 /// <ResizablePanelGroup orientation="horizontal" class="rounded-lg border">
-///   <ResizablePanel class="bg-muted">One</ResizablePanel>
+///   <ResizablePanel>One</ResizablePanel>
 ///   <ResizableHandle withHandle? />
 ///   <ResizablePanel>
 ///     <ResizablePanelGroup orientation="vertical">
-///       <ResizablePanel class="bg-muted">Two</ResizablePanel>
+///       <ResizablePanel>Two</ResizablePanel>
 ///       <ResizableHandle withHandle? />
-///       <ResizablePanel class="bg-muted">Three</ResizablePanel>
+///       <ResizablePanel>Three</ResizablePanel>
 ///     </ResizablePanelGroup>
 ///   </ResizablePanel>
 /// </ResizablePanelGroup>
 /// ```
 fn splitters_section(s: &mut S<'_, '_>, state: &State) {
     let panes = &state.splitters;
-    let (side, top, grip) = (panes.side, panes.top, panes.grip);
+    let (side, top, grip, content) = (panes.side, panes.top, panes.grip, panes.content);
     rows(s, |b| {
         row(b, "grip", |b| {
             b.checkbox("grip", "with_handle()", grip)
                 .on_change(|s: &mut State, on| s.splitters.grip = on);
         });
+        row_of(b, "panes", LABELS_COLUMN, |b| {
+            b.segmented(
+                "content",
+                content,
+                [
+                    Choice::new(PaneContent::Muted, "Muted"),
+                    Choice::new(PaneContent::Text, "Scrolling text"),
+                    Choice::new(PaneContent::Colours, "Colours"),
+                ],
+            )
+            .on_change(|s: &mut State, content| s.splitters.content = content);
+        });
         row_of(b, "splitters", LABELS_COLUMN, |b| {
             let t = common::tokens(b.ctx());
-            let pane = |b: &mut B<'_, '_>, key: &'static str, classes: Tw| {
-                b.div_id(
-                    key,
-                    classes
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .min_w_0()
-                        .min_h_0()
-                        .bg(t.muted),
-                    |b| b.text(tw().font_medium(), key),
-                );
+            let pane = |b: &mut B<'_, '_>, key: &'static str, fill: Color32, size: Tw| {
+                let size = size.min_w_0().min_h_0();
+                match content {
+                    PaneContent::Muted => {
+                        b.div_id(
+                            key,
+                            size.flex().items_center().justify_center().bg(fill),
+                            |b| b.text(tw().font_medium(), key),
+                        );
+                    }
+                    PaneContent::Text => {
+                        b.scroll(key, size.bg(t.muted)).axis(Axis::Y).children(|s| {
+                            s.div(tw().flex().flex_col().gap(2.0).p(3.0), |s| {
+                                s.text(tw().font_medium(), key);
+                                for paragraph in PANE_TEXT {
+                                    s.text(tw(), paragraph);
+                                }
+                            });
+                        });
+                    }
+                    PaneContent::Colours => {
+                        b.div_id(key, size.bg(fill), |_| {});
+                    }
+                }
+            };
+            let fills = match content {
+                PaneContent::Colours => PANE_COLOURS,
+                PaneContent::Muted | PaneContent::Text => [t.muted; 3],
             };
             b.div_id(
                 "group",
@@ -1967,7 +2024,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                     .border_color(t.border)
                     .overflow_hidden(),
                 |b| {
-                    pane(b, "One", tw().w_px(side.into()).shrink_0());
+                    pane(b, "One", fills[0], tw().w_px(side.into()).shrink_0());
                     let splitter = b.splitter("side").before(side).range(80.0..=280.0);
                     let splitter = if grip {
                         splitter.with_handle()
@@ -1978,7 +2035,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                         .named("Sides")
                         .on_resize(|s: &mut State, size| s.splitters.side = size);
                     b.div(tw().flex().flex_col().flex_1().min_w_0(), |b| {
-                        pane(b, "Two", tw().h_px(top.into()).shrink_0());
+                        pane(b, "Two", fills[1], tw().h_px(top.into()).shrink_0());
                         let splitter = b.splitter("top").before(top).range(40.0..=180.0);
                         let splitter = if grip {
                             splitter.with_handle()
@@ -1988,7 +2045,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                         splitter
                             .named("Top")
                             .on_resize(|s: &mut State, size| s.splitters.top = size);
-                        pane(b, "Three", tw().flex_1());
+                        pane(b, "Three", fills[2], tw().flex_1());
                     });
                 },
             );
