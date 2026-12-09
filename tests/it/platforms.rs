@@ -658,3 +658,34 @@ fn walks_through(
     }
 }
 
+/// The form's theme control is named "Theme", once: each option says it
+/// first.
+#[test]
+fn the_forms_theme_row_as_macos_and_windows_receive_it() {
+    let mut d = support::driver(
+        vec2(760.0, 900.0),
+        base(),
+        form_example::State::default(),
+        form_example::view,
+    )
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(4);
+    let outline = platforms::platform_outline(d.harness().root().accesskit_node());
+    let row: Vec<&str> = outline
+        .lines()
+        .skip_while(|line| !line.contains(r#"value="Theme""#))
+        .take(5)
+        .collect();
+    assert_eq!(
+        row,
+        [
+            r#"AXStaticText value="Theme" | Text name="Theme""#,
+            r#"AXRadioGroup title="Theme" | Group name="Theme""#,
+            r#"  AXRadioButton title="Theme, Light" value=false | RadioButton name="Theme, Light" selected=false"#,
+            r#"  AXRadioButton title="Theme, Dark" value=false | RadioButton name="Theme, Dark" selected=false"#,
+            r#"  AXRadioButton title="Theme, System" value=true | RadioButton name="Theme, System" selected=true"#,
+        ],
+        "{outline}"
+    );
+}

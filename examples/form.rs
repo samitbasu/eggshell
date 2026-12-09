@@ -385,7 +385,7 @@ fn notifications(s: &mut S<'_, '_>, state: &State) {
 ///   <h2>Preferences</h2>
 ///   <div class="flex items-start gap-4"><label>Language</label><select class="w-full max-w-[240px]">…</select></div>
 ///   <div class="flex items-start gap-4"><label>Region</label><select class="w-full max-w-[240px] opacity-50" disabled>…</select></div>
-///   <div class="flex items-start gap-4"><label>Theme</label><div class="segmented">Light Dark System</div></div>
+///   <div class="flex items-start gap-4"><label>Theme</label><div class="segmented" role="radiogroup" aria-label="Theme">Light Dark System</div></div>
 ///   <div class="flex items-start gap-4"><label>Text style</label><div role="group" aria-label="Text style" class="flex gap-1">B I U</div></div>
 ///   <div class="flex items-start gap-4"><label>Accent</label><div class="grid grid-cols-4 gap-2 w-[152px]">…8 swatches…</div></div>
 /// </section>
@@ -415,17 +415,17 @@ fn preferences(s: &mut S<'_, '_>, state: &State) {
             );
         });
         row(b, "Theme", |b| {
-            common::choice(
-                b,
+            b.segmented(
                 "theme",
                 state.theme,
-                &[
+                [
                     (Theme::Light, "Light"),
                     (Theme::Dark, "Dark"),
                     (Theme::System, "System"),
                 ],
-                |s| &mut s.theme,
-            );
+            )
+            .named("Theme")
+            .on_change(|state: &mut State, theme| state.theme = theme);
         });
         row(b, "Text style", |b| {
             let marks = Group::multiple(Preferences::Marks, state.marks.iter().copied())
