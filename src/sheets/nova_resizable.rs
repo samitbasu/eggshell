@@ -6,6 +6,8 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, When};
 
 #[cfg(debug_assertions)]
+const NOVA: &str = "registry/styles/style-nova.css";
+#[cfg(debug_assertions)]
 const RESIZABLE: &str = "registry/bases/radix/ui/resizable.tsx";
 
 static HANDLE_1: Table = rule_table! {
@@ -24,17 +26,42 @@ static HANDLE_1: Table = rule_table! {
 };
 
 static HANDLE_2: Table = rule_table! {
+    from(RESIZABLE, 37, "focus-visible:ring-1 focus-visible:ring-ring")
+        .ring(1.0, k.ring)
+    // registry/bases/radix/ui/resizable.tsx:37  focus-visible:outline-hidden: nothing to do
+};
+
+static HANDLE_3: Table = rule_table! {
     from(RESIZABLE, 37, "aria-[orientation=horizontal]:h-px")
         .h(0.25)
     from(RESIZABLE, 37, "aria-[orientation=horizontal]:w-full")
         .w_full()
 };
 
+static HANDLE_ICON_1: Table = rule_table! {
+    from(NOVA, 990, "bg-border")
+        .bg(k.border)
+    from(NOVA, 990, "h-6")
+        .h(6.0)
+    from(NOVA, 990, "w-1")
+        .w(1.0)
+    from(NOVA, 990, "rounded-lg")
+        .rounded_px(k.radius.lg())
+    from(RESIZABLE, 43, "z-10")
+        .z(10)
+    from(RESIZABLE, 43, "flex")
+        .flex()
+    from(RESIZABLE, 43, "shrink-0")
+        .shrink_0()
+};
+
 /// TODO(prose): shadcn's `resizable` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use splitter::Part::*;
     s.set_static(Handle, When::always(), Replace::Below, &HANDLE_1);
-    s.set_static(Handle, When::always().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_2);
+    s.set_static(Handle, When::always().attr("focus-visible", "true"), Replace::Keep, &HANDLE_2);
+    s.set_static(Handle, When::always().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_3);
+    s.set_static(HandleIcon, When::always(), Replace::Below, &HANDLE_ICON_1);
     // unmapped: registry/bases/radix/ui/resizable.tsx:37  ring-offset-background (no `Tw` method for `ring-offset-background`)
 }
 
@@ -42,6 +69,8 @@ pub(crate) fn light(s: &mut Sheet) {
 pub(crate) fn dark(s: &mut Sheet) {
     use splitter::Part::*;
     s.set_static(Handle, When::always(), Replace::Below, &HANDLE_1);
-    s.set_static(Handle, When::always().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_2);
+    s.set_static(Handle, When::always().attr("focus-visible", "true"), Replace::Keep, &HANDLE_2);
+    s.set_static(Handle, When::always().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_3);
+    s.set_static(HandleIcon, When::always(), Replace::Below, &HANDLE_ICON_1);
     // unmapped: registry/bases/radix/ui/resizable.tsx:37  ring-offset-background (no `Tw` method for `ring-offset-background`)
 }

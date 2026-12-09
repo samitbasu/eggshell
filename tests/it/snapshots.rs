@@ -773,6 +773,69 @@ fn choice_cards_in(name: &str, theme: egui::Theme) {
     );
 }
 
+#[test]
+fn splitter_grip_light() {
+    splitter_grip_in("splitter_grip_light", egui::Theme::Light);
+}
+
+#[test]
+fn splitter_grip_dark() {
+    splitter_grip_in("splitter_grip_dark", egui::Theme::Dark);
+}
+
+/// shadcn's `ResizableHandle withHandle`, between side-by-side panes and
+/// between stacked ones.
+///
+/// ```html
+/// <ResizablePanelGroup orientation="horizontal" class="rounded-lg border">
+///   <ResizablePanel defaultSize="120px" /><ResizableHandle withHandle />
+///   <ResizablePanel>
+///     <ResizablePanelGroup orientation="vertical">
+///       <ResizablePanel defaultSize="80px" /><ResizableHandle withHandle />
+///       <ResizablePanel />
+///     </ResizablePanelGroup>
+///   </ResizablePanel>
+/// </ResizablePanelGroup>
+/// ```
+fn splitter_grip_in(name: &str, theme: egui::Theme) {
+    use eggshell_ui::owned::splitter::PaneSize;
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div(tw().p(4.0).size_full(), |b| {
+            b.div(tw().flex().size_full(), |b| {
+                b.div(tw().w_px(120.0).shrink_0(), |_| {});
+                b.splitter("left")
+                    .before(PaneSize::new(120.0))
+                    .with_handle()
+                    .named("Left")
+                    .on_resize(|_: &mut (), _| {});
+                b.div(tw().flex().flex_col().flex_1(), |b| {
+                    b.div(tw().h_px(80.0).shrink_0(), |_| {});
+                    b.splitter("top")
+                        .before(PaneSize::new(80.0))
+                        .with_handle()
+                        .named("Top")
+                        .on_resize(|_: &mut (), _| {});
+                    b.div(tw().flex_1(), |_| {});
+                });
+            });
+        });
+    }
+    snapshot_themed(
+        name,
+        Vec2::new(320.0, 200.0),
+        (
+            (),
+            view,
+            TextStyle::new(
+                layouts::BODY,
+                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            ),
+        ),
+        None,
+        (theme, |_, _| {}),
+    );
+}
+
 /// The todo list with the pointer over the second row: its highlight, and the
 /// Remove action revealed by group hover.
 #[test]

@@ -169,6 +169,9 @@ pub struct Tokens {
     /// The weight of a label (`.cn-label`): beside a checkbox, radio button
     /// or switch, and over a group of menu items.
     pub label_weight: Weight,
+    /// eggshell's refinements of the shadcn look that a style of these
+    /// tokens draws: none unless set.
+    pub refinements: crate::refine::Refinements,
     /// TODO(prose): the egui theme these colours are for: light or dark.
     pub theme: Theme,
 }
@@ -321,6 +324,7 @@ impl Tokens {
             control_weight: Weight::Normal,
             label_weight: Weight::Normal,
             accepted_contrast: Vec::new(),
+            refinements: crate::refine::Refinements::NONE,
             theme: Theme::Light,
         };
         style.shape(&mut tokens);

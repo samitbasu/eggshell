@@ -18,15 +18,15 @@ use crate::sheet::{Key as SheetKey, Sheet, When};
 use crate::{Builder, NodeUi as _, tw};
 
 /// TODO(prose): a splitter's anatomy for the style's sheet, after shadcn's
-/// `resizable` handle. The splitter is hot while hovered, focused or
-/// dragged: its area's `hover:` holds while it is hovered or focused (so
-/// the parts in it follow with `group_hover:`), and every part carries
-/// `data-[dragging=true]` while it is dragged.
+/// `resizable` handle. The area's `hover:` holds while it is hovered or
+/// focused, so the parts in it can follow with `group_hover:` once the area
+/// is a `group`.
 ///
 /// TODO(prose): the keys its rules see: `data-[orientation=vertical]` for a
 /// splitter between side-by-side panes, whose line runs down,
-/// `data-[orientation=horizontal]` for one between stacked panes, and
-/// `data-[dragging=true]`.
+/// `data-[orientation=horizontal]` for one between stacked panes,
+/// `data-[dragging=true]` on every part while it is dragged, and
+/// `data-[focus-visible=true]` while the area has keyboard focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Part {
     /// TODO(prose): the hit area, which takes the pointer and focus and
@@ -36,6 +36,10 @@ pub enum Part {
     Band,
     /// TODO(prose): the line along the middle: shadcn's `resizable-handle`.
     Handle,
+    /// TODO(prose): the grip on the line, drawn when the splitter asks for
+    /// it with [`with_handle`](Chain::with_handle): shadcn's
+    /// `resizable-handle-icon`.
+    HandleIcon,
 }
 
 impl crate::sheet::Part for Part {
@@ -46,6 +50,7 @@ impl crate::sheet::Part for Part {
             Self::Area => "resizable-handle-area",
             Self::Band => "resizable-handle-band",
             Self::Handle => "resizable-handle",
+            Self::HandleIcon => "resizable-handle-icon",
         }
     }
 }
@@ -53,37 +58,41 @@ impl crate::sheet::Part for Part {
 /// The attribute every part of a dragged splitter carries.
 const DRAGGING: (&str, &str) = ("dragging", "true");
 
-/// Writes the splitter's recorded exceptions: the user's C2 look (#53). The
-/// hit area is 6 points across, and while hot a band of `primary`/15 fills
-/// it and the line turns `primary`, fading in and out over 150 ms. Keyboard
-/// focus draws the controls' focus ring outside the area (#269), where
-/// shadcn rings the line with `ring-1 ring-ring`.
+/// The attribute every part of a splitter with keyboard focus carries.
+const FOCUS_VISIBLE: (&str, &str) = ("focus-visible", "true");
+
+/// Writes the splitter's recorded exceptions: its hit area, shadcn's
+/// `after:` of the handle, is a node of its own around the line, 6 points
+/// across, with a band that centres the line. shadcn turns the grip of a
+/// splitter between stacked panes with `rotate-90`; here it swaps its width
+/// and height, `h-1 w-6` for the generated `h-6 w-1`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    use crate::rule::k;
     const ACROSS: f32 = 6.0;
-    let fade = Duration::from_millis(150);
     let vertical = When::always().attr("orientation", "vertical");
     let horizontal = When::always().attr("orientation", "horizontal");
+    sheet
+        .rule(Part::Area, |t| t.flex().shrink_0().self_stretch())
+        .rule_when(Part::Area, vertical, |t| t.w_px(ACROSS))
+        .rule_when(Part::Area, horizontal, |t| t.h_px(ACROSS))
+        .rule(Part::Band, |t| t.flex().flex_1().justify_center())
+        .rule_when(Part::Band, horizontal, |t| t.flex_col())
+        .rule_when(Part::HandleIcon, horizontal, |t| t.w(6.0).h(1.0));
+}
+
+/// Writes [`Refinement::SplitterBand`](crate::refine::Refinement::SplitterBand),
+/// the user's C2 look (#53): while the splitter is hot a band of
+/// `primary`/15 fills its hit area and its line turns `primary`, fading in
+/// and out over 150 ms.
+pub(crate) fn write_band(sheet: &mut Sheet) {
+    use crate::rule::k;
+    let fade = Duration::from_millis(150);
     let dragging = When::always().attr(DRAGGING.0, DRAGGING.1);
     let band = || k::primary.gamma_multiply(0.15);
     sheet
-        .rule(Part::Area, |t| {
-            t.flex()
-                .shrink_0()
-                .self_stretch()
-                .group()
-                .focus(|p| p.ring(k::focus.width, k::focus.color))
-        })
-        .rule_when(Part::Area, vertical, |t| t.w_px(ACROSS))
-        .rule_when(Part::Area, horizontal, |t| t.h_px(ACROSS))
+        .rule(Part::Area, |t| t.group())
         .rule(Part::Band, |t| {
-            t.flex()
-                .flex_1()
-                .justify_center()
-                .transition(fade)
-                .group_hover(|p| p.bg(band()))
+            t.transition(fade).group_hover(|p| p.bg(band()))
         })
-        .rule_when(Part::Band, horizontal, |t| t.flex_col())
         .rule_when(Part::Band, dragging, |t| t.bg(band()))
         .rule(Part::Handle, |t| {
             t.transition(fade).group_hover(|p| p.bg(k::primary))
@@ -332,8 +341,16 @@ pub struct Chain<'a, 'f, A> {
     size: PaneSize,
     limits: Limits,
     reset: Option<PaneSize>,
+    grip: Grip,
     opts: Options,
     on_response: OnResponse<A>,
+}
+
+/// Whether a splitter draws a grip on its line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Grip {
+    None,
+    Shown,
 }
 
 impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
@@ -345,6 +362,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             size,
             limits: Limits::ANY,
             reset: None,
+            grip: Grip::None,
             opts: Options::new(),
             on_response: OnResponse::default(),
         }
@@ -378,6 +396,13 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         self
     }
 
+    /// TODO(prose): a grip on the line, as shadcn's `withHandle` draws:
+    /// [`Part::HandleIcon`].
+    pub fn with_handle(mut self) -> Self {
+        self.grip = Grip::Shown;
+        self
+    }
+
     /// TODO(prose): adds the splitter; `set` runs with the pane's new size.
     #[track_caller]
     pub fn on_resize(self, set: impl Fn(&mut A, PaneSize) + 'static) {
@@ -395,6 +420,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             size,
             limits,
             reset,
+            grip,
             opts,
             on_response,
         } = self;
@@ -429,6 +455,9 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         if dragged {
             keys.push(SheetKey::Attr(DRAGGING.0, DRAGGING.1));
         }
+        if b.ctx().memory(|memory| memory.has_focus(slot.id)) {
+            keys.push(SheetKey::Attr(FOCUS_VISIBLE.0, FOCUS_VISIBLE.1));
+        }
         let own = tw().sense_click_drag();
         let own = match enablement {
             Enablement::Enabled => own,
@@ -437,6 +466,10 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let classes = b.part(Part::Area, &keys, own.merge(caller));
         let band = b.part(Part::Band, &keys, tw());
         let line = b.part(Part::Handle, &keys, tw());
+        let grip = match grip {
+            Grip::Shown => Some(b.part(Part::HandleIcon, &keys, tw())),
+            Grip::None => None,
+        };
         let set = Rc::new(set);
         let handle = Handle {
             travel,
@@ -450,7 +483,11 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let node = b
             .div_id_with(&slot, classes, |b| {
                 b.div_id("band", band, |b| {
-                    b.div_id("line", line, |_| {});
+                    b.div_id("line", line, |b| {
+                        if let Some(grip) = grip {
+                            b.div_id("grip", grip, |_| {});
+                        }
+                    });
                 });
             })
             .role(Role::Splitter)

@@ -740,24 +740,23 @@ const WIDGETS: [emit::Widget; 34] = [
         aliases: &[],
         relations: &[],
         slot_aliases: &[],
-        // Radix's separator says its own orientation in ARIA; the
-        // splitter's line carries it as the `orientation` attribute.
-        inherited: &[("aria-[orientation=horizontal]", "data-horizontal")],
+        // Radix's separator says its own orientation in ARIA, and has the
+        // keyboard focus itself; the splitter's line carries both as
+        // attributes, since its hit area around it takes the focus.
+        inherited: &[
+            ("aria-[orientation=horizontal]", "data-horizontal"),
+            ("focus-visible", "data-[focus-visible=true]"),
+        ],
         absent: &RESIZABLE_ABSENT,
         copies: &[],
     },
 ];
 
-/// eggshell's splitter line takes no focus and has no grip, and its hit
-/// area, shadcn's `after:`, is a node of its own around it.
-const RESIZABLE: [emit::Assumed; 3] = {
+/// eggshell's splitter turns its grip by swapping its width and height, and
+/// its hit area, shadcn's `after:`, is a node of its own around its line.
+const RESIZABLE: [emit::Assumed; 2] = {
     use emit::{Assumed, Fact::*};
     [
-        Assumed {
-            variant: "focus-visible",
-            fact: Never,
-            why: "the splitter's hit area takes focus and draws the focus ring, not its line (#269)",
-        },
         Assumed {
             variant: "after",
             fact: Never,
@@ -766,20 +765,17 @@ const RESIZABLE: [emit::Assumed; 3] = {
         Assumed {
             variant: "[&[aria-orientation=horizontal]>div]",
             fact: Never,
-            why: "eggshell's splitter has no grip to turn",
+            why: "the grip of a splitter between stacked panes swaps its width and height, a recorded exception",
         },
     ]
 };
 
 /// The parts of shadcn's resizable that eggshell's splitter does not draw:
-/// it is a handle only, between panes the app lays out, with no grip.
-const RESIZABLE_ABSENT: [(&str, &str); 2] = [
-    (
-        "resizable-panel-group",
-        "the app lays out the panes; the splitter is a handle only",
-    ),
-    ("resizable-handle-icon", "eggshell's splitter has no grip"),
-];
+/// it is a handle only, between panes the app lays out.
+const RESIZABLE_ABSENT: [(&str, &str); 1] = [(
+    "resizable-panel-group",
+    "the app lays out the panes; the splitter is a handle only",
+)];
 
 /// The parts of shadcn's item that a form's row does not draw: a row is an
 /// item's content and actions, alone in its section.

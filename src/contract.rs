@@ -1698,8 +1698,8 @@ impl Style {
 
     /// What an opt-in widget's style is built from, from this style.
     /// Writes the widgets' look: the generated sheets of the tokens' style
-    /// and theme, eggshell's own rules around them, and the recorded
-    /// exceptions over them.
+    /// and theme, eggshell's own rules around them, the recorded exceptions
+    /// over them, and the tokens' refinements over all of those.
     fn write_look(&mut self) {
         if self.tokens.theme == Theme::Dark {
             crate::owned::field::write_dark_card_label(&mut self.sheet);
@@ -1733,6 +1733,7 @@ impl Style {
         crate::owned::form::write_exceptions(&mut self.sheet);
         #[cfg(feature = "markdown")]
         crate::owned::markdown::Typeset::default().write_rules(&mut self.sheet);
+        self.tokens.refinements.write(&mut self.sheet);
     }
 
     /// Writes the [`InputStyle`] and the selection colours for a window whose

@@ -59,6 +59,13 @@ impl Shadcn {
         self
     }
 
+    /// This preset drawing `refinements` over the shadcn look.
+    #[must_use]
+    pub fn with_refinements(mut self, refinements: crate::refine::Refinements) -> Self {
+        self.tokens.refinements = refinements;
+        self
+    }
+
     /// TODO(prose): this preset accepting `pair` under AA contrast, so that
     /// a [`LayoutState`](crate::LayoutState) given it does not warn about it.
     #[must_use]
