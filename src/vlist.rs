@@ -217,10 +217,12 @@ pub enum RowKind {
     /// TODO(prose): an option.
     Option,
     /// TODO(prose): a setting that is on or off, as a palette's "Show grid":
-    /// announced as a menu checkbox item, checked or not, so that it keeps
-    /// its name on macOS, where a checked option is read by its state alone.
+    /// announced as a checkbox, checked or not. Not a menu checkbox item:
+    /// macOS reads a menu item's checked state only from a mark character,
+    /// which AccessKit does not set, and a checked option by its state alone.
     Check(Mark),
-    /// TODO(prose): one choice among several, as a menu radio item is.
+    /// TODO(prose): one choice among several: announced as a radio button,
+    /// for the same reason.
     Radio(Mark),
     /// TODO(prose): a heading.
     Heading,
@@ -231,8 +233,8 @@ impl RowKind {
     fn announced(self) -> (Role, Option<Mark>) {
         match self {
             Self::Option => (Role::ListBoxOption, None),
-            Self::Check(mark) => (Role::MenuItemCheckBox, Some(mark)),
-            Self::Radio(mark) => (Role::MenuItemRadio, Some(mark)),
+            Self::Check(mark) => (Role::CheckBox, Some(mark)),
+            Self::Radio(mark) => (Role::RadioButton, Some(mark)),
             Self::Heading => (Role::Heading, None),
         }
     }
@@ -840,7 +842,8 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
             .div_id(row, classes.sense_click().group().focusable_none(), |s| {
                 item(s, row)
             })
-            .role(role);
+            .role(role)
+            .nav_item();
         let handle = match &listbox.row_name {
             Some(name) => handle.named(name(row)),
             None => handle,

@@ -257,7 +257,7 @@ fn voiceovers_cursor_in_the_command_palette_runs_nothing() {
     );
     assert!(
         harness
-            .query_by_role_and_label(Role::MenuItemCheckBox, "Show grid")
+            .query_by_role_and_label(Role::CheckBox, "Show grid")
             .is_some(),
         "precondition: the cursor passes the setting the palette can run"
     );
@@ -265,7 +265,7 @@ fn voiceovers_cursor_in_the_command_palette_runs_nothing() {
     for _ in 0..3 {
         harness.key_press(Key::ArrowDown);
         harness.run_steps(4);
-        let requests: Vec<_> = [Role::ListBoxOption, Role::MenuItemCheckBox]
+        let requests: Vec<_> = [Role::ListBoxOption, Role::CheckBox]
             .into_iter()
             .flat_map(|role| harness.query_all_by_role(role))
             .flat_map(|node| platforms::voiceover_reaches(&node.accesskit_node()))
@@ -301,7 +301,7 @@ fn voiceovers_cursor_on_a_palette_setting_runs_nothing_and_its_press_runs_it() {
     let mut d = palette_driver();
     let grid = |d: &Driver<palette_example::State>| {
         d.harness()
-            .get_by_role_and_label(Role::MenuItemCheckBox, "Show grid")
+            .get_by_role_and_label(Role::CheckBox, "Show grid")
             .accesskit_node()
             .locate()
             .0
@@ -309,7 +309,7 @@ fn voiceovers_cursor_on_a_palette_setting_runs_nothing_and_its_press_runs_it() {
     let reach = |d: &Driver<palette_example::State>| {
         let node = d
             .harness()
-            .get_by_role_and_label(Role::MenuItemCheckBox, "Show grid");
+            .get_by_role_and_label(Role::CheckBox, "Show grid");
         platforms::voiceover_reaches(&node.accesskit_node())
     };
     assert!(reach(&d).is_empty(), "not highlighted: nothing to select");
@@ -329,7 +329,7 @@ fn voiceovers_cursor_on_a_palette_setting_runs_nothing_and_its_press_runs_it() {
     assert!(!d.app().grid, "nothing ran");
     let press = platforms::voiceover_presses(
         &d.harness()
-            .get_by_role_and_label(Role::MenuItemCheckBox, "Show grid")
+            .get_by_role_and_label(Role::CheckBox, "Show grid")
             .accesskit_node(),
     )
     .expect("the setting can be pressed");
@@ -391,3 +391,4 @@ fn a_restyle_from_the_style_select_keeps_its_trigger_and_focus() {
     let focused = d.ctx().memory(|memory| memory.focused());
     assert_eq!(focused.map(|id| id.accesskit_id()), Some(trigger));
 }
+

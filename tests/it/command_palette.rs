@@ -72,18 +72,24 @@ fn active(harness: &Harness<'_, Rig<State>>, name: &str) -> Option<String> {
         .and_then(|node| node.label())
 }
 
-/// Whether `role` is a row of a list: an option, or a palette's setting.
-fn is_row(role: Role) -> bool {
-    matches!(
-        role,
-        Role::ListBoxOption | Role::MenuItemCheckBox | Role::MenuItemRadio
-    )
+/// Whether `node` is a row of a list: an option, or a palette's setting
+/// or choice.
+fn is_row(node: &egui_kittest::kittest::AccessKitNode<'_>) -> bool {
+    let in_list = || {
+        std::iter::successors(node.parent(), |parent| parent.parent())
+            .any(|ancestor| ancestor.role() == Role::ListBox)
+    };
+    match node.role() {
+        Role::ListBoxOption => true,
+        Role::CheckBox | Role::RadioButton => in_list(),
+        _ => false,
+    }
 }
 
 /// The labels of the open list's rows, in order.
 fn options(harness: &Harness<'_, Rig<State>>) -> Vec<String> {
     harness
-        .query_all(egui_kittest::kittest::by().predicate(|node| is_row(node.role())))
+        .query_all(egui_kittest::kittest::by().predicate(is_row))
         .filter_map(|node| node.accesskit_node().label())
         .collect()
 }
@@ -173,17 +179,17 @@ fn a_picked_command_runs() {
 }
 
 #[test]
-fn a_checked_command_is_a_checked_menu_checkbox_item_and_a_disabled_one_is_passed_by() {
+fn a_checked_command_is_a_checked_checkbox_and_a_disabled_one_is_passed_by() {
     let mut harness = harness();
     harness.state_mut().app.grid = true;
     open_palette(&mut harness);
-    let grid = harness.get_by_role_and_label(Role::MenuItemCheckBox, "Show grid");
+    let grid = harness.get_by_role_and_label(Role::CheckBox, "Show grid");
     assert_ne!(
         active(&harness, "Command palette").as_deref(),
         Some("Show grid"),
         "precondition: the checked command is not highlighted"
     );
-    // A menu checkbox item keeps its name on macOS beside its checked
+    // A checkbox keeps its name on macOS beside its checked
     // state, and with no selected state VoiceOver's cursor selects, so
     // runs, nothing.
     assert_eq!(
@@ -520,7 +526,7 @@ fn the_highlight_keeps_four_points_from_the_lists_edges_as_the_arrows_scroll_it(
     let highlighted = |harness: &Harness<'_, Rig<State>>| {
         let label = active(harness, "Command palette").expect("a highlight");
         harness
-            .get_by(move |node| is_row(node.role()) && node.label().as_deref() == Some(&*label))
+            .get_by(move |node| is_row(node) && node.label().as_deref() == Some(&*label))
             .rect()
     };
     let rows = options(&harness).len();
@@ -776,7 +782,7 @@ fn a_headed_groups_options_are_in_a_group_named_by_its_heading() {
     open_palette(&mut harness);
     for (role, option, heading) in [
         (Role::ListBoxOption, "Getting started", "Pages"),
-        (Role::MenuItemCheckBox, "Show grid", "Actions"),
+        (Role::CheckBox, "Show grid", "Actions"),
     ] {
         let node = harness.get_by_role_and_label(role, option);
         assert_eq!(

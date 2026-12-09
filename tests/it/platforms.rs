@@ -252,9 +252,9 @@ fn subtree<'a>(outline: &'a str, from: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// A checked command is a menu checkbox item: macOS keeps its name as the
-/// title beside its checked value, and Windows gets a checkbox with the
-/// Toggle pattern. Neither is a selectable list item.
+/// A checked command is a checkbox: macOS keeps its name as the title
+/// beside its checked value, and Windows gets a checkbox with the Toggle
+/// pattern. Neither is a selectable list item.
 #[test]
 fn the_palettes_actions_as_macos_and_windows_receive_them() {
     let mut d = palette();
@@ -274,7 +274,7 @@ fn the_palettes_actions_as_macos_and_windows_receive_them() {
             r#"      AXStaticText value="Search…" | ListItem name="Search…""#,
             r#"      AXStaticText value="New file" | ListItem name="New file""#,
             r#"      AXStaticText value="Save" | ListItem name="Save""#,
-            r#"      AXMenuItem title="Show grid" value=true | CheckBox name="Show grid" toggle=True"#,
+            r#"      AXCheckBox title="Show grid" value=true | CheckBox name="Show grid" toggle=True"#,
             r#"      AXStaticText value="Delete" | ListItem name="Delete""#,
         ]
     );
@@ -522,6 +522,97 @@ fn a_screen_reader_steps_through_the_tables_row_groups_in_order() {
             "INV-002", "INV-006", "INV-003", "INV-007", "INV-001", "INV-004", "INV-005",
         ],
     );
+}
+
+mod sizes {
+    use eggshell_ui::owned::Mark;
+    use eggshell_ui::owned::command::{Ext as _, Open};
+    use eggshell_ui::prelude::*;
+    use eggshell_ui::{Builder, Command, Commands};
+
+    #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+    enum Part {
+        Palette,
+        Small,
+        Large,
+    }
+
+    #[derive(Default)]
+    pub struct State {
+        pub large: bool,
+    }
+
+    fn table() -> Commands<State> {
+        Commands::new()
+            .add(
+                Part::Small,
+                Command::new("Small", |state: &mut State| state.large = false)
+                    .chosen(|state| Mark::from(!state.large)),
+            )
+            .add(
+                Part::Large,
+                Command::new("Large", |state: &mut State| state.large = true)
+                    .chosen(|state| Mark::from(state.large)),
+            )
+    }
+
+    pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
+        let table = table();
+        b.commands(&table, state);
+        b.command_dialog(Part::Palette, Open::from(true), |_: &mut State| {})
+            .named("Palette")
+            .items(|items| items.commands("Size", &table, state));
+    }
+}
+
+/// A chosen command is a radio button: macOS keeps its name as the title
+/// beside its value, as for a checked one, and Windows gets a radio button
+/// with the SelectionItem pattern. VoiceOver's cursor on either selects,
+/// so runs, nothing, and its press runs it.
+#[test]
+fn a_palettes_chosen_commands_as_macos_and_windows_receive_them() {
+    let mut d = support::driver(
+        vec2(500.0, 400.0),
+        base(),
+        sizes::State::default(),
+        sizes::view,
+    )
+    .build();
+    support::set_companion(&d, support::Companion::Alone);
+    d.frames(20);
+    let outline = platforms::platform_outline(d.harness().root().accesskit_node());
+    assert_eq!(
+        subtree(&outline, r#"name="Size""#),
+        [
+            r#"    AXGroup:AXApplicationGroup title="Size" | Group name="Size""#,
+            r#"      Heading title="Size" | Text name="Size""#,
+            r#"      AXRadioButton title="Small" value=true | RadioButton name="Small" selected=true"#,
+            r#"      AXRadioButton title="Large" value=false | RadioButton name="Large" selected=false"#,
+        ],
+        "{outline}"
+    );
+    for _ in 0..2 {
+        let requests: Vec<_> = d
+            .harness()
+            .query_all_by_role(Role::RadioButton)
+            .flat_map(|node| platforms::voiceover_reaches(&node.accesskit_node()))
+            .collect();
+        for request in requests {
+            d.event(egui::Event::AccessKitActionRequest(request))
+                .frames(3);
+        }
+        d.press(egui::Key::ArrowDown).frames(3);
+    }
+    assert!(!d.app().large, "the cursor runs nothing");
+    let press = platforms::voiceover_presses(
+        &d.harness()
+            .get_by_role_and_label(Role::RadioButton, "Large")
+            .accesskit_node(),
+    )
+    .expect("a chosen command can be pressed");
+    d.event(egui::Event::AccessKitActionRequest(press))
+        .frames(6);
+    assert!(d.app().large, "VO-Space runs it");
 }
 
 /// VoiceOver's next item and a UI Automation tree walker both step from
