@@ -1762,17 +1762,22 @@ impl<A> Walk<'_, A> {
             ),
             _ => None,
         };
-        let mut underlines = underlines;
-        if let Some(link) = hovered.and_then(|at| links.as_ref()?.iter().nth(at)) {
-            for span in link.spans.clone() {
-                if let (Some(stroke), Some(section)) =
-                    (underlines.get_mut(span), drawn.job.sections.get(span))
-                {
-                    stroke.color = section.format.color;
-                }
+        let underlines = match &links {
+            Some(links) => links.underlines(&underlines, &drawn, hovered),
+            None => underlines.into_iter().map(spans::Underline::from).collect(),
+        };
+        let pixels_per_point = self.ui.ctx().pixels_per_point();
+        let lines = spans::underlines(&drawn, &underlines, anchor, pixels_per_point);
+        if let Some(links) = &links {
+            let painter = self.painter(inherited.clip, inherited.opacity);
+            for (span, color) in links.shown(hovered) {
+                let color = match color {
+                    Color32::PLACEHOLDER => text.color,
+                    color => color,
+                };
+                spans::paint_span(&painter, (&drawn, &runs, anchor), span, color);
             }
         }
-        let lines = spans::underlines(&drawn, &underlines, anchor);
         let painter = self.painter(inherited.clip, inherited.opacity);
         for (line, stroke) in lines {
             let color = match stroke.color {

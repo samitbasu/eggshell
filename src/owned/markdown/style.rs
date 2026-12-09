@@ -40,6 +40,8 @@ pub(super) struct RichLook {
     pub link_underline: Color32,
     pub link_weight: Weight,
     pub link_focus: LinkFocus,
+    /// A heading that links to itself.
+    pub anchor: HeadingAnchor,
     /// Behind inline code.
     pub code_fill: Color32,
     pub code_radius: u8,
@@ -47,6 +49,18 @@ pub(super) struct RichLook {
     pub code_size: Em,
     pub code_padding_x: f32,
     pub code_padding_y: f32,
+}
+
+/// How a heading that links to itself shows it, under the pointer: its
+/// text underlined and a `#` after it. Lengths are in points.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct HeadingAnchor {
+    /// The underline's top below the baseline.
+    pub underline_offset: f32,
+    /// The space before the `#`.
+    pub marker_gap: f32,
+    /// The colour of the `#`.
+    pub marker: Color32,
 }
 
 impl Style {

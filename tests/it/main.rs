@@ -77,6 +77,7 @@ mod fractions;
 mod fuzz;
 mod gallery;
 mod handlers;
+mod heading_links;
 mod headless;
 mod hello;
 mod hit_route;

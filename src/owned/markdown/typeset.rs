@@ -11,7 +11,7 @@ use crate::rule::{RuleTw, k};
 use crate::{Opacity, TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
-use super::style::{HeadingFlow, RichLook, Style};
+use super::style::{HeadingAnchor, HeadingFlow, RichLook, Style};
 use super::syntax::SyntaxColors;
 use super::{Level, Part};
 use crate::owned::table;
@@ -463,6 +463,15 @@ impl Typeset {
                     },
                     offset: 2.0,
                     radius: Em::new(0.125),
+                },
+                // shadcn's docs `mdx-components`: a heading is
+                // `<a class="group"><span class="underline-offset-4
+                // group-hover:underline">…</span><span class="ml-2
+                // text-muted-foreground opacity-0 group-hover:opacity-100">#`.
+                anchor: HeadingAnchor {
+                    underline_offset: 4.0,
+                    marker_gap: 8.0,
+                    marker: t.muted_foreground,
                 },
                 code_fill: t.muted,
                 code_radius: (t.radius.lg() * 0.6).min(0.35 * INLINE_CODE * base).round() as u8,
