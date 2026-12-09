@@ -210,7 +210,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let size = tabs::Part::size_key(&b, b.size_of(size));
         let container = b.part(
             tabs::Part::List,
-            &tabs::Part::list_keys(size, rows, enablement),
+            &tabs::Part::list_keys(size, rows, enablement, tabs::Backdrop::of(&b)),
             track,
         );
         let mut trigger = |cell: Cell, enablement| {

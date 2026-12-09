@@ -405,6 +405,34 @@ fn a_focused_switch_shows_the_styles_ring() {
     }
 }
 
+/// A segmented control on a `muted` panel keeps the recorded `input` track,
+/// where shadcn's `bg-muted` would vanish into the panel.
+#[test]
+fn a_segmented_track_on_a_muted_panel_is_the_input_fill() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let mut d = support::driver(
+            vec2(500.0, 200.0),
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            App::default(),
+            |b: &mut Builder<'_, '_, App>, app: &App| {
+                let muted = b.style().tokens.muted;
+                b.div(tw().bg(muted).p(4.0), |b| {
+                    b.segmented("seg", app.segment, SEGMENTS)
+                        .on_change(|app: &mut App, unit| app.segment = unit);
+                });
+            },
+        )
+        .build();
+        d.ctx().set_theme(theme);
+        d.frames(4);
+        let tokens = style(theme).tokens.clone();
+        assert_ne!(tokens.input, tokens.muted, "precondition");
+        let track = d.rect(Target::suffix("/\"seg\""));
+        assert_eq!(box_at(&d, track).fill, tokens.input, "{theme:?}");
+    }
+}
+
 fn cell_path(unit: Unit) -> String {
     format!("/\"seg\"/{}", unit.at())
 }
@@ -418,8 +446,8 @@ fn segmented_track_and_cells_are_the_styles() {
         assert_eq!(track.height(), tokens.control_height());
         assert_eq!(
             box_at(&d, track).fill,
-            tokens.input,
-            "the recorded track fill"
+            tokens.muted,
+            "shadcn's `bg-muted` on the page"
         );
         let metric = d.rect(Target::suffix(&cell_path(Unit::Metric)));
         assert_eq!(

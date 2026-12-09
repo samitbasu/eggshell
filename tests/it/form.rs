@@ -5,7 +5,7 @@
 
 use eggshell_ui::contract::Size;
 use eggshell_ui::owned::form::CardPart;
-use eggshell_ui::owned::{Enablement, Mark, progress, slider, switch};
+use eggshell_ui::owned::{Enablement, Mark, progress, segmented, slider, switch, tabs};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{
     BaseColor, ContrastRatio, Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens,
@@ -141,38 +141,72 @@ fn every_track_shows_on_a_section_at_least_as_well_as_on_the_page() {
                         Color32::TRANSPARENT,
                         "precondition: the section has a fill"
                     );
+                    let filled = |classes: eggshell_ui::Tw, what: &str| {
+                        classes
+                            .paint_classes()
+                            .background
+                            .unwrap_or_else(|| panic!("{what} is filled"))
+                    };
+                    let same = |track: Color32| (track, track);
+                    let list = |backdrop| {
+                        filled(
+                            support::part_at(
+                                &style,
+                                tabs::Part::List,
+                                &tabs::Part::list_keys(
+                                    Size::DEFAULT,
+                                    segmented::Rows::One,
+                                    Enablement::Enabled,
+                                    backdrop,
+                                ),
+                            ),
+                            "a segmented control's track",
+                        )
+                    };
+                    let on_section = if section == page {
+                        tabs::Backdrop::Page
+                    } else {
+                        tabs::Backdrop::Panel
+                    };
                     let tracks = [
                         (
                             "slider",
-                            support::part_at(&style, slider::Part::Track, &[])
-                                .paint_classes()
-                                .background
-                                .expect("a slider's track is filled"),
+                            same(filled(
+                                support::part_at(&style, slider::Part::Track, &[]),
+                                "a slider's track",
+                            )),
                         ),
-                        ("segmented", style.tokens.input),
+                        ("segmented", (list(tabs::Backdrop::Page), list(on_section))),
                         (
                             "switch off",
-                            support::part_at(
-                                &style,
-                                switch::Part::Root,
-                                &switch::Part::keys(Size::DEFAULT, Mark::Off, Enablement::Enabled),
-                            )
-                            .paint_classes()
-                            .background
-                            .expect("a switch's track is filled"),
+                            same(filled(
+                                support::part_at(
+                                    &style,
+                                    switch::Part::Root,
+                                    &switch::Part::keys(
+                                        Size::DEFAULT,
+                                        Mark::Off,
+                                        Enablement::Enabled,
+                                    ),
+                                ),
+                                "a switch's track",
+                            )),
                         ),
                         (
                             "progress",
-                            support::part_at(&style, progress::Part::Root, &[])
-                                .paint_classes()
-                                .background
-                                .expect("a progress bar's track is filled"),
+                            same(filled(
+                                support::part_at(&style, progress::Part::Root, &[]),
+                                "a progress bar's track",
+                            )),
                         ),
                     ];
-                    for (name, track) in tracks {
-                        let on_page = f32::from(ContrastRatio::between(over(page, track), page));
-                        let on_section =
-                            f32::from(ContrastRatio::between(over(section, track), section));
+                    for (name, (page_track, section_track)) in tracks {
+                        let on_page =
+                            f32::from(ContrastRatio::between(over(page, page_track), page));
+                        let on_section = f32::from(ContrastRatio::between(
+                            over(section, section_track),
+                            section,
+                        ));
                         if on_section + 0.005 < on_page {
                             worse.push(format!(
                                 "{theme:?} {} {base:?} {colour:?} {name}: {on_section:.2} on the section, {on_page:.2} on the page",

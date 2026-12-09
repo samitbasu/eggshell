@@ -389,6 +389,25 @@ fn the_search_buttons_corners_are_the_themes_large_radius() {
     }
 }
 
+/// The bar's theme switch sits on the page, where its track is shadcn's
+/// `bg-muted`.
+#[test]
+fn the_theme_switchs_track_is_muted_in_both_themes() {
+    let mut d = wide();
+    for theme in [Theme::Light, Theme::Dark] {
+        d.set_theme(theme);
+        d.frames(2);
+        let tokens = d.shell().style().tokens.clone();
+        assert_ne!(tokens.muted, tokens.input, "{theme:?}: precondition");
+        let track = d
+            .frame()
+            .nodes()
+            .find(|node| node.path().ends_with("/Theme"))
+            .expect("the bar's theme switch");
+        assert_eq!(track.paint().background, Some(tokens.muted), "{theme:?}");
+    }
+}
+
 /// The reference's sidebar sections are `AccordionContent className="pb-0"`:
 /// the next header sits the outline's `gap-2` under the last entry.
 #[test]

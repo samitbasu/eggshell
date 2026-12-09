@@ -237,9 +237,10 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
         let root = b.part(Part::Root, &[], classes);
         b.div_id_with(&slot, root, |b| {
             let panel_id = selected.map(|index| b.id_of(Node::Panel(index)));
+            let backdrop = super::Backdrop::of(b);
             let track = b.part(
                 Part::List,
-                &Part::list_keys(size, rows, enablement),
+                &Part::list_keys(size, rows, enablement, backdrop),
                 tw().sense_hover().merge(list),
             );
             let control_tip = tooltip.clone();

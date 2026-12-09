@@ -161,6 +161,8 @@ pub(crate) struct Ambient {
     pub(crate) rules: crate::tw::Rules,
     /// The slot of the nearest part the nodes are built inside.
     pub(crate) part: Option<&'static str>,
+    /// The fill of the nearest container that has one.
+    pub(crate) fill: Option<Color32>,
     /// The native window the nodes are drawn in, if not the frame's own
     /// viewport: the build runs in the page's pass.
     pub(crate) viewport: Option<egui::ViewportId>,
@@ -174,6 +176,7 @@ impl Ambient {
         Self {
             rules: crate::tw::Rules::NONE,
             part: None,
+            fill: None,
             ..*self
         }
     }
@@ -185,6 +188,7 @@ impl Ambient {
         flex: None,
         rules: crate::tw::Rules::NONE,
         part: None,
+        fill: None,
         viewport: None,
     };
 }
@@ -1790,6 +1794,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 .then_some(classes.style.flex_direction),
             rules: self.ambient.rules.within(classes, &mut self.st.links),
             part: classes.facts().said_slot().or(self.ambient.part),
+            fill: classes.paint.background.or(self.ambient.fill),
             ..self.ambient
         }
     }
@@ -1798,6 +1803,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// input group is its control.
     pub(crate) fn within_part(&self) -> Option<&'static str> {
         self.ambient.part
+    }
+
+    /// The fill of the nearest container above that has one.
+    pub(crate) fn fill(&self) -> Option<Color32> {
+        self.ambient.fill
     }
 
     pub(crate) fn flex(&self) -> Option<taffy::FlexDirection> {

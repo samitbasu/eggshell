@@ -72,7 +72,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             let enablement = b.enablement();
             let track = b.part(
                 tabs::Part::List,
-                &tabs::Part::list_keys(size, rows, enablement),
+                &tabs::Part::list_keys(size, rows, enablement, tabs::Backdrop::of(b)),
                 tw(),
             );
             b.div_id("public", track, |b| {

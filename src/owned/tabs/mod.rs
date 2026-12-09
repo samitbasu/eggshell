@@ -52,6 +52,28 @@ impl crate::sheet::Part for Part {
 /// The attribute of a list whose triggers wrap onto more rows.
 const WRAPPING: (&str, &str) = ("rows", "wrapping");
 
+/// The attribute of a list drawn on a panel.
+const ON_PANEL: (&str, &str) = ("backdrop", "panel");
+
+/// What a list is drawn on: the fill of the nearest container above it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Backdrop {
+    /// No fill, or the page's `background`.
+    Page,
+    /// Any other fill, such as a card or a `muted` panel.
+    Panel,
+}
+
+impl Backdrop {
+    /// The backdrop of a list built by `b`.
+    pub fn of<A>(b: &Builder<'_, '_, A>) -> Self {
+        match b.fill() {
+            Some(fill) if fill != b.style().tokens.background => Self::Panel,
+            _ => Self::Page,
+        }
+    }
+}
+
 /// The keys a list and its triggers share.
 fn shared_keys(size: Size, rows: segmented::Rows, enablement: Enablement) -> Vec<Key> {
     let mut keys = vec![Key::Size(size)];
@@ -73,18 +95,31 @@ impl Part {
         sizes.key_for(size)
     }
 
-    /// TODO(prose): the keys of a list of `size` laid out in `rows`, for [`Builder::part`](crate::Builder::part).
+    /// TODO(prose): the keys of a list of `size` laid out in `rows` on `backdrop`, for [`Builder::part`](crate::Builder::part).
     ///
     /// ```
     /// use eggshell_ui::contract::Size;
-    /// use eggshell_ui::owned::{Enablement, segmented, tabs::Part};
+    /// use eggshell_ui::owned::{Enablement, segmented, tabs::{Backdrop, Part}};
     ///
-    /// let keys = Part::list_keys(Size::DEFAULT, segmented::Rows::One, Enablement::Enabled);
+    /// let keys = Part::list_keys(
+    ///     Size::DEFAULT,
+    ///     segmented::Rows::One,
+    ///     Enablement::Enabled,
+    ///     Backdrop::Page,
+    /// );
     /// assert_eq!(keys.len(), 2);
     /// ```
-    pub fn list_keys(size: Size, rows: segmented::Rows, enablement: Enablement) -> Vec<Key> {
+    pub fn list_keys(
+        size: Size,
+        rows: segmented::Rows,
+        enablement: Enablement,
+        backdrop: Backdrop,
+    ) -> Vec<Key> {
         let mut keys = shared_keys(size, rows, enablement);
         keys.push(Key::Variant(Variant::DEFAULT));
+        if backdrop == Backdrop::Panel {
+            keys.push(Key::Attr(ON_PANEL.0, ON_PANEL.1));
+        }
         keys
     }
 
@@ -191,15 +226,20 @@ fn metrics(size: Size) -> Metrics {
 }
 
 /// Writes the tabs' recorded exceptions over the rules at the sheet's current
-/// layer: the list's track keeps the `input` fill, which shadcn's `bg-muted`
-/// would lose on a muted panel (#346, revisit with #443); a trigger's
+/// layer: on a panel the list's track takes the `input` fill, where shadcn's
+/// `bg-muted` would vanish on a muted panel and fade on a dark card (#346);
+/// a trigger's
 /// `h-[calc(100%-1px)]` is the list's full height inside a list padded half a
 /// point more, with the point its `text-sm` would overflow taken out of its
 /// own padding; the sizes other than the default keep their metrics; and
 /// wrapping lists, eggshell's own, keep their rows, with each trigger growing
 /// from its content's width where `flex-1` would share a row equally.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::List, |t| t.bg(k::input));
+    sheet.rule_when(
+        Part::List,
+        When::always().attr(ON_PANEL.0, ON_PANEL.1),
+        |t| t.bg(k::input),
+    );
     let one_row = When::always().not_attr(WRAPPING.0, WRAPPING.1);
     let wrapping = When::always().attr(WRAPPING.0, WRAPPING.1);
     let sizes = sizes();

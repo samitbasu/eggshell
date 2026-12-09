@@ -653,6 +653,21 @@ fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
 
 #[test]
 fn slider_and_segmented_tracks_read_on_a_muted_panel() {
+    let list_on = |s: &Style, backdrop| {
+        s.sheet
+            .resolve(
+                tabs::Part::List,
+                &tabs::Part::list_keys(
+                    Size::DEFAULT,
+                    segmented::Rows::One,
+                    Enablement::Enabled,
+                    backdrop,
+                ),
+                &s.tokens,
+            )
+            .paint_classes()
+            .background
+    };
     for theme in [Theme::Light, Theme::Dark] {
         for &style in ShadcnStyle::ALL {
             let tokens = Tokens::for_theme(theme, style);
@@ -667,20 +682,13 @@ fn slider_and_segmented_tracks_read_on_a_muted_panel() {
                 .paint_classes()
                 .background;
             assert_eq!(track, Some(tokens.input), "{theme:?} {style:?}");
-            let list = s
-                .sheet
-                .resolve(
-                    tabs::Part::List,
-                    &tabs::Part::list_keys(
-                        Size::DEFAULT,
-                        segmented::Rows::One,
-                        Enablement::Enabled,
-                    ),
-                    &s.tokens,
-                )
-                .paint_classes()
-                .background;
+            let list = list_on(&s, tabs::Backdrop::Panel);
             assert_eq!(list, Some(tokens.input), "{theme:?} {style:?}");
+            assert_eq!(
+                list_on(&s, tabs::Backdrop::Page),
+                Some(tokens.muted),
+                "{theme:?} {style:?}: shadcn's `bg-muted` on the page"
+            );
             assert_ne!(track, Some(tokens.muted), "{theme:?} {style:?}");
             assert_ne!(list, Some(tokens.muted), "{theme:?} {style:?}");
         }
