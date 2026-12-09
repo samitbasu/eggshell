@@ -1794,8 +1794,9 @@ impl<A> Walk<'_, A> {
             inherited,
             Some(text),
             |ui| {
-                ui.visuals_mut().selection.bg_fill = selection.fill;
-                if let Some(color) = selection.text {
+                let highlight = selection.get(crate::contract::WindowFocus::of(ui.ctx()));
+                ui.visuals_mut().selection.bg_fill = highlight.fill;
+                if let Some(color) = highlight.text {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
                 let sense = if crate::long_press::takes_pointer(ui.ctx(), id) {
@@ -1829,7 +1830,7 @@ impl<A> Walk<'_, A> {
                     ui,
                     &response,
                     (anchor, galley),
-                    text.color,
+                    (text.color, highlight.text),
                     on_secondary,
                     place,
                 );

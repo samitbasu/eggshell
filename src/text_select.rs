@@ -227,12 +227,18 @@ pub(crate) fn label(
     ui: &Ui,
     response: &Response,
     (galley_pos, mut galley): (Pos2, Arc<Galley>),
-    fallback_color: Color32,
+    (fallback_color, selected_text): (Color32, Option<Color32>),
     on_secondary: OnSecondary,
     place: impl FnOnce() -> Place,
 ) -> Option<Pos2> {
     let (menu_at, vertices) = with_state(ui.ctx(), |state| {
-        let out = state.on_label(ui, response, galley_pos, &mut galley, on_secondary);
+        let out = state.on_label(
+            ui,
+            response,
+            (galley_pos, &mut galley),
+            selected_text,
+            on_secondary,
+        );
         state.note_place(response.id, place);
         out
     });
@@ -687,8 +693,8 @@ impl State {
         &mut self,
         ui: &Ui,
         response: &Response,
-        galley_pos_in_layer: Pos2,
-        galley: &mut Arc<Galley>,
+        (galley_pos_in_layer, galley): (Pos2, &mut Arc<Galley>),
+        selected_text: Option<Color32>,
         on_secondary: OnSecondary,
     ) -> (Option<Pos2>, Vec<RowVertexIndices>) {
         let widget_id = response.id;
@@ -798,7 +804,7 @@ impl State {
 
         let mut vertices = Vec::new();
         if let Some(range) = new_range {
-            paint_text_selection(galley, ui.visuals(), &range, Some(&mut vertices));
+            paint_selection(galley, ui.visuals(), (&range, selected_text), &mut vertices);
         }
         egui::text_selection::accesskit_text::update_accesskit_for_text_widget(
             ui.ctx(),
@@ -856,6 +862,48 @@ fn got_copy_event(ctx: &Context) -> bool {
             .iter()
             .any(|e| matches!(e, Event::Copy | Event::Cut))
     })
+}
+
+/// egui's selection painting, which paints the selected glyphs in the
+/// visuals' selection colour; with `selected_text` `None` they keep their own.
+fn paint_selection(
+    galley: &mut Arc<Galley>,
+    visuals: &egui::Visuals,
+    (range, selected_text): (&CCursorRange, Option<Color32>),
+    vertices: &mut Vec<RowVertexIndices>,
+) {
+    let own = selected_text.is_none().then(|| glyph_colors(galley));
+    paint_text_selection(galley, visuals, range, Some(vertices));
+    if let Some(own) = own {
+        let galley = Arc::make_mut(galley);
+        for (placed, colors) in galley.rows.iter_mut().zip(own) {
+            let row = Arc::make_mut(&mut placed.row);
+            let start = row.visuals.glyph_vertex_range.start;
+            for (vertex, color) in row.visuals.mesh.vertices.iter_mut().skip(start).zip(colors) {
+                vertex.color = color;
+            }
+        }
+    }
+}
+
+fn glyph_colors(galley: &Galley) -> Vec<Vec<Color32>> {
+    galley
+        .rows
+        .iter()
+        .map(|placed| {
+            let glyphs = &placed.row.visuals.glyph_vertex_range;
+            placed
+                .row
+                .visuals
+                .mesh
+                .vertices
+                .iter()
+                .skip(glyphs.start)
+                .take(glyphs.len())
+                .map(|vertex| vertex.color)
+                .collect()
+        })
+        .collect()
 }
 
 fn process_selection_key_events(
