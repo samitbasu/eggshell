@@ -82,7 +82,7 @@ fn build_web(out: &Path) -> Result<()> {
     fs::create_dir_all(out)?;
     web::bindgen(&wasm, out)?;
     optimise(&out.join(web::WASM_FILE))?;
-    web::write_index_html(out, "eggshell docs")?;
+    fs::write(out.join("index.html"), web::index_html("eggshell docs"))?;
     for name in ["index.html", web::JS_FILE, web::WASM_FILE] {
         compress(&out.join(name))?;
     }
@@ -216,7 +216,7 @@ mod tests {
 
     #[test]
     fn the_page_loads_the_bundle_by_relative_paths() {
-        let index = web::index_html("eggshell docs", 1);
+        let index = web::index_html("eggshell docs");
         assert!(index.contains(&format!("from \"./{}\"", web::JS_FILE)));
         assert!(!index.contains("src=\"/") && !index.contains("href=\"/"));
     }

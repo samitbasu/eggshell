@@ -9,18 +9,14 @@
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --primary: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
     --muted-foreground: oklch(0.708 0 0);
-    --primary: oklch(0.922 0 0);
     --destructive: oklch(0.704 0.191 22.216);
   }
 }
@@ -35,34 +31,24 @@ canvas { display: block; width: 100%; height: 100%; }
 #eggshell_loader > * { animation: eggshell-appear 0s 300ms both; }
 #eggshell_loader .spinner { width: 24px; height: 24px; animation: eggshell-appear 0s 300ms both, eggshell-spin 1s linear infinite; }
 #eggshell_loader .name { margin: 0; color: var(--foreground); font-weight: 500; }
-#eggshell_loader .bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--muted); overflow: hidden; }
-#eggshell_loader .bar > div { height: 100%; background: var(--primary); width: 30%; animation: eggshell-slide 1.2s ease-in-out infinite; }
-#eggshell_loader[data-progress="determinate"] .bar > div { width: 100%; animation: none; transform: translateX(calc((var(--progress, 0) - 1) * 100%)); transition: transform 150ms linear; }
 #eggshell_loader .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #eggshell_loader .error { display: none; max-width: 32em; padding: 0 24px; text-align: center; }
 #eggshell_loader .error p { margin: 0 0 4px; }
 #eggshell_loader .error strong { color: var(--destructive); font-weight: 500; }
 #eggshell_loader .error code { font: 12px/16px ui-monospace, monospace; overflow-wrap: anywhere; }
-#eggshell_loader[data-look="spinner"] :is(.name, .bar),
-#eggshell_loader[data-look="named"] .bar,
-#eggshell_loader[data-look="bar"] :is(.spinner, .name) { display: none; }
 #eggshell_loader[data-state="error"] > :not(.error) { display: none; }
 #eggshell_loader[data-state="error"] .error { display: block; }
 @keyframes eggshell-appear { from { visibility: hidden; } }
 @keyframes eggshell-spin { to { transform: rotate(360deg); } }
-@keyframes eggshell-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 @keyframes eggshell-pulse { 50% { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) {
   #eggshell_loader .spinner { animation: eggshell-appear 0s 300ms both, eggshell-pulse 2s ease-in-out infinite; }
-  #eggshell_loader .bar > div { width: 100%; animation: eggshell-pulse 2s ease-in-out infinite; }
-  #eggshell_loader[data-progress="determinate"] .bar > div { animation: none; transition: none; }
 }
 </style>
 </head>
 <body>
 <canvas id="eggshell_canvas" aria-busy="true"></canvas>
-<div id="eggshell_loader" data-look="named" data-wasm-bytes="%WASM_BYTES%">
-  <div class="bar" aria-hidden="true"><div></div></div>
+<div id="eggshell_loader">
   <svg class="spinner" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
   <p class="name" aria-hidden="true">%TITLE%</p>
   <span class="hidden-label" role="status">Loading %TITLE%…</span>
@@ -85,32 +71,8 @@ function fail(error) {
 addEventListener("error", (event) => fail(event.error ?? event.message));
 addEventListener("unhandledrejection", (event) => fail(event.reason));
 
-function expectedBytes(response) {
-  const built = Number(loader.dataset.wasmBytes);
-  if (built > 0) return built;
-  // A compressed response's Content-Length counts the compressed bytes, not the ones the body yields.
-  if (response.headers.has("Content-Encoding")) return 0;
-  return Number(response.headers.get("Content-Length")) || 0;
-}
-
-async function withProgress(fetched) {
-  const response = await fetched;
-  const total = expectedBytes(response);
-  if (!response.ok || !response.body || !total || typeof TransformStream !== "function") return response;
-  loader.dataset.progress = "determinate";
-  let received = 0;
-  const counted = response.body.pipeThrough(new TransformStream({
-    transform(chunk, controller) {
-      received += chunk.byteLength;
-      loader.style.setProperty("--progress", Math.min(received / total, 1));
-      controller.enqueue(chunk);
-    },
-  }));
-  return new Response(counted, { status: response.status, statusText: response.statusText, headers: response.headers });
-}
-
 try {
-  await init({ module_or_path: withProgress(fetch(new URL("./app_bg.wasm", import.meta.url))) });
+  await init();
 } catch (error) {
   fail(error);
 }

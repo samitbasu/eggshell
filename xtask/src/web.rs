@@ -96,7 +96,11 @@ fn build(plan: &Plan, out_dir: &Path) -> Result<()> {
     let _ = fs::remove_dir_all(out_dir);
     fs::create_dir_all(out_dir)?;
     bindgen(&wasm, out_dir)?;
-    write_index_html(out_dir, &format!("eggshell: {}", plan.example))
+    fs::write(
+        out_dir.join("index.html"),
+        index_html(&format!("eggshell: {}", plan.example)),
+    )?;
+    Ok(())
 }
 
 /// Runs the `wasm-bindgen` CLI on `wasm`, for the web, into `out_dir`:
@@ -124,21 +128,9 @@ pub fn bindgen(wasm: &Path, out_dir: &Path) -> Result<()> {
 }
 
 /// eggshell's page, with its loading indicator, which loads [`JS_FILE`]
-/// and [`WASM_FILE`] beside it onto the canvas the examples look for. The
-/// indicator shows `wasm_bytes`, the size of [`WASM_FILE`], as progress.
-pub fn index_html(title: &str, wasm_bytes: u64) -> String {
-    include_str!("../../src/web/index.html")
-        .replace("%TITLE%", &escape_html(title))
-        .replace("%WASM_BYTES%", &wasm_bytes.to_string())
-}
-
-/// [`index_html`] for the wasm-bindgen output in `dir`.
-pub fn write_index_html(dir: &Path, title: &str) -> Result<()> {
-    let wasm_bytes = fs::metadata(dir.join(WASM_FILE))
-        .with_context(|| format!("reading the size of {WASM_FILE}"))?
-        .len();
-    fs::write(dir.join("index.html"), index_html(title, wasm_bytes))?;
-    Ok(())
+/// beside it onto the canvas the examples look for.
+pub fn index_html(title: &str) -> String {
+    include_str!("../../src/web/index.html").replace("%TITLE%", &escape_html(title))
 }
 
 fn escape_html(text: &str) -> String {
@@ -255,7 +247,7 @@ mod tests {
 
     #[test]
     fn index_lets_the_page_scroll_the_edited_field_above_the_keyboard() {
-        let index = index_html("hello", 1);
+        let index = index_html("hello");
         let page_rule = index
             .lines()
             .find(|line| line.starts_with("html, body {"))
@@ -270,17 +262,15 @@ mod tests {
             .find_map(|l| l.strip_prefix("pub const WEB_CANVAS_ID: &str = \""))
             .and_then(|l| l.strip_suffix("\";"))
             .unwrap();
-        assert!(index_html("hello", 1).contains(&format!("id=\"{canvas_id}\"")));
+        assert!(index_html("hello").contains(&format!("id=\"{canvas_id}\"")));
     }
 
     #[test]
-    fn index_loads_the_bindgen_output_and_fills_in_its_name_and_size() {
-        let index = index_html("a <b> & c", 1234);
+    fn index_loads_the_bindgen_output_and_fills_in_its_name() {
+        let index = index_html("a <b> & c");
         assert!(index.contains(&format!("from \"./{JS_FILE}\"")));
-        assert!(index.contains(&format!("\"./{WASM_FILE}\"")));
         assert!(index.contains("<title>a &lt;b&gt; &amp; c</title>"));
-        assert!(index.contains("data-wasm-bytes=\"1234\""));
-        assert!(!index.contains("%TITLE%") && !index.contains("%WASM_BYTES%"));
+        assert!(!index.contains("%TITLE%"));
     }
 
     #[test]

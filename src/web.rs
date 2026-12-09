@@ -100,14 +100,11 @@
 //!
 //! ## Loading indicator
 //!
-//! While the wasm downloads and starts, the page shows a loading indicator
-//! in the system's light or dark colours, so a dark page never flashes
-//! white. It is plain HTML, CSS and a little JavaScript in the page, since
-//! nothing of the app runs yet: the page fetches the wasm itself, shows the
-//! download's progress where it knows the size, and passes the response to
-//! `wasm-bindgen`'s `init`. If the wasm fails to load, or the app panics
-//! before its first frame, the indicator turns into an error message that
-//! asks for a reload.
+//! While the wasm downloads and starts, the page shows a spinner and the
+//! app's name in the system's light or dark colours, so a dark page never
+//! flashes white. It is plain HTML and CSS in the page, since nothing of the
+//! app runs yet. If the wasm fails to load, or the app fails before its
+//! first frame, it turns into an error message that asks for a reload.
 //!
 //! `remove_loader_on_first_frame` (wasm32 only), installed where the app is
 //! made, removes it once the app's first frame is on screen:
@@ -120,12 +117,9 @@
 //! ```
 //!
 //! `cargo xtask web` and `cargo xtask docs` write this page. An app that
-//! writes its own `index.html` starts from it: replace `%TITLE%` with the
-//! app's name, and `%WASM_BYTES%` with the size of the wasm file in bytes
-//! (left as it is, the progress comes from `Content-Length` when the
-//! server does not compress the wasm, and is indefinite otherwise). The page
-//! loads `app.js` and `app_bg.wasm` beside it, `wasm-bindgen --target web
-//! --out-name app`'s output, onto the canvas `eggshell_canvas`.
+//! writes its own `index.html` starts from it, with `%TITLE%` replaced by
+//! the app's name. The page loads `app.js` beside it, `wasm-bindgen
+//! --target web --out-name app`'s output, onto the canvas `eggshell_canvas`.
 //!
 #![doc = concat!("```html\n", include_str!("web/index.html"), "```")]
 
@@ -525,7 +519,7 @@ pub fn paint_page_background(ctx: &Context) {
 }
 
 /// The id of the page's loading indicator, which
-/// [`remove_loader_on_first_frame`] removes.
+/// `remove_loader_on_first_frame` (wasm32 only) removes.
 pub const LOADER_ID: &str = "eggshell_loader";
 
 /// Removes the page's loading indicator, the element with id [`LOADER_ID`],
