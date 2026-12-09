@@ -8,6 +8,7 @@
 
 use egui::{Color32, ImageSource, Painter, Rect, WidgetText};
 
+use crate::overlay::Shown;
 use crate::{Angle, Mirror, Progress};
 
 /// An icon: an image source tinted with the inherited text colour.
@@ -48,7 +49,7 @@ impl Icon {
 }
 
 /// An icon that turns with how far open what it marks is: a chevron, which
-/// a section header turns over and a navigation menu's trigger turns up.
+/// a navigation menu's trigger turns up.
 ///
 /// ```
 /// use eggshell_ui::{Angle, Icon, Progress, TurningIcon, icons};
@@ -83,6 +84,42 @@ impl TurningIcon {
         self.icon
             .clone()
             .rotated(Angle::radians(f32::from(self.turn) * f32::from(open)))
+    }
+}
+
+/// An icon that is one picture while what it marks is closed and another
+/// once it is open, swapped at once: a section header's chevron, as shadcn's
+/// accordion shows `chevron-down` or `chevron-up` by `aria-expanded`.
+///
+/// ```
+/// use eggshell_ui::overlay::Shown;
+/// use eggshell_ui::{Icon, SwappingIcon, icons};
+///
+/// let chevron = SwappingIcon::new(Icon::new(icons::CHEVRON_DOWN), Icon::new(icons::CHEVRON_UP));
+/// assert_eq!(chevron.at(Shown::Closed).src.uri(), icons::CHEVRON_DOWN.uri());
+/// assert_eq!(chevron.at(Shown::Open).src.uri(), icons::CHEVRON_UP.uri());
+/// ```
+#[derive(Clone, Debug)]
+#[non_exhaustive]
+pub struct SwappingIcon {
+    /// The icon while closed.
+    pub closed: Icon,
+    /// The icon while open.
+    pub open: Icon,
+}
+
+impl SwappingIcon {
+    /// `closed` while closed and `open` while open.
+    pub fn new(closed: Icon, open: Icon) -> Self {
+        Self { closed, open }
+    }
+
+    /// The icon for `shown`.
+    pub fn at(&self, shown: Shown) -> Icon {
+        match shown {
+            Shown::Closed => self.closed.clone(),
+            Shown::Open => self.open.clone(),
+        }
     }
 }
 

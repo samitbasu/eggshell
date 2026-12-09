@@ -1042,3 +1042,48 @@ fn a_live_node_is_announced_as_a_live_region() {
     assert_eq!(live("Status"), Some(Live::Polite));
     assert_eq!(live("Quiet"), None);
 }
+
+fn linked(b: &mut Builder<'_, '_, ()>, _: &()) {
+    b.div(tw().flex().flex_col(), |b| {
+        b.div_id(
+            "link",
+            tw().w_px(100.0).h_px(40.0).sense_click().cursor_pointer(),
+            |_| {},
+        )
+        .link("#/guide/intro")
+        .named("Introduction");
+        b.div_id("plain", tw().w_px(100.0).h_px(40.0).sense_click(), |_| {});
+    });
+}
+
+#[test]
+fn cursor_pointer_shows_the_pointing_hand_over_its_node_only() {
+    use eggshell_ui::testing::Target;
+    let cursor = |d: &Driver<()>| d.harness().output().platform_output.cursor_icon;
+    let mut d = harness((), linked);
+    d.hover(Target::suffix("/\"link\""));
+    d.frames(1);
+    assert_eq!(cursor(&d), egui::CursorIcon::PointingHand);
+    d.hover(Target::suffix("/\"plain\""));
+    d.frames(1);
+    assert_eq!(
+        cursor(&d),
+        egui::CursorIcon::Default,
+        "a sensing node keeps egui's"
+    );
+}
+
+#[test]
+fn a_link_is_announced_with_its_url() {
+    use egui_kittest::kittest::{NodeT as _, Queryable as _};
+    let d = harness((), linked);
+    let link = d
+        .harness()
+        .query_by_role(egui::accesskit::Role::Link)
+        .expect("one link");
+    assert_eq!(
+        link.accesskit_node().label().as_deref(),
+        Some("Introduction")
+    );
+    assert_eq!(link.accesskit_node().url(), Some("#/guide/intro"));
+}

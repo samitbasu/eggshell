@@ -420,6 +420,7 @@ compile_error!("the `screenshots` feature renders on Linux, macOS and Windows on
 ))]
 compile_error!("the `window-shots` feature paints on Linux, macOS and Windows only");
 mod text;
+mod text_rows;
 mod text_select;
 mod tiling;
 mod touch_path;
@@ -454,7 +455,7 @@ pub use mount::MountChain;
 pub use overlay::{Boundary, Distance, InsetBoundary};
 pub use overlay_input::Blur;
 pub use pipeline::{Built, LayoutState, NodeKind, Placed, PlacedNode, SharedStyle};
-pub use prim::{Icon, TurningIcon};
+pub use prim::{Icon, SwappingIcon, TurningIcon};
 pub use region::RegionInfo;
 pub(crate) use report::report;
 pub use report::{Problem, Report};

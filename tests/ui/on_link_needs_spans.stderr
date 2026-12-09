@@ -4,8 +4,8 @@ error[E0599]: no method named `on_link` found for struct `NodeHandle<'b, 'f, A, 
 5 |     b.span("plain", tw(), "Plain").on_link(|_, _| {});
   |                                    ^^^^^^^
   |
-help: there is a method `on_click` with a similar name
+help: there is a method `link` with a similar name
   |
 5 -     b.span("plain", tw(), "Plain").on_link(|_, _| {});
-5 +     b.span("plain", tw(), "Plain").on_click(|_, _| {});
+5 +     b.span("plain", tw(), "Plain").link(|_, _| {});
   |
