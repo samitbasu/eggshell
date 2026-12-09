@@ -301,8 +301,8 @@ AXRadioGroup title="Tools" | Group name="Tools"
   AXRadioButton title="Tools, Pan" value=false help="Pan" | RadioButton name="Tools, Pan" selected=false help="Pan"
   AXRadioButton title="Tools, Zoom" value=false help="Zoom" | RadioButton name="Tools, Zoom" selected=false help="Zoom"
   AXRadioButton title="Tools, Add port" value=false | RadioButton name="Tools, Add port" selected=false
+  AXButton title="Port options" | Button name="Port options"
   AXRadioButton title="Tools, Delete" value=false | RadioButton name="Tools, Delete" selected=false
-AXButton title="Port options" | Button name="Port options"
 AXStaticText value="Lettering" | Text name="Lettering"
 AXRadioGroup title="Lettering" | Group name="Lettering"
   AXRadioButton title="Lettering, Sans" value=true | RadioButton name="Lettering, Sans" selected=true
@@ -388,3 +388,182 @@ fn a_combobox_in_a_row_names_its_open_list_by_the_rows_label() {
     );
     assert_eq!(list.label().as_deref(), Some("Fruit"));
 }
+
+/// The toggle group example as the user runs it, under the examples' theme
+/// bar: VoiceOver's next item goes through each group's members, and the
+/// caret button among the tools, in the order they are drawn, and every
+/// group has a frame around its members.
+#[test]
+fn a_screen_reader_steps_through_the_toggle_groups_in_order() {
+    let mut h = egui_kittest::Harness::builder()
+        .with_size(vec2(800.0, 600.0))
+        .build_ui(eggshell_examples::common::app_frame(
+            toggle_group_example::State::default(),
+            |_, _| {},
+            toggle_group_example::view,
+        ));
+    h.run_steps(4);
+    let root = h.root().accesskit_node();
+    walks_through(
+        root,
+        Some("Tools"),
+        &[
+            "Tools, Select",
+            "Tools, Pan",
+            "Tools, Zoom",
+            "Tools, Add port",
+            "Port options",
+            "Tools, Delete",
+        ],
+    );
+    walks_through(
+        root,
+        Some("Lettering"),
+        &[
+            "Lettering, Sans",
+            "Lettering, Mono",
+            "Lettering, Display",
+            "Lettering, Compact",
+        ],
+    );
+    walks_through(root, None, &["Tools, Delete", "Lettering, Sans"]);
+}
+
+#[test]
+fn a_screen_reader_steps_through_the_forms_text_style_row_in_order() {
+    let mut d = support::driver(
+        vec2(760.0, 900.0),
+        base(),
+        form_example::State::default(),
+        form_example::view,
+    )
+    .build();
+    d.frames(4);
+    walks_through(
+        d.harness().root().accesskit_node(),
+        Some("Text style"),
+        &[
+            "Text style, Bold",
+            "Text style, Italic",
+            "Text style, Underline",
+        ],
+    );
+}
+
+#[test]
+fn a_screen_reader_steps_through_the_palettes_headed_groups_in_order() {
+    let mut d = palette();
+    d.press(egui::KeyboardShortcut::new(
+        egui::Modifiers::COMMAND,
+        egui::Key::K,
+    ))
+    .frames(20);
+    assert!(d.app().palette, "precondition: the palette is open");
+    walks_through(
+        d.harness().root().accesskit_node(),
+        Some("Pages"),
+        &[
+            "Getting started",
+            "Layout",
+            "Overlays",
+            "Commands",
+            "Virtual lists",
+            "Theming",
+        ],
+    );
+    for _ in 0..9 {
+        d.press(egui::Key::ArrowDown).frames(2);
+    }
+    d.frames(6);
+    walks_through(
+        d.harness().root().accesskit_node(),
+        Some("Actions"),
+        &["Search…", "New file", "Save", "Show grid"],
+    );
+}
+
+#[test]
+fn a_screen_reader_steps_through_the_open_combobox_in_order() {
+    let mut d = palette();
+    d.click(Target::suffix("Chevron)")).frames(8);
+    walks_through(
+        d.harness().root().accesskit_node(),
+        Some("Framework"),
+        &["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"],
+    );
+}
+
+#[allow(dead_code, reason = "the example's main is not run here")]
+#[path = "../../examples/table.rs"]
+mod table_example;
+
+/// The table grouped by status: each status's rows are in a group whose
+/// frame is around them, and a screen reader steps through them in order.
+#[test]
+fn a_screen_reader_steps_through_the_tables_row_groups_in_order() {
+    let mut d = support::driver(
+        vec2(640.0, 900.0),
+        base(),
+        table_example::Invoices::default(),
+        table_example::view,
+    )
+    .build();
+    d.frames(4);
+    let table = d
+        .harness()
+        .get_by_role_and_label(Role::Table, "Invoices by status");
+    let table = table.accesskit_node();
+    walks_through(table, Some("Pending"), &["INV-002", "INV-006"]);
+    walks_through(table, Some("Unpaid"), &["INV-003", "INV-007"]);
+    walks_through(
+        table,
+        None,
+        &[
+            "INV-002", "INV-006", "INV-003", "INV-007", "INV-001", "INV-004", "INV-005",
+        ],
+    );
+}
+
+/// VoiceOver's next item and a UI Automation tree walker both step from
+/// the stop named `first` to the one named `last` through `expected`, in
+/// order, inside the group named `group` if there is one, and nothing on
+/// the way leads them astray (see [`platforms::wayward`]).
+#[track_caller]
+fn walks_through(
+    root: egui_kittest::kittest::AccessKitNode<'_>,
+    group: Option<&str>,
+    expected: &[&str],
+) {
+    let (first, last) = (expected[0], expected[expected.len() - 1]);
+    for platform in [platforms::Platform::MacOs, platforms::Platform::Windows] {
+        let all = platforms::next_items(root, platform);
+        let walked = platforms::stops_between(&all, first, last);
+        let shown = platforms::walked(walked);
+        // A cell is named by its text, which is a stop of its own.
+        let mut met: Vec<&str> = walked
+            .iter()
+            .map(|stop| stop.name.as_str())
+            .filter(|name| expected.contains(name))
+            .collect();
+        met.dedup();
+        assert_eq!(met, expected, "{platform:?}:\n{shown}");
+        if let Some(group) = group {
+            let group = all
+                .iter()
+                .find(|stop| stop.holds && stop.name == group)
+                .unwrap_or_else(|| panic!("{platform:?}: a group {group:?}\n{shown}"));
+            assert!(
+                walked.iter().all(|stop| stop.inside.contains(&group.id)),
+                "{platform:?}: every stop is in {}\n{shown}",
+                group.read
+            );
+        }
+        let wayward = platforms::wayward(&all, walked);
+        assert!(
+            wayward.is_empty(),
+            "{platform:?}:\n{}\n{shown}",
+            wayward.join("\n")
+        );
+    }
+}
+

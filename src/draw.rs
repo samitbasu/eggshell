@@ -698,6 +698,7 @@ struct Pass {
     blur: Blur,
     /// The items of groups on the page that are not their group's Tab stop.
     off_tab: std::collections::HashSet<Id>,
+    virtual_groups: crate::members::Spans,
 }
 
 /// The id of the accessibility node that reads the text of the text node
@@ -801,7 +802,7 @@ impl<A> Walk<'_, A> {
         let had_focus = self.ui.ctx().memory(|memory| memory.has_focus(id));
         let builder = UiBuilder::new().max_rect(boxes.hit);
         let placed = Inherited {
-            accessibility_parent: self.placed(node, inherited.accessibility_parent),
+            accessibility_parent: self.placed(index, node, inherited.accessibility_parent),
             ..inherited
         };
         let mut response = node_ui(self.ui, builder, placed, None, |ui| {
@@ -973,19 +974,29 @@ impl<A> Walk<'_, A> {
             .filter(|&id| self.ui.ctx().has_accesskit_node(id))
         {
             Some(own) => Some(own),
-            None => self.placed(node, around),
+            None => self.placed(index, node, around),
         }
     }
 
-    /// The accessibility node `node` goes inside, when the nearest group
-    /// around it in the layout is `around`: the one it names, if it does,
-    /// adding a virtual group its first member reaches.
-    fn placed(&mut self, node: &PlacedNode, around: Option<Id>) -> Option<Id> {
-        match node.description().and_then(|d| d.parent.as_ref()) {
-            None => around,
-            Some(crate::members::Parent::Node(parent)) => Some(*parent),
-            Some(crate::members::Parent::Virtual(group)) => group.add(self.ui, around),
-        }
+    /// The accessibility node `node`, at `index`, goes inside, when the
+    /// nearest group around it in the layout is `around`: the one it names,
+    /// if it does, adding a virtual group its first member reaches, else a
+    /// virtual group whose members it is drawn among.
+    fn placed(&mut self, index: usize, node: &PlacedNode, around: Option<Id>) -> Option<Id> {
+        let group = match node.description().and_then(|d| d.parent.as_ref()) {
+            Some(crate::members::Parent::Node(parent)) => return Some(*parent),
+            Some(crate::members::Parent::Virtual(group)) => {
+                let id = group.add(self.ui, around)?;
+                self.pass.virtual_groups.opened(id, around);
+                id
+            }
+            None => match self.pass.virtual_groups.around(index, around) {
+                Some(group) => group,
+                None => return around,
+            },
+        };
+        crate::members::widen(self.ui.ctx(), group, node.rect());
+        Some(group)
     }
 
     /// The accessibility node of the node at `index`, if its role holds
@@ -2422,6 +2433,12 @@ impl<A> Painting<A> {
             highlighted: nav::highlighted(kept),
             blur: Blur::Elsewhere,
             off_tab: std::collections::HashSet::new(),
+            virtual_groups: crate::members::Spans::of(nodes.iter().enumerate().filter_map(
+                |(index, node)| match node.description()?.parent.as_ref()? {
+                    crate::members::Parent::Virtual(group) => Some((index, group)),
+                    crate::members::Parent::Node(_) => None,
+                },
+            )),
         };
         nav::activate_highlighted(&ctx, kept);
         nav::apply_deferred(&ctx, kept);

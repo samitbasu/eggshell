@@ -7,7 +7,7 @@
 //! before any of its members', so each `Ui` it opens is put inside the group
 //! it is drawn in. This module is the one place that does so.
 
-use egui::{Id, Role, Ui, UiBuilder};
+use egui::{Context, Id, Rect, Role, Ui, UiBuilder};
 
 /// Whether a node of `role` holds the nodes of its layout subtree for
 /// assistive technology. A control's descendants are its face, not its
@@ -108,6 +108,79 @@ impl VirtualGroup {
             ui.new_child(builder);
         }
         Some(self.id)
+    }
+}
+
+/// Widens the bounds of the virtual group `group` to take in `rect`, a
+/// node it holds. A group with no bounds is at the screen's corner with no
+/// size for macOS, and VoiceOver's next item leaves it for whatever is
+/// nearest that corner.
+pub(crate) fn widen(ctx: &Context, group: Id, rect: Rect) {
+    ctx.accesskit_node_builder(group, |node| {
+        let rect = node.bounds().map_or(rect, |bounds| {
+            rect.union(Rect::from_min_max(
+                egui::pos2(bounds.x0 as f32, bounds.y0 as f32),
+                egui::pos2(bounds.x1 as f32, bounds.y1 as f32),
+            ))
+        });
+        node.set_bounds(egui::accesskit::Rect {
+            x0: rect.min.x.into(),
+            y0: rect.min.y.into(),
+            x1: rect.max.x.into(),
+            y1: rect.max.y.into(),
+        });
+    });
+}
+
+/// The virtual groups of a layout, as its walk draws them. A node drawn
+/// between a group's first member and its last, in the node the group was
+/// added in, goes inside the group too: it sits among the members, and a
+/// screen reader steps through the tree in that order.
+#[derive(Default)]
+pub(crate) struct Spans {
+    /// Each group's id and the layout index of its last member.
+    last: Vec<(Id, usize)>,
+    /// The groups added so far, in order, with the node each is inside.
+    open: Vec<(Id, Option<Id>)>,
+}
+
+impl Spans {
+    /// The groups of `members`: each node's layout index and the virtual
+    /// group it names.
+    pub(crate) fn of<'a>(members: impl Iterator<Item = (usize, &'a VirtualGroup)>) -> Self {
+        let mut last: Vec<(Id, usize)> = Vec::new();
+        for (index, group) in members {
+            match last.iter_mut().find(|(id, _)| *id == group.id) {
+                Some((_, at)) => *at = index,
+                None => last.push((group.id, index)),
+            }
+        }
+        Self {
+            last,
+            open: Vec::new(),
+        }
+    }
+
+    /// Notes that `group` was added inside `parent`.
+    pub(crate) fn opened(&mut self, group: Id, parent: Option<Id>) {
+        if !self.open.iter().any(|(id, _)| *id == group) {
+            self.open.push((group, parent));
+        }
+    }
+
+    /// The group a node at `index` that would go inside `parent` goes
+    /// inside instead: the latest one added there whose members run past it.
+    pub(crate) fn around(&self, index: usize, parent: Option<Id>) -> Option<Id> {
+        self.open
+            .iter()
+            .rev()
+            .filter(|(_, inside)| *inside == parent)
+            .map(|(id, _)| *id)
+            .find(|id| {
+                self.last
+                    .iter()
+                    .any(|(group, last)| group == id && *last > index)
+            })
     }
 }
 

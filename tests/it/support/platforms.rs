@@ -24,8 +24,8 @@
 //! subtree they leave out (hidden, or clipped out of view) is one `ignored`
 //! line.
 
-use accesskit_consumer::{FilterResult, common_filter};
-use egui::accesskit::{Action, ActionRequest, Role, Toggled};
+use accesskit_consumer::{FilterResult, common_filter, common_filter_with_root_exception};
+use egui::accesskit::{Action, ActionRequest, NodeId, Rect, Role, Toggled};
 use egui_kittest::kittest::AccessKitNode;
 
 /// The `accesskit_macos` whose `node.rs` the macOS column copies.
@@ -324,4 +324,188 @@ fn request(node: &AccessKitNode<'_>, action: Action) -> ActionRequest {
         target_node,
         data: None,
     }
+}
+
+/// The screen-reader bridge a walk goes through.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Platform {
+    /// VoiceOver's next item (VO-Right) over `accessibilityChildren`.
+    MacOs,
+    /// A UI Automation `TreeWalker` over the control view, through
+    /// `Navigate` as accesskit_windows answers it.
+    Windows,
+}
+
+/// One place a screen reader's next-item command stops.
+#[derive(Clone, Debug)]
+pub struct Stop {
+    /// The node as the platform reads it.
+    pub read: String,
+    /// Its name, or its value where the name is the value.
+    pub name: String,
+    /// Its frame: `None` where the node has no bounds, which macOS reads
+    /// as `NSRect::ZERO` and Windows as an empty rectangle.
+    pub frame: Option<Rect>,
+    pub id: NodeId,
+    /// The stops it is inside, outermost first.
+    pub inside: Vec<NodeId>,
+    /// Whether any stop is inside it.
+    pub holds: bool,
+}
+
+/// The stops of a screen reader's next-item command from the first node
+/// under `root` to the last, as `platform` hands the tree over.
+pub fn next_items<'a>(root: AccessKitNode<'a>, platform: Platform) -> Vec<Stop> {
+    let read = |node: &AccessKitNode<'_>| match platform {
+        Platform::MacOs => mac(node),
+        Platform::Windows => uia(node),
+    };
+    let inside = |node: &AccessKitNode<'_>| {
+        let mut inside = Vec::new();
+        let mut at = node.filtered_parent(&common_filter_with_root_exception);
+        while let Some(parent) = at.filter(|parent| parent.id() != root.id()) {
+            inside.push(parent.locate().0);
+            at = parent.filtered_parent(&common_filter_with_root_exception);
+        }
+        inside.reverse();
+        inside
+    };
+    let stop = |node: AccessKitNode<'_>| Stop {
+        read: read(&node),
+        name: node.label().or_else(|| node.value()).unwrap_or_default(),
+        frame: node.bounding_box(),
+        id: node.locate().0,
+        inside: inside(&node),
+        holds: node.filtered_children(common_filter).next().is_some(),
+    };
+    let mut stops = Vec::new();
+    match platform {
+        Platform::MacOs => {
+            fn walk<'n>(node: AccessKitNode<'n>, out: &mut Vec<AccessKitNode<'n>>) {
+                for child in node.filtered_children(common_filter) {
+                    out.push(child);
+                    walk(child, out);
+                }
+            }
+            let mut nodes = Vec::new();
+            walk(root, &mut nodes);
+            stops.extend(nodes.into_iter().map(stop));
+        }
+        Platform::Windows => {
+            let next = |node: AccessKitNode<'a>| -> Option<AccessKitNode<'a>> {
+                if let Some(child) = node.filtered_children(common_filter).next() {
+                    return Some(child);
+                }
+                let mut at = node;
+                loop {
+                    if let Some(sibling) = at.following_filtered_siblings(common_filter).next() {
+                        return Some(sibling);
+                    }
+                    at = at
+                        .filtered_parent(&common_filter_with_root_exception)
+                        .filter(|parent| parent.id() != root.id())?;
+                }
+            };
+            let mut at = root.filtered_children(common_filter).next();
+            while let Some(node) = at {
+                stops.push(stop(node));
+                at = next(node);
+            }
+        }
+    }
+    stops
+}
+
+/// The stops from the first named `first` to the last named `last`.
+pub fn stops_between<'s>(stops: &'s [Stop], first: &str, last: &str) -> &'s [Stop] {
+    let from = stops
+        .iter()
+        .position(|stop| stop.name == first)
+        .unwrap_or_else(|| panic!("a stop named {first:?}"));
+    let to = stops
+        .iter()
+        .rposition(|stop| stop.name == last)
+        .unwrap_or_else(|| panic!("a stop named {last:?}"));
+    &stops[from..=to]
+}
+
+/// What would lead a screen reader's next item astray among `walked`, a
+/// run of `all`: a stop with no frame, one outside the frame of a stop it
+/// is in, one inside the frame of a group it is not in, and a control met
+/// before one that is above it or to its left on the same line.
+pub fn wayward(all: &[Stop], walked: &[Stop]) -> Vec<String> {
+    const SLACK: f64 = 0.5;
+    let within = |inner: Rect, outer: Rect| {
+        inner.x0 >= outer.x0 - SLACK
+            && inner.y0 >= outer.y0 - SLACK
+            && inner.x1 <= outer.x1 + SLACK
+            && inner.y1 <= outer.y1 + SLACK
+    };
+    let frame = |id: NodeId| {
+        all.iter()
+            .find(|stop| stop.id == id)
+            .and_then(|stop| stop.frame)
+    };
+    let name = |id: NodeId| {
+        all.iter()
+            .find(|stop| stop.id == id)
+            .map_or_else(String::new, |stop| stop.read.clone())
+    };
+    let mut problems = Vec::new();
+    for stop in walked {
+        let Some(own) = stop.frame.filter(|frame| frame.area() > 0.0) else {
+            problems.push(format!("{} has no frame", stop.read));
+            continue;
+        };
+        for &parent in &stop.inside {
+            if let Some(outer) = frame(parent).filter(|outer| !within(own, *outer)) {
+                problems.push(format!(
+                    "{} {own:?} is outside {} {outer:?}, which it is in",
+                    stop.read,
+                    name(parent)
+                ));
+            }
+        }
+        for group in all.iter().filter(|other| {
+            other.holds
+                && other.id != stop.id
+                && !stop.inside.contains(&other.id)
+                && !other.inside.contains(&stop.id)
+        }) {
+            if group
+                .frame
+                .is_some_and(|outer| outer.area() > 0.0 && within(own, outer))
+            {
+                problems.push(format!(
+                    "{} lies inside {}, which it is not in",
+                    stop.read, group.read
+                ));
+            }
+        }
+    }
+    let controls: Vec<(&Stop, Rect)> = walked
+        .iter()
+        .filter(|stop| !stop.holds)
+        .filter_map(|stop| stop.frame.map(|frame| (stop, frame)))
+        .collect();
+    for pair in controls.windows(2) {
+        let [(a, at), (b, bt)] = pair else { continue };
+        let above = bt.y1 <= at.y0 + SLACK;
+        let same_line = bt.y0 < at.y1 && at.y0 < bt.y1;
+        if above || (same_line && bt.x1 <= at.x0 + SLACK) {
+            problems.push(format!(
+                "{} comes after {}, which is below it or to its right",
+                b.read, a.read
+            ));
+        }
+    }
+    problems
+}
+
+/// The walk as text: one stop a line, indented by how many stops it is in.
+pub fn walked(stops: &[Stop]) -> String {
+    stops
+        .iter()
+        .map(|stop| format!("{}{}\n", "  ".repeat(stop.inside.len()), stop.read))
+        .collect()
 }
