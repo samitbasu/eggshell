@@ -150,8 +150,7 @@ fn slider_track_range_and_thumb_are_the_styles() {
         assert_eq!(bar.width(), track.width());
         let bar_shape = box_at(&d, bar);
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
-        // Recorded exception (#132): the input token, not `bg-muted`.
-        assert_eq!(bar_shape.fill, tokens.input, "{theme:?}: the input token");
+        assert_eq!(bar_shape.fill, tokens.muted, "{theme:?}: bg-muted");
         assert_eq!(bar_shape.corner_radius, egui::CornerRadius::same(u8::MAX));
 
         let range = range(&d, "volume");
