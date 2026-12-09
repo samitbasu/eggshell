@@ -1661,7 +1661,6 @@ fn dropdown_menu(b: &mut B<'_, '_>, o: &Overlays) {
     let (snap, size) = (o.snap, o.size);
     b.dropdown_menu("dropdown-menu", "Actions")
         .variant(variant::OUTLINE)
-        .chevron()
         .items(|m| {
             m.item("copy", "Copy").on_click(|_: &mut State| {});
             m.item("paste", "Paste")

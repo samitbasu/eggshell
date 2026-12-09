@@ -13,8 +13,8 @@
 //! toggles it, and its item's check follows. The chord is one no browser
 //! keeps for itself; Ctrl+G is find next.
 //!
-//! Actions ends in a chevron, as a select does. Accent's trigger is a swatch
-//! of its own and a chevron, and its menu is wider than the style's.
+//! Accent's trigger is a swatch of its own, and its menu is wider than the
+//! style's.
 //!
 //! F12 toggles the layout debug overlay and its frame-timing readout.
 
@@ -158,7 +158,6 @@ fn actions(b: &mut Builder<'_, '_, State>, state: &State) {
     let (snap, size) = (state.snap, state.size);
     b.dropdown_menu(Part::PopoverButton, "Actions")
         .variant(eggshell_ui::theme::variant::OUTLINE)
-        .chevron()
         .items(|m| {
             m.command(Part::Item(Item::Copy)).add();
             m.command(Part::Item(Item::Paste)).add();
@@ -213,7 +212,6 @@ fn accent(b: &mut Builder<'_, '_, State>, state: &State) {
                 |_| {},
             );
         })
-        .chevron()
         .menu_classes(tw().min_w_px(200.0))
         .items(|m| {
             for (at, (name, _)) in ACCENTS.iter().enumerate() {
