@@ -9,8 +9,8 @@
 //! command claims (`Cmd+G`, find next) runs as well as the command.
 //! `prevent_claimed_chords` (wasm32 only) listens to the canvas's key
 //! presses alongside eframe and prevents the browser's default for every
-//! chord an enabled command claims, read from a [`ClaimedChords`] that each
-//! pass refreshes.
+//! chord an enabled command claims, and for Cmd+A while it selects the
+//! page's text, read from a [`ClaimedChords`] that each pass refreshes.
 //!
 //! An app installs it where it makes its app, with the canvas it gave the
 //! runner:

@@ -8,8 +8,8 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::text_select::OnSecondary;
 use egui::response::Flags;
-use egui::text_selection::LabelSelectionState;
 use egui::{
     Align, Color32, Frame, Galley, Id, Image, Layout, Painter, Pos2, Rect, Response, Role, Sense,
     Stroke, Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, pos2, vec2,
@@ -32,7 +32,8 @@ use crate::overlay_input::{self, press_origin};
 use crate::owned::splitter::Side;
 use crate::owned::tooltip;
 use crate::pipeline::{
-    ColorSource, DismissFn, DrawFn, Flow, NodeKind, Placed, PlacedFrame, PlacedNode, ScrollRef,
+    ColorSource, ContextMenu, DismissFn, DrawFn, Flow, NodeKind, Placed, PlacedFrame, PlacedNode,
+    ScrollRef,
 };
 use crate::plane::Axis;
 use crate::presence::{self, Staged};
@@ -183,17 +184,30 @@ impl Drags {
 /// a scroll container that senses only drags is dragged in the very pass of
 /// the press, and then egui hovers nothing else.
 pub(crate) fn press_lands_on_text(ctx: &egui::Context, text: Id) -> bool {
-    ctx.input(|input| input.pointer.primary_pressed())
-        && ctx.viewport(|viewport| {
-            let hits = &viewport.hits;
-            let order = |id| hits.close.iter().position(|hit| hit.id == id);
-            let taker = [hits.click, hits.drag]
-                .into_iter()
-                .flatten()
-                .filter_map(|hit| order(hit.id))
-                .max();
-            hits.contains_pointer.iter().any(|hit| hit.id == text) && order(text) >= taker
-        })
+    ctx.input(|input| input.pointer.primary_pressed()) && lands_on_text(ctx, text)
+}
+
+/// Whether the pointer is on the selectable text `text`, with no widget
+/// that would take a press above it.
+fn lands_on_text(ctx: &egui::Context, text: Id) -> bool {
+    ctx.viewport(|viewport| {
+        let hits = &viewport.hits;
+        let order = |id| hits.close.iter().position(|hit| hit.id == id);
+        let taker = [hits.click, hits.drag]
+            .into_iter()
+            .flatten()
+            .filter_map(|hit| order(hit.id))
+            .max();
+        hits.contains_pointer.iter().any(|hit| hit.id == text) && order(text) >= taker
+    })
+}
+
+/// Whose menu a secondary click on text opens: the library's text menu, or
+/// the context menu of a node around the text, which takes the click.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TextMenu {
+    Library,
+    App,
 }
 
 /// What a node passes down to its subtree.
@@ -214,6 +228,8 @@ struct Inherited {
     /// inherit their colour.
     text_color: Option<Color32>,
     interactive: Interactive,
+    /// Whose menu a secondary click on the subtree's text opens.
+    text_menu: TextMenu,
     /// The backgrounds of the node and its ancestors, composited. egui widgets
     /// that fade toward `ui.stack().bg_color()` read it from the `Ui`'s stack
     /// info, as eggshell paints backgrounds without egui `Frame`s.
@@ -243,6 +259,7 @@ impl Inherited {
             group: None,
             text_color: None,
             interactive: Interactive::Outside,
+            text_menu: TextMenu::Library,
             backdrop: Color32::TRANSPARENT,
             pointer_events: PointerEvents::Auto,
             origin,
@@ -1147,6 +1164,7 @@ impl<A> Walk<'_, A> {
                     .iter()
                     .filter_map(PlacedNode::id)
                     .any(|id| self.shell.focus_within(id)))
+            && !crate::text_select::keeps_drawn(ctx, node.path())
     }
 
     fn visit_node(&mut self, index: usize, parent: Inherited) {
@@ -1351,6 +1369,10 @@ impl<A> Walk<'_, A> {
                 Interactive::Within
             } else {
                 parent.interactive
+            },
+            text_menu: match node.interaction.context_menu {
+                ContextMenu::Own => TextMenu::App,
+                ContextMenu::None => parent.text_menu,
             },
         };
         let mut elided = None;
@@ -1697,12 +1719,25 @@ impl<A> Walk<'_, A> {
             } else {
                 Sense::hover()
             };
+            let nodes = self.nodes;
+            let layout = self.shell.kept.identity();
+            let place = move || crate::text_select::Place {
+                path: nodes
+                    .node(index)
+                    .map(|node| node.path().to_owned())
+                    .unwrap_or_default(),
+                within: std::iter::once(index)
+                    .chain(nodes.ancestors(index))
+                    .filter_map(|at| nodes.node(at)?.id())
+                    .collect(),
+                layout,
+            };
             Some(self.select_text(
                 (id, own),
                 (galley, anchor),
                 content,
                 (text, node.style.selection),
-                inherited,
+                (inherited, place),
             ))
         } else {
             self.painter(inherited.clip, inherited.opacity)
@@ -1734,8 +1769,9 @@ impl<A> Walk<'_, A> {
         )
     }
 
-    /// Paints `galley` through egui's label selection, which draws the
-    /// highlight, follows drags across labels and copies on Ctrl+C. The
+    /// Paints `galley` through the text selection, which draws the
+    /// highlight, follows drags across texts, copies on Ctrl+C and opens the
+    /// text menu on a secondary click (see [`crate::text_select`]). The
     /// galley and its position are the ones plain painting uses, so layout
     /// and pixels are the same without a selection. The whole content box
     /// is the text's, so a drag may end in the blank beside the text.
@@ -1749,8 +1785,9 @@ impl<A> Walk<'_, A> {
         (galley, anchor): (Arc<Galley>, Pos2),
         content: Rect,
         (text, selection): (&TextStyle, Selection),
-        inherited: Inherited,
+        (inherited, place): (Inherited, impl FnOnce() -> crate::text_select::Place),
     ) -> Response {
+        let kept = self.shell.kept.clone();
         node_ui(
             self.ui,
             UiBuilder::new().max_rect(content),
@@ -1780,14 +1817,25 @@ impl<A> Walk<'_, A> {
                     WidgetInfo::labeled(Role::Label, ui.is_enabled(), galley.text())
                 });
                 crate::long_press::place(ui, id, (&galley, anchor), None);
-                LabelSelectionState::label_text_selection(
+                let on_secondary = if inherited.text_menu == TextMenu::Library
+                    && ui.input(|input| input.pointer.secondary_clicked())
+                    && lands_on_text(ui.ctx(), id)
+                {
+                    OnSecondary::Menu
+                } else {
+                    OnSecondary::Leave
+                };
+                let menu = crate::text_select::label(
                     ui,
                     &response,
-                    anchor,
-                    galley,
+                    (anchor, galley),
                     text.color,
-                    Stroke::NONE,
+                    on_secondary,
+                    place,
                 );
+                if let Some(at) = menu {
+                    crate::owned::menu::open_text_menu(ui.ctx(), &kept, at);
+                }
                 response
             },
         )
@@ -2066,6 +2114,7 @@ impl<A> Placed<A> {
             exits,
             commands,
             size_in_flight,
+            text_menu,
         } = self;
         let overflow = (Debug::of(ui.ctx()) == Debug::Outlines)
             .then(|| debug::overflow(ui.ctx(), &nodes, &prims));
@@ -2099,6 +2148,8 @@ impl<A> Placed<A> {
         }
         painting.record(ui.ctx(), exits);
         drop(timer);
+        let area = ui.ctx().content_rect();
+        crate::owned::menu::draw_text_menu(ui, (&painting.kept, &text_menu), area);
         #[cfg(debug_assertions)]
         crate::inspect::dump_why(ui.ctx(), &painting.nodes);
         if let Some(overflow) = overflow {
@@ -2237,9 +2288,16 @@ impl<A> Painting<A> {
         );
         let tables = (commands.as_slice(), commanding.as_slice());
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut Visit::Fire);
+        let page_live = commanding.contains(&here.root);
+        if page_live {
+            crate::text_select::note_page(&ctx, ui.layer_id());
+        }
         let mut claimed = Vec::new();
         let mut claim = Visit::Claim(&mut claimed);
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut claim);
+        if page_live && crate::text_select::page_takes_select_all(&ctx) {
+            claimed.push(crate::text_select::SELECT_ALL);
+        }
         crate::web::ClaimedChords::of(&ctx).record(&ctx, claimed);
         scroll_keys::hold_arrows(&ctx, kept, nodes);
         let _drawing = crate::shell::Drawing::enter(&ctx, kept);
@@ -2261,6 +2319,7 @@ impl<A> Painting<A> {
         walk.visit_root(first, inherited);
         let embedded = walk.embedded_windows(here, kept.with(|kept| kept.chrome));
         let shown = walk.overlays(here);
+        crate::owned::menu::open_text_menu_by_key(&ctx, kept);
         stack::repair(&ctx, &shown, pressed);
         let popups = overlay_input::judge(
             overlay_input::Frame {
