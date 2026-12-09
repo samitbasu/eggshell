@@ -175,7 +175,16 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
 
     /// TODO(prose): the card's size: [`size::SM`](crate::theme::size::SM),
     /// shadcn's compact card, unless set; [`Size::DEFAULT`] spaces it as
-    /// shadcn's default card.
+    /// shadcn's default card. An app that wants it tighter still writes the
+    /// card's spacing, or pulls its separators in with a negative margin:
+    ///
+    /// ```
+    /// use eggshell_ui::owned::{form::CardPart, separator};
+    ///
+    /// let mut style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
+    /// style.sheet.as_app().rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
+    /// style.sheet.as_app().rule(separator::Part::Root, |t| t.my(-1.0));
+    /// ```
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self

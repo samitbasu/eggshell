@@ -417,3 +417,78 @@ Group
 "
     );
 }
+
+/// How an app closes a form section up. The section's spacing is the
+/// card's sheet rules, so an app rule on [`CardPart::Root`] (at the app
+/// layer, over the size's rule) sets its padding and gap; a negative margin
+/// on its separators or rows pulls them over the card's spacing. A negative
+/// padding or gap is not clamped: the rows leave the box or overlap.
+mod tighter {
+    use super::*;
+    use eggshell_ui::owned::form::CardPart;
+    use eggshell_ui::owned::separator;
+    use eggshell_ui::testing::Target;
+
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div_id("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+            b.form_section("audio").divided().children(|b| {
+                b.labeled_text("Gain", "0 dB");
+                b.labeled_text("Sample rate", "48 kHz");
+            });
+        });
+    }
+
+    /// The first row's offset into the box and the space between the rows,
+    /// in a style `edit` has changed.
+    fn spacing(edit: impl Fn(&mut eggshell_ui::Style)) -> (f32, f32) {
+        let mut d = support::driver(vec2(420.0, 300.0), base(), App::default(), view)
+            .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+            .build();
+        d.frames(4);
+        let frame = d.rect(Target::suffix(BOX));
+        let (first, second) = (d.rect(Target::suffix(GAIN)), d.rect(Target::suffix(RATE)));
+        (first.top() - frame.top(), second.top() - first.bottom())
+    }
+
+    #[test]
+    fn the_small_card_spaces_the_rows_and_the_separator_between_them() {
+        assert_eq!(spacing(|_| {}), (16.0, 16.0 + 1.0 + 16.0));
+    }
+
+    #[test]
+    fn an_app_rule_on_the_card_sets_its_padding_and_gap() {
+        let tight = spacing(|style| {
+            style
+                .sheet
+                .as_app()
+                .rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
+        });
+        assert_eq!(tight, (8.0, 1.0), "py-2, and the rows touch the separator");
+    }
+
+    #[test]
+    fn a_negative_margin_on_the_separators_pulls_the_rows_together() {
+        let tight = spacing(|style| {
+            style
+                .sheet
+                .as_app()
+                .rule(separator::Part::Root, |t| t.my(-4.0));
+        });
+        assert_eq!(
+            tight,
+            (16.0, 1.0),
+            "-my-4 takes back the gap-4 on each side"
+        );
+    }
+
+    #[test]
+    fn a_negative_margin_on_the_rows_pulls_them_into_the_cards_spacing() {
+        let tight = spacing(|style| {
+            style
+                .sheet
+                .as_app()
+                .rule(eggshell_ui::owned::form::ItemPart::Root, |t| t.my(-2.0));
+        });
+        assert_eq!(tight, (16.0 - 8.0, 33.0 - 16.0));
+    }
+}
