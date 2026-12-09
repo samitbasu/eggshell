@@ -1,6 +1,6 @@
 //! Collapsible regions: a part of the page that opens and closes by its size.
 //!
-//! [`Builder::collapsible`] builds a wrapper that clips a content block. While
+//! [`Builder::collapsible`] builds a wrapper around a content block. While
 //! the region is opening or closing, layout gives the wrapper a fraction of the
 //! size its content wants, so what lies after it moves with it. The content
 //! keeps its natural size and is clipped, never squeezed.
@@ -157,7 +157,9 @@ impl<'b, 'f, A> CollapsibleChain<'b, 'f, A> {
 
     /// The wrapper's classes: how it sits among its siblings (width, flex
     /// grow, margin). Its padding and border do not open and close with it;
-    /// put those on [`content`](Self::content). The wrapper clips.
+    /// put those on [`content`](Self::content). The wrapper clips while it
+    /// opens or closes; open and still, it clips only if these say so, as
+    /// Radix's collapsible content does not.
     pub fn classes(mut self, classes: Tw) -> Self {
         self.classes = self.classes.merge(classes);
         self

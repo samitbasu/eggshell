@@ -764,19 +764,55 @@ fn outline<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, colu
                 for (at, section) in content::SECTIONS.iter().enumerate() {
                     let first = index;
                     index += section.pages.len();
-                    b.section(Part::Section(at), section.title, state.sections[at])
-                        .on_change(move |state: &mut State, shown| state.sections[at] = shown)
-                        .content(tw().pb(0.0))
-                        .children(|b| {
-                            b.div(tw().flex().flex_col().gap(0.5), |b| {
-                                for (offset, page) in section.pages.iter().enumerate() {
-                                    entry(b, state, nav, first + offset, page.title);
-                                }
+                    b.div(group(), |b| {
+                        b.section(Part::Section(at), section.title, state.sections[at])
+                            .classes(group_label(&tokens))
+                            .on_change(move |state: &mut State, shown| {
+                                state.sections[at] = shown;
+                            })
+                            .content(tw().pb(0.0))
+                            .region(tw().overflow_visible())
+                            .children(|b| {
+                                b.div(tw().flex().flex_col().gap(0.5), |b| {
+                                    for (offset, page) in section.pages.iter().enumerate() {
+                                        entry(b, state, nav, first + offset, page.title);
+                                    }
+                                });
                             });
-                        });
+                    });
                 }
             });
         });
+}
+
+/// shadcn's `SidebarGroup`: `relative flex w-full min-w-0 flex-col p-2`.
+fn group() -> Tw {
+    tw().relative().flex().flex_col().w_full().min_w_0().p(2.0)
+}
+
+/// shadcn's `SidebarGroupLabel`, over the section header's accordion
+/// trigger: `flex h-8 shrink-0 items-center rounded-md px-2 text-xs
+/// font-medium text-sidebar-foreground/70 ring-sidebar-ring
+/// focus-visible:ring-2 [&>svg]:size-4`, the chevron `ml-auto` in the
+/// label's colour.
+fn group_label(tokens: &eggshell_ui::theme::Tokens) -> Tw {
+    let color = tokens.foreground.gamma_multiply(0.7);
+    tw().h(8.0)
+        .shrink_0()
+        .items_center()
+        .rounded_px(tokens.radius.md())
+        .py(0.0)
+        .px(2.0)
+        .border(0.0)
+        .text_size(12.0, 16.0)
+        .font_medium()
+        .text(color)
+        .hover(|p| p.no_underline())
+        .focus(|p| p.ring(2.0, tokens.ring))
+        .descendants(
+            eggshell_ui::Match::any().with_slot("accordion-trigger-icon"),
+            |t| t.text(color),
+        )
 }
 
 /// A page's entry in the outline; the page shown is filled.

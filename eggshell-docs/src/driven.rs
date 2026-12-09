@@ -413,10 +413,11 @@ fn the_theme_switchs_track_is_muted_in_both_themes() {
     }
 }
 
-/// The reference's sidebar sections are `AccordionContent className="pb-0"`:
-/// the next header sits the outline's `gap-2` under the last entry.
+/// The reference's sidebar sections are collapsible `SidebarGroup`s, `p-2`
+/// in the outline's `gap-2`: the next label sits 24px under the last entry,
+/// as Chrome lays the reference out.
 #[test]
-fn the_next_section_header_sits_the_outlines_gap_under_the_last_entry() {
+fn the_next_section_header_sits_the_groups_padding_and_gap_under_the_last_entry() {
     let d = wide();
     let last = crate::content::SECTIONS[0].pages.len() - 1;
     assert!(
@@ -425,7 +426,7 @@ fn the_next_section_header_sits_the_outlines_gap_under_the_last_entry() {
     );
     let entry = d.rect(part(Part::Entry(last)));
     let next = d.rect(part(Part::Section(1)));
-    assert_eq!(next.min.y - entry.max.y, 8.0);
+    assert_eq!(next.min.y - entry.max.y, 24.0);
 }
 
 #[test]
@@ -1013,7 +1014,8 @@ fn shift_tab_from_a_click_goes_to_the_link_before_it() {
     );
 }
 
-/// The rings, in the theme's ring colour, painted around `part`'s box.
+/// The rings, in the theme's ring colour, painted around `part`'s box and
+/// not clipped: the region a section opens keeps them whole.
 fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
     fn flatten<'a>(shape: &'a egui::Shape, all: &mut Vec<&'a egui::Shape>) {
         match shape {
@@ -1023,24 +1025,28 @@ fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
     }
     let ring = common::tokens(d.ctx()).ring;
     let around = d.rect(part);
-    let mut shapes = Vec::new();
+    let mut rings = Vec::new();
     for clipped in &d.harness().output().shapes {
+        let mut shapes = Vec::new();
         flatten(&clipped.shape, &mut shapes);
-    }
-    shapes
-        .into_iter()
-        .filter_map(|shape| match shape {
-            egui::Shape::Rect(rect)
-                if rect.stroke.color == ring
-                    && rect.stroke.width > 0.0
-                    && rect.rect.expand(2.5).contains_rect(around)
-                    && around.expand(2.5).contains_rect(rect.rect) =>
-            {
-                Some(rect.rect)
+        rings.extend(shapes.into_iter().filter_map(|shape| {
+            match shape {
+                egui::Shape::Rect(rect)
+                    if rect.stroke.color == ring
+                        && rect.stroke.width > 0.0
+                        && rect.rect.expand(2.5).contains_rect(around)
+                        && around.expand(2.5).contains_rect(rect.rect)
+                        && clipped
+                            .clip_rect
+                            .contains_rect(rect.rect.expand(rect.stroke.width)) =>
+                {
+                    Some(rect.rect)
+                }
+                _ => None,
             }
-            _ => None,
-        })
-        .collect()
+        }));
+    }
+    rings
 }
 
 #[test]
@@ -1070,4 +1076,23 @@ fn the_outline_and_on_this_page_entries_show_a_ring_when_focused() {
             );
         }
     }
+}
+
+/// The reference's section label is shadcn's `SidebarGroupLabel`, as
+/// Chrome lays it out: 32px tall, 8px in from the outline's padding, its
+/// chevron 16px and 8px from its right edge, the entries straight under it.
+#[test]
+fn the_section_label_is_laid_out_as_the_references_sidebar_group_label() {
+    let d = wide();
+    let outline = d.rect(part(Part::Outline));
+    let label = d.rect(Target::suffix("/Section(0)/Header"));
+    let entry = d.rect(part(Part::Entry(0)));
+    assert_eq!(label.height(), 32.0, "{label:?}");
+    assert_eq!(
+        label.min.x - outline.min.x,
+        24.0,
+        "{label:?} in {outline:?}"
+    );
+    assert_eq!(entry.min.y, label.max.y, "{entry:?} under {label:?}");
+    assert_eq!(entry.min.x, label.min.x, "{entry:?} under {label:?}");
 }
