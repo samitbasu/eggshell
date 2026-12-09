@@ -58,8 +58,9 @@ type HeaderChildren<'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + '
 /// the section is open and as controlling the region while the region is
 /// built. Click, Enter or Space asks [`on_change`](Self::on_change) for the
 /// other state. The region is a [`Region`](Role::Region) named as the header
-/// is, and opens and closes by its height; the chevron turns with it, and
-/// both snap when the style has no animation time.
+/// is, and opens and closes by its height, snapping when the style has no
+/// animation time. The chevron points down while closed and up while open,
+/// swapped as the state changes, before the height has moved.
 ///
 /// Its shared options come from [`Configure`], [`Interactive`] and
 /// [`Respond`], in scope through the [`prelude`](crate::prelude), and are
@@ -280,7 +281,7 @@ impl<'f, A: 'static> Header<'_, 'f, A> {
         };
         let keys = keys_of(enablement);
         let box_classes = b.part(accordion::Part::Trigger, keys, sense);
-        let glyph = style.section.at(open);
+        let glyph = style.section.at(current);
         let glyph_classes = b.part(accordion::Part::TriggerIcon, keys, tw());
         let handle = b
             .div_id(Node::Header, box_classes.merge(classes), |b| {

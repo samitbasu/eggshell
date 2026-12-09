@@ -109,18 +109,6 @@ fn region_height(harness: &Harness<'_, Rig<App>>) -> f32 {
     rect_of(harness, REGION).height()
 }
 
-/// The turn of the chevron painted in the header, in degrees from its
-/// closed direction.
-fn chevron_degrees(harness: &Harness<'_, Rig<App>>) -> f32 {
-    let head = rect_of(harness, HEADER);
-    let icons: Vec<_> = support::textured(harness)
-        .into_iter()
-        .filter(|mesh| head.contains(mesh.calc_bounds().center()))
-        .collect();
-    assert_eq!(icons.len(), 1, "the header draws one chevron");
-    support::turn(icons[0])
-}
-
 #[test]
 fn a_click_on_the_header_asks_to_open_and_then_to_close() {
     let mut harness = harness();
@@ -204,29 +192,41 @@ fn tab_from_the_open_header_goes_into_its_content() {
     assert!(focused.ends_with(r#""inside""#), "{focused}");
 }
 
+/// shadcn's accordion trigger shows `chevron-down` or `chevron-up` by
+/// `aria-expanded`: the chevron swaps as the state does, while the height
+/// moves, and never turns.
 #[test]
-fn the_chevron_turns_with_the_height_by_the_same_progress() {
-    let mut harness = harness_of(App {
-        env: Shown::Open,
-        ..App::default()
-    });
-    let natural = region_height(&harness);
+fn the_chevron_points_down_closed_and_up_open_and_never_turns() {
+    let mut d = support::driver(
+        vec2(400.0, 400.0),
+        common::base_text(egui::Theme::Light),
+        App {
+            env: Shown::Open,
+            ..App::default()
+        },
+        view,
+    )
+    .step(std::time::Duration::from_millis(10))
+    .build();
+    d.frames(4);
+    let region = |d: &eggshell_ui::testing::Driver<App>| d.rect(Target::suffix("/Region")).height();
+    let chevron = |d: &eggshell_ui::testing::Driver<App>| {
+        support::chevron_in(d, d.rect(Target::suffix("/Header")))
+    };
+    let natural = region(&d);
     assert!(natural > 20.0, "precondition: open");
-    assert_eq!(chevron_degrees(&harness).round(), 180.0);
-    harness.state_mut().app.env = Shown::Closed;
-    let mut between = 0;
-    for _ in 0..40 {
-        harness.step();
-        let progress = region_height(&harness) / natural;
-        let angle = chevron_degrees(&harness);
-        assert!(
-            (angle - 180.0 * progress).abs() < 3.0,
-            "{angle} degrees at progress {progress}"
-        );
-        between += usize::from(angle > 20.0 && angle < 160.0);
+    assert_eq!(chevron(&d), "chevron-up");
+    for (shown, pointing) in [(Shown::Closed, "chevron-down"), (Shown::Open, "chevron-up")] {
+        d.app_mut().env = shown;
+        let mut between = 0;
+        for _ in 0..40 {
+            d.frames(1);
+            let height = region(&d);
+            assert_eq!(chevron(&d), pointing, "{shown:?} at height {height}");
+            between += usize::from(height > 2.0 && height < natural - 2.0);
+        }
+        assert!(between > 5, "precondition: {shown:?} moved over frames");
     }
-    assert!(between > 5, "precondition: it was in between frames");
-    assert_eq!(chevron_degrees(&harness).round() % 360.0, 0.0);
 }
 
 #[test]
@@ -249,12 +249,7 @@ fn reduced_motion_snaps_the_height_and_the_chevron() {
         "the height snapped open"
     );
     let head = d.rect(Target::suffix("/Header"));
-    let icons: Vec<_> = support::textured(&d)
-        .into_iter()
-        .filter(|mesh| head.contains(mesh.calc_bounds().center()))
-        .collect();
-    assert_eq!(icons.len(), 1, "the header draws one chevron");
-    assert_eq!(support::turn(icons[0]).round(), 180.0);
+    assert_eq!(support::chevron_in(&d, head), "chevron-up");
 }
 
 #[test]
