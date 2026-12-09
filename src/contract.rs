@@ -1711,11 +1711,7 @@ impl Style {
         #[cfg(feature = "disclosure")]
         {
             crate::owned::disclosure::write_exceptions(&mut self.sheet);
-            crate::owned::disclosure::write_collapsible_exceptions(
-                &mut self.sheet,
-                Duration::from_millis(150),
-                self.tokens.style,
-            );
+            crate::owned::disclosure::write_collapsible_exceptions(&mut self.sheet);
         }
         #[cfg(feature = "command")]
         crate::owned::command::write_exceptions(self);

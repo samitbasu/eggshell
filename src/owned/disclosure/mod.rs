@@ -36,7 +36,7 @@ use crate::overlay::Shown;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{Enablement, OnResponse, button::Face, hooked};
 use crate::{Builder, Key, NodeUi as _, Problem, Progress, tw};
-use egui::{Color32, Role};
+use egui::Role;
 
 pub use section::SectionChain;
 pub use style::Style;
@@ -83,67 +83,37 @@ impl crate::sheet::Part for CollapsiblePart {
 }
 
 /// Writes the disclosure button's recorded exceptions: shadcn's collapsible
-/// has no classes, so the look is the one the user chose for it: a 24 pt
-/// box, `rounded-md` (square in Lyra; in Nova, shadcn's 24 pt button,
-/// `icon-xs`, is `rounded-[min(var(--radius-md),10px)]` too, `style-nova.css`
-/// 194; in Maia, Luma and Rhea it is the base's `rounded-4xl`, `rounded-4xl`
-/// and `rounded-2xl`, `style-maia.css` 150 and 194, `style-luma.css` 72 and
-/// 116, `style-rhea.css` 72 and 116; in Mira the
-/// 24 pt button is `icon-sm`, the base's `rounded-md`, `style-mira.css` 150
-/// and 190; square in Sera, `style-sera.css` 146), its state changes over
-/// `transition`,
-/// the accent under the pointer, the focus ring with a `ring` border, faded
-/// to half while disabled; a 16 pt chevron in `muted-foreground`. A section
-/// header's face icon is `size-4`, as the accordion's chevron is.
-pub(crate) fn write_collapsible_exceptions(
-    sheet: &mut crate::sheet::Sheet,
-    transition: std::time::Duration,
-    style: crate::theme::ShadcnStyle,
-) {
-    use crate::sheet::When;
-    use crate::theme::ShadcnStyle;
-    let radius = match style {
-        #[cfg(feature = "style-vega")]
-        ShadcnStyle::Vega => k::radius.md().corner(),
-        #[cfg(feature = "style-nova")]
-        ShadcnStyle::Nova => k::radius.md().corner(),
-        #[cfg(feature = "style-maia")]
-        ShadcnStyle::Maia => k::radius.xl4(),
-        #[cfg(feature = "style-lyra")]
-        ShadcnStyle::Lyra => crate::rule::Value::from(0.0),
-        #[cfg(feature = "style-mira")]
-        ShadcnStyle::Mira => k::radius.md().corner(),
-        #[cfg(feature = "style-luma")]
-        ShadcnStyle::Luma => k::radius.xl4(),
-        #[cfg(feature = "style-sera")]
-        ShadcnStyle::Sera => crate::rule::Value::from(0.0),
-        #[cfg(feature = "style-rhea")]
-        ShadcnStyle::Rhea => k::radius.xl2(),
-    };
+/// has no classes, so the button is drawn as shadcn's ghost `icon-xs`
+/// button (see [`button_keys`]) with the look the user chose for it over
+/// that: the accent under the pointer, and a 16 pt chevron in
+/// `muted-foreground`. The chevron's size and colour are the button's
+/// rule over its glyphs, since that wins over the glyph's own part. A
+/// section header's face icon is `size-4`, as the accordion's chevron is.
+pub(crate) fn write_collapsible_exceptions(sheet: &mut crate::sheet::Sheet) {
     sheet.rule(CollapsiblePart::Trigger, |t| {
-        t.size_px(24.0)
-            .rounded_px(radius)
-            .transition(transition)
-            .border(1.0)
-            .border_color(Color32::TRANSPARENT)
-            .hover(|paint| paint.bg(k::accent))
-            .focus(|paint| {
-                paint
-                    .ring(k::focus.width, k::focus.color)
-                    .border_color(k::ring)
+        t.hover(|paint| paint.bg(k::accent))
+            .descendants(crate::Match::glyph(), |glyph| {
+                glyph.size_px(16.0).text(k::muted_foreground)
             })
-    });
-    sheet.rule_when(
-        CollapsiblePart::Trigger,
-        When::always().aria(crate::Aria::Disabled),
-        |t| t.opacity(crate::Opacity::new(0.5)),
-    );
-    sheet.rule(CollapsiblePart::TriggerIcon, |t| {
-        t.size_px(16.0).text(k::muted_foreground)
     });
     sheet.rule(accordion::Part::Trigger, |t| {
         t.descendants(crate::Match::glyph(), |glyph| glyph.size(4.0))
     });
+}
+
+/// The keys of the button a disclosure button is drawn as: shadcn's ghost
+/// `icon-xs`, disabled with it. It never says it is expanded, which turns a
+/// ghost button `bg-muted`.
+fn button_keys(enablement: Enablement) -> Vec<crate::sheet::Key> {
+    use crate::sheet::Key;
+    let mut keys = vec![
+        Key::Variant(crate::theme::variant::GHOST),
+        Key::Size(crate::theme::size::ICON_XS),
+    ];
+    if enablement == Enablement::Disabled {
+        keys.push(Key::Aria(crate::Aria::Disabled));
+    }
+    keys
 }
 
 fn toggled(shown: Shown) -> Shown {
@@ -295,7 +265,8 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
                 tw().sense_click().inert()
             }
         };
-        let box_classes = b.part(
+        let box_classes = b.part_over(
+            (crate::owned::button::Part::Root, &button_keys(enablement)),
             CollapsiblePart::Trigger,
             &keys,
             sense

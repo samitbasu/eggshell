@@ -278,6 +278,29 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         call_site: Tw,
     ) -> Tw {
         let sheet = self.resolved_part(part, keys);
+        self.said(sheet, keys, call_site)
+    }
+
+    /// [`part`](Self::part) for a part that draws as another: `base`'s
+    /// sheet classes, with `part`'s over them.
+    #[cfg(feature = "disclosure")]
+    #[track_caller]
+    pub(crate) fn part_over<B: crate::sheet::Part, P: crate::sheet::Part>(
+        &mut self,
+        (base, base_keys): (B, &[crate::sheet::Key]),
+        part: P,
+        keys: &[crate::sheet::Key],
+        call_site: Tw,
+    ) -> Tw {
+        let sheet = self
+            .resolved_part(base, base_keys)
+            .merge(self.resolved_part(part, keys));
+        self.said(sheet, keys, call_site)
+    }
+
+    /// `sheet`'s classes under `call_site`'s, saying the ARIA and attribute
+    /// keys of `keys`.
+    fn said(&self, sheet: Tw, keys: &[crate::sheet::Key], call_site: Tw) -> Tw {
         let said = keys
             .iter()
             .fold(Tw::over_sheet(sheet), |classes, key| match *key {
