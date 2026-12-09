@@ -87,6 +87,9 @@ pub enum Part {
     ContentsTitle,
     /// An entry of "On this page", by its index there.
     Heading(usize),
+    /// The box round an "On this page" entry that draws the outer band of
+    /// its focus ring.
+    HeadingFocus(usize),
     Back,
     Forward,
 }
@@ -918,17 +921,23 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                 "On this page",
             );
             for (at, heading) in loaded.contents.iter().enumerate() {
+                // shadcn's docs-toc: `text-[0.8rem] text-muted-foreground
+                // hover:text-foreground data-[active=true]:font-medium
+                // data-[active=true]:text-foreground data-[depth=3]:pl-4`, in
+                // a `text-sm` column, so text-sm's leading. No focus classes:
+                // Chrome's own focus ring, a 2px ring in `outline-ring/50` on
+                // a 2px white one 1px further out, with small corners.
                 let mut look = tw()
-                    .text_size(14.0, 20.0)
-                    .rounded_px(tokens.radius.md())
+                    .text_size(12.8, 12.8 * 20.0 / 14.0)
+                    .rounded_px(1.0)
                     .sense_click()
                     .cursor_pointer()
-                    .focus(|p| p.ring(2.0, tokens.ring));
+                    .focus(|p| p.ring(2.0, tokens.ring.gamma_multiply(0.5)));
                 if heading.level == Level::H3 {
                     look = look.pl(4.0);
                 }
                 look = if at == current {
-                    look.text(tokens.primary).font_medium()
+                    look.text(tokens.foreground).font_medium()
                 } else {
                     look.text(tokens.muted_foreground)
                         .hover(|p| p.text(tokens.foreground))
@@ -939,14 +948,23 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     page,
                     anchor: heading.anchor.clone(),
                 };
-                let entry = b
-                    .span(Part::Heading(at), look, heading.text.clone())
-                    .link(route.href())
-                    .named(heading.text.clone())
-                    .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
-                if at == current {
-                    entry.current(Current::Item);
-                }
+                let halo = tw()
+                    .flex()
+                    .flex_col()
+                    .m_px(-1.0)
+                    .p_px(1.0)
+                    .rounded_px(2.0)
+                    .focus_within(|p| p.ring(2.0, Color32::WHITE));
+                b.div_id(Part::HeadingFocus(at), halo, |b| {
+                    let entry = b
+                        .span(Part::Heading(at), look, heading.text.clone())
+                        .link(route.href())
+                        .named(heading.text.clone())
+                        .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
+                    if at == current {
+                        entry.current(Current::Item);
+                    }
+                });
             }
         });
     });

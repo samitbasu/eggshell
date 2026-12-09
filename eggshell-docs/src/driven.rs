@@ -1014,16 +1014,18 @@ fn shift_tab_from_a_click_goes_to_the_link_before_it() {
     );
 }
 
-/// The rings, in the theme's ring colour, painted around `part`'s box and
-/// not clipped: the region a section opens keeps them whole.
-fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
+/// The unclipped rings painted in `color` around `part`'s box.
+fn rings_around(
+    d: &Driver<State>,
+    part: Target,
+    color: egui::Color32,
+) -> Vec<egui::epaint::RectShape> {
     fn flatten<'a>(shape: &'a egui::Shape, all: &mut Vec<&'a egui::Shape>) {
         match shape {
             egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| flatten(shape, all)),
             shape => all.push(shape),
         }
     }
-    let ring = common::tokens(d.ctx()).ring;
     let around = d.rect(part);
     let mut rings = Vec::new();
     for clipped in &d.harness().output().shapes {
@@ -1032,7 +1034,7 @@ fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
         rings.extend(shapes.into_iter().filter_map(|shape| {
             match shape {
                 egui::Shape::Rect(rect)
-                    if rect.stroke.color == ring
+                    if rect.stroke.color == color
                         && rect.stroke.width > 0.0
                         && rect.rect.expand(2.5).contains_rect(around)
                         && around.expand(2.5).contains_rect(rect.rect)
@@ -1040,7 +1042,7 @@ fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
                             .clip_rect
                             .contains_rect(rect.rect.expand(rect.stroke.width)) =>
                 {
-                    Some(rect.rect)
+                    Some(rect.clone())
                 }
                 _ => None,
             }
@@ -1049,50 +1051,97 @@ fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
     rings
 }
 
+fn text_page(theme: Theme) -> Driver<State> {
+    let mut d = Driver::new(
+        State::opened("#/placeholder-a/text", Box::new(Window), Inbox::default()),
+        view,
+    )
+    .size(vec2(1400.0, 900.0))
+    .theme(theme)
+    .base_text(common::base_text(theme))
+    .style(&common::shared_style())
+    .build();
+    d.frames(4);
+    d
+}
+
+/// The outline's entries take shadcn's sidebar-menu-button ring.
 #[test]
-fn the_outline_and_on_this_page_entries_show_a_ring_when_focused() {
+fn an_outline_entry_shows_the_sidebar_ring_when_focused() {
     for theme in [Theme::Light, Theme::Dark] {
-        for target in [part(Part::Entry(1)), part(Part::Heading(1))] {
-            let mut d = Driver::new(
-                State::opened("#/placeholder-b/links", Box::new(Window), Inbox::default()),
-                view,
-            )
-            .size(vec2(1400.0, 900.0))
-            .theme(theme)
-            .base_text(common::base_text(theme))
-            .style(&common::shared_style())
-            .build();
-            d.frames(4);
-            assert!(
-                rings_around(&d, target.clone()).is_empty(),
-                "no ring before the focus: {target:?} {theme:?}"
-            );
-            d.focus(target.clone());
-            d.frames(3);
-            assert_eq!(
-                rings_around(&d, target.clone()).len(),
-                1,
-                "one ring: {target:?} {theme:?}"
-            );
-        }
+        let mut d = text_page(theme);
+        let ring = common::tokens(d.ctx()).ring;
+        let target = part(Part::Entry(1));
+        assert!(
+            rings_around(&d, target.clone(), ring).is_empty(),
+            "{theme:?}"
+        );
+        d.focus(target.clone());
+        d.frames(3);
+        let rings = rings_around(&d, target.clone(), ring);
+        assert_eq!(rings.len(), 1, "{theme:?}");
+        assert_eq!(
+            rings[0].rect,
+            d.rect(target),
+            "round the entry's box, {theme:?}"
+        );
+        assert_eq!(rings[0].stroke.width, 2.0);
     }
 }
 
-/// The reference's section label is shadcn's `SidebarGroupLabel`, as
-/// Chrome lays it out: 32px tall, 8px in from the outline's padding, its
-/// chevron 16px and 8px from its right edge, the entries straight under it.
+/// "On this page" is shadcn's docs-toc: plain links whose focus is Chrome's
+/// own ring, measured in Chrome at 2x: 2px of `ring/50` hugging the box,
+/// over 2px of white 1px further out, corners of 1px and 2px; the box spans
+/// the column, 0.8rem text on text-sm's leading, a level-3 entry inset 16px
+/// inside it.
 #[test]
-fn the_section_label_is_laid_out_as_the_references_sidebar_group_label() {
-    let d = wide();
-    let outline = d.rect(part(Part::Outline));
-    let label = d.rect(Target::suffix("/Section(0)/Header"));
-    let entry = d.rect(part(Part::Entry(0)));
-    assert_eq!(label.height(), 32.0, "{label:?}");
-    assert_eq!(
-        label.min.x - outline.min.x,
-        24.0,
-        "{label:?} in {outline:?}"
-    );
-    assert_eq!(entry.min.y, label.max.y, "{entry:?} under {label:?}");
-    assert_eq!(entry.min.x, label.min.x, "{entry:?} under {label:?}");
+fn an_on_this_page_entry_shows_chromes_focus_ring_round_its_box() {
+    for theme in [Theme::Light, Theme::Dark] {
+        let mut d = text_page(theme);
+        let tokens = common::tokens(d.ctx());
+        let inner = tokens.ring.gamma_multiply(0.5);
+        let contents = d.rect(part(Part::Contents));
+        let h2 = d.rect(part(Part::Heading(1)));
+        let h3 = d.rect(part(Part::Heading(2)));
+        assert!((h2.height() - 12.8 * 20.0 / 14.0).abs() < 0.01, "{h2:?}");
+        assert_eq!(
+            (h2.min.x, h2.max.x),
+            (h3.min.x, h3.max.x),
+            "both span the column"
+        );
+        assert_eq!(h2.min.x - contents.min.x, 16.0, "{h2:?} in {contents:?}");
+        let text = d.painted().expect("Placeholder heading level 3").rect();
+        assert_eq!(text.min.x - h3.min.x, 16.0, "level 3 inset inside its box");
+        for at in [1, 2] {
+            let target = part(Part::Heading(at));
+            assert!(
+                rings_around(&d, target.clone(), inner).is_empty(),
+                "{theme:?}"
+            );
+            d.focus(target.clone());
+            d.frames(3);
+            let box_ = d.rect(target.clone());
+            let ring = rings_around(&d, target.clone(), inner);
+            let halo = rings_around(&d, target.clone(), egui::Color32::WHITE);
+            assert_eq!(ring.len(), 1, "{at} {theme:?}");
+            assert_eq!(halo.len(), 1, "{at} {theme:?}");
+            // Painted rects are snapped to the pixel grid.
+            let near = |a: egui::Rect, b: egui::Rect| {
+                (a.min - b.min).length() < 0.75 && (a.max - b.max).length() < 0.75
+            };
+            assert!(
+                near(ring[0].rect, box_),
+                "{:?} round {box_:?}",
+                ring[0].rect
+            );
+            assert!(
+                near(halo[0].rect, box_.expand(1.0)),
+                "{:?} round {box_:?}",
+                halo[0].rect
+            );
+            assert_eq!((ring[0].stroke.width, halo[0].stroke.width), (2.0, 2.0));
+            assert_eq!(ring[0].corner_radius, egui::CornerRadius::same(1));
+            assert_eq!(halo[0].corner_radius, egui::CornerRadius::same(2));
+        }
+    }
 }
