@@ -389,6 +389,21 @@ fn the_search_buttons_corners_are_the_themes_large_radius() {
     }
 }
 
+/// The reference's sidebar sections are `AccordionContent className="pb-0"`:
+/// the next header sits the outline's `gap-2` under the last entry.
+#[test]
+fn the_next_section_header_sits_the_outlines_gap_under_the_last_entry() {
+    let d = wide();
+    let last = crate::content::SECTIONS[0].pages.len() - 1;
+    assert!(
+        d.exists(part(Part::Entry(last))),
+        "precondition: the first section is open"
+    );
+    let entry = d.rect(part(Part::Entry(last)));
+    let next = d.rect(part(Part::Section(1)));
+    assert_eq!(next.min.y - entry.max.y, 8.0);
+}
+
 #[test]
 fn cmd_k_and_cmd_f_close_the_open_dialog_and_give_the_focus_back() {
     let claims = |d: &Driver<State>, key| {

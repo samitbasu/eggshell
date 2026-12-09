@@ -558,7 +558,7 @@ fn one_line(text: &str) -> impl Fn(&mut Scope<'_, '_, State>) + 'static {
 
 /// ```html
 /// <nav class="w-[300px] shrink-0 overflow-y-auto border-r p-4">
-///   <section>Section title ▾ <a aria-current="page">Page</a> <a>Page</a></section> …
+///   <section>Section title ▾ <div class="pb-0"><a aria-current="page">Page</a> <a>Page</a></div></section> …
 /// </nav>
 /// ```
 fn outline<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns: Columns) {
@@ -583,6 +583,7 @@ fn outline<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, colu
                     index += section.pages.len();
                     b.section(Part::Section(at), section.title, state.sections[at])
                         .on_change(move |state: &mut State, shown| state.sections[at] = shown)
+                        .content(tw().pb(0.0))
                         .children(|b| {
                             b.div(tw().flex().flex_col().gap(0.5), |b| {
                                 for (offset, page) in section.pages.iter().enumerate() {
