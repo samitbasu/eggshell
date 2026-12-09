@@ -262,6 +262,7 @@ fn every_row_name_fits_on_one_line() {
             Section::Overlays,
             Section::Data,
             Section::Forms,
+            Section::Cards,
         ] {
             let mut d = driver(State {
                 section,
@@ -522,7 +523,7 @@ fn a_long_press_selects_a_word_after_a_tap_on_a_page_that_scrolls() {
 
 /// The rows of the sections that show the extras' widgets, by name, each
 /// with the key of the node its control adds.
-const WIDGET_ROWS: [(controls_gallery::Section, &[(&str, &str)]); 5] = {
+const WIDGET_ROWS: [(controls_gallery::Section, &[(&str, &str)]); 6] = {
     use controls_gallery::Section;
     [
         (
@@ -576,6 +577,11 @@ const WIDGET_ROWS: [(controls_gallery::Section, &[(&str, &str)]); 5] = {
                 ("form section", "form-section"),
                 ("field, leading icon", "field-leading"),
                 ("field, trailing icon", "field-trailing"),
+            ],
+        ),
+        (
+            Section::Cards,
+            &[
                 ("radio cards", "radio-cards"),
                 ("checkbox card", "checkbox-card"),
                 ("switch card", "switch-card"),

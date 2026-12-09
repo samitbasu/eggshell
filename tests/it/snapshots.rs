@@ -1136,6 +1136,7 @@ owned_section_goldens! {
     controls_gallery_overlays_light, controls_gallery_overlays_dark: Overlays;
     controls_gallery_data_light, controls_gallery_data_dark: Data;
     controls_gallery_forms_light, controls_gallery_forms_dark: Forms;
+    controls_gallery_cards_light, controls_gallery_cards_dark: Cards;
 }
 
 /// The enabled number field with its field focused: the ring surrounds the field.

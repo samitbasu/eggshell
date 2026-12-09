@@ -292,12 +292,14 @@ pub enum Section {
     Overlays,
     /// The table, separators, a splitter, Markdown and key chips.
     Data,
-    /// A form section, fields with icons and the choice cards.
+    /// A form section and fields with icons.
     Forms,
+    /// The choice cards: a radio group, a checkbox and a switch as cards.
+    Cards,
 }
 
 impl Section {
-    pub const ALL: [(Self, &'static str); 10] = [
+    pub const ALL: [(Self, &'static str); 11] = [
         (Self::Cells, "text"),
         (Self::Buttons, "button"),
         (Self::Choices, "choice"),
@@ -308,6 +310,7 @@ impl Section {
         (Self::Overlays, "overlay"),
         (Self::Data, "data"),
         (Self::Forms, "form"),
+        (Self::Cards, "card"),
     ];
 }
 
@@ -792,6 +795,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             Section::Overlays => b.scope(Section::Overlays, |s| overlays_section(s, state)),
             Section::Data => b.scope(Section::Data, |s| data_section(s, state)),
             Section::Forms => b.scope(Section::Forms, |s| forms_section(s, state)),
+            Section::Cards => b.scope(Section::Cards, |s| cards_section(s, state)),
         },
     );
 }
@@ -2057,6 +2061,12 @@ fn forms_section(s: &mut S<'_, '_>, state: &State) {
                 .trailing(Icon::new(icons::CLOSE))
                 .on_change(|_: &mut State, _| {});
         });
+    });
+}
+
+fn cards_section(s: &mut S<'_, '_>, state: &State) {
+    let f = &state.forms;
+    rows(s, |b| {
         row_of(b, "radio cards", LABELS_COLUMN, |b| {
             b.radio_group(
                 "radio-cards",
