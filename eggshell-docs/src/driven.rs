@@ -928,3 +928,87 @@ fn the_outline_and_on_this_page_are_links_with_a_pointing_hand() {
         "precondition: not everywhere"
     );
 }
+
+/// The links page, wide, with `text` in its body clicked: a reader
+/// clicking into the page before reaching for Tab.
+fn clicked_into_links_page(text: &str) -> Driver<State> {
+    let mut d = Driver::new(
+        State::opened("#/placeholder-b/links", Box::new(Window), Inbox::default()),
+        view,
+    )
+    .size(vec2(1400.0, 900.0))
+    .base_text(common::base_text(Theme::Light))
+    .style(&common::shared_style())
+    .build();
+    d.frames(4);
+    let at = d
+        .painted()
+        .texts()
+        .find_map(|painted| painted.part_rect(text))
+        .unwrap_or_else(|| panic!("no text {text:?}"));
+    d.click(at.left_center() + vec2(2.0, 0.0));
+    d.frames(4);
+    assert_eq!(d.focused(), None, "precondition: the click focused nothing");
+    d
+}
+
+/// The list item of the links page whose link has the focus.
+fn focused_item(d: &Driver<State>) -> Option<String> {
+    match d.focused()? {
+        Focused::Widget { within: Some(path) } => path
+            .split('/')
+            .find(|part| part.starts_with("Item("))
+            .map(str::to_owned),
+        _ => None,
+    }
+}
+
+#[test]
+fn tab_after_a_click_in_the_text_goes_to_the_next_link_there() {
+    let mut d = clicked_into_links_page("Placeholder page for the link machinery.");
+    d.press(egui::Key::Tab);
+    d.frames(2);
+    assert_eq!(
+        focused_item(&d).as_deref(),
+        Some("Item(0)"),
+        "{:?}",
+        d.focused()
+    );
+    d.press(egui::Key::Tab);
+    d.frames(2);
+    assert_eq!(
+        focused_item(&d).as_deref(),
+        Some("Item(1)"),
+        "{:?}",
+        d.focused()
+    );
+}
+
+#[test]
+fn tab_from_a_click_before_a_link_in_its_paragraph_goes_to_that_link() {
+    let mut d = clicked_into_links_page("A link to another page");
+    d.press(egui::Key::Tab);
+    d.frames(2);
+    assert_eq!(
+        focused_item(&d).as_deref(),
+        Some("Item(1)"),
+        "{:?}",
+        d.focused()
+    );
+}
+
+#[test]
+fn shift_tab_from_a_click_goes_to_the_link_before_it() {
+    let mut d = clicked_into_links_page("A link to another page");
+    d.press(egui::KeyboardShortcut::new(
+        egui::Modifiers::SHIFT,
+        egui::Key::Tab,
+    ));
+    d.frames(2);
+    assert_eq!(
+        focused_item(&d).as_deref(),
+        Some("Item(0)"),
+        "{:?}",
+        d.focused()
+    );
+}

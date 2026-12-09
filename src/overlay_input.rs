@@ -432,6 +432,7 @@ pub(crate) fn claim_keys(
     Pointing::note(ctx);
     crate::scroll::note_drags(ctx);
     register_hold_tab(ctx);
+    crate::tab_start::register(ctx);
     let open = open_overlays(roots, here);
     let pressed = |key| to == KeysTo::Layout && ctx.input(|input| input.key_pressed(key));
     let escape = pressed(Key::Escape);

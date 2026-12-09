@@ -409,6 +409,7 @@ mod spans;
 mod stack;
 mod symbols;
 mod sync;
+mod tab_start;
 pub mod testing;
 pub mod theme;
 #[cfg(all(
