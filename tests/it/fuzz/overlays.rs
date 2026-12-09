@@ -17,8 +17,8 @@ use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::{Enablement, Mark};
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Axis;
-use eggshell_ui::testing::{Points, leaves_bounds};
-use eggshell_ui::{Builder, LayoutState, Placed, Scope, TextStyle, tw};
+use eggshell_ui::testing::{PlacedFrame, Points, leaves_bounds};
+use eggshell_ui::{Builder, LayoutState, Scope, Shell, TextStyle, tw};
 use egui::{Color32, Event, Id, Key, LayerId, Modifiers, PointerButton, Pos2, Rect, Role, vec2};
 use egui_kittest::Harness;
 use proptest::prelude::*;
@@ -248,43 +248,79 @@ impl Open {
     }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 struct Seen {
     overlays: Vec<Open>,
     nodes: Vec<(String, Id, Rect)>,
+    /// The library's text menu, which a secondary click on the page's text
+    /// opens: a layout of its own, drawn above every overlay of the page's.
+    text_menu: Option<TextMenu>,
+}
+
+#[derive(Clone)]
+struct TextMenu {
+    overlays: Vec<Open>,
+    shell: Shell,
+}
+
+fn nodes_of(frame: &PlacedFrame) -> Vec<(String, Id, Rect)> {
+    frame
+        .nodes()
+        .filter_map(|node| Some((node.path().to_owned(), node.id()?, node.rect())))
+        .collect()
+}
+
+fn overlays_of(frame: &PlacedFrame, nodes: &[(String, Id, Rect)]) -> Vec<Open> {
+    frame
+        .overlays()
+        .iter()
+        .map(|overlay| Open {
+            id: overlay.id(),
+            path: overlay.path().to_owned(),
+            rect: overlay.rect(),
+            layer: overlay.layer(),
+            band: overlay.band(),
+            parent: overlay.nested_in(),
+            stack_index: overlay.stack_index(),
+            exiting: overlay.is_exiting(),
+            modal: overlay.modal().is_some(),
+            focus: overlay.focus(),
+            outside: overlay.outside(),
+            bounds: overlay.bounds(),
+            anchored: overlay.anchored(),
+            anchor_ids: nodes
+                .iter()
+                .filter(|(_, _, rect)| rects_agree(*rect, overlay.anchor()))
+                .map(|(_, id, _)| *id)
+                .collect(),
+        })
+        .collect()
 }
 
 impl Seen {
-    fn of(placed: &Placed<App>) -> Self {
-        let nodes: Vec<(String, Id, Rect)> = placed
-            .nodes()
-            .filter_map(|node| Some((node.path().to_owned(), node.id()?, node.rect())))
-            .collect();
-        let overlays = placed
-            .overlays()
+    fn of(frame: &PlacedFrame) -> Self {
+        let nodes = nodes_of(frame);
+        let overlays = overlays_of(frame, &nodes);
+        Self {
+            overlays,
+            nodes,
+            text_menu: None,
+        }
+    }
+
+    fn with_text_menu(mut self, drawn: &PlacedFrame) -> Self {
+        self.text_menu = drawn.text_menu().map(|menu| TextMenu {
+            overlays: overlays_of(menu, &nodes_of(menu)),
+            shell: menu.shell(),
+        });
+        self
+    }
+
+    fn text_menu_open(&self) -> impl Iterator<Item = &Open> {
+        self.text_menu
             .iter()
-            .map(|overlay| Open {
-                id: overlay.id(),
-                path: overlay.path().to_owned(),
-                rect: overlay.rect(),
-                layer: overlay.layer(),
-                band: overlay.band(),
-                parent: overlay.nested_in(),
-                stack_index: overlay.stack_index(),
-                exiting: overlay.is_exiting(),
-                modal: overlay.modal().is_some(),
-                focus: overlay.focus(),
-                outside: overlay.outside(),
-                bounds: overlay.bounds(),
-                anchored: overlay.anchored(),
-                anchor_ids: nodes
-                    .iter()
-                    .filter(|(_, _, rect)| rects_agree(*rect, overlay.anchor()))
-                    .map(|(_, id, _)| *id)
-                    .collect(),
-            })
-            .collect();
-        Self { overlays, nodes }
+            .flat_map(|menu| &menu.overlays)
+            .filter(|overlay| overlay.is_open())
     }
 
     fn open(&self) -> impl Iterator<Item = &Open> {
@@ -294,6 +330,7 @@ impl Seen {
     /// The open overlays that take part in input: seen, and not leaving.
     fn attached_open(&self) -> usize {
         self.open()
+            .chain(self.text_menu_open())
             .filter(|overlay| overlay.anchored == Anchored::Attached)
             .count()
     }
@@ -382,8 +419,8 @@ fn rig_harness() -> Harness<'static, Rig> {
                 bar.show(ui);
                 focus_after_bar.push(ui.ctx().memory(|memory| memory.focused()));
                 let placed = layout.build(ui.ctx(), |b| view(b, &*app)).layout(area);
-                *seen = Seen::of(&placed);
-                placed.draw(app, ui);
+                let page = Seen::of(&placed);
+                *seen = page.with_text_menu(&placed.draw(app, ui));
             },
             rig,
         )
@@ -405,6 +442,7 @@ enum Action {
     PressAt(u32, u32),
     ReleaseAt(u32, u32),
     ClickAt(u32, u32),
+    SecondaryClickAt(u32, u32),
     Esc,
     Tab,
     ShiftTab,
@@ -446,6 +484,7 @@ fn action() -> impl Strategy<Value = Action> {
         3 => (percent(), percent()).prop_map(|(x, y)| Action::PressAt(x, y)),
         3 => (percent(), percent()).prop_map(|(x, y)| Action::ReleaseAt(x, y)),
         3 => (percent(), percent()).prop_map(|(x, y)| Action::ClickAt(x, y)),
+        2 => (percent(), percent()).prop_map(|(x, y)| Action::SecondaryClickAt(x, y)),
         6 => Just(Action::Esc),
         3 => Just(Action::Tab),
         2 => Just(Action::ShiftTab),
@@ -789,7 +828,14 @@ impl Desk {
                 let to = self.at_percent(x, y);
                 self.click(to, PointerButton::Primary)
             }
-            Action::PressAt(..) | Action::ReleaseAt(..) | Action::ClickAt(..) => Ok(()),
+            Action::SecondaryClickAt(x, y) if !self.down => {
+                let to = self.at_percent(x, y);
+                self.click(to, PointerButton::Secondary)
+            }
+            Action::PressAt(..)
+            | Action::ReleaseAt(..)
+            | Action::ClickAt(..)
+            | Action::SecondaryClickAt(..) => Ok(()),
             Action::Esc => self.key(Modifiers::NONE, Key::Escape),
             Action::Tab => self.key(Modifiers::NONE, Key::Tab),
             Action::ShiftTab => self.key(Modifiers::SHIFT, Key::Tab),
@@ -827,7 +873,8 @@ impl Desk {
     /// one that takes part in input: the topmost one that takes the key,
     /// which an overlay with a cancel button does by pressing it. (No drag is
     /// live in this app, and a text field's Esc is its own only when no
-    /// overlay is open.) Focus then returns to the widget that had it when the
+    /// overlay is open.) The text menu, while open, is the topmost. Focus
+    /// then returns to the widget that had it when the
     /// overlay opened, unless a pointer button is held: the library waits for
     /// it to be released.
     fn escape_closed_one(
@@ -855,6 +902,21 @@ impl Desk {
             .open()
             .filter(|gone| self.seen().open().all(|still| still.id != gone.id))
             .collect();
+        if before.text_menu_open().next().is_some() {
+            ensure(
+                closed.is_empty() && self.seen().text_menu_open().next().is_none(),
+                || {
+                    format!(
+                        "Esc closed [{}] under the text menu, which is the topmost",
+                        closed
+                            .iter()
+                            .map(|o| o.path.as_str())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    )
+                },
+            )?;
+        }
         if let [gone] = closed[..]
             && gone.focus == Focus::Enter
             && !self.down
@@ -887,6 +949,7 @@ impl Desk {
             .seen()
             .overlays
             .iter()
+            .chain(self.seen().text_menu_open())
             .filter(counts)
             .map(|overlay| overlay.path.as_str())
             .collect();
@@ -896,30 +959,40 @@ impl Desk {
     }
 
     /// Focus is nowhere, inside the topmost overlay that takes it in, or on
-    /// that overlay's anchor.
+    /// that overlay's anchor. The text menu, while open, is above every
+    /// overlay of the page.
     fn focus_is_where_it_belongs(&self) -> Result<(), TestCaseError> {
-        let Some(top) = self
-            .seen()
-            .open()
-            .filter(|overlay| {
-                overlay.focus == Focus::Enter && overlay.anchored == Anchored::Attached
-            })
-            .max_by_key(|overlay| overlay.stack_index)
-        else {
+        let seen = self.seen();
+        let page: Vec<&Open> = seen.open().collect();
+        let text_menu: Vec<&Open> = seen.text_menu_open().collect();
+        let layouts = [
+            (
+                text_menu,
+                seen.text_menu.as_ref().map(|menu| menu.shell.clone()),
+            ),
+            (page, Some(crate::support::shell(&self.harness))),
+        ];
+        let Some((top, overlays, shell)) = layouts.iter().find_map(|(overlays, shell)| {
+            let top = overlays
+                .iter()
+                .filter(|overlay| {
+                    overlay.focus == Focus::Enter && overlay.anchored == Anchored::Attached
+                })
+                .max_by_key(|overlay| overlay.stack_index)?;
+            Some((top, overlays, shell.as_ref()?))
+        }) else {
             return Ok(());
         };
         let Some(focused) = self.focused() else {
             return Ok(());
         };
-        let shell = crate::support::shell(&self.harness);
         let inside = shell.focus_within(top.id)
             || top
                 .anchor_ids
                 .iter()
                 .any(|anchor| shell.focus_within(*anchor))
-            || self
-                .seen()
-                .open()
+            || overlays
+                .iter()
                 .filter(|overlay| overlay.stack_index > top.stack_index)
                 .any(|above| shell.focus_within(above.id));
         ensure(inside, || {
@@ -1391,6 +1464,39 @@ fn escape_does_not_blink_the_tooltip_of_the_trigger_it_restores_focus_to() {
         Action::Tab,
         Action::ArrowDown,
         Action::Esc,
+    ])
+    .expect("holds");
+}
+
+/// A secondary click on the scroll popover's text opens the text menu, a
+/// layout of its own above the popover, and an arrow key then focuses its
+/// first or last item. The fuzzer did not see that menu and took the item
+/// for a widget outside the popover (#637).
+#[test]
+fn an_arrow_in_a_text_menu_over_the_scroll_popover_stays_in_the_menu() {
+    let opened = |desk: &Desk| desk.seen().text_menu_open().count();
+    for key in [
+        Action::ArrowDown,
+        Action::ArrowUp,
+        Action::Home,
+        Action::End,
+        Action::Tab,
+        Action::Esc,
+    ] {
+        let mut desk = Desk::new();
+        desk.act(&Action::OpenAnchorPopover).expect("holds");
+        desk.act(&Action::OpenContextMenu(0, 0)).expect("holds");
+        assert_eq!(
+            opened(&desk),
+            1,
+            "precondition: the click opened the text menu"
+        );
+        desk.act(&key).expect("holds");
+    }
+    run(&[
+        Action::OpenAnchorPopover,
+        Action::OpenContextMenu(0, 0),
+        Action::ArrowDown,
     ])
     .expect("holds");
 }

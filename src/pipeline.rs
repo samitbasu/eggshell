@@ -1310,6 +1310,7 @@ impl<'f, A> Built<'f, A> {
                 by_id,
                 prims,
                 roots,
+                text_menu: None,
             },
             draws,
             drag,
@@ -2434,6 +2435,8 @@ pub struct PlacedFrame {
     pub(crate) prims: Vec<Option<Prim>>,
     /// The base root, then the overlays in the order they were declared.
     pub(crate) roots: Vec<PlacedRoot>,
+    /// The library's text menu, drawn after the frame while it is open.
+    pub(crate) text_menu: Option<Box<PlacedFrame>>,
 }
 
 impl PlacedFrame {

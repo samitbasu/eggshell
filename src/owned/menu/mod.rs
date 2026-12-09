@@ -1222,6 +1222,14 @@ impl crate::testing::PlacedFrame {
     pub fn menu_open_with(&self, id: Id) -> bool {
         self.kept.with(|kept| kept.menus.is_open(id))
     }
+
+    /// The library's text menu as this frame drew it, while it is open: a
+    /// frame of its own, with its own [`shell`](Self::shell), drawn after
+    /// this one and above every overlay of it. `None` in a frame not yet
+    /// drawn.
+    pub fn text_menu(&self) -> Option<&Self> {
+        self.text_menu.as_deref()
+    }
 }
 
 /// Opens the context menu of the node `owner` where the pointer is when it
@@ -1310,12 +1318,12 @@ pub(crate) fn open_text_menu_by_key(ctx: &Context, kept: &Handle) {
 }
 
 /// Opens the text menu asked for, and draws it over `area` while it is
-/// open.
+/// open. Returns the frame it drew.
 pub(crate) fn draw_text_menu(
     ui: &mut egui::Ui,
     (kept, slot): (&Handle, &TextMenuSlot),
     area: egui::Rect,
-) {
+) -> Option<crate::testing::PlacedFrame> {
     let (asked, style) = kept.with(|kept| (kept.text_menu_at.take(), kept.style.clone()));
     let mut slot = slot.borrow_mut();
     if let Some(at) = asked {
@@ -1323,16 +1331,16 @@ pub(crate) fn draw_text_menu(
             .kept()
             .with(|menu| menu.menus.open(text_menu(), Some(at)));
     }
-    let Some(menu) = slot.as_mut() else {
-        return;
-    };
+    let menu = slot.as_mut()?;
     let ctx = ui.ctx().clone();
-    menu.build(&ctx, declare_text_menu)
+    let drawn = menu
+        .build(&ctx, declare_text_menu)
         .layout(area)
         .draw(&mut (), ui);
     if !menu.kept().with(|menu| menu.menus.is_open(text_menu())) {
         *slot = None;
     }
+    Some(drawn)
 }
 
 /// Declares the text menu while it is open: Copy, and Select all.
