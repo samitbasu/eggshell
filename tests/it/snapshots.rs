@@ -3581,7 +3581,7 @@ fn slider_header_in(name: &str, theme: egui::Theme) {
 fn form_sections_in(name: &str, theme: egui::Theme) {
     report_renderer();
     let mut harness = support::harness_prepared(
-        Vec2::new(460.0, 600.0),
+        Vec2::new(460.0, 840.0),
         TextStyle::new(
             layouts::BODY,
             Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,

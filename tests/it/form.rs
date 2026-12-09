@@ -26,9 +26,11 @@ fn base() -> TextStyle {
 /// ```html
 /// <div class="flex flex-col gap-6 p-4 w-[360px]">
 ///   <fieldset><legend>Audio</legend>
-///     <div class="rounded-xl border bg-card py-2 divide-y">
+///     <Card size="sm">
 ///       <div role="group" aria-label="Gain">Gain <button>Reset</button></div>
+///       <Separator />
 ///       <div role="group" aria-label="Sample rate">Sample rate <span>48 kHz</span></div>
+///     </Card>
 ///     </div>
 ///   </fieldset>
 ///   <div role="group" aria-label="Outside">Outside <span>value</span></div>
@@ -272,11 +274,12 @@ fn a_choice_field_fills_its_line_in_a_form_and_in_a_row() {
     );
 }
 
-/// A section's frame is shadcn's card (card.tsx: `ring-1 rounded-xl
-/// bg-card`), drawn from the style's sheet; as recorded, it keeps the
-/// section's own vertical padding, not the card's `py-6`.
+/// A section's frame is shadcn's card at `size="sm"` (card.tsx: `ring-1
+/// rounded-xl bg-card`, and `py-(--card-spacing) gap-(--card-spacing)` at
+/// `--spacing(4)`), drawn from the style's sheet; a divided section's
+/// separator takes the card's gap on each side.
 #[test]
-fn a_sections_frame_is_shadcns_card_with_the_sections_padding() {
+fn a_sections_frame_is_shadcns_small_card() {
     let harness = harness();
     let frame = rect_of(&harness, BOX);
     let drawn = support::box_at(&harness, frame);
@@ -291,8 +294,38 @@ fn a_sections_frame_is_shadcns_card_with_the_sections_padding() {
         Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).card,
         "bg-card"
     );
-    let first = rect_of(&harness, GAIN);
-    assert_eq!(first.top() - frame.top(), 8.0, "the section's padding");
+    let (first, second) = (rect_of(&harness, GAIN), rect_of(&harness, RATE));
+    assert_eq!(first.top() - frame.top(), 16.0, "py-4");
+    assert_eq!(frame.bottom() - second.bottom(), 16.0, "py-4");
+    assert_eq!(
+        second.top() - first.bottom(),
+        16.0 + 1.0 + 16.0,
+        "gap-4, h-px, gap-4"
+    );
+}
+
+/// A section at the default size is spaced as shadcn's default card.
+#[test]
+fn a_section_at_the_default_size_is_spaced_as_the_default_card() {
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div_id("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+            b.form_section("audio").size(Size::DEFAULT).children(|b| {
+                b.labeled_text("Gain", "0 dB");
+                b.labeled_text("Sample rate", "48 kHz");
+            });
+        });
+    }
+    let mut harness = support::harness(vec2(420.0, 300.0), base(), App::default(), view);
+    harness.state_mut().companion = support::Companion::Alone;
+    harness.run_steps(4);
+    let frame = rect_of(&harness, BOX);
+    let (first, second) = (rect_of(&harness, GAIN), rect_of(&harness, RATE));
+    assert_eq!(first.top() - frame.top(), 24.0, "py-6");
+    assert_eq!(
+        second.top() - first.bottom(),
+        24.0,
+        "gap-6, and no separator"
+    );
 }
 
 /// The nearest group around `node`.

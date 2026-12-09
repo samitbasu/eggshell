@@ -1506,32 +1506,111 @@ fn extract(
             if is_hidden_twin(name, &slot, &classes) {
                 continue;
             }
+            let mut expanded = Vec::new();
             for class in classes {
                 if OFF_BY_DEFAULT.contains(&class.text.as_str()) {
                     continue;
                 }
                 match rules.get(&class.text) {
-                    Some(applied) => rows.extend(applied.iter().map(|inner| Row {
+                    Some(applied) => expanded.extend(
+                        applied
+                            .iter()
+                            .map(|inner| (Some(class.text.clone()), inner.clone())),
+                    ),
+                    None => expanded.push((None, class)),
+                }
+            }
+            rows.extend(
+                with_spacing_resolved(expanded)
+                    .into_iter()
+                    .map(|(via, class)| Row {
                         component: name,
                         origin: origin.clone(),
                         slot: slot.clone(),
-                        via: Some(class.text.clone()),
-                        fate: classifier.classify(&inner.text),
-                        class: inner.clone(),
-                    })),
-                    None => rows.push(Row {
-                        component: name,
-                        origin: origin.clone(),
-                        slot: slot.clone(),
-                        via: None,
+                        via,
                         fate: classifier.classify(&class.text),
                         class,
                     }),
-                }
-            }
+            );
         }
     }
     Ok((rows, rules))
+}
+
+/// An element's classes with the spacing properties it sets resolved where
+/// it uses them: shadcn's card sets `[--card-spacing:--spacing(6)]` and
+/// `data-[size=sm]:[--card-spacing:--spacing(4)]` and pads itself with
+/// `py-(--card-spacing)`, which becomes `py-6` and `data-[size=sm]:py-4`.
+/// The settings it uses go; a use of a property the element does not set
+/// is kept as written.
+fn with_spacing_resolved(classes: Vec<(Option<String>, Class)>) -> Vec<(Option<String>, Class)> {
+    let settings: Vec<SpacingSetting> = classes
+        .iter()
+        .filter_map(|(_, class)| SpacingSetting::of(&class.text))
+        .collect();
+    let used = |name: &str| {
+        classes
+            .iter()
+            .any(|(_, class)| spacing_use(&class.text).is_some_and(|(_, _, used)| used == name))
+    };
+    let mut out = Vec::new();
+    for (via, class) in &classes {
+        if SpacingSetting::of(&class.text).is_some_and(|set| used(&set.name)) {
+            continue;
+        }
+        let Some((variants, utility, name)) = spacing_use(&class.text) else {
+            out.push((via.clone(), class.clone()));
+            continue;
+        };
+        let mut set = settings.iter().filter(|set| set.name == name).peekable();
+        if set.peek().is_none() {
+            out.push((via.clone(), class.clone()));
+        }
+        for set in set {
+            let text = format!("{}{variants}{utility}-{}", set.variants, set.units);
+            out.push((
+                via.clone(),
+                Class {
+                    text,
+                    ..class.clone()
+                },
+            ));
+        }
+    }
+    out
+}
+
+/// A class that sets a spacing property: `data-[size=sm]:[--card-spacing:--spacing(4)]`.
+struct SpacingSetting {
+    /// Its variants, each with its `:`.
+    variants: String,
+    name: String,
+    /// The spacing units, as Tailwind writes them: `4`, `2.5`.
+    units: String,
+}
+
+impl SpacingSetting {
+    fn of(class: &str) -> Option<Self> {
+        let at = class.find("[--")?;
+        let (variants, body) = class.split_at(at);
+        let (name, value) = body.strip_prefix('[')?.strip_suffix(']')?.split_once(':')?;
+        let units = value.strip_prefix("--spacing(")?.strip_suffix(')')?;
+        Some(Self {
+            variants: variants.to_owned(),
+            name: name.to_owned(),
+            units: units.to_owned(),
+        })
+    }
+}
+
+/// A class that uses a property, as its variants, its utility and the
+/// property: `[.border-b]:pb-(--card-spacing)`.
+fn spacing_use(class: &str) -> Option<(&str, &str, &str)> {
+    let open = class.rfind("-(--")?;
+    let name = class[open + 2..].strip_suffix(')')?;
+    let head = &class[..open];
+    let (variants, utility) = head.split_at(head.rfind(':').map_or(0, |at| at + 1));
+    Some((variants, utility, name))
 }
 
 /// Slots shadcn renders twice, the second `hidden` until a state shows it
@@ -1847,6 +1926,46 @@ mod tests {
             font_heading: None,
             base_color: "neutral".into(),
         }
+    }
+
+    #[test]
+    fn a_spacing_property_is_resolved_where_the_element_that_sets_it_uses_it() {
+        let class = |text: &str| {
+            (
+                Some("cn-card".to_owned()),
+                Class {
+                    text: text.to_owned(),
+                    file: 0,
+                    span: 0..0,
+                },
+            )
+        };
+        let resolved: Vec<String> = with_spacing_resolved(
+            [
+                "py-(--card-spacing)",
+                "[--card-spacing:--spacing(6)]",
+                "data-[size=sm]:[--card-spacing:--spacing(4)]",
+                "[.border-b]:pb-(--card-spacing)",
+                "px-(--other)",
+                "text-sm",
+            ]
+            .map(class)
+            .into(),
+        )
+        .into_iter()
+        .map(|(_, class)| class.text)
+        .collect();
+        assert_eq!(
+            resolved,
+            [
+                "py-6",
+                "data-[size=sm]:py-4",
+                "[.border-b]:pb-6",
+                "data-[size=sm]:[.border-b]:pb-4",
+                "px-(--other)",
+                "text-sm",
+            ]
+        );
     }
 
     #[test]
