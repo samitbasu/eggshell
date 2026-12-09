@@ -156,8 +156,8 @@ impl crate::sheet::Part for Part {
 /// Writes the slider's recorded exception over a preset's look: a disabled
 /// slider does not fade at its root, as eggshell fades shape by shape (#479)
 /// and the thumb would show the track through it; its parts draw opaque
-/// blends instead (#40).
-pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
+/// blends instead (#40), its track's over the generated track fill.
+pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
     use crate::rule::{Value, k};
     use crate::sheet::When;
     use egui::Color32;
@@ -167,12 +167,28 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     sheet.rule_when(Part::Root, disabled(), |t| {
         t.opacity(crate::Opacity::new(1.0))
     });
-    sheet.rule_when(Part::Track, disabled(), |t| t.bg(faded(k::input)));
+    sheet.rule_when(Part::Track, disabled(), |t| {
+        t.bg(faded(generated_track(style)))
+    });
     sheet.rule_when(Part::Range, disabled(), |t| t.bg(faded(k::primary)));
     sheet.rule_when(Part::Thumb, disabled(), |t| {
         t.bg(faded(Color32::WHITE.into()))
             .border_color(faded(k::primary))
     });
+}
+
+/// The track fill `style`'s generated sheet gives a slider.
+fn generated_track(style: crate::theme::ShadcnStyle) -> crate::rule::Value<egui::Color32> {
+    use crate::rule::k;
+    match style {
+        #[cfg(feature = "style-luma")]
+        crate::theme::ShadcnStyle::Luma => k::input.gamma_multiply(0.9),
+        #[cfg(feature = "style-rhea")]
+        crate::theme::ShadcnStyle::Rhea => k::input.gamma_multiply(0.9),
+        #[cfg(feature = "style-sera")]
+        crate::theme::ShadcnStyle::Sera => k::input.gamma_multiply(0.5),
+        _ => k::muted,
+    }
 }
 
 impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {

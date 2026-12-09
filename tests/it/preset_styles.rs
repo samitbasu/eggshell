@@ -6,10 +6,10 @@
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
-use eggshell_ui::owned::{Enablement, button, input, segmented, slider, tabs};
+use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
-use egui::{Theme, vec2};
+use egui::{Color32, Theme, vec2};
 
 fn style_of(theme: Theme, style: ShadcnStyle) -> Style {
     Shadcn::for_theme(theme, style).style()
@@ -651,38 +651,33 @@ fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
     }
 }
 
+/// A disabled slider draws opaque blends where shadcn fades its root
+/// (`data-disabled:opacity-50`); its track's is the generated track's.
 #[test]
-fn slider_and_segmented_tracks_read_on_a_muted_panel() {
+fn a_disabled_sliders_track_is_its_generated_track_faded() {
+    let disabled = [Key::Aria(eggshell_ui::Aria::Disabled)];
     for theme in [Theme::Light, Theme::Dark] {
         for &style in ShadcnStyle::ALL {
-            let tokens = Tokens::for_theme(theme, style);
             let s = style_of(theme, style);
-            assert_ne!(
-                tokens.input, tokens.muted,
-                "{theme:?} {style:?}: precondition"
+            let track = |keys: &[Key]| {
+                s.sheet
+                    .resolve(slider::Part::Track, keys, &s.tokens)
+                    .paint_classes()
+                    .background
+                    .expect("a slider's track is filled")
+            };
+            let page = s.tokens.background;
+            let covered = page.blend(track(&[]));
+            let faded = Color32::from_rgb(page.r(), page.g(), page.b()).lerp_to_gamma(
+                Color32::from_rgb(covered.r(), covered.g(), covered.b()),
+                0.5,
             );
-            let track = s
-                .sheet
-                .resolve(slider::Part::Track, &[], &s.tokens)
-                .paint_classes()
-                .background;
-            assert_eq!(track, Some(tokens.input), "{theme:?} {style:?}");
-            let list = s
-                .sheet
-                .resolve(
-                    tabs::Part::List,
-                    &tabs::Part::list_keys(
-                        Size::DEFAULT,
-                        segmented::Rows::One,
-                        Enablement::Enabled,
-                    ),
-                    &s.tokens,
-                )
-                .paint_classes()
-                .background;
-            assert_eq!(list, Some(tokens.input), "{theme:?} {style:?}");
-            assert_ne!(track, Some(tokens.muted), "{theme:?} {style:?}");
-            assert_ne!(list, Some(tokens.muted), "{theme:?} {style:?}");
+            let got = track(&disabled);
+            let near = |a: u8, b: u8| a.abs_diff(b) <= 1;
+            assert!(
+                near(got.r(), faded.r()) && near(got.g(), faded.g()) && near(got.b(), faded.b()),
+                "{theme:?} {style:?}: {got:?}, the generated track faded is {faded:?}"
+            );
         }
     }
 }

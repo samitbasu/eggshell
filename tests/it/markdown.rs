@@ -171,6 +171,100 @@ fn list_markers_sit_on_their_first_line() {
     assert!(painted, "a disc is painted in the marker's line");
 }
 
+/// The size and left edge of the text `text` begins.
+fn text_at(d: &Driver<page::State>, text: &str) -> (f32, f32) {
+    let painted = d.painted().expect(text);
+    let size = painted.galley().job.sections[0].format.font_id.size;
+    (size, painted.rect().left())
+}
+
+/// Chrome's outside `::marker`, measured in the reference build at 12, 15,
+/// 20 and 30 px: a symbol a third of an `em` across, its right edge
+/// `kCMarkerPaddingPx` (7) and its own width left of the item's box, which
+/// is `li`'s 0.4em padding left of the text; a number ends a space before
+/// that box, as `"1. "` does.
+#[test]
+fn list_markers_sit_where_chrome_draws_them() {
+    let d = driver();
+    let shapes = support::shapes(&d);
+    let line_of = |text: &str| d.painted().expect(text).rect();
+    let near = |a: f32, b: f32| (a - b).abs() < 0.01;
+    // Layout snaps boxes to whole points, as Chrome snaps the marker's.
+    let placed = |a: f32, b: f32| (a - b).abs() <= 0.5;
+    for (text, filled) in [("A bullet", true), ("nested once", false)] {
+        let (em, left) = text_at(&d, text);
+        let line = line_of(text);
+        let circle = shapes
+            .iter()
+            .find_map(|shape| match shape {
+                Shape::Circle(c) if c.center.y > line.top() && c.center.y < line.bottom() => {
+                    Some(c)
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("a marker on {text:?}'s line"));
+        assert!(near(circle.radius, em / 6.0), "{text}: {}", circle.radius);
+        assert!(
+            placed(circle.center.x, left - 0.4 * em - 7.0 - em / 2.0),
+            "{text}: {} for {left}",
+            circle.center.x
+        );
+        assert_eq!(circle.fill != egui::Color32::TRANSPARENT, filled, "{text}");
+        assert!(filled || circle.stroke.width == 1.0, "{text}");
+    }
+    let (em, left) = text_at(&d, "nested twice");
+    let line = line_of("nested twice");
+    let square = shapes
+        .iter()
+        .find_map(|shape| match shape {
+            Shape::Rect(r)
+                if r.rect.center().y > line.top()
+                    && r.rect.center().y < line.bottom()
+                    && r.rect.right() < left =>
+            {
+                Some(r.rect)
+            }
+            _ => None,
+        })
+        .expect("a square on the second nested list's line");
+    assert!(near(square.width(), em / 3.0), "{}", square.width());
+    assert!(placed(square.right(), left - 0.4 * em - 7.0 - em / 3.0));
+
+    let (em, left) = text_at(&d, "Ordered lists keep their start");
+    let number = d.painted().expect("3.");
+    let font = number.galley().job.sections[0].format.font_id.clone();
+    let space = d.ctx().fonts_mut(|fonts| fonts.glyph_width(&font, ' '));
+    assert!(space > 0.0, "precondition: the font has a space");
+    let right = number.rect().right();
+    assert!(
+        placed(right, left - 0.4 * em - space),
+        "{right} for {left}, {em}, {space}"
+    );
+}
+
+/// A browser's markers are not text: a drag across two items copies the
+/// items alone.
+#[test]
+fn a_drag_across_list_items_copies_their_text_and_no_markers() {
+    for (first, second) in [
+        ("A bullet", "Another, with a nested list:"),
+        ("Ordered lists keep their start", "and count on"),
+    ] {
+        let mut d = driver();
+        let (from, to) = (line_of_text(&d, first), line_of_text(&d, second));
+        d.drag(
+            from.left_center() + vec2(1.0, 0.0),
+            to.right_center() - vec2(1.0, 0.0),
+        );
+        let copied = copied(&mut d).expect("something was copied");
+        assert_eq!(copied, format!("{first}\n{second}"));
+    }
+}
+
+fn line_of_text(d: &Driver<page::State>, text: &str) -> Rect {
+    d.painted().expect(text).rect()
+}
+
 #[test]
 fn an_ordered_list_counts_from_its_start() {
     let d = driver();
