@@ -667,7 +667,7 @@ fn a_bare_field_is_the_groups_control_only_inside_an_input_group() {
 }
 
 #[test]
-fn a_disabled_group_fades_as_a_whole_and_its_addon_with_it() {
+fn a_disabled_group_fades_its_addon_and_keeps_its_border() {
     use eggshell_ui::owned::input;
     use eggshell_ui::sheet::Key;
     let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
@@ -695,14 +695,13 @@ fn a_disabled_group_fades_as_a_whole_and_its_addon_with_it() {
     ];
     assert_eq!(
         root(&disabled),
-        eggshell_ui::Opacity::new(0.5),
-        "the whole group at half: the disabled look (#385)"
+        root(&disabled[..1]),
+        "the group itself, border and all, does not fade"
     );
-    assert_eq!(root(&disabled[..1]), eggshell_ui::Opacity::new(1.0));
     assert_eq!(
         addon(true),
-        addon(false),
-        "the addon fades with its group, not again on its own"
+        eggshell_ui::Opacity::new(0.5),
+        "group-data-[disabled=true]/input-group:opacity-50"
     );
 }
 

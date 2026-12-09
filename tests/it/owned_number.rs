@@ -627,18 +627,14 @@ fn a_focused_number_field_rings_its_field() {
     }
 }
 
-/// A disabled number field fades as a disabled input does (a refused one looks
-/// the same, #385).
+/// A disabled number field is a disabled input group: its control fades,
+/// and its border stays at full strength.
 #[test]
-fn a_disabled_number_field_fades() {
+fn a_disabled_number_field_keeps_its_border() {
     let d = harness(Theme::Light);
     let field = box_at(&d, d.rect(Target::suffix("/\"fixed\"")));
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
-    assert_eq!(
-        field.stroke.color,
-        tokens.input.gamma_multiply(0.5),
-        "opacity-50"
-    );
+    assert_eq!(field.stroke.color, tokens.input);
 }
 
 #[test]
