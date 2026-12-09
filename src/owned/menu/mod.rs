@@ -986,11 +986,9 @@ pub struct Chain<'a, 'f, A, K> {
 }
 
 /// How a menu bar draws a dropdown: its trigger as the bar's sheet's `part`,
-/// inside the bar's node `owner` for assistive technology, and its menu as
-/// `anatomy` says.
+/// and its menu as `anatomy` says.
 struct BarTrigger<'a, 'f, A> {
     part: button::PartOf<'a, 'f, A>,
-    owner: Id,
     anatomy: Anatomy,
 }
 
@@ -1082,13 +1080,11 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
     }
 
     /// Draws the dropdown as a menu bar's: the trigger's box as `part` of the
-    /// sheet, in place of a button, inside the node `owner` for assistive
-    /// technology, and the menu with the bar's parts.
+    /// sheet, in place of a button, and the menu with the bar's parts.
     #[cfg(feature = "menubar")]
-    pub(crate) fn trigger_of<P: crate::sheet::Part>(mut self, part: P, owner: Id) -> Self {
+    pub(crate) fn trigger_of<P: crate::sheet::Part>(mut self, part: P) -> Self {
         self.bar_trigger = Some(BarTrigger {
             part: button::part_of(part),
-            owner,
             anatomy: Anatomy::Menubar,
         });
         self
@@ -1148,7 +1144,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             None => button,
         };
         let button = match bar_trigger {
-            Some(BarTrigger { part, owner, .. }) => button.drawn_as(part).owned_by(owner),
+            Some(BarTrigger { part, .. }) => button.drawn_as(part),
             None => button,
         };
         let button = match (children, trail) {

@@ -1,6 +1,7 @@
 //! A shadow under a translucent rounded box, rasterised on the CPU from the
 //! tessellated shapes, so no GPU is needed to look at actual pixels.
 
+use eggshell_ui::Opacity;
 use eggshell_ui::tw;
 use egui::epaint::{ClippedPrimitive, Primitive, TessellationOptions, Tessellator, Vertex};
 use egui::{Color32, Pos2, Rect, Shadow, pos2, vec2};
@@ -106,20 +107,34 @@ struct Scene {
 }
 
 fn render(background: Color32, shadow: Option<Shadow>, pixels_per_point: f32) -> Scene {
+    render_faded(background, shadow, Opacity::OPAQUE, pixels_per_point)
+}
+
+fn render_faded(
+    background: Color32,
+    shadow: Option<Shadow>,
+    opacity: Opacity,
+    pixels_per_point: f32,
+) -> Scene {
     let shapes = shapes(&mut (), pixels_per_point, |b| {
         b.div(tw().p(10.0), |b| {
             let look = tw()
                 .w_px(100.0)
                 .h_px(50.0)
                 .bg(background)
-                .rounded_px(RADIUS);
+                .rounded_px(RADIUS)
+                .opacity(opacity);
             b.div(shadow.map_or(look.clone(), |s| look.shadow(s)), |_| {});
         });
     });
     let border = shapes
         .iter()
         .find_map(|clipped| match &clipped.shape {
-            egui::Shape::Rect(rect) if rect.fill == background => Some(rect.rect),
+            egui::Shape::Rect(rect)
+                if rect.blur_width == 0.0 && rect.rect.size() == vec2(100.0, 50.0) =>
+            {
+                Some(rect.rect)
+            }
             _ => None,
         })
         .expect("the box background is painted");
@@ -146,6 +161,39 @@ fn distance_to_shape(border: Rect, point: Pos2) -> f32 {
     let half = border.size() / 2.0;
     let q = (point - border.center()).abs() - half + vec2(RADIUS, RADIUS);
     q.max(vec2(0.0, 0.0)).length() + q.x.max(q.y).min(0.0) - RADIUS
+}
+
+/// CSS paints an element's shadow, then its background over it, and fades the
+/// two as one: under `opacity-50` an opaque box hides its shadow as it does at
+/// full opacity.
+///
+/// ```html
+/// <div class="p-10"><div class="w-[100px] h-[50px] rounded-[14px] bg-[#e6e6e6] opacity-50 shadow-[0_8px_24px_#00000078]"></div></div>
+/// ```
+#[test]
+fn a_faded_opaque_box_hides_its_shadow() {
+    let half = Opacity::new(0.5);
+    for ppp in [1.0, 2.0] {
+        let shaded = render_faded(opaque(), Some(shadow()), half, ppp);
+        let bare = render_faded(opaque(), None, half, ppp);
+        let border = shaded.border;
+        let below = pos2(border.center().x, border.max.y + 4.0);
+        assert!(
+            darker_than_ground(shaded.canvas.at(below)) > 5.0,
+            "ppp {ppp}: the faded shadow shows below the box"
+        );
+        let inside = pos2(border.center().x, border.max.y - RADIUS);
+        assert!(
+            distance_to_shape(border, inside) < -2.0,
+            "inside the rounded shape"
+        );
+        assert_close(
+            shaded.canvas.at(inside),
+            bare.canvas.at(inside),
+            0.5,
+            &format!("ppp {ppp} inside"),
+        );
+    }
 }
 
 fn shadow() -> Shadow {

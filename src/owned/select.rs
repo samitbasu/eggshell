@@ -11,7 +11,7 @@ use super::choice::{self, Choice, IntoChoice};
 use super::number::{hold_arrows, pressed};
 use super::options::Refused;
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
-use super::{Chevron, Enablement, Mark, OnResponse, check, describe, tipped};
+use super::{Chevron, Enablement, OnResponse, check, describe, tipped};
 use crate::Aria;
 use crate::builder::Slot;
 use crate::contract::{SelectStyle, Size};
@@ -385,13 +385,11 @@ impl<T: Copy + 'static> List<T> {
                 .role(Role::ListBoxOption)
                 .named(label.clone());
             let mut row = row.draw(move |_, ui| {
-                describe(
-                    &ui.node_response(),
-                    enablement,
-                    Role::ListBoxOption,
-                    Some(Mark::from(marked)),
-                    &label,
-                );
+                let response = ui.node_response();
+                describe(&response, enablement, Role::ListBoxOption, None, &label);
+                if let Some(shell) = crate::shell::shell_or_report(ui, "a select's option") {
+                    crate::nav::announce_highlight(ui.ctx(), &shell.kept, response.id);
+                }
             });
             if let Some(tip) = tooltip {
                 row = row.tip(tip);

@@ -6,12 +6,13 @@ use std::fmt::{self, Debug};
 use std::hash::Hash;
 use std::rc::Rc;
 
-use egui::{Context, Id, Role, Sense, Ui, UiBuilder, WidgetInfo};
+use egui::{Context, Id, Role};
 
 mod sheet;
 
 use crate::builder::Slot;
 use crate::contract::{GroupEnd, TableStyle};
+use crate::members::VirtualGroup;
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped_whole;
 use crate::sheet::Key as SheetKey;
@@ -672,11 +673,11 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
                 attrs,
                 selection,
                 table_id,
-                parent: table_id,
+                group: None,
                 index: 0,
                 bodies: 0,
                 spacers: 0,
-                groups: Vec::new(),
+                groups: 0,
                 pending: None,
             };
             if let Some(header) = header {
@@ -685,13 +686,12 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
             body(&mut rows);
             rows.settle(Last::Yes);
             if let Some(footer) = footer {
-                rows.parent = table_id;
+                rows.group = None;
                 rows.start(Band::Footer, None, footer);
                 rows.settle(Last::No);
             }
             built = Built {
                 row_count: rows.index,
-                groups: rows.groups,
             };
         });
         let handle = handle.role(Role::Table);
@@ -706,16 +706,6 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
                 node.set_row_count(built.row_count);
                 node.set_column_count(column_count);
             });
-            for (ordinal, title) in built.groups.into_iter().enumerate() {
-                ui.new_child(
-                    UiBuilder::new()
-                        .scope_id(group_id(table_id, ordinal))
-                        .max_rect(ui.max_rect())
-                        .accessibility_parent(id)
-                        .accessibility_role(Role::RowGroup)
-                        .accessibility_label(title),
-                );
-            }
         });
     }
 }
@@ -724,7 +714,6 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
 #[derive(Default)]
 struct Built {
     row_count: usize,
-    groups: Vec<String>,
 }
 
 /// The id of the accessibility node of the table's `ordinal`th row group.
@@ -750,14 +739,15 @@ pub struct Rows<'r, 'f, A, K> {
     attrs: Rc<[SheetKey]>,
     selection: Option<Selectable<A, K>>,
     table_id: Id,
-    /// The table, or the row group the next rows are in.
-    parent: Id,
+    /// The row group the next rows are in, if they are in one.
+    group: Option<VirtualGroup>,
     index: usize,
     /// The body rows since the header or the last group row.
     bodies: usize,
     /// The grid lines taken by group ends, which are not rows.
     spacers: usize,
-    groups: Vec<String>,
+    /// How many group rows there have been.
+    groups: usize,
     /// The row whose cells are added and whose band is not: whether it is
     /// the last body row, which decides its rule, is known only once the
     /// next row starts or the rows end.
@@ -774,7 +764,7 @@ struct Pending<A, K> {
     index: usize,
     line: i16,
     picking: Option<Picking<A, K>>,
-    parent: Id,
+    group: Option<VirtualGroup>,
 }
 
 impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
@@ -796,11 +786,15 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
     #[track_caller]
     pub fn group(&mut self, title: impl Into<String>) {
         let title = title.into();
-        let ordinal = self.groups.len();
+        let ordinal = self.groups;
         self.settle(Last::No);
-        self.parent = group_id(self.table_id, ordinal);
+        self.group = Some(VirtualGroup {
+            id: group_id(self.table_id, ordinal),
+            role: Role::RowGroup,
+            name: Some(title.clone()),
+        });
         self.bodies = 0;
-        self.groups.push(title.clone());
+        self.groups += 1;
         self.start(Band::Group(ordinal), None, |cells| cells.group_cell(title));
     }
 
@@ -809,7 +803,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
     /// shows where it ends, and the stripes start afresh. Outside a group,
     /// it does nothing.
     pub fn end_group(&mut self) {
-        if self.parent == self.table_id {
+        if self.group.is_none() {
             return;
         }
         self.settle(Last::No);
@@ -824,9 +818,8 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
                 classes.h_px(0.0).border_t(width).border_t_color(color)
             }
         };
-        self.b
-            .div_id(("group end", self.groups.len()), classes, |_| {});
-        self.parent = self.table_id;
+        self.b.div_id(("group end", self.groups), classes, |_| {});
+        self.group = None;
         self.bodies = 0;
     }
 
@@ -898,7 +891,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             index,
             line,
             picking,
-            parent: self.parent,
+            group: self.group.clone(),
         });
     }
 
@@ -913,7 +906,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             index,
             line,
             picking,
-            parent,
+            group,
         }) = self.pending.take()
         else {
             return;
@@ -940,25 +933,29 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             .b
             .part(band, &keys, behavior.col_span_full().row_start(line));
         let selectable = picking.as_ref().map(|picking| picking.selected);
-        self.b
+        let row = self
+            .b
             .div_id_with(&slot, classes, |_| {})
             .role(Role::Row)
-            .hover_by_rect()
-            .accessibility_parent(parent)
-            .draw(move |app, ui| {
-                let response = ui.node_response();
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_row_index(index);
-                    if let Some(selected) = selectable {
-                        node.set_selected(selected);
-                    }
-                });
-                if let Some(picking) = picking
-                    && response.clicked()
-                {
-                    (picking.select)(app, ui.ctx(), picking.key);
+            .hover_by_rect();
+        let row = match group {
+            Some(group) => row.in_virtual_group(group),
+            None => row,
+        };
+        row.draw(move |app, ui| {
+            let response = ui.node_response();
+            ui.ctx().accesskit_node_builder(response.id, |node| {
+                node.set_row_index(index);
+                if let Some(selected) = selectable {
+                    node.set_selected(selected);
                 }
             });
+            if let Some(picking) = picking
+                && response.clicked()
+            {
+                (picking.select)(app, ui.ctx(), picking.key);
+            }
+        });
         self.b.move_last_to(at);
     }
 }
@@ -993,8 +990,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
     /// TODO(prose): the next cell, showing `text`.
     #[track_caller]
     pub fn cell_text(&mut self, text: impl Into<String>) {
-        let text = text.into();
-        let shown = text.clone();
+        let shown = text.into();
         let column = self.columns.get(self.count);
         let overflow = column.map_or(Overflow::Grow, |column| column.overflow);
         // The cell reserves the width for any body; its text reserves it too,
@@ -1003,10 +999,12 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
             Some(reserve) => tw().min_w_text(reserve),
             None => tw(),
         };
-        self.add(Some(text), move |b| match overflow {
-            Overflow::Grow => b.text(leaf, shown),
+        self.add(Named::ByText, move |b| match overflow {
+            Overflow::Grow => {
+                b.keyed_text(CELL_TEXT, leaf, shown);
+            }
             Overflow::Truncate => {
-                b.span("text", leaf.truncate().min_w(0.0).flex_1(), shown)
+                b.span(CELL_TEXT, leaf.truncate().min_w(0.0).flex_1(), shown)
                     .tooltip_when_truncated();
             }
         });
@@ -1015,7 +1013,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
     /// TODO(prose): the next cell, holding what `body` builds.
     #[track_caller]
     pub fn cell(&mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        self.add(None, body);
+        self.add(Named::Unnamed, body);
     }
 
     /// The one cell of a group row, spanning every column.
@@ -1026,13 +1024,14 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         let classes = crate::owned::text_sized(&self.b, self.style.group_text_size)
             .col_span_full()
             .font_weight(self.style.group_weight);
-        let shown = title.clone();
         let span = Span::Row(self.columns.len());
-        self.place(classes, (0, span), Some(title), |b| b.text(tw(), shown));
+        self.place(classes, (0, span), Named::ByText, |b| {
+            b.keyed_text(CELL_TEXT, tw(), title);
+        });
     }
 
     #[track_caller]
-    fn add(&mut self, name: Option<String>, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
+    fn add(&mut self, named: Named, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let column = self.count;
         self.count += 1;
         let (Some(spec), Ok(start)) = (self.columns.get(column), i16::try_from(column + 1)) else {
@@ -1051,7 +1050,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
             return;
         };
         let classes = spec.cell_classes(tw().col_start(start));
-        self.place(classes, (column, Span::Column), name, body);
+        self.place(classes, (column, Span::Column), named, body);
     }
 
     /// Adds a cell from `column` on, over `classes` that place it across the
@@ -1061,7 +1060,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         &mut self,
         classes: Tw,
         (column, span): (usize, Span),
-        name: Option<String>,
+        named: Named,
         body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
         let (part, role) = match self.part {
@@ -1085,11 +1084,40 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         let slot = self
             .b
             .slot_of(self.band.with(("cell", column)), format!("{key:?}"));
-        let (band, index) = (self.band, self.index);
-        self.b
+        let index = self.index;
+        // The cell senses nothing, so the row behind it keeps the clicks.
+        let cell = self
+            .b
             .div_id_with(&slot, classes, |b| body(b))
-            .draw(move |_, ui| describe_cell(ui, band, (role, name), (index, column, span)));
+            .accessibility_parent(self.band)
+            .role(role);
+        let cell = match named {
+            Named::ByText => cell.named_by(crate::relation::NamedBy::Text(crate::key::child_id(
+                slot.id, &CELL_TEXT,
+            ))),
+            Named::Unnamed => cell,
+        };
+        cell.draw(move |_, ui| {
+            let id = ui.node_response().id;
+            ui.ctx().accesskit_node_builder(id, |node| {
+                node.set_row_index(index);
+                node.set_column_index(column);
+                if let Span::Row(columns) = span {
+                    node.set_column_span(columns);
+                }
+            });
+        });
     }
+}
+
+/// The key of the text a cell of text shows.
+const CELL_TEXT: &str = "text";
+
+/// Whether a cell is named by the text it shows.
+#[derive(Clone, Copy)]
+enum Named {
+    ByText,
+    Unnamed,
 }
 
 /// How many columns a cell covers.
@@ -1098,33 +1126,6 @@ enum Span {
     Column,
     /// The whole row, of this many columns.
     Row(usize),
-}
-
-/// Describes the cell drawn in `ui` to assistive technology, inside its row.
-/// The cell takes no input: its widget only senses hover, so the row behind
-/// it keeps the clicks.
-fn describe_cell(
-    ui: &mut Ui,
-    band: Id,
-    (role, name): (Role, Option<String>),
-    (row, column, span): (usize, usize, Span),
-) {
-    let rect = ui.max_rect();
-    let Some(node) = crate::draw::node_id_or_report(ui, "a table cell's description") else {
-        return;
-    };
-    let id = node.with("cell");
-    let child = ui.new_child(UiBuilder::new().max_rect(rect).accessibility_parent(band));
-    let response = child.interact(rect, id, Sense::hover());
-    let name = name.unwrap_or_default();
-    response.widget_info(|| WidgetInfo::labeled(role, true, &name));
-    ui.ctx().accesskit_node_builder(response.id, |node| {
-        node.set_row_index(row);
-        node.set_column_index(column);
-        if let Span::Row(columns) = span {
-            node.set_column_span(columns);
-        }
-    });
 }
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {

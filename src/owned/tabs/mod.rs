@@ -28,7 +28,24 @@ use super::{Enablement, segmented, segmented::Cell};
 pub enum Part {
     /// TODO(prose): the tabs, holding the list and the panel.
     Root,
-    /// TODO(prose): the track of triggers.
+    /// TODO(prose): the track of triggers: shadcn's `bg-muted`, which fades
+    /// into a `muted` panel. An app that wants another fill writes it, for
+    /// every track:
+    ///
+    /// ```
+    /// # let mut style = eggshell_ui::theme::Shadcn::for_theme(
+    /// #     egui::Theme::Light,
+    /// #     eggshell_ui::theme::ShadcnStyle::Vega,
+    /// # )
+    /// # .style();
+    /// use eggshell_ui::owned::tabs::Part;
+    /// use eggshell_ui::rule::k;
+    ///
+    /// style.sheet.as_app().rule(Part::List, |t| t.bg(k::input));
+    /// ```
+    ///
+    /// or for the tracks inside one panel, on the panel's classes:
+    /// `tw().bg(muted).descendants(Match::slot("tabs-list"), |t| t.bg(input))`.
     List,
     /// TODO(prose): one trigger: a tab, or a segment.
     Trigger,
@@ -191,15 +208,12 @@ fn metrics(size: Size) -> Metrics {
 }
 
 /// Writes the tabs' recorded exceptions over the rules at the sheet's current
-/// layer: the list's track keeps the `input` fill, which shadcn's `bg-muted`
-/// would lose on a muted panel (#346, revisit with #443); a trigger's
-/// `h-[calc(100%-1px)]` is the list's full height inside a list padded half a
+/// layer: a trigger's `h-[calc(100%-1px)]` is the list's full height inside a list padded half a
 /// point more, with the point its `text-sm` would overflow taken out of its
 /// own padding; the sizes other than the default keep their metrics; and
 /// wrapping lists, eggshell's own, keep their rows, with each trigger growing
 /// from its content's width where `flex-1` would share a row equally.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule(Part::List, |t| t.bg(k::input));
     let one_row = When::always().not_attr(WRAPPING.0, WRAPPING.1);
     let wrapping = When::always().attr(WRAPPING.0, WRAPPING.1);
     let sizes = sizes();

@@ -247,6 +247,16 @@ fn the_dialog_is_named_and_described_by_its_header() {
         Some("Make changes here.")
     );
     assert!(node.accesskit_node().data().is_modal());
+    let title: Vec<_> = node
+        .accesskit_node()
+        .labelled_by()
+        .map(|title| (title.role(), title.value()))
+        .collect();
+    assert_eq!(
+        title,
+        [(Role::Label, Some("Edit profile".to_owned()))],
+        "named by the title it shows"
+    );
 }
 
 #[test]
@@ -452,4 +462,28 @@ fn the_surfaces_are_current_shadcns() {
         ..App::default()
     });
     assert_eq!(rect_of(&sheet, "/Dlg/Box").width(), 384.0, "sm:max-w-sm");
+}
+
+#[test]
+fn the_dialogs_controls_and_text_are_in_it() {
+    let harness = opened(App::default());
+    let dialog = Some((Role::Dialog, Some("Edit profile".to_owned())));
+    let close = harness.get_by_role_and_label(Role::Button, "Close");
+    assert_eq!(support::container_of(close.accesskit_node()), dialog);
+    // Selectable text is egui's label, which holds its text runs.
+    let texts: Vec<_> = harness
+        .get_all_by_value("Make changes here.")
+        .filter(|text| text.accesskit_node().role() == Role::Label)
+        .map(|text| {
+            (
+                text.accesskit_node().id(),
+                support::container_of(text.accesskit_node()),
+            )
+        })
+        .collect();
+    assert_eq!(
+        texts.iter().map(|(_, at)| at.clone()).collect::<Vec<_>>(),
+        [dialog],
+        "{texts:?}"
+    );
 }

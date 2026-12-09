@@ -122,7 +122,9 @@ where
             Selected::Yes => frame.ring(style.tokens.focus().width, look.selected_ring),
             Selected::No => frame,
         };
-        let label = caption.clone().or(name);
+        let caption_id = caption
+            .is_some()
+            .then(|| crate::key::child_id(slot.id, &Node::Caption));
         let caption_classes = crate::tw().text(look.caption);
         let caption_classes = match look.caption_text.clone() {
             Some(spec) => caption_classes.role(spec),
@@ -140,17 +142,19 @@ where
                 }
                 s.div_id(Node::Frame, frame, |s| s.within(&mount, |b| view(b, data)));
             })
+            .role(egui::accesskit::Role::Group);
+        let node = match (caption_id, name) {
+            (Some(caption), _) => node.named_by(crate::relation::NamedBy::Text(caption)),
+            (None, Some(name)) => node.named(name),
+            (None, None) => node,
+        };
+        let node = node
             .draw(move |_, ui| {
-                let response = ui.node_response();
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_role(egui::accesskit::Role::Group);
-                    if let Some(label) = &label {
-                        node.set_label(label.as_str());
-                    }
-                    if selected == Selected::Yes {
-                        node.set_selected(true);
-                    }
-                });
+                if selected == Selected::Yes {
+                    let id = ui.node_response().id;
+                    ui.ctx()
+                        .accesskit_node_builder(id, |node| node.set_selected(true));
+                }
             })
             .node();
         b.into_handle(node, slot.id)

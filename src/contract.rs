@@ -1823,7 +1823,7 @@ impl Style {
         Frame::of(&classes, self.tokens.spacing)
     }
 
-    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the track keeps its fill, the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
+    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
         #[cfg(feature = "style-nova")]
         crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);
@@ -1832,9 +1832,7 @@ impl Style {
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
         crate::owned::tabs::write_exceptions(&mut self.sheet);
         crate::owned::menu::write_exceptions(&mut self.sheet, self.tokens.style);
-        // A disabled slider's blends go over its track's.
-        crate::owned::write_track_exceptions(&mut self.sheet);
-        crate::owned::slider::write_exceptions(&mut self.sheet);
+        crate::owned::slider::write_exceptions(&mut self.sheet, self.tokens.style);
         crate::owned::table::write_exceptions(&mut self.sheet);
         crate::owned::splitter::write_exceptions(&mut self.sheet);
         crate::owned::field::write_exceptions(

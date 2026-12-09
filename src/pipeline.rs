@@ -995,7 +995,7 @@ impl<'f, A> Built<'f, A> {
                     at += 1;
                     continue;
                 }
-                LayerKind::Overlay(overlay) => overlay,
+                LayerKind::Overlay(overlay) => *overlay,
             };
             let home = Home::of(&roots, parent);
             let (viewport, area) = home
@@ -2270,6 +2270,19 @@ impl PlacedNode {
         self.description.as_deref()
     }
 
+    /// What the node's own hit test announces, and the role it is announced
+    /// as when it was given none: a scroll container's description, or the
+    /// one given with [`NodeHandle::role`](crate::NodeHandle::role).
+    pub(crate) fn announcement(&self) -> Option<(&Description, Role)> {
+        match self.scroll().filter(|_| !self.senses()) {
+            Some(plan) => Some((&plan.description, Role::ScrollView)),
+            None => self
+                .description()
+                .filter(|description| description.is_set())
+                .map(|description| (description, Role::GenericContainer)),
+        }
+    }
+
     /// The key the node answers, if it is a default or cancel button.
     pub(crate) fn action(&self) -> Option<Action> {
         self.action
@@ -2346,6 +2359,21 @@ impl PlacedNode {
     /// draw closure adds widgets that may be.
     pub(crate) fn takes_tab(&self) -> bool {
         takes_tab(&self.interaction, self.draw_kind)
+    }
+
+    /// Whether the node is a control: it takes clicks, drags or the
+    /// keyboard focus, or is announced in a role that holds no members, as a
+    /// disabled menu item is. The text in a control is its face.
+    pub(crate) fn is_control(&self) -> bool {
+        let sensing = self.interaction.sensing;
+        let role = self
+            .description()
+            .and_then(|description| description.role)
+            .or(self.announced);
+        sensing.clicks()
+            || sensing.drags()
+            || self.takes_tab()
+            || role.is_some_and(|role| !crate::members::holds_members(role))
     }
 
     /// Whether the node's draw closure adds widgets: it runs while the node

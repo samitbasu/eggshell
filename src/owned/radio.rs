@@ -8,7 +8,7 @@ use super::Mark;
 use super::choice::{self, Choice, IntoChoice};
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, Form, OnResponse, announce_group, choice_card, choice_label, choice_row, described,
+    Card, Form, OnResponse, choice_card, choice_label, choice_row, described, option_of,
     tip_describes, tipped_whole,
 };
 use crate::builder::Slot;
@@ -131,6 +131,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let group = b.part(Part::Root, &[], classes);
         let whole_tip = group_tip.clone();
         let target = choice::focus_target(&options, &current, enablement);
+        let group_id = slot.id;
         b.div_id_with(&slot, group, |b| {
             for (index, option) in options.into_iter().enumerate() {
                 let autofocus = if Some(index) == target {
@@ -181,6 +182,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                     .draw(move |app, ui| {
                         let response =
                             described(ui, Role::RadioButton, None, &circle_name, &tooltip);
+                        option_of(&response, group_id);
                         validity.describe(ui.ctx(), response.id);
                         autofocus.apply(ui.ctx(), &response);
                         if tooltip.is_none() {
@@ -224,10 +226,8 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         .nav(Nav::Radio)
         .selection_follows_focus()
         .senses_for(&whole_tip)
-        .draw(move |_, ui| {
-            tipped_whole(ui, &whole_tip);
-            announce_group(ui, Role::RadioGroup, name.as_deref());
-        });
+        .group_of(Role::RadioGroup, name)
+        .draw(move |_, ui| tipped_whole(ui, &whole_tip));
     }
 }
 

@@ -38,10 +38,12 @@ pub use parts::{AlertDialogPart, Part, PopoverPart, SheetPart};
 
 use crate::contract::{Size, Variant};
 use crate::focus::Autofocus;
+use crate::key::child_id;
 use crate::overlay::{DismissOn, Floating, Modal, Modally, OverlayChain, Side};
 use crate::owned::button::{self, Face};
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped;
+use crate::relation::NamedBy;
 use crate::sheet::Key as SheetKey;
 use crate::theme::{size, variant};
 use crate::{Builder, Icon, NodeUi as _, Scope, Tw, icons, tw};
@@ -55,6 +57,8 @@ pub enum Node {
     Box,
     /// The title and the description.
     Header,
+    /// The title, which names the dialog.
+    Title,
     /// What [`Content::body`] builds.
     Body,
     /// The footer's buttons.
@@ -275,8 +279,13 @@ fn surface<'c, 'f, A: 'static, M>(
     content: impl FnOnce(&mut Content<'c, 'f, A>),
 ) {
     let modal = chain.presentation();
-    let name = dialog.opts.name().unwrap_or(&dialog.title).to_owned();
-    let chain = chain.named(name);
+    let chain = match dialog.opts.name() {
+        Some(name) => chain.named(name.to_owned()),
+        None => {
+            let title = title_id(chain.id());
+            chain.named_by(NamedBy::Text(title))
+        }
+    };
     let chain = match &dialog.description {
         Some(description) => chain.description(description.clone()),
         None => chain,
@@ -424,12 +433,19 @@ impl Shape {
     }
 }
 
+/// The id of the title [`header`] builds in the box of the overlay
+/// `overlay`.
+fn title_id(overlay: egui::Id) -> egui::Id {
+    let header = child_id(child_id(overlay, &Node::Box), &Node::Header);
+    child_id(header, &Node::Title)
+}
+
 fn header<A>(s: &mut Scope<'_, '_, A>, shape: Shape, dialog: &Dialog) {
     let classes = shape.part(s, Slot::Header, tw());
     let title = shape.part(s, Slot::Title, tw());
     let description = shape.part(s, Slot::Description, tw());
     s.div_id(Node::Header, classes, |s| {
-        s.text(title, dialog.title.as_str());
+        s.keyed_text(Node::Title, title, dialog.title.as_str());
         if let Some(text) = &dialog.description {
             s.text(description, text.as_str());
         }

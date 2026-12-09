@@ -95,6 +95,7 @@ impl Default for State {
 fn tool_cluster(b: &mut Builder<'_, '_, State>, state: &State) {
     let border = common::tokens(b.ctx()).border;
     let tools = toggle_group::Group::new(Part::Tools, state.tool)
+        .named("Tools")
         .with_options(button::Options::new().size(size::ICON))
         .on_change(|state: &mut State, tool| state.tool = tool);
     let icon = |b: &Builder<'_, '_, State>, tool: Tool| {
@@ -134,6 +135,7 @@ fn lettering_cards(b: &mut Builder<'_, '_, State>, state: &State) {
     let check = glyphs::icon(b.ctx(), Glyph::Check);
     let tokens = common::tokens(b.ctx());
     let lettering = toggle_group::Group::new(Part::Lettering, state.lettering)
+        .named("Lettering")
         .with_options(
             button::Options::new().classes(
                 tw().flex_col()

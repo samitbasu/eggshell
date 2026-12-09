@@ -170,17 +170,29 @@ pub(super) fn block<'f, A: 'static, K: Key>(
     b.styled(|page| context.style.restyle(page), body);
 }
 
-/// How many lists the blocks are inside.
+/// How many lists the blocks are inside, and how many of those are
+/// unordered.
 #[derive(Clone, Copy, Default)]
-struct Depth(usize);
+struct Depth {
+    lists: usize,
+    bullets: usize,
+}
 
 impl Depth {
     /// The space between blocks: a list item's blocks sit as close as its
     /// items do.
     fn gap(self, style: &Style) -> f32 {
-        match self.0 {
+        match self.lists {
             0 => style.block_gap,
             _ => style.item_gap,
+        }
+    }
+
+    /// The depth inside an item of `list`.
+    fn inside(self, list: &List) -> Self {
+        Self {
+            lists: self.lists + 1,
+            bullets: self.bullets + usize::from(list.start.is_none()),
         }
     }
 }
@@ -266,7 +278,7 @@ fn space_above(style: &Style, depth: Depth, previous: &Block, block: &Block) -> 
         (Block::Rule, Block::Heading(heading)) => style.heading(heading.level).after_rule,
         (_, Block::Heading(heading)) => style.heading(heading.level).margin_top,
         (_, Block::Rule) => style.rule_gap,
-        _ if depth.0 > 0 => depth.gap(style),
+        _ if depth.lists > 0 => depth.gap(style),
         (Block::Heading(_), Block::Paragraph(_)) => style.after_heading,
         _ => style.block_gap,
     }
@@ -338,44 +350,54 @@ fn list<'f, A: 'static>(
     depth: Depth,
 ) {
     let at = s.part(Part::List, context.viewport.keys(), at);
+    let inner = depth.inside(list);
     s.div_id(key, at, |s| {
         for (index, item) in list.items.iter().enumerate() {
             let row = s.part(Part::ListItem, context.viewport.keys(), tw());
             s.div_id(Node::Item(index), row, |s| {
-                let column = s.part(Part::ListMarker, context.viewport.keys(), tw());
-                match marker(list, index, item, depth) {
+                // A browser's `::marker` is neither selected nor copied.
+                let column = s.part(
+                    Part::ListMarker,
+                    context.viewport.keys(),
+                    tw().select_none(),
+                );
+                let text = s
+                    .resolved_part(Part::ListMarker, context.viewport.keys())
+                    .text
+                    .over(s.text_style());
+                match marker(list, index, item, inner) {
                     Marker::Number(number) => {
+                        let space = context.ctx.fonts_mut(|fonts| {
+                            fonts.glyph_width(&text.spec.font_id(&context.ctx), ' ')
+                        });
+                        let column = column.whitespace_nowrap().pr_px(space);
                         s.span(Node::Marker, column, format!("{number}."));
                     }
                     Marker::Shape(shape) => {
+                        let (em, color) = (text.spec.size, text.color);
                         s.span(Node::Marker, column, " ")
-                            .draw(move |_, ui| shape.paint(ui));
+                            .draw(move |_, ui| shape.paint(ui, em, color));
                     }
                 }
                 let content = tw().flex().flex_col().grow().min_w_0();
                 s.div_id(Node::Content, content, |s| {
-                    emit(
-                        s,
-                        &item.blocks,
-                        0..item.blocks.len(),
-                        context,
-                        Depth(depth.0 + 1),
-                    );
+                    emit(s, &item.blocks, 0..item.blocks.len(), context, inner);
                 });
             });
         }
     });
 }
 
-/// A browser's markers: numbers for an ordered list, a box for a task, and
-/// a disc, circle or square by how deep the list is.
+/// typeset.css's markers: numbers for an ordered list, a box for a task,
+/// and by how many unordered lists `depth` is inside, counting the item's
+/// own, a disc, then a circle, then squares (`ul ul`, `ul ul ul`).
 fn marker(list: &List, index: usize, item: &Item, depth: Depth) -> Marker {
     match (item.task, list.start) {
         (Some(task), _) => Marker::Shape(Shape::Task(task)),
         (None, Some(start)) => Marker::Number(start.saturating_add(index as u64)),
-        (None, None) => Marker::Shape(match depth.0 % 3 {
-            0 => Shape::Disc,
-            1 => Shape::Circle,
+        (None, None) => Marker::Shape(match depth.bullets {
+            0 | 1 => Shape::Disc,
+            2 => Shape::Circle,
             _ => Shape::Square,
         }),
     }
@@ -395,17 +417,26 @@ enum Shape {
     Task(Task),
 }
 
+/// The space Chrome leaves between a symbol marker and the item's box,
+/// `kCMarkerPaddingPx`, in points at any size.
+const MARKER_PADDING: f32 = 7.0;
+
 impl Shape {
-    /// Paints the marker at the right of the line `ui`'s rect is.
-    fn paint(self, ui: &egui::Ui) {
+    /// Paints the marker in the line `ui`'s rect is, whose right edge is the
+    /// item's box, for text `em` points in `color`. A symbol is a third of
+    /// an `em` across and as far again from the padding, as Chrome draws an
+    /// outside `::marker`; a circle's 1 pt stroke straddles its edge.
+    fn paint(self, ui: &egui::Ui, em: f32, color: egui::Color32) {
         let line = ui.max_rect();
-        let color = ui.visuals().text_color();
-        let side = match self {
-            Self::Task(_) => line.height() * 0.6,
-            Self::Disc | Self::Circle | Self::Square => line.height() * 0.3,
+        let (side, right) = match self {
+            Self::Task(_) => (line.height() * 0.6, line.right()),
+            Self::Disc | Self::Circle | Self::Square => {
+                let side = em / 3.0;
+                (side, line.right() - MARKER_PADDING - side)
+            }
         };
         let at = egui::Rect::from_center_size(
-            egui::pos2(line.right() - side / 2.0, line.center().y),
+            egui::pos2(right - side / 2.0, line.center().y),
             egui::vec2(side, side),
         );
         let painter = ui.painter();
@@ -415,7 +446,7 @@ impl Shape {
                 painter.circle_filled(at.center(), side / 2.0, color);
             }
             Self::Circle => {
-                painter.circle_stroke(at.center(), side / 2.0 - 0.5, stroke);
+                painter.circle_stroke(at.center(), side / 2.0, stroke);
             }
             Self::Square => {
                 painter.rect_filled(at, 0.0, color);
