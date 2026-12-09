@@ -171,9 +171,10 @@ pub struct Tokens {
     /// or switch, and over a group of menu items.
     pub label_weight: Weight,
     /// How glyph coverage becomes the text colour's alpha (egui's
-    /// `TextOptions::color_transfer_function`): `coverage^0.85` in light,
-    /// where Chrome draws slightly heavier strokes than egui's linear default;
-    /// egui's `2c - c²` in dark.
+    /// `TextOptions::color_transfer_function`): `coverage^0.85` in light and
+    /// `coverage^0.7` in dark, which match how heavy Chrome draws text; egui's
+    /// own defaults (linear in light, `2c - c²` in dark) draw it lighter in
+    /// light and heavier in dark.
     pub text_coverage: FontColorTransferFunction,
     /// TODO(prose): the egui theme these colours are for: light or dark.
     pub theme: Theme,
@@ -208,7 +209,7 @@ impl Tokens {
             warning_foreground: rgb(0x461901),
             info: rgb(0x00bcff),
             info_foreground: rgb(0x052f4a),
-            text_coverage: FontColorTransferFunction::DARK_MODE_DEFAULT,
+            text_coverage: FontColorTransferFunction::Gamma(0.7),
             theme: Theme::Dark,
             ..Self::sizes(style)
         }
