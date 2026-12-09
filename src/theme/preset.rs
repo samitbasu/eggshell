@@ -335,12 +335,13 @@ impl Shadcn {
     ///   `pb-2.5` in Nova and Lyra;
     /// - the icon is `size-4 ml-auto text-muted-foreground`.
     ///
-    /// Three values here are the user's picks from the previous registry's
-    /// accordion, which the current source does not have: the icon turns
-    /// with the region's progress (the source swaps `chevron-down` for
-    /// `chevron-up` at once), it sits nudged `translate-y-0.5` (the source
-    /// has no nudge), and there are 16 pt between the title and the icon
-    /// (`gap-4`; the source's icon is `ml-auto`). A tree's disclosure button
+    /// The icon is `chevron-down` while closed and `chevron-up` while open,
+    /// swapped at once by `aria-expanded`, as the source has it. Two values
+    /// here are the user's picks from the previous registry's accordion,
+    /// which the current source does not have: the icon sits nudged
+    /// `translate-y-0.5` (the source has no nudge), and there are 16 pt
+    /// between the title and the icon (`gap-4`; the source's icon is
+    /// `ml-auto`). A tree's disclosure button
     /// is not shadcn's: a 24 pt square with a `bg-accent` tint under the
     /// pointer, the user's pick (look 10c).
     ///

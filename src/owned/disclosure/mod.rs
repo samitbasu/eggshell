@@ -4,7 +4,7 @@
 //! A [`section`](SectionExt::section) is a header over a
 //! [`collapsible`](crate::Builder::collapsible): the header is a
 //! button that says whether the section is open and which region it
-//! controls, and its chevron turns with the region's height. A
+//! controls, and its chevron points down or up as it is closed or open. A
 //! [`disclosure`](Ext::disclosure) is the chevron alone, as a
 //! button: it snaps.
 //!
