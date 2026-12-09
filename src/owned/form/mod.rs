@@ -30,7 +30,7 @@ use crate::owned::field;
 use crate::relation::NamedBy;
 use crate::rule::k;
 use crate::sheet::{Key as SheetKey, Part};
-use crate::{Builder, Key, Match, tw};
+use crate::{Builder, Key, tw};
 use egui::Role;
 
 /// TODO(prose): a form section's frame for the style's sheet: shadcn's
@@ -169,12 +169,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             Rules::Between => &[SheetKey::Attr(DIVIDED.0, DIVIDED.1)],
             Rules::None => &[],
         };
-        // A form's choice fields are shadcn's `Field`, `w-full`.
-        let own = tw()
-            .flex()
-            .flex_col()
-            .descendants(Match::slot(field::Part::Root.slot()), |t| t.w_full());
-        let frame = b.part(CardPart::Root, divided, own);
+        let frame = b.part(CardPart::Root, divided, tw().flex().flex_col());
         let legend = b.part(
             field::Part::Legend,
             &[SheetKey::Variant(crate::contract::Variant("label"))],

@@ -218,10 +218,10 @@ fn the_example_passes_kittests_accessibility_check() {
     harness.run();
 }
 
-/// A choice field fills a form's line, as shadcn's `Field` does, and is as
-/// wide as its content inline, beside a button in a row.
+/// A choice field is shadcn's `w-full` `Field`: it fills a form's line, and
+/// in a wrapping row beside a button it takes a line of its own.
 #[test]
-fn a_choice_field_fills_a_form_and_is_its_contents_width_inline() {
+fn a_choice_field_fills_its_line_in_a_form_and_in_a_row() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
         b.div_id(
             "Page",
@@ -255,12 +255,15 @@ fn a_choice_field_fills_a_form_and_is_its_contents_width_inline() {
             .expect("the field")
     };
     let (go, inline) = (rect_of(&harness, r#"/"Page"/"Row"/"go""#), field("inline"));
-    assert_eq!(
-        inline.center().y.round(),
-        go.center().y.round(),
-        "on the button's line"
+    let row = rect_of(&harness, r#"/"Page"/"Row""#);
+    assert!(
+        inline.top() >= go.bottom(),
+        "below the button: {inline:?} {go:?}"
     );
-    assert!(inline.width() < 120.0, "as wide as its content: {inline:?}");
+    assert!(
+        (inline.width() - row.width()).abs() < 0.5,
+        "the row's width: {inline:?} in {row:?}"
+    );
     let section = rect_of(&harness, r#"/"Page"/"audio"/"Box""#);
     let formed = field("formed");
     assert!(
