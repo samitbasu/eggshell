@@ -209,3 +209,100 @@ fn a_smaller_hovered_headings_underline_passes_below_its_descenders() {
     let (pieces, _) = hovered_heading_underline("## Typography\n\nMore text.\n");
     assert_eq!(pieces.len(), 1, "{pieces:?}");
 }
+
+/// The stroked rects painted across `row`'s height: focus rings.
+fn rings_on(d: &Driver<App>, row: Rect) -> Vec<Rect> {
+    support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::Rect(rect)
+                if rect.stroke.width > 0.0 && rect.rect.y_range().contains(row.center().y) =>
+            {
+                Some(rect.rect)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// Tabs until the link `label` has the focus.
+fn tab_to(d: &mut Driver<App>, label: &str) {
+    for _ in 0..8 {
+        d.press(egui::Key::Tab).frames(2);
+        let focused = d
+            .harness()
+            .get_by_role_and_label(AccessRole::Link, label)
+            .accesskit_node()
+            .is_focused();
+        if focused {
+            return;
+        }
+    }
+    panic!("Tab never reached {label:?}");
+}
+
+/// Chrome outlines the heading's `<a>` once, around its text and the
+/// hidden `#` after it.
+#[test]
+fn a_focused_heading_has_one_ring_around_its_text_and_marker() {
+    let mut d = driver(true);
+    let painted = d.painted().expect(&format!("{HEADING}#"));
+    let (heading, marker) = (
+        painted.part_rect(HEADING).expect("one row"),
+        painted.part_rect("#").expect("one row"),
+    );
+    assert!(
+        rings_on(&d, heading).is_empty(),
+        "precondition: no ring yet"
+    );
+    tab_to(&mut d, HEADING);
+    let rings = rings_on(&d, heading);
+    assert_eq!(rings.len(), 1, "one ring: {rings:?}");
+    assert!(
+        rings[0].min.x <= heading.min.x + 0.5 && rings[0].max.x >= marker.max.x - 0.5,
+        "the ring {:?} runs from the text {heading:?} to the marker {marker:?}",
+        rings[0]
+    );
+}
+
+/// A link of several styled spans on one row is one ring there too.
+#[test]
+fn a_focused_link_of_several_spans_has_one_ring_per_row() {
+    const LINKED: &str = "a bold link";
+    let mut d = driver_of("Read [a **bold** link](#there) now.\n", false);
+    let link = d
+        .painted()
+        .expect(&format!("Read {LINKED} now."))
+        .part_rect(LINKED)
+        .expect("one row");
+    tab_to(&mut d, LINKED);
+    let rings = rings_on(&d, link);
+    assert_eq!(rings.len(), 1, "one ring: {rings:?}");
+    assert!(
+        rings[0].min.x <= link.min.x + 0.5 && rings[0].max.x >= link.max.x - 0.5,
+        "the ring {:?} is around the link {link:?}",
+        rings[0]
+    );
+}
+
+/// Chrome outlines each line of a wrapped link on its own.
+#[test]
+fn a_focused_link_that_wraps_has_a_ring_on_each_of_its_rows() {
+    const LINKED: &str = "a link long enough to wrap onto the next line of this column";
+    let source = "Before [a link long enough to wrap onto the next line of this column](#there).\n";
+    let mut d = driver_of(source, false);
+    let painted = d.painted().expect(&format!("Before {LINKED}."));
+    let first = painted.part_rect("a link long").expect("one row");
+    let last = painted.part_rect("column").expect("one row");
+    assert!(
+        last.min.y > first.max.y - 0.5,
+        "precondition: the link wraps"
+    );
+    tab_to(&mut d, LINKED);
+    let (top, bottom) = (rings_on(&d, first), rings_on(&d, last));
+    assert_eq!((top.len(), bottom.len()), (1, 1), "{top:?} {bottom:?}");
+    assert!(
+        top[0].center().y < bottom[0].center().y,
+        "{top:?} {bottom:?}"
+    );
+}

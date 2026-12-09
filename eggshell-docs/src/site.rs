@@ -788,7 +788,8 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
         .rounded()
         .text_size(14.0, 20.0)
         .sense_click()
-        .cursor_pointer();
+        .cursor_pointer()
+        .focus(|p| p.ring(2.0, tokens.ring));
     let shown = state.route.page == index;
     let look = if shown {
         look.bg(tokens.primary)
@@ -881,7 +882,12 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                 "On this page",
             );
             for (at, heading) in loaded.contents.iter().enumerate() {
-                let mut look = tw().text_size(14.0, 20.0).sense_click().cursor_pointer();
+                let mut look = tw()
+                    .text_size(14.0, 20.0)
+                    .rounded_px(tokens.radius.md())
+                    .sense_click()
+                    .cursor_pointer()
+                    .focus(|p| p.ring(2.0, tokens.ring));
                 if heading.level == Level::H3 {
                     look = look.pl(4.0);
                 }

@@ -614,15 +614,22 @@ impl<'m> Links<'m> {
             .position(|link| link.spans.contains(&span))
     }
 
-    /// The font boxes of link `index`'s runs, drawn at `anchor`.
+    /// The font boxes of link `index`, drawn at `anchor`: one per row it
+    /// is on, around all its spans there, as a browser outlines each line
+    /// fragment of an inline element.
     pub(crate) fn boxes(&self, index: usize, runs: &[Run], anchor: Pos2) -> Vec<Rect> {
         let Some(link) = self.links.get(index) else {
             return Vec::new();
         };
-        runs.iter()
-            .filter(|run| link.spans.contains(&run.span))
-            .map(|run| run.ink.translate(anchor.to_vec2()))
-            .collect()
+        let mut boxes: Vec<(usize, Rect)> = Vec::new();
+        for run in runs.iter().filter(|run| link.spans.contains(&run.span)) {
+            let ink = run.ink.translate(anchor.to_vec2());
+            match boxes.last_mut() {
+                Some((row, rect)) if *row == run.glyphs.0 => *rect = rect.union(ink),
+                _ => boxes.push((run.glyphs.0, ink)),
+            }
+        }
+        boxes.into_iter().map(|(_, rect)| rect).collect()
     }
 
     /// The text of `link`, without the spans shown only on hover.

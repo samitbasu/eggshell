@@ -1012,3 +1012,62 @@ fn shift_tab_from_a_click_goes_to_the_link_before_it() {
         d.focused()
     );
 }
+
+/// The rings, in the theme's ring colour, painted around `part`'s box.
+fn rings_around(d: &Driver<State>, part: Target) -> Vec<egui::Rect> {
+    fn flatten<'a>(shape: &'a egui::Shape, all: &mut Vec<&'a egui::Shape>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| flatten(shape, all)),
+            shape => all.push(shape),
+        }
+    }
+    let ring = common::tokens(d.ctx()).ring;
+    let around = d.rect(part);
+    let mut shapes = Vec::new();
+    for clipped in &d.harness().output().shapes {
+        flatten(&clipped.shape, &mut shapes);
+    }
+    shapes
+        .into_iter()
+        .filter_map(|shape| match shape {
+            egui::Shape::Rect(rect)
+                if rect.stroke.color == ring
+                    && rect.stroke.width > 0.0
+                    && rect.rect.expand(2.5).contains_rect(around)
+                    && around.expand(2.5).contains_rect(rect.rect) =>
+            {
+                Some(rect.rect)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_outline_and_on_this_page_entries_show_a_ring_when_focused() {
+    for theme in [Theme::Light, Theme::Dark] {
+        for target in [part(Part::Entry(1)), part(Part::Heading(1))] {
+            let mut d = Driver::new(
+                State::opened("#/placeholder-b/links", Box::new(Window), Inbox::default()),
+                view,
+            )
+            .size(vec2(1400.0, 900.0))
+            .theme(theme)
+            .base_text(common::base_text(theme))
+            .style(&common::shared_style())
+            .build();
+            d.frames(4);
+            assert!(
+                rings_around(&d, target.clone()).is_empty(),
+                "no ring before the focus: {target:?} {theme:?}"
+            );
+            d.focus(target.clone());
+            d.frames(3);
+            assert_eq!(
+                rings_around(&d, target.clone()).len(),
+                1,
+                "one ring: {target:?} {theme:?}"
+            );
+        }
+    }
+}
