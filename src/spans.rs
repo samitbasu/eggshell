@@ -2,9 +2,11 @@
 
 use egui::Stroke;
 use egui::epaint::text::{ByteIndex, LayoutJob, LayoutSection};
-use egui::{Color32, FontFamily, FontId, Galley, Pos2, Rect, TextFormat, pos2};
+use egui::{Color32, FontFamily, FontId, Galley, Pos2, Rangef, Rect, TextFormat, pos2};
+use std::ops::Range;
 
 use crate::contract::RichTextStyle;
+use crate::ink::{self, Ink};
 use crate::text::{FontStyle, TextDecoration, TextSpec, TextStyle, Weight};
 
 /// TODO(prose)
@@ -378,7 +380,7 @@ pub(crate) struct Mark {
 }
 
 /// One row's stretch of consecutive glyphs of one span, in galley space.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Run {
     pub span: usize,
     /// From the first glyph's left edge to the last one's right edge, the
@@ -388,6 +390,8 @@ pub(crate) struct Run {
     pub ink: Rect,
     /// The baseline's y.
     pub baseline: f32,
+    /// Its galley row, and its glyphs within that row.
+    pub glyphs: (usize, Range<usize>),
 }
 
 /// Every run of `galley`, whose sections are `marks`' spans in order.
@@ -405,9 +409,9 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
         .collect();
     let mut runs: Vec<Run> = Vec::new();
     let mut char_at = 0;
-    for placed in &galley.rows {
+    for (row_index, placed) in galley.rows.iter().enumerate() {
         let mut open: Option<Run> = None;
-        for glyph in &placed.row.glyphs {
+        for (glyph_index, glyph) in placed.row.glyphs.iter().enumerate() {
             let Some(&span) = owners.get(char_at) else {
                 break;
             };
@@ -421,6 +425,7 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
                 Some(run) if run.span == span => {
                     run.row = run.row.union(row);
                     run.ink = run.ink.union(ink);
+                    run.glyphs.1.end = glyph_index + 1;
                 }
                 _ => {
                     runs.extend(open.take());
@@ -429,6 +434,7 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
                         row,
                         ink,
                         baseline: placed.pos.y + glyph.pos.y,
+                        glyphs: (row_index, glyph_index..glyph_index + 1),
                     });
                 }
             }
@@ -482,11 +488,14 @@ fn underline_thickness(size: f32, pixels_per_point: f32) -> f32 {
 
 /// The underlines of `galley`, which was laid out without them, its
 /// sections underlined by `underlines`, at `pixels_per_point`: one line per
-/// run, placed from the run's baseline. egui's own sits at the foot of the
-/// line box, which leading lowers towards the next line.
+/// run, placed from the run's baseline, broken where `ink` crosses it as
+/// CSS's `text-decoration-skip-ink: auto` breaks it, a line's thickness
+/// clear of the ink either side. egui's own sits at the foot of the line
+/// box, which leading lowers towards the next line.
 pub(crate) fn underlines(
     galley: &Galley,
     underlines: &[Underline],
+    ink: &Ink,
     anchor: Pos2,
     pixels_per_point: f32,
 ) -> Vec<([Pos2; 2], Stroke)> {
@@ -519,14 +528,19 @@ pub(crate) fn underlines(
             top + thickness / 2.0,
             Stroke::new(thickness, underline.stroke.color),
         );
-        let (left, right) = (anchor.x + run.ink.left(), anchor.x + run.ink.right());
-        match lines.last_mut() {
-            Some(([_, end], last))
-                if *last == stroke && end.y == y && (end.x - left).abs() < 0.5 =>
-            {
-                end.x = right;
+        let band = Rangef::new(top, top + thickness);
+        let intercepts = ink.intercepts((galley, anchor, pixels_per_point), run.glyphs, band);
+        let line = Rangef::new(anchor.x + run.ink.left(), anchor.x + run.ink.right());
+        for piece in ink::skip(line, &intercepts, (thickness, 1.0 / pixels_per_point)) {
+            let (left, right) = (piece.min, piece.max);
+            match lines.last_mut() {
+                Some(([_, end], last))
+                    if *last == stroke && end.y == y && (end.x - left).abs() < 0.5 =>
+                {
+                    end.x = right;
+                }
+                _ => lines.push(([pos2(left, y), pos2(right, y)], stroke)),
             }
-            _ => lines.push(([pos2(left, y), pos2(right, y)], stroke)),
         }
     }
     lines

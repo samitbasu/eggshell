@@ -537,3 +537,89 @@ fn hovering_a_link_draws_its_underline_in_the_text_colour() {
         "the other link stays"
     );
 }
+
+const DESCENDING: &str = "typography";
+const LEVEL: &str = "the docs";
+
+/// The x stretches of the lines painted just under `part`.
+fn underline_pieces(d: &Driver<App>, part: Rect) -> Vec<egui::Rangef> {
+    let mut pieces: Vec<egui::Rangef> = support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::LineSegment { points, .. }
+                if (points[0].y - points[1].y).abs() < 0.01
+                    && points[0].y > part.center().y
+                    && points[0].y < part.max.y + 8.0
+                    && points[1].x > part.min.x
+                    && points[0].x < part.max.x =>
+            {
+                Some(egui::Rangef::new(points[0].x, points[1].x))
+            }
+            _ => None,
+        })
+        .collect();
+    pieces.sort_by(|a, b| a.min.total_cmp(&b.min));
+    pieces
+}
+
+fn skip_ink_driver() -> Driver<App> {
+    let mut d = support::driver(
+        vec2(520.0, 120.0),
+        common::base_text(Theme::Light),
+        App::default(),
+        |b: &mut Builder<'_, '_, App>, _: &App| {
+            b.div(tw().p(4.0), |b| {
+                b.spans(
+                    "para",
+                    tw(),
+                    vec![
+                        Span::new(DESCENDING).link(HREF),
+                        Span::new(" and "),
+                        Span::new(LEVEL).link(URL),
+                    ],
+                );
+            });
+        },
+    )
+    .build();
+    d.frames(4);
+    d
+}
+
+#[test]
+fn an_underline_breaks_where_a_descender_crosses_it() {
+    let d = skip_ink_driver();
+    let painted = d.painted().expect(&format!("{DESCENDING} and {LEVEL}"));
+    let (link, y) = (
+        painted.part_rect(DESCENDING).expect("one row"),
+        painted.part_rect("y").expect("one row"),
+    );
+    let pieces = underline_pieces(&d, link);
+    assert!(pieces.len() > 1, "broken: {pieces:?}");
+    let under_y = |x: f32| pieces.iter().any(|piece| piece.contains(x));
+    let gap = (0..=20)
+        .map(|step| egui::lerp(y.x_range(), step as f32 / 20.0))
+        .find(|&x| !under_y(x));
+    assert!(gap.is_some(), "a gap under the y {y:?}: {pieces:?}");
+    let (first, last) = (pieces[0], pieces[pieces.len() - 1]);
+    assert!(
+        first.min - link.min.x < 1.0 && link.max.x - last.max < 1.0,
+        "it still runs the link's width: {link:?} {pieces:?}"
+    );
+}
+
+#[test]
+fn an_underline_under_letters_without_descenders_is_unbroken() {
+    let d = skip_ink_driver();
+    let link = d
+        .painted()
+        .expect(&format!("{DESCENDING} and {LEVEL}"))
+        .part_rect(LEVEL)
+        .expect("one row");
+    let pieces = underline_pieces(&d, link);
+    assert_eq!(pieces.len(), 1, "{pieces:?}");
+    assert!(
+        pieces[0].min - link.min.x < 1.0 && link.max.x - pieces[0].max < 1.0,
+        "{link:?} {pieces:?}"
+    );
+}

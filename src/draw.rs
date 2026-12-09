@@ -1767,7 +1767,15 @@ impl<A> Walk<'_, A> {
             None => underlines.into_iter().map(spans::Underline::from).collect(),
         };
         let pixels_per_point = self.ui.ctx().pixels_per_point();
-        let lines = spans::underlines(&drawn, &underlines, anchor, pixels_per_point);
+        let ink = if underlines
+            .iter()
+            .any(|underline| !underline.stroke.is_empty())
+        {
+            crate::ink::Ink::of(self.ui.ctx(), &drawn)
+        } else {
+            crate::ink::Ink::default()
+        };
+        let lines = spans::underlines(&drawn, &underlines, &ink, anchor, pixels_per_point);
         if let Some(links) = &links {
             let painter = self.painter(inherited.clip, inherited.opacity);
             for (span, color) in links.shown(hovered) {

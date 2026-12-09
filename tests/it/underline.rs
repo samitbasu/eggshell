@@ -55,7 +55,8 @@ fn baseline(d: &Driver<()>, text: &str) -> f32 {
     at.y + row.pos.y + row.row.glyphs[0].pos.y
 }
 
-/// The horizontal lines painted across the middle of `part`, within its row.
+/// The horizontal lines painted under `part`, within its row: more than one
+/// where a descender breaks the underline.
 fn lines_under(d: &Driver<()>, part: Rect) -> Vec<[Pos2; 2]> {
     support::shapes(d)
         .into_iter()
@@ -63,8 +64,8 @@ fn lines_under(d: &Driver<()>, part: Rect) -> Vec<[Pos2; 2]> {
             Shape::LineSegment { points, .. }
                 if (points[0].y - points[1].y).abs() < 0.01
                     && part.y_range().contains(points[0].y)
-                    && points[0].x.min(points[1].x) <= part.center().x
-                    && points[0].x.max(points[1].x) >= part.center().x =>
+                    && points[0].x.min(points[1].x) < part.max.x
+                    && points[0].x.max(points[1].x) > part.min.x =>
             {
                 Some(*points)
             }
@@ -77,8 +78,14 @@ fn lines_under(d: &Driver<()>, part: Rect) -> Vec<[Pos2; 2]> {
 fn assert_under_the_glyphs(d: &Driver<()>, text: &str, part: &str) {
     let base = baseline(d, text);
     let lines = lines_under(d, part_rect(d, text, part));
-    assert_eq!(lines.len(), 1, "one underline under {part:?}: {lines:?}");
-    let below = lines[0][0].y - base;
+    let Some(first) = lines.first() else {
+        panic!("an underline under {part:?}");
+    };
+    assert!(
+        lines.iter().all(|line| line[0].y == first[0].y),
+        "one underline under {part:?}: {lines:?}"
+    );
+    let below = first[0].y - base;
     assert!(
         below > 0.0 && below <= 0.35 * SIZE,
         "{part:?}'s underline is {below} below its baseline, in a {TALL} line"

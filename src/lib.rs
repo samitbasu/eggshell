@@ -368,6 +368,7 @@ mod finite;
 mod focus;
 mod hover;
 pub mod icons;
+mod ink;
 mod input_trace;
 #[cfg(debug_assertions)]
 mod inspect;

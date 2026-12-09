@@ -20,6 +20,7 @@ const HREF: &str = "#/guide#install-the-crate";
 
 #[derive(Default)]
 struct App {
+    source: &'static str,
     linked: bool,
     followed: Vec<String>,
 }
@@ -28,7 +29,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     let linked = app.linked;
     b.div(tw().p(4.0).w_px(480.0), |b| {
         let doc = b
-            .markdown("doc", SOURCE)
+            .markdown("doc", app.source)
             .on_link(|app: &mut App, href: &str| app.followed.push(href.to_owned()));
         if linked {
             doc.heading_links(|anchor| format!("#/guide#{anchor}"))
@@ -40,10 +41,15 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver(linked: bool) -> Driver<App> {
+    driver_of(SOURCE, linked)
+}
+
+fn driver_of(source: &'static str, linked: bool) -> Driver<App> {
     let mut d = support::driver(
         vec2(520.0, 300.0),
         common::base_text(Theme::Light),
         App {
+            source,
             linked,
             ..App::default()
         },
@@ -153,4 +159,53 @@ fn tab_and_enter_follow_a_linked_heading() {
         }
     }
     panic!("Tab never reached the heading");
+}
+
+/// The pieces of the underline a hovered heading `TYPOGRAPHY`, written as
+/// `markdown`, draws, and the rect of its `y`.
+fn hovered_heading_underline(markdown: &'static str) -> (Vec<egui::Rangef>, Rect) {
+    let mut d = driver_of(markdown, true);
+    let painted = d.painted().expect(&format!("{TYPOGRAPHY}#"));
+    let (heading, y) = (
+        painted.part_rect(TYPOGRAPHY).expect("one row"),
+        painted.part_rect("y").expect("one row"),
+    );
+    d.hover(heading.center());
+    d.frames(1);
+    let pieces = support::shapes(&d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::LineSegment { points, .. }
+                if (points[0].y - points[1].y).abs() < 0.01
+                    && points[0].y > heading.center().y
+                    && points[0].y < heading.max.y + 8.0
+                    && points[1].x > heading.min.x
+                    && points[0].x < heading.max.x =>
+            {
+                Some(egui::Rangef::new(points[0].x, points[1].x))
+            }
+            _ => None,
+        })
+        .collect();
+    (pieces, y)
+}
+
+const TYPOGRAPHY: &str = "Typography";
+
+#[test]
+fn a_large_hovered_headings_underline_breaks_under_its_descenders() {
+    let (pieces, y) = hovered_heading_underline("# Typography\n\nMore text.\n");
+    assert!(pieces.len() > 1, "broken: {pieces:?}");
+    let gap = (0..=20)
+        .map(|step| egui::lerp(y.x_range(), step as f32 / 20.0))
+        .find(|&x| !pieces.iter().any(|piece| piece.contains(x)));
+    assert!(gap.is_some(), "a gap under the y {y:?}: {pieces:?}");
+}
+
+/// shadcn's heading underline sits 4px below the baseline, past a smaller
+/// heading's descenders, so Chrome's skip-ink leaves it whole there.
+#[test]
+fn a_smaller_hovered_headings_underline_passes_below_its_descenders() {
+    let (pieces, _) = hovered_heading_underline("## Typography\n\nMore text.\n");
+    assert_eq!(pieces.len(), 1, "{pieces:?}");
 }
