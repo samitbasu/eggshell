@@ -1131,6 +1131,11 @@ owned_section_goldens! {
     controls_gallery_choices_light, controls_gallery_choices_dark: Choices;
     controls_gallery_values_light, controls_gallery_values_dark: Values;
     controls_gallery_labels_light, controls_gallery_labels_dark: Labels;
+    controls_gallery_disclosure_light, controls_gallery_disclosure_dark: Disclosure;
+    controls_gallery_navigation_light, controls_gallery_navigation_dark: Navigation;
+    controls_gallery_overlays_light, controls_gallery_overlays_dark: Overlays;
+    controls_gallery_data_light, controls_gallery_data_dark: Data;
+    controls_gallery_forms_light, controls_gallery_forms_dark: Forms;
 }
 
 /// The enabled number field with its field focused: the ring surrounds the field.
@@ -1199,6 +1204,146 @@ fn controls_gallery_select_open_light() {
 #[test]
 fn controls_gallery_select_open_dark() {
     select_open("controls_gallery_select_open_dark", egui::Theme::Dark);
+}
+
+/// How a gallery golden opens the overlay of a control.
+#[derive(Clone, Copy)]
+enum Opens {
+    Click,
+    /// Near the control's leading edge: the menu bar's first menu.
+    ClickStart,
+    /// Near the control's trailing edge: the combobox's chevron.
+    ClickEnd,
+    SecondaryClick,
+    /// The pointer at rest on the control for a hover card's delay.
+    Rest,
+    /// At rest near the leading edge: the navigation menu's first trigger.
+    RestStart,
+    /// A click into the control, then some typing.
+    Type(&'static str),
+}
+
+/// The section with the overlay of its control keyed `key` open: `marker`
+/// is part of the path of a node of the open overlay.
+fn overlay_open(
+    name: &str,
+    section: controls_gallery::Section,
+    (key, opens, marker): (&str, Opens, &str),
+    theme: egui::Theme,
+) {
+    owned_section_after(name, section, theme, |harness| {
+        let quoted = format!("\"{key}\"");
+        let at = harness
+            .state()
+            .nodes
+            .iter()
+            .find(|(path, _)| path.contains(&quoted))
+            .map(|(_, rect)| *rect)
+            .unwrap_or_else(|| panic!("the control {key}"));
+        let open = |harness: &Harness<'static, support::Rig<controls_gallery::State>>| {
+            harness
+                .state()
+                .nodes
+                .iter()
+                .any(|(path, _)| path.contains(marker))
+        };
+        assert!(!open(harness), "precondition: {marker} is closed");
+        let start = egui::pos2(at.left() + 15.0, at.center().y);
+        let click = |harness: &mut Harness<'static, support::Rig<controls_gallery::State>>,
+                     at: egui::Pos2,
+                     button: egui::PointerButton| {
+            support::hover_over(harness, at);
+            for pressed in [true, false] {
+                harness.event(egui::Event::PointerButton {
+                    pos: at,
+                    button,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                });
+                harness.step();
+            }
+        };
+        match opens {
+            Opens::Click => click(harness, at.center(), egui::PointerButton::Primary),
+            Opens::ClickStart => click(harness, start, egui::PointerButton::Primary),
+            Opens::ClickEnd => click(
+                harness,
+                egui::pos2(at.right() - 8.0, at.center().y),
+                egui::PointerButton::Primary,
+            ),
+            Opens::SecondaryClick => click(harness, at.center(), egui::PointerButton::Secondary),
+            Opens::Rest => {
+                support::hover_over(harness, at.center());
+                harness.run_steps(60);
+            }
+            Opens::RestStart => {
+                support::hover_over(harness, start);
+                harness.run_steps(40);
+            }
+            Opens::Type(text) => {
+                click(harness, at.center(), egui::PointerButton::Primary);
+                harness.event(egui::Event::Text(text.to_owned()));
+                harness.step();
+            }
+        }
+        harness.run_steps(30);
+        assert!(open(harness), "{marker} opens");
+    });
+}
+
+macro_rules! overlay_goldens {
+    ($($light:ident, $dark:ident: $section:ident, $key:literal, $opens:expr, $marker:literal;)*) => {$(
+        #[test]
+        fn $light() {
+            overlay_open(
+                stringify!($light),
+                controls_gallery::Section::$section,
+                ($key, $opens, $marker),
+                egui::Theme::Light,
+            );
+        }
+
+        #[test]
+        fn $dark() {
+            overlay_open(
+                stringify!($dark),
+                controls_gallery::Section::$section,
+                ($key, $opens, $marker),
+                egui::Theme::Dark,
+            );
+        }
+    )*};
+}
+
+overlay_goldens! {
+    controls_gallery_dialog_open_light, controls_gallery_dialog_open_dark:
+        Overlays, "dialog", Opens::Click, "\"dialog-content\"/Box";
+    controls_gallery_alert_dialog_open_light, controls_gallery_alert_dialog_open_dark:
+        Overlays, "alert-dialog", Opens::Click, "\"alert-dialog-content\"/Box";
+    controls_gallery_sheet_open_light, controls_gallery_sheet_open_dark:
+        Overlays, "sheet", Opens::Click, "\"sheet-content\"/Box";
+    controls_gallery_popover_open_light, controls_gallery_popover_open_dark:
+        Overlays, "popover", Opens::Click, "\"popover-content\"/Box";
+    controls_gallery_dropdown_menu_open_light, controls_gallery_dropdown_menu_open_dark:
+        Overlays, "dropdown-menu", Opens::Click, "(\"dropdown-menu\", Menu)/Box";
+    controls_gallery_context_menu_open_light, controls_gallery_context_menu_open_dark:
+        Overlays, "context-menu", Opens::SecondaryClick, "ContextMenu(";
+    controls_gallery_command_palette_open_light, controls_gallery_command_palette_open_dark:
+        Overlays, "command-palette", Opens::Click, "\"command-palette-content\")), Dialog)/Box";
+    controls_gallery_combobox_open_light, controls_gallery_combobox_open_dark:
+        Overlays, "combobox", Opens::ClickEnd, "\"combobox\")), Popover)/Box";
+    controls_gallery_autosuggest_open_light, controls_gallery_autosuggest_open_dark:
+        Overlays, "autosuggest", Opens::Type("Be"), "\"autosuggest\")), Suggestions)/Box";
+    controls_gallery_hover_card_open_light, controls_gallery_hover_card_open_dark:
+        Overlays, "hover-card", Opens::Rest, "\"hover-card\"/\"Card\"/\"Box\"";
+    controls_gallery_toast_open_light, controls_gallery_toast_open_dark:
+        Overlays, "toast", Opens::Click, "\"toast-stack\"/\"stack\"/NoticeId(1)";
+    controls_gallery_notice_open_light, controls_gallery_notice_open_dark:
+        Overlays, "notice", Opens::Click, "\"notice-stack\"/\"stack\"/NoticeId(1)";
+    controls_gallery_menubar_open_light, controls_gallery_menubar_open_dark:
+        Navigation, "menubar", Opens::ClickStart, "(\"file\", Menu)/Box";
+    controls_gallery_navigation_menu_open_light, controls_gallery_navigation_menu_open_dark:
+        Navigation, "navigation", Opens::RestStart, "\"started\"/Panel";
 }
 
 #[test]
