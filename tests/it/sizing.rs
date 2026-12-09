@@ -171,7 +171,11 @@ fn drawn(
             ui.style_mut().override_font_id = Some(text.spec.font_id(ui.ctx()));
             let room = Rect::from_min_size(pos2(0.0, 0.0), vec2(width.unwrap_or(5000.0), 5000.0));
             ui.scope_builder(UiBuilder::new().max_rect(room), |ui| {
-                style.map_input(ui.style_mut(), eggshell_ui::contract::Size::DEFAULT);
+                style.map_input(
+                    ui.style_mut(),
+                    eggshell_ui::contract::Size::DEFAULT,
+                    eggshell_ui::WindowFocus::Focused,
+                );
                 size = add(ui).rect.size();
             });
         });

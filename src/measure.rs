@@ -222,7 +222,7 @@ impl<'a> TextLeaf<'a> {
             Wrap::At(width) => job.wrap.max_width = width,
         }
         self.clamp_rows(&mut job);
-        fonts.layout_job(job)
+        crate::text_rows::layout(fonts, job)
     }
 
     /// The galley to paint in a content box `width` wide, anchored at the box
@@ -256,7 +256,7 @@ impl<'a> TextLeaf<'a> {
             }
         }
         self.clamp_rows(&mut job);
-        (fonts.layout_job(job), underlines)
+        (crate::text_rows::layout(fonts, job), underlines)
     }
 
     /// The galley a text edit shows for its text: the job measurement and

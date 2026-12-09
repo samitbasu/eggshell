@@ -1,9 +1,10 @@
 //! Selectable text (issue #39) through the real path: pointer drags and
 //! `Event::Copy` dispatched by kittest into egui's label selection.
 
-use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::contract::{Highlight, Selection};
+use eggshell_ui::testing::{Driver, Target, WindowFocus};
 use eggshell_ui::{Builder, TextStyle, tw};
-use egui::{Event, OutputCommand, Pos2, Rect, pos2, vec2};
+use egui::{Color32, Event, OutputCommand, Pos2, Rect, pos2, vec2};
 
 use crate::support::{self, press_and_release};
 
@@ -262,4 +263,83 @@ mod hover_only {
         d.drag(inside(text, 1.0), inside(text, text.width() - 1.0));
         assert_eq!(copied(&mut d).as_deref(), Some(TIPPED));
     }
+}
+
+const FOCUSED: Color32 = Color32::from_rgb(10, 120, 240);
+const UNFOCUSED: Color32 = Color32::from_rgb(200, 200, 200);
+const SELECTED_TEXT: Color32 = Color32::from_rgb(250, 20, 20);
+
+/// The paragraphs, in a style whose selection looks differ by the window's
+/// focus: own-coloured text on `FOCUSED` while focused, `SELECTED_TEXT` on
+/// `UNFOCUSED` while not. The first paragraph's text is dragged across.
+fn selected_first(focused_text: Option<Color32>) -> (Driver<App>, Rect) {
+    let style = support::shadcn_with(move |style| {
+        style.selection = Selection::new(Highlight::new(UNFOCUSED, Some(SELECTED_TEXT)));
+        style.selection.focused = Highlight::new(FOCUSED, focused_text);
+    });
+    let mut d = support::driver(vec2(300.0, 200.0), base(), App::default(), view)
+        .style(&eggshell_ui::SharedStyle::new(style))
+        .build();
+    d.frames(6);
+    let rect = text_of(&d, "first");
+    d.drag(inside(rect, 1.0), inside(rect, rect.width() - 1.0));
+    d.frames(2);
+    (d, rect)
+}
+
+#[test]
+fn selected_text_takes_the_focused_look_then_the_unfocused_one_when_the_window_blurs() {
+    let (mut d, rect) = selected_first(None);
+    assert!(support::selection_painted(
+        &d,
+        rect.expand(1.0),
+        FIRST,
+        FOCUSED
+    ));
+    assert!(!support::selection_painted(
+        &d,
+        rect.expand(1.0),
+        FIRST,
+        UNFOCUSED
+    ));
+
+    d.window_focus(WindowFocus::Blurred);
+    d.frames(2);
+    assert!(support::selection_painted(
+        &d,
+        rect.expand(1.0),
+        FIRST,
+        UNFOCUSED
+    ));
+    assert_eq!(
+        support::text_color(&d, rect.expand(1.0), FIRST),
+        SELECTED_TEXT
+    );
+
+    d.window_focus(WindowFocus::Focused);
+    d.frames(2);
+    assert!(support::selection_painted(
+        &d,
+        rect.expand(1.0),
+        FIRST,
+        FOCUSED
+    ));
+}
+
+#[test]
+fn selected_text_without_a_colour_of_its_own_keeps_the_texts() {
+    let own = base().color;
+    assert_ne!(own, SELECTED_TEXT, "precondition: the colours differ");
+    let (d, rect) = selected_first(None);
+    assert!(
+        support::selection_painted(&d, rect.expand(1.0), FIRST, FOCUSED),
+        "precondition: the text is selected"
+    );
+    assert_eq!(support::text_color(&d, rect.expand(1.0), FIRST), own);
+
+    let (d, rect) = selected_first(Some(SELECTED_TEXT));
+    assert_eq!(
+        support::text_color(&d, rect.expand(1.0), FIRST),
+        SELECTED_TEXT
+    );
 }

@@ -650,6 +650,43 @@ pub fn turn(mesh: &egui::epaint::Mesh) -> f32 {
     edge.y.atan2(edge.x).to_degrees().rem_euclid(360.0)
 }
 
+/// The name egui gave the texture `mesh` is painted with: an image's uri
+/// and the size it was rasterised at.
+pub fn texture_name<S: Seen>(seen: &S, mesh: &egui::epaint::Mesh) -> String {
+    seen.context()
+        .tex_manager()
+        .read()
+        .meta(mesh.texture_id)
+        .expect("a live texture")
+        .name
+        .clone()
+}
+
+/// The lucide chevron painted inside `rect`, by its file name, such as
+/// `"chevron-down"`; it must be the only image there, and unturned.
+pub fn chevron_in<S: Seen>(seen: &S, rect: Rect) -> &'static str {
+    let icons: Vec<_> = textured(seen)
+        .into_iter()
+        .filter(|mesh| rect.contains(mesh.calc_bounds().center()))
+        .collect();
+    assert_eq!(icons.len(), 1, "one chevron in {rect:?}");
+    assert_eq!(
+        turn(icons[0]).round() % 360.0,
+        0.0,
+        "the chevron is not turned"
+    );
+    let name = texture_name(seen, icons[0]);
+    [
+        "chevron-down",
+        "chevron-up",
+        "chevron-left",
+        "chevron-right",
+    ]
+    .into_iter()
+    .find(|chevron| name.contains(&format!("/{chevron}.svg")))
+    .unwrap_or_else(|| panic!("not a chevron: {name}"))
+}
+
 /// Whether `a` and `b` are one rect, each edge within the half point a
 /// drawn rect is rounded by.
 pub fn same(a: Rect, b: Rect) -> bool {

@@ -290,8 +290,9 @@ impl TextEdit {
     /// pass, so the frame that is painted is laid out for the new text
     /// instead of showing one row too many or too few for a frame.
     pub fn show(&self, ui: &mut Ui, text: &mut String) -> Response {
+        let focus = crate::contract::WindowFocus::of(ui.ctx());
         ui.node_style()
-            .map_input_as(ui.style_mut(), self.size, self.aria);
+            .map_input_as(ui.style_mut(), (self.size, focus), self.aria);
         if self.framing != Framing::Framed {
             // egui floors a single-line field at interact_size.y, which
             // map_input set to input.height; a bare field is its leaf's height.

@@ -566,7 +566,7 @@ impl Tw {
     /// | Text classes | per property, as in layout |
     /// | State variants | per state, then per property within it: `hover:bg-red` over `hover:text-white` keeps both |
     /// | `transition`, `animate_layout`, `ease-*` | `other`'s when it sets one |
-    /// | `z` | `other`'s when it sets one |
+    /// | `z`, `cursor_pointer` | `other`'s when it sets one |
     /// | `sense_*`, `group`, `focusable_none`, `inert`, `pointer_events_none` | combined: a node that either list makes sensing, a group, unfocusable, inert or pointer-transparent is, because no class takes them back |
     ///
     /// ```
@@ -633,6 +633,7 @@ impl Tw {
         self.visibility = other.visibility.or(self.visibility);
         self.sensing = self.sensing.or(other.sensing);
         self.focusability = self.focusability.merge(other.focusability);
+        self.cursor = other.cursor.or(self.cursor);
         self.scrollbar = self.scrollbar.merge(other.scrollbar);
         let (mine, theirs) = (self.scroll_padding, other.scroll_padding);
         let later = |before: f32, after: f32| if after == 0.0 { before } else { after };

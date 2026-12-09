@@ -294,16 +294,27 @@ pub(crate) enum HoverBy {
     Rect,
 }
 
+/// Whether a node has a context menu of its own, which a secondary click on
+/// the text inside it opens instead of the library's text menu.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum ContextMenu {
+    #[default]
+    None,
+    Own,
+}
+
 /// What a node does when the pointer meets it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Interaction {
     pub sensing: Sensing,
     pub focusability: Focusability,
+    pub cursor: Option<egui::CursorIcon>,
     pub grouping: Grouping,
     pub variants: Variants,
     pub color_source: ColorSource,
     pub hover_by: HoverBy,
     pub tiling: crate::tiling::Tiling,
+    pub context_menu: ContextMenu,
 }
 
 pub(crate) type MeasureFn<'f> = Box<dyn Fn(&Measure<'_>) -> Size<f32> + 'f>;
@@ -335,6 +346,7 @@ pub(crate) struct BuildState {
     pub sheets: crate::sheet::Memo,
     pub names: ReadablePath,
     pub pass: Pass,
+    pub text_menu: crate::owned::menu::TextMenuSlot,
 }
 
 /// Whether what is being built is the frame, or a candidate measured and
@@ -363,6 +375,7 @@ impl BuildState {
             sheets: crate::sheet::Memo::default(),
             names: ReadablePath::default(),
             pass: Pass::Scratch,
+            text_menu: Default::default(),
         }
     }
 }
@@ -748,6 +761,7 @@ impl LayoutState {
                 sheets: crate::sheet::Memo::default(),
                 names: ReadablePath::default(),
                 pass: Pass::Live,
+                text_menu: Default::default(),
             },
             base_text: None,
         }
@@ -1306,6 +1320,7 @@ impl<'f, A> Built<'f, A> {
             exits,
             commands,
             size_in_flight,
+            text_menu: st.text_menu.clone(),
         }
     }
 }
@@ -2394,6 +2409,7 @@ pub struct Placed<A> {
     pub(crate) commands: Vec<Declared<A>>,
     /// Whether a collapsible is opening or closing in this frame.
     pub(crate) size_in_flight: bool,
+    pub(crate) text_menu: crate::owned::menu::TextMenuSlot,
 }
 
 impl<A> std::ops::Deref for Placed<A> {

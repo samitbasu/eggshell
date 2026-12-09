@@ -474,6 +474,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
                 description: None,
                 member: Member::ByRole,
                 current: None,
+                url: None,
             },
         };
         b.scroll_with(&slot, classes, options, body)
@@ -966,6 +967,8 @@ pub(crate) struct Description {
     /// than by its role.
     pub(crate) member: Member,
     pub(crate) current: Option<crate::Current>,
+    /// Where the node links to, when it is a link.
+    pub(crate) url: Option<String>,
 }
 
 /// How a node comes to be an item of the group it is in.
@@ -986,6 +989,7 @@ impl Description {
             || self.description.is_some()
             || self.member == Member::Marked
             || self.current.is_some()
+            || self.url.is_some()
     }
 
     /// Announces `response`'s widget as described, as a `fallback` when no
@@ -1007,6 +1011,11 @@ impl Description {
         if let Some(current) = self.current {
             response.ctx.accesskit_node_builder(response.id, |node| {
                 node.set_aria_current(current.into());
+            });
+        }
+        if let Some(url) = &self.url {
+            response.ctx.accesskit_node_builder(response.id, |node| {
+                node.set_url(url.as_str());
             });
         }
     }

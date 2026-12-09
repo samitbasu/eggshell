@@ -9,8 +9,8 @@
 //! command claims (`Cmd+G`, find next) runs as well as the command.
 //! `prevent_claimed_chords` (wasm32 only) listens to the canvas's key
 //! presses alongside eframe and prevents the browser's default for every
-//! chord an enabled command claims, read from a [`ClaimedChords`] that each
-//! pass refreshes.
+//! chord an enabled command claims, and for Cmd+A while it selects the
+//! page's text, read from a [`ClaimedChords`] that each pass refreshes.
 //!
 //! An app installs it where it makes its app, with the canvas it gave the
 //! runner:
@@ -97,6 +97,31 @@
 //! }
 //! # }
 //! ```
+//!
+//! ## Loading indicator
+//!
+//! While the wasm downloads and starts, the page shows a spinner and the
+//! app's name in the system's light or dark colours, so a dark page never
+//! flashes white. It is plain HTML and CSS in the page, since nothing of the
+//! app runs yet. If the wasm fails to load, or the app fails before its
+//! first frame, it turns into an error message that asks for a reload.
+//!
+//! `remove_loader_on_first_frame` (wasm32 only), installed where the app is
+//! made, removes it once the app's first frame is on screen:
+//!
+//! ```no_run
+//! # #[cfg(target_arch = "wasm32")]
+//! # fn start(canvas: web_sys::HtmlCanvasElement, cc: &eframe::CreationContext<'_>) {
+//! eggshell_ui::web::remove_loader_on_first_frame(&cc.egui_ctx, &canvas);
+//! # }
+//! ```
+//!
+//! `cargo xtask web` and `cargo xtask docs` write this page. An app that
+//! writes its own `index.html` starts from it, with `%TITLE%` replaced by
+//! the app's name. The page loads `app.js` beside it, `wasm-bindgen
+//! --target web --out-name app`'s output, onto the canvas `eggshell_canvas`.
+//!
+#![doc = concat!("```html\n", include_str!("web/index.html"), "```")]
 
 use std::sync::{Arc, Mutex};
 
@@ -278,6 +303,26 @@ impl PageFocus {
             Self::Unfocused => false,
         }
     }
+}
+
+/// Repaints when the page gains or loses the window's focus, so that
+/// selected text turns grey, as a browser's does, when the user goes to
+/// another window. eframe repaints only when its canvas loses the page's
+/// focus, which a window switch leaves alone.
+#[cfg(target_arch = "wasm32")]
+pub fn repaint_on_window_focus(ctx: &Context) -> Result<(), wasm_bindgen::JsValue> {
+    use wasm_bindgen::JsCast as _;
+    use wasm_bindgen::closure::Closure;
+
+    let window = web_sys::window().ok_or_else(|| wasm_bindgen::JsValue::from_str("no window"))?;
+    let ctx = ctx.clone();
+    let repaint = Closure::<dyn Fn()>::new(move || ctx.request_repaint());
+    for event in ["focus", "blur"] {
+        window.add_event_listener_with_callback(event, repaint.as_ref().unchecked_ref())?;
+    }
+    // The listeners are the page's for good: dropping the closure would detach them.
+    repaint.forget();
+    Ok(())
 }
 
 /// TODO(prose): eframe's `WebOptions::should_prevent_default`: prevents the
@@ -473,11 +518,76 @@ pub fn paint_page_background(ctx: &Context) {
     }
 }
 
+/// The id of the page's loading indicator, which
+/// `remove_loader_on_first_frame` (wasm32 only) removes.
+pub const LOADER_ID: &str = "eggshell_loader";
+
+/// Removes the page's loading indicator, the element with id [`LOADER_ID`],
+/// once `ctx`'s first frame is on screen, and clears `canvas`'s
+/// `aria-busy`. Install it once, where the app is made. A page without the
+/// indicator is left as it is.
+#[cfg(target_arch = "wasm32")]
+pub fn remove_loader_on_first_frame(ctx: &Context, canvas: &web_sys::HtmlCanvasElement) {
+    use wasm_bindgen::JsCast as _;
+
+    let canvas_id = Mutex::new(Some(canvas.id()));
+    ctx.on_end_pass(
+        "eggshell-remove-loader",
+        Arc::new(move |_| {
+            let Some(canvas_id) = lock(&canvas_id).take() else {
+                return;
+            };
+            let Some(window) = web_sys::window() else {
+                return;
+            };
+            // eframe paints in the animation frame that ran the pass, so the next
+            // animation frame comes after the first frame is on screen.
+            let remove =
+                wasm_bindgen::closure::Closure::once_into_js(move || remove_loader(&canvas_id));
+            if window
+                .request_animation_frame(remove.unchecked_ref())
+                .is_err()
+            {
+                log::warn!("the loading indicator stays: no animation frame");
+            }
+        }),
+    );
+}
+
+#[cfg(target_arch = "wasm32")]
+fn remove_loader(canvas_id: &str) {
+    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
+        return;
+    };
+    if let Some(canvas) = document.get_element_by_id(canvas_id) {
+        let _ = canvas.remove_attribute("aria-busy");
+    }
+    if let Some(loader) = document.get_element_by_id(LOADER_ID) {
+        loader.remove();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use egui::{Key, Modifiers};
 
     use super::*;
+
+    const PAGE: &str = include_str!("web/index.html");
+
+    #[test]
+    fn the_page_has_the_loader_the_app_removes() {
+        assert!(PAGE.contains(&format!("<div id=\"{LOADER_ID}\"")));
+        assert!(PAGE.contains("<canvas id=\"eggshell_canvas\" aria-busy=\"true\">"));
+    }
+
+    #[test]
+    fn the_loader_follows_the_system_theme_and_motion_preferences() {
+        assert!(PAGE.contains("@media (prefers-color-scheme: dark)"));
+        assert!(PAGE.contains("@media (prefers-reduced-motion: reduce)"));
+        assert!(PAGE.contains("role=\"status\""));
+        assert!(PAGE.contains("role=\"alert\""));
+    }
 
     /// A 390×781 phone page with the keyboard up, as a device trace saw it:
     /// 432 points visible above the keyboard.
