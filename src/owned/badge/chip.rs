@@ -213,14 +213,13 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
             mut face,
             name,
         } = self;
-        let ctx = b.ctx().clone();
         let (style, core) = (b.style().badge.clone(), b.style().clone());
-        let look = face.look(&ctx, &style);
+        let look = face.look(&style);
         let name = name.unwrap_or_else(|| face.label.clone());
         #[cfg(debug_assertions)]
         if name.is_empty() {
             let id = egui::Id::NULL.with(("unnamed-chip", format!("{key:?}")));
-            crate::report(&ctx, crate::Problem::Unnamed, Some(id), || {
+            crate::report(b.ctx(), crate::Problem::Unnamed, Some(id), || {
                 format!(
                     "the chip {key:?} has no label and no name: assistive technology cannot read it"
                 )

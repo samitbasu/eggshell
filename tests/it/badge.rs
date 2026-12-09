@@ -185,6 +185,32 @@ fn a_variant_the_style_lacks_is_reported_and_drawn_as_the_default() {
     assert_eq!(drawn.fill, default.paint.states.rest.fill);
 }
 
+/// The generated sheet's ghost and link badges are drawn as themselves,
+/// not as the default variant, and nothing is reported missing.
+#[test]
+fn ghost_and_link_badges_draw_their_generated_variants() {
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div(tw().flex().gap(2.0).p(2.0), |b| {
+            b.badge("ghost", "Ghost").variant(variant::GHOST).add();
+            b.badge("link", "Link").variant(variant::LINK).add();
+        });
+    }
+    let d = harness(view, App::default());
+    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let link = d.rect(Target::suffix("/\"link\""));
+    assert_eq!(
+        support::text_color(&d, link, "Link"),
+        tokens.primary,
+        "text-primary"
+    );
+    let ghost = d.rect(Target::suffix("/\"ghost\""));
+    assert_ne!(
+        support::text_color(&d, ghost, "Ghost"),
+        tokens.primary_foreground,
+        "not the default variant's text"
+    );
+}
+
 fn spinners(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().gap(2.0).p(2.0), |b| {
         match app.named {
