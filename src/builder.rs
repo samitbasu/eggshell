@@ -1669,6 +1669,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 color_source,
                 hover_by: crate::pipeline::HoverBy::Hit,
                 tiling: crate::tiling::Tiling::Untiled,
+                context_menu: crate::pipeline::ContextMenu::None,
             },
         }
     }
@@ -2413,6 +2414,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
                 interaction.focusability = crate::tw::Focusability::Skip;
             }
             interaction.sensing = interaction.sensing.or(Sensing::Click);
+            interaction.context_menu = crate::pipeline::ContextMenu::Own;
         });
         let kept = self.b.kept().clone();
         let mut this =

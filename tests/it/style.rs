@@ -76,8 +76,8 @@ fn applying_the_light_preset_maps_tokens_onto_egui() {
     assert_eq!(v.widgets.inactive.fg_stroke.color, rgb(0x17, 0x17, 0x17));
     assert_eq!(
         v.selection.bg_fill,
-        rgb(0x17, 0x17, 0x17).gamma_multiply(0.3),
-        "primary/30, under text drawn in foreground"
+        Color32::from_rgba_unmultiplied(128, 188, 255, 153),
+        "macOS browsers' selection, under text drawn in foreground"
     );
     assert_eq!(
         v.selection.stroke.color,
@@ -128,7 +128,8 @@ fn applying_the_dark_preset_maps_the_dark_tokens() {
     assert_eq!(v.widgets.inactive.weak_bg_fill, rgb(0x26, 0x26, 0x26));
     assert_eq!(
         v.selection.bg_fill,
-        rgb(0xe5, 0xe5, 0xe5).gamma_multiply(0.3)
+        Color32::from_rgba_unmultiplied(128, 188, 255, 153),
+        "the light scheme's selection: shadcn sets no color-scheme"
     );
     assert_eq!(v.selection.stroke.color, rgb(0xfa, 0xfa, 0xfa));
     assert_eq!(v.error_fg_color, rgb(0xff, 0x64, 0x67));
@@ -149,10 +150,7 @@ fn every_token_can_be_overridden() {
     preset.tokens.control_units = 10.0;
     let layout = given(&ctx, &preset);
     let style = ctx.style_of(Theme::Light);
-    assert_eq!(
-        style.visuals.selection.bg_fill,
-        rgb(0x12, 0x34, 0x56).gamma_multiply(0.3)
-    );
+    assert_eq!(style.visuals.hyperlink_color, rgb(0x12, 0x34, 0x56));
     assert_eq!(
         style.visuals.widgets.inactive.corner_radius,
         egui::CornerRadius::same(4)
