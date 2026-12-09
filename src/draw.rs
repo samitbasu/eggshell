@@ -2110,6 +2110,7 @@ impl<A> Placed<A> {
                     by_id,
                     prims,
                     roots,
+                    text_menu: _,
                 },
             draws,
             drag,
@@ -2146,6 +2147,11 @@ impl<A> Placed<A> {
             commands,
             size_in_flight,
             page: ui.ctx().viewport_id(),
+            keys_to: if text_menu.borrow().is_some() {
+                overlay_input::KeysTo::TextMenu
+            } else {
+                overlay_input::KeysTo::Layout
+            },
         };
         painting.pass(app, ui, Here::PAGE);
         painting.native_windows(app, ui.ctx());
@@ -2155,7 +2161,7 @@ impl<A> Placed<A> {
         painting.record(ui.ctx(), exits);
         drop(timer);
         let area = ui.ctx().content_rect();
-        crate::owned::menu::draw_text_menu(ui, (&painting.kept, &text_menu), area);
+        let text_menu = crate::owned::menu::draw_text_menu(ui, (&painting.kept, &text_menu), area);
         #[cfg(debug_assertions)]
         crate::inspect::dump_why(ui.ctx(), &painting.nodes);
         if let Some(overflow) = overflow {
@@ -2178,6 +2184,7 @@ impl<A> Placed<A> {
             by_id,
             prims,
             roots,
+            text_menu: text_menu.map(Box::new),
         }
     }
 }
@@ -2198,6 +2205,8 @@ struct Painting<A> {
     size_in_flight: bool,
     /// The viewport the page is drawn in.
     page: egui::ViewportId,
+    /// Whose keys the page's pass acts on.
+    keys_to: overlay_input::KeysTo,
     /// For each node, how many text nodes of the same path come before it.
     ordinals: Vec<u32>,
     /// `registrants[i]` counts the nodes before `i` that register widgets
@@ -2229,6 +2238,7 @@ impl<A> Painting<A> {
             commands,
             size_in_flight,
             page,
+            keys_to,
             ordinals,
             registrants,
             shared,
@@ -2283,7 +2293,11 @@ impl<A> Painting<A> {
         crate::hover::route_keys(&ctx, kept);
         pass.off_tab
             .extend(crate::hover::off_tab(nodes, roots, here));
-        let keys = overlay_input::claim_keys(&ctx, kept, nodes, (roots, here), live);
+        let keys_to = match here.home {
+            Home::Page => *keys_to,
+            Home::Window(_) => overlay_input::KeysTo::Layout,
+        };
+        let keys = overlay_input::claim_keys(&ctx, kept, nodes, (roots, here), live, keys_to);
         pass.blur = keys.blur;
         let shell = crate::Shell::new(&ctx, kept);
         let typing = kept.viewport(ctx.viewport_id(), |here| here.typing);
@@ -2305,7 +2319,9 @@ impl<A> Painting<A> {
             claimed.push(crate::text_select::SELECT_ALL);
         }
         crate::web::ClaimedChords::of(&ctx).record(&ctx, claimed);
-        scroll_keys::hold_arrows(&ctx, kept, nodes);
+        if keys_to == overlay_input::KeysTo::Layout {
+            scroll_keys::hold_arrows(&ctx, kept, nodes);
+        }
         let _drawing = crate::shell::Drawing::enter(&ctx, kept);
         let relations = crate::relation::Collecting::enter(&ctx);
         let mut walk = Walk {
@@ -2358,7 +2374,9 @@ impl<A> Painting<A> {
         crate::long_press::show(&ctx);
         crate::mount::settle(&ctx, kept, (nodes, by_id), (roots, here), typing);
         scroll_keys::note_press(&ctx, kept, nodes);
-        scroll_keys::apply_keys(&ctx, kept, nodes);
+        if keys_to == overlay_input::KeysTo::Layout {
+            scroll_keys::apply_keys(&ctx, kept, nodes);
+        }
         scroll_keys::follow_focus(&ctx, kept, &pass.subtrees);
         overlay_input::Typing::note(&ctx, kept, &pass.subtrees);
         focus::store(&ctx, kept, pass.subtrees);
