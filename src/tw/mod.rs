@@ -74,6 +74,8 @@ pub struct Tw {
     pub(crate) visibility: Option<Visibility>,
     pub(crate) sensing: Sensing,
     pub(crate) focusability: Focusability,
+    /// The pointer's shape over the node; `None` leaves egui's.
+    pub(crate) cursor: Option<egui::CursorIcon>,
     pub(crate) scrollbar: Scrollbar,
     /// How far scrolling a node into view keeps it from the edges, in
     /// spacing units.
@@ -134,6 +136,7 @@ pub fn tw() -> Tw {
         visibility: None,
         sensing: Sensing::None,
         focusability: Focusability::Tab,
+        cursor: None,
         scrollbar: Scrollbar::Shown,
         scroll_padding: Sides::default(),
         grouping: Grouping::Ungrouped,

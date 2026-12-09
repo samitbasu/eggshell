@@ -13,10 +13,15 @@ use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
-use eggshell_ui::{Builder, Chord, Command, Commands, Icon, Scope, Shell, Tw, icons, tw};
-use egui::{Align, Color32, Id, Key, Modifiers, Shadow};
+use eggshell_ui::{
+    Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Scope, Shell, Tw,
+    icons, tw,
+};
+use egui::{Align, Color32, Id, Key, Modifiers, PointerButton, Shadow};
 
+use crate::address::{Address, Entry as Recorded, Inbox, Request, Stepping, Window};
 use crate::content::{self, Page};
+use crate::route::{History, Route, Step, Visit};
 use crate::search::{self, Kind};
 
 /// The widths from which the side columns show, and the columns' sizes:
@@ -82,6 +87,8 @@ pub enum Part {
     ContentsTitle,
     /// An entry of "On this page", by its index there.
     Heading(usize),
+    Back,
+    Forward,
 }
 
 /// An entry of "On this page".
@@ -89,6 +96,8 @@ pub enum Part {
 struct Entry {
     text: String,
     level: Level,
+    /// The heading's anchor; `None` for the top of the page.
+    anchor: Option<String>,
     /// The top-level block the heading is in: its row in the page's list.
     block: usize,
 }
@@ -115,6 +124,7 @@ impl Loaded {
         let top = Entry {
             text: "Overview".to_owned(),
             level: Level::H2,
+            anchor: None,
             block: 0,
         };
         let contents = std::iter::once(top)
@@ -125,6 +135,7 @@ impl Loaded {
                     .map(|found| Entry {
                         text: found.heading.text(),
                         level: found.heading.level,
+                        anchor: Some(found.heading.anchor.clone()),
                         block: found.block,
                     }),
             )
@@ -155,16 +166,21 @@ impl Loaded {
     }
 }
 
-/// The site's state: the pages, which one is shown, and the outline's
-/// folds.
+/// The site's state: the pages, the route shown and the history, and the
+/// outline's folds.
 pub struct State {
     pages: Vec<Loaded>,
-    current: usize,
+    route: Route,
+    history: History,
+    address: Box<dyn Address>,
+    inbox: Inbox,
     sections: Vec<Shown>,
     /// Whether the outline is shown in place of the page, in one column.
     menu: Shown,
     /// The search dialog, while it is open.
     search: Option<Found>,
+    /// The page whose list takes the focus when it is next drawn.
+    focus: Option<usize>,
 }
 
 /// What the search dialog has found: the query, and the pages that match
@@ -191,15 +207,41 @@ impl Default for State {
 }
 
 impl State {
-    /// The first page of the outline, every section open.
+    /// The first page of the outline in a native window, every section
+    /// open.
     pub fn new() -> Self {
+        Self::opened("", Box::new(Window), Inbox::default())
+    }
+
+    /// The route of the location hash `hash` (the first page for one the
+    /// site has not), scrolled to its heading once it is drawn, shown in
+    /// `address`, which sends its requests to `inbox`.
+    pub fn opened(hash: &str, address: Box<dyn Address>, inbox: Inbox) -> Self {
+        let pages: Vec<Loaded> = content::pages().map(Loaded::new).collect();
+        let route = Route::parse_or_first(hash);
+        let visit = Visit {
+            row: row_of(&pages, &route),
+            route: route.clone(),
+        };
+        address.record(0, &route, Recorded::Current);
+        address.title(pages[route.page].page.title);
+        inbox.borrow_mut().push(Request::Show(visit.clone()));
         Self {
-            pages: content::pages().map(Loaded::new).collect(),
-            current: 0,
+            pages,
+            route,
+            history: History::new(visit),
+            address,
+            inbox,
             sections: vec![Shown::Open; content::SECTIONS.len()],
             menu: Shown::Closed,
             search: None,
+            focus: None,
         }
+    }
+
+    /// The route shown.
+    pub fn route(&self) -> &Route {
+        &self.route
     }
 
     fn open_search(&mut self) {
@@ -213,7 +255,7 @@ impl State {
 
     /// The page shown.
     pub fn page(&self) -> &'static Page {
-        self.pages[self.current].page
+        self.pages[self.route.page].page
     }
 
     /// The page whose slug is `slug`, by its index in outline order.
@@ -223,39 +265,129 @@ impl State {
             .position(|loaded| loaded.page.slug == slug)
     }
 
-    /// Shows the page `index` from the row `block`, and closes the menu.
-    fn open(&mut self, nav: &Nav, index: usize, block: usize) {
-        self.current = index;
+    /// Goes to `route`, its heading at the top.
+    pub(crate) fn navigate(&mut self, nav: &Nav, route: Route) {
+        let row = row_of(&self.pages, &route);
+        self.go(nav, route, row);
+    }
+
+    /// Goes to `route` with the row `row` at the top: a new entry of the
+    /// history, unless it is the route shown.
+    fn go(&mut self, nav: &Nav, route: Route, row: usize) {
+        self.note(nav);
+        let visit = Visit { route, row };
+        if visit.route == self.route {
+            self.history.note(row);
+        } else {
+            let index = self.history.push(visit.clone());
+            self.address.record(index, &visit.route, Recorded::New);
+        }
+        self.show(nav, &visit);
+    }
+
+    /// Notes the row the reader is at, for a return to it.
+    fn note(&mut self, nav: &Nav) {
+        if let Some(row) = nav.shell.first_visible_row(nav.lists[self.route.page]) {
+            self.history.note(row);
+        }
+    }
+
+    /// Shows `visit`, and closes the menu. The focus moves to a new page
+    /// from the page it leaves, whose controls are gone.
+    fn show(&mut self, nav: &Nav, visit: &Visit) {
+        let page = visit.route.page;
+        if page != self.route.page && nav.shell.focus_within(nav.lists[self.route.page]) {
+            self.focus = Some(page);
+        }
+        self.route = visit.route.clone();
         self.menu = Shown::Closed;
+        self.address.title(self.pages[page].page.title);
         nav.shell
-            .scroll_to_row(nav.lists[index], block, Some(Align::Min));
+            .scroll_to_row(nav.lists[page], visit.row, Some(Align::Min));
+    }
+
+    fn step(&mut self, nav: &Nav, step: Step) {
+        if self.address.step(step) == Stepping::Here {
+            self.note(nav);
+            if let Some(visit) = self.history.step(step).cloned() {
+                self.show(nav, &visit);
+            }
+        }
+    }
+
+    /// The browser has gone to its entry `index` at `hash`.
+    fn popped(&mut self, nav: &Nav, index: Option<usize>, hash: &str) {
+        let route = Route::parse_or_first(hash);
+        self.note(nav);
+        let known = index.and_then(|index| self.history.arrive(index, &route).cloned());
+        let visit = known.unwrap_or_else(|| Visit {
+            row: row_of(&self.pages, &route),
+            route,
+        });
+        if index.is_none() {
+            let index = self.history.push(visit.clone());
+            self.address.record(index, &visit.route, Recorded::Current);
+        }
+        self.show(nav, &visit);
+    }
+
+    /// Acts on the requests made since the last frame.
+    fn receive(&mut self, nav: &Nav) {
+        let requests = std::mem::take(&mut *self.inbox.borrow_mut());
+        for request in requests {
+            match request {
+                Request::Show(visit) => self.show(nav, &visit),
+                Request::Step(step) => self.step(nav, step),
+                Request::Popped { index, hash } => self.popped(nav, index, &hash),
+            }
+        }
+    }
+
+    fn request(&mut self, shell: &Shell, request: Request) {
+        self.inbox.borrow_mut().push(request);
+        shell.ctx().request_repaint();
     }
 
     /// Follows a link of the page shown: `#anchor`, `page.md`,
-    /// `../section/page.md#anchor`. A link to no page or heading the site
-    /// has is ignored.
-    fn follow(&mut self, nav: &Nav, href: &str) {
+    /// `../section/page.md#anchor`, or a route, `#/section/page#anchor`. A
+    /// link to no page or heading the site has is ignored.
+    pub(crate) fn follow(&mut self, nav: &Nav, href: &str) {
+        if let Some(route) = self.link(href) {
+            self.navigate(nav, route);
+        }
+    }
+
+    /// The route a link of the page shown goes to.
+    pub(crate) fn link(&self, href: &str) -> Option<Route> {
+        if href.starts_with("#/") {
+            return Route::parse(href);
+        }
         let (path, anchor) = match href.split_once('#') {
             Some((path, anchor)) => (path, Some(anchor)),
             None => (href, None),
         };
-        let target = if path.is_empty() {
-            Some(self.current)
+        let page = if path.is_empty() {
+            self.route.page
         } else {
-            resolve(self.page().slug, path).and_then(|slug| self.index_of(&slug))
+            resolve(self.page().slug, path).and_then(|slug| self.index_of(&slug))?
         };
-        let Some(target) = target else {
-            return;
-        };
-        let block = match anchor {
-            Some(anchor) => match self.pages[target].block_of(anchor) {
-                Some(block) => block,
-                None => return,
-            },
-            None => 0,
-        };
-        self.open(nav, target, block);
+        match anchor {
+            Some(anchor) => {
+                self.pages[page].block_of(anchor)?;
+                Some(Route::heading(page, anchor))
+            }
+            None => Some(Route::page(page)),
+        }
     }
+}
+
+/// The row of `route`'s heading, the top for none or one its page lacks.
+fn row_of(pages: &[Loaded], route: &Route) -> usize {
+    route
+        .anchor
+        .as_deref()
+        .and_then(|anchor| pages[route.page].block_of(anchor))
+        .unwrap_or(0)
 }
 
 /// The slug a link `path` from the page `from` names: relative to `from`'s
@@ -278,7 +410,7 @@ fn resolve(from: &str, path: &str) -> Option<String> {
 
 /// What a handler needs to scroll a page: the shell, and each page's list.
 #[derive(Clone)]
-struct Nav {
+pub(crate) struct Nav {
     shell: Shell,
     lists: Rc<[Id]>,
 }
@@ -295,13 +427,37 @@ const SEARCH: Chord = Chord::new(Modifiers::COMMAND, Key::K).expect("not reserve
 /// canvas's text.
 const FIND: Chord = Chord::new(Modifiers::COMMAND, Key::F).expect("not reserved");
 
+/// Back and forward as browsers take them: Alt+Left and Right on Windows
+/// and Linux, Cmd+[ and ] on macOS.
+const BACK: Chord = Chord::new(Modifiers::ALT, Key::ArrowLeft).expect("not reserved");
+const BACK_MAC: Chord = Chord::new(Modifiers::COMMAND, Key::OpenBracket).expect("not reserved");
+const FORWARD: Chord = Chord::new(Modifiers::ALT, Key::ArrowRight).expect("not reserved");
+const FORWARD_MAC: Chord = Chord::new(Modifiers::COMMAND, Key::CloseBracket).expect("not reserved");
+
 fn commands() -> Commands<State> {
-    Commands::new().add(
-        Part::Search,
-        Command::new("Search documentation...", State::open_search)
-            .shortcut(SEARCH)
-            .alternate_shortcut(FIND),
-    )
+    Commands::new()
+        .add(
+            Part::Search,
+            Command::new("Search documentation...", State::open_search)
+                .shortcut(SEARCH)
+                .alternate_shortcut(FIND),
+        )
+        .add(
+            Part::Back,
+            Command::with_shell("Back", |state: &mut State, shell| {
+                state.request(shell, Request::Step(Step::Back));
+            })
+            .shortcut(BACK)
+            .alternate_shortcut(BACK_MAC),
+        )
+        .add(
+            Part::Forward,
+            Command::with_shell("Forward", |state: &mut State, shell| {
+                state.request(shell, Request::Step(Step::Forward));
+            })
+            .shortcut(FORWARD)
+            .alternate_shortcut(FORWARD_MAC),
+        )
 }
 
 /// The search dialog's own: its shortcuts close it again, as shadcn's
@@ -327,7 +483,24 @@ fn site<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, columns: Columns) 
     b.div(
         tw().flex().flex_col().size_full().bg(tokens.background),
         |b| {
-            bar(b, state, columns);
+            bar(b, state, columns).draw({
+                let nav = nav.clone();
+                move |state: &mut State, ui| {
+                    let (back, forward) = ui.input(|input| {
+                        (
+                            input.pointer.button_released(PointerButton::Extra1),
+                            input.pointer.button_released(PointerButton::Extra2),
+                        )
+                    });
+                    if back {
+                        state.step(&nav, Step::Back);
+                    }
+                    if forward {
+                        state.step(&nav, Step::Forward);
+                    }
+                    state.receive(&nav);
+                }
+            });
             b.div(tw().flex().flex_row().grow().min_h_0(), |b| {
                 let menu = columns == Columns::One && state.menu == Shown::Open;
                 if columns != Columns::One || menu {
@@ -352,7 +525,13 @@ fn site<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, columns: Columns) 
 ///   [Menu] <span class="font-semibold">eggshell</span> <div class="grow"></div> [Search] [System|Light|Dark]
 /// </header>
 /// ```
-fn bar(b: &mut Builder<'_, '_, State>, state: &State, columns: Columns) {
+/// The mouse's back and forward buttons, and the requests made outside a
+/// frame, are taken as the bar draws.
+fn bar<'s, 'f>(
+    b: &'s mut Builder<'_, 'f, State>,
+    state: &State,
+    columns: Columns,
+) -> NodeHandle<'s, 'f, State> {
     let tokens = common::tokens(b.ctx());
     let look = tw()
         .flex()
@@ -389,7 +568,7 @@ fn bar(b: &mut Builder<'_, '_, State>, state: &State, columns: Columns) {
         if columns != Columns::One {
             common::theme_toggle(b, Part::Theme);
         }
-    });
+    })
 }
 
 /// shadcn's docs search trigger, which says "Search documentation..."
@@ -500,7 +679,7 @@ fn pages(items: &mut Items<State>, nav: &Nav, muted: Color32) {
                 items
                     .item(at, page.title)
                     .content(page_row(page.title, muted))
-                    .on_pick(move |state: &mut State| state.open(&nav, at, 0));
+                    .on_pick(move |state: &mut State| state.navigate(&nav, Route::page(at)));
             }
         });
     }
@@ -516,10 +695,14 @@ fn results(items: &mut Items<State>, nav: &Nav, found: &Found) {
                 let nav = nav.clone();
                 let block = entry.block;
                 let text = shown(entry, &found.query);
+                let route = match entry.anchor {
+                    "" => Route::page(page),
+                    anchor => Route::heading(page, anchor),
+                };
                 items
                     .item((entry.kind, block, entry.anchor), entry.text)
                     .content(one_line(&text))
-                    .on_pick(move |state: &mut State| state.open(&nav, page, block));
+                    .on_pick(move |state: &mut State| state.go(&nav, route.clone(), block));
             }
         });
     }
@@ -603,8 +786,10 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
         .py(1.0)
         .rounded()
         .text_size(14.0, 20.0)
-        .sense_click();
-    let look = if state.current == index {
+        .sense_click()
+        .cursor_pointer();
+    let shown = state.route.page == index;
+    let look = if shown {
         look.bg(tokens.primary)
             .text(tokens.primary_foreground)
             .font_medium()
@@ -613,8 +798,14 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
             .hover(|p| p.bg(tokens.accent).text(tokens.foreground))
     };
     let nav = nav.clone();
-    b.span(Part::Entry(index), look, title.to_owned())
-        .on_click(move |state: &mut State| state.open(&nav, index, 0));
+    let entry = b
+        .span(Part::Entry(index), look, title.to_owned())
+        .link(Route::page(index).href())
+        .named(title)
+        .on_click(move |state: &mut State| state.navigate(&nav, Route::page(index)));
+    if shown {
+        entry.current(Current::Page);
+    }
 }
 
 /// ```html
@@ -623,15 +814,17 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
 /// </main>
 /// ```
 fn page<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns: Columns) {
-    let loaded = &state.pages[state.current];
+    let shown = state.route.page;
+    let loaded = &state.pages[shown];
     let last = loaded.rows.len().saturating_sub(1);
     let padding = columns.page_padding();
     let nav = nav.clone();
     b.virtual_list(
-        Part::Page(state.current),
+        Part::Page(shown),
         tw().grow().h_full().min_w_0(),
         &loaded.rows,
     )
+    .named(loaded.page.title)
     .estimate_px(48.0)
     .items(move |s, block| {
         let mut row = tw().flex().flex_row().justify_center().w_full().px(padding);
@@ -650,6 +843,12 @@ fn page<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns
                     .block(block);
             });
         });
+    })
+    .draw(move |state: &mut State, ui| {
+        if state.focus == Some(shown) {
+            state.focus = None;
+            ui.node_response().request_focus();
+        }
     });
 }
 
@@ -664,8 +863,9 @@ fn column() -> Tw {
 /// ```
 fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
     let tokens = common::tokens(b.ctx());
-    let loaded = &state.pages[state.current];
-    let list = nav.lists[state.current];
+    let page = state.route.page;
+    let loaded = &state.pages[page];
+    let list = nav.lists[page];
     let current = loaded.current_entry(nav.shell.first_visible_row(list));
     b.scroll(
         Part::Contents,
@@ -679,7 +879,7 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                 "On this page",
             );
             for (at, heading) in loaded.contents.iter().enumerate() {
-                let mut look = tw().text_size(14.0, 20.0).sense_click();
+                let mut look = tw().text_size(14.0, 20.0).sense_click().cursor_pointer();
                 if heading.level == Level::H3 {
                     look = look.pl(4.0);
                 }
@@ -689,12 +889,20 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     look.text(tokens.muted_foreground)
                         .hover(|p| p.text(tokens.foreground))
                 };
-                let shell = nav.shell.clone();
+                let nav = nav.clone();
                 let block = heading.block;
-                b.span(Part::Heading(at), look, heading.text.clone())
-                    .on_click(move |_: &mut State| {
-                        shell.scroll_to_row(list, block, Some(Align::Min));
-                    });
+                let route = Route {
+                    page,
+                    anchor: heading.anchor.clone(),
+                };
+                let entry = b
+                    .span(Part::Heading(at), look, heading.text.clone())
+                    .link(route.href())
+                    .named(heading.text.clone())
+                    .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
+                if at == current {
+                    entry.current(Current::Item);
+                }
             }
         });
     });
@@ -703,23 +911,27 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
 #[cfg(test)]
 impl State {
     pub(crate) fn current_index(&self) -> usize {
-        self.current
+        self.route.page
+    }
+
+    pub(crate) fn history(&self) -> &History {
+        &self.history
     }
 
     pub(crate) fn contents_len(&self) -> usize {
-        self.pages[self.current].contents.len()
+        self.pages[self.route.page].contents.len()
     }
 
     pub(crate) fn contents_block(&self, entry: usize) -> usize {
-        self.pages[self.current].contents[entry].block
+        self.pages[self.route.page].contents[entry].block
     }
 
     pub(crate) fn current_entry(&self, first: Option<usize>) -> usize {
-        self.pages[self.current].current_entry(first)
+        self.pages[self.route.page].current_entry(first)
     }
 
     pub(crate) fn block_of(&self, anchor: &str) -> usize {
-        self.pages[self.current]
+        self.pages[self.route.page]
             .block_of(anchor)
             .expect("a heading of the page")
     }
@@ -779,6 +991,7 @@ mod tests {
                 .map(|block| Entry {
                     text: String::new(),
                     level: Level::H2,
+                    anchor: None,
                     block,
                 })
                 .collect(),
