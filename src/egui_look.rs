@@ -45,6 +45,7 @@ impl Style {
         let t = &self.tokens;
         let v = &mut style.visuals;
         v.dark_mode = theme == Theme::Dark;
+        v.text_options.color_transfer_function = t.text_coverage;
         v.override_text_color = None;
         v.widgets.noninteractive = t.widget(
             t.background,
