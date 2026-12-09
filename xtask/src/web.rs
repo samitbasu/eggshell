@@ -19,6 +19,9 @@ use crate::process;
 use crate::steps::{Profile, Step, WASM_TARGET};
 
 const CANVAS_ID: &str = "eggshell_canvas";
+/// The files `wasm-bindgen` writes: the glue the page imports, and the wasm.
+pub const JS_FILE: &str = "app.js";
+pub const WASM_FILE: &str = "app_bg.wasm";
 
 pub struct Plan {
     pub example: String,
@@ -61,7 +64,7 @@ pub fn locked_wasm_bindgen_version(lock: &str) -> Option<String> {
     None
 }
 
-fn ensure_wasm_bindgen(root: &Path) -> Result<()> {
+pub fn ensure_wasm_bindgen(root: &Path) -> Result<()> {
     let lock = fs::read_to_string(root.join("Cargo.lock")).context("reading Cargo.lock")?;
     let wanted = locked_wasm_bindgen_version(&lock)
         .context("Cargo.lock does not pin `wasm-bindgen`; build the example for wasm32 first")?;
@@ -93,6 +96,17 @@ fn build(plan: &Plan, out_dir: &Path) -> Result<()> {
         .join(format!("{}.wasm", plan.example));
     let _ = fs::remove_dir_all(out_dir);
     fs::create_dir_all(out_dir)?;
+    bindgen(&wasm, out_dir)?;
+    fs::write(
+        out_dir.join("index.html"),
+        index_html(&format!("eggshell: {}", plan.example)),
+    )?;
+    Ok(())
+}
+
+/// Runs the `wasm-bindgen` CLI on `wasm`, for the web, into `out_dir`:
+/// [`JS_FILE`] and [`WASM_FILE`].
+pub fn bindgen(wasm: &Path, out_dir: &Path) -> Result<()> {
     let bindgen_args: Vec<String> = [
         "--target".as_ref(),
         "web".as_ref(),
@@ -111,18 +125,19 @@ fn build(plan: &Plan, out_dir: &Path) -> Result<()> {
     if !status.success() {
         bail!("wasm-bindgen failed ({status})");
     }
-    fs::write(out_dir.join("index.html"), index_html(&plan.example))?;
     Ok(())
 }
 
-pub fn index_html(example: &str) -> String {
+/// The page that loads [`JS_FILE`] beside it onto the canvas the examples
+/// look for.
+pub fn index_html(title: &str) -> String {
     format!(
         r#"<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>eggshell: {example}</title>
+<title>{title}</title>
 <style>
 html, body {{ margin: 0; height: 100%; }}
 canvas {{ display: block; width: 100%; height: 100%; }}
@@ -131,7 +146,7 @@ canvas {{ display: block; width: 100%; height: 100%; }}
 <body>
 <canvas id="{CANVAS_ID}"></canvas>
 <script type="module">
-import init from "./app.js";
+import init from "./{JS_FILE}";
 await init();
 </script>
 </body>

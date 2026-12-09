@@ -11,7 +11,9 @@
 //!
 //! The bubble copies the text egui reports as the settled selection
 //! (`OutputCommand::TextSelectionSettled`), read in the plugin's
-//! `output_hook`: egui keeps the selection of selectable text to itself.
+//! `output_hook`, of a text field and of selectable text alike. A press on
+//! it leaves the selection, as one on the text menu does
+//! ([`crate::text_select::chrome_shown`]).
 
 use core::time::Duration;
 use std::sync::Arc;
@@ -344,9 +346,7 @@ fn dismissed(ctx: &Context, bubble: Option<Rect>) -> bool {
 /// Clears the selection in selectable text. A press on other selectable text
 /// keeps egui's, as a click there could begin a drag that extends it.
 fn clear_text_selection(ctx: &Context) {
-    ctx.plugin::<egui::text_selection::LabelSelectionState>()
-        .lock()
-        .clear_selection();
+    crate::text_select::clear(ctx);
 }
 
 /// Takes the next step of replaying a held finger, around the pass's own
@@ -468,6 +468,7 @@ pub(crate) fn show(ctx: &Context) {
         return;
     };
     let bubble = show_bubble(ctx, &look, selection.rows);
+    crate::text_select::chrome_shown(ctx);
     if bubble.clicked {
         ctx.copy_text(copy);
         set_hold(ctx, None);

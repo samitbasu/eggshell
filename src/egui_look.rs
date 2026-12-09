@@ -78,7 +78,7 @@ impl Style {
         );
         v.handle_shape = HandleShape::Circle;
         v.slider_trailing_fill = true;
-        v.selection.bg_fill = t.primary.gamma_multiply(0.3);
+        v.selection.bg_fill = crate::contract::Selection::browser().focused.fill;
         v.selection.stroke = Stroke::new(1.0, t.foreground);
         v.hyperlink_color = t.primary;
         v.faint_bg_color = t.muted;

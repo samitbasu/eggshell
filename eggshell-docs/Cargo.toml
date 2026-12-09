@@ -13,6 +13,11 @@ eggshell-examples = { path = "../eggshell-examples" }
 egui = "0.37"
 eframe = "0.37"
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+log = "0.4"
+wasm-bindgen = "0.2.126"
+web-sys = { version = "0.3.103", features = ["History", "Location", "PopStateEvent", "Window", "Document"] }
+
 [build-dependencies]
 # The library's Markdown parser, so that the search index has the anchors
 # and the blocks the site shows.

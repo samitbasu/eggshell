@@ -1320,6 +1320,9 @@ impl<'f, A> ListRun<'f, A> {
         let built = self
             .plan
             .with_state(|state| std::mem::take(&mut state.built));
+        if crate::text_select::copying(b.ctx()) {
+            return self.copied_rows(b, &built, range);
+        }
         if built.is_empty() {
             return Vec::new();
         }
@@ -1335,6 +1338,7 @@ impl<'f, A> ListRun<'f, A> {
                         .iter()
                         .any(|&overlay| stack.index_of(overlay).is_some())
                     || row.inside.iter().any(|id| anchors.contains(id))
+                    || crate::text_select::ends_held(b.ctx(), row.id) > 0
             })
             .filter_map(|row| self.find(row.key, row.at))
             .filter(|at| !range.contains(at))
@@ -1351,6 +1355,34 @@ impl<'f, A> ListRun<'f, A> {
         pinned.sort_unstable();
         pinned.dedup();
         pinned
+    }
+
+    /// The rows a pass that copies the selection builds beyond `range`: those
+    /// between the two rows that hold its ends, or every row while the list
+    /// holds fewer than both, as the selection may run through it.
+    fn copied_rows(
+        &self,
+        b: &Builder<'_, 'f, A>,
+        built: &[BuiltRow],
+        range: &Range<usize>,
+    ) -> Vec<usize> {
+        let ends: Vec<(usize, usize)> = built
+            .iter()
+            .filter_map(|row| {
+                let held = crate::text_select::ends_held(b.ctx(), row.id);
+                (held > 0)
+                    .then(|| self.find(row.key, row.at))
+                    .flatten()
+                    .map(|at| (at, held))
+            })
+            .collect();
+        let held: usize = ends.iter().map(|&(_, held)| held).sum();
+        let rows = ends.iter().map(|&(at, _)| at);
+        let span = match (rows.clone().min(), rows.max()) {
+            (Some(first), Some(last)) if held >= 2 => first..last + 1,
+            _ => 0..self.rows.len(),
+        };
+        span.filter(|at| !range.contains(at)).collect()
     }
 
     /// Builds the rows `view` shows, the overscan and the pinned rows, into

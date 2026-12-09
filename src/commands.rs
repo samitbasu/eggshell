@@ -840,6 +840,12 @@ impl Press {
     }
 }
 
+/// Takes the presses of `chord` from the frame, matching its modifiers
+/// exactly, and says whether there were any.
+pub(crate) fn take(ctx: &Context, chord: KeyboardShortcut) -> bool {
+    consume(ctx, chord).is_some()
+}
+
 /// Takes the presses of `shortcut` from the frame, matching its modifiers
 /// exactly. Cut, copy and paste are presses of `Cmd+X`, `Cmd+C` and `Cmd+V`
 /// here, since egui's backends send those chords as events of their own and

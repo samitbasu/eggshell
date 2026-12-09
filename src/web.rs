@@ -9,8 +9,8 @@
 //! command claims (`Cmd+G`, find next) runs as well as the command.
 //! `prevent_claimed_chords` (wasm32 only) listens to the canvas's key
 //! presses alongside eframe and prevents the browser's default for every
-//! chord an enabled command claims, read from a [`ClaimedChords`] that each
-//! pass refreshes.
+//! chord an enabled command claims, and for Cmd+A while it selects the
+//! page's text, read from a [`ClaimedChords`] that each pass refreshes.
 //!
 //! An app installs it where it makes its app, with the canvas it gave the
 //! runner:
@@ -278,6 +278,26 @@ impl PageFocus {
             Self::Unfocused => false,
         }
     }
+}
+
+/// Repaints when the page gains or loses the window's focus, so that
+/// selected text turns grey, as a browser's does, when the user goes to
+/// another window. eframe repaints only when its canvas loses the page's
+/// focus, which a window switch leaves alone.
+#[cfg(target_arch = "wasm32")]
+pub fn repaint_on_window_focus(ctx: &Context) -> Result<(), wasm_bindgen::JsValue> {
+    use wasm_bindgen::JsCast as _;
+    use wasm_bindgen::closure::Closure;
+
+    let window = web_sys::window().ok_or_else(|| wasm_bindgen::JsValue::from_str("no window"))?;
+    let ctx = ctx.clone();
+    let repaint = Closure::<dyn Fn()>::new(move || ctx.request_repaint());
+    for event in ["focus", "blur"] {
+        window.add_event_listener_with_callback(event, repaint.as_ref().unchecked_ref())?;
+    }
+    // The listeners are the page's for good: dropping the closure would detach them.
+    repaint.forget();
+    Ok(())
 }
 
 /// TODO(prose): eframe's `WebOptions::should_prevent_default`: prevents the
