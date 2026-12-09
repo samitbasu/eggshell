@@ -431,7 +431,8 @@ pub(crate) struct Underline {
 /// Where an underline sits.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum UnderlineAt {
-    /// Where the text's font puts it.
+    /// Where the text's font puts it: [`AUTO_OFFSET`] below the baseline,
+    /// as CSS's `text-underline-offset: auto` reads it from the font.
     Auto,
     /// Its top this many points below the baseline, CSS's
     /// `text-underline-offset`, as thick as [`Auto`](Self::Auto)'s.
@@ -447,6 +448,10 @@ impl From<Stroke> for Underline {
     }
 }
 
+/// The bundled Geist's `post` table's underline position: its top 0.1em
+/// below the baseline.
+const AUTO_OFFSET: f32 = 0.1;
+
 /// An underline's thickness for text of `size`: the bundled Geist's
 /// `post` table's 0.05em, rounded to whole pixels and at least one, as a
 /// browser draws it.
@@ -457,10 +462,8 @@ fn underline_thickness(size: f32, pixels_per_point: f32) -> f32 {
 
 /// The underlines of `galley`, which was laid out without them, its
 /// sections underlined by `underlines`, at `pixels_per_point`: one line per
-/// run. [`UnderlineAt::Auto`] puts it along the foot of the run's font box,
-/// where egui draws an underline when the line is no taller than the font.
-/// egui's own sits at the foot of the line box, which leading lowers
-/// towards the next line.
+/// run, placed from the run's baseline. egui's own sits at the foot of the
+/// line box, which leading lowers towards the next line.
 pub(crate) fn underlines(
     galley: &Galley,
     underlines: &[Underline],
@@ -481,22 +484,21 @@ pub(crate) fn underlines(
         else {
             continue;
         };
-        let (y, stroke) = match underline.at {
-            UnderlineAt::Auto => (anchor.y + run.ink.bottom(), underline.stroke),
-            UnderlineAt::Below(offset) => {
-                let size = job
-                    .sections
-                    .get(run.span)
-                    .map_or(0.0, |section| section.format.font_id.size);
-                let thickness = underline_thickness(size, pixels_per_point);
-                let top = ((anchor.y + run.baseline + offset) * pixels_per_point).round()
-                    / pixels_per_point;
-                (
-                    top + thickness / 2.0,
-                    Stroke::new(thickness, underline.stroke.color),
-                )
-            }
+        let size = job
+            .sections
+            .get(run.span)
+            .map_or(0.0, |section| section.format.font_id.size);
+        let offset = match underline.at {
+            UnderlineAt::Auto => AUTO_OFFSET * size,
+            UnderlineAt::Below(offset) => offset,
         };
+        let thickness = underline_thickness(size, pixels_per_point);
+        let top =
+            ((anchor.y + run.baseline + offset) * pixels_per_point).round() / pixels_per_point;
+        let (y, stroke) = (
+            top + thickness / 2.0,
+            Stroke::new(thickness, underline.stroke.color),
+        );
         let (left, right) = (anchor.x + run.ink.left(), anchor.x + run.ink.right());
         match lines.last_mut() {
             Some(([_, end], last))
