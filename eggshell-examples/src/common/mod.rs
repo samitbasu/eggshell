@@ -15,6 +15,7 @@ use std::sync::Arc;
 use eggshell_ui::contract::{Themed, Variant};
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::owned::{menu, segmented::Cell};
+use eggshell_ui::refine::Refinements;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::Key as SheetKey;
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens};
@@ -55,15 +56,19 @@ pub fn tokens(ctx: &Context) -> Tokens {
     style(ctx).get(ctx.theme()).tokens.clone()
 }
 
-/// The shadcn style and palette the examples are drawn in, kept in the
-/// context so that [`style_select`] can change the style while they run. Stored
-/// as a tuple of the preset crate's types so that every copy of this module
-/// (each example includes it) shares one entry.
-#[derive(Clone, Copy)]
+/// The shadcn style, palette and refinements the examples are drawn in, kept
+/// in the context so that [`style_select`] can change the style while they
+/// run. Stored as a tuple of the preset crate's types so that every copy of
+/// this module (each example includes it) shares one entry.
+#[derive(Clone)]
 struct Chosen {
     style: ShadcnStyle,
     palette: Palette,
+    refinements: Refinements,
 }
+
+/// What [`Chosen`] is kept as.
+type ChosenTuple = (ShadcnStyle, Palette, Refinements);
 
 /// The style the examples open in.
 const INITIAL_STYLE: ShadcnStyle = ShadcnStyle::Vega;
@@ -73,6 +78,7 @@ impl Default for Chosen {
         Self {
             style: INITIAL_STYLE,
             palette: Palette::default(),
+            refinements: Refinements::NONE,
         }
     }
 }
@@ -82,13 +88,24 @@ fn chosen_id() -> egui::Id {
 }
 
 fn chosen(ctx: &Context) -> Chosen {
-    ctx.data(|data| data.get_temp::<(ShadcnStyle, Palette)>(chosen_id()))
-        .map(|(style, palette)| Chosen { style, palette })
+    ctx.data(|data| data.get_temp::<ChosenTuple>(chosen_id()))
+        .map(|(style, palette, refinements)| Chosen {
+            style,
+            palette,
+            refinements,
+        })
         .unwrap_or_default()
 }
 
-fn choose(ctx: &Context, Chosen { style, palette }: Chosen) {
-    ctx.data_mut(|data| data.insert_temp(chosen_id(), (style, palette)));
+fn choose(ctx: &Context, chosen: Chosen) {
+    let Chosen {
+        style,
+        palette,
+        refinements,
+    } = chosen;
+    ctx.data_mut(|data| {
+        data.insert_temp::<ChosenTuple>(chosen_id(), (style, palette, refinements))
+    });
     sync(ctx);
 }
 
@@ -139,25 +156,41 @@ pub fn style_of(ctx: &Context) -> ShadcnStyle {
 
 /// The preset in its default style and palette.
 fn initial_style() -> Themed<Arc<eggshell_ui::Style>> {
-    let Chosen { style, palette } = Chosen::default();
-    Shadcn::themed(style, palette)
+    themed(&Chosen::default())
+}
+
+/// The preset `chosen` names, light and dark.
+fn themed(chosen: &Chosen) -> Themed<Arc<eggshell_ui::Style>> {
+    let half = |theme| {
+        Arc::new(
+            Shadcn::for_theme(theme, chosen.style)
+                .with_palette(chosen.palette)
+                .with_refinements(chosen.refinements.clone())
+                .style(),
+        )
+    };
+    Themed {
+        light: half(Theme::Light),
+        dark: half(Theme::Dark),
+    }
 }
 
 /// The style the examples' layouts build with: the preset in the chosen style
 /// and palette. The same style is handed back until the choice changes, so a
 /// layout given it every frame keeps its look without rebuilding it.
 pub fn style(ctx: &Context) -> Themed<Arc<eggshell_ui::Style>> {
-    type Kept = ((ShadcnStyle, Palette), Themed<Arc<eggshell_ui::Style>>);
-    let Chosen { style, palette } = chosen(ctx);
+    type Kept = (ChosenTuple, Themed<Arc<eggshell_ui::Style>>);
+    let chosen = chosen(ctx);
+    let key = (chosen.style, chosen.palette, chosen.refinements.clone());
     let id = egui::Id::NULL.with("examples-style");
-    if let Some((key, themed)) = ctx.data(|data| data.get_temp::<Kept>(id))
-        && key == (style, palette)
+    if let Some((kept, styled)) = ctx.data(|data| data.get_temp::<Kept>(id))
+        && kept == key
     {
-        return themed;
+        return styled;
     }
-    let themed = Shadcn::themed(style, palette);
-    ctx.data_mut(|data| data.insert_temp::<Kept>(id, ((style, palette), themed.clone())));
-    themed
+    let styled = themed(&chosen);
+    ctx.data_mut(|data| data.insert_temp::<Kept>(id, (key, styled.clone())));
+    styled
 }
 
 /// Draws the examples in `palette` from the next frame on.
@@ -166,6 +199,18 @@ pub fn use_palette(ctx: &Context, palette: Palette) {
         ctx,
         Chosen {
             palette,
+            ..chosen(ctx)
+        },
+    );
+}
+
+/// Draws the examples with `refinements` from the next frame on: an app-like
+/// example opts into eggshell's own look.
+pub fn use_refinements(ctx: &Context, refinements: Refinements) {
+    choose(
+        ctx,
+        Chosen {
+            refinements,
             ..chosen(ctx)
         },
     );

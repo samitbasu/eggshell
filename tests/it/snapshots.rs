@@ -987,6 +987,43 @@ fn chat_shell_in(
     );
 }
 
+#[test]
+fn chat_shell_splitter_hot_light() {
+    chat_shell_splitter_hot("chat_shell_splitter_hot_light", egui::Theme::Light);
+}
+
+#[test]
+fn chat_shell_splitter_hot_dark() {
+    chat_shell_splitter_hot("chat_shell_splitter_hot_dark", egui::Theme::Dark);
+}
+
+/// The chat shell with the pointer on the sidebar's splitter: the shell
+/// draws with `Refinements::eggshell()`, so the splitter shows its band
+/// and `primary` line.
+fn chat_shell_splitter_hot(name: &str, theme: egui::Theme) {
+    let base = chat_shell::theme::Theme::new(theme).base_text();
+    let mut harness = themed_harness(
+        ShadcnStyle::Vega,
+        Vec2::new(1200.0, 760.0),
+        (
+            chat_shell::state::App::default(),
+            chat_shell::view::view,
+            base,
+        ),
+        (theme, chat_shell::view::prepare),
+    );
+    let splitter = harness
+        .state()
+        .nodes
+        .iter()
+        .map(|(path, _)| path.clone())
+        .find(|path| path.ends_with("Splitter(Sidebar)"))
+        .expect("the sidebar's splitter");
+    support::hover_node(&mut harness, &splitter);
+    harness.run_steps(12);
+    harness.snapshot(name);
+}
+
 /// The chat shell in the light theme with the pointer over a recent session.
 #[test]
 fn chat_shell_light() {

@@ -164,17 +164,14 @@ fn drag_splitter_off_screen(d: &mut Driver<App>, dx: f32) {
     d.frames(3);
 }
 
-/// The splitter is shadcn's handle: a resize cursor under the pointer, and
-/// its line as it is at rest.
 #[test]
-fn the_splitter_shows_a_resize_cursor_and_keeps_its_line_under_the_pointer() {
+fn the_splitter_shows_a_resize_cursor_and_lights_its_line_under_the_pointer() {
     let mut d = driver();
     let splitter = rect(&d, Part::Splitter(Pane::Sidebar));
-    let line = color(&d, Tok::Line);
-    assert_eq!(
-        splitter_line::line_color(&d),
-        Some(line),
-        "precondition: at rest"
+    assert_ne!(
+        splitter_glow::line_color(&d),
+        Some(color(&d, Tok::Accent)),
+        "precondition: the line starts unlit"
     );
 
     d.hover(splitter.center());
@@ -183,13 +180,18 @@ fn the_splitter_shows_a_resize_cursor_and_keeps_its_line_under_the_pointer() {
         CursorIcon::ResizeColumn
     );
     d.frames(6);
-    assert_eq!(splitter_line::line_color(&d), Some(line));
+    assert_eq!(
+        splitter_glow::line_color(&d),
+        Some(color(&d, Tok::Accent)),
+        "lit once its transition has run"
+    );
 
     d.hover(Target::suffix(&path(Part::Centre)));
     assert_ne!(
         d.harness().output().platform_output.cursor_icon,
         CursorIcon::ResizeColumn
     );
+    assert_ne!(splitter_glow::line_color(&d), Some(color(&d, Tok::Accent)));
 }
 
 #[test]
@@ -1239,7 +1241,7 @@ mod folding {
     }
 }
 
-mod splitter_line {
+mod splitter_glow {
     use super::*;
 
     /// The colour of the line painted down the middle of the sidebar's
@@ -1258,6 +1260,27 @@ mod splitter_line {
                 }
                 _ => None,
             })
+    }
+
+    #[test]
+    fn hovering_a_splitter_fades_its_line_to_the_accent() {
+        let mut d = driver();
+        support::full_motion(d.ctx());
+        d.frames(4);
+        let (line, accent) = (color(&d, Tok::Line), color(&d, Tok::Accent));
+        assert_eq!(line_color(&d), Some(line), "precondition: at rest");
+        d.hover(Target::suffix(&path(Part::Splitter(Pane::Sidebar))));
+        let mid = line_color(&d).expect("the line is painted");
+        let between = |channel: fn(egui::Color32) -> u8| {
+            let (from, to, now) = (channel(line), channel(accent), channel(mid));
+            from.min(to) < now && now < from.max(to)
+        };
+        assert!(
+            between(|c| c.r()) || between(|c| c.g()) || between(|c| c.b()),
+            "mid-transition {mid:?} is between {line:?} and {accent:?}"
+        );
+        d.frames(6);
+        assert_eq!(line_color(&d), Some(accent));
     }
 }
 

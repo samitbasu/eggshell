@@ -30,7 +30,7 @@ pub enum Tok {
     InkMid,
     /// Placeholders and hints.
     InkDim,
-    /// The one accent: meter, send button, busy state.
+    /// The one accent: splitter, meter, send button, busy state.
     Accent,
     /// The accent under the pointer.
     AccentHover,
