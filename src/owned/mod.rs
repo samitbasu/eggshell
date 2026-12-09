@@ -133,7 +133,6 @@ pub mod toggle_group;
 pub mod tooltip;
 
 use crate::overlay_input::Blur;
-use crate::rule::k;
 use crate::widget::Enter;
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -147,15 +146,6 @@ pub(crate) fn input_frame(style: &Style, size: Size) -> Frame {
     let keys = input_keys(style.input.sizes.key_for(size), false);
     let classes = style.sheet.resolve(input::Part::Root, &keys, &style.tokens);
     Frame::of(&classes, style.tokens.spacing)
-}
-
-/// Writes the recorded exception of the tracks over a preset's look (#132):
-/// a slider's and a progress bar's track are the style's fill (the input
-/// token), not shadcn's `bg-muted`, which vanishes on a muted panel; the
-/// segmented control's is written with the tabs'.
-pub(crate) fn write_track_exceptions(sheet: &mut crate::sheet::Sheet) {
-    sheet.rule(slider::Part::Track, |t| t.bg(k::input));
-    sheet.rule(progress::Part::Root, |t| t.bg(k::input));
 }
 
 use crate::contract::{Colors, Focus, Look, Paint, Size, States, Style};

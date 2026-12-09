@@ -507,7 +507,11 @@ impl PendingRings {
 /// to a fan of triangles between the rect's corner and the arc.
 fn paint_shadow(painter: &Painter, shadow: egui::Shadow, border: Rect, paint: &BoxPaint) {
     let shape = shadow.as_shape(border, paint.radius);
-    if paint.background.is_some_and(|fill| fill.is_opaque()) {
+    // The painter fades each shape on its own, so a faded opaque box would
+    // let its shadow through; CSS fades the box and shadow as one.
+    let hides_shadow =
+        painter.opacity() >= 1.0 && paint.background.is_some_and(|fill| fill.is_opaque());
+    if hides_shadow {
         painter.add(shape);
         return;
     }
