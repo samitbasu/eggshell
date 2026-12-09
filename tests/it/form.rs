@@ -1,15 +1,11 @@
 //! The extras' form section and labelled rows (#370), through the real draw
 //! path and AccessKit, in the shadcn preset the rig applies; and the
-//! preset's invariant that a control's track is as visible on a section as
-//! on the page.
+//! preset's tracks, which are the generated sheets' fills.
 
 use eggshell_ui::contract::Size;
-use eggshell_ui::owned::form::CardPart;
-use eggshell_ui::owned::{Enablement, Mark, progress, segmented, slider, switch, tabs};
+use eggshell_ui::owned::{Enablement, progress, segmented, slider, tabs};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::{
-    BaseColor, ContrastRatio, Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens,
-};
+use eggshell_ui::theme::{BaseColor, Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Color32, Role, Theme, vec2};
 use egui_kittest::Harness;
@@ -116,14 +112,20 @@ fn the_section_and_each_row_are_groups_named_by_their_title_and_label() {
     );
 }
 
-/// The fill a track draws, over `surface`.
-fn over(surface: Color32, track: Color32) -> Color32 {
-    surface.blend(track)
+/// The track fill `style`'s generated sheet gives a slider: `bg-muted`, or
+/// Luma's and Rhea's `bg-input/90` and Sera's `bg-input/50`.
+fn generated_slider_track(style: ShadcnStyle, tokens: &Tokens) -> Color32 {
+    match style.name() {
+        "Luma" | "Rhea" => tokens.input.gamma_multiply(0.9),
+        "Sera" => tokens.input.gamma_multiply(0.5),
+        _ => tokens.muted,
+    }
 }
 
+/// The tracks are what the generated sheets give, on a section as on the
+/// page: tabs.tsx's and progress.tsx's `bg-muted`, and the slider's own.
 #[test]
-fn every_track_shows_on_a_section_at_least_as_well_as_on_the_page() {
-    let mut worse = Vec::new();
+fn every_track_is_the_generated_fill() {
     for theme in [Theme::Light, Theme::Dark] {
         for &look in ShadcnStyle::ALL {
             for base in BaseColor::ALL {
@@ -131,94 +133,36 @@ fn every_track_shows_on_a_section_at_least_as_well_as_on_the_page() {
                     let preset = Shadcn::for_theme(theme, look)
                         .with_palette(Palette::new().base(base).theme(colour));
                     let style = preset.style();
-                    let section = support::part_at(&style, CardPart::Root, &[])
-                        .paint_classes()
-                        .background
-                        .unwrap_or(Color32::TRANSPARENT);
-                    let page = preset.tokens.background;
-                    assert_ne!(
-                        section,
-                        Color32::TRANSPARENT,
-                        "precondition: the section has a fill"
+                    let tokens = &preset.tokens;
+                    let at = format!("{theme:?} {} {base:?} {colour:?}", look.name());
+                    let filled = |classes: eggshell_ui::Tw| classes.paint_classes().background;
+                    assert_eq!(
+                        filled(support::part_at(&style, slider::Part::Track, &[])),
+                        Some(generated_slider_track(look, tokens)),
+                        "{at}: slider"
                     );
-                    let filled = |classes: eggshell_ui::Tw, what: &str| {
-                        classes
-                            .paint_classes()
-                            .background
-                            .unwrap_or_else(|| panic!("{what} is filled"))
-                    };
-                    let same = |track: Color32| (track, track);
-                    let list = |backdrop| {
-                        filled(
-                            support::part_at(
-                                &style,
-                                tabs::Part::List,
-                                &tabs::Part::list_keys(
-                                    Size::DEFAULT,
-                                    segmented::Rows::One,
-                                    Enablement::Enabled,
-                                    backdrop,
-                                ),
+                    assert_eq!(
+                        filled(support::part_at(
+                            &style,
+                            tabs::Part::List,
+                            &tabs::Part::list_keys(
+                                Size::DEFAULT,
+                                segmented::Rows::One,
+                                Enablement::Enabled,
                             ),
-                            "a segmented control's track",
-                        )
-                    };
-                    let on_section = if section == page {
-                        tabs::Backdrop::Page
-                    } else {
-                        tabs::Backdrop::Panel
-                    };
-                    let tracks = [
-                        (
-                            "slider",
-                            same(filled(
-                                support::part_at(&style, slider::Part::Track, &[]),
-                                "a slider's track",
-                            )),
-                        ),
-                        ("segmented", (list(tabs::Backdrop::Page), list(on_section))),
-                        (
-                            "switch off",
-                            same(filled(
-                                support::part_at(
-                                    &style,
-                                    switch::Part::Root,
-                                    &switch::Part::keys(
-                                        Size::DEFAULT,
-                                        Mark::Off,
-                                        Enablement::Enabled,
-                                    ),
-                                ),
-                                "a switch's track",
-                            )),
-                        ),
-                        (
-                            "progress",
-                            same(filled(
-                                support::part_at(&style, progress::Part::Root, &[]),
-                                "a progress bar's track",
-                            )),
-                        ),
-                    ];
-                    for (name, (page_track, section_track)) in tracks {
-                        let on_page =
-                            f32::from(ContrastRatio::between(over(page, page_track), page));
-                        let on_section = f32::from(ContrastRatio::between(
-                            over(section, section_track),
-                            section,
-                        ));
-                        if on_section + 0.005 < on_page {
-                            worse.push(format!(
-                                "{theme:?} {} {base:?} {colour:?} {name}: {on_section:.2} on the section, {on_page:.2} on the page",
-                                look.name()
-                            ));
-                        }
-                    }
+                        )),
+                        Some(tokens.muted),
+                        "{at}: segmented"
+                    );
+                    assert_eq!(
+                        filled(support::part_at(&style, progress::Part::Root, &[])),
+                        Some(tokens.muted),
+                        "{at}: progress"
+                    );
                 }
             }
         }
     }
-    assert!(worse.is_empty(), "{worse:#?}");
 }
 
 #[allow(dead_code, reason = "the example's main is not run here")]

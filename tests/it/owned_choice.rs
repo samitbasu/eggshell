@@ -405,10 +405,11 @@ fn a_focused_switch_shows_the_styles_ring() {
     }
 }
 
-/// A segmented control on a `muted` panel keeps the recorded `input` track,
-/// where shadcn's `bg-muted` would vanish into the panel.
+/// A segmented control on a `muted` panel draws shadcn's `bg-muted` track,
+/// which fades into the panel; the panel gives its tracks another fill with
+/// one rule on its own classes.
 #[test]
-fn a_segmented_track_on_a_muted_panel_is_the_input_fill() {
+fn a_muted_panel_gives_its_segmented_tracks_the_input_fill() {
     for theme in [Theme::Light, Theme::Dark] {
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let mut d = support::driver(
@@ -416,11 +417,20 @@ fn a_segmented_track_on_a_muted_panel_is_the_input_fill() {
             TextStyle::new(tokens.text_role(), tokens.foreground),
             App::default(),
             |b: &mut Builder<'_, '_, App>, app: &App| {
-                let muted = b.style().tokens.muted;
+                let (muted, input) = (b.style().tokens.muted, b.style().tokens.input);
                 b.div(tw().bg(muted).p(4.0), |b| {
                     b.segmented("seg", app.segment, SEGMENTS)
                         .on_change(|app: &mut App, unit| app.segment = unit);
                 });
+                b.div(
+                    tw().bg(muted)
+                        .p(4.0)
+                        .descendants(eggshell_ui::Match::slot("tabs-list"), |t| t.bg(input)),
+                    |b| {
+                        b.segmented("ruled", app.segment, SEGMENTS)
+                            .on_change(|app: &mut App, unit| app.segment = unit);
+                    },
+                );
             },
         )
         .build();
@@ -429,7 +439,13 @@ fn a_segmented_track_on_a_muted_panel_is_the_input_fill() {
         let tokens = style(theme).tokens.clone();
         assert_ne!(tokens.input, tokens.muted, "precondition");
         let track = d.rect(Target::suffix("/\"seg\""));
-        assert_eq!(box_at(&d, track).fill, tokens.input, "{theme:?}");
+        assert_eq!(box_at(&d, track).fill, tokens.muted, "{theme:?}: generated");
+        let ruled = d.rect(Target::suffix("/\"ruled\""));
+        assert_eq!(
+            box_at(&d, ruled).fill,
+            tokens.input,
+            "{theme:?}: the panel's rule"
+        );
     }
 }
 
