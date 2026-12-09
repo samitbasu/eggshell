@@ -194,10 +194,10 @@ fn opening_runs_from_nothing_to_the_content_along_the_curve() {
         "200 ms of 10 ms frames: {arrived}"
     );
     let halfway = run[arrived / 2];
-    let expected = FILL * f32::from(Easing::Out.ease(Progress::new(0.5)));
+    let expected = FILL * f32::from(Easing::Accordion.ease(Progress::new(0.5)));
     assert!(
         (halfway - expected).abs() < 12.0,
-        "ease-out is ahead at half time: {halfway} against {expected}: {run:?}"
+        "CSS ease-out is ahead at half time: {halfway} against {expected}: {run:?}"
     );
 }
 
