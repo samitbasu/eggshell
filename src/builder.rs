@@ -1660,6 +1660,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             interaction: Interaction {
                 sensing: tw.sensing,
                 focusability: tw.focusability,
+                cursor: tw.cursor,
                 grouping: tw.grouping,
                 variants: tw.variants.clone(),
                 color_source,
@@ -2659,6 +2660,31 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// ```
     pub fn current(mut self, current: Current) -> Self {
         self.edit(|context| context.description.get_or_insert_default().current = Some(current));
+        self
+    }
+
+    /// Announces the node as a link to `url`, the `<a href>` of the web: its
+    /// role is [`Link`](egui::Role::Link) and assistive technology is told
+    /// the URL. What following it does is still the node's handler's; give
+    /// it [`cursor_pointer`](crate::Tw::cursor_pointer) for a link's
+    /// pointer.
+    ///
+    /// ```
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.span("intro", tw().sense_click().cursor_pointer(), "Introduction")
+    ///         .link("#/guide/intro")
+    ///         .named("Introduction");
+    /// }
+    /// ```
+    pub fn link(mut self, url: impl Into<String>) -> Self {
+        let url = url.into();
+        self.edit(|context| {
+            let description = context.description.get_or_insert_default();
+            description.role = Some(egui::Role::Link);
+            description.url = Some(url);
+        });
         self
     }
 

@@ -299,6 +299,7 @@ pub(crate) enum HoverBy {
 pub(crate) struct Interaction {
     pub sensing: Sensing,
     pub focusability: Focusability,
+    pub cursor: Option<egui::CursorIcon>,
     pub grouping: Grouping,
     pub variants: Variants,
     pub color_source: ColorSource,

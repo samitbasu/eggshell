@@ -780,6 +780,11 @@ impl<A> Walk<'_, A> {
         };
         let mut response = node_ui(self.ui, builder, inherited, None, |ui| {
             let own = ui.interact(boxes.hit, id, sense);
+            if let Some(cursor) = node.interaction.cursor
+                && own.hovered()
+            {
+                ui.ctx().set_cursor_icon(cursor);
+            }
             if !sense.senses_drag() {
                 inherited.drags.claim_first_touch(ui.ctx(), &own);
             }
