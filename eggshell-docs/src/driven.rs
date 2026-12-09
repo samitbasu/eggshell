@@ -1,10 +1,15 @@
 //! The site through the real path: built, laid out, drawn and clicked.
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use eggshell_examples::common;
 use eggshell_ui::testing::{After, Driver, Focused, Target};
 use egui::{Theme, Vec2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
+use crate::address::{Address, Entry as Recorded, Inbox, Request, Stepping, Window};
+use crate::route::{Route, Step};
 use crate::site::{Part, State, view};
 
 fn driver(size: Vec2) -> Driver<State> {
@@ -513,5 +518,358 @@ fn escape_closes_the_dialog_and_gives_the_focus_back() {
         results(&d).len(),
         crate::content::pages().count(),
         "it opens afresh"
+    );
+}
+
+/// An address bar that keeps what the site records, and leaves back and
+/// forward to the browser, which the test plays by sending
+/// [`Request::Popped`].
+#[derive(Clone, Default)]
+struct Browser {
+    recorded: Rc<RefCell<Vec<(usize, String, Recorded)>>>,
+}
+
+impl Address for Browser {
+    fn record(&self, index: usize, route: &Route, entry: Recorded) {
+        self.recorded
+            .borrow_mut()
+            .push((index, route.href(), entry));
+    }
+
+    fn title(&self, _: &str) {}
+
+    fn step(&self, _: Step) -> Stepping {
+        Stepping::Browser
+    }
+}
+
+impl Browser {
+    fn last(&self) -> Option<(usize, String, Recorded)> {
+        self.recorded.borrow().last().cloned()
+    }
+}
+
+fn opened_at(hash: &str, address: Box<dyn Address>, inbox: Inbox) -> Driver<State> {
+    let mut d = Driver::new(State::opened(hash, address, inbox), view)
+        .size(vec2(1400.0, 900.0))
+        .base_text(common::base_text(Theme::Light))
+        .style(&common::shared_style())
+        .build();
+    d.frames(8);
+    d
+}
+
+fn native_at(hash: &str) -> Driver<State> {
+    opened_at(hash, Box::new(Window), Inbox::default())
+}
+
+const LONG: &str = "Placeholder: long page";
+
+fn page_index(title: &str) -> usize {
+    crate::content::pages()
+        .position(|page| page.title == title)
+        .expect("a page of the site")
+}
+
+fn back() -> egui::KeyboardShortcut {
+    egui::KeyboardShortcut::new(egui::Modifiers::ALT, egui::Key::ArrowLeft)
+}
+
+fn forward() -> egui::KeyboardShortcut {
+    egui::KeyboardShortcut::new(egui::Modifiers::ALT, egui::Key::ArrowRight)
+}
+
+#[test]
+fn a_deep_link_opens_its_page_with_the_heading_at_the_top() {
+    for anchor in ["placeholder-section-6", "placeholder-subsection-121"] {
+        let d = native_at(&format!("#/placeholder-b/long#{anchor}"));
+        assert_eq!(d.app().page().title, LONG);
+        let block = d.app().block_of(anchor);
+        assert!(block > 10, "precondition: far down the page");
+        let view = d.shell().viewport(list(&d)).expect("the page is laid out");
+        let at_end = view.offset().y >= view.content.height() - view.rect.height() - 1.0;
+        let first = first_visible(&d);
+        assert!(
+            first == Some(block) || (at_end && first < Some(block)),
+            "{anchor}: block {block}, first visible {first:?}"
+        );
+    }
+    let d = native_at("#/placeholder-b/long#placeholder-section-6");
+    assert_eq!(
+        first_visible(&d),
+        Some(d.app().block_of("placeholder-section-6")),
+        "a heading with room below it is at the top"
+    );
+}
+
+#[test]
+fn a_route_the_site_lacks_opens_the_first_page_at_its_top() {
+    let first = crate::content::pages().next().expect("a page").title;
+    for hash in ["", "#/nowhere/page", "#/placeholder-b/long#nowhere"] {
+        let d = native_at(hash);
+        let expected = if hash.contains("long") { LONG } else { first };
+        assert_eq!(d.app().page().title, expected, "{hash:?}");
+        assert_eq!(first_visible(&d), Some(0), "{hash:?}");
+    }
+}
+
+#[test]
+fn going_to_a_page_or_heading_records_a_new_entry_at_its_route() {
+    let browser = Browser::default();
+    let mut d = opened_at("", Box::new(browser.clone()), Inbox::default());
+    assert_eq!(
+        browser.last(),
+        Some((0, Route::page(0).href(), Recorded::Current)),
+        "the entry the site opened at"
+    );
+
+    open(&mut d, LONG);
+    let long = page_index(LONG);
+    assert_eq!(
+        browser.last(),
+        Some((1, "#/placeholder-b/long".to_owned(), Recorded::New))
+    );
+    assert_eq!(d.app().route(), &Route::page(long));
+
+    let entry = 6;
+    let block = d.app().contents_block(entry);
+    d.click(part(Part::Heading(entry)));
+    d.frames(8);
+    let (index, href, how) = browser.last().expect("recorded");
+    assert_eq!((index, how), (2, Recorded::New));
+    assert!(
+        href.starts_with("#/placeholder-b/long#placeholder-"),
+        "On this page goes to the heading's route: {href}"
+    );
+    assert_eq!(first_visible(&d), Some(block));
+
+    let before = browser.recorded.borrow().len();
+    d.click(part(Part::Heading(entry)));
+    d.frames(4);
+    assert_eq!(
+        browser.recorded.borrow().len(),
+        before,
+        "the route shown again is no new entry"
+    );
+
+    search(&mut d, "subsection 9");
+    d.press(egui::Key::Enter);
+    d.frames(8);
+    assert_eq!(
+        browser.last(),
+        Some((
+            3,
+            "#/placeholder-b/long#placeholder-subsection-91".to_owned(),
+            Recorded::New
+        )),
+        "a search result goes to its heading's route"
+    );
+}
+
+#[test]
+fn back_and_forward_return_to_the_page_and_row_left() {
+    let mut d = wide();
+    open(&mut d, LONG);
+    let entry = 6;
+    let block = d.app().contents_block(entry);
+    d.click(part(Part::Heading(entry)));
+    d.frames(8);
+    assert_eq!(first_visible(&d), Some(block), "precondition: scrolled");
+    let other = "Placeholder: links";
+    open(&mut d, other);
+    assert_eq!(first_visible(&d), Some(0));
+
+    d.press(back());
+    d.frames(8);
+    assert_eq!(d.app().page().title, LONG);
+    assert_eq!(first_visible(&d), Some(block), "back where the reader was");
+
+    d.press(back());
+    d.frames(8);
+    assert_eq!(first_visible(&d), Some(0), "the visit before the heading's");
+
+    d.press(forward());
+    d.frames(8);
+    assert_eq!(first_visible(&d), Some(block));
+    d.press(egui::KeyboardShortcut::new(
+        egui::Modifiers::COMMAND,
+        egui::Key::CloseBracket,
+    ));
+    d.frames(8);
+    assert_eq!(d.app().page().title, other, "Cmd+] as on macOS");
+    d.press(egui::KeyboardShortcut::new(
+        egui::Modifiers::COMMAND,
+        egui::Key::OpenBracket,
+    ));
+    d.frames(8);
+    assert_eq!(d.app().page().title, LONG, "Cmd+[ as on macOS");
+}
+
+/// Presses and releases the mouse button `button` over the page.
+fn mouse(d: &mut Driver<State>, button: egui::PointerButton) {
+    let pos = d.rect(part(Part::Page(d.app().current_index()))).center();
+    for pressed in [true, false] {
+        d.event(egui::Event::PointerButton {
+            pos,
+            button,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        });
+    }
+    d.frames(8);
+}
+
+#[test]
+fn the_mouses_back_and_forward_buttons_move_through_the_history() {
+    let mut d = wide();
+    let first = d.app().page().title;
+    open(&mut d, LONG);
+    mouse(&mut d, egui::PointerButton::Extra1);
+    assert_eq!(d.app().page().title, first);
+    mouse(&mut d, egui::PointerButton::Extra2);
+    assert_eq!(d.app().page().title, LONG);
+}
+
+#[test]
+fn on_the_web_the_browser_moves_and_the_site_follows() {
+    let browser = Browser::default();
+    let inbox = Inbox::default();
+    let mut d = opened_at("", Box::new(browser.clone()), inbox.clone());
+    let first = d.app().page().title;
+    open(&mut d, LONG);
+    let entry = 6;
+    let block = d.app().contents_block(entry);
+    d.click(part(Part::Heading(entry)));
+    d.frames(8);
+    let heading = d.app().route().href();
+
+    d.press(back());
+    d.frames(8);
+    assert_eq!(
+        d.app().route().href(),
+        heading,
+        "the browser goes back, not the site"
+    );
+
+    let popped = |d: &mut Driver<State>, index, hash: &str| {
+        inbox.borrow_mut().push(Request::Popped {
+            index,
+            hash: hash.to_owned(),
+        });
+        d.frames(8);
+    };
+    popped(&mut d, Some(1), "#/placeholder-b/long");
+    assert_eq!(d.app().page().title, LONG);
+    assert_eq!(first_visible(&d), Some(0));
+    popped(&mut d, Some(2), &heading);
+    assert_eq!(first_visible(&d), Some(block));
+    popped(&mut d, Some(0), "");
+    assert_eq!(d.app().page().title, first);
+
+    popped(
+        &mut d,
+        Some(7),
+        "#/placeholder-b/long#placeholder-section-6",
+    );
+    assert_eq!(d.app().history().at(), None, "an entry of an earlier load");
+    assert_eq!(
+        first_visible(&d),
+        Some(d.app().block_of("placeholder-section-6")),
+        "shown by its hash"
+    );
+
+    let before = browser.recorded.borrow().len();
+    popped(&mut d, None, "#/placeholder-b/links");
+    assert_eq!(d.app().page().title, "Placeholder: links");
+    assert_eq!(
+        browser.recorded.borrow().len(),
+        before + 1,
+        "an address the reader typed is marked as the site's"
+    );
+    let (index, href, how) = browser.last().expect("recorded");
+    assert_eq!(
+        (href.as_str(), how),
+        ("#/placeholder-b/links", Recorded::Current)
+    );
+    assert_eq!(d.app().history().at(), Some(index));
+}
+
+#[test]
+fn links_go_to_routes() {
+    let mut d = driver(vec2(1400.0, 400.0));
+    open(&mut d, "Placeholder: links");
+    let links = page_index("Placeholder: links");
+    let state = d.app();
+    assert_eq!(
+        state.link("#placeholder-target"),
+        Some(Route::heading(links, "placeholder-target"))
+    );
+    assert_eq!(state.link("#nowhere"), None);
+    assert_eq!(state.link("long.md"), Some(Route::page(page_index(LONG))));
+    assert_eq!(
+        state.link("#/placeholder-b/long#placeholder-section-6"),
+        Some(Route::heading(page_index(LONG), "placeholder-section-6")),
+        "a route, as a heading's own link gives it"
+    );
+    assert_eq!(state.link("https://example.com"), None);
+}
+
+#[test]
+fn going_back_from_the_page_with_the_focus_gives_it_to_the_page_shown() {
+    let mut d = wide();
+    open(&mut d, LONG);
+    d.focus(part(Part::Page(page_index(LONG))));
+    d.frames(2);
+    let focused = d.focused();
+    assert!(
+        matches!(&focused, Some(Focused::Node(path)) if path.ends_with(&format!("/{:?}", Part::Page(page_index(LONG))))),
+        "precondition: the page has the focus: {focused:?}"
+    );
+    d.press(back());
+    d.frames(8);
+    let focused = d.focused();
+    assert!(
+        matches!(&focused, Some(Focused::Node(path)) if path.ends_with(&format!("/{:?}", Part::Page(0)))),
+        "the page shown has it: {focused:?}"
+    );
+}
+
+#[test]
+fn the_outline_and_on_this_page_are_links_with_a_pointing_hand() {
+    let mut d = wide();
+    let title = crate::content::pages().nth(1).expect("two pages").title;
+    let link = d
+        .harness()
+        .query_all_by_role(egui::accesskit::Role::Link)
+        .find(|node| node.accesskit_node().label().as_deref() == Some(title))
+        .expect("the outline's entry is a link");
+    assert_eq!(
+        link.accesskit_node().url(),
+        Some(Route::page(1).href().as_str())
+    );
+    let overview = d
+        .harness()
+        .query_all_by_role(egui::accesskit::Role::Link)
+        .find(|node| node.accesskit_node().label().as_deref() == Some("Overview"))
+        .expect("On this page's entries are links");
+    assert_eq!(
+        overview.accesskit_node().url(),
+        Some(Route::page(0).href().as_str())
+    );
+
+    for target in [part(Part::Entry(1)), part(Part::Heading(0))] {
+        d.hover(target);
+        d.frames(1);
+        assert_eq!(
+            d.harness().output().platform_output.cursor_icon,
+            egui::CursorIcon::PointingHand
+        );
+    }
+    d.hover(part(Part::Title));
+    d.frames(1);
+    assert_ne!(
+        d.harness().output().platform_output.cursor_icon,
+        egui::CursorIcon::PointingHand,
+        "precondition: not everywhere"
     );
 }

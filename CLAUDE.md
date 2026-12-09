@@ -163,8 +163,9 @@ copying this file elsewhere.
   `fuzz` step (`cargo xtask fuzz`), which GitHub runs as a parallel job beside
   `cargo xtask ci --skip fuzz`. Also available:
   `fmt [--check]`, `test [-- ARGS]`, `fuzz [--cases N]`, `coverage [--lcov]`,
-  `example [NAME] [--release]`, `web NAME [--release] [--port N]`. See
-  `cargo xtask --help`.
+  `example [NAME] [--release]`, `web NAME [--release] [--port N]`,
+  `docs [--web|--native] [--out DIR]` (the docs site's static web bundle and
+  native binary, for hosting). See `cargo xtask --help`.
 - The library and every example build for the browser (`wasm32-unknown-unknown`,
   checked by `cargo xtask ci`). Examples end in `common::launch`, which is
   native or web by target, so add no per-example web entry. Library code reads
