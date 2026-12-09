@@ -176,7 +176,7 @@ fn the_section_select_spans_the_aside_and_the_keyboard_picks_the_next_section() 
         egui::Rect::from_min_size(egui::Pos2::ZERO, WINDOW).contains_rect(list),
         "the list {list:?} opens inside the window"
     );
-    for label in ["text", "button", "choice", "value", "label"] {
+    for (_, label) in Section::ALL {
         assert!(
             d.harness().query_all_by_label(label).count() > 0,
             "the list offers {label:?}"
@@ -195,6 +195,7 @@ fn only_the_cells_section_shows_the_cell_controls() {
         (Section::Buttons, false),
         (Section::Choices, false),
         (Section::Values, false),
+        (Section::Overlays, false),
     ] {
         let d = driver(State {
             section,
@@ -252,7 +253,16 @@ fn every_row_name_fits_on_one_line() {
     use controls_gallery::Section;
     let line = controls_gallery::base_text().spec.line_height;
     for &style in eggshell_ui::theme::ShadcnStyle::ALL {
-        for section in [Section::Buttons, Section::Choices, Section::Values] {
+        for section in [
+            Section::Buttons,
+            Section::Choices,
+            Section::Values,
+            Section::Disclosure,
+            Section::Navigation,
+            Section::Overlays,
+            Section::Data,
+            Section::Forms,
+        ] {
             let mut d = driver(State {
                 section,
                 ..State::default()
@@ -261,7 +271,7 @@ fn every_row_name_fits_on_one_line() {
             d.frames(4);
             let names = name_cells(&d);
             assert!(
-                names.len() >= 6,
+                names.len() >= 3,
                 "precondition: the {section:?} rows have name cells: {names:?}"
             );
             for name in names {
@@ -507,5 +517,231 @@ fn a_long_press_selects_a_word_after_a_tap_on_a_page_that_scrolls() {
             long_press_on_the_web(&mut h, egui::pos2(rect.left() + 6.0, rect.center().y), hold);
         let word = text.split(' ').next().unwrap_or(text).to_owned();
         assert_eq!(settled, [word], "{text}, passes {step} s apart");
+    }
+}
+
+/// The rows of the sections that show the extras' widgets, by name, each
+/// with the key of the node its control adds.
+const WIDGET_ROWS: [(controls_gallery::Section, &[(&str, &str)]); 5] = {
+    use controls_gallery::Section;
+    [
+        (
+            Section::Disclosure,
+            &[
+                ("accordion", "accordion"),
+                ("collapsible", "section"),
+                ("disclosure", "disclosure"),
+            ],
+        ),
+        (
+            Section::Navigation,
+            &[
+                ("tabs", "tabs"),
+                ("tabs, icons", "tabs-icons"),
+                ("toggle group", "tools"),
+                ("menubar", "menubar"),
+                ("navigation menu", "navigation"),
+            ],
+        ),
+        (
+            Section::Overlays,
+            &[
+                ("dialog", "dialog"),
+                ("alert dialog", "alert-dialog"),
+                ("sheet", "sheet"),
+                ("popover", "popover"),
+                ("dropdown menu", "dropdown-menu"),
+                ("context menu", "context-menu"),
+                ("command palette", "command-palette"),
+                ("combobox", "combobox"),
+                ("autosuggest", "autosuggest"),
+                ("hover card", "hover-card"),
+                ("toast", "toast"),
+                ("notice", "notice"),
+            ],
+        ),
+        (
+            Section::Data,
+            &[
+                ("table", "table"),
+                ("separator", "separator"),
+                ("splitter", "splitter"),
+                ("markdown", "markdown"),
+                ("kbd", "kbd"),
+            ],
+        ),
+        (
+            Section::Forms,
+            &[
+                ("form section", "form-section"),
+                ("field, leading icon", "field-leading"),
+                ("field, trailing icon", "field-trailing"),
+                ("radio cards", "radio-cards"),
+                ("checkbox card", "checkbox-card"),
+                ("switch card", "switch-card"),
+            ],
+        ),
+    ]
+};
+
+/// The first node, outermost, whose path names `key`.
+fn node_keyed(d: &Driver<State>, key: &str) -> Option<(String, egui::Rect)> {
+    let quoted = format!("\"{key}\"");
+    support::nodes(d)
+        .into_iter()
+        .find(|(path, _)| path.contains(&quoted))
+}
+
+#[test]
+fn each_widget_section_shows_a_row_for_each_of_its_controls() {
+    for (section, rows) in WIDGET_ROWS {
+        let d = driver(State {
+            section,
+            ..State::default()
+        });
+        for &(name, key) in rows {
+            assert!(
+                d.harness().query_all_by_label(name).count() > 0,
+                "{section:?} names the row {name:?}"
+            );
+            let (path, rect) =
+                node_keyed(&d, key).unwrap_or_else(|| panic!("{section:?} shows {key:?}"));
+            assert!(
+                rect.width() > 4.0 && rect.height() > 4.0,
+                "{path} has a real rect: {rect:?}"
+            );
+        }
+    }
+}
+
+/// How a test opens the overlay of a gallery control.
+#[derive(Clone, Copy, Debug)]
+enum Opens {
+    Click,
+    /// A click near the control's leading edge: the menu bar's first menu.
+    ClickStart,
+    /// A click near the control's trailing edge: the combobox's chevron.
+    ClickEnd,
+    SecondaryClick,
+    /// The pointer at rest on the control for a hover card's delay.
+    Rest,
+    /// The pointer at rest near the leading edge: the navigation menu's
+    /// first trigger.
+    RestStart,
+    /// A click into the control, then some typing.
+    Type(&'static str),
+}
+
+/// Each overlay of the gallery: its section, the key of the control that
+/// opens it, how, and a part of the path of a node of the open overlay.
+const OVERLAYS: [(controls_gallery::Section, &str, Opens, &str); 14] = {
+    use controls_gallery::Section::{Navigation, Overlays};
+    [
+        (Overlays, "dialog", Opens::Click, "\"dialog-content\"/Box"),
+        (
+            Overlays,
+            "alert-dialog",
+            Opens::Click,
+            "\"alert-dialog-content\"/Box",
+        ),
+        (Overlays, "sheet", Opens::Click, "\"sheet-content\"/Box"),
+        (Overlays, "popover", Opens::Click, "\"popover-content\"/Box"),
+        (
+            Overlays,
+            "dropdown-menu",
+            Opens::Click,
+            "(\"dropdown-menu\", Menu)/Box",
+        ),
+        (
+            Overlays,
+            "context-menu",
+            Opens::SecondaryClick,
+            "ContextMenu(",
+        ),
+        (
+            Overlays,
+            "command-palette",
+            Opens::Click,
+            "\"command-palette-content\")), Dialog)/Box",
+        ),
+        (
+            Overlays,
+            "combobox",
+            Opens::ClickEnd,
+            "\"combobox\")), Popover)/Box",
+        ),
+        (
+            Overlays,
+            "autosuggest",
+            Opens::Type("Be"),
+            "\"autosuggest\")), Suggestions)/Box",
+        ),
+        (
+            Overlays,
+            "hover-card",
+            Opens::Rest,
+            "\"hover-card\"/\"Card\"/\"Box\"",
+        ),
+        (
+            Overlays,
+            "toast",
+            Opens::Click,
+            "\"toast-stack\"/\"stack\"/NoticeId(1)",
+        ),
+        (
+            Overlays,
+            "notice",
+            Opens::Click,
+            "\"notice-stack\"/\"stack\"/NoticeId(1)",
+        ),
+        (
+            Navigation,
+            "menubar",
+            Opens::ClickStart,
+            "(\"file\", Menu)/Box",
+        ),
+        (
+            Navigation,
+            "navigation",
+            Opens::RestStart,
+            "\"started\"/Panel",
+        ),
+    ]
+};
+
+#[test]
+fn each_overlay_opens_from_its_control() {
+    for (section, key, opens, marker) in OVERLAYS {
+        let mut d = driver(State {
+            section,
+            ..State::default()
+        });
+        let open = |d: &Driver<State>| {
+            support::nodes(d)
+                .into_iter()
+                .any(|(path, _)| path.contains(marker))
+        };
+        assert!(!open(&d), "precondition: {key}'s overlay is closed");
+        let (_, at) = node_keyed(&d, key).unwrap_or_else(|| panic!("the control {key}"));
+        let start = egui::pos2(at.left() + 15.0, at.center().y);
+        match opens {
+            Opens::Click => d.click(at.center()),
+            Opens::ClickStart => d.click(start),
+            Opens::ClickEnd => d.click(egui::pos2(at.right() - 8.0, at.center().y)),
+            Opens::SecondaryClick => d.click_with(
+                at.center(),
+                egui::PointerButton::Secondary,
+                egui::Modifiers::NONE,
+            ),
+            Opens::Rest => d
+                .hover(at.center())
+                .advance(std::time::Duration::from_millis(900)),
+            Opens::RestStart => d
+                .hover(start)
+                .advance(std::time::Duration::from_millis(500)),
+            Opens::Type(text) => d.click(at.center()).type_text(text),
+        };
+        d.frames(10);
+        assert!(open(&d), "{key}'s overlay opens ({opens:?})");
     }
 }
