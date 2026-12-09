@@ -18,7 +18,6 @@ use anyhow::{Context, Result, bail};
 use crate::process;
 use crate::steps::{Profile, Step, WASM_TARGET};
 
-const CANVAS_ID: &str = "eggshell_canvas";
 /// The files `wasm-bindgen` writes: the glue the page imports, and the wasm.
 pub const JS_FILE: &str = "app.js";
 pub const WASM_FILE: &str = "app_bg.wasm";
@@ -128,31 +127,17 @@ pub fn bindgen(wasm: &Path, out_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The page that loads [`JS_FILE`] beside it onto the canvas the examples
-/// look for.
+/// eggshell's page, with its loading indicator, which loads [`JS_FILE`]
+/// beside it onto the canvas the examples look for.
 pub fn index_html(title: &str) -> String {
-    format!(
-        r#"<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<style>
-html, body {{ margin: 0; height: 100%; }}
-canvas {{ display: block; width: 100%; height: 100%; }}
-</style>
-</head>
-<body>
-<canvas id="{CANVAS_ID}"></canvas>
-<script type="module">
-import init from "./{JS_FILE}";
-await init();
-</script>
-</body>
-</html>
-"#
-    )
+    include_str!("../../src/web/index.html").replace("%TITLE%", &escape_html(title))
+}
+
+fn escape_html(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
 }
 
 fn serve(dir: &Path, port: u16) -> Result<()> {
@@ -263,11 +248,11 @@ mod tests {
     #[test]
     fn index_lets_the_page_scroll_the_edited_field_above_the_keyboard() {
         let index = index_html("hello");
-        assert!(
-            index.contains("html, body {"),
-            "precondition: the rule exists"
-        );
-        assert!(!index.contains("overflow: hidden"));
+        let page_rule = index
+            .lines()
+            .find(|line| line.starts_with("html, body {"))
+            .expect("precondition: the rule exists");
+        assert!(!page_rule.contains("overflow"));
     }
 
     #[test]
@@ -278,6 +263,14 @@ mod tests {
             .and_then(|l| l.strip_suffix("\";"))
             .unwrap();
         assert!(index_html("hello").contains(&format!("id=\"{canvas_id}\"")));
+    }
+
+    #[test]
+    fn index_loads_the_bindgen_output_and_fills_in_its_name() {
+        let index = index_html("a <b> & c");
+        assert!(index.contains(&format!("from \"./{JS_FILE}\"")));
+        assert!(index.contains("<title>a &lt;b&gt; &amp; c</title>"));
+        assert!(!index.contains("%TITLE%"));
     }
 
     #[test]
