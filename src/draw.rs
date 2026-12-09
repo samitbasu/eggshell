@@ -797,6 +797,11 @@ impl<A> Walk<'_, A> {
         };
         let mut response = node_ui(self.ui, builder, inherited, None, |ui| {
             let own = ui.interact(boxes.hit, id, sense);
+            if let Some(cursor) = node.interaction.cursor
+                && own.hovered()
+            {
+                ui.ctx().set_cursor_icon(cursor);
+            }
             if !sense.senses_drag() {
                 inherited.drags.claim_first_touch(ui.ctx(), &own);
             }
@@ -1794,8 +1799,9 @@ impl<A> Walk<'_, A> {
             inherited,
             Some(text),
             |ui| {
-                ui.visuals_mut().selection.bg_fill = selection.fill;
-                if let Some(color) = selection.text {
+                let highlight = selection.get(crate::contract::WindowFocus::of(ui.ctx()));
+                ui.visuals_mut().selection.bg_fill = highlight.fill;
+                if let Some(color) = highlight.text {
                     ui.visuals_mut().selection.stroke.color = color;
                 }
                 let sense = if crate::long_press::takes_pointer(ui.ctx(), id) {
@@ -1829,7 +1835,7 @@ impl<A> Walk<'_, A> {
                     ui,
                     &response,
                     (anchor, galley),
-                    text.color,
+                    (text.color, highlight.text),
                     on_secondary,
                     place,
                 );

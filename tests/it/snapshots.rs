@@ -4693,3 +4693,87 @@ fn notify_notice_lyra_dark() {
         None,
     );
 }
+
+/// Selected text in the default style, as a browser on macOS draws it: blue
+/// while the window has the focus, grey while it does not (#618).
+mod selected_text {
+    use super::*;
+    use egui::text::CCursor;
+
+    const TEXT: &str = "Placeholder page. Lorem ipsum dolor sit amet, consectetur adipiscing elit";
+
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div(tw().px(2.0).py(1.5), |b| b.text(tw(), TEXT));
+    }
+
+    /// Where the character at `index` of the text is painted.
+    fn at_char(harness: &Harness<'static, support::Rig<()>>, index: usize) -> egui::Pos2 {
+        support::shapes(harness)
+            .into_iter()
+            .find_map(|shape| match shape {
+                egui::Shape::Text(t) if t.galley.text() == TEXT => Some(
+                    t.pos
+                        + t.galley
+                            .pos_from_cursor(CCursor::new(index))
+                            .center()
+                            .to_vec2(),
+                ),
+                _ => None,
+            })
+            .expect("the paragraph is painted")
+    }
+
+    /// The paragraph with its characters 4 to 40 dragged across, then the
+    /// window given or denied the focus.
+    fn selected(name: &str, theme: egui::Theme, focused: bool) {
+        report_renderer();
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let mut harness = support::harness_at(
+            Vec2::new(520.0, 40.0),
+            1.0,
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            (),
+            view,
+        );
+        harness.state_mut().page = support::Page::Themed;
+        harness.state_mut().companion = support::Companion::Alone;
+        harness.ctx.set_theme(theme);
+        harness.run_steps(6);
+        let (from, to) = (at_char(&harness, 4), at_char(&harness, 40));
+        harness.hover_at(from);
+        harness.step();
+        harness.drag_at(from);
+        harness.step();
+        harness.hover_at(to);
+        harness.run_steps(2);
+        harness.drop_at(to);
+        harness.run_steps(4);
+        harness.input_mut().focused = focused;
+        harness
+            .input_mut()
+            .events
+            .push(egui::Event::WindowFocused(focused));
+        harness.run_steps(3);
+        harness.snapshot(name);
+    }
+
+    #[test]
+    fn selected_text_focused_light() {
+        selected("selected_text_focused_light", egui::Theme::Light, true);
+    }
+
+    #[test]
+    fn selected_text_focused_dark() {
+        selected("selected_text_focused_dark", egui::Theme::Dark, true);
+    }
+
+    #[test]
+    fn selected_text_unfocused_light() {
+        selected("selected_text_unfocused_light", egui::Theme::Light, false);
+    }
+
+    #[test]
+    fn selected_text_unfocused_dark() {
+        selected("selected_text_unfocused_dark", egui::Theme::Dark, false);
+    }
+}

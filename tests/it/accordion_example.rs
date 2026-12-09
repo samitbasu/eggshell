@@ -78,82 +78,55 @@ fn head(index: usize) -> String {
     format!("/Page/Accordion/{index}/Header")
 }
 
-/// The turn of the chevron painted in header `index`, in degrees from
-/// pointing down, read off the icon's quad.
-fn chevron_degrees(d: &Driver<State>, index: usize) -> f32 {
-    let header = d.rect(Target::suffix(&head(index)));
-    let icons: Vec<_> = support::textured(d)
-        .into_iter()
-        .filter(|mesh| header.contains(mesh.calc_bounds().center()))
-        .collect();
-    assert_eq!(icons.len(), 1, "the header draws one chevron");
-    support::turn(icons[0])
+/// The chevron painted in header `index`.
+fn chevron(d: &Driver<State>, index: usize) -> &'static str {
+    support::chevron_in(d, d.rect(Target::suffix(&head(index))))
 }
 
 #[test]
-fn the_chevron_turns_with_the_section_by_the_same_progress() {
+fn the_chevron_swaps_as_the_section_toggles_and_never_turns_while_it_moves() {
     let mut d = harness();
+    assert_eq!(chevron(&d, 0), "chevron-down", "closed points down");
     d.app_mut().toggle(0);
     d.frames(40);
     let natural = height(&d, 0);
-    assert_eq!(chevron_degrees(&d, 0).round(), 180.0, "open points up");
-    assert_eq!(
-        chevron_degrees(&d, 1).round() % 360.0,
-        0.0,
-        "closed points down"
-    );
+    assert_eq!(chevron(&d, 0), "chevron-up", "open points up");
+    assert_eq!(chevron(&d, 1), "chevron-down", "closed points down");
     d.app_mut().toggle(0);
     let mut between = 0;
-    let mut last = 180.0;
     for _ in 0..40 {
         d.frames(1);
-        let progress = height(&d, 0) / natural;
-        let angle = chevron_degrees(&d, 0);
-        assert!(
-            (angle - 180.0 * progress).abs() < 3.0,
-            "{angle} degrees at progress {progress}"
-        );
-        assert!(
-            angle <= last + 0.01,
-            "it only turns back: {last} then {angle}"
-        );
-        last = angle;
-        between += usize::from(angle > 20.0 && angle < 160.0);
+        let height = height(&d, 0);
+        assert_eq!(chevron(&d, 0), "chevron-down", "closing at height {height}");
+        between += usize::from(height > 2.0 && height < natural - 2.0);
     }
     assert!(between > 5, "precondition: it was in between frames");
 }
 
 #[test]
-fn a_toggle_in_the_middle_turns_the_chevron_back_from_where_it_is() {
+fn a_toggle_in_the_middle_swaps_the_chevron_at_once() {
     let mut d = harness();
     d.app_mut().toggle(0);
     d.frames(8);
-    let before = chevron_degrees(&d, 0);
-    assert!(before > 30.0 && before < 170.0, "precondition: {before}");
+    assert!(height(&d, 0) > 2.0, "precondition: opening");
+    assert_eq!(chevron(&d, 0), "chevron-up");
     d.app_mut().toggle(0);
     d.frames(1);
-    let after = chevron_degrees(&d, 0);
-    assert!(
-        (after - before).abs() < 25.0,
-        "no jump: {before} then {after}"
-    );
-    d.frames(40);
-    assert_eq!(chevron_degrees(&d, 0).round() % 360.0, 0.0);
+    assert!(height(&d, 0) > 2.0, "precondition: still moving");
+    assert_eq!(chevron(&d, 0), "chevron-down");
 }
 
 #[test]
-fn a_style_without_animation_time_snaps_the_chevron() {
+fn a_style_without_animation_time_swaps_the_chevron() {
     let mut d = harness();
     d.set_motion(Animation::Reduced);
     d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     d.app_mut().toggle(0);
-    d.frames(1);
-    d.frames(1);
-    assert_eq!(chevron_degrees(&d, 0).round(), 180.0);
+    d.frames(2);
+    assert_eq!(chevron(&d, 0), "chevron-up");
     d.app_mut().toggle(0);
-    d.frames(1);
-    d.frames(1);
-    assert_eq!(chevron_degrees(&d, 0).round() % 360.0, 0.0);
+    d.frames(2);
+    assert_eq!(chevron(&d, 0), "chevron-down");
 }
 
 #[test]

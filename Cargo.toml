@@ -210,3 +210,11 @@ debug = "line-tables-only"
 inherits = "dev"
 debug-assertions = false
 overflow-checks = false
+
+# `cargo xtask docs`'s web build: a release build made small, for a page
+# that loads over the network.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1

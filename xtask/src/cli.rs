@@ -1,6 +1,7 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 
+use crate::docs;
 use crate::examples;
 use crate::loc;
 use crate::shadcn_import;
@@ -75,6 +76,21 @@ pub enum Command {
         /// Port to serve on; 0 picks a free one
         #[arg(long, default_value_t = 8080)]
         port: u16,
+    },
+    /// Build the documentation site for hosting: the web bundle (wasm-bindgen,
+    /// wasm-opt when installed, precompressed .br and .gz) in OUT/web, which
+    /// any static file server can host under any path, and the native
+    /// release binary in OUT/native. Both, unless one is asked for
+    Docs {
+        /// Only the web bundle
+        #[arg(long, conflicts_with = "native")]
+        web: bool,
+        /// Only the native binary
+        #[arg(long)]
+        native: bool,
+        /// The directory the builds go in
+        #[arg(long, value_name = "OUT", default_value = "target/docs")]
+        out: std::path::PathBuf,
     },
     /// Count lines of code per source file, without comments, blank lines
     /// or `#[cfg(test)]` items
@@ -183,6 +199,14 @@ impl Command {
                 },
                 reference,
                 style,
+                out,
+            }),
+            Command::Docs { web, native, out } => docs::run(&docs::Plan {
+                targets: match (web, native) {
+                    (true, _) => docs::Targets::Web,
+                    (false, true) => docs::Targets::Native,
+                    (false, false) => docs::Targets::Both,
+                },
                 out,
             }),
             Command::Loc { roots } => loc::run(&roots),

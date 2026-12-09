@@ -891,6 +891,20 @@ macro_rules! behavior_table {
         self
     }
 
+    /// Tailwind's `cursor-pointer`: the pointing hand while the pointer is
+    /// over the node, as over a link. It adds no sense: the node still
+    /// needs one, such as [`sense_click`](Self::sense_click).
+    ///
+    /// ```
+    /// use eggshell_ui::tw;
+    ///
+    /// let link = tw().sense_click().cursor_pointer();
+    /// ```
+    pub fn cursor_pointer(mut self) -> Self as CursorPointer() {
+        self.cursor = Some(egui::CursorIcon::PointingHand);
+        self
+    }
+
     /// The node reports drags.
     pub fn sense_drag(mut self) -> Self as SenseDrag() {
         self.sensing = self.sensing.or(Sensing::Drag);
