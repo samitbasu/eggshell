@@ -5069,3 +5069,152 @@ mod file_tree {
         file_tree_narrow_light, file_tree_narrow_dark: Narrow;
     }
 }
+
+/// SPIKE(#427): framed tables whose filled first and last bands reach the
+/// frame's rounded corners. Run with `EGGSHELL_SPIKE_DIR` naming where the
+/// PNGs go: `cargo test --features snapshots --test it rounded_clip_spike -- --ignored`.
+mod rounded_clip_spike {
+    use super::*;
+    use eggshell_ui::owned::table::{Align, Column, Stripes};
+    use eggshell_ui::{Builder, Track};
+    use table_example::Invoices;
+
+    fn framed(
+        b: &mut Builder<'_, '_, Invoices>,
+        body: impl FnOnce(&mut Builder<'_, '_, Invoices>),
+    ) {
+        let t = common::tokens(b.ctx());
+        b.div(
+            tw().w_full()
+                .shrink_0()
+                .rounded_md()
+                .border(1.0)
+                .border_color(t.border)
+                .overflow_hidden(),
+            body,
+        );
+    }
+
+    fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
+        let t = common::tokens(b.ctx());
+        let rows = &app.invoices[..6];
+        b.div(
+            tw().flex()
+                .flex_col()
+                .gap(4.0)
+                .p(6.0)
+                .size_full()
+                .bg(t.background)
+                .text(t.foreground),
+            |b| {
+                framed(b, |b| {
+                    b.table("first")
+                        .columns([
+                            Column::new(Track::auto()),
+                            Column::new(Track::fr(1.0)),
+                            Column::new(Track::auto()).align(Align::End),
+                        ])
+                        .header(|h| {
+                            for heading in ["Invoice", "Method", "Amount"] {
+                                h.cell_text(heading);
+                            }
+                        })
+                        .footer(|f| {
+                            f.cell_text("Total");
+                            f.cell_text("");
+                            f.cell_text("$1,850.00");
+                        })
+                        .selected(app.selected)
+                        .on_select(|app: &mut Invoices, id| app.selected = Some(id))
+                        .rows(
+                            &rows[..3],
+                            |invoice| invoice.id,
+                            |row, invoice| {
+                                row.cell_text(invoice.id);
+                                row.cell_text(invoice.method);
+                                row.cell_text("$250.00");
+                            },
+                        )
+                        .add();
+                });
+                framed(b, |b| {
+                    b.table("second")
+                        .columns([
+                            Column::new(Track::auto()),
+                            Column::new(Track::fr(1.0)),
+                            Column::new(Track::auto()).align(Align::End),
+                        ])
+                        .stripes(Stripes::Alternate)
+                        .selected(Some("INV-001"))
+                        .on_select(|app: &mut Invoices, id| app.selected = Some(id))
+                        .rows(
+                            rows,
+                            |invoice| invoice.id,
+                            |row, invoice| {
+                                row.cell_text(invoice.id);
+                                row.cell_text(invoice.method);
+                                row.cell_text("$250.00");
+                            },
+                        )
+                        .add();
+                });
+                framed(b, |b| {
+                    b.div(
+                        tw().h_px(36.0)
+                            .px(3.0)
+                            .flex()
+                            .items_center()
+                            .bg(t.primary)
+                            .text(t.primary_foreground),
+                        |b| {
+                            b.text(tw().font_medium(), "Filled header");
+                        },
+                    );
+                    b.div(tw().p(3.0), |b| b.text(tw(), "Body"));
+                });
+            },
+        );
+    }
+
+    #[test]
+    #[ignore = "renders the spike's review images"]
+    fn rounded_clip_spike() {
+        let dir = std::env::var("EGGSHELL_SPIKE_DIR").expect("EGGSHELL_SPIKE_DIR");
+        std::fs::create_dir_all(&dir).expect("the directory can be made");
+        let tag = std::env::var("EGGSHELL_SPIKE_TAG").unwrap_or_default();
+        for theme in [egui::Theme::Light, egui::Theme::Dark] {
+            for ppp in [1.0, 2.0] {
+                let mut harness = support::harness_scaled(
+                    Vec2::new(420.0, 560.0),
+                    ppp,
+                    TextStyle::new(
+                        layouts::BODY,
+                        Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                    ),
+                    Invoices {
+                        selected: Some("INV-003"),
+                        ..Invoices::default()
+                    },
+                    view,
+                    |_, _| {},
+                );
+                harness.state_mut().page = support::Page::Themed;
+                harness.state_mut().companion = support::Companion::Alone;
+                harness.ctx.set_theme(theme);
+                harness.run_steps(3);
+                let theme = if theme == egui::Theme::Light {
+                    "light"
+                } else {
+                    "dark"
+                };
+                let image = harness.render().expect("renders");
+                image
+                    .save(
+                        std::path::Path::new(&dir)
+                            .join(format!("eggshell{tag}_{theme}_{ppp}x.png")),
+                    )
+                    .expect("saves");
+            }
+        }
+    }
+}

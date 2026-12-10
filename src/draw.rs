@@ -41,6 +41,7 @@ use crate::prim::{Icon, Prim};
 use crate::roots::{
     Form, Here, Home, PlacedRoot, covers_screen, root_and_node, root_at, root_of, stacked_top_down,
 };
+use crate::rounded_clip::RoundedClip;
 use crate::scroll;
 use crate::scroll_keys;
 use crate::shadow_corners::{Corner, arc_segments, clip_mesh_to_triangle, outside_corner_fan};
@@ -1518,6 +1519,19 @@ impl<A> Walk<'_, A> {
             );
         }
 
+        let rounded_clip = (node.overflow.x != Overflow::Visible
+            && node.overflow.y != Overflow::Visible)
+            .then(|| {
+                RoundedClip::new(
+                    boxes.border,
+                    boxes.padding,
+                    look.paint.radius,
+                    self.ui.ctx().pixels_per_point(),
+                )
+            })
+            .flatten()
+            .map(|clip| (self.next_shape(), clip));
+
         let painted_background = look.paint.background.map_or(Color32::TRANSPARENT, |fill| {
             fill.gamma_multiply(f32::from(opacity))
         });
@@ -1593,6 +1607,9 @@ impl<A> Walk<'_, A> {
             }
         }
         self.name_its_control(index, node);
+        if let Some((first, clip)) = rounded_clip {
+            self.clip_shapes_since(first, &clip);
+        }
         if let Some(first) = moved_from {
             let about = node.rect().center().to_vec2() * (1.0 - staged_scale);
             self.transform_shapes_since(first, TSTransform::new(about + translate, staged_scale));
@@ -1821,6 +1838,16 @@ impl<A> Walk<'_, A> {
             for (_, shape) in shapes.into_iter().chain(rings) {
                 target.add(screen, shape);
             }
+        });
+    }
+
+    fn clip_shapes_since(&self, first: ShapeIdx, clip: &RoundedClip) {
+        let layer = self.ui.layer_id();
+        let ctx = self.ui.ctx();
+        let options = ctx.tessellation_options(|options| *options);
+        let font_image_size = ctx.fonts(|fonts| fonts.font_image_size());
+        ctx.graphics_mut(|graphics| {
+            clip.apply(graphics.entry(layer), first, options, font_image_size);
         });
     }
 

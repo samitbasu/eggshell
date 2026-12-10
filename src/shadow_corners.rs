@@ -78,7 +78,7 @@ pub(crate) fn outside_corner_fan(
         .collect()
 }
 
-fn lerp_vertex(a: &Vertex, b: &Vertex, t: f32) -> Vertex {
+pub(crate) fn lerp_vertex(a: &Vertex, b: &Vertex, t: f32) -> Vertex {
     Vertex {
         pos: a.pos.lerp(b.pos, t),
         uv: a.uv.lerp(b.uv, t),
@@ -87,7 +87,7 @@ fn lerp_vertex(a: &Vertex, b: &Vertex, t: f32) -> Vertex {
 }
 
 /// Keeps the part of the convex `polygon` on the non-negative side of `signed`.
-fn clip_half_plane(polygon: &[Vertex], signed: impl Fn(Pos2) -> f32) -> Vec<Vertex> {
+pub(crate) fn clip_half_plane(polygon: &[Vertex], signed: impl Fn(Pos2) -> f32) -> Vec<Vertex> {
     let mut out = Vec::with_capacity(polygon.len() + 1);
     let Some(mut previous) = polygon.last() else {
         return out;

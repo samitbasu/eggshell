@@ -396,6 +396,7 @@ mod region;
 mod relation;
 mod report;
 mod roots;
+mod rounded_clip;
 mod roving;
 pub mod rule;
 pub mod scroll;
