@@ -10,7 +10,8 @@ use egui::{Context, Role, Vec2};
 use super::Mark;
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, Form, OnResponse, Unset, choice_card, choice_label, choice_row, described, flip,
+    Card, Form, OnResponse, Unset, choice_card, choice_hit_outset, choice_label, choice_row,
+    described, flip,
 };
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -266,6 +267,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                 switch.gap,
             );
             let on_press = on_toggle.clone();
+            let outset = choice_hit_outset(&style);
             let build_track = move |b: &mut Builder<'_, '_, A>| {
                 b.div_id(Node::Track, classes, |b| {
                     b.paint(tw().w_full().h_full(), move |painter, rect, _| {
@@ -305,6 +307,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                         }
                     });
                 })
+                .hit_outset(outset)
                 .open_focus(autofocus.open_focus())
                 .draw(move |app, ui| {
                     let response = described(ui, Role::Switch, Some(mark), &name, &tooltip);

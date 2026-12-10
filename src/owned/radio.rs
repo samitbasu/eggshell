@@ -8,8 +8,8 @@ use super::Mark;
 use super::choice::{self, Choice, IntoChoice};
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, Form, OnResponse, choice_card, choice_label, choice_row, described, option_of,
-    tip_describes, tipped_whole,
+    Card, Form, OnResponse, choice_card, choice_hit_outset, choice_label, choice_row, described,
+    option_of, tip_describes, tipped_whole,
 };
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -132,6 +132,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let whole_tip = group_tip.clone();
         let target = choice::focus_target(&options, &current, enablement);
         let group_id = slot.id;
+        let outset = choice_hit_outset(&style);
         b.div_id_with(&slot, group, |b| {
             for (index, option) in options.into_iter().enumerate() {
                 let autofocus = if Some(index) == target {
@@ -178,6 +179,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                         b.div(indicator, |b| b.div(icon, |_| {}));
                     })
                     .role(Role::RadioButton)
+                    .hit_outset(outset)
                     .open_focus(autofocus.open_focus())
                     .draw(move |app, ui| {
                         let response =

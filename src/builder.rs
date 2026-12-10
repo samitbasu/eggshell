@@ -1701,6 +1701,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 color_source,
                 hover_by: crate::pipeline::HoverBy::Hit,
                 tiling: crate::tiling::Tiling::Untiled,
+                hit_outset: egui::Vec2::ZERO,
                 context_menu: crate::pipeline::ContextMenu::None,
             },
         }
@@ -2437,6 +2438,14 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// sibling drawn over it takes the pointer.
     pub(crate) fn hover_by_rect(mut self) -> Self {
         self.edit(|context| context.interaction.hover_by = crate::pipeline::HoverBy::Rect);
+        self
+    }
+
+    /// Takes the pointer `by` past the node's box on each side, as an
+    /// unpainted absolute `::after` with negative insets does in CSS. The node
+    /// keeps its own box for layout, painting and assistive technology.
+    pub(crate) fn hit_outset(mut self, by: egui::Vec2) -> Self {
+        self.edit(|context| context.interaction.hit_outset = by);
         self
     }
 

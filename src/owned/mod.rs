@@ -770,6 +770,13 @@ fn choice_row<A>(
     b.part(field::Part::Root, &keys, own)
 }
 
+/// How far past its box a checkbox, radio button or switch takes the
+/// pointer: shadcn's unpainted `after:absolute after:-inset-x-3
+/// after:-inset-y-2`, which covers the gap before its label.
+fn choice_hit_outset(style: &Style) -> egui::Vec2 {
+    egui::vec2(3.0, 2.0) * f32::from(style.tokens.spacing)
+}
+
 /// The visible label of the control `control`: clicking it runs `on_click`,
 /// and assistive technology names the control by it.
 fn choice_label<A: 'static, K: crate::Key>(
