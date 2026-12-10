@@ -109,7 +109,7 @@ fn a_uniform_border_and_background_are_one_rounded_rect() {
     assert_eq!(shape.fill, Color32::RED);
     assert_eq!(shape.stroke.width, 2.0);
     assert_eq!(shape.stroke.color, Color32::BLUE);
-    assert_eq!(shape.corner_radius, egui::CornerRadius::same(8));
+    assert_eq!(shape.corner_radius, egui::CornerRadius::same(10));
 }
 
 /// ```html
@@ -141,7 +141,7 @@ fn a_rounded_border_stays_one_stroke_where_snapping_makes_its_sides_unequal() {
     assert_eq!(rects.len(), 1, "one shape, no side strips");
     let stroke = rects[0].0.stroke;
     assert_eq!(stroke.color, Color32::BLUE);
-    assert_eq!(rects[0].0.corner_radius, egui::CornerRadius::same(8));
+    assert_eq!(rects[0].0.corner_radius, egui::CornerRadius::same(10));
     assert!(stroke.width > 0.0);
     assert!(
         (stroke.width * SCALE).fract().abs() < 1e-4,

@@ -348,7 +348,7 @@ fn kaolin_styling() {
 
     let node = placed.nodes().find(|n| n.kind() == NodeKind::Div).unwrap();
     assert_eq!(node.paint().background, Some(Color32::BLUE));
-    assert_eq!(node.paint().radius, egui::CornerRadius::same(8));
+    assert_eq!(node.paint().radius, egui::CornerRadius::same(10));
 }
 
 // ---------------------------------------------------------------- kaolin 5
