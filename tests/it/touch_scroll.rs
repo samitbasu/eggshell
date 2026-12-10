@@ -1015,3 +1015,34 @@ fn a_held_drag_asks_for_frames_only_while_it_leads() {
         "frames after the last move, (ms since, asks for another): {still:?}"
     );
 }
+
+/// A finger that lands just beside a slider's 16 point row, where a
+/// fingertip aimed at it often does, drags the slider and not the content.
+#[test]
+fn a_finger_just_beside_a_slider_drags_it() {
+    let mut h = harness(Start::Slider);
+    let tap = Pos2::new(150.0, 100.0);
+    finger_down(&mut h, tap);
+    finger_up(&mut h, tap);
+    h.run_steps(4);
+    let slider = rect_of_control(&h);
+    let from = slider.center() - vec2(0.0, slider.height() / 2.0 + 8.0);
+    assert!(
+        !slider.contains(from) && rect_of(&h, "/\"list\"").contains(from),
+        "precondition: the finger goes down beside the slider, on the container"
+    );
+    finger_down(&mut h, from);
+    for step in 1..=10 {
+        finger_move(&mut h, Path::UpAndLeft.at(from, 4.0 * step as f32));
+    }
+    h.step();
+    let held = offset(&h);
+    finger_up(&mut h, Path::UpAndLeft.at(from, 40.0));
+    h.run_steps(60);
+    assert!(
+        held == 0.0 && offset(&h) == 0.0 && h.state().app.value < START_VALUE,
+        "the content moved to {held} then {}, the slider to {}",
+        offset(&h),
+        h.state().app.value
+    );
+}

@@ -447,6 +447,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                             });
                     });
                 })
+                .finger_sized()
                 .draw(move |app, ui| {
                     tipped_whole(ui, &track_tip);
                     let response = ui.node_response();

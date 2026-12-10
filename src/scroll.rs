@@ -154,7 +154,9 @@
 //! horizontal strip of cards scrolls the page. A container that scrolls
 //! both ways, or has none around it that scrolls the way the finger went,
 //! keeps the drag. A drag that starts on a control that takes drags, such as
-//! a slider, is the control's.
+//! a slider, is the control's, as is one that starts within a fingertip of a
+//! thin one, such as a splitter. After a touch the
+//! bars only show where the content is.
 //!
 //! # Drags
 //!
@@ -653,13 +655,19 @@ pub(crate) const AREA_SALT: &str = "area";
 
 /// What scrolls a container's `ScrollArea`: egui's default, named once so
 /// that what the draw says of dragging the content is what the area does.
-pub(crate) fn source() -> egui::scroll_area::ScrollSource {
-    egui::scroll_area::ScrollSource::default()
+/// After a touch the bars only show where the content is, as a phone's do:
+/// a finger that lands on one beside a drag handle such as a splitter's
+/// would otherwise scroll by it (see [`crate::finger`]).
+pub(crate) fn source(ctx: &Context) -> egui::scroll_area::ScrollSource {
+    egui::scroll_area::ScrollSource {
+        scroll_bar: !crate::overlay_input::touch_was_last(ctx),
+        ..egui::scroll_area::ScrollSource::default()
+    }
 }
 
 /// Whether dragging the content of a scroll container scrolls it now.
 pub(crate) fn drag_scrolls(ctx: &Context) -> bool {
-    source().drag.enabled(ctx)
+    source(ctx).drag.enabled(ctx)
 }
 
 /// Whether dragging content scrolled in the pass before this one and does in
@@ -734,6 +742,13 @@ fn rewind_id(node: Id) -> Id {
 /// on.
 pub(crate) fn content_drag_id(node: Id) -> Id {
     state_id(node).with(CONTENT_DRAG_SALT)
+}
+
+/// Whether the widget `widget` scrolls the container `node`: its content
+/// or one of egui's bars, which take the id of the axis they scroll.
+pub(crate) fn scrolled_by(node: Id, widget: Id) -> bool {
+    let state = state_id(node);
+    widget == content_drag_id(node) || (0..2_usize).any(|axis| widget == state.with(axis))
 }
 
 fn touch_drag(ctx: &Context, node: Id) -> Option<TouchPath> {

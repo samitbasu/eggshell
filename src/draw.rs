@@ -857,6 +857,20 @@ impl<A> Walk<'_, A> {
             }
             if !sense.senses_drag() {
                 inherited.drags.claim_first_touch(ui.ctx(), &own);
+            } else if node.interaction.touch_target == crate::finger::TouchTarget::Finger
+                && own.enabled()
+            {
+                let area = node.interaction.touch_area(boxes.hit);
+                crate::finger::claim_press(ui, &mut own, (boxes.hit, area), |owner| {
+                    self.shared.box_ids.contains(&owner)
+                        || crate::finger::only_drags(ui.ctx(), owner)
+                        || self.nodes.iter().any(|scroller| {
+                            scroller.scroll().is_some()
+                                && scroller
+                                    .id()
+                                    .is_some_and(|node| crate::scroll::scrolled_by(node, owner))
+                        })
+                });
             }
             if let Some((description, fallback)) = node.announcement() {
                 description.announce(&own, ui.is_enabled().into(), fallback);
@@ -1724,9 +1738,9 @@ impl<A> Walk<'_, A> {
         let source = match wheel {
             Some(false) => egui::scroll_area::ScrollSource {
                 mouse_wheel: false,
-                ..scroll::source()
+                ..scroll::source(self.ui.ctx())
             },
-            Some(true) | None => scroll::source(),
+            Some(true) | None => scroll::source(self.ui.ctx()),
         };
         let scrolls = plan.overflows(viewport.size());
         let area = egui::ScrollArea::new(scrolls)
