@@ -311,6 +311,75 @@ mod layout {
     }
 }
 
+mod text {
+    use super::*;
+
+    fn family(d: &Driver<App>, text: &str) -> egui::FontFamily {
+        d.painted().expect(text).galley().job.sections[0]
+            .format
+            .font_id
+            .family
+            .clone()
+    }
+
+    #[test]
+    fn the_footer_s_weight_reaches_the_text_of_its_cells() {
+        let d = harness(Selection::Off);
+        let medium = family(&d, "Invoice");
+        assert_ne!(
+            medium,
+            family(&d, "INV-7"),
+            "precondition: a medium head and a normal cell draw in different faces"
+        );
+        assert_eq!(family(&d, "Total"), medium);
+        assert_eq!(family(&d, "$1,435.00"), medium);
+    }
+
+    #[test]
+    fn a_rule_on_a_body_row_colours_the_text_of_its_cells() {
+        const INK: Color32 = Color32::from_rgb(200, 30, 30);
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let mut d = support::driver(
+            WINDOW,
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            App::new(Selection::Off),
+            view,
+        )
+        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+            |style| {
+                style.sheet.as_app().rule(table::Part::Row, |b| b.text(INK));
+            },
+        )))
+        .build();
+        d.frames(3);
+        assert_eq!(d.painted().expect("INV-7").color(), INK);
+        assert_eq!(
+            d.painted().expect("$35.00").color(),
+            INK,
+            "the last row too"
+        );
+        assert_ne!(d.painted().expect("Total").color(), INK, "not the footer");
+    }
+
+    #[test]
+    fn the_footer_is_ruled_above_and_not_below() {
+        let d = harness(Selection::Off);
+        let rule = d.shell().style().tokens.border;
+        let footer = d.rect(Target::suffix(&band("Footer")));
+        let rule_over = support::shapes(&d).into_iter().any(|shape| match shape {
+            Shape::Rect(r) => {
+                r.fill == rule
+                    && (r.rect.top() - footer.top()).abs() < 0.6
+                    && r.rect.height() < 2.0
+                    && (r.rect.width() - footer.width()).abs() < 0.6
+            }
+            _ => false,
+        });
+        assert!(rule_over, "precondition: the footer's border-t is drawn");
+        assert!(!rule_under(&d, footer, rule));
+    }
+}
+
 mod stripe {
     use super::*;
 
