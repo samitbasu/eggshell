@@ -1033,8 +1033,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         };
         header(&mut Scope(self.reborrow()), open);
         let wrapper = match axis {
-            CollapseAxis::Height => classes.overflow_hidden().flex().flex_col(),
-            CollapseAxis::Width => classes.overflow_hidden().flex().flex_row(),
+            CollapseAxis::Height => classes.flex().flex_col(),
+            CollapseAxis::Width => classes.flex().flex_row(),
         };
         let path = self.identify(slot);
         let mark = self.st.names.push(&slot.label);
@@ -1049,8 +1049,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                     self.frame.on_exited(then);
                 }
                 let closed = match axis {
-                    CollapseAxis::Height => wrapper.h_px(0.0),
-                    CollapseAxis::Width => wrapper.w_px(0.0),
+                    CollapseAxis::Height => wrapper.overflow_hidden().h_px(0.0),
+                    CollapseAxis::Width => wrapper.overflow_hidden().w_px(0.0),
                 };
                 self.container(
                     closed,
@@ -1070,6 +1070,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                     axis,
                     motion: moving.then_some(staged.progress),
                     flight: None,
+                };
+                let wrapper = if moving {
+                    wrapper.overflow_hidden()
+                } else {
+                    wrapper
                 };
                 let wrapper = if staged.is_exiting() {
                     wrapper.inert()

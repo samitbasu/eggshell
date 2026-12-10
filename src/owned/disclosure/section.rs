@@ -77,6 +77,7 @@ pub struct SectionChain<'s, 'b, 'f, A, K, H> {
     opts: Options,
     on_response: OnResponse<A>,
     content: Tw,
+    region: Tw,
     toggle: Toggle,
     membership: Membership,
     header_children: Option<HeaderChildren<'f, A>>,
@@ -93,6 +94,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K, Unset> {
             opts: Options::new(),
             on_response: OnResponse::default(),
             content: tw(),
+            region: tw(),
             toggle: Toggle::Free,
             membership: Membership::Alone,
             header_children: None,
@@ -124,6 +126,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K, Unset> {
             opts: self.opts,
             on_response: self.on_response,
             content: self.content,
+            region: self.region,
             toggle: self.toggle,
             membership: self.membership,
             header_children: self.header_children,
@@ -152,6 +155,15 @@ impl<'f, A: 'static, K: Key, H> SectionChain<'_, '_, 'f, A, K, H> {
     /// see [`CollapsibleChain::content`](crate::CollapsibleChain::content).
     pub fn content(mut self, content: Tw) -> Self {
         self.content = std::mem::replace(&mut self.content, tw()).merge(content);
+        self
+    }
+
+    /// Classes merged over the region's styled ones: the wrapper that opens
+    /// and closes, around the content block. A shadcn accordion's region is
+    /// `overflow-hidden`; `overflow_visible` here lets an open region's
+    /// focus rings show whole, as a Radix collapsible's content does.
+    pub fn region(mut self, region: Tw) -> Self {
+        self.region = std::mem::replace(&mut self.region, tw()).merge(region);
         self
     }
 
@@ -195,6 +207,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
             opts,
             on_response,
             content,
+            region: region_overrides,
             toggle,
             membership,
             header_children,
@@ -234,7 +247,9 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
             } else {
                 tw()
             };
-            let region_classes = b.part(accordion::Part::Content, keys, region_classes);
+            let region_classes = b
+                .part(accordion::Part::Content, keys, region_classes)
+                .merge(region_overrides);
             let region_node = b
                 .collapsible(Node::Region, current)
                 .classes(region_classes)

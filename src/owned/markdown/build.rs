@@ -20,9 +20,10 @@ use egui::{Align, Id, ImageSource, TextureOptions};
 
 use super::parse::{Block, Construct, Item, List, Table, Task};
 use super::typeset::Viewport;
-use super::{Directive, Directives, Highlights, OnLink, Part, Style};
+use super::{Directive, Directives, HeadingHref, Highlights, OnLink, Part, Style};
 use crate::owned::separator::{self, Orientation};
 use crate::sheet::Key as SheetKey;
+use crate::spans::LinkLook;
 
 pub(super) struct Context<'s, 'f, A> {
     pub style: Arc<Style>,
@@ -30,6 +31,7 @@ pub(super) struct Context<'s, 'f, A> {
     pub links: Rc<Links<A>>,
     pub directives: Option<(&'s Directives<A>, &'f A)>,
     pub highlights: Option<&'s Highlights>,
+    pub heading_href: Option<HeadingHref>,
     pub ctx: egui::Context,
 }
 
@@ -108,6 +110,25 @@ enum Node {
     Copy,
     Table,
     Cell,
+}
+
+/// A heading's `spans` as one link to `href` that shows it only under the
+/// pointer, with the `#` after them.
+fn anchored<A>(spans: &Spans, href: &str, context: &Context<'_, '_, A>) -> Spans {
+    let anchor = &context.style.rich.anchor;
+    let look = LinkLook::Quiet {
+        underline_offset: anchor.underline_offset,
+    };
+    let marker = Span::new("#")
+        .color(anchor.marker)
+        .leading(anchor.marker_gap)
+        .shown_on_link_hover();
+    spans
+        .iter()
+        .cloned()
+        .chain(std::iter::once(marker))
+        .map(|span| span.link_in(href, look))
+        .collect()
 }
 
 #[track_caller]
@@ -209,7 +230,13 @@ fn emit<'f, A: 'static>(
                 context.links.heading(&heading.anchor);
                 s.keyed_under(context.links.doc, |s| {
                     let key = Node::Heading(heading.anchor.clone());
-                    paragraph(s, key, at, &heading.spans, context);
+                    match &context.heading_href {
+                        Some(href) => {
+                            let spans = anchored(&heading.spans, &href(&heading.anchor), context);
+                            paragraph(s, key, at, &spans, context);
+                        }
+                        None => paragraph(s, key, at, &heading.spans, context),
+                    }
                 });
             }
             Block::List(list_) => list(s, key, at, list_, context, depth),

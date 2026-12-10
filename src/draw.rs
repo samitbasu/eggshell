@@ -1895,7 +1895,7 @@ impl<A> Walk<'_, A> {
             TextAlign::Center => content.center_top(),
             TextAlign::Right => content.right_top(),
         } + vec2(0.0, top);
-        let lines = spans::underlines(&galley, &underlines, anchor);
+        let drawn = galley.clone();
         let marks = leaf.marks.as_deref();
         let runs = marks.map_or_else(Vec::new, |marks| spans::runs(&galley, marks));
         if let Some(marks) = marks {
@@ -1906,7 +1906,7 @@ impl<A> Walk<'_, A> {
             }
         }
         let id = self.text_id(index, node);
-        let links = marks.filter(|marks| spans::has_links(marks));
+        let links = marks.and_then(spans::Links::of);
         let response = if text.select.selects(inherited.interactive) {
             let own = if links.is_some() {
                 Sense::CLICK
@@ -1939,8 +1939,45 @@ impl<A> Walk<'_, A> {
             if reads_text(node, inherited) {
                 self.read_text(id, content, leaf.said(), inherited);
             }
-            links.map(|_| self.sense_links(id.with("links"), content, inherited))
+            links
+                .as_ref()
+                .map(|_| self.sense_links(id.with("links"), content, inherited))
         };
+        // TODO(#279): report text with links that has no id, which `spans` never adds.
+        let hovered = match (&links, response, node.id()) {
+            (Some(links), Some(response), Some(node_id)) => self.links(
+                links,
+                (&drawn, &runs, anchor),
+                (&response, id, node_id),
+                (&node.style.rich.link_focus, text.spec.size),
+                inherited,
+            ),
+            _ => None,
+        };
+        let underlines = match &links {
+            Some(links) => links.underlines(&underlines, &drawn, hovered),
+            None => underlines.into_iter().map(spans::Underline::from).collect(),
+        };
+        let pixels_per_point = self.ui.ctx().pixels_per_point();
+        let ink = if underlines
+            .iter()
+            .any(|underline| !underline.stroke.is_empty())
+        {
+            crate::ink::Ink::of(self.ui.ctx(), &drawn)
+        } else {
+            crate::ink::Ink::default()
+        };
+        let lines = spans::underlines(&drawn, &underlines, &ink, anchor, pixels_per_point);
+        if let Some(links) = &links {
+            let painter = self.painter(inherited.clip, inherited.opacity);
+            for (span, color) in links.shown(hovered) {
+                let color = match color {
+                    Color32::PLACEHOLDER => text.color,
+                    color => color,
+                };
+                spans::paint_span(&painter, (&drawn, &runs, anchor), span, color);
+            }
+        }
         let painter = self.painter(inherited.clip, inherited.opacity);
         for (line, stroke) in lines {
             let color = match stroke.color {
@@ -1949,11 +1986,92 @@ impl<A> Walk<'_, A> {
             };
             painter.line_segment(line, Stroke::new(stroke.width, color));
         }
-        // TODO(#279): report text with links that has no id, which `spans` never adds.
-        if let (Some(marks), Some(response), Some(node)) = (links, response, node.id()) {
-            spans::follow(&response, &runs, marks, anchor, node);
-        }
         elided
+    }
+
+    /// Follows a click on one of the text's links, and gives each link a
+    /// widget of its own for the keyboard and accessibility: Tab focuses
+    /// it, Enter follows it, and it is a `Link` with its URL. That widget
+    /// is blind to the pointer, which the text's own `response` senses, so
+    /// a press on a link still starts a selection. Returns the link under
+    /// the pointer.
+    fn links(
+        &mut self,
+        links: &spans::Links<'_>,
+        (galley, runs, anchor): (&Galley, &[spans::Run], Pos2),
+        (response, text, node): (&Response, Id, Id),
+        (focus, size): (&crate::contract::LinkFocus, f32),
+        inherited: Inherited,
+    ) -> Option<usize> {
+        let ctx = response.ctx.clone();
+        let hovered = response
+            .hover_pos()
+            .and_then(|pointer| links.at(runs, anchor, pointer));
+        if hovered.is_some() {
+            ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
+        }
+        let clicked = response
+            .clicked()
+            .then(|| response.interact_pointer_pos())
+            .flatten()
+            .and_then(|pointer| links.at(runs, anchor, pointer));
+        for (at, link) in links.iter().enumerate() {
+            let boxes = links.boxes(at, runs, anchor);
+            let Some(bounds) = boxes.iter().copied().reduce(Rect::union) else {
+                continue;
+            };
+            let label = links.text(link, galley);
+            let key = self.link_key(
+                text.with(("link", at)),
+                bounds,
+                inherited,
+                (&label, link.href),
+            );
+            if key.clicked() || clicked == Some(at) {
+                spans::follow(&ctx, node, link.href);
+            }
+            if key.has_focus() {
+                let painter = self.painter(inherited.clip, inherited.opacity);
+                let radius = f32::from(focus.radius) * size + focus.offset;
+                for fragment in &boxes {
+                    paint_ring(
+                        &painter,
+                        RectShape::stroke(
+                            fragment.expand(focus.offset),
+                            radius,
+                            Stroke::new(focus.ring.width, focus.ring.color),
+                            StrokeKind::Outside,
+                        ),
+                    );
+                }
+            }
+        }
+        hovered
+    }
+
+    /// A link's widget for the keyboard: focusable and a `Link` to `href`
+    /// for accessibility, but outside every hit test.
+    fn link_key(
+        &mut self,
+        id: Id,
+        bounds: Rect,
+        inherited: Inherited,
+        (label, href): (&str, &str),
+    ) -> Response {
+        node_ui(
+            self.ui,
+            UiBuilder::new().max_rect(bounds),
+            inherited,
+            None,
+            |ui| {
+                ui.set_clip_rect(Rect::NOTHING);
+                let response = ui.interact(bounds, id, Sense::click());
+                response.widget_info(|| WidgetInfo::labeled(Role::Link, ui.is_enabled(), label));
+                ui.ctx()
+                    .accesskit_node_builder(id, |node| node.set_url(href));
+                response
+            },
+        )
     }
 
     /// Puts `text` in the accessibility tree as a label of id `id`, inside

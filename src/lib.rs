@@ -368,6 +368,7 @@ mod finite;
 mod focus;
 mod hover;
 pub mod icons;
+mod ink;
 mod input_trace;
 #[cfg(debug_assertions)]
 mod inspect;
@@ -409,6 +410,7 @@ mod spans;
 mod stack;
 mod symbols;
 mod sync;
+mod tab_start;
 pub mod testing;
 pub mod theme;
 #[cfg(all(
