@@ -60,6 +60,10 @@ pub(crate) struct TreeLink {
 
 /// Whether a tree's row holds rows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    not(feature = "disclosure"),
+    expect(dead_code, reason = "only the disclosure feature's tree has rows")
+)]
 pub(crate) enum Branch {
     /// A file.
     Leaf,
@@ -68,18 +72,16 @@ pub(crate) enum Branch {
 }
 
 impl TreeLink {
-    /// The row Left or Right moves the focus to from the row `at` of
-    /// `items`, taking the key, or none. Right on a closed folder and Left
-    /// on an open one are left to the row, which opens or closes it.
-    fn moved(self, ctx: &Context, items: &[Item], at: usize) -> Option<Id> {
+    /// The row Left or Right moves the focus to from the row `id`, whose
+    /// next row is `next`, taking the key, or none. Right on a closed folder
+    /// and Left on an open one are left to the row, which opens or closes it.
+    fn moved(self, ctx: &Context, id: Id, next: Option<&Item>) -> Option<Id> {
         let take = |key| ctx.input_mut(|input| input.consume_key(Modifiers::NONE, key));
-        let id = items[at].id;
         match self.branch {
             Branch::Folder(Shown::Closed) => {}
             Branch::Folder(Shown::Open) => {
                 if take(Key::ArrowRight) {
-                    return items
-                        .get(at + 1)
+                    return next
                         .filter(|next| next.tree.is_some_and(|link| link.parent == Some(id)))
                         .map(|next| next.id);
                 }
@@ -127,7 +129,8 @@ impl Placed {
             return None;
         }
         let at = self.items.iter().position(|item| item.id == focused)?;
-        self.items[at].tree?.moved(ctx, &self.items, at)
+        let item = self.items.get(at)?;
+        item.tree?.moved(ctx, item.id, self.items.get(at + 1))
     }
 
     fn enabled(&self) -> Vec<(Id, Rect)> {

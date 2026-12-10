@@ -246,11 +246,14 @@ impl<'f, A: 'static> Tree<'_, '_, 'f, A> {
     }
 }
 
+/// What a click, Enter or Space on a row runs.
+type OnSelect<A> = Rc<dyn Fn(&mut A)>;
+
 /// What a row of either kind is given.
 struct RowChain<A> {
     name: String,
     selected: Mark,
-    on_select: Option<Rc<dyn Fn(&mut A)>>,
+    on_select: Option<OnSelect<A>>,
     opts: Options,
     on_response: OnResponse<A>,
 }
