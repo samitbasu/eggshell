@@ -385,6 +385,23 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         ));
     }
 
+    /// Builds `body` in place under `classes`' text classes, as if inside a
+    /// node of them. No node is created.
+    pub(crate) fn inheriting<R>(
+        &mut self,
+        classes: &Tw,
+        body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R,
+    ) -> R {
+        let inherited = classes.text.over(self.inherited);
+        body(&mut Builder::new(
+            self.st,
+            self.frame,
+            self.path,
+            self.kids,
+            (&inherited, self.ambient, self.style),
+        ))
+    }
+
     /// Builds `body` with a key pushed onto the path. No node is created;
     /// the children attach to the current parent.
     ///

@@ -114,7 +114,9 @@ impl Part {
 /// out as body cells are. Its body rows say which is last, for the body's
 /// `[&_tr:last-child]:border-0`. A selected row keeps its fill under the
 /// pointer, as `data-[state=selected]:` follows `hover:` in Tailwind's
-/// order. Stripes are eggshell's own: `muted/30`.
+/// order. Stripes are eggshell's own: `muted/30`. The footer is one band,
+/// not rows of the body's, so nothing rules it below, as the footer's
+/// `[&>tr]:last:border-b-0` leaves its last row.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule(Part::Header, |t| {
         t.bg(Color32::TRANSPARENT)

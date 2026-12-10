@@ -710,6 +710,15 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
     }
 }
 
+/// What the keys of a body row say of it.
+fn row_state<A, K>(stripe: Stripe, last: Last, picking: Option<&Picking<A, K>>) -> RowState {
+    RowState {
+        striped: stripe == Stripe::Striped,
+        last: last == Last::Yes,
+        selected: picking.is_some_and(|picking| picking.selected),
+    }
+}
+
 /// What adding a table's rows found: for its accessibility node.
 #[derive(Default)]
 struct Built {
@@ -855,34 +864,44 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
         let label = format!("{band:?}");
         let slot = self.b.slot(&band);
         let at = self.b.added();
-        let mut row = Cells {
-            b: self.b.reborrow(),
-            columns: self.columns.clone(),
-            attrs: self.attrs.clone(),
-            style: self.table.clone(),
-            band: slot.id,
-            label,
-            line,
-            index,
-            part,
-            count: 0,
-        };
-        cells(&mut row);
-        if row.count < self.columns.len() {
-            crate::report::report(
-                row.b.ctx(),
-                crate::Problem::TableShape,
-                Some(slot.id),
-                || {
-                    format!(
-                        "row {} has {} cells for {} columns; the rest stay blank",
-                        row.label,
-                        row.count,
-                        self.columns.len()
-                    )
-                },
-            );
-        }
+        // The band is the cells' sibling, laid behind them, so they inherit
+        // its text classes here, as a `<td>` does its `<tr>`'s. Whether a body
+        // row is the last is not known yet, so they inherit as from one that
+        // is not.
+        let (band_part, keys) = self.band_part(part, row_state(stripe, Last::No, picking.as_ref()));
+        let band_text = self.b.resolved_part(band_part, &keys);
+        let (columns, attrs, style) =
+            (self.columns.clone(), self.attrs.clone(), self.table.clone());
+        self.b.inheriting(&band_text, |b| {
+            let mut row = Cells {
+                b: b.reborrow(),
+                columns,
+                attrs,
+                style,
+                band: slot.id,
+                label,
+                line,
+                index,
+                part,
+                count: 0,
+            };
+            cells(&mut row);
+            if row.count < row.columns.len() {
+                crate::report::report(
+                    row.b.ctx(),
+                    crate::Problem::TableShape,
+                    Some(slot.id),
+                    || {
+                        format!(
+                            "row {} has {} cells for {} columns; the rest stay blank",
+                            row.label,
+                            row.count,
+                            row.columns.len()
+                        )
+                    },
+                );
+            }
+        });
         self.pending = Some(Pending {
             at,
             slot,
@@ -893,6 +912,17 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             picking,
             group: self.group.clone(),
         });
+    }
+
+    /// The part a row's band draws as, and the keys its rules see.
+    fn band_part(&self, part: Node, row: RowState) -> (Part, Vec<SheetKey>) {
+        let (band, keys) = match part {
+            Node::Header => (Part::Header, Vec::new()),
+            Node::Group => (Part::Group, Vec::new()),
+            Node::Footer => (Part::Footer, Vec::new()),
+            Node::Body => (Part::Row, Part::row_keys(row)),
+        };
+        (band, [&keys[..], &self.attrs[..]].concat())
     }
 
     /// Adds the band left waiting, if any, before its cells.
@@ -911,28 +941,17 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
         else {
             return;
         };
-        let (band, keys, behavior) = match part {
-            Node::Header => (Part::Header, Vec::new(), tw().sense_hover()),
-            Node::Group => (Part::Group, Vec::new(), tw().sense_hover()),
-            Node::Footer => (Part::Footer, Vec::new(), tw().sense_hover()),
-            Node::Body => (
-                Part::Row,
-                Part::row_keys(RowState {
-                    striped: stripe == Stripe::Striped,
-                    last: last == Last::Yes,
-                    selected: picking.as_ref().is_some_and(|picking| picking.selected),
-                }),
-                match picking {
-                    None => tw(),
-                    Some(_) => tw().sense_click().focusable_none(),
-                },
-            ),
+        let state = row_state(stripe, last, picking.as_ref());
+        let (band, keys) = self.band_part(part, state);
+        let behavior = match (part, &picking) {
+            (Node::Body, None) => tw(),
+            (Node::Body, Some(_)) => tw().sense_click().focusable_none(),
+            (Node::Header | Node::Group | Node::Footer, _) => tw().sense_hover(),
         };
-        let keys = [&keys[..], &self.attrs[..]].concat();
         let classes = self
             .b
             .part(band, &keys, behavior.col_span_full().row_start(line));
-        let selectable = picking.as_ref().map(|picking| picking.selected);
+        let selectable = picking.as_ref().map(|_| state.selected);
         let row = self
             .b
             .div_id_with(&slot, classes, |_| {})
