@@ -34,7 +34,7 @@ impl Corner {
     }
 
     /// The rect's corner, and the directions along its two edges into the rect.
-    fn apex(self, rect: Rect) -> (Pos2, f32, f32) {
+    pub(crate) fn apex(self, rect: Rect) -> (Pos2, f32, f32) {
         match self {
             Self::NorthWest => (rect.min, 1.0, 1.0),
             Self::NorthEast => (pos2(rect.max.x, rect.min.y), -1.0, 1.0),
@@ -78,7 +78,7 @@ pub(crate) fn outside_corner_fan(
         .collect()
 }
 
-pub(crate) fn lerp_vertex(a: &Vertex, b: &Vertex, t: f32) -> Vertex {
+fn lerp_vertex(a: &Vertex, b: &Vertex, t: f32) -> Vertex {
     Vertex {
         pos: a.pos.lerp(b.pos, t),
         uv: a.uv.lerp(b.uv, t),
@@ -87,7 +87,7 @@ pub(crate) fn lerp_vertex(a: &Vertex, b: &Vertex, t: f32) -> Vertex {
 }
 
 /// Keeps the part of the convex `polygon` on the non-negative side of `signed`.
-pub(crate) fn clip_half_plane(polygon: &[Vertex], signed: impl Fn(Pos2) -> f32) -> Vec<Vertex> {
+fn clip_half_plane(polygon: &[Vertex], signed: impl Fn(Pos2) -> f32) -> Vec<Vertex> {
     let mut out = Vec::with_capacity(polygon.len() + 1);
     let Some(mut previous) = polygon.last() else {
         return out;

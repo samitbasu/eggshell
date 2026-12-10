@@ -11,8 +11,8 @@ use std::sync::Arc;
 use crate::text_select::OnSecondary;
 use egui::response::Flags;
 use egui::{
-    Align, Color32, Frame, Galley, Id, Image, Layout, Painter, Pos2, Rect, Response, Role, Sense,
-    Stroke, Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, pos2, vec2,
+    Align, Color32, CornerRadius, Frame, Galley, Id, Image, Layout, Painter, Pos2, Rect, Response,
+    Role, Sense, Stroke, Ui, UiBuilder, UiKind, UiStackInfo, Vec2, WidgetInfo, pos2, vec2,
 };
 use taffy::Overflow;
 
@@ -41,7 +41,7 @@ use crate::prim::{Icon, Prim};
 use crate::roots::{
     Form, Here, Home, PlacedRoot, covers_screen, root_and_node, root_at, root_of, stacked_top_down,
 };
-use crate::rounded_clip::RoundedClip;
+use crate::rounded_clip::ClipCorners;
 use crate::scroll;
 use crate::scroll_keys;
 use crate::shadow_corners::{Corner, arc_segments, clip_mesh_to_triangle, outside_corner_fan};
@@ -221,6 +221,8 @@ struct Inherited {
     /// Whether nodes outside the clip are left out of the draw.
     culls: bool,
     clip: Rect,
+    /// The rounded corners of `clip`, which fills that cover them take on.
+    corners: ClipCorners,
     opacity: Opacity,
     inertness: Inertness,
     visibility: Visibility,
@@ -258,6 +260,7 @@ impl Inherited {
             scrollers: scroll::Scrollers::default(),
             culls: false,
             clip,
+            corners: ClipCorners::default(),
             opacity: Opacity::OPAQUE,
             inertness: Inertness::Live,
             visibility: Visibility::Visible,
@@ -385,7 +388,7 @@ fn paint_box(
     painter: &Painter,
     paint: &BoxPaint,
     boxes: &Boxes,
-    declared_border: Sides<f32>,
+    (declared_border, corners): (Sides<f32>, ClipCorners),
     grid: PixelGrid,
 ) {
     let Boxes { border, .. } = *boxes;
@@ -394,9 +397,13 @@ fn paint_box(
     }
     let uniform = uniform_border(declared_border, paint.border_colors, grid);
     if paint.background.is_some() || uniform.is_some() {
+        let (rect, radius) = match uniform {
+            None => corners.round(border, paint.radius),
+            Some(_) => (border, paint.radius),
+        };
         painter.add(RectShape::new(
-            border,
-            paint.radius,
+            rect,
+            radius,
             paint.background.unwrap_or(Color32::TRANSPARENT),
             uniform.unwrap_or(Stroke::NONE),
             StrokeKind::Inside,
@@ -1514,23 +1521,10 @@ impl<A> Walk<'_, A> {
                 &self.painter(parent.clip, own_opacity),
                 &look.paint,
                 &boxes,
-                node.border,
+                (node.border, parent.corners),
                 self.grid,
             );
         }
-
-        let rounded_clip = (node.overflow.x != Overflow::Visible
-            && node.overflow.y != Overflow::Visible)
-            .then(|| {
-                RoundedClip::new(
-                    boxes.border,
-                    boxes.padding,
-                    look.paint.radius,
-                    self.ui.ctx().pixels_per_point(),
-                )
-            })
-            .flatten()
-            .map(|clip| (self.next_shape(), clip));
 
         let painted_background = look.paint.background.map_or(Color32::TRANSPARENT, |fill| {
             fill.gamma_multiply(f32::from(opacity))
@@ -1542,6 +1536,14 @@ impl<A> Walk<'_, A> {
             culls: lifted.is_none() && parent.culls,
             backdrop: parent.backdrop.blend(painted_background),
             clip: content_clip(parent.clip, boxes.padding, node.overflow),
+            corners: if node.overflow.x != Overflow::Visible && node.overflow.y != Overflow::Visible
+            {
+                parent
+                    .corners
+                    .clipped_by(boxes.border, boxes.padding, look.paint.radius)
+            } else {
+                parent.corners
+            },
             opacity,
             inertness,
             visibility,
@@ -1607,9 +1609,6 @@ impl<A> Walk<'_, A> {
             }
         }
         self.name_its_control(index, node);
-        if let Some((first, clip)) = rounded_clip {
-            self.clip_shapes_since(first, &clip);
-        }
         if let Some(first) = moved_from {
             let about = node.rect().center().to_vec2() * (1.0 - staged_scale);
             self.transform_shapes_since(first, TSTransform::new(about + translate, staged_scale));
@@ -1841,16 +1840,6 @@ impl<A> Walk<'_, A> {
         });
     }
 
-    fn clip_shapes_since(&self, first: ShapeIdx, clip: &RoundedClip) {
-        let layer = self.ui.layer_id();
-        let ctx = self.ui.ctx();
-        let options = ctx.tessellation_options(|options| *options);
-        let font_image_size = ctx.fonts(|fonts| fonts.font_image_size());
-        ctx.graphics_mut(|graphics| {
-            clip.apply(graphics.entry(layer), first, options, font_image_size);
-        });
-    }
-
     fn next_shape(&self) -> ShapeIdx {
         let layer = self.ui.layer_id();
         self.ui
@@ -1888,7 +1877,19 @@ impl<A> Walk<'_, A> {
                 meet(content),
                 inherited,
             ),
-            Prim::Image(src) => self.paint_image(Image::new(src.clone()), content, inherited),
+            Prim::Image(src) => {
+                let image = Image::new(src.clone());
+                match inherited.corners.round(content, CornerRadius::ZERO) {
+                    (_, CornerRadius::ZERO) => self.paint_image(image, content, inherited),
+                    (rect, radius) => {
+                        let uv = Rect::from_min_max(
+                            ((rect.min - content.min) / content.size()).to_pos2(),
+                            ((rect.max - content.min) / content.size()).to_pos2(),
+                        );
+                        self.paint_image(image.uv(uv).corner_radius(radius), rect, inherited);
+                    }
+                }
+            }
             Prim::Paint(paint) => paint(
                 &self.painter(inherited.clip, inherited.opacity),
                 content,

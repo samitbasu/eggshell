@@ -5158,6 +5158,36 @@ mod rounded_clip_spike {
                         )
                         .add();
                 });
+                b.scroll(
+                    "scrolled",
+                    tw().h_px(110.0)
+                        .shrink_0()
+                        .rounded_md()
+                        .border(1.0)
+                        .border_color(t.border)
+                        .overflow_hidden(),
+                )
+                .children(|b| {
+                    b.table("scrolled table")
+                        .columns([
+                            Column::new(Track::auto()),
+                            Column::new(Track::fr(1.0)),
+                            Column::new(Track::auto()).align(Align::End),
+                        ])
+                        .stripes(Stripes::Alternate)
+                        .selected(Some("INV-003"))
+                        .on_select(|app: &mut Invoices, id| app.selected = Some(id))
+                        .rows(
+                            rows,
+                            |invoice| invoice.id,
+                            |row, invoice| {
+                                row.cell_text(invoice.id);
+                                row.cell_text(invoice.method);
+                                row.cell_text("$250.00");
+                            },
+                        )
+                        .add();
+                });
                 framed(b, |b| {
                     b.div(
                         tw().h_px(36.0)
@@ -5185,7 +5215,7 @@ mod rounded_clip_spike {
         for theme in [egui::Theme::Light, egui::Theme::Dark] {
             for ppp in [1.0, 2.0] {
                 let mut harness = support::harness_scaled(
-                    Vec2::new(420.0, 560.0),
+                    Vec2::new(420.0, 700.0),
                     ppp,
                     TextStyle::new(
                         layouts::BODY,
@@ -5202,6 +5232,16 @@ mod rounded_clip_spike {
                 harness.state_mut().companion = support::Companion::Alone;
                 harness.ctx.set_theme(theme);
                 harness.run_steps(3);
+                let scroller = harness
+                    .state()
+                    .nodes
+                    .iter()
+                    .map(|(path, _)| path.clone())
+                    .find(|path| path.ends_with("\"scrolled\""))
+                    .expect("the scroller is laid out");
+                let id = support::id_of(&harness, &scroller);
+                support::shell(&harness).scroll_by(id, Vec2::new(0.0, 90.0));
+                harness.run_steps(6);
                 let theme = if theme == egui::Theme::Light {
                     "light"
                 } else {
