@@ -120,8 +120,22 @@ fn assert_ring_after(d: &Driver<App>, ringed: &str, later: &str) {
     );
 }
 
+/// Tab from the bar's last stop, `n` times, with the nodes it focused.
+fn tab_through(
+    d: &mut Driver<App>,
+    modifiers: egui::Modifiers,
+    n: usize,
+) -> Vec<Option<&'static str>> {
+    (0..n)
+        .map(|_| {
+            tab(d, modifiers);
+            focused(d)
+        })
+        .collect()
+}
+
 #[test]
-fn tab_visits_nodes_in_paint_order_and_skips_the_opted_out() {
+fn tab_visits_nodes_in_layout_order_whatever_their_z_and_skips_the_opted_out() {
     let mut d = harness(row);
     d.harness_mut().run();
     assert!(
@@ -129,20 +143,16 @@ fn tab_visits_nodes_in_paint_order_and_skips_the_opted_out() {
         "precondition: `first` is laid out before `second`"
     );
 
-    // z paints `first` after its siblings, and egui registers in paint order.
-    let mut order = Vec::new();
     support::drive_past_bar(&mut d);
-    for _ in 0..3 {
-        tab(&mut d, egui::Modifiers::NONE);
-        order.push(focused(&d));
-        if focused(&d) == Some("second") {
-            assert_ring_after(&d, "second", "first");
-        }
-    }
+    tab(&mut d, egui::Modifiers::NONE);
+    assert_eq!(focused(&d), Some("first"));
+    tab(&mut d, egui::Modifiers::NONE);
+    assert_eq!(focused(&d), Some("second"));
+    assert_ring_after(&d, "second", "first");
     assert_eq!(
-        order,
-        [Some("second"), Some("last"), Some("first")],
-        "the z-raised node is last in paint order, the opted-out one is absent"
+        tab_through(&mut d, egui::Modifiers::NONE, 1),
+        [Some("last")],
+        "the opted-out one is absent"
     );
     tab(&mut d, egui::Modifiers::NONE);
     assert_eq!(
@@ -150,11 +160,121 @@ fn tab_visits_nodes_in_paint_order_and_skips_the_opted_out() {
         Some("<widget>"),
         "the stop after the last is the bar's"
     );
+}
 
+#[test]
+fn shift_tab_visits_nodes_in_reverse_layout_order_whatever_their_z() {
+    let mut d = harness(row);
+    d.harness_mut().run();
+    support::drive_past_bar(&mut d);
+    assert_eq!(
+        tab_through(&mut d, egui::Modifiers::NONE, 3),
+        [Some("first"), Some("second"), Some("last")],
+        "precondition"
+    );
+    assert_eq!(
+        tab_through(&mut d, egui::Modifiers::SHIFT, 2),
+        [Some("second"), Some("first")]
+    );
     tab(&mut d, egui::Modifiers::SHIFT);
-    assert_eq!(focused(&d), Some("first"));
+    assert_eq!(
+        support::focused_path(&d).as_deref(),
+        Some("<widget>"),
+        "the stop before the first is the bar's"
+    );
+
+    support::drive_past_bar(&mut d);
+    tab_through(&mut d, egui::Modifiers::NONE, 4);
+    assert_eq!(
+        support::focused_path(&d).as_deref(),
+        Some("<widget>"),
+        "precondition: Tab past the last wraps to the bar"
+    );
     tab(&mut d, egui::Modifiers::SHIFT);
-    assert_eq!(focused(&d), Some("last"));
+    assert_eq!(
+        focused(&d),
+        Some("last"),
+        "Shift+Tab back from the bar comes to the last in layout order"
+    );
+}
+
+/// ```html
+/// <div class="flex gap-2">
+///   <div class="... focus-visible:ring-2"></div>                       <!-- a -->
+///   <div class="flex gap-2 z-20">
+///     <div class="... z-10 focus-visible:ring-2"></div>                <!-- b1 -->
+///     <div class="... focus-visible:ring-2"></div>                     <!-- b2 -->
+///   </div>
+///   <div class="... focus-visible:ring-2"></div>                       <!-- c -->
+/// </div>
+/// ```
+fn nested(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().flex().gap(2.0), |b| {
+        b.div_id("a", cell(), |_| {}).draw(mark("a"));
+        b.div(tw().flex().gap(2.0).z(20), |b| {
+            b.div_id("b1", cell().z(10), |_| {}).draw(mark("b1"));
+            b.div_id("b2", cell(), |_| {}).draw(mark("b2"));
+        });
+        b.div_id("c", cell(), |_| {}).draw(mark("c"));
+    });
+}
+
+#[test]
+fn tab_follows_layout_order_through_nested_z() {
+    let mut d = harness(nested);
+    d.harness_mut().run();
+    support::drive_past_bar(&mut d);
+    assert_eq!(
+        tab_through(&mut d, egui::Modifiers::NONE, 4),
+        [Some("a"), Some("b1"), Some("b2"), Some("c")]
+    );
+    assert_eq!(
+        tab_through(&mut d, egui::Modifiers::SHIFT, 3),
+        [Some("b2"), Some("b1"), Some("a")]
+    );
+}
+
+/// ```html
+/// <div class="relative size-[200px]">
+///   <div class="absolute left-0 top-0 size-[60px] z-[5] focus-visible:ring-2"></div>         <!-- over -->
+///   <div class="absolute left-[20px] top-[20px] size-[60px] focus-visible:ring-2"></div>     <!-- under -->
+/// </div>
+/// ```
+fn overlapping(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div(tw().relative().size_px(200.0), |b| {
+        b.div_id(
+            "over",
+            cell().absolute().left_px(0.0).top_px(0.0).z(5),
+            |_| {},
+        )
+        .draw(mark("over"));
+        b.div_id(
+            "under",
+            cell().absolute().left_px(20.0).top_px(20.0),
+            |_| {},
+        )
+        .draw(mark("under"));
+    });
+}
+
+#[test]
+fn z_decides_the_hit_and_layout_decides_the_tab_order() {
+    let mut d = harness(overlapping);
+    d.harness_mut().run();
+    let (over, under) = (
+        d.rect(Target::suffix("/\"over\"")),
+        d.rect(Target::suffix("/\"under\"")),
+    );
+    let overlap = over.intersect(under);
+    assert!(overlap.is_positive(), "precondition: the two overlap");
+    d.click(overlap.center()).frames(2);
+    assert_eq!(d.app().clicks, ["over"], "the raised node takes the press");
+
+    support::drive_past_bar(&mut d);
+    assert_eq!(
+        tab_through(&mut d, egui::Modifiers::NONE, 2),
+        [Some("over"), Some("under")]
+    );
 }
 
 #[test]
@@ -165,11 +285,11 @@ fn the_focused_node_paints_its_focus_variant() {
 
     support::drive_past_bar(&mut d);
     tab(&mut d, egui::Modifiers::NONE);
-    assert_eq!(focused(&d), Some("second"));
-    assert_eq!(rings(&d), [d.rect(Target::suffix("/\"second\""))]);
+    assert_eq!(focused(&d), Some("first"));
+    assert_eq!(rings(&d), [d.rect(Target::suffix("/\"first\""))]);
 
     tab(&mut d, egui::Modifiers::NONE);
-    assert_eq!(rings(&d), [d.rect(Target::suffix("/\"last\""))]);
+    assert_eq!(rings(&d), [d.rect(Target::suffix("/\"second\""))]);
 }
 
 #[test]
@@ -178,12 +298,12 @@ fn enter_and_space_click_the_focused_node() {
     d.harness_mut().run();
     support::drive_past_bar(&mut d);
     tab(&mut d, egui::Modifiers::NONE);
-    assert_eq!(focused(&d), Some("second"));
+    assert_eq!(focused(&d), Some("first"));
     assert!(d.app().clicks.is_empty(), "precondition");
 
     d.press(Key::Enter).frames(1);
     d.press(Key::Space).frames(1);
-    assert_eq!(d.app().clicks, ["second", "second"]);
+    assert_eq!(d.app().clicks, ["first", "first"]);
 }
 
 #[test]

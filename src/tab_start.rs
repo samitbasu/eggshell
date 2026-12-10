@@ -5,7 +5,7 @@
 //! would start over at the top of the page instead of at the next link.
 //!
 //! The smallest widget under the press stands for the point in the widgets'
-//! order, which is the order Tab follows: a container such as a scrolling
+//! layout order, which is the order Tab follows: a container such as a scrolling
 //! list registers its own widget after its contents. Tab
 //! moves to the first focusable widget after it, except those inside it that
 //! come before the point; Shift+Tab to the last before it, counting those.
@@ -44,27 +44,24 @@ impl egui::Plugin for TabStart {
                 None
             }
         });
+        crate::tab_order::settle(ctx);
         let Some(direction) = direction else { return };
-        if ctx.memory(egui::Memory::focused).is_some() {
+        if let Some(focused) = ctx.memory(egui::Memory::focused) {
+            crate::tab_order::route(ctx, focused, direction);
             return;
         }
-        let Some(start) = ctx.data(|data| data.get_temp::<Start>(key)) else {
-            return;
-        };
-        let target = ctx.viewport(|viewport| {
-            let widgets = viewport
-                .prev_pass
-                .widgets
-                .layers()
-                .find(|(layer, _)| **layer == start.layer)?
-                .1;
-            next(widgets, start, direction)
-        });
-        if let Some(target) = target {
-            ctx.memory_mut(|memory| {
+        let target = ctx
+            .data(|data| data.get_temp::<Start>(key))
+            .and_then(|start| {
+                let widgets = crate::tab_order::last_pass_in_layout_order(ctx, start.layer)?;
+                next(&widgets, start, direction)
+            });
+        match target {
+            Some(target) => ctx.memory_mut(|memory| {
                 memory.request_focus(target);
                 memory.move_focus(FocusDirection::None);
-            });
+            }),
+            None => crate::tab_order::leave_to_egui(ctx, direction),
         }
     }
 }
@@ -105,7 +102,7 @@ fn pressed(ctx: &Context) -> Option<Start> {
 }
 
 /// The widget Tab (or Shift+Tab, by `direction`) moves to from `start`,
-/// among `widgets` in the order they were registered.
+/// among `widgets` in layout order.
 fn next(widgets: &[WidgetRect], start: Start, direction: FocusDirection) -> Option<Id> {
     let anchor = widgets
         .iter()

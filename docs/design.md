@@ -792,6 +792,7 @@ Recommended defaults:
 - Order nodes so that views that change state draw before views that display it.
 - The canvas (CAD viewport) is an ordinary interactive leaf (`absolute inset(0)` or `flex_1`, `sense_click_drag`). Its draw reads `ui.node_response()`, does its own sub-hit-testing with derived IDs, and paints with the painter or a wgpu callback.
 - Hit testing follows layer order, then paint order within a layer (pre-order + `z`), so later siblings win.
+- Tab follows layout order (pre-order), whatever the `z`, as Tab follows the DOM in a browser. egui's Tab follows registration, which is paint order, so the draw notes the children it paints out of layout order and `tab_order` moves a Tab whose neighbour differs between the two orders (#648).
 
 ## 15. Open questions
 
