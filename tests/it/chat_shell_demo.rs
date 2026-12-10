@@ -65,14 +65,19 @@ fn drag_splitter(d: &mut Driver<App>, pane: Pane, dx: f32) {
 fn the_three_panes_and_two_splitters_fill_the_window() {
     let d = driver();
     let root = d.rect(Target::suffix("/Frame/<div>"));
+    let line = |pane: Pane| {
+        d.rect(Target::suffix(&format!(
+            "{}/\"band\"/\"line\"",
+            path(Part::Splitter(pane))
+        )))
+    };
     let columns = [
-        Part::Sidebar,
-        Part::Splitter(Pane::Sidebar),
-        Part::Centre,
-        Part::Splitter(Pane::Details),
-        Part::Details,
-    ]
-    .map(|part| rect(&d, part));
+        rect(&d, Part::Sidebar),
+        line(Pane::Sidebar),
+        rect(&d, Part::Centre),
+        line(Pane::Details),
+        rect(&d, Part::Details),
+    ];
 
     assert!(
         columns[2].width() > 300.0,
@@ -85,6 +90,15 @@ fn the_three_panes_and_two_splitters_fill_the_window() {
     }
     for column in columns {
         assert_eq!((column.min.y, column.max.y), (root.min.y, root.max.y));
+    }
+    for pane in [Pane::Sidebar, Pane::Details] {
+        let line = line(pane);
+        assert_eq!(line.width(), 1.0, "the splitter takes the line's room");
+        assert_eq!(
+            rect(&d, Part::Splitter(pane)),
+            line.expand2(vec2(3.0, 0.0)),
+            "its hit area reaches 3 pt over each pane"
+        );
     }
     assert_eq!(columns[0].width(), width(&d, Pane::Sidebar));
     assert_eq!(columns[4].width(), width(&d, Pane::Details));

@@ -65,10 +65,19 @@ impl PixelGrid {
         (value * self.pixels_per_point).round() / self.pixels_per_point
     }
 
+    /// A box edge on the grid. Ties go up by a margin wider than `f32` noise,
+    /// so that two edges a whole number of pixels apart in exact arithmetic
+    /// (a splitter's line and the grip centred on it, at 1.5x) stay that far
+    /// apart when one of them falls on a half pixel.
+    fn edge(self, value: f32) -> f32 {
+        const TIE: f32 = 1.0 / 4096.0;
+        (value * self.pixels_per_point + TIE).round() / self.pixels_per_point
+    }
+
     pub(crate) fn rect(self, rect: Rect) -> Rect {
         Rect::from_min_max(
-            pos2(self.coord(rect.min.x), self.coord(rect.min.y)),
-            pos2(self.coord(rect.max.x), self.coord(rect.max.y)),
+            pos2(self.edge(rect.min.x), self.edge(rect.min.y)),
+            pos2(self.edge(rect.max.x), self.edge(rect.max.y)),
         )
     }
 

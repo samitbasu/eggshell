@@ -551,7 +551,7 @@ pub mod prim::slider {
 v1 set: `button`, `checkbox`, `switch`, `slider`, `text_field`, `number_field`, `numeric`, `progress`, `select` (wraps egui's `ComboBox`, which keeps its popup state inside the leaf), `segmented`, `splitter`.
 
 - **`numeric`** displays a live value without moving layout: `measure` uses a template (`"+#,###.# rpm"`, `#` = widest digit), draw uses the current value, right-aligned in the reserved width. Formatting, units and out-of-range handling are the application's.
-- **`splitter`** is a drag-sensing leaf with a wide hit area and a 1 pt painted line. Its position is application state. See the companion `splitter-test` project.
+- **`splitter`** is a drag-sensing leaf with a 1 pt painted line; its 7 pt hit area takes only the line's room in layout and is stacked (`z`) over the panes on both sides, as shadcn's absolutely placed `after:` (#648). Its position is application state. See the companion `splitter-test` project.
 
 Rules:
 - **Fill the given rect.** egui's self-sizing widgets are told the rect's size inside the leaf's `Ui`: `ui.spacing_mut().slider_width = …`, `TextEdit::desired_width(…)`, `ProgressBar::desired_width(…)`. The changes are local to the child `Ui`.
