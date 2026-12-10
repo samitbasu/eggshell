@@ -71,6 +71,9 @@ mod control_sizes_example;
 #[path = "../../examples/field_icons.rs"]
 mod field_icons_example;
 #[allow(dead_code, reason = "the example's main is not run here")]
+#[path = "../../examples/file_tree.rs"]
+mod file_tree_example;
+#[allow(dead_code, reason = "the example's main is not run here")]
 #[path = "../../examples/form_sections.rs"]
 mod form_sections_example;
 #[allow(dead_code, reason = "the example's main is not run here")]
@@ -4966,5 +4969,103 @@ mod selected_text {
     #[test]
     fn selected_text_unfocused_dark() {
         selected("selected_text_unfocused_dark", egui::Theme::Dark, false);
+    }
+}
+
+/// The file tree example, after AI Elements' File Tree, in each state the
+/// review compares with Chrome's.
+mod file_tree {
+    use super::*;
+    use eggshell_ui::overlay::Shown;
+
+    #[derive(Clone, Copy)]
+    enum Case {
+        /// `src` open, `tests` closed, nothing selected.
+        Rest,
+        /// The pointer on `src`'s row.
+        Hover,
+        /// `src/lib.rs` selected.
+        Selected,
+        /// The first Tab: the focus ring on `src`'s row alone.
+        Focus,
+        /// `tests` opened too.
+        Open,
+        /// 150 points wide: the names truncate.
+        Narrow,
+    }
+
+    fn file_tree(case: Case, theme: egui::Theme) {
+        let mut state = file_tree_example::State::default();
+        match case {
+            Case::Selected => state.selected = Some("src/lib.rs"),
+            Case::Open => state.open = [Shown::Open, Shown::Open],
+            Case::Narrow => state.width = 150.0,
+            Case::Rest | Case::Hover | Case::Focus => {}
+        }
+        let base = TextStyle::new(
+            layouts::BODY,
+            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+        );
+        let mut h = themed_harness(
+            ShadcnStyle::Vega,
+            Vec2::new(276.0, 236.0),
+            (state, file_tree_example::view, base),
+            (theme, common::use_accent::<file_tree_example::State>),
+        );
+        h.run_steps(4);
+        let src = support::rect_of(&h, r#"/"Page"/"Files"/"src"/Row"#);
+        match case {
+            Case::Hover => {
+                support::hover_over(&mut h, src.center());
+                h.run_steps(12);
+            }
+            Case::Focus => {
+                support::past_bar(&mut h);
+                h.key_press(egui::Key::Tab);
+                h.run_steps(12);
+                assert_eq!(
+                    support::focused_path(&h).as_deref(),
+                    Some(r#"/"Page"/"Files"/"src"/Row"#),
+                    "the first Tab focuses src's row"
+                );
+            }
+            _ => {}
+        }
+        let case = match case {
+            Case::Rest => "rest",
+            Case::Hover => "hover",
+            Case::Selected => "selected",
+            Case::Focus => "focus",
+            Case::Open => "open",
+            Case::Narrow => "narrow",
+        };
+        let theme = match theme {
+            egui::Theme::Light => "light",
+            egui::Theme::Dark => "dark",
+        };
+        h.snapshot(format!("file_tree_{case}_{theme}"));
+    }
+
+    macro_rules! goldens {
+        ($($light:ident, $dark:ident: $case:ident;)*) => {$(
+            #[test]
+            fn $light() {
+                file_tree(Case::$case, egui::Theme::Light);
+            }
+
+            #[test]
+            fn $dark() {
+                file_tree(Case::$case, egui::Theme::Dark);
+            }
+        )*};
+    }
+
+    goldens! {
+        file_tree_rest_light, file_tree_rest_dark: Rest;
+        file_tree_hover_light, file_tree_hover_dark: Hover;
+        file_tree_selected_light, file_tree_selected_dark: Selected;
+        file_tree_focus_light, file_tree_focus_dark: Focus;
+        file_tree_open_light, file_tree_open_dark: Open;
+        file_tree_narrow_light, file_tree_narrow_dark: Narrow;
     }
 }
