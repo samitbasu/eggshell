@@ -131,6 +131,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             on_link: None,
             directives: None,
             highlights: None,
+            heading_href: None,
         }
     }
 }
@@ -144,9 +145,11 @@ pub struct Markdown<'s, 'b, 'f, A, K> {
     on_link: Option<OnLink<A>>,
     directives: Option<(&'s Directives<A>, &'f A)>,
     highlights: Option<&'s Highlights>,
+    heading_href: Option<HeadingHref>,
 }
 
 type OnLink<A> = Rc<dyn Fn(&mut A, &str)>;
+type HeadingHref = Rc<dyn Fn(&str) -> String>;
 
 impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     /// TODO(prose)
@@ -174,6 +177,30 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     pub fn highlights(self, highlights: &'s Highlights) -> Self {
         Self {
             highlights: Some(highlights),
+            ..self
+        }
+    }
+
+    /// Makes every heading a link to `href` of its anchor, as shadcn's docs
+    /// do: under the pointer its text is underlined and a `#` shows after
+    /// it, and it is followed as the document's other links are (a `#anchor`
+    /// scrolls to the heading in [`add`](Self::add); anything else goes to
+    /// [`on_link`](Self::on_link)). Without it a heading is plain text.
+    ///
+    /// ```
+    /// use eggshell_ui::owned::markdown::Ext as _;
+    /// use eggshell_ui::Builder;
+    ///
+    /// fn page(b: &mut Builder<'_, '_, ()>) {
+    ///     b.markdown("doc", "## Install")
+    ///         .heading_links(|anchor| format!("#/guide#{anchor}"))
+    ///         .on_link(|_, href| println!("go to {href}"))
+    ///         .add();
+    /// }
+    /// ```
+    pub fn heading_links(self, href: impl Fn(&str) -> String + 'static) -> Self {
+        Self {
+            heading_href: Some(Rc::new(href)),
             ..self
         }
     }
@@ -235,6 +262,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
             links: Rc::new(links),
             directives: self.directives,
             highlights: self.highlights,
+            heading_href: self.heading_href,
             ctx,
         };
         (self.b, self.key, parsed, context)

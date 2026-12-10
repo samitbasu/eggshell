@@ -2,9 +2,11 @@
 
 use egui::Stroke;
 use egui::epaint::text::{ByteIndex, LayoutJob, LayoutSection};
-use egui::{Color32, FontFamily, FontId, Galley, Pos2, Rect, TextFormat, pos2};
+use egui::{Color32, FontFamily, FontId, Galley, Pos2, Rangef, Rect, TextFormat, pos2};
+use std::ops::Range;
 
 use crate::contract::RichTextStyle;
+use crate::ink::{self, Ink};
 use crate::text::{FontStyle, TextDecoration, TextSpec, TextStyle, Weight};
 
 /// TODO(prose)
@@ -22,6 +24,40 @@ pub struct Span {
     color: Option<Color32>,
     font: SpanFont,
     link: Option<String>,
+    look: LinkLook,
+    shown: Shown,
+    /// Space before the span, in points.
+    leading: f32,
+}
+
+/// How a link shows that it is one.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) enum LinkLook {
+    /// In the style's link colour and weight, always underlined: a link in
+    /// running text.
+    #[default]
+    Prose,
+    /// In its text's own colour and weight, underlined only under the
+    /// pointer, `underline_offset` points below the baseline: a heading
+    /// that links to itself.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
+    Quiet { underline_offset: f32 },
+}
+
+/// When a span's glyphs are painted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Shown {
+    #[default]
+    Always,
+    /// Only while the pointer is on its link; it takes its space always.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
+    LinkHovered,
 }
 
 /// The font a span is drawn in.
@@ -44,6 +80,9 @@ impl Span {
             color: None,
             font: SpanFont::Text,
             link: None,
+            look: LinkLook::Prose,
+            shown: Shown::Always,
+            leading: 0.0,
         }
     }
 
@@ -97,6 +136,47 @@ impl Span {
     pub fn link(self, href: impl Into<String>) -> Self {
         Self {
             link: Some(href.into()),
+            ..self
+        }
+    }
+
+    /// A link to `href` in `look`.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
+    #[must_use]
+    pub(crate) fn link_in(self, href: impl Into<String>, look: LinkLook) -> Self {
+        Self {
+            link: Some(href.into()),
+            look,
+            ..self
+        }
+    }
+
+    /// Painted only while the pointer is on the span's link, as CSS
+    /// `opacity-0 group-hover:opacity-100` inside the `<a>`.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
+    #[must_use]
+    pub(crate) fn shown_on_link_hover(self) -> Self {
+        Self {
+            shown: Shown::LinkHovered,
+            ..self
+        }
+    }
+
+    /// `points` of space before the span, as CSS `margin-left`.
+    #[cfg_attr(
+        not(feature = "markdown"),
+        expect(dead_code, reason = "Markdown headings use it")
+    )]
+    #[must_use]
+    pub(crate) fn leading(self, points: f32) -> Self {
+        Self {
+            leading: points,
             ..self
         }
     }
@@ -185,15 +265,24 @@ impl Spans {
             let text = style.case.apply(&span.text);
             let start = job.text.len();
             job.text.push_str(&text);
+            let mut format = span.format(ctx, style, rich);
+            let hidden = match span.shown {
+                Shown::Always => None,
+                Shown::LinkHovered => {
+                    Some(std::mem::replace(&mut format.color, Color32::TRANSPARENT))
+                }
+            };
             job.sections.push(LayoutSection {
-                leading_space: pad_after + pad,
+                leading_space: pad_after + pad + span.leading,
                 byte_range: ByteIndex(start)..ByteIndex(job.text.len()),
-                format: span.format(ctx, style, rich),
+                format,
             });
             marks.push(Mark {
                 chars: text.chars().count(),
                 font: span.font,
                 link: span.link.clone(),
+                look: span.look,
+                hidden,
             });
             pad_after = pad;
         }
@@ -208,18 +297,21 @@ impl Span {
         inherited: &TextStyle,
         rich: &RichTextStyle,
     ) -> TextFormat {
+        let prose = self.link.is_some() && self.look == LinkLook::Prose;
         let style = TextStyle {
             spec: TextSpec {
-                weight: self.weight.unwrap_or(match self.link {
-                    Some(_) => rich.link_weight.max(inherited.spec.weight),
-                    None => inherited.spec.weight,
+                weight: self.weight.unwrap_or(if prose {
+                    rich.link_weight.max(inherited.spec.weight)
+                } else {
+                    inherited.spec.weight
                 }),
                 ..inherited.spec.clone()
             },
             font_style: self.font_style.unwrap_or(inherited.font_style),
-            decoration: match self.link {
-                Some(_) => TextDecoration::Underline,
-                None => inherited.decoration,
+            decoration: if prose {
+                TextDecoration::Underline
+            } else {
+                inherited.decoration
             },
             ..inherited.clone()
         };
@@ -231,11 +323,12 @@ impl Span {
             ),
         };
         let mut format = crate::measure::text_format(&style, font_id);
-        if let Some(color) = self.color.or(self.link.as_ref().map(|_| rich.link)) {
+        if let Some(color) = self.color.or(prose.then_some(rich.link)) {
             format.color = color;
-            format.underline.color = match self.link {
-                Some(_) => rich.link_underline.unwrap_or(color),
-                None => color,
+            format.underline.color = if prose {
+                rich.link_underline.unwrap_or(color)
+            } else {
+                color
             };
         }
         format
@@ -280,10 +373,14 @@ pub(crate) struct Mark {
     chars: usize,
     font: SpanFont,
     link: Option<String>,
+    look: LinkLook,
+    /// The colour of a span painted only while its link is hovered, which
+    /// the galley holds transparent.
+    hidden: Option<Color32>,
 }
 
 /// One row's stretch of consecutive glyphs of one span, in galley space.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Run {
     pub span: usize,
     /// From the first glyph's left edge to the last one's right edge, the
@@ -291,6 +388,10 @@ pub(crate) struct Run {
     pub row: Rect,
     /// The same stretch, the height of the font's own box.
     pub ink: Rect,
+    /// The baseline's y.
+    pub baseline: f32,
+    /// Its galley row, and its glyphs within that row.
+    pub glyphs: (usize, Range<usize>),
 }
 
 /// Every run of `galley`, whose sections are `marks`' spans in order.
@@ -308,9 +409,9 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
         .collect();
     let mut runs: Vec<Run> = Vec::new();
     let mut char_at = 0;
-    for placed in &galley.rows {
+    for (row_index, placed) in galley.rows.iter().enumerate() {
         let mut open: Option<Run> = None;
-        for glyph in &placed.row.glyphs {
+        for (glyph_index, glyph) in placed.row.glyphs.iter().enumerate() {
             let Some(&span) = owners.get(char_at) else {
                 break;
             };
@@ -324,10 +425,17 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
                 Some(run) if run.span == span => {
                     run.row = run.row.union(row);
                     run.ink = run.ink.union(ink);
+                    run.glyphs.1.end = glyph_index + 1;
                 }
                 _ => {
                     runs.extend(open.take());
-                    open = Some(Run { span, row, ink });
+                    open = Some(Run {
+                        span,
+                        row,
+                        ink,
+                        baseline: placed.pos.y + glyph.pos.y,
+                        glyphs: (row_index, glyph_index..glyph_index + 1),
+                    });
                 }
             }
         }
@@ -339,15 +447,57 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
     runs
 }
 
+/// A section's underline: its stroke, and where it sits.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Underline {
+    pub stroke: Stroke,
+    pub at: UnderlineAt,
+}
+
+/// Where an underline sits.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum UnderlineAt {
+    /// Where the text's font puts it: [`AUTO_OFFSET`] below the baseline,
+    /// as CSS's `text-underline-offset: auto` reads it from the font.
+    Auto,
+    /// Its top this many points below the baseline, CSS's
+    /// `text-underline-offset`, as thick as [`Auto`](Self::Auto)'s.
+    Below(f32),
+}
+
+impl From<Stroke> for Underline {
+    fn from(stroke: Stroke) -> Self {
+        Self {
+            stroke,
+            at: UnderlineAt::Auto,
+        }
+    }
+}
+
+/// The bundled Geist's `post` table's underline position: its top 0.1em
+/// below the baseline.
+const AUTO_OFFSET: f32 = 0.1;
+
+/// An underline's thickness for text of `size`: the bundled Geist's
+/// `post` table's 0.05em, rounded to whole pixels and at least one, as a
+/// browser draws it.
+fn underline_thickness(size: f32, pixels_per_point: f32) -> f32 {
+    let pixel = 1.0 / pixels_per_point;
+    (0.05 * size / pixel).round().max(1.0) * pixel
+}
+
 /// The underlines of `galley`, which was laid out without them, its
-/// sections underlined by `strokes`: one line along the foot of each run's
-/// font box, where egui draws an underline when the line is no taller than
-/// the font. egui's own sits at the foot of the line box, which leading
-/// lowers towards the next line.
+/// sections underlined by `underlines`, at `pixels_per_point`: one line per
+/// run, placed from the run's baseline, broken where `ink` crosses it as
+/// CSS's `text-decoration-skip-ink: auto` breaks it, a line's thickness
+/// clear of the ink either side. egui's own sits at the foot of the line
+/// box, which leading lowers towards the next line.
 pub(crate) fn underlines(
     galley: &Galley,
-    strokes: &[Stroke],
+    underlines: &[Underline],
+    ink: &Ink,
     anchor: Pos2,
+    pixels_per_point: f32,
 ) -> Vec<([Pos2; 2], Stroke)> {
     let job = &galley.job;
     let chars = job.sections.iter().map(|section| {
@@ -357,18 +507,40 @@ pub(crate) fn underlines(
     });
     let mut lines: Vec<([Pos2; 2], Stroke)> = Vec::new();
     for run in runs_of(galley, chars) {
-        let Some(&stroke) = strokes.get(run.span).filter(|stroke| !stroke.is_empty()) else {
+        let Some(&underline) = underlines
+            .get(run.span)
+            .filter(|underline| !underline.stroke.is_empty())
+        else {
             continue;
         };
-        let y = anchor.y + run.ink.bottom();
-        let (left, right) = (anchor.x + run.ink.left(), anchor.x + run.ink.right());
-        match lines.last_mut() {
-            Some(([_, end], last))
-                if *last == stroke && end.y == y && (end.x - left).abs() < 0.5 =>
-            {
-                end.x = right;
+        let size = job
+            .sections
+            .get(run.span)
+            .map_or(0.0, |section| section.format.font_id.size);
+        let offset = match underline.at {
+            UnderlineAt::Auto => AUTO_OFFSET * size,
+            UnderlineAt::Below(offset) => offset,
+        };
+        let thickness = underline_thickness(size, pixels_per_point);
+        let top =
+            ((anchor.y + run.baseline + offset) * pixels_per_point).round() / pixels_per_point;
+        let (y, stroke) = (
+            top + thickness / 2.0,
+            Stroke::new(thickness, underline.stroke.color),
+        );
+        let band = Rangef::new(top, top + thickness);
+        let intercepts = ink.intercepts((galley, anchor, pixels_per_point), run.glyphs, band);
+        let line = Rangef::new(anchor.x + run.ink.left(), anchor.x + run.ink.right());
+        for piece in ink::skip(line, &intercepts, (thickness, 1.0 / pixels_per_point)) {
+            let (left, right) = (piece.min, piece.max);
+            match lines.last_mut() {
+                Some(([_, end], last))
+                    if *last == stroke && end.y == y && (end.x - left).abs() < 0.5 =>
+                {
+                    end.x = right;
+                }
+                _ => lines.push(([pos2(left, y), pos2(right, y)], stroke)),
             }
-            _ => lines.push(([pos2(left, y), pos2(right, y)], stroke)),
         }
     }
     lines
@@ -395,40 +567,175 @@ pub(crate) fn code_tints(
         .collect()
 }
 
-/// The link under `pointer`, for `galley` drawn at `anchor`.
-pub(crate) fn link_at<'m>(
-    runs: &[Run],
+/// The links of a drawn galley: each a stretch of consecutive spans with
+/// one href, as one `<a>` may hold several styled spans.
+pub(crate) struct Links<'m> {
     marks: &'m [Mark],
-    anchor: Pos2,
-    pointer: Pos2,
-) -> Option<&'m str> {
-    let local = pos2(pointer.x - anchor.x, pointer.y - anchor.y);
-    runs.iter()
-        .find(|run| run.row.contains(local))
-        .and_then(|run| marks.get(run.span)?.link.as_deref())
+    links: Vec<Link<'m>>,
 }
 
-/// Shows the pointing hand over a link, and follows the link `response`'s
-/// click lands on: the platform opens an external one, and the node's
-/// `on_link` takes an internal one.
-pub(crate) fn follow(
-    response: &egui::Response,
-    runs: &[Run],
-    marks: &[Mark],
-    anchor: Pos2,
-    node: egui::Id,
+/// One link of a galley.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Link<'m> {
+    pub spans: std::ops::Range<usize>,
+    pub href: &'m str,
+}
+
+impl<'m> Links<'m> {
+    /// The links of `marks`, or none if no span is a link.
+    pub(crate) fn of(marks: &'m [Mark]) -> Option<Self> {
+        let mut links: Vec<Link<'m>> = Vec::new();
+        for (span, mark) in marks.iter().enumerate() {
+            let Some(href) = mark.link.as_deref() else {
+                continue;
+            };
+            match links.last_mut() {
+                Some(last) if last.spans.end == span && last.href == href => last.spans.end += 1,
+                _ => links.push(Link {
+                    spans: span..span + 1,
+                    href,
+                }),
+            }
+        }
+        (!links.is_empty()).then_some(Self { marks, links })
+    }
+
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &Link<'m>> {
+        self.links.iter()
+    }
+
+    /// The index of the link under `pointer`, for the galley of `runs` drawn
+    /// at `anchor`.
+    pub(crate) fn at(&self, runs: &[Run], anchor: Pos2, pointer: Pos2) -> Option<usize> {
+        let local = pos2(pointer.x - anchor.x, pointer.y - anchor.y);
+        let span = runs.iter().find(|run| run.row.contains(local))?.span;
+        self.links
+            .iter()
+            .position(|link| link.spans.contains(&span))
+    }
+
+    /// The font boxes of link `index`, drawn at `anchor`: one per row it
+    /// is on, around all its spans there, as a browser outlines each line
+    /// fragment of an inline element.
+    pub(crate) fn boxes(&self, index: usize, runs: &[Run], anchor: Pos2) -> Vec<Rect> {
+        let Some(link) = self.links.get(index) else {
+            return Vec::new();
+        };
+        let mut boxes: Vec<(usize, Rect)> = Vec::new();
+        for run in runs.iter().filter(|run| link.spans.contains(&run.span)) {
+            let ink = run.ink.translate(anchor.to_vec2());
+            match boxes.last_mut() {
+                Some((row, rect)) if *row == run.glyphs.0 => *rect = rect.union(ink),
+                _ => boxes.push((run.glyphs.0, ink)),
+            }
+        }
+        boxes.into_iter().map(|(_, rect)| rect).collect()
+    }
+
+    /// The text of `link`, without the spans shown only on hover.
+    pub(crate) fn text(&self, link: &Link<'_>, galley: &Galley) -> String {
+        let mut chars = galley.text().chars();
+        let mut text = String::new();
+        for (span, mark) in self.marks.iter().enumerate().take(link.spans.end) {
+            let taken = chars.by_ref().take(mark.chars);
+            if link.spans.contains(&span) && mark.hidden.is_none() {
+                text.extend(taken);
+            } else {
+                taken.for_each(drop);
+            }
+        }
+        text
+    }
+
+    /// The underlines of the galley's sections, whose own are `strokes`,
+    /// with the link `hovered` under the pointer: a prose link's underline
+    /// takes its text's colour, and a quiet link gains one.
+    pub(crate) fn underlines(
+        &self,
+        strokes: &[Stroke],
+        galley: &Galley,
+        hovered: Option<usize>,
+    ) -> Vec<Underline> {
+        let mut underlines: Vec<Underline> = strokes.iter().copied().map(Underline::from).collect();
+        let Some(link) = hovered.and_then(|at| self.links.get(at)) else {
+            return underlines;
+        };
+        for span in link.spans.clone() {
+            let (Some(mark), Some(underline), Some(section)) = (
+                self.marks.get(span),
+                underlines.get_mut(span),
+                galley.job.sections.get(span),
+            ) else {
+                continue;
+            };
+            let color = section.format.color;
+            match (mark.look, mark.hidden) {
+                (_, Some(_)) => {}
+                (LinkLook::Prose, None) => underline.stroke.color = color,
+                (LinkLook::Quiet { underline_offset }, None) => {
+                    *underline = Underline {
+                        stroke: Stroke::new(1.0, color),
+                        at: UnderlineAt::Below(underline_offset),
+                    };
+                }
+            }
+        }
+        underlines
+    }
+
+    /// The spans of link `hovered` shown only on hover, each with the
+    /// colour to paint it in.
+    pub(crate) fn shown(&self, hovered: Option<usize>) -> Vec<(usize, Color32)> {
+        let Some(link) = hovered.and_then(|at| self.links.get(at)) else {
+            return Vec::new();
+        };
+        link.spans
+            .clone()
+            .filter_map(|span| Some((span, self.marks.get(span)?.hidden?)))
+            .collect()
+    }
+}
+
+/// Paints span `span` of `galley`, drawn at `anchor` with transparent
+/// glyphs there, in `color` on its first run.
+pub(crate) fn paint_span(
+    painter: &egui::Painter,
+    (galley, runs, anchor): (&Galley, &[Run], Pos2),
+    span: usize,
+    color: Color32,
 ) {
-    let over = |pointer| link_at(runs, marks, anchor, pointer);
-    let ctx = &response.ctx;
-    if response.hover_pos().and_then(over).is_some() {
-        ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
-    }
-    if !response.clicked() {
-        return;
-    }
-    let Some(href) = response.interact_pointer_pos().and_then(over) else {
+    let job = &galley.job;
+    let (Some(section), Some(run)) = (
+        job.sections.get(span),
+        runs.iter().find(|run| run.span == span),
+    ) else {
         return;
     };
+    let Some(text) = job
+        .text
+        .get(section.byte_range.start.0..section.byte_range.end.0)
+    else {
+        return;
+    };
+    let alone = painter.layout_no_wrap(text.to_owned(), section.format.font_id.clone(), color);
+    let Some((row, glyph)) = alone
+        .rows
+        .first()
+        .and_then(|row| Some((row, row.row.glyphs.first()?)))
+    else {
+        return;
+    };
+    let at = anchor
+        + egui::vec2(
+            run.ink.left() - row.pos.x - glyph.pos.x,
+            run.baseline - row.pos.y - glyph.pos.y,
+        );
+    painter.galley(at, alone, color);
+}
+
+/// Follows `href`: the platform opens an external link, and the node's
+/// `on_link` takes an internal one.
+pub(crate) fn follow(ctx: &egui::Context, node: egui::Id, href: &str) {
     if is_external(href) {
         ctx.open_url(egui::OpenUrl {
             url: href.to_owned(),
@@ -450,11 +757,6 @@ pub(crate) fn is_external(href: &str) -> bool {
         .next()
         .is_some_and(|first| first.is_ascii_alphabetic())
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
-}
-
-/// Whether any span is a link.
-pub(crate) fn has_links(marks: &[Mark]) -> bool {
-    marks.iter().any(|mark| mark.link.is_some())
 }
 
 #[derive(Clone, Default)]

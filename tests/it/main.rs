@@ -79,6 +79,7 @@ mod fuzz;
 mod gallery;
 mod groups;
 mod handlers;
+mod heading_links;
 mod headless;
 mod hello;
 mod hit_route;

@@ -87,6 +87,9 @@ pub enum Part {
     ContentsTitle,
     /// An entry of "On this page", by its index there.
     Heading(usize),
+    /// The box round an "On this page" entry that draws the outer band of
+    /// its focus ring.
+    HeadingFocus(usize),
     Back,
     Forward,
 }
@@ -764,19 +767,55 @@ fn outline<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, colu
                 for (at, section) in content::SECTIONS.iter().enumerate() {
                     let first = index;
                     index += section.pages.len();
-                    b.section(Part::Section(at), section.title, state.sections[at])
-                        .on_change(move |state: &mut State, shown| state.sections[at] = shown)
-                        .content(tw().pb(0.0))
-                        .children(|b| {
-                            b.div(tw().flex().flex_col().gap(0.5), |b| {
-                                for (offset, page) in section.pages.iter().enumerate() {
-                                    entry(b, state, nav, first + offset, page.title);
-                                }
+                    b.div(group(), |b| {
+                        b.section(Part::Section(at), section.title, state.sections[at])
+                            .classes(group_label(&tokens))
+                            .on_change(move |state: &mut State, shown| {
+                                state.sections[at] = shown;
+                            })
+                            .content(tw().pb(0.0))
+                            .region(tw().overflow_visible())
+                            .children(|b| {
+                                b.div(tw().flex().flex_col().gap(0.5), |b| {
+                                    for (offset, page) in section.pages.iter().enumerate() {
+                                        entry(b, state, nav, first + offset, page.title);
+                                    }
+                                });
                             });
-                        });
+                    });
                 }
             });
         });
+}
+
+/// shadcn's `SidebarGroup`: `relative flex w-full min-w-0 flex-col p-2`.
+fn group() -> Tw {
+    tw().relative().flex().flex_col().w_full().min_w_0().p(2.0)
+}
+
+/// shadcn's `SidebarGroupLabel`, over the section header's accordion
+/// trigger: `flex h-8 shrink-0 items-center rounded-md px-2 text-xs
+/// font-medium text-sidebar-foreground/70 ring-sidebar-ring
+/// focus-visible:ring-2 [&>svg]:size-4`, the chevron `ml-auto` in the
+/// label's colour.
+fn group_label(tokens: &eggshell_ui::theme::Tokens) -> Tw {
+    let color = tokens.foreground.gamma_multiply(0.7);
+    tw().h(8.0)
+        .shrink_0()
+        .items_center()
+        .rounded_px(tokens.radius.md())
+        .py(0.0)
+        .px(2.0)
+        .border(0.0)
+        .text_size(12.0, 16.0)
+        .font_medium()
+        .text(color)
+        .hover(|p| p.no_underline())
+        .focus(|p| p.ring(2.0, tokens.ring))
+        .descendants(
+            eggshell_ui::Match::any().with_slot("accordion-trigger-icon"),
+            |t| t.text(color),
+        )
 }
 
 /// A page's entry in the outline; the page shown is filled.
@@ -788,7 +827,8 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
         .rounded()
         .text_size(14.0, 20.0)
         .sense_click()
-        .cursor_pointer();
+        .cursor_pointer()
+        .focus(|p| p.ring(2.0, tokens.ring));
     let shown = state.route.page == index;
     let look = if shown {
         look.bg(tokens.primary)
@@ -840,6 +880,7 @@ fn page<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns
             b.div(column(), |b| {
                 b.markdown(Part::Doc, loaded.page.source)
                     .on_link(move |state: &mut State, href: &str| state.follow(&nav, href))
+                    .heading_links(move |anchor| Route::heading(shown, anchor).href())
                     .highlights(&content::HIGHLIGHTS)
                     .block(block);
             });
@@ -880,12 +921,23 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                 "On this page",
             );
             for (at, heading) in loaded.contents.iter().enumerate() {
-                let mut look = tw().text_size(14.0, 20.0).sense_click().cursor_pointer();
+                // shadcn's docs-toc: `text-[0.8rem] text-muted-foreground
+                // hover:text-foreground data-[active=true]:font-medium
+                // data-[active=true]:text-foreground data-[depth=3]:pl-4`, in
+                // a `text-sm` column, so text-sm's leading. No focus classes:
+                // Chrome's own focus ring, a 2px ring in `outline-ring/50` on
+                // a 2px white one 1px further out, with small corners.
+                let mut look = tw()
+                    .text_size(12.8, 12.8 * 20.0 / 14.0)
+                    .rounded_px(1.0)
+                    .sense_click()
+                    .cursor_pointer()
+                    .focus(|p| p.ring(2.0, tokens.ring.gamma_multiply(0.5)));
                 if heading.level == Level::H3 {
                     look = look.pl(4.0);
                 }
                 look = if at == current {
-                    look.text(tokens.primary).font_medium()
+                    look.text(tokens.foreground).font_medium()
                 } else {
                     look.text(tokens.muted_foreground)
                         .hover(|p| p.text(tokens.foreground))
@@ -896,14 +948,23 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     page,
                     anchor: heading.anchor.clone(),
                 };
-                let entry = b
-                    .span(Part::Heading(at), look, heading.text.clone())
-                    .link(route.href())
-                    .named(heading.text.clone())
-                    .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
-                if at == current {
-                    entry.current(Current::Item);
-                }
+                let halo = tw()
+                    .flex()
+                    .flex_col()
+                    .m_px(-1.0)
+                    .p_px(1.0)
+                    .rounded_px(2.0)
+                    .focus_within(|p| p.ring(2.0, Color32::WHITE));
+                b.div_id(Part::HeadingFocus(at), halo, |b| {
+                    let entry = b
+                        .span(Part::Heading(at), look, heading.text.clone())
+                        .link(route.href())
+                        .named(heading.text.clone())
+                        .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
+                    if at == current {
+                        entry.current(Current::Item);
+                    }
+                });
             }
         });
     });
