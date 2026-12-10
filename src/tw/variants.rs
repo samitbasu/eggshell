@@ -885,7 +885,7 @@ impl Tw {
 macro_rules! behavior_table {
     ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
         methods {
-    /// `cursor-pointer`-like sense: the node reports clicks.
+    /// The node reports clicks.
     pub fn sense_click(mut self) -> Self as SenseClick() {
         self.sensing = self.sensing.or(Sensing::Click);
         self
