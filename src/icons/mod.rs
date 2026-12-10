@@ -61,3 +61,9 @@ pub const SEARCH: ImageSource<'static> = include_image!("lucide/search.svg");
 pub const HELP: ImageSource<'static> = include_image!("lucide/circle-question-mark.svg");
 /// TODO(prose): lucide `settings`, the gear.
 pub const GEAR: ImageSource<'static> = include_image!("lucide/settings.svg");
+/// Lucide `folder`: a closed folder, as a tree draws one.
+pub const FOLDER: ImageSource<'static> = include_image!("lucide/folder.svg");
+/// Lucide `folder-open`: an open folder, as a tree draws one.
+pub const FOLDER_OPEN: ImageSource<'static> = include_image!("lucide/folder-open.svg");
+/// Lucide `file`: a file, as a tree draws one.
+pub const FILE: ImageSource<'static> = include_image!("lucide/file.svg");
