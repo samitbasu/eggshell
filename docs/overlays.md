@@ -414,7 +414,7 @@ The shadcn preset crate fills these from the shadcn tokens, as it does for the c
 
 **Needs the user's choice, with candidates rendered at the size they will be used beside what surrounds them:** the tooltip look (inverted or popover; arrow or none), menu item highlight (hover vs focus ring), dialog and sheet geometry, scrim alpha, all durations and easings, close-button presence. Each is offered with shadcn's values as the recommended candidate, as rendered images, in the build PRs that introduce them.
 
-**Known CSS differences that touch overlays** (#40): no rounded clipping, so a scrolling list inside a rounded popover needs its own inner radius; no group opacity, so fading a whole overlay fades each shape separately (the entrance fade is a scrim fade plus per-shape alpha; overlapping translucent shapes inside a dialog could show through during the fade). Pre-blend opaque surfaces as the controls already do.
+**Known CSS differences that touch overlays** (#40): rounded clipping covers only whole fills, so a highlighted item scrolled partly past a rounded popover's corner shows square there (#656); no group opacity, so fading a whole overlay fades each shape separately (the entrance fade is a scrim fade plus per-shape alpha; overlapping translucent shapes inside a dialog could show through during the fade). Pre-blend opaque surfaces as the controls already do.
 
 ## 12. Testing
 

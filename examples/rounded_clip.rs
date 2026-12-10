@@ -163,12 +163,18 @@ fn table(
 
 fn controls(b: &mut Builder<'_, '_, State>, state: &State) {
     b.div(tw().flex().flex_wrap().items_center().gap(4.0), |b| {
-        b.switch(Part::Header, "Header", state.header)
-            .on_change(|state: &mut State, on| state.header = on);
-        b.switch(Part::Footer, "Footer", state.footer)
-            .on_change(|state: &mut State, on| state.footer = on);
-        b.switch(Part::Stripes, "Stripes", state.stripes)
-            .on_change(|state: &mut State, on| state.stripes = on);
+        b.div(tw().flex(), |b| {
+            b.switch(Part::Header, "Header", state.header)
+                .on_change(|state: &mut State, on| state.header = on);
+        });
+        b.div(tw().flex(), |b| {
+            b.switch(Part::Footer, "Footer", state.footer)
+                .on_change(|state: &mut State, on| state.footer = on);
+        });
+        b.div(tw().flex(), |b| {
+            b.switch(Part::Stripes, "Stripes", state.stripes)
+                .on_change(|state: &mut State, on| state.stripes = on);
+        });
         b.segmented(
             Part::Radius,
             state.radius,
