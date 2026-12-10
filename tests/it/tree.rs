@@ -11,6 +11,8 @@ use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, Rig};
+use core::time::Duration;
+use eggshell_ui::testing::{Animation, Driver, Target};
 
 use eggshell_examples::common;
 
@@ -454,4 +456,99 @@ fn no_arrow_on_a_row_scrolls_the_area_it_is_in() {
     let before = at(&harness);
     press(&mut harness, Key::ArrowDown);
     assert_eq!(at(&harness), before, "Down at the last row does not scroll");
+}
+
+/// A driver whose motion runs, as in an application, 10 ms a frame.
+fn moving() -> Driver<App> {
+    let mut d = support::driver(
+        vec2(700.0, 400.0),
+        common::base_text(egui::Theme::Light),
+        App::default(),
+        view,
+    )
+    .step(Duration::from_millis(10))
+    .settle_within(Duration::from_millis(30))
+    .build();
+    d.frames(4);
+    d
+}
+
+/// The turn of `folder`'s chevron, in degrees clockwise from pointing
+/// right, read off the icon's quad.
+fn chevron_degrees(d: &Driver<App>, folder: &str) -> f32 {
+    let row = d.rect(Target::suffix(&format!(r#"/"{folder}"/Row"#)));
+    let icons: Vec<_> = support::textured(d)
+        .into_iter()
+        .filter(|mesh| row.contains(mesh.calc_bounds().center()))
+        .collect();
+    assert_eq!(icons.len(), 2, "the row draws its chevron and its folder");
+    let chevron = icons
+        .into_iter()
+        .min_by(|a, b| {
+            a.calc_bounds()
+                .center()
+                .x
+                .total_cmp(&b.calc_bounds().center().x)
+        })
+        .expect("the chevron, first in the row");
+    support::turn(chevron).round() % 360.0
+}
+
+/// The chevron's turns, a frame (10 ms) apart, until it rests.
+fn turning(d: &mut Driver<App>, folder: &str) -> Vec<f32> {
+    let mut turns = vec![chevron_degrees(d, folder)];
+    for _ in 0..30 {
+        d.frames(1);
+        turns.push(chevron_degrees(d, folder));
+    }
+    turns
+}
+
+#[test]
+fn a_folders_chevron_turns_over_150_ms_as_it_opens_and_back_as_it_closes() {
+    let mut d = moving();
+    let row = || Target::suffix(r#"/"tests"/Row"#);
+    assert_eq!(chevron_degrees(&d, "tests"), 0.0, "closed, it points right");
+    d.click(row());
+    let opening = turning(&mut d, "tests");
+    assert!(
+        opening.windows(2).all(|pair| pair[0] <= pair[1]),
+        "it only turns down: {opening:?}"
+    );
+    assert!(
+        opening
+            .iter()
+            .filter(|&&turn| 5.0 < turn && turn < 85.0)
+            .count()
+            >= 5,
+        "it is part-way for several frames: {opening:?}"
+    );
+    let near = |degrees: f32| opening.iter().any(|&turn| (turn - degrees).abs() <= 1.0);
+    assert!(
+        near(41.0) && near(83.0),
+        "50 and 100 ms in, it is where Chrome turns AI Elements' chevron \
+         (41.2 and 82.9 degrees, 150 ms along Tailwind's default curve): {opening:?}"
+    );
+    assert_eq!(opening[20], 90.0, "and rests within 150 ms: {opening:?}");
+    assert_eq!(opening.last(), Some(&90.0), "open, it points down");
+    d.click(row());
+    let closing = turning(&mut d, "tests");
+    assert!(
+        closing.windows(2).all(|pair| pair[0] >= pair[1]),
+        "it only turns back: {closing:?}"
+    );
+    assert!(
+        closing.iter().any(|&turn| 5.0 < turn && turn < 85.0),
+        "it passes through the middle: {closing:?}"
+    );
+    assert_eq!(closing.last(), Some(&0.0), "closed, it points right again");
+}
+
+#[test]
+fn under_reduced_motion_a_folders_chevron_snaps() {
+    let mut d = moving();
+    d.set_motion(Animation::Reduced);
+    d.ctx().global_style_mut(|style| style.animation_time = 0.0);
+    d.click(Target::suffix(r#"/"tests"/Row"#)).frames(2);
+    assert_eq!(chevron_degrees(&d, "tests"), 90.0);
 }

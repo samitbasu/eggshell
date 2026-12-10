@@ -359,6 +359,10 @@ fn equivalent(utility: &str) -> Option<(Option<&'static str>, Kind)> {
             Some(".transition(Duration::from_millis(150))"),
             Kind::Equivalent,
         ),
+        "transition-transform" => (
+            Some(".transition_transform(Duration::from_millis(150))"),
+            Kind::Equivalent,
+        ),
         "border-0" => (Some(".border(0.0)"), Kind::Equivalent),
         "border-t" => (Some(".border_t(1.0)"), Kind::Equivalent),
         "border-b" => (Some(".border_b(1.0)"), Kind::Equivalent),
@@ -1631,6 +1635,11 @@ mod tests {
                 "a palette colour, as Chrome draws it"
             );
             assert_eq!(one(c, "font-mono"), ".font(FontFamily::Monospace)");
+            assert_eq!(
+                one(c, "transition-transform"),
+                ".transition_transform(Duration::from_millis(150))",
+                "Tailwind's 150 ms, for a part that turns its icon"
+            );
             assert_eq!(one(c, "shadow-xs"), ".shadow(k.shadow_xs)");
             assert_eq!(one(c, "shadow-2xl"), ".shadow(k.shadow_2xl)");
             assert!(c.translate("shadow-3xl").is_err());

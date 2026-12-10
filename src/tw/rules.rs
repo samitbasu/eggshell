@@ -547,6 +547,11 @@ impl Tw {
         classes
     }
 
+    /// The sheet's classes the node's hold, to go under its own.
+    pub(crate) fn sheet_layer(&self) -> Option<&Tw> {
+        self.rules.as_ref()?.base.as_deref()
+    }
+
     /// Whether the node's classes hold a sheet's, to go under its own.
     #[inline(always)]
     pub(crate) fn is_layered(&self) -> bool {

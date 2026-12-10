@@ -80,6 +80,8 @@ static CHEVRON_1: Table = rule_table! {
         .shrink_0()
     from(FILE_TREE, 185, "text-muted-foreground")
         .text(k.muted_foreground)
+    from(FILE_TREE, 185, "transition-transform")
+        .transition_transform(Duration::from_millis(150))
 };
 
 static LABEL_1: Table = rule_table! {
@@ -182,7 +184,6 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(File, When::always().aria(Aria::Selected), Replace::Keep, &FILE_2);
     s.set_static(Spacer, When::always(), Replace::Below, &SPACER_1);
     s.set_static(FileIcon, When::always(), Replace::Below, &FILE_ICON_1);
-    // unmapped: xtask/ai-elements/file-tree.tsx:185  transition-transform (no `Tw` method for `transition-transform`)
     // unmapped: xtask/ai-elements/file-tree.tsx:186  aria-expanded:rotate-90 (no `Tw` method for `rotate-90`)
     // unmapped: xtask/ai-elements/file-tree.tsx:192  border-none (no `Tw` method for `border-none`)
 }
@@ -204,7 +205,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(File, When::always().aria(Aria::Selected), Replace::Keep, &FILE_2);
     s.set_static(Spacer, When::always(), Replace::Below, &SPACER_1);
     s.set_static(FileIcon, When::always(), Replace::Below, &FILE_ICON_1);
-    // unmapped: xtask/ai-elements/file-tree.tsx:185  transition-transform (no `Tw` method for `transition-transform`)
     // unmapped: xtask/ai-elements/file-tree.tsx:186  aria-expanded:rotate-90 (no `Tw` method for `rotate-90`)
     // unmapped: xtask/ai-elements/file-tree.tsx:192  border-none (no `Tw` method for `border-none`)
 }

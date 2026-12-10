@@ -42,7 +42,7 @@ use crate::roving::{self, TreeLink};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, NodeUi as _, Scope, Tw, tw};
 
-use super::{ChangeFn, OnChange, Unset, progress_of, toggled};
+use super::{ChangeFn, OnChange, Unset, toggled, turned};
 
 /// TODO(prose): a tree's anatomy for the style's sheet, as AI Elements'
 /// `file-tree.tsx` draws it.
@@ -411,7 +411,8 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
             let classes = b.part(FileTreePart::Folder, &row_keys(row.selected, &branch), tw());
             let shown_name = row.name.clone();
             build_row(b, Node::Row, classes, (row, place, branch), |b| {
-                b.glyph(chevron, style.tree.at(progress_of(shown)));
+                let open = turned(b.ctx(), row_id.with("chevron"), &chevron, shown);
+                b.glyph(chevron, style.tree.at(open));
                 b.div(label, |b| {
                     b.glyph(icon, style.folder.at(shown));
                     b.text(name, shown_name);

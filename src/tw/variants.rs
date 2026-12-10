@@ -580,6 +580,10 @@ impl Variants {
         self.data().and_then(|data| data.animate_layout)
     }
 
+    pub(crate) fn transition_transform(&self) -> Option<Duration> {
+        self.data().and_then(|data| data.transition_transform)
+    }
+
     pub(crate) fn easing(&self) -> Easing {
         self.data().map_or(Easing::Default, |data| data.easing)
     }
@@ -617,6 +621,7 @@ struct VariantData {
     drag_lifted: Option<Paint>,
     transition: Option<Duration>,
     animate_layout: Option<Duration>,
+    transition_transform: Option<Duration>,
     easing: Easing,
 }
 
@@ -644,6 +649,7 @@ impl VariantData {
             drag_lifted: both(self.drag_lifted, other.drag_lifted),
             transition: other.transition.or(self.transition),
             animate_layout: other.animate_layout.or(self.animate_layout),
+            transition_transform: other.transition_transform.or(self.transition_transform),
             easing: if other.easing == Easing::Default {
                 self.easing
             } else {
@@ -683,6 +689,21 @@ impl VariantData {
 }
 
 impl Tw {
+    /// How an icon these classes turn moves between its angles: over what
+    /// time and along what curve, or at once.
+    pub(crate) fn turn_motion(&self) -> Option<(Duration, Easing)> {
+        let sheet = self.sheet_layer().map(|sheet| &sheet.variants);
+        let duration = self
+            .variants
+            .transition_transform()
+            .or_else(|| sheet?.transition_transform())?;
+        let easing = match self.variants.easing() {
+            Easing::Default => sheet.map_or(Easing::Default, Variants::easing),
+            own => own,
+        };
+        Some((duration, easing))
+    }
+
     /// The border colour of each side the `state` variant gives, where it
     /// does.
     pub(crate) fn variant_border(&self, state: State) -> Sides<Option<Color32>> {
@@ -1048,6 +1069,16 @@ macro_rules! behavior_table {
     pub fn animate_layout(mut self, duration: Duration) -> Self as AnimateLayout({Duration}) {
         self.variants
             .edit(|variants| variants.animate_layout = Some(duration));
+        self
+    }
+
+    /// `transition-transform duration-*`: turns the node's icon between
+    /// its closed and open angles over `duration`, along the `ease_*` curve
+    /// (Tailwind's default unless one is picked), where a part turns one: a
+    /// tree folder's chevron. Nothing else of the node transitions.
+    pub fn transition_transform(mut self, duration: Duration) -> Self as TransitionTransform({Duration}) {
+        self.variants
+            .edit(|variants| variants.transition_transform = Some(duration));
         self
     }
 

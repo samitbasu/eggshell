@@ -565,7 +565,7 @@ impl Tw {
     /// | Box paint | per property: the background, each border side's colour, ring, shadow, each corner radius, opacity and each divider |
     /// | Text classes | per property, as in layout |
     /// | State variants | per state, then per property within it: `hover:bg-red` over `hover:text-white` keeps both |
-    /// | `transition`, `animate_layout`, `ease-*` | `other`'s when it sets one |
+    /// | `transition`, `animate_layout`, `transition_transform`, `ease-*` | `other`'s when it sets one |
     /// | `z`, `cursor_pointer` | `other`'s when it sets one |
     /// | `sense_*`, `group`, `focusable_none`, `inert`, `pointer_events_none` | combined: a node that either list makes sensing, a group, unfocusable, inert or pointer-transparent is, because no class takes them back |
     ///
