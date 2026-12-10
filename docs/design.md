@@ -31,7 +31,7 @@ egui supplies interaction (input, focus, text editing, IME, popups). taffy suppl
 - Retained widget trees, diffing or reconciliation.
 - A component trait or ID enums. Components are plain functions (D9).
 - Backdrop blur (egui cannot blur what is behind a layer; see §13).
-- Rounded clipping and group opacity (egui clips to rectangles and fades shape by shape; see "Differences from CSS" in the crate docs).
+- Group opacity, and rounded clipping beyond whole fills (egui clips to rectangles and fades shape by shape; a fill or image that covers a clipping box's rounded corner is rounded instead, and partial fills are #656; see "Differences from CSS" in the crate docs).
 
 ## 3. Settled decisions
 
@@ -677,7 +677,7 @@ b.region("title_bar", tw().flex_1().min_w_0().h(7.0), move |b, region| {
 - **Presence.** The progress is `presence::Presences` stepping the node's id at build, with `First::Settled`: a region first seen open is open, one that has rested closed opens with motion. A toggle in the middle reverses from where it is, lasting in proportion to the distance left. A closed region is built as an empty wrapper of no size and its content is not built.
 - **Two-pass solve.** `solve` lays the root out with every wrapper in motion `auto`, reads each wrapper's natural size, sets it to natural × progress and lays out again; it does this for every root it solves (the page, overlays, scroll contents, regions). Cost: one more solve in frames where a wrapper moves. Nested wrappers in motion are set together, so an outer one's natural size counts an inner one at its natural size; both are exact when they settle.
 - **Scratch passes** (`max_content_width`) have no kept state: a collapsible there is at what it is shown as, so a measured row is its target size.
-- **Clipping** is the wrapper's rectangle (no rounded clipping, #40); the wrapper's own padding and border do not open and close, so put them on the content. The wrapper is `inert` while it closes.
+- **Clipping** is the wrapper's rectangle (fills that cover a rounded wrapper's corner are rounded, as in "Differences from CSS"); the wrapper's own padding and border do not open and close, so put them on the content. The wrapper is `inert` while it closes.
 - **Gaps.** A closed wrapper stays a zero-size child, so a parent's `gap` counts it: put spacing in the content's padding.
 - **FLIP.** While a size animation is in flight, `LayoutAnimation::starts_slides` is `No`: layout itself moves what follows, so no move starts a slide, and slides already running go on.
 - **Header.** `children_with_header(|b, progress| .., |b| ..)` builds a header just before the wrapper and gives it the eased open progress the size follows (zero closed, one open), so a chevron turning `180° × progress` cannot drift from the size, and snaps with it under reduced motion. The header is an ordinary node: a `sense_click` row with `.role(Role::Button)`, `.named(..)` and `.expanded(open)` is focusable and toggles on Enter and Space.

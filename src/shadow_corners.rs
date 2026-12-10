@@ -34,7 +34,7 @@ impl Corner {
     }
 
     /// The rect's corner, and the directions along its two edges into the rect.
-    fn apex(self, rect: Rect) -> (Pos2, f32, f32) {
+    pub(crate) fn apex(self, rect: Rect) -> (Pos2, f32, f32) {
         match self {
             Self::NorthWest => (rect.min, 1.0, 1.0),
             Self::NorthEast => (pos2(rect.max.x, rect.min.y), -1.0, 1.0),

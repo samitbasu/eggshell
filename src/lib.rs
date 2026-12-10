@@ -334,12 +334,16 @@
 //! # Differences from CSS
 //!
 //! egui paints shapes one at a time into rectangular clip rects, so three
-//! things CSS does are not available:
+//! things CSS does are missing or partial:
 //!
 //! - **No backdrop blur.** What is behind a layer cannot be blurred.
-//! - **No rounded clipping.** `overflow_hidden` clips a subtree to the node's
-//!   rectangle, not to its rounded shape. A child that reaches a rounded corner
-//!   must be rounded itself: the owned slider's range is `rounded_full`.
+//! - **Rounded clipping only for whole fills.** `overflow_hidden` clips a
+//!   subtree to the node's rectangle. Where the node is rounded, a background
+//!   or an image that covers one of its corners (the corner and the arc's
+//!   centre) is rounded there, with the inner radius, the outer one less the
+//!   border, as a whole number. Text, borders, rings, egui widgets, and fills
+//!   that cover only part of a corner, such as a row scrolled halfway past
+//!   it, keep the square clip (#656).
 //! - **No group opacity.** `opacity` and a colour's alpha fade each shape on its
 //!   own, so overlapping shapes show through one another where CSS would fade
 //!   the composited subtree. Disabled looks therefore pre-blend each colour
@@ -396,6 +400,7 @@ mod region;
 mod relation;
 mod report;
 mod roots;
+mod rounded_clip;
 mod roving;
 pub mod rule;
 pub mod scroll;

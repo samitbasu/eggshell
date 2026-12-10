@@ -147,6 +147,7 @@ mod release;
 mod reserve;
 mod responsive_example;
 mod ring_order;
+mod rounded_clip;
 mod roving;
 mod rules;
 #[cfg(feature = "screenshots")]
