@@ -728,7 +728,11 @@ mod grip {
     const BOTTOM_LINE: &str = "/\"frame\"/\"editor\"/\"bottom\"/\"band\"/\"line\"";
 
     fn driver() -> Driver<App> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        driver_in(Theme::Light)
+    }
+
+    fn driver_in(theme: Theme) -> Driver<App> {
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -736,9 +740,51 @@ mod grip {
             view,
         )
         .build();
-        d.ctx().set_theme(Theme::Light);
+        d.ctx().set_theme(theme);
         d.frames(4);
         d
+    }
+
+    /// In dark, where shadcn's `bg-border` is translucent, the grip is
+    /// `border` composited over `background`, opaque, and painted over its
+    /// line: the line does not show under it.
+    #[test]
+    fn in_dark_the_grip_is_opaque_and_hides_its_line() {
+        let tokens = Tokens::for_theme(Theme::Dark, ShadcnStyle::Vega);
+        assert!(
+            tokens.border.a() < 255,
+            "precondition: a translucent border"
+        );
+        let [r, g, b, a] = tokens.border.to_srgba_unmultiplied();
+        let over = |c: u8, under: u8| {
+            let a = f32::from(a) / 255.0;
+            (f32::from(c) * a + f32::from(under) * (1.0 - a)).round() as u8
+        };
+        let [br, bg, bb, _] = tokens.background.to_srgba_unmultiplied();
+        let composited = Color32::from_rgb(over(r, br), over(g, bg), over(b, bb));
+        let d = driver_in(Theme::Dark);
+        let shapes = support::shapes(&d);
+        for (path, across) in [(LEFT_LINE, 0), (BOTTOM_LINE, 1)] {
+            let painted = |node: egui::Rect| {
+                shapes
+                    .iter()
+                    .position(|shape| matches!(shape, Shape::Rect(drawn) if support::same(drawn.rect, node)))
+                    .unwrap_or_else(|| panic!("{path}: nothing painted at {node:?}"))
+            };
+            let line = d.rect(Target::suffix(path));
+            let grip = d.rect(Target::suffix(&format!("{path}/\"grip\"")));
+            let (under, over_it) = (painted(line), painted(grip));
+            let Shape::Rect(drawn) = shapes[over_it] else {
+                unreachable!()
+            };
+            assert_eq!(drawn.fill, composited, "{path}: border over background");
+            assert_eq!(drawn.fill.a(), 255, "{path}: opaque");
+            assert!(under < over_it, "{path}: the grip is painted over the line");
+            assert!(
+                grip.min[across] < line.min[across] && line.max[across] < grip.max[across],
+                "{path}: the grip covers the line across"
+            );
+        }
     }
 
     /// shadcn's `withHandle`: `h-6 w-1 rounded-lg bg-border` centred on the

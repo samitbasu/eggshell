@@ -74,6 +74,12 @@ const OVERHANG: f32 = 3.0;
 /// `rotate-90`; here it swaps its width and height, `h-1 w-6` for the
 /// generated `h-6 w-1`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
+    use crate::rule::k;
+    // Opaque, unlike shadcn's translucent `bg-border`: egui paints in one
+    // pass, so a translucent grip lets the line under it show through as a
+    // stripe. Composited over the background, it looks as shadcn's does
+    // there; a theme whose border is opaque is unchanged.
+    let grip = k::border.faded_over(1.0, k::background);
     let across = 2.0 * OVERHANG + 1.0;
     let vertical = When::always().attr("orientation", "vertical");
     let horizontal = When::always().attr("orientation", "horizontal");
@@ -83,6 +89,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         .rule_when(Part::Area, horizontal, |t| t.h_px(across).my_px(-OVERHANG))
         .rule(Part::Band, |t| t.flex().flex_1().justify_center())
         .rule_when(Part::Band, horizontal, |t| t.flex_col())
+        .rule(Part::HandleIcon, |t| t.bg(grip))
         .rule_when(Part::HandleIcon, horizontal, |t| t.w(6.0).h(1.0));
 }
 
