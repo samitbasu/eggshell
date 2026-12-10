@@ -70,11 +70,10 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 }
 
 /// Writes the input's recorded exceptions (#446) over the generated look,
-/// at the sheet's current layer: a disabled group fades as a whole, the
-/// sizes other than the default keep their metrics, and Maia's and Luma's
+/// at the sheet's current layer: the sizes other than the default keep their
+/// metrics, and Maia's and Luma's
 /// groups around a textarea are `rounded-xl` and `rounded-2xl`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle, style: ShadcnStyle) {
-    write_disabled_exception(sheet);
     write_size_exceptions(sheet, input);
     write_textarea_exception(sheet, style);
 }
@@ -108,19 +107,6 @@ fn write_textarea_exception(sheet: &mut Sheet, style: ShadcnStyle) {
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,
     });
-}
-
-/// A refused or disabled field takes exactly the disabled look (#385): its
-/// whole group at half, as a disabled button is. shadcn fades only the
-/// control and the addon, so those take back their own fade inside it.
-fn write_disabled_exception(sheet: &mut Sheet) {
-    let disabled = When::always().aria(Aria::Disabled);
-    sheet.rule_when(GroupPart::Root, disabled, |t| {
-        t.opacity(crate::Opacity::new(0.5))
-    });
-    for part in [GroupPart::Input, GroupPart::Textarea, GroupPart::Addon] {
-        sheet.rule_when(part, disabled, |t| t.opacity(crate::Opacity::new(1.0)));
-    }
 }
 
 /// Writes `input`'s sizes other than its default as rules over the generated

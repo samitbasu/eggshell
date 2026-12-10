@@ -419,24 +419,18 @@ fn title_and_chevron(d: &eggshell_ui::testing::Driver<App>) -> (egui::Rect, egui
     )
 }
 
-/// Recorded exceptions to shadcn's accordion (#350, #384): the header keeps
-/// its gap between the title and the chevron, and the chevron its nudge
-/// down to the title's line.
+/// A section's header is shadcn's accordion trigger with nothing over it: in
+/// Vega the chevron is `ml-auto` at the end of the row, and `items-start`
+/// puts it level with the title's first line.
 #[test]
-fn a_sections_header_keeps_its_gap_and_its_chevrons_nudge() {
+fn a_sections_chevron_is_where_the_generated_sheet_puts_it() {
     let d = driver_with(|_| {});
-    let style = eggshell_ui::theme::Shadcn::for_theme(
-        egui::Theme::Light,
-        eggshell_ui::theme::ShadcnStyle::Vega,
-    )
-    .style()
-    .disclosure;
     let header = d.rect(Target::suffix(HEADER));
     let (title, chevron) = title_and_chevron(&d);
-    assert_eq!(chevron.left() - title.right(), style.header.gap, "the gap");
     assert_eq!(
-        chevron.top() - title.top(),
-        style.nudge,
-        "the nudge: {header:?} {title:?} {chevron:?}"
+        chevron.right(),
+        header.right() - 1.0,
+        "{header:?} {chevron:?}"
     );
+    assert_eq!(chevron.top(), title.top(), "{title:?} {chevron:?}");
 }

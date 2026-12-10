@@ -27,6 +27,7 @@ mod ch;
 mod chat_shell_demo;
 mod children;
 mod choice_cards;
+mod choice_hit;
 mod choices;
 mod clipboard;
 mod clipboard_example;

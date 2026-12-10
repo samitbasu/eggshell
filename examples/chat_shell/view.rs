@@ -54,9 +54,11 @@ fn splitter(b: &mut B<'_, '_>, app: &App, pane: Pane) {
 }
 
 /// Gives egui's stock widgets, which the select and the composer's field are,
-/// the preset's look.
+/// the preset's look, and draws the shell with eggshell's refinements of the
+/// shadcn look: an app-like example's showcase of them.
 pub fn prepare(ctx: &egui::Context, app: &App) {
     common::use_theme_color(ctx, app.theme_color);
+    common::use_refinements(ctx, eggshell_ui::refine::Refinements::eggshell());
 }
 
 /// The three panes as far as the window leaves room for them: the region

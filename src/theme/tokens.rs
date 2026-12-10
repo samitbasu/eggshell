@@ -170,6 +170,9 @@ pub struct Tokens {
     /// The weight of a label (`.cn-label`): beside a checkbox, radio button
     /// or switch, and over a group of menu items.
     pub label_weight: Weight,
+    /// eggshell's refinements of the shadcn look that a style of these
+    /// tokens draws: none unless set.
+    pub refinements: crate::refine::Refinements,
     /// How glyph coverage becomes the text colour's alpha (egui's
     /// `TextOptions::color_transfer_function`): `coverage^0.85` in light and
     /// `coverage^0.7` in dark, which match how heavy Chrome draws text; egui's
@@ -329,6 +332,7 @@ impl Tokens {
             control_weight: Weight::Normal,
             label_weight: Weight::Normal,
             accepted_contrast: Vec::new(),
+            refinements: crate::refine::Refinements::NONE,
             text_coverage: FontColorTransferFunction::Gamma(0.85),
             theme: Theme::Light,
         };

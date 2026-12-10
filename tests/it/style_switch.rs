@@ -233,6 +233,8 @@ fn overflows_in(style: ShadcnStyle, theme: Theme) -> Vec<String> {
             controls_gallery::Section::Overlays,
             controls_gallery::Section::Data,
             controls_gallery::Section::Forms,
+            controls_gallery::Section::Cards,
+            controls_gallery::Section::Splitters,
         ]
     };
     for &section in sections {

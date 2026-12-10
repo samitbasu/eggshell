@@ -567,8 +567,8 @@ pub struct Metrics {
 /// A checkbox's box at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CheckboxMetrics {
-    /// Gap between the box and its label.
-    pub gap: f32,
+    /// Gap between the box and its label, or `None` for the field's.
+    pub gap: Option<f32>,
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
@@ -586,8 +586,8 @@ pub struct CheckboxStyle {
 /// A radio button's circle at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RadioMetrics {
-    /// Gap between the circle and its label.
-    pub gap: f32,
+    /// Gap between the circle and its label, or `None` for the field's.
+    pub gap: Option<f32>,
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
@@ -615,8 +615,8 @@ pub struct SwitchMetrics {
 pub struct SwitchStyle {
     /// Track and thumb per size.
     pub sizes: Keyed<Size, SwitchMetrics>,
-    /// Gap between the track and its label.
-    pub gap: f32,
+    /// Gap between the track and its label, or `None` for the field's.
+    pub gap: Option<f32>,
     /// The text role of the label, or `None` for [`Style::text`].
     pub text: Option<TextSpec>,
     /// How long the thumb takes to slide.
@@ -681,27 +681,17 @@ pub struct SelectStyle {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct MenuStyle {
-    // #497 stage 5: read only by the command list.
-    /// Padding between the box and its items.
-    pub padding: f32,
     /// The gap between a trigger and its dropdown menu or select list.
     pub offset: Distance,
     // #497 stage 5: read only by the command list.
     /// Left-right and top-bottom padding of an item.
     pub item_padding: Vec2,
     // #497 stage 5: read only by the command list.
-    /// Space between the parts of an item: its indicator, label and shortcut.
-    pub item_gap: f32,
-    // #497 stage 5: read only by the command list.
     /// The text role of items and headings, or `None` for [`Style::text`].
     pub text: Option<TextSpec>,
     // #497 stage 5: read only by the command list.
     /// The text role of a shortcut.
     pub shortcut_text: TextSpec,
-    // #497 stage 5: read only by the command list.
-    /// Side of the square an item keeps for its check or radio mark, and of
-    /// the submenu chevron.
-    pub indicator: f32,
 }
 
 /// A tooltip's arrow: a square turned 45 degrees, filled like the box, half
@@ -875,9 +865,6 @@ pub struct InputStyle {
     pub sizes: Keyed<Size, InputMetrics>,
     /// The colour of hint text, or `None` for egui's grey-out of the text.
     pub hint: Option<Color32>,
-    // #497 stage 5: read only by the command list.
-    /// The colour of a leading or trailing icon.
-    pub icon: Color32,
 }
 
 /// Selected text, as a browser draws it: one look while the window has the
@@ -1220,7 +1207,7 @@ impl<T> Themed<T> {
 ))]
 pub(crate) struct Base<'a> {
     pub tokens: &'a Tokens,
-    #[cfg(any(feature = "badge", feature = "notify"))]
+    #[cfg(feature = "notify")]
     pub text: &'a TextSpec,
     #[cfg(any(feature = "hover-card", feature = "notify"))]
     pub menu: &'a MenuStyle,
@@ -1405,20 +1392,20 @@ impl Style {
             label_text
         };
         let checkbox = {
-            let box_at = |gap: f32, text| CheckboxMetrics { gap, text };
+            let box_at = |gap: Option<f32>, text| CheckboxMetrics { gap, text };
             CheckboxStyle {
-                sizes: Keyed::new(Size::DEFAULT, box_at(8.0, None))
-                    .with(size::SM, box_at(u(1.5), None))
-                    .with(size::XS, box_at(u(1.5), xs_text)),
+                sizes: Keyed::new(Size::DEFAULT, box_at(None, None))
+                    .with(size::SM, box_at(Some(u(1.5)), None))
+                    .with(size::XS, box_at(Some(u(1.5)), xs_text)),
                 text: Some(label_text.clone()),
             }
         };
         let radio = {
-            let circle = |gap: f32, text| RadioMetrics { gap, text };
+            let circle = |gap: Option<f32>, text| RadioMetrics { gap, text };
             RadioStyle {
-                sizes: Keyed::new(Size::DEFAULT, circle(8.0, None))
-                    .with(size::SM, circle(u(1.5), None))
-                    .with(size::XS, circle(u(1.5), xs_text)),
+                sizes: Keyed::new(Size::DEFAULT, circle(None, None))
+                    .with(size::SM, circle(Some(u(1.5)), None))
+                    .with(size::XS, circle(Some(u(1.5)), xs_text)),
                 text: Some(label_text.clone()),
             }
         };
@@ -1428,7 +1415,7 @@ impl Style {
                 sizes: Keyed::new(Size::DEFAULT, switch_at(None))
                     .with(size::SM, switch_at(None))
                     .with(size::XS, switch_at(xs_text)),
-                gap: 8.0,
+                gap: None,
                 text: Some(label_text),
                 slide: Duration::from_millis(150),
             }
@@ -1484,7 +1471,6 @@ impl Style {
                     .with(size::XS, field_at(xs_text)),
                 // input.tsx: `placeholder:text-muted-foreground`.
                 hint: Some(t.muted_foreground),
-                icon: t.muted_foreground,
             }
         };
         // shadcn's `animate-in` (150 ms) for popovers, dropdown menus and
@@ -1525,13 +1511,10 @@ impl Style {
             chevron: 16.0,
             chevron_opacity: Opacity::new(0.5),
         };
-        // shadcn's DropdownMenu: `p-1`, items `px-2 py-1.5 gap-2`, a 16 pt
-        // check and chevron, and a `text-xs` shortcut. The look is the
-        // generated sheet's.
+        // shadcn's DropdownMenu: items `px-2 py-1.5` and a `text-xs`
+        // shortcut. The look is the generated sheet's.
         let menu = MenuStyle {
-            padding: t.points(t.popup_padding),
             item_padding: t.points_vec(t.item_padding),
-            item_gap: t.points(t.item_padding.x),
             offset: Distance::new(4.0),
             text: None,
             shortcut_text: TextSpec {
@@ -1540,7 +1523,6 @@ impl Style {
                 family: FontFamily::Proportional,
                 weight: Weight::Normal,
             },
-            indicator: 16.0,
         };
         // shadcn's typography: a link is `font-medium text-primary underline`,
         // inline code `rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm`.
@@ -1570,7 +1552,7 @@ impl Style {
         ))]
         let base = Base {
             tokens: t,
-            #[cfg(any(feature = "badge", feature = "notify"))]
+            #[cfg(feature = "notify")]
             text: &text,
             #[cfg(any(feature = "hover-card", feature = "notify"))]
             menu: &menu,
@@ -1585,7 +1567,7 @@ impl Style {
         #[cfg(feature = "badge")]
         let badge = crate::theme::Shadcn::badge(t, &base);
         #[cfg(feature = "disclosure")]
-        let disclosure = crate::theme::Shadcn::disclosure();
+        let disclosure = crate::owned::disclosure::Style::shadcn();
         #[cfg(feature = "hover-card")]
         let hover_card = crate::theme::Shadcn::hover_card(t, &base);
         #[cfg(feature = "markdown")]
@@ -1615,13 +1597,13 @@ impl Style {
             select,
             menu,
             // shadcn's TooltipContent: a 10 pt arrow, flush with the trigger.
-            // Radix's default delay, deliberately not shadcn's 0 ms, which
-            // assumes tooltips are rare (desktop apps use them densely); the
-            // grace is Radix's `skipDelayDuration`.
+            // The delay is deliberately not shadcn's 0 ms, which assumes
+            // tooltips are rare (desktop apps use them densely); the grace is
+            // Radix's `skipDelayDuration`.
             tooltip: TooltipStyle {
                 arrow: Some(Arrow { size: 10.0 }),
                 offset: Distance::new(0.0),
-                delay: Duration::from_millis(700),
+                delay: Duration::from_millis(300),
                 grace: Duration::from_millis(300),
             },
             // shadcn's Kbd: `bg-muted text-muted-foreground h-5 min-w-5 rounded-sm
@@ -1718,27 +1700,17 @@ impl Style {
 
     /// What an opt-in widget's style is built from, from this style.
     /// Writes the widgets' look: the generated sheets of the tokens' style
-    /// and theme, eggshell's own rules around them, and the recorded
-    /// exceptions over them.
+    /// and theme, eggshell's own rules around them, the recorded exceptions
+    /// over them, and the tokens' refinements over all of those.
     fn write_look(&mut self) {
-        if self.tokens.theme == Theme::Dark {
-            crate::owned::field::write_dark_card_label(&mut self.sheet);
-        }
         crate::owned::table::write_group_band(&mut self.sheet);
         crate::sheets::write(&mut self.sheet, self.tokens.style, self.tokens.theme);
         crate::owned::input::write_field_sizes(&mut self.sheet);
         self.write_exceptions();
         #[cfg(feature = "disclosure")]
         {
-            // The section's own look, not its preset's: what the generated
-            // look's exceptions have always been written from.
-            let disclosure = crate::owned::disclosure::Style::shadcn();
-            crate::owned::disclosure::write_exceptions(&mut self.sheet, &disclosure);
-            crate::owned::disclosure::write_collapsible_exceptions(
-                &mut self.sheet,
-                Duration::from_millis(150),
-                self.tokens.style,
-            );
+            crate::owned::disclosure::write_exceptions(&mut self.sheet);
+            crate::owned::disclosure::write_collapsible_exceptions(&mut self.sheet);
         }
         #[cfg(feature = "command")]
         crate::owned::command::write_exceptions(self);
@@ -1756,6 +1728,7 @@ impl Style {
         crate::owned::form::write_exceptions(&mut self.sheet);
         #[cfg(feature = "markdown")]
         crate::owned::markdown::Typeset::default().write_rules(&mut self.sheet);
+        self.tokens.refinements.write(&mut self.sheet);
     }
 
     /// Writes the [`InputStyle`] and the selection colours for a window whose
@@ -1823,7 +1796,7 @@ impl Style {
         Frame::of(&classes, self.tokens.spacing)
     }
 
-    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: a disabled group fades as a whole, and the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
+    /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
         #[cfg(feature = "style-nova")]
         crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);

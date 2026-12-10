@@ -214,12 +214,12 @@ fn a_tooltip_waits_as_the_layout_s_style_says() {
             .style()
             .tooltip
             .delay
-            > std::time::Duration::from_millis(300),
-        "precondition: the derived style would wait past the six steps"
+            > std::time::Duration::from_millis(200),
+        "precondition: the derived style would wait past the four steps"
     );
     harness.run_steps(2);
     harness.get_by_label("Save").hover();
-    harness.run_steps(6);
+    harness.run_steps(4);
     assert!(
         harness.query_by_label("Saves it").is_some(),
         "the layout's style opens it at once"

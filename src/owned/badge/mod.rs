@@ -185,24 +185,32 @@ impl Options {
 
 impl Face {
     /// The look of the face's variant, else the style's default.
-    #[track_caller]
-    /// Reports a variant `style` does not define.
-    fn check_variant(&self, ctx: &egui::Context, style: &Style) {
-        crate::owned::styles::entry(ctx, &style.variants, self.variant(style));
-    }
-
-    fn look(&self, ctx: &egui::Context, style: &Style) -> Look {
-        *crate::owned::styles::entry(ctx, &style.variants, self.variant(style))
+    fn look(&self, style: &Style) -> Look {
+        *style.variants.get(self.variant(style))
     }
 
     fn variant(&self, style: &Style) -> Variant {
         self.options.variant.unwrap_or(style.variants.default_key())
     }
 
-    /// The variant the style draws for the badge's: a variant it lacks is
-    /// drawn as its default.
-    fn drawn(&self, style: &Style) -> Variant {
-        style.variants.key_for(self.variant(style))
+    /// The variant the style draws for the badge's: a variant its sheet
+    /// does not name is reported and drawn as the style's default.
+    #[track_caller]
+    fn drawn(&self, ctx: &egui::Context, sheet: &crate::sheet::Sheet, style: &Style) -> Variant {
+        let variant = self.variant(style);
+        if sheet
+            .keys::<Part>()
+            .any(|key| key == SheetKey::Variant(variant))
+        {
+            return variant;
+        }
+        crate::report(
+            ctx,
+            crate::Problem::MissingStyleEntry,
+            Some(egui::Id::NULL.with(("style-entry", format!("{variant:?}")))),
+            || format!("the style defines no {variant:?}; drawing its default entry"),
+        );
+        style.variants.default_key()
     }
 
     /// The badge's classes: the style's sheet, then `call_site` and the
@@ -215,7 +223,8 @@ impl Face {
         root: Root,
         call_site: Tw,
     ) -> Tw {
-        let mut keys = vec![SheetKey::Variant(self.drawn(style))];
+        let drawn = self.drawn(b.ctx(), &b.style().sheet, style);
+        let mut keys = vec![SheetKey::Variant(drawn)];
         let stop = match root {
             Root::Clickable => {
                 keys.push(SheetKey::Attr(LINK.0, LINK.1));
@@ -276,7 +285,6 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     pub fn add(self) {
         let Self { b, key, mut face } = self;
         let style = b.style().badge.clone();
-        face.check_variant(b.ctx(), &style);
         let classes = face.part(b, &style, Root::Static, tw());
         b.div_id(key, classes, |s| face.content(s));
     }

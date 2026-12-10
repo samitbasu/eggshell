@@ -26,9 +26,11 @@ fn base() -> TextStyle {
 /// ```html
 /// <div class="flex flex-col gap-6 p-4 w-[360px]">
 ///   <fieldset><legend>Audio</legend>
-///     <div class="rounded-xl border bg-card py-2 divide-y">
+///     <Card size="sm">
 ///       <div role="group" aria-label="Gain">Gain <button>Reset</button></div>
+///       <Separator />
 ///       <div role="group" aria-label="Sample rate">Sample rate <span>48 kHz</span></div>
+///     </Card>
 ///     </div>
 ///   </fieldset>
 ///   <div role="group" aria-label="Outside">Outside <span>value</span></div>
@@ -218,10 +220,10 @@ fn the_example_passes_kittests_accessibility_check() {
     harness.run();
 }
 
-/// A choice field fills a form's line, as shadcn's `Field` does, and is as
-/// wide as its content inline, beside a button in a row.
+/// A choice field is shadcn's `w-full` `Field`: it fills a form's line, and
+/// in a wrapping row beside a button it takes a line of its own.
 #[test]
-fn a_choice_field_fills_a_form_and_is_its_contents_width_inline() {
+fn a_choice_field_fills_its_line_in_a_form_and_in_a_row() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
         b.div_id(
             "Page",
@@ -255,12 +257,15 @@ fn a_choice_field_fills_a_form_and_is_its_contents_width_inline() {
             .expect("the field")
     };
     let (go, inline) = (rect_of(&harness, r#"/"Page"/"Row"/"go""#), field("inline"));
-    assert_eq!(
-        inline.center().y.round(),
-        go.center().y.round(),
-        "on the button's line"
+    let row = rect_of(&harness, r#"/"Page"/"Row""#);
+    assert!(
+        inline.top() >= go.bottom(),
+        "below the button: {inline:?} {go:?}"
     );
-    assert!(inline.width() < 120.0, "as wide as its content: {inline:?}");
+    assert!(
+        (inline.width() - row.width()).abs() < 0.5,
+        "the row's width: {inline:?} in {row:?}"
+    );
     let section = rect_of(&harness, r#"/"Page"/"audio"/"Box""#);
     let formed = field("formed");
     assert!(
@@ -269,11 +274,12 @@ fn a_choice_field_fills_a_form_and_is_its_contents_width_inline() {
     );
 }
 
-/// A section's frame is shadcn's card (card.tsx: `ring-1 rounded-xl
-/// bg-card`), drawn from the style's sheet; as recorded, it keeps the
-/// section's own vertical padding, not the card's `py-6`.
+/// A section's frame is shadcn's card at `size="sm"` (card.tsx: `ring-1
+/// rounded-xl bg-card`, and `py-(--card-spacing) gap-(--card-spacing)` at
+/// `--spacing(4)`), drawn from the style's sheet; a divided section's
+/// separator takes the card's gap on each side.
 #[test]
-fn a_sections_frame_is_shadcns_card_with_the_sections_padding() {
+fn a_sections_frame_is_shadcns_small_card() {
     let harness = harness();
     let frame = rect_of(&harness, BOX);
     let drawn = support::box_at(&harness, frame);
@@ -288,8 +294,38 @@ fn a_sections_frame_is_shadcns_card_with_the_sections_padding() {
         Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).card,
         "bg-card"
     );
-    let first = rect_of(&harness, GAIN);
-    assert_eq!(first.top() - frame.top(), 8.0, "the section's padding");
+    let (first, second) = (rect_of(&harness, GAIN), rect_of(&harness, RATE));
+    assert_eq!(first.top() - frame.top(), 16.0, "py-4");
+    assert_eq!(frame.bottom() - second.bottom(), 16.0, "py-4");
+    assert_eq!(
+        second.top() - first.bottom(),
+        16.0 + 1.0 + 16.0,
+        "gap-4, h-px, gap-4"
+    );
+}
+
+/// A section at the default size is spaced as shadcn's default card.
+#[test]
+fn a_section_at_the_default_size_is_spaced_as_the_default_card() {
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div_id("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+            b.form_section("audio").size(Size::DEFAULT).children(|b| {
+                b.labeled_text("Gain", "0 dB");
+                b.labeled_text("Sample rate", "48 kHz");
+            });
+        });
+    }
+    let mut harness = support::harness(vec2(420.0, 300.0), base(), App::default(), view);
+    harness.state_mut().companion = support::Companion::Alone;
+    harness.run_steps(4);
+    let frame = rect_of(&harness, BOX);
+    let (first, second) = (rect_of(&harness, GAIN), rect_of(&harness, RATE));
+    assert_eq!(first.top() - frame.top(), 24.0, "py-6");
+    assert_eq!(
+        second.top() - first.bottom(),
+        24.0,
+        "gap-6, and no separator"
+    );
 }
 
 /// The nearest group around `node`.
@@ -380,4 +416,79 @@ Group
   Label \"0.1.0\"
 "
     );
+}
+
+/// How an app closes a form section up. The section's spacing is the
+/// card's sheet rules, so an app rule on [`CardPart::Root`] (at the app
+/// layer, over the size's rule) sets its padding and gap; a negative margin
+/// on its separators or rows pulls them over the card's spacing. A negative
+/// padding or gap is not clamped: the rows leave the box or overlap.
+mod tighter {
+    use super::*;
+    use eggshell_ui::owned::form::CardPart;
+    use eggshell_ui::owned::separator;
+    use eggshell_ui::testing::Target;
+
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div_id("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+            b.form_section("audio").divided().children(|b| {
+                b.labeled_text("Gain", "0 dB");
+                b.labeled_text("Sample rate", "48 kHz");
+            });
+        });
+    }
+
+    /// The first row's offset into the box and the space between the rows,
+    /// in a style `edit` has changed.
+    fn spacing(edit: impl Fn(&mut eggshell_ui::Style)) -> (f32, f32) {
+        let mut d = support::driver(vec2(420.0, 300.0), base(), App::default(), view)
+            .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+            .build();
+        d.frames(4);
+        let frame = d.rect(Target::suffix(BOX));
+        let (first, second) = (d.rect(Target::suffix(GAIN)), d.rect(Target::suffix(RATE)));
+        (first.top() - frame.top(), second.top() - first.bottom())
+    }
+
+    #[test]
+    fn the_small_card_spaces_the_rows_and_the_separator_between_them() {
+        assert_eq!(spacing(|_| {}), (16.0, 16.0 + 1.0 + 16.0));
+    }
+
+    #[test]
+    fn an_app_rule_on_the_card_sets_its_padding_and_gap() {
+        let tight = spacing(|style| {
+            style
+                .sheet
+                .as_app()
+                .rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
+        });
+        assert_eq!(tight, (8.0, 1.0), "py-2, and the rows touch the separator");
+    }
+
+    #[test]
+    fn a_negative_margin_on_the_separators_pulls_the_rows_together() {
+        let tight = spacing(|style| {
+            style
+                .sheet
+                .as_app()
+                .rule(separator::Part::Root, |t| t.my(-4.0));
+        });
+        assert_eq!(
+            tight,
+            (16.0, 1.0),
+            "-my-4 takes back the gap-4 on each side"
+        );
+    }
+
+    #[test]
+    fn a_negative_margin_on_the_rows_pulls_them_into_the_cards_spacing() {
+        let tight = spacing(|style| {
+            style
+                .sheet
+                .as_app()
+                .rule(eggshell_ui::owned::form::ItemPart::Root, |t| t.my(-2.0));
+        });
+        assert_eq!(tight, (16.0 - 8.0, 33.0 - 16.0));
+    }
 }

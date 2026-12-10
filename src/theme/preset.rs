@@ -1,7 +1,7 @@
 use crate::contract;
 #[cfg(feature = "badge")]
 use crate::contract::{Colors, Focus, Keyed, Look as BoxLook, States};
-#[cfg(any(feature = "badge", feature = "form", feature = "notify"))]
+#[cfg(feature = "notify")]
 use crate::{TextSpec, Weight};
 #[cfg(any(feature = "badge", feature = "notify"))]
 use egui::Color32;
@@ -56,6 +56,13 @@ impl Shadcn {
     #[must_use]
     pub fn with_palette(mut self, palette: Palette) -> Self {
         self.tokens = self.tokens.with_palette(palette);
+        self
+    }
+
+    /// This preset drawing `refinements` over the shadcn look.
+    #[must_use]
+    pub fn with_refinements(mut self, refinements: crate::refine::Refinements) -> Self {
+        self.tokens.refinements = refinements;
         self
     }
 
@@ -218,7 +225,6 @@ impl Shadcn {
     ///     .style()
     ///     .badge;
     /// assert_eq!(badge.variants.default_key(), variant::PRIMARY);
-    /// assert_eq!(badge.height, 20.0);
     /// ```
     #[cfg(feature = "badge")]
     pub(crate) fn badge(t: &Tokens, style: &contract::Base<'_>) -> crate::owned::badge::Style {
@@ -287,81 +293,8 @@ impl Shadcn {
                 },
             ),
         );
-        badge.height = 20.0;
-        badge.padding_x = 8.0;
-        badge.gap = 4.0;
-        badge.radius = match t.style {
-            #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => u8::MAX,
-            #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => u8::MAX,
-            #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => u8::MAX,
-            #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => 0,
-            #[cfg(feature = "style-mira")]
-            ShadcnStyle::Mira => u8::MAX,
-            #[cfg(feature = "style-luma")]
-            ShadcnStyle::Luma => contract::corner(t.radius.xl3()),
-            #[cfg(feature = "style-sera")]
-            ShadcnStyle::Sera => 0,
-            #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => contract::corner(t.radius.xl2()),
-        };
-        badge.text = TextSpec {
-            size: 12.0,
-            line_height: 16.0,
-            ..t.text_role_at(Weight::Medium)
-        };
         badge.transition = Duration::from_millis(150);
         badge
-    }
-
-    /// The section header and disclosure button look, after shadcn/ui's
-    /// Accordion in the preset's style, from `ref/shadcn` (f50887a):
-    /// `style-vega.css` 3-17 (`cn-accordion-*`; Nova's and Lyra's are
-    /// `style-nova.css` and `style-lyra.css` 3-17, Maia's and Mira's
-    /// `style-maia.css` and `style-mira.css` 3-21, Luma's and Rhea's
-    /// `style-luma.css` and `style-rhea.css` 462-480) and
-    /// `bases/radix/ui/accordion.tsx` 41-69:
-    /// - the trigger is `rounded-md py-4 text-sm font-medium hover:underline`
-    ///   in Vega, `rounded-lg py-2.5` in Nova, `rounded-none py-2.5
-    ///   text-xs` in Lyra, `gap-6 p-4` in Maia, Luma and Rhea, whose accordion
-    ///   is a `rounded-2xl border` box, and `gap-6 p-2 text-xs/relaxed` in
-    ///   Mira, whose accordion is a `rounded-md border` box, with the base's `border
-    ///   border-transparent`, `focus-visible:border-ring` and the style's
-    ///   ring (`ring-3`, `ring-1` in Lyra), and `disabled:opacity-50`;
-    /// - the content's inner block is `pt-0 pb-4` in Vega, Maia, Mira, Luma and Rhea and
-    ///   `pb-2.5` in Nova and Lyra;
-    /// - the icon is `size-4 ml-auto text-muted-foreground`.
-    ///
-    /// The icon is `chevron-down` while closed and `chevron-up` while open,
-    /// swapped at once by `aria-expanded`, as the source has it. Two values
-    /// here are the user's picks from the previous registry's accordion,
-    /// which the current source does not have: the icon sits nudged
-    /// `translate-y-0.5` (the source has no nudge), and there are 16 pt
-    /// between the title and the icon (`gap-4`; the source's icon is
-    /// `ml-auto`). A tree's disclosure button
-    /// is not shadcn's: a 24 pt square with a `bg-accent` tint under the
-    /// pointer, the user's pick (look 10c).
-    ///
-    /// TODO(prose)
-    ///
-    /// ```
-    /// use eggshell_ui::theme::Shadcn;
-    ///
-    /// let shadcn = Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega);
-    /// let disclosure = shadcn
-    ///     .style()
-    ///     .disclosure;
-    /// assert_eq!(disclosure.header.gap, 16.0);
-    /// ```
-    #[cfg(feature = "disclosure")]
-    pub(crate) fn disclosure() -> crate::owned::disclosure::Style {
-        let mut disclosure = crate::owned::disclosure::Style::shadcn();
-        disclosure.nudge = 2.0;
-        disclosure.header.gap = 16.0;
-        disclosure
     }
 
     /// TODO(prose): the hover card's look: shadcn's `HoverCardContent`

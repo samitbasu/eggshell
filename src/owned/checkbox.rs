@@ -10,7 +10,8 @@ use egui::{Context, Role};
 use super::Mark;
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, Form, OnResponse, Unset, check, choice_card, choice_label, choice_row, described, flip,
+    Card, Form, OnResponse, Unset, check, choice_card, choice_hit_outset, choice_label, choice_row,
+    described, flip,
 };
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -206,6 +207,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             );
             let on_press = on_toggle.clone();
             let validity = validity.clone();
+            let outset = choice_hit_outset(&style);
             let build_box = move |b: &mut Builder<'_, '_, A>| {
                 b.div_id(Node::Box, box_classes, |b| {
                     let indicator = b.part(Part::Indicator, &keys, tw());
@@ -215,6 +217,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                         }
                     });
                 })
+                .hit_outset(outset)
                 .open_focus(autofocus.open_focus())
                 .draw(move |app, ui| {
                     let response = described(ui, Role::CheckBox, Some(mark), &name, &tooltip);

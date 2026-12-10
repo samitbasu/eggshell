@@ -773,6 +773,69 @@ fn choice_cards_in(name: &str, theme: egui::Theme) {
     );
 }
 
+#[test]
+fn splitter_grip_light() {
+    splitter_grip_in("splitter_grip_light", egui::Theme::Light);
+}
+
+#[test]
+fn splitter_grip_dark() {
+    splitter_grip_in("splitter_grip_dark", egui::Theme::Dark);
+}
+
+/// shadcn's `ResizableHandle withHandle`, between side-by-side panes and
+/// between stacked ones.
+///
+/// ```html
+/// <ResizablePanelGroup orientation="horizontal" class="rounded-lg border">
+///   <ResizablePanel defaultSize="120px" /><ResizableHandle withHandle />
+///   <ResizablePanel>
+///     <ResizablePanelGroup orientation="vertical">
+///       <ResizablePanel defaultSize="80px" /><ResizableHandle withHandle />
+///       <ResizablePanel />
+///     </ResizablePanelGroup>
+///   </ResizablePanel>
+/// </ResizablePanelGroup>
+/// ```
+fn splitter_grip_in(name: &str, theme: egui::Theme) {
+    use eggshell_ui::owned::splitter::PaneSize;
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div(tw().p(4.0).size_full(), |b| {
+            b.div(tw().flex().size_full(), |b| {
+                b.div(tw().w_px(120.0).shrink_0(), |_| {});
+                b.splitter("left")
+                    .before(PaneSize::new(120.0))
+                    .with_handle()
+                    .named("Left")
+                    .on_resize(|_: &mut (), _| {});
+                b.div(tw().flex().flex_col().flex_1(), |b| {
+                    b.div(tw().h_px(80.0).shrink_0(), |_| {});
+                    b.splitter("top")
+                        .before(PaneSize::new(80.0))
+                        .with_handle()
+                        .named("Top")
+                        .on_resize(|_: &mut (), _| {});
+                    b.div(tw().flex_1(), |_| {});
+                });
+            });
+        });
+    }
+    snapshot_themed(
+        name,
+        Vec2::new(320.0, 200.0),
+        (
+            (),
+            view,
+            TextStyle::new(
+                layouts::BODY,
+                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            ),
+        ),
+        None,
+        (theme, |_, _| {}),
+    );
+}
+
 /// The todo list with the pointer over the second row: its highlight, and the
 /// Remove action revealed by group hover.
 #[test]
@@ -922,6 +985,43 @@ fn chat_shell_in(
         pointer,
         (theme, chat_shell::view::prepare),
     );
+}
+
+#[test]
+fn chat_shell_splitter_hot_light() {
+    chat_shell_splitter_hot("chat_shell_splitter_hot_light", egui::Theme::Light);
+}
+
+#[test]
+fn chat_shell_splitter_hot_dark() {
+    chat_shell_splitter_hot("chat_shell_splitter_hot_dark", egui::Theme::Dark);
+}
+
+/// The chat shell with the pointer on the sidebar's splitter: the shell
+/// draws with `Refinements::eggshell()`, so the splitter shows its band
+/// and `primary` line.
+fn chat_shell_splitter_hot(name: &str, theme: egui::Theme) {
+    let base = chat_shell::theme::Theme::new(theme).base_text();
+    let mut harness = themed_harness(
+        ShadcnStyle::Vega,
+        Vec2::new(1200.0, 760.0),
+        (
+            chat_shell::state::App::default(),
+            chat_shell::view::view,
+            base,
+        ),
+        (theme, chat_shell::view::prepare),
+    );
+    let splitter = harness
+        .state()
+        .nodes
+        .iter()
+        .map(|(path, _)| path.clone())
+        .find(|path| path.ends_with("Splitter(Sidebar)"))
+        .expect("the sidebar's splitter");
+    support::hover_node(&mut harness, &splitter);
+    harness.run_steps(12);
+    harness.snapshot(name);
 }
 
 /// The chat shell in the light theme with the pointer over a recent session.
@@ -1136,6 +1236,97 @@ owned_section_goldens! {
     controls_gallery_overlays_light, controls_gallery_overlays_dark: Overlays;
     controls_gallery_data_light, controls_gallery_data_dark: Data;
     controls_gallery_forms_light, controls_gallery_forms_dark: Forms;
+    controls_gallery_cards_light, controls_gallery_cards_dark: Cards;
+    controls_gallery_splitters_light, controls_gallery_splitters_dark: Splitters;
+}
+
+/// How a splitters golden drives the gallery's splitter section.
+#[derive(Clone, Copy)]
+struct SplitterShot {
+    /// The pane content's segmented cell to click, if not the default.
+    content: Option<&'static str>,
+    grip: bool,
+    /// Scroll each pane's text down this far.
+    scrolled: Option<f32>,
+}
+
+macro_rules! splitter_goldens {
+    ($($light:ident, $dark:ident: $shot:expr;)*) => {$(
+        #[test]
+        fn $light() {
+            splitters_shot(stringify!($light), egui::Theme::Light, $shot);
+        }
+
+        #[test]
+        fn $dark() {
+            splitters_shot(stringify!($dark), egui::Theme::Dark, $shot);
+        }
+    )*};
+}
+
+splitter_goldens! {
+    controls_gallery_splitters_grip_light, controls_gallery_splitters_grip_dark:
+        SplitterShot { content: None, grip: true, scrolled: None };
+    controls_gallery_splitters_text_light, controls_gallery_splitters_text_dark:
+        SplitterShot { content: Some("Scrolling text"), grip: false, scrolled: None };
+    controls_gallery_splitters_text_grip_light, controls_gallery_splitters_text_grip_dark:
+        SplitterShot { content: Some("Scrolling text"), grip: true, scrolled: None };
+    controls_gallery_splitters_text_scrolled_light, controls_gallery_splitters_text_scrolled_dark:
+        SplitterShot { content: Some("Scrolling text"), grip: false, scrolled: Some(400.0) };
+    controls_gallery_splitters_colours_light, controls_gallery_splitters_colours_dark:
+        SplitterShot { content: Some("Colours"), grip: false, scrolled: None };
+    controls_gallery_splitters_colours_grip_light, controls_gallery_splitters_colours_grip_dark:
+        SplitterShot { content: Some("Colours"), grip: true, scrolled: None };
+}
+
+/// The gallery's splitters after `shot`'s clicks and scrolls, with the
+/// pointer away and not drawn.
+fn splitters_shot(name: &str, theme: egui::Theme, shot: SplitterShot) {
+    owned_section_after(
+        name,
+        controls_gallery::Section::Splitters,
+        theme,
+        |harness| {
+            let path_ending =
+                |harness: &Harness<'static, support::Rig<controls_gallery::State>>, end: &str| {
+                    harness
+                        .state()
+                        .nodes
+                        .iter()
+                        .map(|(path, _)| path.clone())
+                        .find(|path| path.ends_with(end))
+                        .unwrap_or_else(|| panic!("a node ending {end}"))
+                };
+            if let Some(label) = shot.content {
+                use egui_kittest::kittest::Queryable as _;
+                harness.get_by_label(label).click();
+                harness.run_steps(6);
+            }
+            if shot.grip {
+                let grip = path_ending(harness, "\"grip\"/Box");
+                support::click_node(harness, &grip);
+                harness.run_steps(6);
+                let shown = harness
+                    .state()
+                    .nodes
+                    .iter()
+                    .filter(|(path, _)| path.ends_with("\"line\"/\"grip\""))
+                    .count();
+                assert_eq!(shown, 2, "a grip on each splitter");
+            }
+            if let Some(by) = shot.scrolled {
+                for pane in ["One", "Two", "Three"] {
+                    let path = path_ending(harness, &format!("\"{pane}\""));
+                    let id = support::id_of(harness, &path);
+                    support::shell(harness).scroll_by(id, Vec2::new(0.0, by));
+                }
+                harness.run_steps(6);
+            }
+            harness.hover_at(egui::pos2(1200.0, 700.0));
+            harness.set_render_cursor(false);
+            harness.run_steps(6);
+        },
+    );
 }
 
 /// The enabled number field with its field focused: the ring surrounds the field.
@@ -3517,7 +3708,7 @@ fn slider_header_in(name: &str, theme: egui::Theme) {
 fn form_sections_in(name: &str, theme: egui::Theme) {
     report_renderer();
     let mut harness = support::harness_prepared(
-        Vec2::new(460.0, 600.0),
+        Vec2::new(460.0, 840.0),
         TextStyle::new(
             layouts::BODY,
             Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,

@@ -19,10 +19,14 @@ static ROOT_1: Table = rule_table! {
         .bg(k.card)
     from(NOVA, 245, "text-card-foreground")
         .text(k.card_foreground)
+    from(NOVA, 245, "gap-4")
+        .gap(4.0)
     from(NOVA, 245, "overflow-hidden")
         .overflow_hidden()
     from(NOVA, 245, "rounded-xl")
         .rounded_px(k.radius.xl())
+    from(NOVA, 245, "py-4")
+        .py(4.0)
     from(NOVA, 245, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 245, "has-data-[slot=card-footer]:pb-0")
@@ -34,6 +38,10 @@ static ROOT_1: Table = rule_table! {
 };
 
 static ROOT_2: Table = rule_table! {
+    from(NOVA, 245, "data-[size=sm]:gap-3")
+        .gap(3.0)
+    from(NOVA, 245, "data-[size=sm]:py-3")
+        .py(3.0)
     from(NOVA, 245, "data-[size=sm]:has-data-[slot=card-footer]:pb-0")
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
 };
@@ -45,11 +53,7 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-nova.css:245  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-nova.css:245  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
-    // unmapped: registry/styles/style-nova.css:245  [--card-spacing:--spacing(4)] (arbitrary value `[--card-spacing:--spacing(4)]`)
-    // unmapped: registry/styles/style-nova.css:245  data-[size=sm]:[--card-spacing:--spacing(3)] (arbitrary value `[--card-spacing:--spacing(3)]`)
-    // unmapped: registry/styles/style-nova.css:245  gap-(--card-spacing) (no `Tw` method for `gap-(--card-spacing)`)
     // unmapped: registry/styles/style-nova.css:245  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
-    // unmapped: registry/styles/style-nova.css:245  py-(--card-spacing) (no `Tw` method for `py-(--card-spacing)`)
 }
 
 /// TODO(prose): shadcn's `card` in `style-nova.css`, dark.
@@ -59,9 +63,5 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-nova.css:245  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-nova.css:245  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
-    // unmapped: registry/styles/style-nova.css:245  [--card-spacing:--spacing(4)] (arbitrary value `[--card-spacing:--spacing(4)]`)
-    // unmapped: registry/styles/style-nova.css:245  data-[size=sm]:[--card-spacing:--spacing(3)] (arbitrary value `[--card-spacing:--spacing(3)]`)
-    // unmapped: registry/styles/style-nova.css:245  gap-(--card-spacing) (no `Tw` method for `gap-(--card-spacing)`)
     // unmapped: registry/styles/style-nova.css:245  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
-    // unmapped: registry/styles/style-nova.css:245  py-(--card-spacing) (no `Tw` method for `py-(--card-spacing)`)
 }

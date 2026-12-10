@@ -26,16 +26,19 @@
 //! }
 //! ```
 
+use crate::contract::Size;
 use crate::owned::field;
 use crate::relation::NamedBy;
-use crate::rule::k;
 use crate::sheet::{Key as SheetKey, Part};
-use crate::{Builder, Key, Match, tw};
+use crate::{Builder, Key, tw};
 use egui::Role;
 
 /// TODO(prose): a form section's frame for the style's sheet: shadcn's
-/// `card`, whose surface the section takes. The section's rows and title are
-/// its own.
+/// `card`, whose surface and spacing the section takes. The section's rows
+/// and title are its own.
+///
+/// TODO(prose): the keys its rules see: the size, `data-[size=sm]` for the
+/// compact card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CardPart {
     /// TODO(prose): the frame.
@@ -104,31 +107,43 @@ pub struct SectionChain<'s, 'b, 'f, A, K> {
     b: &'s mut Builder<'b, 'f, A>,
     key: K,
     title: Option<String>,
+    size: Size,
     rules: Rules,
 }
 
-/// The attribute of a section that draws a rule between its rows.
-const DIVIDED: (&str, &str) = ("divided", "true");
-
 /// Writes the form section's recorded exceptions over the card's generated
-/// look (#446): the box keeps its own padding, not the card's `py`/`gap`,
-/// which space a card's header, content and footer, and a divided section
-/// rules its rows off with `divide-y` in `border`.
+/// look: the card's default size keeps the generated look; naming it says
+/// so.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::sheet::When;
-    sheet.rule(CardPart::Root, |t| t.py_px(8.0));
-    sheet.rule_when(
-        CardPart::Root,
-        When::always().attr(DIVIDED.0, DIVIDED.1),
-        |t| t.divide_y(1.0, k::border),
-    );
+    sheet.rule_when(CardPart::Root, When::always().size(Size::DEFAULT), |t| t);
 }
 
 /// Whether a section draws a rule between its rows.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Rules {
+    #[default]
     None,
     Between,
+}
+
+/// The rules of the section whose rows `b` builds, this pass: a row asks
+/// whether to draw a separator before it.
+fn rules_id<A>(b: &Builder<'_, '_, A>) -> egui::Id {
+    b.id_of("eggshell-form-rules")
+}
+
+fn set_rules<A>(b: &Builder<'_, '_, A>, rules: Rules) {
+    let (id, pass) = (rules_id(b), b.ctx().cumulative_pass_nr());
+    b.ctx().data_mut(|data| data.insert_temp(id, (pass, rules)));
+}
+
+fn rules_of<A>(b: &Builder<'_, '_, A>) -> Rules {
+    let (id, pass) = (rules_id(b), b.ctx().cumulative_pass_nr());
+    b.ctx()
+        .data(|data| data.get_temp::<(u64, Rules)>(id))
+        .filter(|(seen, _)| *seen == pass)
+        .map_or(Rules::None, |(_, rules)| rules)
 }
 
 /// The ordinal of the next keyless row under the parent `b` builds into,
@@ -151,9 +166,27 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
         self
     }
 
-    /// TODO(prose): a rule between the rows, from edge to edge.
+    /// TODO(prose): a separator between the rows, from edge to edge, which
+    /// takes room as shadcn's `Separator` does: the card's gap on each side.
     pub fn divided(mut self) -> Self {
         self.rules = Rules::Between;
+        self
+    }
+
+    /// TODO(prose): the card's size: [`size::SM`](crate::theme::size::SM),
+    /// shadcn's compact card, unless set; [`Size::DEFAULT`] spaces it as
+    /// shadcn's default card. An app that wants it tighter still writes the
+    /// card's spacing, or pulls its separators in with a negative margin:
+    ///
+    /// ```
+    /// use eggshell_ui::owned::{form::CardPart, separator};
+    ///
+    /// let mut style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
+    /// style.sheet.as_app().rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
+    /// style.sheet.as_app().rule(separator::Part::Root, |t| t.my(-1.0));
+    /// ```
+    pub fn size(mut self, size: Size) -> Self {
+        self.size = size;
         self
     }
 
@@ -163,18 +196,14 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             b,
             key,
             title,
+            size,
             rules,
         } = self;
-        let divided: &[SheetKey] = match rules {
-            Rules::Between => &[SheetKey::Attr(DIVIDED.0, DIVIDED.1)],
-            Rules::None => &[],
-        };
-        // A form's choice fields are shadcn's `Field`, `w-full`.
-        let own = tw()
-            .flex()
-            .flex_col()
-            .descendants(Match::slot(field::Part::Root.slot()), |t| t.w_full());
-        let frame = b.part(CardPart::Root, divided, own);
+        let frame = b.part(
+            CardPart::Root,
+            &[SheetKey::Size(size)],
+            tw().flex().flex_col(),
+        );
         let legend = b.part(
             field::Part::Legend,
             &[SheetKey::Variant(crate::contract::Variant("label"))],
@@ -185,7 +214,10 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             if let Some(title) = title {
                 legend_id = Some(b.keyed_text(LEGEND, legend, title).id());
             }
-            b.div_id("Box", frame, |b| rows(b));
+            b.div_id("Box", frame, |b| {
+                set_rules(b, rules);
+                rows(b);
+            });
         });
         let section = section.role(Role::Group);
         if let Some(legend) = legend_id {
@@ -200,6 +232,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             b: self,
             key,
             title: None,
+            size: crate::theme::size::SM,
             rules: Rules::None,
         }
     }
@@ -234,7 +267,11 @@ fn row<'f, A: 'static>(
         b.part(ItemPart::Title, &[], tw()),
     );
     let actions = b.part(ItemPart::Actions, &[], tw().shrink_0());
-    let key = ("eggshell-labeled", next_row(b));
+    let at = next_row(b);
+    if at > 0 && rules_of(b) == Rules::Between {
+        b.separator(crate::owned::separator::Orientation::Horizontal);
+    }
+    let key = ("eggshell-labeled", at);
     let mut label_id = None;
     let node = b
         .div_id(key, classes, |b| {

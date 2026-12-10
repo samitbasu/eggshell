@@ -6,6 +6,7 @@ use eggshell_ui::theme::ShadcnStyle;
 use std::time::Duration;
 
 use eggshell_ui::owned::splitter::PaneSize;
+use eggshell_ui::refine::{Refinement, Refinements};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{Builder, TextStyle, tw};
@@ -86,17 +87,38 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
+    harness_with(Refinements::NONE)
+}
+
+/// The harness in a style that draws `refinements`.
+fn harness_with(refinements: Refinements) -> Driver<App> {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let preset = |theme| {
+        std::sync::Arc::new(
+            Shadcn::for_theme(theme, ShadcnStyle::Vega)
+                .with_refinements(refinements.clone())
+                .style(),
+        )
+    };
+    let style = eggshell_ui::contract::Themed {
+        light: preset(Theme::Light),
+        dark: preset(Theme::Dark),
+    };
     let mut d = support::driver(
         WINDOW,
         TextStyle::new(tokens.text_role(), tokens.foreground),
         App::default(),
         view,
     )
+    .style(&eggshell_ui::SharedStyle::new(style))
     .build();
     d.ctx().set_theme(Theme::Light);
     d.frames(4);
     d
+}
+
+fn refined() -> Driver<App> {
+    harness_with(Refinements::NONE.with(Refinement::SplitterBand))
 }
 
 const LEFT: &str = "/\"frame\"/\"left\"";
@@ -241,9 +263,20 @@ mod pointer {
         assert_eq!(sidebar(&d), 260.0, "measured from the press");
     }
 
+    /// shadcn's handle does not change while dragged.
     #[test]
-    fn a_dragged_splitter_stays_hot_off_its_handle_and_cools_on_release() {
+    fn a_dragged_splitter_keeps_its_line() {
         let mut d = harness();
+        let k = tokens();
+        let from = centre(&d, LEFT);
+        press_and_move(&mut d, from, &[from + vec2(40.0, 0.0)]);
+        d.frames(12);
+        assert_eq!(line_fill(&d, LEFT), Some(k.border));
+    }
+
+    #[test]
+    fn a_dragged_splitter_with_the_band_stays_hot_off_its_handle_and_cools_on_release() {
+        let mut d = refined();
         let k = tokens();
         assert_eq!(line_fill(&d, LEFT), Some(k.border), "precondition: at rest");
         let from = centre(&d, LEFT);
@@ -362,31 +395,42 @@ mod keys {
             })
     }
 
+    fn line_rect(d: &Driver<App>) -> egui::Rect {
+        d.rect(Target::suffix(&format!("{LEFT}/\"band\"/\"line\"")))
+    }
+
+    /// shadcn's handle: `focus-visible:ring-1 focus-visible:ring-ring` on
+    /// the 1 pt line, and nothing on the hit area around it.
     #[test]
-    fn a_focused_splitter_shows_the_focus_ring_and_lights_its_band() {
+    fn a_focused_splitter_rings_its_line() {
         let mut d = harness();
-        let rect = d.rect(Target::suffix(LEFT));
+        let (area, line) = (d.rect(Target::suffix(LEFT)), line_rect(&d));
         assert!(
-            ring_around(&d, rect).is_none(),
+            ring_around(&d, line).is_none(),
             "precondition: no ring at rest"
         );
         tab_to(&mut d, LEFT);
         d.frames(12);
-        let (_, ring) = ring_around(&d, rect).expect("a ring outside the hit area");
-        let focus = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-            .style()
-            .tokens
-            .focus();
+        let (_, ring) = ring_around(&d, line).expect("a ring outside the line");
+        assert_eq!((ring.stroke.width, ring.stroke.color), (1.0, tokens().ring));
+        assert!(ring_around(&d, area).is_none(), "none around the hit area");
         assert_eq!(
-            (ring.stroke.width, ring.stroke.color),
-            (focus.width, focus.color)
+            line_fill(&d, LEFT),
+            Some(tokens().border),
+            "the line keeps its fill"
         );
-        let hot = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-            .style()
-            .tokens
-            .primary
-            .gamma_multiply(0.15);
-        assert_ne!(hot, Color32::TRANSPARENT, "precondition: a band when hot");
+    }
+
+    #[test]
+    fn a_focused_splitter_with_the_band_lights_its_band_and_line() {
+        let mut d = refined();
+        let rect = d.rect(Target::suffix(LEFT));
+        let k = tokens();
+        assert_eq!(line_fill(&d, LEFT), Some(k.border), "precondition: at rest");
+        tab_to(&mut d, LEFT);
+        d.frames(12);
+        assert_eq!(line_fill(&d, LEFT), Some(k.primary));
+        let hot = k.primary.gamma_multiply(0.15);
         assert!(
             support::shapes(&d).into_iter().any(|shape| matches!(
                 shape,
@@ -397,23 +441,13 @@ mod keys {
     }
 
     #[test]
-    fn a_focused_splitter_lights_its_line() {
-        let mut d = harness();
-        let k = tokens();
-        assert_eq!(line_fill(&d, LEFT), Some(k.border), "precondition: at rest");
-        tab_to(&mut d, LEFT);
-        d.frames(12);
-        assert_eq!(line_fill(&d, LEFT), Some(k.primary));
-    }
-
-    #[test]
     fn the_next_panes_fill_does_not_cover_the_ring() {
         let mut d = harness();
-        let rect = d.rect(Target::suffix(LEFT));
+        let line = line_rect(&d);
         let editor = d.rect(Target::suffix(EDITOR_PATH));
         tab_to(&mut d, LEFT);
         d.frames(12);
-        let (ring_at, ring) = ring_around(&d, rect).expect("a ring outside the hit area");
+        let (ring_at, _) = ring_around(&d, line).expect("a ring outside the line");
         let fill_at = d
             .harness().output()
             .shapes
@@ -422,16 +456,11 @@ mod keys {
                 matches!(&clipped.shape, Shape::Rect(pane) if pane.fill == EDITOR && support::same(pane.rect, editor))
             })
             .expect("precondition: the editor pane is filled");
-        assert!(
-            ring.rect.expand(ring.stroke.width).intersects(editor),
-            "precondition: the ring reaches over the editor pane: {:?} and {editor:?}",
-            ring.rect
-        );
-        assert!(fill_at < ring_at, "the ring is painted over the next pane");
+        assert!(fill_at < ring_at, "the ring is painted after the next pane");
     }
 
     #[test]
-    fn a_callers_focus_ring_replaces_the_splitters() {
+    fn a_callers_focus_ring_rings_the_hit_area() {
         const OWN: Color32 = Color32::from_rgb(220, 30, 60);
         fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             b.div_id("frame", tw().flex().size_full(), |b| {
@@ -459,17 +488,6 @@ mod keys {
         d.frames(12);
         let (_, ring) = ring_around(&d, rect).expect("a ring outside the hit area");
         assert_eq!((ring.stroke.width, ring.stroke.color), (2.0, OWN));
-        let focus = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-            .style()
-            .tokens
-            .focus();
-        assert!(
-            !support::shapes(&d).into_iter().any(|shape| matches!(
-                shape,
-                Shape::Rect(other) if other.stroke.color == focus.color && other.stroke.width > 0.0
-            )),
-            "and no other ring"
-        );
     }
 
     #[test]
@@ -676,6 +694,64 @@ mod example {
         assert_eq!(sizes, [250.0, 200.0, 260.0]);
         for said in ["250 pt", "200 pt", "260 pt"] {
             d.harness().get_by_label(said);
+        }
+    }
+}
+
+mod grip {
+    use super::*;
+
+    fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+        b.div_id("frame", tw().flex().size_full(), |b| {
+            b.div_id("sidebar", tw().w_px(app.sidebar.into()), |_| {});
+            b.splitter("left")
+                .before(app.sidebar)
+                .with_handle()
+                .named("Sidebar")
+                .on_resize(|app: &mut App, size| app.sidebar = size);
+            b.div_id("editor", tw().flex().flex_col().flex_1(), |b| {
+                b.div_id("code", tw().flex_1(), |_| {});
+                b.splitter("bottom")
+                    .after(app.terminal)
+                    .with_handle()
+                    .named("Terminal")
+                    .on_resize(|app: &mut App, size| app.terminal = size);
+                b.div_id("terminal", tw().h_px(app.terminal.into()), |_| {});
+            });
+        });
+    }
+
+    /// shadcn's `withHandle`: `h-6 w-1 rounded-lg bg-border` centred on the
+    /// line, turned on a splitter between stacked panes.
+    #[test]
+    fn a_splitter_with_a_handle_draws_shadcns_grip_on_its_line() {
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let mut d = support::driver(
+            WINDOW,
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            App::default(),
+            view,
+        )
+        .build();
+        d.ctx().set_theme(Theme::Light);
+        d.frames(4);
+        for (path, size) in [
+            ("/\"frame\"/\"left\"", vec2(4.0, 24.0)),
+            ("/\"frame\"/\"editor\"/\"bottom\"", vec2(24.0, 4.0)),
+        ] {
+            let line = d.rect(Target::suffix(&format!("{path}/\"band\"/\"line\"")));
+            let grip = d.rect(Target::suffix(&format!(
+                "{path}/\"band\"/\"line\"/\"grip\""
+            )));
+            assert_eq!(grip.size(), size, "{path}");
+            assert_eq!(grip.center(), line.center(), "{path}: centred on the line");
+            assert!(
+                support::shapes(&d).into_iter().any(|shape| matches!(
+                    shape,
+                    Shape::Rect(drawn) if support::same(drawn.rect, grip) && drawn.fill == tokens.border
+                )),
+                "{path}: bg-border"
+            );
         }
     }
 }

@@ -827,7 +827,10 @@ impl<A> Walk<'_, A> {
             ..inherited
         };
         let mut response = node_ui(self.ui, builder, placed, None, |ui| {
-            let own = ui.interact(boxes.hit, id, sense);
+            let mut own = ui.interact(boxes.hit.expand2(node.interaction.hit_outset), id, sense);
+            // egui gives the response the rect it tested; assistive technology
+            // and anchors take the node's own.
+            own.rect = boxes.hit;
             if let Some(cursor) = node.interaction.cursor
                 && own.hovered()
             {

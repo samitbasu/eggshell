@@ -149,7 +149,6 @@ fn badges(b: &mut Builder<'_, '_, App>, _: &App) {
 fn each_badge_variant_draws_its_styles_rest_colours() {
     let d = harness(badges, App::default());
     let style = d.shell().style().badge.clone();
-    assert_eq!(style.height, 20.0, "precondition: the preset's style, h-5");
     for variant in VARIANTS {
         assert!(
             style.variants.keys().any(|key| key == variant),
@@ -157,7 +156,7 @@ fn each_badge_variant_draws_its_styles_rest_colours() {
         );
         let rest = style.variants.get(variant).paint.states.rest;
         let badge = d.rect(Target::suffix(&format!("/{variant:?}")));
-        assert_eq!(badge.height(), style.height, "{variant}");
+        assert_eq!(badge.height(), 20.0, "h-5: {variant}");
         let drawn = box_at(&d, badge);
         assert_eq!(drawn.fill, rest.fill, "{variant}");
         assert_eq!(drawn.stroke.color, rest.border, "{variant}");
@@ -183,6 +182,32 @@ fn a_variant_the_style_lacks_is_reported_and_drawn_as_the_default() {
     let default = style.variants.get(style.variants.default_key());
     let drawn = box_at(&d, d.rect(Target::suffix("/\"odd\"")));
     assert_eq!(drawn.fill, default.paint.states.rest.fill);
+}
+
+/// The generated sheet's ghost and link badges are drawn as themselves,
+/// not as the default variant, and nothing is reported missing.
+#[test]
+fn ghost_and_link_badges_draw_their_generated_variants() {
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div(tw().flex().gap(2.0).p(2.0), |b| {
+            b.badge("ghost", "Ghost").variant(variant::GHOST).add();
+            b.badge("link", "Link").variant(variant::LINK).add();
+        });
+    }
+    let d = harness(view, App::default());
+    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let link = d.rect(Target::suffix("/\"link\""));
+    assert_eq!(
+        support::text_color(&d, link, "Link"),
+        tokens.primary,
+        "text-primary"
+    );
+    let ghost = d.rect(Target::suffix("/\"ghost\""));
+    assert_ne!(
+        support::text_color(&d, ghost, "Ghost"),
+        tokens.primary_foreground,
+        "not the default variant's text"
+    );
 }
 
 fn spinners(b: &mut Builder<'_, '_, App>, app: &App) {

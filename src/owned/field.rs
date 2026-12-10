@@ -10,7 +10,6 @@
 
 use crate::contract::{CheckboxStyle, RadioStyle, Size, SwitchStyle};
 use crate::rule::{Value, k};
-use crate::sheet::Part as _;
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::{Tokens, size};
 use crate::{Aria, Match};
@@ -122,10 +121,7 @@ pub(crate) fn choice_keys(size: Size, mark: Mark, enablement: Enablement) -> Vec
 /// unchecked too, so checking moves no node. A card's checkbox or radio sits a point
 /// down beside the card's content, field.tsx's
 /// `has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px`,
-/// whose selector list the importer does not split. A field is as wide as
-/// its content, not shadcn's `w-full`: a checkbox, radio or switch is often
-/// inline in a toolbar or a row. In a card, and in a form (whose section
-/// says so of its fields), it fills the line, as shadcn's `Field` does. A size the controls' rules leave out keeps
+/// whose selector list the importer does not split. A size the controls' rules leave out keeps
 /// its section's metrics: shadcn's checkbox and radio have one size, and
 /// its switch two.
 pub(crate) fn write_exceptions(
@@ -136,7 +132,6 @@ pub(crate) fn write_exceptions(
     sheet.rule(checkbox::Part::Indicator, |t| {
         t.size_full().flex().items_center().justify_center()
     });
-    sheet.rule(Part::Root, |t| t.w_auto());
     let card = When::always().attr(CARD.0, CARD.1);
     sheet.rule_when(Part::Label, card, |t| {
         ["checkbox", "radio-group-item"]
@@ -144,7 +139,6 @@ pub(crate) fn write_exceptions(
             .fold(t, |t, control| {
                 t.descendants(Match::slot(control), |c| c.mt(0.25))
             })
-            .children(Match::slot(Part::Root.slot()), |f| f.w_full())
     });
     sheet.rule(radio::Part::IndicatorIcon, |t| t.relative());
     let default = checkbox.sizes.default_key();
@@ -229,15 +223,4 @@ fn switch_scale(size: Size) -> f32 {
 /// A switch's track at `size`.
 pub(crate) fn switch_track(k: &Tokens, size: Size) -> egui::Vec2 {
     k.switch_track * switch_scale(size)
-}
-
-/// field.tsx, a choice card's label in the dark theme:
-/// `dark:has-data-checked:bg-primary/10 dark:has-data-checked:border-primary/20`.
-pub(crate) fn write_dark_card_label(sheet: &mut Sheet) {
-    sheet.rule(Part::Label, |t| {
-        t.has(Match::aria(Aria::Checked), |b| {
-            b.bg(k::primary.gamma_multiply(0.1))
-                .border_color(k::primary.gamma_multiply(0.2))
-        })
-    });
 }

@@ -439,7 +439,7 @@ fn a_refused_field_takes_the_disabled_look() {
     assert_eq!(
         refused,
         tokens.foreground.gamma_multiply(0.5),
-        "the text at half, once: the group fades as a whole (#385)"
+        "the text at half: the control fades"
     );
     let style = d.shell().style();
     let enabled_border = style
@@ -458,7 +458,7 @@ fn a_refused_field_takes_the_disabled_look() {
     let rect = d.rect(Target::suffix("/\"name\""));
     assert_eq!(
         support::box_at(&d, rect).stroke.color,
-        enabled_border.gamma_multiply(0.5),
-        "the box fades with it, not only the text (#385)"
+        enabled_border,
+        "the border stays at full strength"
     );
 }

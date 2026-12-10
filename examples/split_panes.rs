@@ -106,7 +106,12 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
                 |b| {
                     b.div_id(
                         Part::Code,
-                        tw().flex().flex_col().flex_1().min_h_0().p(3.0),
+                        tw().flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_h_0()
+                            .p(3.0)
+                            .overflow_hidden(),
                         |b| {
                             for line in CODE {
                                 b.text(tw(), line);

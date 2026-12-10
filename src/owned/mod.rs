@@ -743,17 +743,21 @@ impl Chevron {
 }
 
 /// The classes of the row that holds a checkbox, radio button or switch and
-/// its label.
+/// its label: the field's, with `gap` over its gap if given.
 ///
-/// TODO(#446): the gap and the text role are the control's own section's,
-/// given here until the field's rules hold them.
+/// TODO(#446): the text role, and the gap at eggshell's own sizes, are the
+/// control's own section's, given here until the field's rules hold them.
 fn choice_row<A>(
     b: &mut Builder<'_, '_, A>,
     text: &TextSpec,
     (enablement, validity): (Enablement, &Validity),
-    gap: f32,
+    gap: Option<f32>,
 ) -> Tw {
-    let own = tw().gap_px(gap).role(TextSpec {
+    let own = match gap {
+        Some(gap) => tw().gap_px(gap),
+        None => tw(),
+    };
+    let own = own.role(TextSpec {
         line_height: text.size,
         ..text.clone()
     });
@@ -764,6 +768,13 @@ fn choice_row<A>(
     let mut keys = field::Part::keys(enablement);
     keys.extend(validity.field_key(enablement));
     b.part(field::Part::Root, &keys, own)
+}
+
+/// How far past its box a checkbox, radio button or switch takes the
+/// pointer: shadcn's unpainted `after:absolute after:-inset-x-3
+/// after:-inset-y-2`, which covers the gap before its label.
+fn choice_hit_outset(style: &Style) -> egui::Vec2 {
+    egui::vec2(3.0, 2.0) * f32::from(style.tokens.spacing)
 }
 
 /// The visible label of the control `control`: clicking it runs `on_click`,

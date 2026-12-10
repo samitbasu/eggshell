@@ -314,6 +314,8 @@ pub(crate) struct Interaction {
     pub color_source: ColorSource,
     pub hover_by: HoverBy,
     pub tiling: crate::tiling::Tiling,
+    /// How far past its hit rect, on each side, the node takes the pointer.
+    pub hit_outset: egui::Vec2,
     pub context_menu: ContextMenu,
 }
 
@@ -1856,7 +1858,9 @@ fn collect(
         depth,
         end: 0,
         rect,
-        reach: rect.expand(paint_reach(&node.paint)),
+        reach: rect
+            .expand(paint_reach(&node.paint))
+            .union(rect.expand2(node.interaction.hit_outset)),
         hit: rect,
         border,
         padding,

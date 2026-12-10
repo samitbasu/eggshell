@@ -97,13 +97,6 @@ const CLEAR: &str = r#"/"Page"/"sized"/"clear""#;
 const BOTH: &str = r#"/"Page"/"sized"/"both""#;
 const CUSTOM: &str = r#"/"Page"/"custom""#;
 
-fn input() -> eggshell_ui::contract::InputStyle {
-    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-        .style()
-        .input
-        .clone()
-}
-
 /// The space between the border and an icon, and between the icon and the
 /// text: shadcn's at the default size (`pl-2` on the addon, `pl-1.5` on the
 /// control, style-vega.css:1406 and 1398), the size's metrics at the others
@@ -281,7 +274,7 @@ fn a_field_may_have_both_icons() {
 fn the_icons_are_drawn_in_the_styles_icon_colour() {
     let d = driver(Size::DEFAULT);
     let boxed = d.rect(Target::suffix(SEARCH));
-    let icon = input().icon;
+    let icon = d.shell().style().tokens.muted_foreground;
     let tinted = support::textured(&d).into_iter().any(|mesh| {
         boxed.contains_rect(mesh.calc_bounds())
             && mesh.vertices.iter().all(|vertex| vertex.color == icon)
@@ -667,7 +660,7 @@ fn a_bare_field_is_the_groups_control_only_inside_an_input_group() {
 }
 
 #[test]
-fn a_disabled_group_fades_as_a_whole_and_its_addon_with_it() {
+fn a_disabled_group_fades_its_addon_and_keeps_its_border() {
     use eggshell_ui::owned::input;
     use eggshell_ui::sheet::Key;
     let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
@@ -695,14 +688,13 @@ fn a_disabled_group_fades_as_a_whole_and_its_addon_with_it() {
     ];
     assert_eq!(
         root(&disabled),
-        eggshell_ui::Opacity::new(0.5),
-        "the whole group at half: the disabled look (#385)"
+        root(&disabled[..1]),
+        "the group itself, border and all, does not fade"
     );
-    assert_eq!(root(&disabled[..1]), eggshell_ui::Opacity::new(1.0));
     assert_eq!(
         addon(true),
-        addon(false),
-        "the addon fades with its group, not again on its own"
+        eggshell_ui::Opacity::new(0.5),
+        "group-data-[disabled=true]/input-group:opacity-50"
     );
 }
 
