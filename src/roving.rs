@@ -10,11 +10,11 @@
 
 use std::collections::HashSet;
 
-use egui::{Context, Id, Rect};
+use egui::{Context, Id, Key, Modifiers, Rect};
 
 use crate::kept::Handle;
 use crate::nodes::Nodes;
-use crate::overlay::{Nav, TabStops, Wrap};
+use crate::overlay::{Nav, Shown, TabStops, Wrap};
 use crate::owned::Mark;
 use crate::pipeline::PlacedNode;
 
@@ -30,18 +30,71 @@ pub(crate) struct Group {
 
 impl Group {
     /// A group that navigates as `nav`: an accordion's headers
-    /// ([`Nav::Column`]) are each a Tab stop, the others one.
+    /// ([`Nav::Column`]) are each a Tab stop, the others one. A tree's
+    /// arrows stop at its ends.
     pub(crate) fn new(nav: Nav) -> Self {
         let stops = match nav {
             Nav::Column => TabStops::Every,
             _ => TabStops::One,
         };
+        let wrap = match nav {
+            Nav::Tree => Wrap::Stop,
+            _ => Wrap::default(),
+        };
         Self {
             nav,
-            wrap: Wrap::default(),
+            wrap,
             follows: Follows::Focus,
             stops,
         }
+    }
+}
+
+/// Where a row of a tree ([`Nav::Tree`]) is: the row of the folder it is
+/// in, and what it holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct TreeLink {
+    pub(crate) parent: Option<Id>,
+    pub(crate) branch: Branch,
+}
+
+/// Whether a tree's row holds rows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    not(feature = "disclosure"),
+    expect(dead_code, reason = "only the disclosure feature's tree has rows")
+)]
+pub(crate) enum Branch {
+    /// A file.
+    Leaf,
+    /// A folder, open or closed.
+    Folder(Shown),
+}
+
+impl TreeLink {
+    /// The row Left or Right moves the focus to from the row `id`, whose
+    /// next row is `next`, taking the key, or none. Right on a closed folder
+    /// and Left on an open one are left to the row, which opens or closes it.
+    fn moved(self, ctx: &Context, id: Id, next: Option<&Item>) -> Option<Id> {
+        let take = |key| ctx.input_mut(|input| input.consume_key(Modifiers::NONE, key));
+        match self.branch {
+            Branch::Folder(Shown::Closed) => {}
+            Branch::Folder(Shown::Open) => {
+                if take(Key::ArrowRight) {
+                    return next
+                        .filter(|next| next.tree.is_some_and(|link| link.parent == Some(id)))
+                        .map(|next| next.id);
+                }
+                return None;
+            }
+            Branch::Leaf => {
+                take(Key::ArrowRight);
+            }
+        }
+        if take(Key::ArrowLeft) {
+            return self.parent;
+        }
+        None
     }
 }
 
@@ -66,9 +119,20 @@ struct Item {
     rect: Rect,
     selected: bool,
     enabled: bool,
+    tree: Option<TreeLink>,
 }
 
 impl Placed {
+    /// The row a tree's Left or Right moves the focus to from `focused`.
+    fn tree_move(&self, ctx: &Context, focused: Id) -> Option<Id> {
+        if self.group.nav != Nav::Tree {
+            return None;
+        }
+        let at = self.items.iter().position(|item| item.id == focused)?;
+        let item = self.items.get(at)?;
+        item.tree?.moved(ctx, item.id, self.items.get(at + 1))
+    }
+
     fn enabled(&self) -> Vec<(Id, Rect)> {
         self.items
             .iter()
@@ -137,6 +201,7 @@ fn placed(nodes: &Nodes) -> Vec<Placed> {
                         rect: node.rect(),
                         selected: node.selection() == Some(Mark::On),
                         enabled: node.senses() && live(nodes, index, at),
+                        tree: node.description().and_then(|d| d.tree),
                     })
                 })
                 .collect(),
@@ -160,6 +225,7 @@ pub(crate) fn settle(ctx: &Context, kept: &Handle, nodes: &Nodes) -> HashSet<Id>
             &group.enabled(),
             focused,
         )
+        .or_else(|| group.tree_move(ctx, focused))
     {
         ctx.memory_mut(|memory| memory.request_focus(to));
         if group.group.follows == Follows::Selection {

@@ -1203,12 +1203,20 @@ const REGIONS: [&str; 3] = ["Europe", "North America", "Asia Pacific"];
 const REGION_OPTIONS: [(usize, &str); 3] = [(0, REGIONS[0]), (1, REGIONS[1]), (2, REGIONS[2])];
 
 /// What the disclosure section's controls hold.
-#[derive(Default)]
 pub struct Disclosures {
     pub accordion: Option<usize>,
     pub section: Shown,
     pub disclosure: Shown,
+    /// Whether the tree's `src` and `tests` are open.
+    pub tree: [Shown; 2],
+    pub tree_selected: Option<&'static str>,
 }
+
+/// The tree's folders and their files, by path, as the file tree example has them.
+const TREE: [(&str, &[&str]); 2] = [
+    ("src", &["src/main.rs", "src/lib.rs"]),
+    ("tests", &["tests/it.rs"]),
+];
 
 /// The accordion's sections, as the accordion example has them.
 const ACCORDION: [(&str, &str); 3] = [
@@ -1226,7 +1234,20 @@ const ACCORDION: [(&str, &str); 3] = [
     ),
 ];
 
-/// The accordion, a collapsible section and a lone disclosure button.
+impl Default for Disclosures {
+    fn default() -> Self {
+        Self {
+            accordion: None,
+            section: Shown::Closed,
+            disclosure: Shown::Closed,
+            tree: [Shown::Open, Shown::Closed],
+            tree_selected: None,
+        }
+    }
+}
+
+/// The accordion, a collapsible section, a lone disclosure button and a
+/// file tree.
 fn disclosure_section(s: &mut S<'_, '_>, state: &State) {
     let open = &state.disclosure;
     rows(s, |b| {
@@ -1258,6 +1279,36 @@ fn disclosure_section(s: &mut S<'_, '_>, state: &State) {
             b.disclosure("disclosure", open.disclosure)
                 .named("src")
                 .on_change(|s: &mut State, shown| s.disclosure.disclosure = shown);
+        });
+        row_of(b, "tree", LABELS_COLUMN, |b| {
+            b.div(tw().w_full(), |b| {
+                b.tree("tree").named("Files").children(|t| {
+                    let selected = open.tree_selected;
+                    for (at, (folder, files)) in TREE.into_iter().enumerate() {
+                        t.folder(folder, folder, open.tree[at])
+                            .selected(selected == Some(folder))
+                            .on_select(move |s: &mut State| {
+                                s.disclosure.tree_selected = Some(folder)
+                            })
+                            .on_change(move |s: &mut State, shown| s.disclosure.tree[at] = shown)
+                            .children(|t| {
+                                for &file in files {
+                                    let name = file.rsplit('/').next().unwrap_or(file);
+                                    t.file(file, name)
+                                        .selected(selected == Some(file))
+                                        .on_select(move |s: &mut State| {
+                                            s.disclosure.tree_selected = Some(file);
+                                        })
+                                        .add();
+                                }
+                            });
+                    }
+                    t.file("Cargo.toml", "Cargo.toml")
+                        .selected(selected == Some("Cargo.toml"))
+                        .on_select(|s: &mut State| s.disclosure.tree_selected = Some("Cargo.toml"))
+                        .add();
+                });
+            });
         });
     });
 }

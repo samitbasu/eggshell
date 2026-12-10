@@ -25,6 +25,8 @@ pub use crate::owned::dialog::PopoverExt as _;
 pub use crate::owned::disclosure::Ext as _;
 #[cfg(feature = "disclosure")]
 pub use crate::owned::disclosure::SectionExt as _;
+#[cfg(feature = "disclosure")]
+pub use crate::owned::disclosure::TreeExt as _;
 #[cfg(feature = "form")]
 pub use crate::owned::form::Ext as _;
 #[cfg(feature = "hover-card")]

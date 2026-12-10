@@ -118,6 +118,8 @@ static THUMB_1: Table = rule_table! {
         .block()
     from(SWITCH, 26, "ring-0")
         .ring(0.0, k.ring) /* no ring colour */
+    from(SWITCH, 26, "transition-transform")
+        .transition_transform(Duration::from_millis(150))
 };
 
 static THUMB_2: Table = rule_table! {
@@ -165,7 +167,6 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:absolute (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  data-disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  peer (no `Tw` method for `peer`)
-    // unmapped: registry/bases/radix/ui/switch.tsx:26  transition-transform (no `Tw` method for `transition-transform`)
     // unmapped: registry/styles/style-luma.css:29  data-checked:translate-x-[calc(100%-8px)] (arbitrary value `translate-x-[calc(100%-8px)]`)
     // unmapped: registry/styles/style-luma.css:29  data-unchecked:translate-x-0 (no value of `translate-x-0` for its `Tw` method)
     // unmapped: registry/styles/style-luma.css:29  not-dark:bg-clip-padding (variant `not-dark:`)
@@ -194,7 +195,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:absolute (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  data-disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  peer (no `Tw` method for `peer`)
-    // unmapped: registry/bases/radix/ui/switch.tsx:26  transition-transform (no `Tw` method for `transition-transform`)
     // unmapped: registry/styles/style-luma.css:29  data-checked:translate-x-[calc(100%-8px)] (arbitrary value `translate-x-[calc(100%-8px)]`)
     // unmapped: registry/styles/style-luma.css:29  data-unchecked:translate-x-0 (no value of `translate-x-0` for its `Tw` method)
     // unmapped: registry/styles/style-luma.css:29  not-dark:bg-clip-padding (variant `not-dark:`)

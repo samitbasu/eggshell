@@ -332,6 +332,13 @@ macro_rules! static_value {
     ($kind:tt; k . $token:ident $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::k::$token] $($ops)*)
     };
+    ($kind:tt; Color32 :: from_rgb ($r:literal, $g:literal, $b:literal) $($ops:tt)*) => {
+        crate::rule::table::static_value!(
+            $kind; @ [crate::rule::Value(crate::rule::value::Spec::Lit(
+                egui::Color32::from_rgb($r, $g, $b),
+            ))] $($ops)*
+        )
+    };
     ($kind:tt; Color32 :: $color:ident $($ops:tt)+) => {
         crate::rule::table::static_value!(
             $kind; @ [crate::rule::Value(crate::rule::value::Spec::Lit(egui::Color32::$color))] $($ops)+

@@ -310,9 +310,13 @@ impl Outside {
     pub(crate) fn of(nav: Nav) -> Self {
         match nav {
             Nav::Menu | Nav::Submenu => Self::Swallow,
-            Nav::Listbox | Nav::Grid | Nav::Row | Nav::Radio | Nav::Column | Nav::None => {
-                Self::PassThrough
-            }
+            Nav::Listbox
+            | Nav::Grid
+            | Nav::Row
+            | Nav::Radio
+            | Nav::Column
+            | Nav::Tree
+            | Nav::None => Self::PassThrough,
         }
     }
 }
@@ -378,15 +382,21 @@ pub enum Nav {
     Radio,
     /// TODO(prose): Up and Down move real focus between the items marked [`nav_item`](crate::NodeHandle::nav_item), wrapping as the [`Wrap`] says, Home and End go to the ends, and every item stays a Tab stop: an accordion's headers.
     Column,
+    /// TODO(prose): Up and Down move real focus between the rows of a tree that are shown, stopping at the ends unless the [`Wrap`] says otherwise, and Home and End go to the first and last: a [`tree`](crate::owned::disclosure::TreeExt::tree). Its rows take Left and Right themselves.
+    Tree,
 }
 
 impl Nav {
     /// Whether the items have a first and last for a [`Wrap`] to act at.
     pub(crate) fn has_ends(self) -> bool {
         match self {
-            Self::Menu | Self::Submenu | Self::Listbox | Self::Row | Self::Radio | Self::Column => {
-                true
-            }
+            Self::Menu
+            | Self::Submenu
+            | Self::Listbox
+            | Self::Row
+            | Self::Radio
+            | Self::Column
+            | Self::Tree => true,
             Self::Grid | Self::None => false,
         }
     }
@@ -403,7 +413,7 @@ impl Nav {
     /// and a submenu's Left belong to an overlay.
     pub(crate) fn on_page(self) -> bool {
         match self {
-            Self::Menu | Self::Grid | Self::Row | Self::Radio | Self::Column => true,
+            Self::Menu | Self::Grid | Self::Row | Self::Radio | Self::Column | Self::Tree => true,
             Self::None | Self::Submenu | Self::Listbox => false,
         }
     }

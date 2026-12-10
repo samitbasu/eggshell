@@ -6,7 +6,7 @@
 //! button that says whether the section is open and which region it
 //! controls, and its chevron points down or up as it is closed or open. A
 //! [`disclosure`](Ext::disclosure) is the chevron alone, as a
-//! button: it snaps.
+//! button, which turns over 150 ms as it opens or closes.
 //!
 //! ```
 //! use eggshell_ui::overlay::Shown;
@@ -27,6 +27,7 @@
 
 mod section;
 mod style;
+mod tree;
 
 use crate::owned::accordion;
 use crate::rule::k;
@@ -40,6 +41,8 @@ use egui::Role;
 
 pub use section::SectionChain;
 pub use style::Style;
+pub(crate) use tree::write_tree_exceptions;
+pub use tree::{FileChain, FileTreePart, FolderChain, Tree, TreeChain, TreeExt};
 
 /// TODO(prose): a section's `on_change`, not yet given.
 pub struct Unset;
@@ -87,9 +90,15 @@ impl crate::sheet::Part for CollapsiblePart {
 /// button (see [`button_keys`]) with the look the user chose for it over
 /// that: the accent under the pointer, and a 16 pt chevron in
 /// `muted-foreground`. The chevron's size and colour are the button's
-/// rule over its glyphs, since that wins over the glyph's own part. A
-/// section header's face icon is `size-4`, as the accordion's chevron is.
+/// rule over its glyphs, since that wins over the glyph's own part. The
+/// chevron turns as shadcn's own disclosure chevron does, in the file tree
+/// of `collapsible-example.tsx`: `transition-transform`, 150 ms along
+/// Tailwind's default curve. A section header's face icon is `size-4`, as
+/// the accordion's chevron is.
 pub(crate) fn write_collapsible_exceptions(sheet: &mut crate::sheet::Sheet) {
+    sheet.rule(CollapsiblePart::TriggerIcon, |t| {
+        t.transition_transform(std::time::Duration::from_millis(150))
+    });
     sheet.rule(CollapsiblePart::Trigger, |t| {
         t.hover(|paint| paint.bg(k::accent))
             .descendants(crate::Match::glyph(), |glyph| {
@@ -120,6 +129,18 @@ fn toggled(shown: Shown) -> Shown {
     match shown {
         Shown::Open => Shown::Closed,
         Shown::Closed => Shown::Open,
+    }
+}
+
+/// How far open the chevron keyed `id` is drawn: on its way to `shown`
+/// over its classes' [`transition_transform`](crate::Tw::transition_transform),
+/// or there at once. A chevron seen for the first time is there already.
+fn turned(ctx: &egui::Context, id: egui::Id, classes: &crate::Tw, shown: Shown) -> Progress {
+    match classes.turn_motion() {
+        Some((duration, easing)) => {
+            crate::transition::animate(ctx, id, progress_of(shown), duration, easing)
+        }
+        None => progress_of(shown),
     }
 }
 
@@ -174,7 +195,8 @@ impl<'b, 'f, A: 'static> SectionExt<'b, 'f, A> for Builder<'b, 'f, A> {
 /// TODO(prose): adds [`disclosure`](Self::disclosure) to the builder.
 pub trait Ext<'b, 'f, A> {
     /// TODO(prose): a disclosure button, a chevron that says whether what it
-    /// folds is open as `current` says, for a tree row. It snaps. Name it
+    /// folds is open as `current` says, outside a tree. Its chevron turns
+    /// over 150 ms, at once under reduced motion. Name it
     /// with [`named`](Configure::named): an unnamed one is reported
     /// as [`Unnamed`](Problem::Unnamed). It is added by
     /// [`on_change`](Chain::on_change).
@@ -276,8 +298,13 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
                 .shrink_0()
                 .merge(classes),
         );
-        let glyph = style.tree.at(progress_of(current));
         let glyph_classes = b.part(CollapsiblePart::TriggerIcon, &keys, tw().shrink_0());
+        let glyph = style.tree.at(turned(
+            b.ctx(),
+            slot.id.with("chevron"),
+            &glyph_classes,
+            current,
+        ));
         let button = b
             .div_id_with(&slot, box_classes, |b| b.glyph(glyph_classes, glyph))
             .role(Role::Button)
