@@ -580,6 +580,7 @@ impl Variants {
         self.data().and_then(|data| data.animate_layout)
     }
 
+    #[cfg(feature = "disclosure")]
     pub(crate) fn transition_transform(&self) -> Option<Duration> {
         self.data().and_then(|data| data.transition_transform)
     }
@@ -691,6 +692,7 @@ impl VariantData {
 impl Tw {
     /// How an icon these classes turn moves between its angles: over what
     /// time and along what curve, or at once.
+    #[cfg(feature = "disclosure")]
     pub(crate) fn turn_motion(&self) -> Option<(Duration, Easing)> {
         let sheet = self.sheet_layer().map(|sheet| &sheet.variants);
         let duration = self

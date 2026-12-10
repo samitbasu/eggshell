@@ -548,6 +548,7 @@ impl Tw {
     }
 
     /// The sheet's classes the node's hold, to go under its own.
+    #[cfg(feature = "disclosure")]
     pub(crate) fn sheet_layer(&self) -> Option<&Tw> {
         self.rules.as_ref()?.base.as_deref()
     }
