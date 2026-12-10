@@ -771,8 +771,23 @@ pub struct RichTextStyle {
     pub link_underline: Option<Color32>,
     /// The least weight of link text.
     pub link_weight: Weight,
+    /// The ring around a link with keyboard focus.
+    pub link_focus: LinkFocus,
     /// Inline code.
     pub code: InlineCode,
+}
+
+/// A link's keyboard focus ring, as a CSS `outline` around each of its
+/// line fragments.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct LinkFocus {
+    /// The ring's width and colour.
+    pub ring: Focus,
+    /// The gap between the text's font box and the ring, in points.
+    pub offset: f32,
+    /// The corner radius of the ring's inner edge.
+    pub radius: Em,
 }
 
 /// TODO(prose)
@@ -1515,6 +1530,11 @@ impl Style {
             link: t.primary,
             link_underline: None,
             link_weight: Weight::Medium,
+            link_focus: LinkFocus {
+                ring: t.focus(),
+                offset: 0.0,
+                radius: Em::new(0.125),
+            },
             code: InlineCode {
                 fill: t.muted,
                 radius: t.radius_sm(),

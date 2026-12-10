@@ -5,10 +5,12 @@ use std::sync::Arc;
 
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, FontStyle, Span, Spans, Weight, tw};
+use egui::accesskit::Role as AccessRole;
 use egui::epaint::Shape;
 use egui::{
     Color32, CursorIcon, Event, FontFamily, Galley, OutputCommand, Pos2, Rect, Theme, pos2, vec2,
 };
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, press_and_release};
 
@@ -367,5 +369,257 @@ fn the_example_width_slider_reflows_its_paragraphs() {
     assert!(
         after.height() > before.height(),
         "the narrower paragraph wraps onto more rows"
+    );
+}
+
+/// Tabs from the start of the window until the link `label` has focus.
+fn tab_to_link(d: &mut Driver<App>, label: &str) {
+    for _ in 0..4 {
+        d.press(egui::Key::Tab).frames(2);
+        let on_link = d
+            .harness()
+            .query_by_role_and_label(AccessRole::Link, label)
+            .is_some_and(|node| node.accesskit_node().is_focused());
+        if on_link {
+            return;
+        }
+    }
+    panic!("Tab never reached the link {label:?}");
+}
+
+#[test]
+fn a_link_is_an_accessible_link_with_its_url() {
+    let d = driver(Select::Auto);
+    for (label, href) in [(LINK, HREF), (EXTERNAL, URL)] {
+        let node = d.harness().get_by_role_and_label(AccessRole::Link, label);
+        assert_eq!(node.accesskit_node().data().url(), Some(href), "{label}");
+    }
+}
+
+#[test]
+fn tab_reaches_each_link_in_order_and_enter_follows_it() {
+    let mut d = driver(Select::Auto);
+    tab_to_link(&mut d, LINK);
+    d.press(egui::Key::Enter).frames(2);
+    assert_eq!(d.app().followed, vec![HREF.to_owned()]);
+    d.press(egui::Key::Tab).frames(2);
+    let mut opened = Vec::new();
+    d.event(Event::Key {
+        key: egui::Key::Enter,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+    opened.extend(support::opened_urls(&d));
+    d.event(Event::Key {
+        key: egui::Key::Enter,
+        physical_key: None,
+        pressed: false,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+    opened.extend(support::opened_urls(&d));
+    assert_eq!(
+        opened,
+        vec![URL.to_owned()],
+        "the second Tab is on the external link"
+    );
+    assert_eq!(d.app().followed, vec![HREF.to_owned()]);
+}
+
+#[test]
+fn a_link_in_unselectable_text_takes_the_keyboard_too() {
+    let mut d = driver(Select::None);
+    tab_to_link(&mut d, LINK);
+    d.press(egui::Key::Enter).frames(2);
+    assert_eq!(d.app().followed, vec![HREF.to_owned()]);
+}
+
+/// The rings painted in the style's link focus colour.
+fn focus_rings(d: &Driver<App>) -> Vec<Rect> {
+    let color = d.shell().style().rich.link_focus.ring.color;
+    support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::Rect(rect) if rect.stroke.color == color && rect.stroke.width > 0.0 => {
+                Some(rect.rect)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_focused_link_and_only_it_has_a_ring_around_its_glyphs() {
+    let mut d = driver(Select::Auto);
+    assert!(focus_rings(&d).is_empty(), "no ring before focus");
+    tab_to_link(&mut d, LINK);
+    let link = rect_of_part(&d, LINK);
+    let rings = focus_rings(&d);
+    assert_eq!(rings.len(), 1, "one ring: {rings:?}");
+    let ring = rings[0];
+    assert!(
+        ring.min.x <= link.min.x + 0.5
+            && ring.max.x >= link.max.x - 0.5
+            && ring.y_range().contains(link.center().y),
+        "the ring {ring:?} is around the link {link:?}"
+    );
+    let external = rect_of_part(&d, EXTERNAL);
+    assert!(
+        !ring.intersects(external),
+        "the ring {ring:?} is not around the other link {external:?}"
+    );
+}
+
+#[test]
+fn clicking_a_link_does_not_give_it_the_focus_ring() {
+    let mut d = driver(Select::Auto);
+    let link = rect_of_part(&d, LINK);
+    press_and_release(&mut d, link.center());
+    d.frames(2);
+    assert!(focus_rings(&d).is_empty());
+}
+
+/// The colours of the lines painted under `part`.
+fn underline_colors(d: &Driver<App>, part: Rect) -> Vec<Color32> {
+    support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::LineSegment { points, stroke }
+                if (points[0].y - points[1].y).abs() < 0.01
+                    && points[0].y > part.center().y
+                    && points[0].y < part.max.y + 8.0
+                    && points[0].x <= part.center().x
+                    && points[1].x >= part.center().x =>
+            {
+                Some(stroke.color)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+const FAINT: Color32 = Color32::from_rgb(200, 0, 0);
+
+#[test]
+fn hovering_a_link_draws_its_underline_in_the_text_colour() {
+    let mut d = support::driver(
+        vec2(520.0, 120.0),
+        common::base_text(Theme::Light),
+        App::default(),
+        |b: &mut Builder<'_, '_, App>, _: &App| {
+            b.styled(
+                |style| style.rich.link_underline = Some(FAINT),
+                |b| {
+                    b.div(tw().p(4.0), |b| {
+                        b.spans("para", tw(), sample());
+                    });
+                },
+            );
+        },
+    )
+    .build();
+    d.frames(4);
+    let (link, other) = (rect_of_part(&d, LINK), rect_of_part(&d, EXTERNAL));
+    assert_eq!(
+        underline_colors(&d, link),
+        vec![FAINT],
+        "precondition: idle"
+    );
+    d.hover(link.center());
+    d.frames(1);
+    let text = d.shell().style().rich.link;
+    assert_eq!(underline_colors(&d, link), vec![text]);
+    assert_eq!(
+        underline_colors(&d, other),
+        vec![FAINT],
+        "the other link stays"
+    );
+}
+
+const DESCENDING: &str = "typography";
+const LEVEL: &str = "the docs";
+
+/// The x stretches of the lines painted just under `part`.
+fn underline_pieces(d: &Driver<App>, part: Rect) -> Vec<egui::Rangef> {
+    let mut pieces: Vec<egui::Rangef> = support::shapes(d)
+        .into_iter()
+        .filter_map(|shape| match shape {
+            Shape::LineSegment { points, .. }
+                if (points[0].y - points[1].y).abs() < 0.01
+                    && points[0].y > part.center().y
+                    && points[0].y < part.max.y + 8.0
+                    && points[1].x > part.min.x
+                    && points[0].x < part.max.x =>
+            {
+                Some(egui::Rangef::new(points[0].x, points[1].x))
+            }
+            _ => None,
+        })
+        .collect();
+    pieces.sort_by(|a, b| a.min.total_cmp(&b.min));
+    pieces
+}
+
+fn skip_ink_driver() -> Driver<App> {
+    let mut d = support::driver(
+        vec2(520.0, 120.0),
+        common::base_text(Theme::Light),
+        App::default(),
+        |b: &mut Builder<'_, '_, App>, _: &App| {
+            b.div(tw().p(4.0), |b| {
+                b.spans(
+                    "para",
+                    tw(),
+                    vec![
+                        Span::new(DESCENDING).link(HREF),
+                        Span::new(" and "),
+                        Span::new(LEVEL).link(URL),
+                    ],
+                );
+            });
+        },
+    )
+    .build();
+    d.frames(4);
+    d
+}
+
+#[test]
+fn an_underline_breaks_where_a_descender_crosses_it() {
+    let d = skip_ink_driver();
+    let painted = d.painted().expect(&format!("{DESCENDING} and {LEVEL}"));
+    let (link, y) = (
+        painted.part_rect(DESCENDING).expect("one row"),
+        painted.part_rect("y").expect("one row"),
+    );
+    let pieces = underline_pieces(&d, link);
+    assert!(pieces.len() > 1, "broken: {pieces:?}");
+    let under_y = |x: f32| pieces.iter().any(|piece| piece.contains(x));
+    let gap = (0..=20)
+        .map(|step| egui::lerp(y.x_range(), step as f32 / 20.0))
+        .find(|&x| !under_y(x));
+    assert!(gap.is_some(), "a gap under the y {y:?}: {pieces:?}");
+    let (first, last) = (pieces[0], pieces[pieces.len() - 1]);
+    assert!(
+        first.min - link.min.x < 1.0 && link.max.x - last.max < 1.0,
+        "it still runs the link's width: {link:?} {pieces:?}"
+    );
+}
+
+#[test]
+fn an_underline_under_letters_without_descenders_is_unbroken() {
+    let d = skip_ink_driver();
+    let link = d
+        .painted()
+        .expect(&format!("{DESCENDING} and {LEVEL}"))
+        .part_rect(LEVEL)
+        .expect("one row");
+    let pieces = underline_pieces(&d, link);
+    assert_eq!(pieces.len(), 1, "{pieces:?}");
+    assert!(
+        pieces[0].min - link.min.x < 1.0 && link.max.x - pieces[0].max < 1.0,
+        "{link:?} {pieces:?}"
     );
 }

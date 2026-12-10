@@ -6,12 +6,12 @@
 //! divides some margins by the element's size ratio; each length here is
 //! that `em` resolved to points.
 
-use crate::contract::Em;
+use crate::contract::{Em, Focus, LinkFocus};
 use crate::rule::{RuleTw, k};
 use crate::{Opacity, TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
-use super::style::{HeadingFlow, RichLook, Style};
+use super::style::{HeadingAnchor, HeadingFlow, RichLook, Style};
 use super::syntax::SyntaxColors;
 use super::{Level, Part};
 use crate::owned::table;
@@ -454,6 +454,25 @@ impl Typeset {
                 link: t.foreground,
                 link_underline: t.foreground.gamma_multiply(0.3),
                 link_weight: Weight::Medium,
+                // `a:focus-visible { outline: 2px solid var(--color-ring);
+                // outline-offset: 2px; border-radius: 0.125em }`
+                link_focus: LinkFocus {
+                    ring: Focus {
+                        width: 2.0,
+                        color: t.ring,
+                    },
+                    offset: 2.0,
+                    radius: Em::new(0.125),
+                },
+                // shadcn's docs `mdx-components`: a heading is
+                // `<a class="group"><span class="underline-offset-4
+                // group-hover:underline">…</span><span class="ml-2
+                // text-muted-foreground opacity-0 group-hover:opacity-100">#`.
+                anchor: HeadingAnchor {
+                    underline_offset: 4.0,
+                    marker_gap: 8.0,
+                    marker: t.muted_foreground,
+                },
                 code_fill: t.muted,
                 code_radius: (t.radius.lg() * 0.6).min(0.35 * INLINE_CODE * base).round() as u8,
                 code_size: Em::new(INLINE_CODE),
