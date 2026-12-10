@@ -7,10 +7,10 @@
 
 use egui::{Color32, Vec2};
 
-use crate::contract::{InputStyle, Size, Spacing};
+use crate::contract::{InputStyle, Size};
 use crate::rule::{Value, k};
 use crate::sheet::{Key, Sheet, When};
-use crate::theme::ShadcnStyle;
+use crate::theme::{ShadcnStyle, Tokens};
 use crate::{Aria, Match, Sides, Tw};
 
 /// TODO(prose): the anatomy of a text field: shadcn's `input`.
@@ -221,11 +221,11 @@ pub(crate) struct Frame {
 }
 
 impl Frame {
-    pub(crate) fn of(classes: &Tw, spacing: Spacing) -> Self {
+    pub(crate) fn of(classes: &Tw, tokens: &Tokens) -> Self {
         use crate::builder::length_px;
         use crate::tw::State;
         let width = classes.style().border.left.into_raw();
-        let layout = classes.style_at(spacing);
+        let layout = classes.style_at(tokens.spacing);
         let rest = classes.paint.border_colors;
         let over = |state: Sides<Option<Color32>>| Sides {
             top: state.top.or(rest.top),
@@ -245,7 +245,7 @@ impl Frame {
             focused: over(classes.variant_border(State::Focus)),
             text: classes.text.color,
             border_width: width.value(),
-            radius: classes.paint.radius.nw,
+            radius: classes.paint_at(tokens.radius).radius.nw,
         }
     }
 

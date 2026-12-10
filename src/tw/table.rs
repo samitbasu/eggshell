@@ -15,7 +15,7 @@
 //! - `keywords`: `name, "doc", Camel, |s| set;`, a setter taking nothing that
 //!   writes layout.
 //! - `text_flags`: the same, writing text classes.
-//! - `rounded`: `name, "doc", Camel, points;`, a corner radius.
+//! - `rounded`: `name, "doc", Camel, rounding;`, a corner radius.
 //! - `side_colors`: `name, "doc", Camel, |p, c| set;`, a border colour.
 //! - `spacing`: `name, name_px, "doc", Camel, |s, v| set;`, a length in
 //!   spacing units and its twin in points.
@@ -65,7 +65,7 @@ macro_rules! tw_setters {
             #[doc = $rdoc]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $rname(self) -> Self {
-                self.shaped(|p| p.set_radius(radius($rpoints)))
+                self.shaped(|p| p.round($rpoints))
             }
         )*)?
 

@@ -327,7 +327,7 @@ fn a_token_is_read_when_the_rule_is_applied() {
     let direct = tw()
         .bg(Color32::from_rgb(1, 2, 3).gamma_multiply(0.5))
         .border_color(Color32::from_rgb(4, 5, 6))
-        .rounded_px(12.0)
+        .rounded_px(7.0)
         .text_step(tokens.text.sm);
     assert_eq!(
         without_locations(format!("{applied:?}")),

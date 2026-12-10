@@ -1878,7 +1878,7 @@ fn report(plan: &Plan, rows: &[Row], tw: &TwTable, radius: f32) -> String {
     );
     let _ = writeln!(
         r,
-        "Read from `{}`. `Tw`'s table: {} class patterns and {} state variants, read from `src/tw/*.rs`'s docs. Theme radius: {radius} pt (`themes.ts`); the `--radius-*` scale (sm −4, md −2, lg ±0, xl +4) is shadcn's `globals.css`, not in the snapshot.\n",
+        "Read from `{}`. `Tw`'s table: {} class patterns and {} state variants, read from `src/tw/*.rs`'s docs. Theme radius: {radius} pt (`themes.ts`); the `--radius-*` scale (sm ×0.6, md ×0.8, lg ×1, xl ×1.4) is shadcn's `globals.css`, not in the snapshot.\n",
         plan.reference.display(),
         tw.len(),
         tw.variants.len()

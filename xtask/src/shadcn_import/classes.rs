@@ -343,13 +343,13 @@ impl Radius {
     pub fn of(name: &str, base: f32) -> Option<f32> {
         Some(match name {
             "none" => 0.0,
-            "sm" => base - 4.0,
-            "md" => base - 2.0,
+            "sm" => base * 0.6,
+            "md" => base * 0.8,
             "lg" => base,
-            "xl" => base + 4.0,
-            "2xl" => base + 8.0,
-            "3xl" => base + 12.0,
-            "4xl" => base + 16.0,
+            "xl" => base * 1.4,
+            "2xl" => base * 1.8,
+            "3xl" => base * 2.2,
+            "4xl" => base * 2.6,
             _ => return None,
         })
     }

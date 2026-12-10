@@ -85,7 +85,7 @@ pub struct Tokens {
     /// TODO(prose): `--spacing`, the points of one spacing unit.
     pub spacing: Spacing,
     /// `--radius` and the steps derived from it: `rounded-lg` is the base,
-    /// `rounded-md` two less and `rounded-sm` four less.
+    /// `rounded-md` 0.8 times it and `rounded-sm` 0.6 times.
     pub radius: Radius,
     /// TODO(prose): Tailwind's text sizes, `text-xs` to `text-lg`.
     pub text: TextScale,
