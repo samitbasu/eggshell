@@ -2424,6 +2424,14 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self
     }
 
+    /// Makes the node a row of the tree it is in, where `link` says: the
+    /// tree's Left and Right move the focus by it.
+    #[cfg(feature = "disclosure")]
+    pub(crate) fn tree_row(mut self, link: crate::roving::TreeLink) -> Self {
+        self.edit(|context| context.description.get_or_insert_default().tree = Some(link));
+        self
+    }
+
     /// Puts the node inside `group`, a group no layout node draws, in place
     /// of the group it is drawn in.
     pub(crate) fn in_virtual_group(mut self, group: crate::members::VirtualGroup) -> Self {
@@ -2586,7 +2594,8 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
 
     /// What the arrow keys do at the first or last item of this
     /// [`nav`](Self::nav) group. [`Wrap::Around`](crate::overlay::Wrap::Around)
-    /// unless set; give it after `nav`. On a node with no group, or with a
+    /// unless set, [`Wrap::Stop`](crate::overlay::Wrap::Stop) for a
+    /// [`Nav::Tree`](crate::overlay::Nav::Tree); give it after `nav`. On a node with no group, or with a
     /// [`Nav`](crate::overlay::Nav) that has no ends (a grid), it is reported
     /// as [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and does
     /// nothing.

@@ -127,6 +127,8 @@ const ROLES: &[(Role, &str, Option<&str>, &str)] = &[
     (Role::GridCell, "AXCell", None, "DataItem"),
     (Role::RowHeader, "AXCell", None, "DataItem"),
     (Role::ColumnHeader, "AXCell", None, "DataItem"),
+    (Role::Tree, "AXOutline", None, "Tree"),
+    (Role::TreeItem, "AXRow", Some("AXOutlineRow"), "TreeItem"),
 ];
 
 fn role_entry(
@@ -202,7 +204,9 @@ fn uia_selection_item(node: &AccessKitNode<'_>) -> bool {
         Role::RadioButton | Role::MenuItemRadio => {
             matches!(node.toggled(), Some(Toggled::True | Toggled::False))
         }
-        Role::ListBoxOption | Role::ListItem | Role::Tab => node.is_selected().is_some(),
+        Role::ListBoxOption | Role::ListItem | Role::Tab | Role::TreeItem => {
+            node.is_selected().is_some()
+        }
         Role::GridCell => true,
         _ => false,
     }

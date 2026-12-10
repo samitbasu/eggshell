@@ -195,6 +195,7 @@ mod tones;
 mod tooltips;
 mod touch_axes;
 mod touch_scroll;
+mod tree;
 mod typed_range;
 mod typeset;
 mod underline;

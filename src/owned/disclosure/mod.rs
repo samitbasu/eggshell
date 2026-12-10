@@ -27,6 +27,7 @@
 
 mod section;
 mod style;
+mod tree;
 
 use crate::owned::accordion;
 use crate::rule::k;
@@ -40,6 +41,8 @@ use egui::Role;
 
 pub use section::SectionChain;
 pub use style::Style;
+pub(crate) use tree::write_tree_exceptions;
+pub use tree::{FileChain, FileTreePart, FolderChain, Tree, TreeChain, TreeExt};
 
 /// TODO(prose): a section's `on_change`, not yet given.
 pub struct Unset;

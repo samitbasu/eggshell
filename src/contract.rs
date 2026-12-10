@@ -1691,6 +1691,7 @@ impl Style {
         {
             crate::owned::disclosure::write_exceptions(&mut self.sheet);
             crate::owned::disclosure::write_collapsible_exceptions(&mut self.sheet);
+            crate::owned::disclosure::write_tree_exceptions(&mut self.sheet);
         }
         #[cfg(feature = "command")]
         crate::owned::command::write_exceptions(self);
