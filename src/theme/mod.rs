@@ -97,7 +97,7 @@ pub use contrast::{ContrastPair, ContrastRatio, REGISTRY_MISSES, RegistryMiss};
 pub use fonts::FontSet;
 pub use palette::{BaseColor, Palette};
 pub use preset::Shadcn;
-pub use styles::{ControlRadius, Elevation, ShadcnStyle};
+pub use styles::{ControlRadius, Elevation, PartCorners, ShadcnStyle};
 pub use theme_color::ThemeColor;
 pub use tokens::Tokens;
 

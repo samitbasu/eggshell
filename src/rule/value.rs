@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use egui::{Color32, Shadow};
 
-use crate::contract::TextSize;
+use crate::contract::{RadiusStep, TextSize};
 use crate::theme::Tokens;
 
 /// An `f32` compared and hashed by its bits.
@@ -297,26 +297,16 @@ macro_rules! length_tokens {
         /// step of the radius scale, or one derived from them.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum LenToken {
-            RadiusSm,
-            RadiusMd,
-            RadiusLg,
-            RadiusXl,
-            RadiusXl2,
-            RadiusXl3,
-            RadiusXl4,
+            Radius(RadiusStep),
+            PartRadius(RadiusStep),
             $($camel,)*
         }
 
         impl LenToken {
             fn get(self, k: &Tokens) -> f32 {
                 match self {
-                    Self::RadiusSm => k.radius.sm(),
-                    Self::RadiusMd => k.radius.md(),
-                    Self::RadiusLg => k.radius.lg(),
-                    Self::RadiusXl => k.radius.xl(),
-                    Self::RadiusXl2 => k.radius.xl2(),
-                    Self::RadiusXl3 => k.radius.xl3(),
-                    Self::RadiusXl4 => k.radius.xl4(),
+                    Self::Radius(step) => k.radius.step(step),
+                    Self::PartRadius(step) => k.part_radius(step),
                     $(Self::$camel => { let $k = k; $get })*
                 }
             }
@@ -324,13 +314,8 @@ macro_rules! length_tokens {
             #[cfg(debug_assertions)]
             fn name(self) -> &'static str {
                 match self {
-                    Self::RadiusSm => "radius.sm",
-                    Self::RadiusMd => "radius.md",
-                    Self::RadiusLg => "radius.lg",
-                    Self::RadiusXl => "radius.xl",
-                    Self::RadiusXl2 => "radius.xl2",
-                    Self::RadiusXl3 => "radius.xl3",
-                    Self::RadiusXl4 => "radius.xl4",
+                    Self::Radius(step) => step_name(Scale::Theme, step),
+                    Self::PartRadius(step) => step_name(Scale::Part, step),
                     $(Self::$camel => stringify!($name),)*
                 }
             }
@@ -377,7 +362,11 @@ macro_rules! colour_tokens {
             )*
 
             /// `k.radius`'s steps: `k::radius.md()`.
-            pub const radius: Radius = Radius;
+            pub const radius: Radius = Radius(Scale::Theme);
+
+            /// The steps on one of the style's own parts, square where the
+            /// style's parts are: `k::part_radius.md()`, [`Tokens::part_radius`].
+            pub const part_radius: Radius = Radius(Scale::Part);
 
             /// `k.text`'s steps: `k::text.sm`.
             pub const text: Text = Text {
@@ -460,44 +449,73 @@ colour_tokens! {
 
 length_tokens!(@each types);
 
-/// `k.radius`'s steps, as `k::radius.md()`.
+/// The name of `step` of `scale` in a rule's trace: `radius.md`.
+#[cfg(debug_assertions)]
+fn step_name(scale: Scale, step: RadiusStep) -> &'static str {
+    macro_rules! names {
+        ($($step:ident: $name:literal,)*) => {
+            match (scale, step) {
+                $((Scale::Theme, RadiusStep::$step) => concat!("radius.", $name),)*
+                $((Scale::Part, RadiusStep::$step) => concat!("part_radius.", $name),)*
+            }
+        };
+    }
+    names! { Sm: "sm", Md: "md", Lg: "lg", Xl: "xl", Xl2: "xl2", Xl3: "xl3", Xl4: "xl4", }
+}
+
+/// The steps of a radius scale, as `k::radius.md()`: `k.radius`'s, or
+/// `k::part_radius`'s for one of the style's own parts.
 #[derive(Clone, Copy, Debug)]
-pub struct Radius;
+pub struct Radius(Scale);
+
+/// Which radius scale a [`Radius`] reads.
+#[derive(Clone, Copy, Debug)]
+enum Scale {
+    Theme,
+    Part,
+}
 
 impl Radius {
-    /// `k.radius.sm()`: `rounded-sm`.
+    const fn at(self, step: RadiusStep) -> Value<f32> {
+        Value::token(match self.0 {
+            Scale::Theme => LenToken::Radius(step),
+            Scale::Part => LenToken::PartRadius(step),
+        })
+    }
+
+    /// `rounded-sm`.
     pub const fn sm(self) -> Value<f32> {
-        Value::token(LenToken::RadiusSm)
+        self.at(RadiusStep::Sm)
     }
 
-    /// `k.radius.md()`: `rounded-md`.
+    /// `rounded-md`.
     pub const fn md(self) -> Value<f32> {
-        Value::token(LenToken::RadiusMd)
+        self.at(RadiusStep::Md)
     }
 
-    /// `k.radius.lg()`: `rounded-lg`.
+    /// `rounded-lg`.
     pub const fn lg(self) -> Value<f32> {
-        Value::token(LenToken::RadiusLg)
+        self.at(RadiusStep::Lg)
     }
 
-    /// `k.radius.xl()`: `rounded-xl`.
+    /// `rounded-xl`.
     pub const fn xl(self) -> Value<f32> {
-        Value::token(LenToken::RadiusXl)
+        self.at(RadiusStep::Xl)
     }
 
-    /// `k.radius.xl2()`: `rounded-2xl`.
+    /// `rounded-2xl`.
     pub const fn xl2(self) -> Value<f32> {
-        Value::token(LenToken::RadiusXl2)
+        self.at(RadiusStep::Xl2)
     }
 
-    /// `k.radius.xl3()`: `rounded-3xl`.
+    /// `rounded-3xl`.
     pub const fn xl3(self) -> Value<f32> {
-        Value::token(LenToken::RadiusXl3)
+        self.at(RadiusStep::Xl3)
     }
 
-    /// `k.radius.xl4()`: `rounded-4xl`.
+    /// `rounded-4xl`.
     pub const fn xl4(self) -> Value<f32> {
-        Value::token(LenToken::RadiusXl4)
+        self.at(RadiusStep::Xl4)
     }
 }
 

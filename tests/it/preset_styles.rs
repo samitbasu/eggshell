@@ -8,7 +8,7 @@ use eggshell_ui::Tw;
 use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
 use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
-use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
+use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
 use egui::{Color32, Theme, vec2};
 
 fn style_of(theme: Theme, style: ShadcnStyle) -> Style {
@@ -88,6 +88,12 @@ fn lyra_values_are_style_lyra_css() {
         let t = Tokens::for_theme(theme, ShadcnStyle::Lyra);
         assert_eq!(t.radius_md(), 0, "rounded-none");
         assert_eq!(t.radius_sm(), 0);
+        assert_eq!(t.part_corners, PartCorners::Square);
+        assert_eq!(
+            t.radius.md(),
+            8.0,
+            "an app's rounded-md, at the preset's --radius"
+        );
         assert_eq!(t.control_text, TextStep::Xs, "text-xs");
         assert_eq!(t.control_height(), 32.0, "h-8");
         assert_eq!(t.button_padding.x, 2.5, "px-2.5");
@@ -406,7 +412,13 @@ fn luma_values_are_style_luma_css() {
 fn sera_values_are_style_sera_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Tokens::for_theme(theme, ShadcnStyle::Sera);
-        assert_eq!(t.radius.lg(), 0.0, "rounded-none throughout");
+        assert_eq!(t.radius_lg(), 0, "rounded-none throughout");
+        assert_eq!(t.part_corners, PartCorners::Square);
+        assert_eq!(
+            t.radius.lg(),
+            10.0,
+            "an app's rounded-lg, at the preset's --radius"
+        );
         assert_eq!(t.radius_control(), 0, "rounded-none, style-sera.css:146");
         assert_eq!(t.radius_control_small(), 0, "style-sera.css:146");
         assert_eq!(t.control_text, TextStep::Xs, "text-xs, style-sera.css:146");

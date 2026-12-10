@@ -8,7 +8,6 @@ use egui::{
 };
 
 use crate::Style;
-use crate::contract::corner;
 use crate::theme::Tokens;
 
 impl Tokens {
@@ -93,8 +92,8 @@ impl Style {
         v.panel_fill = t.background;
         v.window_fill = t.popover;
         v.window_stroke = Stroke::new(1.0, t.border);
-        v.window_corner_radius = CornerRadius::same(corner(t.radius.lg()));
-        v.menu_corner_radius = CornerRadius::same(corner(t.radius.md()));
+        v.window_corner_radius = CornerRadius::same(t.radius_lg());
+        v.menu_corner_radius = CornerRadius::same(t.radius_md());
         v.text_cursor.stroke = Stroke::new(1.0, t.foreground);
         v.disabled_alpha = 0.5;
         let overlay = Shadow {
