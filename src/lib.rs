@@ -411,6 +411,7 @@ mod spans;
 mod stack;
 mod symbols;
 mod sync;
+mod tab_order;
 mod tab_start;
 pub mod testing;
 pub mod theme;

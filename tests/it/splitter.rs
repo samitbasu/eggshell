@@ -562,19 +562,22 @@ mod squeeze {
         );
     }
 
+    /// The editor is squeezed to nothing between the two squeezed panes,
+    /// so the splitters' hit areas overlap and the later one, the
+    /// inspector's, is on top, as shadcn's absolutely placed `after:`s are.
     #[test]
     fn a_drag_on_a_squeezed_pane_starts_from_its_laid_out_size() {
         let mut d = harness();
         d.harness_mut().set_size(vec2(340.0, 600.0));
         d.frames(3);
-        let squeezed = d.rect(Target::suffix(SIDEBAR)).width();
+        let squeezed = d.rect(Target::suffix(INSPECTOR)).width();
         assert!(
-            (170.0..200.0).contains(&squeezed),
+            (130.0..200.0).contains(&squeezed),
             "precondition: squeezed to {squeezed}, clear of the min"
         );
-        let from = centre(&d, LEFT);
-        d.drag(from, from - vec2(10.0, 0.0));
-        assert_eq!(sidebar(&d), squeezed - 10.0);
+        let from = centre(&d, RIGHT);
+        d.drag(from, from + vec2(10.0, 0.0));
+        assert_eq!(inspector(&d), squeezed - 10.0);
     }
 }
 
@@ -721,11 +724,15 @@ mod grip {
         });
     }
 
-    /// shadcn's `withHandle`: `h-6 w-1 rounded-lg bg-border` centred on the
-    /// line, turned on a splitter between stacked panes.
-    #[test]
-    fn a_splitter_with_a_handle_draws_shadcns_grip_on_its_line() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    const LEFT_LINE: &str = "/\"frame\"/\"left\"/\"band\"/\"line\"";
+    const BOTTOM_LINE: &str = "/\"frame\"/\"editor\"/\"bottom\"/\"band\"/\"line\"";
+
+    fn driver() -> Driver<App> {
+        driver_in(Theme::Light)
+    }
+
+    fn driver_in(theme: Theme) -> Driver<App> {
+        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -733,25 +740,191 @@ mod grip {
             view,
         )
         .build();
-        d.ctx().set_theme(Theme::Light);
+        d.ctx().set_theme(theme);
         d.frames(4);
-        for (path, size) in [
-            ("/\"frame\"/\"left\"", vec2(4.0, 24.0)),
-            ("/\"frame\"/\"editor\"/\"bottom\"", vec2(24.0, 4.0)),
-        ] {
-            let line = d.rect(Target::suffix(&format!("{path}/\"band\"/\"line\"")));
-            let grip = d.rect(Target::suffix(&format!(
-                "{path}/\"band\"/\"line\"/\"grip\""
-            )));
-            assert_eq!(grip.size(), size, "{path}");
-            assert_eq!(grip.center(), line.center(), "{path}: centred on the line");
+        d
+    }
+
+    /// In dark, where shadcn's `bg-border` is translucent, the grip is
+    /// `border` composited over `background`, opaque, and painted over its
+    /// line: the line does not show under it.
+    #[test]
+    fn in_dark_the_grip_is_opaque_and_hides_its_line() {
+        let tokens = Tokens::for_theme(Theme::Dark, ShadcnStyle::Vega);
+        assert!(
+            tokens.border.a() < 255,
+            "precondition: a translucent border"
+        );
+        let [r, g, b, a] = tokens.border.to_srgba_unmultiplied();
+        let over = |c: u8, under: u8| {
+            let a = f32::from(a) / 255.0;
+            (f32::from(c) * a + f32::from(under) * (1.0 - a)).round() as u8
+        };
+        let [br, bg, bb, _] = tokens.background.to_srgba_unmultiplied();
+        let composited = Color32::from_rgb(over(r, br), over(g, bg), over(b, bb));
+        let d = driver_in(Theme::Dark);
+        let shapes = support::shapes(&d);
+        for (path, across) in [(LEFT_LINE, 0), (BOTTOM_LINE, 1)] {
+            let painted = |node: egui::Rect| {
+                shapes
+                    .iter()
+                    .position(|shape| matches!(shape, Shape::Rect(drawn) if support::same(drawn.rect, node)))
+                    .unwrap_or_else(|| panic!("{path}: nothing painted at {node:?}"))
+            };
+            let line = d.rect(Target::suffix(path));
+            let grip = d.rect(Target::suffix(&format!("{path}/\"grip\"")));
+            let (under, over_it) = (painted(line), painted(grip));
+            let Shape::Rect(drawn) = shapes[over_it] else {
+                unreachable!()
+            };
+            assert_eq!(drawn.fill, composited, "{path}: border over background");
+            assert_eq!(drawn.fill.a(), 255, "{path}: opaque");
+            assert!(under < over_it, "{path}: the grip is painted over the line");
+            assert!(
+                grip.min[across] < line.min[across] && line.max[across] < grip.max[across],
+                "{path}: the grip covers the line across"
+            );
+        }
+    }
+
+    /// shadcn's `withHandle`: `h-6 w-1 rounded-lg bg-border` centred on the
+    /// line, turned on a splitter between stacked panes. At 1x the 4 pt
+    /// grip is drawn a pixel wider, so that it and the 1 pt line share a
+    /// centre.
+    #[test]
+    fn a_splitter_with_a_handle_draws_shadcns_grip_on_its_line() {
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let d = driver();
+        for (line, size) in [(LEFT_LINE, vec2(5.0, 24.0)), (BOTTOM_LINE, vec2(24.0, 5.0))] {
+            let grip = d.rect(Target::suffix(&format!("{line}/\"grip\"")));
+            let line = d.rect(Target::suffix(line));
+            assert_eq!(grip.size(), size, "{line:?}");
+            assert_eq!(grip.center(), line.center(), "centred on the line");
             assert!(
                 support::shapes(&d).into_iter().any(|shape| matches!(
                     shape,
                     Shape::Rect(drawn) if support::same(drawn.rect, grip) && drawn.fill == tokens.border
                 )),
-                "{path}: bg-border"
+                "bg-border"
             );
         }
+    }
+
+    /// The painted line and grip, snapped to the display's pixels, share
+    /// one centre across the line at 1x, 1.5x and 2x, between side-by-side
+    /// panes and between stacked ones: the grip is the line with whole
+    /// pixels on each side. At 1.5x the 1 pt line is 2 px or 1 px across,
+    /// by where it falls; here the side-by-side one is 2 and the stacked one
+    /// 1, on a half pixel.
+    #[test]
+    fn the_grip_and_its_line_share_one_centre_in_physical_pixels() {
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        for (pixels_per_point, lines_px, side_px) in [
+            (1.0, [1.0, 1.0], 2.0),
+            (1.5, [2.0, 1.0], 2.0),
+            (2.0, [2.0, 2.0], 3.0),
+        ] {
+            let mut harness = support::harness_at(
+                WINDOW,
+                pixels_per_point,
+                TextStyle::new(tokens.text_role(), tokens.foreground),
+                App::default(),
+                view,
+            );
+            harness.ctx.set_theme(Theme::Light);
+            harness.run_steps(4);
+            for ((path, across), line_px) in
+                [(LEFT_LINE, 0), (BOTTOM_LINE, 1)].into_iter().zip(lines_px)
+            {
+                let at = format!("{path} at {pixels_per_point}x");
+                let painted = |node: &str| {
+                    let near = support::rect_of(&harness, node);
+                    let found: Vec<egui::Rect> = support::shapes(&harness)
+                        .into_iter()
+                        .filter_map(|shape| match shape {
+                            Shape::Rect(drawn)
+                                if drawn.fill == tokens.border
+                                    && (drawn.rect.center() - near.center()).length() < 1.0
+                                    && (drawn.rect.size() - near.size()).length() < 2.0 =>
+                            {
+                                Some(drawn.rect)
+                            }
+                            _ => None,
+                        })
+                        .collect();
+                    assert_eq!(
+                        found.len(),
+                        1,
+                        "{node} painted once near {near:?}: {found:?}"
+                    );
+                    found[0]
+                };
+                let (line, grip) = (painted(path), painted(&format!("{path}/\"grip\"")));
+                let px = |points: f32| points * pixels_per_point;
+                let edges = |rect: egui::Rect| (px(rect.min[across]), px(rect.max[across]));
+                let whole = |value: f32| (value - value.round()).abs() < 1e-3;
+                let ((line_min, line_max), (grip_min, grip_max)) = (edges(line), edges(grip));
+                for edge in [line_min, line_max, grip_min, grip_max] {
+                    assert!(
+                        whole(edge),
+                        "{at}: {edge} is on a pixel edge: {line:?} {grip:?}"
+                    );
+                }
+                assert!(
+                    whole(line_max - line_min - line_px),
+                    "{at}: the line is {line_px} px: {line:?}"
+                );
+                assert!(
+                    whole(line_min - grip_min - side_px),
+                    "{at}: {grip:?} on {line:?}"
+                );
+                assert!(
+                    whole(grip_max - line_max - side_px),
+                    "{at}: {grip:?} on {line:?}"
+                );
+            }
+        }
+    }
+
+    /// The hit area takes only the line's room: the panes meet the line,
+    /// and a splitter's line runs up to the line of the one it sits beside,
+    /// as in shadcn's nested groups.
+    #[test]
+    fn the_panes_and_the_lines_meet_the_line() {
+        let d = driver();
+        let (left, bottom) = (
+            d.rect(Target::suffix(LEFT_LINE)),
+            d.rect(Target::suffix(BOTTOM_LINE)),
+        );
+        let sidebar = d.rect(Target::suffix(SIDEBAR));
+        let editor = d.rect(Target::suffix(EDITOR_PATH));
+        assert_eq!(left.width(), 1.0, "precondition: the 1 pt line");
+        assert_eq!(sidebar.right(), left.left(), "the sidebar meets the line");
+        assert_eq!(editor.left(), left.right(), "the editor meets the line");
+        assert_eq!(bottom.left(), left.right(), "the lines meet");
+        let code = d.rect(Target::suffix("/\"frame\"/\"editor\"/\"code\""));
+        assert_eq!(code.bottom(), bottom.top());
+    }
+
+    /// The hit area reaches 3 points over the panes on each side, above
+    /// them: a press there drags the splitter.
+    #[test]
+    fn the_hit_area_reaches_over_the_panes_on_both_sides() {
+        let mut d = driver();
+        let line = d.rect(Target::suffix(LEFT_LINE));
+        for dx in [-3.0, 3.0] {
+            let at = line.center() + vec2(dx, 0.0);
+            d.hover(at);
+            assert_eq!(
+                d.harness().output().platform_output.cursor_icon,
+                CursorIcon::ResizeColumn,
+                "{dx} pt from the line"
+            );
+        }
+        let before = sidebar(&d);
+        let from = line.center() + vec2(3.0, 0.0);
+        press_and_move(&mut d, from, &[from + vec2(20.0, 0.0)]);
+        release(&mut d, from + vec2(20.0, 0.0));
+        assert_eq!(sidebar(&d), before + 20.0, "dragged from over the editor");
     }
 }

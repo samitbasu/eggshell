@@ -205,17 +205,26 @@ pub(crate) fn registered(ctx: &Context, layer: LayerId) -> usize {
     })
 }
 
-/// The focusable, enabled widgets `layer` registered after the first `from`.
-pub(crate) fn focusable_since(ctx: &Context, layer: LayerId, from: usize) -> Box<[Id]> {
+/// The focusable, enabled widgets `layer` registered after the first `from`,
+/// in layout order: `reorders` are those of the children painted out of it
+/// since.
+pub(crate) fn focusable_since(
+    ctx: &Context,
+    layer: LayerId,
+    from: usize,
+    reorders: &[crate::tab_order::Reorder],
+) -> Box<[Id]> {
     ctx.viewport(|viewport| {
-        viewport
+        let widgets = viewport
             .this_pass
             .widgets
             .layers()
             .find(|(candidate, _)| **candidate == layer)
-            .map(|(_, widgets)| widgets.get(from..).unwrap_or_default())
-            .unwrap_or_default()
-            .iter()
+            .map(|(_, widgets)| widgets)
+            .unwrap_or_default();
+        crate::tab_order::layout_order(reorders, layer, from.min(widgets.len())..widgets.len())
+            .into_iter()
+            .filter_map(|at| widgets.get(at))
             .filter(|widget| widget.enabled && widget.sense.is_focusable())
             .map(|widget| widget.id)
             .collect()
