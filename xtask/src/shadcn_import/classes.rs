@@ -450,6 +450,19 @@ fn text_px(utility: &str) -> Option<String> {
     (px != utility).then_some(px)
 }
 
+/// The colours of Tailwind's palette the sources name, in sRGB, as
+/// Tailwind 4 gives them in OKLCH and Chrome draws them: `blue-500` is
+/// `oklch(62.3% 0.214 259.815)`, whose blue is past sRGB's and clipped.
+const PALETTE: [(&str, [u8; 3]); 1] = [("blue-500", [43, 127, 255])];
+
+/// The sRGB of the Tailwind palette colour `name`, if the importer knows it.
+pub fn palette(name: &str) -> Option<[u8; 3]> {
+    PALETTE
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map(|(_, rgb)| *rgb)
+}
+
 pub struct Classifier<'a> {
     pub tw: &'a TwTable,
     pub tokens: &'a BTreeSet<String>,
@@ -509,7 +522,10 @@ impl Classifier<'_> {
             Some((name, alpha)) => (name, Some(alpha)),
             None => (value, None),
         };
-        if !(self.tokens.contains(name) || matches!(name, "transparent" | "white" | "black")) {
+        if !(self.tokens.contains(name)
+            || matches!(name, "transparent" | "white" | "black")
+            || palette(name).is_some())
+        {
             return None;
         }
         let alpha = match alpha {

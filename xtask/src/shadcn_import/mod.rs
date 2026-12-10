@@ -6,6 +6,7 @@
 //! crate (`src/sheets/`); `--check` fails if those are not what the pinned
 //! source gives.
 
+mod ai_elements;
 mod classes;
 mod emit;
 mod registry;
@@ -20,7 +21,7 @@ use anyhow::{Context as _, Result};
 use miette::{GraphicalReportHandler, GraphicalTheme, LabeledSpan, MietteDiagnostic, NamedSource};
 
 use classes::{Classifier, Fate, Gap, Radius, TwTable};
-use emit::Home;
+use emit::{Home, Upstream};
 use registry::Style;
 use source::{Class, Origin, Sources};
 
@@ -1103,7 +1104,7 @@ const TABS: [emit::Assumed; 7] = {
 /// module per migrated `component` and style, and `write`, which writes them
 /// all for a style and theme, in the order of `components`. Each style's
 /// variant and modules are behind its `style-*` feature.
-fn index(styles: &[Style], components: &[(&str, Home)]) -> String {
+fn index(styles: &[Style], components: &[(&str, Home)], shared: &[(&str, Home)]) -> String {
     let module = |style: &str, component: &str| format!("{style}_{}", component.replace('-', "_"));
     let mut out = String::from(
         "//! The widgets' rules in each shadcn style, generated from the pinned shadcn\n\
@@ -1142,6 +1143,9 @@ fn index(styles: &[Style], components: &[(&str, Home)]) -> String {
             );
         }
     }
+    for (component, home) in shared {
+        let _ = write!(out, "\n{}mod {};", home.cfg(""), ai_module(component));
+    }
     out.push_str(
         "\n\n/// Writes the rules of `style` for `theme` into `sheet`. Their colours are\n\
          /// the style's core tokens, which the sheet is resolved with.\n\
@@ -1161,9 +1165,14 @@ fn index(styles: &[Style], components: &[(&str, Home)]) -> String {
         }
         out.push_str("        ],\n");
     }
+    out.push_str("    };\n    let shared: &[(Half, Half)] = &[\n");
+    for (component, home) in shared {
+        let m = ai_module(component);
+        let _ = writeln!(out, "        {}({m}::light, {m}::dark),", home.cfg(""));
+    }
     out.push_str(
-        "    };\n\
-         \x20   for (light, dark) in halves {\n\
+        "    ];\n\
+         \x20   for (light, dark) in halves.iter().chain(shared) {\n\
          \x20       match theme {\n\
          \x20           Theme::Light => light(sheet),\n\
          \x20           Theme::Dark => dark(sheet),\n\
@@ -1347,12 +1356,32 @@ fn sheets(
         .filter(|w| w.checked_in)
         .map(|w| (w.component, w.home))
         .collect();
-    let mut files = vec![(root.join(SHEETS).join("mod.rs"), index(styles, &migrated))];
+    let shared: Vec<(&str, Home)> = AI_ELEMENTS.iter().map(|w| (w.component, w.home)).collect();
+    let mut files = vec![(
+        root.join(SHEETS).join("mod.rs"),
+        index(styles, &migrated, &shared),
+    )];
+    for widget in &AI_ELEMENTS {
+        let mut scratch = Sources::default();
+        let rows = ai_elements::rows(root, widget.component, classifier, &mut scratch)?;
+        let emitted = emit::emit(classifier, &rows, &scratch, widget, Upstream::AiElements);
+        files.push((
+            root.join(SHEETS)
+                .join(format!("{}.rs", ai_module(widget.component))),
+            emitted.rust,
+        ));
+    }
     for style in styles {
         let mut scratch = Sources::default();
         let (rows, _) = extract(registry, &style.name, classifier, &mut scratch)?;
         for widget in WIDGETS.iter().filter(|w| w.checked_in) {
-            let emitted = emit::emit(classifier, &rows, &scratch, widget, &style.name);
+            let emitted = emit::emit(
+                classifier,
+                &rows,
+                &scratch,
+                widget,
+                Upstream::Shadcn { style: &style.name },
+            );
             files.push((
                 checked_in(root, &style.name, widget.component),
                 emitted.rust,
@@ -1414,6 +1443,42 @@ fn theme_radius(themes: &str) -> Option<f32> {
         .parse::<f32>()
         .ok()
         .map(|r| r * 16.0)
+}
+
+/// The widgets drawn after AI Elements' components, whose rules are the same
+/// in every style: one module each, written into every style's sheet.
+const AI_ELEMENTS: [emit::Widget; 1] = [emit::Widget {
+    component: ai_elements::FILE_TREE,
+    home: Home::Feature {
+        module: "disclosure",
+        feature: "disclosure",
+    },
+    checked_in: true,
+    variants: &[],
+    sizes: &[],
+    facts: &[],
+    parts: Some("FileTreePart"),
+    bases: &[],
+    aliases: &[],
+    relations: &[],
+    slot_aliases: &[],
+    inherited: &[],
+    absent: &[
+        (
+            "file-tree-trigger",
+            "the row is the button: its chevron is no button of its own",
+        ),
+        (
+            "file-tree-actions",
+            "eggshell's tree row has no actions yet",
+        ),
+    ],
+    copies: &[],
+}];
+
+/// The module of a widget drawn after an AI Elements component.
+fn ai_module(component: &str) -> String {
+    format!("ai_{}", component.replace('-', "_"))
 }
 
 /// `cn-*` rules that only a theme setting other than the default applies:
@@ -1693,7 +1758,13 @@ pub fn run(plan: &Plan) -> Result<()> {
         let sheets = root.join(&plan.out).join("sheets").join(style);
         fs::create_dir_all(&sheets)?;
         for widget in &WIDGETS {
-            let emitted = emit::emit(&classifier, &rows, &scratch, widget, style);
+            let emitted = emit::emit(
+                &classifier,
+                &rows,
+                &scratch,
+                widget,
+                Upstream::Shadcn { style },
+            );
             let file = format!("{}.rs", widget.component.replace('-', "_"));
             fs::write(sheets.join(&file), &emitted.rust)?;
             sheet_section(&mut report, style, widget, &file, &emitted);
@@ -1983,6 +2054,24 @@ mod tests {
                     },
                 ),
             ],
+            &[(
+                "file-tree",
+                Home::Feature {
+                    module: "disclosure",
+                    feature: "disclosure",
+                },
+            )],
+        );
+        assert!(
+            index.contains("\n#[cfg(feature = \"disclosure\")] mod ai_file_tree;"),
+            "an AI Elements widget's module is declared once, whatever the style"
+        );
+        let shared = index.find("let shared").expect("the shared table");
+        assert!(
+            index[shared..].contains(
+                "#[cfg(feature = \"disclosure\")] (ai_file_tree::light, ai_file_tree::dark),"
+            ),
+            "and written in every style"
         );
         assert!(index.contains(
             "\n#[cfg(all(feature = \"style-vega\", feature = \"command\"))] mod vega_combobox;"
@@ -2025,7 +2114,7 @@ mod tests {
 
     #[test]
     fn each_style_is_a_variant_behind_its_feature_and_none_is_a_compile_error() {
-        let index = index(&[style("vega", "Vega"), style("lyra", "Lyra")], &[]);
+        let index = index(&[style("vega", "Vega"), style("lyra", "Lyra")], &[], &[]);
         assert!(index.contains(
             "#[cfg(not(any(feature = \"style-vega\", feature = \"style-lyra\")))]\ncompile_error!("
         ));

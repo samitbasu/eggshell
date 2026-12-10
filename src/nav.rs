@@ -80,7 +80,7 @@ impl Move {
                 (Key::ArrowUp, Self::Line(Step::Previous)),
                 (Key::ArrowLeft, Self::Line(Step::Previous)),
             ],
-            Nav::None | Nav::Menu | Nav::Submenu | Nav::Listbox | Nav::Column => &[
+            Nav::None | Nav::Menu | Nav::Submenu | Nav::Listbox | Nav::Column | Nav::Tree => &[
                 (Key::ArrowDown, Self::Line(Step::Next)),
                 (Key::ArrowUp, Self::Line(Step::Previous)),
             ],
@@ -330,7 +330,7 @@ pub(crate) fn navigate(ctx: &Context, kept: &Handle, menus: &[Menu]) -> Vec<Id> 
     let mut dismiss = Vec::new();
     match menu.nav {
         Nav::None => {}
-        Nav::Menu | Nav::Submenu | Nav::Grid | Nav::Row | Nav::Radio | Nav::Column => {
+        Nav::Menu | Nav::Submenu | Nav::Grid | Nav::Row | Nav::Radio | Nav::Column | Nav::Tree => {
             if menu.nav == Nav::Submenu
                 && ctx.input_mut(|input| input.consume_key(Modifiers::NONE, Key::ArrowLeft))
             {

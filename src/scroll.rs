@@ -475,6 +475,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
                 member: Member::ByRole,
                 current: None,
                 url: None,
+                tree: None,
             },
         };
         b.scroll_with(&slot, classes, options, body)
@@ -969,6 +970,8 @@ pub(crate) struct Description {
     pub(crate) current: Option<crate::Current>,
     /// Where the node links to, when it is a link.
     pub(crate) url: Option<String>,
+    /// Where the node is in a tree, when it is a tree's row.
+    pub(crate) tree: Option<crate::roving::TreeLink>,
 }
 
 /// How a node comes to be an item of the group it is in.

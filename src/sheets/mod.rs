@@ -407,6 +407,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-rhea")] mod rhea_progress;
 #[cfg(feature = "style-rhea")] mod rhea_tabs;
 #[cfg(feature = "style-rhea")] mod rhea_resizable;
+#[cfg(feature = "disclosure")] mod ai_file_tree;
 
 /// Writes the rules of `style` for `theme` into `sheet`. Their colours are
 /// the style's core tokens, which the sheet is resolved with.
@@ -709,7 +710,10 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (rhea_resizable::light, rhea_resizable::dark),
         ],
     };
-    for (light, dark) in halves {
+    let shared: &[(Half, Half)] = &[
+        #[cfg(feature = "disclosure")] (ai_file_tree::light, ai_file_tree::dark),
+    ];
+    for (light, dark) in halves.iter().chain(shared) {
         match theme {
             Theme::Light => light(sheet),
             Theme::Dark => dark(sheet),

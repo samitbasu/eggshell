@@ -296,24 +296,6 @@ fn the_disclosure_button_keeps_its_name_and_says_whether_it_is_open() {
 }
 
 #[test]
-fn the_disclosure_button_snaps() {
-    let mut harness = harness();
-    harness
-        .get_by_role_and_label(AccessRole::Button, "src")
-        .click();
-    harness.step();
-    harness.step();
-    let rect = rect_of(&harness, r#"/"fold""#);
-    let turns: Vec<_> = support::textured(&harness)
-        .into_iter()
-        .filter(|mesh| rect.contains(mesh.calc_bounds().center()))
-        .map(support::turn)
-        .collect();
-    assert_eq!(turns.len(), 1, "precondition: the button draws one chevron");
-    assert_eq!(turns[0].round(), 90.0, "it turned all the way at once");
-}
-
-#[test]
 fn an_unnamed_disclosure_button_is_reported() {
     struct Rig {
         layout: eggshell_ui::LayoutState,
@@ -433,4 +415,54 @@ fn a_sections_chevron_is_where_the_generated_sheet_puts_it() {
         "{header:?} {chevron:?}"
     );
     assert_eq!(chevron.top(), title.top(), "{title:?} {chevron:?}");
+}
+
+/// The turn of the disclosure button's chevron, in degrees clockwise from
+/// pointing right, read off the icon's quad.
+fn fold_degrees(d: &eggshell_ui::testing::Driver<App>) -> f32 {
+    let at = d.rect(Target::suffix(r#"/"fold"/<glyph>"#));
+    let icons: Vec<_> = support::textured(d)
+        .into_iter()
+        .filter(|mesh| at.contains(mesh.calc_bounds().center()))
+        .collect();
+    assert_eq!(icons.len(), 1, "the button draws one chevron");
+    support::turn(icons[0]).round() % 360.0
+}
+
+#[test]
+fn the_disclosure_buttons_chevron_turns_over_150_ms() {
+    let mut d = support::driver(
+        vec2(400.0, 400.0),
+        common::base_text(egui::Theme::Light),
+        App::default(),
+        view,
+    )
+    .step(core::time::Duration::from_millis(10))
+    .settle_within(core::time::Duration::from_millis(30))
+    .build();
+    d.frames(4);
+    assert_eq!(fold_degrees(&d), 0.0, "closed, it points right");
+    d.click(Target::suffix(r#"/"fold""#));
+    let mut opening = vec![fold_degrees(&d)];
+    for _ in 0..30 {
+        d.frames(1);
+        opening.push(fold_degrees(&d));
+    }
+    assert!(
+        opening.windows(2).all(|pair| pair[0] <= pair[1]),
+        "it only turns down: {opening:?}"
+    );
+    assert!(
+        opening
+            .iter()
+            .filter(|&&turn| 5.0 < turn && turn < 85.0)
+            .count()
+            >= 5,
+        "it is part-way for several frames: {opening:?}"
+    );
+    assert_eq!(opening[20], 90.0, "and rests within 150 ms: {opening:?}");
+    d.set_motion(Animation::Reduced);
+    d.ctx().global_style_mut(|style| style.animation_time = 0.0);
+    d.click(Target::suffix(r#"/"fold""#)).frames(2);
+    assert_eq!(fold_degrees(&d), 0.0, "under reduced motion it snaps back");
 }

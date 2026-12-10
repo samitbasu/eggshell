@@ -49,6 +49,7 @@ pub(crate) fn holds_members(role: Role) -> bool {
             | Role::Complementary
             | Role::Search
             | Role::Figure
+            | Role::Tree
     )
 }
 
