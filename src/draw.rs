@@ -65,10 +65,19 @@ impl PixelGrid {
         (value * self.pixels_per_point).round() / self.pixels_per_point
     }
 
+    /// A box edge on the grid. Ties go up by a margin wider than `f32` noise,
+    /// so that two edges a whole number of pixels apart in exact arithmetic
+    /// (a splitter's line and the grip centred on it, at 1.5x) stay that far
+    /// apart when one of them falls on a half pixel.
+    fn edge(self, value: f32) -> f32 {
+        const TIE: f32 = 1.0 / 4096.0;
+        (value * self.pixels_per_point + TIE).round() / self.pixels_per_point
+    }
+
     pub(crate) fn rect(self, rect: Rect) -> Rect {
         Rect::from_min_max(
-            pos2(self.coord(rect.min.x), self.coord(rect.min.y)),
-            pos2(self.coord(rect.max.x), self.coord(rect.max.y)),
+            pos2(self.edge(rect.min.x), self.edge(rect.min.y)),
+            pos2(self.edge(rect.max.x), self.edge(rect.max.y)),
         )
     }
 
@@ -710,6 +719,8 @@ struct Shared<A> {
 /// of the viewport it draws in.
 struct Pass {
     subtrees: Vec<(Id, Box<[Id]>)>,
+    /// The children painted out of layout order, children before parents.
+    reorders: Vec<crate::tab_order::Reorder>,
     animation: LayoutAnimation,
     /// The boxes the pointer is on or pressing, from the last pass.
     hot: Vec<Hot>,
@@ -1247,11 +1258,33 @@ impl<A> Walk<'_, A> {
             .node(index)
             .and_then(PlacedNode::id)
             .map(|id| (id, focus::registered(self.ui.ctx(), layer)));
+        let reorders = self.pass.reorders.len();
         visit(self);
         if let Some((id, from)) = before {
-            let widgets = focus::focusable_since(self.ui.ctx(), layer, from);
+            let reorders = self.pass.reorders.get(reorders..).unwrap_or_default();
+            let widgets = focus::focusable_since(self.ui.ctx(), layer, from, reorders);
             self.pass.subtrees.push((id, widgets));
         }
+    }
+
+    /// Visits the children of the node at `index` in paint order, noting
+    /// where that is not layout order how many widgets each registered.
+    fn visit_children(&mut self, index: usize, mut visit: impl FnMut(&mut Self, usize)) {
+        let children = self.nodes.in_paint_order(index);
+        if children.is_sorted() {
+            for child in children {
+                visit(self, child);
+            }
+            return;
+        }
+        let ctx = self.ui.ctx().clone();
+        let layer = self.ui.layer_id();
+        let mut reorder = crate::tab_order::Reorder::new(layer, focus::registered(&ctx, layer));
+        for child in children {
+            visit(self, child);
+            reorder.push(child, focus::registered(&ctx, layer));
+        }
+        self.pass.reorders.push(reorder);
     }
 
     /// Registers the widgets of a culled subtree at their real rects, painting
@@ -1305,9 +1338,7 @@ impl<A> Walk<'_, A> {
             {
                 walk.read_culled_title(index, title, members);
             }
-            for child in nodes.in_paint_order(index) {
-                walk.register_culled(child, members);
-            }
+            walk.visit_children(index, |walk, child| walk.register_culled(child, members));
             walk.name_its_control(index, node);
         });
     }
@@ -1585,9 +1616,7 @@ impl<A> Walk<'_, A> {
         if let Some(scroll) = node.as_scroll() {
             self.scroll_content(index, scroll, &boxes, inherited);
         } else {
-            for child in nodes.in_paint_order(index) {
-                self.visit(child, inherited);
-            }
+            self.visit_children(index, |walk, child| walk.visit(child, inherited));
             if shown {
                 self.paint_dividers(node, index, inherited);
             }
@@ -2620,6 +2649,7 @@ impl<A> Painting<A> {
         }
         let mut pass = Pass {
             subtrees: Vec::new(),
+            reorders: Vec::new(),
             animation,
             hot: hot_boxes(&ctx, nodes, &shared.box_ids),
             highlighted: nav::highlighted(kept),
@@ -2725,6 +2755,7 @@ impl<A> Painting<A> {
         scroll_keys::follow_focus(&ctx, kept, &pass.subtrees);
         overlay_input::Typing::note(&ctx, kept, &pass.subtrees);
         focus::store(&ctx, kept, pass.subtrees);
+        crate::tab_order::store(&ctx, pass.reorders);
         window::note_focus(&ctx, kept, (pop_outs, roots), here);
         pass.animation.finish();
         for shown in embedded {

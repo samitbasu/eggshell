@@ -551,7 +551,7 @@ pub mod prim::slider {
 v1 set: `button`, `checkbox`, `switch`, `slider`, `text_field`, `number_field`, `numeric`, `progress`, `select` (wraps egui's `ComboBox`, which keeps its popup state inside the leaf), `segmented`, `splitter`.
 
 - **`numeric`** displays a live value without moving layout: `measure` uses a template (`"+#,###.# rpm"`, `#` = widest digit), draw uses the current value, right-aligned in the reserved width. Formatting, units and out-of-range handling are the application's.
-- **`splitter`** is a drag-sensing leaf with a wide hit area and a 1 pt painted line. Its position is application state. See the companion `splitter-test` project.
+- **`splitter`** is a drag-sensing leaf with a 1 pt painted line; its 7 pt hit area takes only the line's room in layout and is stacked (`z`) over the panes on both sides, as shadcn's absolutely placed `after:` (#648). Deliberate deviation: its grip is opaque, `border` composited over `background`, where shadcn's `bg-border` is translucent in dark; egui paints in one pass, so a translucent grip would show the line under it as a stripe. Its position is application state. See the companion `splitter-test` project.
 
 Rules:
 - **Fill the given rect.** egui's self-sizing widgets are told the rect's size inside the leaf's `Ui`: `ui.spacing_mut().slider_width = …`, `TextEdit::desired_width(…)`, `ProgressBar::desired_width(…)`. The changes are local to the child `Ui`.
@@ -792,6 +792,7 @@ Recommended defaults:
 - Order nodes so that views that change state draw before views that display it.
 - The canvas (CAD viewport) is an ordinary interactive leaf (`absolute inset(0)` or `flex_1`, `sense_click_drag`). Its draw reads `ui.node_response()`, does its own sub-hit-testing with derived IDs, and paints with the painter or a wgpu callback.
 - Hit testing follows layer order, then paint order within a layer (pre-order + `z`), so later siblings win.
+- Tab follows layout order (pre-order), whatever the `z`, as Tab follows the DOM in a browser. egui's Tab follows registration, which is paint order, so the draw notes the children it paints out of layout order and `tab_order` moves a Tab whose neighbour differs between the two orders (#648).
 
 ## 15. Open questions
 

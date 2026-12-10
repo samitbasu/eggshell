@@ -215,7 +215,7 @@ impl Tw {
 macro_rules! node_table {
     ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
         methods {
-    /// Sibling paint and hit order; never affects layout.
+    /// Sibling paint and hit order; never affects layout or Tab order.
     pub fn z(mut self, z: i16) -> Self as Z([i16]) {
         self.z = Some(z);
         self

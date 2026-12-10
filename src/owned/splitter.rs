@@ -29,8 +29,9 @@ use crate::{Builder, NodeUi as _, tw};
 /// `data-[focus-visible=true]` while the area has keyboard focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Part {
-    /// TODO(prose): the hit area, which takes the pointer and focus and
-    /// draws the focus ring: shadcn's `after:` of the handle, wider.
+    /// TODO(prose): the hit area, which takes the pointer and focus:
+    /// shadcn's `after:` of the handle. It takes only the line's room in the
+    /// layout and reaches over the panes on both sides, above them.
     Area,
     /// TODO(prose): what fills the hit area, a faint band while hot.
     Band,
@@ -61,21 +62,34 @@ const DRAGGING: (&str, &str) = ("dragging", "true");
 /// The attribute every part of a splitter with keyboard focus carries.
 const FOCUS_VISIBLE: (&str, &str) = ("focus-visible", "true");
 
+/// The hit area's points on each side of the line: with the 1 pt line it is
+/// 7 points across, an odd number, so the line is centred on whole pixels.
+const OVERHANG: f32 = 3.0;
+
 /// Writes the splitter's recorded exceptions: its hit area, shadcn's
-/// `after:` of the handle, is a node of its own around the line, 6 points
-/// across, with a band that centres the line. shadcn turns the grip of a
-/// splitter between stacked panes with `rotate-90`; here it swaps its width
-/// and height, `h-1 w-6` for the generated `h-6 w-1`.
+/// absolutely placed `after:` of the handle, is a node of its own around the
+/// line whose negative margins give back all but the line's room, so the
+/// panes meet the line, and which is stacked over them; its band centres the
+/// line. shadcn turns the grip of a splitter between stacked panes with
+/// `rotate-90`; here it swaps its width and height, `h-1 w-6` for the
+/// generated `h-6 w-1`.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    const ACROSS: f32 = 6.0;
+    use crate::rule::k;
+    // Opaque, unlike shadcn's translucent `bg-border`: egui paints in one
+    // pass, so a translucent grip lets the line under it show through as a
+    // stripe. Composited over the background, it looks as shadcn's does
+    // there; a theme whose border is opaque is unchanged.
+    let grip = k::border.faded_over(1.0, k::background);
+    let across = 2.0 * OVERHANG + 1.0;
     let vertical = When::always().attr("orientation", "vertical");
     let horizontal = When::always().attr("orientation", "horizontal");
     sheet
-        .rule(Part::Area, |t| t.flex().shrink_0().self_stretch())
-        .rule_when(Part::Area, vertical, |t| t.w_px(ACROSS))
-        .rule_when(Part::Area, horizontal, |t| t.h_px(ACROSS))
+        .rule(Part::Area, |t| t.flex().shrink_0().self_stretch().z(1))
+        .rule_when(Part::Area, vertical, |t| t.w_px(across).mx_px(-OVERHANG))
+        .rule_when(Part::Area, horizontal, |t| t.h_px(across).my_px(-OVERHANG))
         .rule(Part::Band, |t| t.flex().flex_1().justify_center())
         .rule_when(Part::Band, horizontal, |t| t.flex_col())
+        .rule(Part::HandleIcon, |t| t.bg(grip))
         .rule_when(Part::HandleIcon, horizontal, |t| t.w(6.0).h(1.0));
 }
 
@@ -243,6 +257,36 @@ impl Travel {
 struct Press {
     pointer: f32,
     size: f32,
+}
+
+/// The grip's size across the line, in points: the line's, with a whole
+/// number of physical pixels on each side, as near the declared size as
+/// that allows. Snapped to pixels, its edges are then the line's moved by
+/// whole pixels, so the two share one centre wherever the line falls.
+/// shadcn's 4 pt grip on its 1 pt line cannot be centred on whole pixels at
+/// 1x; there it is drawn 5 pixels across.
+fn centred_across<A>(
+    b: &Builder<'_, '_, A>,
+    (line, grip): (&crate::Tw, &crate::Tw),
+    axis: Axis,
+) -> f32 {
+    let spacing = b.style().tokens.spacing;
+    let across = |classes: &crate::Tw| {
+        let size = classes.style_at(spacing).size;
+        let side = match axis {
+            Axis::X => size.width,
+            Axis::Y => size.height,
+        };
+        crate::builder::length_px(side.into_raw())
+    };
+    centred_on(across(grip), across(line), b.ctx().pixels_per_point())
+}
+
+/// `across` points, made `line` points with a whole number of pixels on
+/// each side.
+pub(crate) fn centred_on(across: f32, line: f32, pixels_per_point: f32) -> f32 {
+    let side = ((across - line) / 2.0 * pixels_per_point).round().max(0.0);
+    line + 2.0 * side / pixels_per_point
 }
 
 /// The arrow keys' steps, in points.
@@ -467,7 +511,18 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let band = b.part(Part::Band, &keys, tw());
         let line = b.part(Part::Handle, &keys, tw());
         let grip = match grip {
-            Grip::Shown => Some(b.part(Part::HandleIcon, &keys, tw())),
+            Grip::Shown => {
+                let declared = (
+                    b.resolved_part(Part::Handle, &keys),
+                    b.resolved_part(Part::HandleIcon, &keys),
+                );
+                let across = centred_across(&b, (&declared.0, &declared.1), travel.axis);
+                let grip = b.part(Part::HandleIcon, &keys, tw());
+                Some(grip.merge(match travel.axis {
+                    Axis::X => tw().w_px(across),
+                    Axis::Y => tw().h_px(across),
+                }))
+            }
             Grip::None => None,
         };
         let set = Rc::new(set);
@@ -628,5 +683,22 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     /// built in.
     pub fn splitter<K: crate::Key>(&mut self, key: K) -> Start<'_, 'f, A> {
         Start::new(self.reborrow(), key)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::centred_on;
+
+    #[test]
+    fn the_grip_is_the_line_and_whole_pixels_each_side() {
+        assert_eq!(centred_on(4.0, 1.0, 1.0), 5.0, "1 px line, 2 px a side");
+        assert_eq!(centred_on(4.0, 1.0, 2.0), 4.0, "2 px line, 3 px a side");
+        let at_one_and_a_half = centred_on(4.0, 1.0, 1.5) * 1.5;
+        assert!(
+            (at_one_and_a_half - 5.5).abs() < 1e-4,
+            "1.5 px line, 2 px a side"
+        );
+        assert_eq!(centred_on(3.0, 1.0, 1.0), 3.0);
     }
 }
