@@ -434,6 +434,7 @@ mod text;
 mod text_rows;
 mod text_select;
 mod tiling;
+mod touch_cancel;
 mod touch_path;
 mod transition;
 mod trigger_group;
