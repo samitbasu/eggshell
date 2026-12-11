@@ -1325,8 +1325,8 @@ mod style_select {
             "the list {list:?} stays inside the window"
         );
         assert!(
-            list.bottom() <= trigger.top(),
-            "near the window's bottom the list opens upward: {list:?} over {trigger:?}"
+            list.contains(trigger.center()),
+            "the list opens over its trigger: {list:?} over {trigger:?}"
         );
 
         d.press(Key::ArrowDown).frames(4);

@@ -1460,13 +1460,30 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         prim: Prim,
     ) -> NodeHandle<'_, 'f, A> {
         let slot = self.slot(&key);
-        let path = self.identify(&slot);
+        self.identified_leaf_with(&slot, tw, kind, prim)
+    }
+
+    #[track_caller]
+    fn identified_leaf_with(
+        &mut self,
+        slot: &Slot,
+        tw: Tw,
+        kind: NodeKind,
+        prim: Prim,
+    ) -> NodeHandle<'_, 'f, A> {
+        let path = self.identify(slot);
         let parts = Parts {
             id: Some(slot.id),
             ..Parts::anonymous(kind, path).with_prim(prim)
         };
         let node = self.leaf_node(tw, parts);
         self.handle(node, slot.id)
+    }
+
+    /// Text in `slot`, laid out and styled as [`text`](Self::text) is.
+    #[track_caller]
+    pub(crate) fn text_in(&mut self, slot: &Slot, tw: Tw, text: impl Into<String>) {
+        self.identified_leaf_with(slot, tw, NodeKind::Text, Prim::Text(text.into()));
     }
 
     /// An identified icon, measured and painted by the library.

@@ -1035,6 +1035,7 @@ impl<'f, A> Built<'f, A> {
                     anchor: anchor_decl,
                     placement,
                     match_width,
+                    aligned,
                 } => {
                     let (anchor, anchored, lookup) =
                         resolve_anchor(anchor_decl, area, &nodes, &by_id, &roots, || {
@@ -1095,64 +1096,143 @@ impl<'f, A> Built<'f, A> {
                             );
                         }
                     }
-                    let mut style = st.tree.style(node).clone();
-                    style.min_size.width = match match_width {
-                        MatchWidth::Anchor => LengthPercentageAuto::length(anchor.width()),
-                        MatchWidth::Content => LengthPercentageAuto::auto(),
-                    };
-                    st.tree.set_style(node, style.clone());
-                    let loose = Size {
-                        width: AvailableSpace::MaxContent,
-                        height: AvailableSpace::MaxContent,
-                    };
-                    solve(ctx, &frame.measures, &mut st.tree, node, loose);
-                    let natural = laid_size(&st.tree, node);
                     let window = match home {
                         Home::Page => ctx.content_rect(),
                         Home::Window(_) => area,
                     };
-                    let mut spot = place(anchor, natural, &placement, window);
-                    let room = Size {
-                        width: (natural.x > spot.available.x).then_some(spot.available.x),
-                        height: (natural.y > spot.available.y).then_some(spot.available.y),
+                    let loose = Size {
+                        width: AvailableSpace::MaxContent,
+                        height: AvailableSpace::MaxContent,
                     };
-                    if room.width.is_some() || room.height.is_some() {
+                    let value = aligned.and_then(|aligned| {
+                        let value = by_id.get(&aligned.value)?;
+                        Some((aligned, nodes.node(*value)?.rect()))
+                    });
+                    let laid_over = value.and_then(|(aligned, value)| {
+                        let kept = stack.get_mut(overlay.id).and_then(|open| open.aligned);
+                        let mut style = st.tree.style(node).clone();
+                        style.min_size.width = LengthPercentageAuto::auto();
+                        let rect = match kept {
+                            Some(kept) => crate::overlay::keep_inside(
+                                kept.translate(anchor.min.to_vec2()),
+                                placement.area(window),
+                            ),
+                            None => {
+                                st.tree.set_style(node, style.clone());
+                                solve(ctx, &frame.measures, &mut st.tree, node, loose);
+                                let natural = laid_size(&st.tree, node);
+                                let laid = measure_item(&st.tree, node, natural, aligned)?;
+                                let spot = crate::overlay::align_item(
+                                    anchor,
+                                    value,
+                                    &laid,
+                                    placement.area(window),
+                                );
+                                if let Some(open) = stack.get_mut(overlay.id) {
+                                    open.aligned = Some(spot.rect.translate(-anchor.min.to_vec2()));
+                                    open.fit = if spot.rect.height() < natural.y {
+                                        crate::overlay::Fit::Short {
+                                            natural,
+                                            height: spot.rect.height(),
+                                            scrolled: spot.scrolled,
+                                        }
+                                    } else {
+                                        crate::overlay::Fit::Fits
+                                    };
+                                }
+                                spot.rect
+                            }
+                        };
                         style.size = Size {
-                            width: room.width.map_or(Dimension::auto(), Dimension::length),
-                            height: room.height.map_or(Dimension::auto(), Dimension::length),
+                            width: Dimension::length(rect.width()),
+                            height: Dimension::length(rect.height()),
                         };
                         st.tree.set_style(node, style);
-                        let definite = |room: Option<f32>| {
-                            room.map_or(AvailableSpace::MaxContent, AvailableSpace::Definite)
-                        };
                         solve(
                             ctx,
                             &frame.measures,
                             &mut st.tree,
                             node,
                             Size {
-                                width: definite(room.width),
-                                height: definite(room.height),
+                                width: AvailableSpace::Definite(rect.width()),
+                                height: AvailableSpace::Definite(rect.height()),
                             },
                         );
-                        spot = spot.refit(anchor, laid_size(&st.tree, node), &placement, window);
-                    }
-                    if let Some(open) = stack.get_mut(overlay.id) {
-                        open.fit = match room.height {
-                            Some(_) => crate::overlay::Fit::Short { natural },
-                            None => crate::overlay::Fit::Fits,
+                        Some(rect)
+                    });
+                    if let Some(rect) = laid_over {
+                        let seen = if anchor.intersects(window) {
+                            Anchored::Attached
+                        } else {
+                            Anchored::Detached
                         };
+                        (
+                            anchor_decl,
+                            anchor,
+                            anchored.and(seen),
+                            lookup,
+                            rect,
+                            Form::Floating(crate::overlay::Side::Bottom),
+                            placement.region(window),
+                            rect.size(),
+                        )
+                    } else {
+                        let mut style = st.tree.style(node).clone();
+                        style.min_size.width = match match_width {
+                            MatchWidth::Anchor => LengthPercentageAuto::length(anchor.width()),
+                            MatchWidth::Content => LengthPercentageAuto::auto(),
+                        };
+                        st.tree.set_style(node, style.clone());
+                        solve(ctx, &frame.measures, &mut st.tree, node, loose);
+                        let natural = laid_size(&st.tree, node);
+                        let mut spot = place(anchor, natural, &placement, window);
+                        let room = Size {
+                            width: (natural.x > spot.available.x).then_some(spot.available.x),
+                            height: (natural.y > spot.available.y).then_some(spot.available.y),
+                        };
+                        if room.width.is_some() || room.height.is_some() {
+                            style.size = Size {
+                                width: room.width.map_or(Dimension::auto(), Dimension::length),
+                                height: room.height.map_or(Dimension::auto(), Dimension::length),
+                            };
+                            st.tree.set_style(node, style);
+                            let definite = |room: Option<f32>| {
+                                room.map_or(AvailableSpace::MaxContent, AvailableSpace::Definite)
+                            };
+                            solve(
+                                ctx,
+                                &frame.measures,
+                                &mut st.tree,
+                                node,
+                                Size {
+                                    width: definite(room.width),
+                                    height: definite(room.height),
+                                },
+                            );
+                            spot =
+                                spot.refit(anchor, laid_size(&st.tree, node), &placement, window);
+                        }
+                        if let Some(open) = stack.get_mut(overlay.id) {
+                            open.fit = match room.height {
+                                Some(height) => crate::overlay::Fit::Short {
+                                    natural,
+                                    height,
+                                    scrolled: 0.0,
+                                },
+                                None => crate::overlay::Fit::Fits,
+                            };
+                        }
+                        (
+                            anchor_decl,
+                            anchor,
+                            anchored.and(spot.anchored),
+                            lookup,
+                            spot.rect,
+                            Form::Floating(spot.side),
+                            placement.region(window),
+                            natural,
+                        )
                     }
-                    (
-                        anchor_decl,
-                        anchor,
-                        anchored.and(spot.anchored),
-                        lookup,
-                        spot.rect,
-                        Form::Floating(spot.side),
-                        placement.region(window),
-                        natural,
-                    )
                 }
                 Presentation::Modal(modal) => {
                     let screen = match home {
@@ -1473,6 +1553,44 @@ fn settle_below<'f, A>(
         let (scrolls, regions) = region::run(ctx, st, frame, at, region);
         settle_below(ctx, st, frame, at, scrolls, regions);
     }
+}
+
+/// What an item-aligned overlay laid out at its `natural` size under `root`
+/// measures of its item, or `None` if its item's text is not among its nodes.
+fn measure_item(
+    tree: &LayoutTree,
+    root: NodeId,
+    natural: egui::Vec2,
+    aligned: crate::overlay::ItemAligned,
+) -> Option<crate::overlay::ItemLayout> {
+    let laid = |wanted: Id| {
+        let whole = Rect::from_min_size(egui::Pos2::ZERO, natural);
+        let mut stack: Vec<_> = tree
+            .children(root)
+            .into_iter()
+            .map(|kid| (kid, whole))
+            .collect();
+        while let Some((node, parent)) = stack.pop() {
+            let layout = tree.layout(node);
+            let rect = Rect::from_min_size(
+                parent.min + vec2(layout.location.x, layout.location.y),
+                vec2(layout.size.width, layout.size.height),
+            );
+            if tree.node(node).and_then(|node| node.identity.id()) == Some(wanted) {
+                return Some((rect, parent));
+            }
+            stack.extend(tree.children(node).into_iter().map(|kid| (kid, rect)));
+        }
+        None
+    };
+    let (text, item) = laid(aligned.text)?;
+    Some(crate::overlay::ItemLayout {
+        natural,
+        item,
+        text_left: text.left(),
+        among: aligned.among,
+        cover: laid(aligned.cover).map_or(0.0, |(cover, _)| cover.bottom()),
+    })
 }
 
 fn laid_size(tree: &LayoutTree, node: NodeId) -> egui::Vec2 {

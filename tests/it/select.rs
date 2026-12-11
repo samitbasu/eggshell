@@ -5,6 +5,7 @@ use core::time::Duration;
 use eggshell_ui::prelude::*;
 
 use eggshell_ui::overlay::Modal;
+use eggshell_ui::owned::select::Position;
 use eggshell_ui::owned::{Enablement, choice::Choice};
 use eggshell_ui::testing::{After, Driver, Target};
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
@@ -31,8 +32,11 @@ const CONTINENTS: [(usize, &str); 4] = [
 
 #[derive(Default)]
 struct App {
+    position: Position,
     pick: usize,
     many: usize,
+    high: usize,
+    mid: usize,
     clicks: u32,
     dialog: bool,
     inner: usize,
@@ -75,6 +79,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         |s| {
             s.div_id("Top", tw().flex().gap(2.0), |s| {
                 s.select("pick", app.pick, continents())
+                    .position(app.position)
                     .named("Pick")
                     .classes(tw().w_px(160.0))
                     .on_change(|app: &mut App, value| {
@@ -83,15 +88,31 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     });
                 s.button("other", "Other")
                     .on_click(|app: &mut App| app.clicks += 1);
+                s.select(
+                    "high",
+                    app.high,
+                    (0..50).map(|n| (n, format!("Option {n}"))),
+                )
+                .position(app.position)
+                .named("High")
+                .classes(tw().w_px(120.0))
+                .on_change(|app: &mut App, value| app.high = value);
             });
             s.button("dialog", "Dialog")
                 .on_click(|app: &mut App| app.dialog = true);
+            s.div(tw().h_px(110.0), |_| {});
+            s.select("mid", app.mid, continents())
+                .position(app.position)
+                .named("Mid")
+                .classes(tw().w_px(160.0))
+                .on_change(|app: &mut App, value| app.mid = value);
             s.div(tw().grow(), |_| {});
             s.select(
                 "many",
                 app.many,
                 (0..50).map(|n| (n, format!("Option {n}"))),
             )
+            .position(app.position)
             .named("Many")
             .classes(tw().w_px(160.0))
             .on_change(|app: &mut App, value| app.many = value);
@@ -125,7 +146,15 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let mut d = support::driver(SCREEN, base_text(), App::default(), view).build();
+    harness_at(Position::ItemAligned)
+}
+
+fn harness_at(position: Position) -> Driver<App> {
+    let app = App {
+        position,
+        ..App::default()
+    };
+    let mut d = support::driver(SCREEN, base_text(), app, view).build();
     d.frames(4);
     d
 }
@@ -149,7 +178,7 @@ fn tall_row(index: usize) -> String {
 }
 
 fn tab_to(d: &mut Driver<App>, path: &str) {
-    for _ in 0..8 {
+    for _ in 0..12 {
         if focused_path(d).as_deref() == Some(path) {
             return;
         }
@@ -328,7 +357,7 @@ fn the_press_that_closes_the_list_is_swallowed() {
 
 #[test]
 fn the_list_is_as_wide_as_its_options_and_is_no_scroll_container_when_it_fits() {
-    let mut d = harness();
+    let mut d = harness_at(Position::Popper);
     d.click(Target::suffix(PICK)).frames(5);
     assert!(
         !has(&d, &format!("{LIST}/Box/Rows")),
@@ -344,7 +373,7 @@ mod tall {
     use super::*;
 
     fn opened() -> Driver<App> {
-        let mut d = harness();
+        let mut d = harness_at(Position::Popper);
         d.click(Target::suffix(MANY)).frames(5);
         d
     }
@@ -410,6 +439,233 @@ mod tall {
         d.frames(5);
         d.click(Target::suffix(MANY)).frames(5);
         assert!(visible(&d, 45));
+    }
+}
+
+/// The list laid over its trigger, as Radix's `position="item-aligned"`:
+/// shadcn's geometry, measured in Chrome, with eggshell's own insets.
+mod item_aligned {
+    use super::*;
+
+    const MID: &str = r#"/"Page"/"mid""#;
+    const MID_LIST: &str = r#"/"Page"/("mid", List)"#;
+    const HIGH: &str = r#"/"Page"/"Top"/"high""#;
+    const HIGH_LIST: &str = r#"/"Page"/"Top"/("high", List)"#;
+
+    /// The rect of the one node whose path is under `under` and ends in `end`.
+    fn ending(d: &Driver<App>, under: &str, end: &str) -> Option<egui::Rect> {
+        let found: Vec<_> = support::nodes(d)
+            .into_iter()
+            .filter(|(path, _)| path.contains(under) && path.ends_with(end))
+            .collect();
+        assert!(found.len() <= 1, "one {end} under {under}: {found:?}");
+        found.first().map(|(_, rect)| *rect)
+    }
+
+    fn value(d: &Driver<App>, trigger: &str) -> egui::Rect {
+        ending(d, trigger, "select-value").expect("the trigger's value")
+    }
+
+    fn aligned_text(d: &Driver<App>, list: &str) -> egui::Rect {
+        ending(d, list, "select-item-text").expect("the aligned item's text")
+    }
+
+    fn up(d: &Driver<App>, list: &str) -> Option<egui::Rect> {
+        ending(d, list, "select-scroll-up-button")
+    }
+
+    fn down(d: &Driver<App>, list: &str) -> Option<egui::Rect> {
+        ending(d, list, "select-scroll-down-button")
+    }
+
+    #[track_caller]
+    fn close(a: f32, b: f32, what: &str) {
+        assert!((a - b).abs() < 0.5, "{what}: {a} against {b}");
+    }
+
+    #[test]
+    fn the_chosen_label_opens_over_the_trigger_value() {
+        let mut d = harness();
+        d.app_mut().mid = 2;
+        d.frames(4);
+        let trigger = d.rect(Target::suffix(MID));
+        let shown = value(&d, MID);
+        d.click(Target::suffix(MID)).frames(5);
+        assert!(has(&d, MID_LIST), "precondition: open");
+        let text = aligned_text(&d, MID_LIST);
+        close(
+            text.left(),
+            shown.left(),
+            "the label's left edge on the value's",
+        );
+        close(text.center().y, shown.center().y, "and level with it");
+        let list = d.rect(Target::suffix(MID_LIST));
+        let row = d.rect(Target::suffix(&row(MID_LIST, 2)));
+        close(
+            row.center().y,
+            trigger.center().y,
+            "the item's middle on the trigger's",
+        );
+        close(
+            list.left(),
+            trigger.left() + (shown.left() - trigger.left()) - (text.left() - list.left()),
+            "the list shifted by the difference of the insets",
+        );
+        close(
+            list.right(),
+            trigger.right(),
+            "and as wide as the rest of the trigger",
+        );
+        assert_eq!(
+            highlighted(&d, MID_LIST, 4),
+            [2],
+            "the chosen option is highlighted"
+        );
+    }
+
+    #[test]
+    fn with_nothing_chosen_the_first_enabled_option_takes_the_place() {
+        let mut d = harness();
+        d.app_mut().mid = 9;
+        d.frames(4);
+        let shown = value(&d, MID);
+        d.click(Target::suffix(MID)).frames(5);
+        let row = d.rect(Target::suffix(&row(MID_LIST, 0)));
+        assert!(
+            row.contains_rect(aligned_text(&d, MID_LIST)),
+            "the first option's text"
+        );
+        close(
+            aligned_text(&d, MID_LIST).center().y,
+            shown.center().y,
+            "over the value",
+        );
+    }
+
+    #[test]
+    fn a_disabled_chosen_option_is_aligned_and_the_first_enabled_is_highlighted() {
+        let mut d = harness();
+        d.app_mut().mid = 1;
+        d.frames(4);
+        let shown = value(&d, MID);
+        d.click(Target::suffix(MID)).frames(5);
+        let row = d.rect(Target::suffix(&row(MID_LIST, 1)));
+        assert!(
+            row.contains_rect(aligned_text(&d, MID_LIST)),
+            "the disabled option's text"
+        );
+        close(row.center().y, shown.center().y, "over the value");
+        assert_eq!(highlighted(&d, MID_LIST, 4), [0]);
+    }
+
+    #[test]
+    fn near_the_bottom_the_list_keeps_five_rows_inside_the_margin() {
+        let mut d = harness();
+        d.click(Target::suffix(MANY)).frames(5);
+        let list = d.rect(Target::suffix(MANY_LIST));
+        let row = d.rect(Target::suffix(&tall_row(0)));
+        close(
+            list.bottom(),
+            SCREEN.y - 10.0,
+            "pinned 10 points above the window's bottom",
+        );
+        close(list.height(), 5.0 * row.height(), "five rows tall");
+        let trigger = d.rect(Target::suffix(MANY));
+        assert!(
+            row.center().y < trigger.center().y,
+            "the item moved up off the trigger"
+        );
+        assert!(up(&d, MANY_LIST).is_none(), "nothing above to scroll to");
+        let down = down(&d, MANY_LIST).expect("a down button");
+        close(down.bottom(), list.bottom(), "at the list's bottom");
+    }
+
+    #[test]
+    fn a_long_list_opens_scrolled_with_the_chosen_row_over_the_trigger() {
+        let mut d = harness();
+        d.app_mut().many = 45;
+        d.frames(4);
+        d.click(Target::suffix(MANY)).frames(5);
+        let trigger = d.rect(Target::suffix(MANY));
+        let row = d.rect(Target::suffix(&tall_row(45)));
+        close(
+            row.center().y,
+            trigger.center().y,
+            "the chosen row's middle on the trigger's",
+        );
+        let list = d.rect(Target::suffix(MANY_LIST));
+        close(list.top(), 10.0, "the list reaches the top margin");
+        let up = up(&d, MANY_LIST).expect("an up button over the scrolled-past rows");
+        assert!(up.bottom() <= row.top(), "the row is clear of it");
+    }
+
+    #[test]
+    fn near_the_top_a_long_list_opens_scrolled_with_the_row_under_the_up_button() {
+        let mut d = harness();
+        d.app_mut().high = 2;
+        d.frames(4);
+        d.click(Target::suffix(HIGH)).frames(5);
+        let list = d.rect(Target::suffix(HIGH_LIST));
+        close(list.top(), 10.0, "pinned 10 points below the window's top");
+        let up = up(&d, HIGH_LIST).expect("an up button");
+        close(up.top(), list.top(), "at the list's top");
+        let row = d.rect(Target::suffix(&format!(
+            "{HIGH_LIST}/Box/Rows/Group/Option(2)"
+        )));
+        close(
+            row.top(),
+            up.bottom(),
+            "the chosen row just under the up button",
+        );
+        assert!(down(&d, HIGH_LIST).is_some(), "and more below");
+    }
+
+    #[test]
+    fn resting_on_a_scroll_button_scrolls_the_list_a_row_at_a_time() {
+        let mut d = harness();
+        d.click(Target::suffix(MANY)).frames(5);
+        let first = d.rect(Target::suffix(&tall_row(0)));
+        let button = down(&d, MANY_LIST).expect("precondition: a down button");
+        d.hover(button.center()).frames(3);
+        let moved = d.rect(Target::suffix(&tall_row(0)));
+        assert!(
+            moved.top() < first.top(),
+            "scrolled down: {first:?} to {moved:?}"
+        );
+        let rows = (first.top() - moved.top()) / first.height();
+        close(rows, rows.round(), "by whole rows");
+        assert!(up(&d, MANY_LIST).is_some(), "and now it can scroll back up");
+    }
+
+    #[test]
+    fn a_popper_list_gets_the_scroll_buttons_too() {
+        let mut d = harness_at(Position::Popper);
+        d.click(Target::suffix(MANY)).frames(5);
+        assert!(up(&d, MANY_LIST).is_none());
+        assert!(down(&d, MANY_LIST).is_some());
+    }
+
+    #[test]
+    fn a_list_with_no_enabled_option_opens_below_the_trigger() {
+        fn none_enabled(b: &mut Builder<'_, '_, App>, app: &App) {
+            b.div(tw().p(8.0), |s| {
+                let off = (0..3).map(|n| {
+                    Choice::new(n, format!("Option {n}")).enablement(Enablement::Disabled)
+                });
+                s.select("pick", app.pick, off)
+                    .named("Pick")
+                    .on_change(|app: &mut App, value| app.pick = value);
+            });
+        }
+        let mut d = support::driver(SCREEN, base_text(), App::default(), none_enabled).build();
+        d.frames(4);
+        d.click(Target::suffix(r#"/"pick""#)).frames(5);
+        let trigger = d.rect(Target::suffix(r#"/"pick""#));
+        let list = d.rect(Target::suffix(r#"/("pick", List)"#));
+        assert!(
+            list.top() >= trigger.bottom(),
+            "below: {list:?} {trigger:?}"
+        );
     }
 }
 
@@ -532,7 +788,11 @@ fn the_list_pops_in_with_the_styles_menu_motion_and_leaves_the_same_way() {
     use eggshell_ui::testing::{Motion, record};
 
     let step = Duration::from_millis(20);
-    let mut d = support::driver(SCREEN, base_text(), App::default(), view)
+    let app = App {
+        position: Position::Popper,
+        ..App::default()
+    };
+    let mut d = support::driver(SCREEN, base_text(), app, view)
         .step(step)
         .settle_within(step * 4)
         .build();
@@ -569,6 +829,32 @@ fn the_list_pops_in_with_the_styles_menu_motion_and_leaves_the_same_way() {
             .iter()
             .all(|(path, _)| !path.starts_with(LIST)),
         "gone once the exit has run"
+    );
+}
+
+#[test]
+fn an_item_aligned_list_opens_and_closes_without_motion() {
+    use eggshell_ui::testing::{Motion, record};
+
+    let step = Duration::from_millis(20);
+    let mut d = support::driver(SCREEN, base_text(), App::default(), view)
+        .step(step)
+        .settle_within(step * 4)
+        .build();
+    d.frames(4);
+    record(d.ctx());
+    let moved = |d: &Driver<App>| {
+        let node = support::last_drawn(d.ctx(), LIST)?;
+        Some((node.painted_rect != node.layout_rect, node.motion))
+    };
+    d.click(Target::suffix(PICK)).frames(2);
+    assert_eq!(moved(&d), Some((false, Motion::Snaps)), "in place at once");
+    d.press(Key::Escape).frames(2);
+    assert!(
+        support::nodes(&d)
+            .iter()
+            .all(|(path, _)| !path.starts_with(LIST)),
+        "gone at once"
     );
 }
 

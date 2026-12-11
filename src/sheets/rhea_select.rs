@@ -226,6 +226,40 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
         .pointer_events_none()
 };
 
+static SCROLL_UP_BUTTON_1: Table = rule_table! {
+    from(RHEA, 216, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 216, "z-10")
+        .z(10)
+    from(RHEA, 216, "flex")
+        .flex()
+    from(RHEA, 216, "items-center")
+        .items_center()
+    from(RHEA, 216, "justify-center")
+        .justify_center()
+    from(RHEA, 216, "py-1")
+        .py(1.0)
+    from(RHEA, 216, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+};
+
+static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
+    from(RHEA, 220, "bg-popover")
+        .bg(k.popover)
+    from(RHEA, 220, "z-10")
+        .z(10)
+    from(RHEA, 220, "flex")
+        .flex()
+    from(RHEA, 220, "items-center")
+        .items_center()
+    from(RHEA, 220, "justify-center")
+        .justify_center()
+    from(RHEA, 220, "py-1")
+        .py(1.0)
+    from(RHEA, 220, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+};
+
 /// TODO(prose): shadcn's `select` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
@@ -242,6 +276,8 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
     s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
     s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -262,6 +298,8 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:192  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-rhea.css:192  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-rhea.css:204  scroll-my-1.5 (no `Tw` method for `scroll-my-1.5`)
+    // unmapped: registry/styles/style-rhea.css:216  cursor-default (no `Tw` method for `cursor-default`)
+    // unmapped: registry/styles/style-rhea.css:220  cursor-default (no `Tw` method for `cursor-default`)
 }
 
 /// TODO(prose): shadcn's `select` in `style-rhea.css`, dark.
@@ -280,6 +318,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
     s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
     s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -300,4 +340,6 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:192  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-rhea.css:192  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-rhea.css:204  scroll-my-1.5 (no `Tw` method for `scroll-my-1.5`)
+    // unmapped: registry/styles/style-rhea.css:216  cursor-default (no `Tw` method for `cursor-default`)
+    // unmapped: registry/styles/style-rhea.css:220  cursor-default (no `Tw` method for `cursor-default`)
 }

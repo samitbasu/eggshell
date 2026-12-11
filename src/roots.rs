@@ -48,6 +48,7 @@ pub(crate) enum Presentation {
         anchor: Anchor,
         placement: Placement,
         match_width: MatchWidth,
+        aligned: Option<crate::overlay::ItemAligned>,
     },
     Modal(Modal),
 }

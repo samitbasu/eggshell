@@ -761,6 +761,12 @@ impl Placement {
         }
     }
 
+    /// The part of `window` the overlay is kept inside: the region less the
+    /// margin.
+    pub(crate) fn area(&self, window: Rect) -> Rect {
+        self.region(window).shrink(f32::from(self.margin))
+    }
+
     /// The node the boundary is, if it is one.
     pub(crate) fn boundary_node(&self) -> Option<Id> {
         match self.boundary.boundary {
@@ -867,6 +873,129 @@ impl Spot {
     }
 }
 
+/// An overlay laid over its anchor so that the text of one of its items
+/// sits where a text of the anchor's is: a select's list opened as Radix's
+/// `position="item-aligned"`. The overlay is placed once, as it opens, and
+/// keeps that place against its anchor and that size while it is open.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ItemAligned {
+    /// The anchor's text: a select's value.
+    pub(crate) value: Id,
+    /// The text of the item laid over it. Its parent is the item.
+    pub(crate) text: Id,
+    /// Where the item is in its list.
+    pub(crate) among: Among,
+    /// What covers the top of the list while it can scroll up: the list
+    /// leaves the item clear of it.
+    pub(crate) cover: Id,
+}
+
+/// Where an item is in its list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Among {
+    Only,
+    First,
+    Inner,
+    Last,
+}
+
+impl Among {
+    pub(crate) fn of(index: usize, len: usize) -> Self {
+        match (index == 0, index + 1 >= len) {
+            (true, true) => Self::Only,
+            (true, false) => Self::First,
+            (false, true) => Self::Last,
+            (false, false) => Self::Inner,
+        }
+    }
+
+    fn first(self) -> bool {
+        matches!(self, Self::Only | Self::First)
+    }
+
+    fn last(self) -> bool {
+        matches!(self, Self::Only | Self::Last)
+    }
+}
+
+/// What an item-aligned overlay measures of itself at its natural size,
+/// relative to its top-left.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ItemLayout {
+    pub(crate) natural: Vec2,
+    pub(crate) item: Rect,
+    pub(crate) text_left: f32,
+    pub(crate) among: Among,
+    /// The bottom of what covers the top of the list while it can scroll up.
+    pub(crate) cover: f32,
+}
+
+/// Where an item-aligned overlay goes, and how far it opens scrolled.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct AlignedSpot {
+    pub(crate) rect: Rect,
+    pub(crate) scrolled: f32,
+}
+
+/// The fewest rows an item-aligned list is cut to, as Radix's.
+const MIN_ROWS: f32 = 5.0;
+
+/// Where an item-aligned overlay laid out as `laid` goes against `anchor`,
+/// whose text is at `value`, inside `area`: Radix's
+/// `SelectItemAlignedPosition`, the middles of the item and the anchor level,
+/// with the list's content kept from scrolling under its cover.
+pub(crate) fn align_item(anchor: Rect, value: Rect, laid: &ItemLayout, area: Rect) -> AlignedSpot {
+    let full = laid.natural.y;
+    let left = value.left() - laid.text_left;
+    let min_width = anchor.width() + (anchor.left() - left);
+    let width = min_width.max(laid.natural.x);
+
+    let item_mid = laid.item.center().y;
+    let half = laid.item.height() / 2.0;
+    let above = anchor.center().y - area.top();
+    let below = area.bottom() - anchor.center().y;
+    let min_height = (laid.item.height() * MIN_ROWS).min(full);
+    let fit = |wanted: f32| wanted.min(area.height()).max(min_height);
+    let (y, height, scrolled) = if item_mid <= above {
+        let tail = if laid.among.last() {
+            full - laid.item.bottom()
+        } else {
+            0.0
+        };
+        let wanted = fit(item_mid + below.max(half + tail));
+        (area.bottom() - wanted, wanted.min(full), 0.0)
+    } else {
+        let lead = if laid.among.first() {
+            laid.item.top()
+        } else {
+            laid.cover
+        };
+        let reach = above.max(lead + half);
+        let height = fit(reach + full - item_mid).min(full);
+        let scrolled = (item_mid - reach).min(full - height).max(0.0);
+        (area.top(), height, scrolled)
+    };
+    let rect = Rect::from_min_size(pos2(left, y), vec2(width, height));
+    AlignedSpot {
+        rect: keep_inside(rect, area),
+        scrolled,
+    }
+}
+
+/// `rect` moved inside `area`; one larger than the area starts at its
+/// top-left edge.
+pub(crate) fn keep_inside(rect: Rect, area: Rect) -> Rect {
+    let min = pos2(
+        rect.left()
+            .min(area.right() - rect.width())
+            .max(area.left()),
+        rect.top()
+            .min(area.bottom() - rect.height())
+            .max(area.top()),
+    );
+    Rect::from_min_size(min, rect.size())
+}
+
 /// Where an overlay of `size` goes.
 ///
 /// What the last layout found of the room an open floating overlay had,
@@ -877,8 +1006,13 @@ pub(crate) enum Fit {
     Measuring,
     /// It had the room it wanted.
     Fits,
-    /// The room cut it short of `natural`, the size it wanted.
-    Short { natural: Vec2 },
+    /// The room cut it short of `natural`, the size it wanted, to `height`.
+    /// It opens scrolled down by `scrolled`.
+    Short {
+        natural: Vec2,
+        height: f32,
+        scrolled: f32,
+    },
 }
 
 /// Whether an overlay is drawn, or only laid out and measured, as egui's
@@ -895,10 +1029,9 @@ pub(crate) enum Showing {
 /// change the side next frame. `anchor` is already resolved to a rect (a
 /// point is a zero-size rect) and `bounds` is where the overlay must stay.
 pub fn place(anchor: Rect, size: Vec2, placement: &Placement, bounds: Rect) -> Spot {
-    let margin = f32::from(placement.margin);
     let gap = f32::from(placement.gap);
     let shift = f32::from(placement.shift);
-    let area = placement.region(bounds).shrink(margin);
+    let area = placement.area(bounds);
     let relation = placement.relation;
 
     let room = |side: Side| match (relation, side) {
@@ -931,7 +1064,7 @@ pub fn place(anchor: Rect, size: Vec2, placement: &Placement, bounds: Rect) -> S
         Align::Center => (lo + hi - len) / 2.0 + shift,
         Align::End => hi - len - shift,
     };
-    let mut min = if side.is_vertical() {
+    let min = if side.is_vertical() {
         let y = match (relation, side) {
             (Relation::Beside, Side::Bottom) => reference.bottom() + gap,
             (Relation::Beside, _) => reference.top() - gap - size.y,
@@ -948,9 +1081,7 @@ pub fn place(anchor: Rect, size: Vec2, placement: &Placement, bounds: Rect) -> S
         };
         pos2(x, along(reference.top(), reference.bottom(), size.y))
     };
-    // An overlay larger than the area starts at its edge.
-    min.x = min.x.min(area.right() - size.x).max(area.left());
-    min.y = min.y.min(area.bottom() - size.y).max(area.top());
+    let min = keep_inside(Rect::from_min_size(min, size), area).min;
 
     let main = match placement.flip {
         Flip::Never => {
@@ -1486,6 +1617,138 @@ mod tests {
             let resolved = p.with_node_rect(CANVAS);
             assert_eq!(resolved.boundary_node(), None);
             assert_eq!(resolved, bounded(Placement::below()));
+        }
+    }
+
+    /// Radix's item-aligned placement, against what shadcn's Select measured
+    /// in Chrome (radix-vega, 1000 by 700 and 1000 by 1000): a 180 by 36
+    /// trigger at x 400 whose value is inset 11, rows 32 tall with their text
+    /// inset 8, no padding around them, and a 24-point scroll-up button.
+    mod item_aligned {
+        use super::*;
+
+        const ROW: f32 = 32.0;
+
+        fn spot(trigger_y: f32, window_h: f32, (index, len): (usize, usize)) -> AlignedSpot {
+            let anchor = Rect::from_min_size(pos2(400.0, trigger_y), vec2(180.0, 36.0));
+            let value = Rect::from_min_size(pos2(411.0, trigger_y + 8.0), vec2(40.0, 20.0));
+            let laid = ItemLayout {
+                natural: vec2(144.0, ROW * len as f32),
+                item: Rect::from_min_size(pos2(0.0, ROW * index as f32), vec2(144.0, ROW)),
+                text_left: 8.0,
+                among: Among::of(index, len),
+                cover: 24.0,
+            };
+            let area = Rect::from_min_max(pos2(0.0, 0.0), pos2(1000.0, window_h)).shrink(10.0);
+            align_item(anchor, value, &laid, area)
+        }
+
+        /// The item's top on screen once the list is scrolled.
+        fn item_top(spot: AlignedSpot, index: usize) -> f32 {
+            spot.rect.top() + ROW * index as f32 - spot.scrolled
+        }
+
+        #[track_caller]
+        fn check(spot: AlignedSpot, (y, height): (f32, f32), scrolled: f32) {
+            assert_eq!(spot.rect.left(), 403.0, "the item's text over the value's");
+            assert_eq!(
+                spot.rect.width(),
+                177.0,
+                "the trigger's width less the text's shift"
+            );
+            assert_eq!(
+                (spot.rect.top(), spot.rect.height()),
+                (y, height),
+                "{spot:?}"
+            );
+            assert_eq!(spot.scrolled, scrolled, "{spot:?}");
+        }
+
+        #[test]
+        fn a_short_list_puts_the_chosen_item_over_the_trigger() {
+            let top = spot(12.0, 700.0, (0, 3));
+            check(top, (14.0, 96.0), 0.0);
+            assert_eq!(item_top(top, 0) + ROW / 2.0, 30.0, "the middles level");
+            check(spot(332.0, 700.0, (0, 3)), (334.0, 96.0), 0.0);
+            check(spot(332.0, 700.0, (2, 3)), (270.0, 96.0), 0.0);
+        }
+
+        #[test]
+        fn near_an_edge_the_list_is_pinned_inside_the_margin() {
+            let bottom = spot(652.0, 700.0, (0, 3));
+            check(bottom, (594.0, 96.0), 0.0);
+            assert_eq!(bottom.rect.bottom(), 690.0);
+            let top = spot(12.0, 700.0, (2, 3));
+            check(top, (10.0, 96.0), 0.0);
+        }
+
+        #[test]
+        fn a_long_list_keeps_five_rows_near_an_edge() {
+            check(spot(652.0, 700.0, (2, 18)), (530.0, 5.0 * ROW), 0.0);
+            let last = spot(12.0, 700.0, (17, 18));
+            check(last, (10.0, 5.0 * ROW), 416.0);
+            assert_eq!(item_top(last, 17), 138.0);
+        }
+
+        #[test]
+        fn a_long_list_near_the_top_opens_scrolled_with_the_item_clear_of_the_up_button() {
+            let blue = spot(12.0, 700.0, (2, 18));
+            check(blue, (10.0, 536.0), 40.0);
+            assert_eq!(item_top(blue, 2), 34.0, "just under the 24-point button");
+            let yellow = spot(332.0, 700.0, (17, 18));
+            check(yellow, (10.0, 356.0), 220.0);
+            assert_eq!(item_top(yellow, 17) + ROW / 2.0, 350.0, "the middles level");
+        }
+
+        #[test]
+        fn a_long_list_in_the_middle_runs_to_the_bottom_margin_or_shows_whole() {
+            check(spot(332.0, 700.0, (2, 18)), (270.0, 420.0), 0.0);
+            check(spot(332.0, 700.0, (8, 18)), (78.0, 576.0), 0.0);
+            check(spot(482.0, 1000.0, (2, 18)), (420.0, 570.0), 0.0);
+            check(spot(952.0, 1000.0, (17, 18)), (410.0, 576.0), 0.0);
+        }
+
+        /// eggshell's list pads its rows: the first and last items keep that
+        /// padding in view.
+        #[test]
+        fn the_padding_around_the_rows_stays_in_view_at_the_ends() {
+            let laid = |index: usize| ItemLayout {
+                natural: vec2(144.0, 92.0),
+                item: Rect::from_min_size(pos2(4.0, 4.0 + 28.0 * index as f32), vec2(136.0, 28.0)),
+                text_left: 10.0,
+                among: Among::of(index, 3),
+                cover: 24.0,
+            };
+            let area = Rect::from_min_max(pos2(0.0, 0.0), pos2(400.0, 300.0)).shrink(10.0);
+            let value = |y: f32| Rect::from_min_size(pos2(111.0, y + 8.0), vec2(40.0, 20.0));
+            let high = Rect::from_min_size(pos2(100.0, -5.0), vec2(180.0, 36.0));
+            let first = align_item(high, value(-5.0), &laid(0), area);
+            assert_eq!(
+                first.rect,
+                Rect::from_min_size(pos2(101.0, 10.0), vec2(179.0, 92.0))
+            );
+            assert_eq!(first.scrolled, 0.0);
+            let low = Rect::from_min_size(pos2(100.0, 272.0), vec2(180.0, 36.0));
+            let last = align_item(low, value(272.0), &laid(2), area);
+            assert_eq!(last.rect.bottom(), 290.0, "{last:?}");
+            assert_eq!(last.rect.height(), 92.0);
+        }
+
+        #[test]
+        fn the_list_stays_inside_the_window_across() {
+            let anchor = Rect::from_min_size(pos2(-20.0, 100.0), vec2(180.0, 36.0));
+            let value = Rect::from_min_size(pos2(-9.0, 108.0), vec2(40.0, 20.0));
+            let laid = ItemLayout {
+                natural: vec2(300.0, 96.0),
+                item: Rect::from_min_size(pos2(0.0, 0.0), vec2(300.0, 32.0)),
+                text_left: 8.0,
+                among: Among::First,
+                cover: 24.0,
+            };
+            let area = Rect::from_min_max(pos2(0.0, 0.0), pos2(1000.0, 700.0)).shrink(10.0);
+            let spot = align_item(anchor, value, &laid, area);
+            assert_eq!(spot.rect.left(), 10.0);
+            assert_eq!(spot.rect.width(), 300.0, "wider content keeps its width");
         }
     }
 }

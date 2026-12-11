@@ -40,6 +40,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         });
         let mut select = b
             .select("pick", 0u8, [(0u8, "Alpha"), (1, "Beta")])
+            .position(eggshell_ui::owned::select::Position::Popper)
             .named("Pick");
         if let Some(offset) = app.per_call {
             select = select.offset(offset);
