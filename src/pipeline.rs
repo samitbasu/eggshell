@@ -316,7 +316,18 @@ pub(crate) struct Interaction {
     pub tiling: crate::tiling::Tiling,
     /// How far past its hit rect, on each side, the node takes the pointer.
     pub hit_outset: egui::Vec2,
+    pub touch_target: crate::finger::TouchTarget,
     pub context_menu: ContextMenu,
+}
+
+impl Interaction {
+    /// The area a finger's press on the node with hit area `hit` lands in.
+    pub(crate) fn touch_area(&self, hit: Rect) -> Rect {
+        match self.touch_target {
+            crate::finger::TouchTarget::AsHit => hit.expand2(self.hit_outset),
+            crate::finger::TouchTarget::Finger => crate::finger::area(hit, self.hit_outset),
+        }
+    }
 }
 
 pub(crate) type MeasureFn<'f> = Box<dyn Fn(&Measure<'_>) -> Size<f32> + 'f>;
@@ -1860,7 +1871,7 @@ fn collect(
         rect,
         reach: rect
             .expand(paint_reach(&node.paint))
-            .union(rect.expand2(node.interaction.hit_outset)),
+            .union(node.interaction.touch_area(rect)),
         hit: rect,
         border,
         padding,

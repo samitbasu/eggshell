@@ -1724,6 +1724,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 hover_by: crate::pipeline::HoverBy::Hit,
                 tiling: crate::tiling::Tiling::Untiled,
                 hit_outset: egui::Vec2::ZERO,
+                touch_target: crate::finger::TouchTarget::AsHit,
                 context_menu: crate::pipeline::ContextMenu::None,
             },
         }
@@ -2476,6 +2477,13 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// keeps its own box for layout, painting and assistive technology.
     pub(crate) fn hit_outset(mut self, by: egui::Vec2) -> Self {
         self.edit(|context| context.interaction.hit_outset = by);
+        self
+    }
+
+    /// Takes the drag of a finger that lands near the node, as
+    /// [`crate::finger`] says.
+    pub(crate) fn finger_sized(mut self) -> Self {
+        self.edit(|context| context.interaction.touch_target = crate::finger::TouchTarget::Finger);
         self
     }
 

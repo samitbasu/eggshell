@@ -547,6 +547,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             })
             .role(Role::Splitter)
             .sizes_pane(side)
+            .finger_sized()
             .open_focus(autofocus.open_focus());
         let node = match name {
             Some(name) => node.named(name),
