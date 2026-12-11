@@ -172,6 +172,7 @@ mod slider_header;
 mod snapshots;
 mod spans;
 mod splitter;
+mod splitter_touch;
 mod state;
 mod state_stable;
 mod style;

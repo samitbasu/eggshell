@@ -368,6 +368,7 @@ mod dismiss;
 mod dnd;
 mod draw;
 mod egui_look;
+mod finger;
 mod finite;
 mod focus;
 mod hover;
