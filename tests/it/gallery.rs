@@ -8,7 +8,7 @@ use egui_kittest::kittest::Queryable as _;
 
 #[allow(dead_code, reason = "the example's main is not run here")]
 #[path = "../../examples/controls_gallery.rs"]
-mod controls_gallery;
+pub(crate) mod controls_gallery;
 
 use crate::support;
 

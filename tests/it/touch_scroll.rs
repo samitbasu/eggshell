@@ -689,7 +689,7 @@ fn phone_view(b: &mut Builder<'_, '_, App>, _: &App) {
         });
 }
 
-fn touch_event(phase: TouchPhase, pos: Pos2) -> Event {
+pub(crate) fn touch_event(phase: TouchPhase, pos: Pos2) -> Event {
     Event::Touch {
         device_id: TouchDeviceId(0),
         id: TouchId(0),
