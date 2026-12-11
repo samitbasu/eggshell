@@ -204,7 +204,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             (
                 egui::vec2(width, height) * thumb_scale,
                 fill,
-                classes.paint.radius.nw,
+                classes.paint_at(style.tokens.radius).radius.nw,
             )
         };
         let ((thumb_off, fill_off, radius), (thumb_on, fill_on, _)) =

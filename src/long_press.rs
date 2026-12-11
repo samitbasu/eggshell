@@ -123,7 +123,7 @@ impl Look {
         Self {
             fill: tokens.primary,
             text: tokens.primary_foreground,
-            radius: tokens.radius.md(),
+            radius: tokens.part_radius(crate::contract::RadiusStep::Md),
             font: crate::TextSpec {
                 size: tokens.text.xs.size,
                 ..style.text.clone()

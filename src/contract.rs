@@ -422,18 +422,51 @@ impl From<Spacing> for f32 {
     }
 }
 
-/// TODO(prose): a theme's corner radii, shadcn's `--radius` and the steps its `globals.css` derives from it.
+/// A theme's corner radii: shadcn's `--radius` and the steps its
+/// `globals.css` derives from it, each a multiple of the base.
 ///
 /// Construction clamps to zero and above; NaN becomes [`Radius::DEFAULT`].
-/// Every step is floored at zero.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Radius(f32);
 
+/// A step of the radius scale: the `md` of `rounded-md`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum RadiusStep {
+    /// `--radius-sm`: 0.6 times the base.
+    Sm,
+    /// `--radius-md`: 0.8 times the base.
+    Md,
+    /// `--radius-lg`: the base.
+    Lg,
+    /// `--radius-xl`: 1.4 times the base.
+    Xl,
+    /// `--radius-2xl`: 1.8 times the base.
+    Xl2,
+    /// `--radius-3xl`: 2.2 times the base.
+    Xl3,
+    /// `--radius-4xl`: 2.6 times the base.
+    Xl4,
+}
+
+impl RadiusStep {
+    fn factor(self) -> f32 {
+        match self {
+            Self::Sm => 0.6,
+            Self::Md => 0.8,
+            Self::Lg => 1.0,
+            Self::Xl => 1.4,
+            Self::Xl2 => 1.8,
+            Self::Xl3 => 2.2,
+            Self::Xl4 => 2.6,
+        }
+    }
+}
+
 impl Radius {
-    /// TODO(prose): shadcn's, `0.625rem`.
+    /// shadcn's, `0.625rem`.
     pub const DEFAULT: Self = Self(10.0);
 
-    /// TODO(prose): a scale whose `--radius` is `base` points.
+    /// A scale whose `--radius` is `base` points.
     pub fn new(base: f32) -> Self {
         if base.is_nan() {
             Self::DEFAULT
@@ -442,43 +475,44 @@ impl Radius {
         }
     }
 
-    fn step(self, offset: f32) -> f32 {
-        (self.0 + offset).max(0.0)
+    /// The points of `step`.
+    pub fn step(self, step: RadiusStep) -> f32 {
+        self.0 * step.factor()
     }
 
-    /// TODO(prose): `--radius-sm`, four points less than the base.
+    /// `--radius-sm`.
     pub fn sm(self) -> f32 {
-        self.step(-4.0)
+        self.step(RadiusStep::Sm)
     }
 
-    /// TODO(prose): `--radius-md`, two points less.
+    /// `--radius-md`.
     pub fn md(self) -> f32 {
-        self.step(-2.0)
+        self.step(RadiusStep::Md)
     }
 
-    /// TODO(prose): `--radius-lg`, the base.
+    /// `--radius-lg`, the base.
     pub fn lg(self) -> f32 {
-        self.step(0.0)
+        self.step(RadiusStep::Lg)
     }
 
-    /// TODO(prose): `--radius-xl`, four points more.
+    /// `--radius-xl`.
     pub fn xl(self) -> f32 {
-        self.step(4.0)
+        self.step(RadiusStep::Xl)
     }
 
-    /// TODO(prose): `--radius-2xl`, eight points more.
+    /// `--radius-2xl`.
     pub fn xl2(self) -> f32 {
-        self.step(8.0)
+        self.step(RadiusStep::Xl2)
     }
 
-    /// TODO(prose): `--radius-3xl`, twelve points more.
+    /// `--radius-3xl`.
     pub fn xl3(self) -> f32 {
-        self.step(12.0)
+        self.step(RadiusStep::Xl3)
     }
 
-    /// TODO(prose): `--radius-4xl`, sixteen points more.
+    /// `--radius-4xl`.
     pub fn xl4(self) -> f32 {
-        self.step(16.0)
+        self.step(RadiusStep::Xl4)
     }
 }
 
@@ -1794,7 +1828,7 @@ impl Style {
         let mut keys = input_keys(size, false);
         keys.extend(aria.map(crate::sheet::Key::Aria));
         let classes = self.sheet.resolve(input::Part::Root, &keys, &self.tokens);
-        Frame::of(&classes, self.tokens.spacing)
+        Frame::of(&classes, &self.tokens)
     }
 
     /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
@@ -1828,11 +1862,12 @@ mod metric_tokens {
     }
 
     #[test]
-    fn the_radius_steps_are_shadcns_offsets_floored_at_zero() {
+    fn the_radius_steps_are_shadcns_multiples_of_the_base() {
         let r = Radius::new(10.0);
         let steps = [r.sm(), r.md(), r.lg(), r.xl(), r.xl2(), r.xl3(), r.xl4()];
         assert_eq!(steps, [6.0, 8.0, 10.0, 14.0, 18.0, 22.0, 26.0]);
-        assert_eq!((Radius::new(3.0).sm(), Radius::new(3.0).md()), (0.0, 1.0));
+        assert_eq!((Radius::new(5.0).sm(), Radius::new(5.0).xl4()), (3.0, 13.0));
+        assert_eq!(Radius::new(0.0).xl4(), 0.0);
         assert_eq!(Radius::new(f32::NAN), Radius::DEFAULT);
         assert_eq!(Radius::new(-5.0).lg(), 0.0);
     }

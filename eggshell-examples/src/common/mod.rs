@@ -750,7 +750,7 @@ pub fn text_box<S, K>(
 fn menu_radius<S>(b: &Builder<'_, '_, S>, part: menu::Part, keys: &[SheetKey]) -> f32 {
     let style = b.style();
     let classes = style.sheet.resolve(part, keys, &style.tokens);
-    f32::from(classes.paint_classes().radius.nw)
+    f32::from(classes.paint_at(style.tokens.radius).radius.nw)
 }
 
 /// The box of a hand-built list: the menu look.

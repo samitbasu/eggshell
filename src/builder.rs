@@ -1692,7 +1692,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             identity: Identity::of(parts.id),
             path: parts.path,
             kind: parts.kind,
-            paint: tw.paint,
+            paint: tw.paint_at(self.style.tokens.radius),
             text: tw.text.over(self.inherited),
             style: self.style.clone(),
             text_valign: VAlign::of(&tw.style),
@@ -1790,7 +1790,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let Some(applied) = tw.with_has(&seen) else {
             return (tw, seen);
         };
-        node.paint = applied.paint;
+        node.paint = applied.paint_at(self.style.tokens.radius);
         node.text_valign = VAlign::of(&applied.style);
         #[cfg(debug_assertions)]
         {

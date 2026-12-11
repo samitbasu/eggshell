@@ -1,10 +1,10 @@
-use crate::contract::{Focus, Radius, Spacing, TextScale, TextSize, TextStep, corner};
+use crate::contract::{Focus, Radius, RadiusStep, Spacing, TextScale, TextSize, TextStep, corner};
 use crate::{TextSpec, Weight};
 use egui::epaint::FontColorTransferFunction;
 use egui::{Color32, Shadow, Theme, Vec2, vec2};
 
 use super::palette::{Palette, Scheme};
-use super::styles::{ControlRadius, Elevation, ShadcnStyle};
+use super::styles::{ControlRadius, Elevation, PartCorners, ShadcnStyle};
 use super::{ContrastPair, FontSet};
 
 /// A colour from `0xRRGGBB`.
@@ -85,7 +85,7 @@ pub struct Tokens {
     /// TODO(prose): `--spacing`, the points of one spacing unit.
     pub spacing: Spacing,
     /// `--radius` and the steps derived from it: `rounded-lg` is the base,
-    /// `rounded-md` two less and `rounded-sm` four less.
+    /// `rounded-md` 0.8 times it and `rounded-sm` 0.6 times.
     pub radius: Radius,
     /// TODO(prose): Tailwind's text sizes, `text-xs` to `text-lg`.
     pub text: TextScale,
@@ -129,6 +129,9 @@ pub struct Tokens {
     /// The step of [`radius`](Self::radius) controls of the default size
     /// are rounded at.
     pub control_radius: ControlRadius,
+    /// Whether the style's own parts are rounded at [`radius`](Self::radius)'s
+    /// steps or square.
+    pub part_corners: PartCorners,
     /// A switch's track (`h-[1.15rem] w-8`).
     pub switch_track: Vec2,
     /// TODO(prose): a switch's thumb diameter at the default track in spacing units (`size-4`).
@@ -284,6 +287,7 @@ impl Tokens {
             item_padding: Vec2::ZERO,
             elevation: Elevation::Raised,
             control_radius: ControlRadius::Md,
+            part_corners: PartCorners::Scaled,
             switch_track: vec2(32.0, 18.4),
             switch_thumb: 4.0,
             slider_thumb: 0.0,
@@ -371,9 +375,18 @@ impl Tokens {
         }
     }
 
-    /// `rounded-md`.
+    /// The points of `step` on one of the style's own parts: the step of
+    /// [`radius`](Self::radius), or zero where the style's parts are square.
+    pub fn part_radius(&self, step: RadiusStep) -> f32 {
+        match self.part_corners {
+            PartCorners::Scaled => self.radius.step(step),
+            PartCorners::Square => 0.0,
+        }
+    }
+
+    /// `rounded-md` on one of the style's own parts.
     pub fn radius_md(&self) -> u8 {
-        corner(self.radius.md())
+        corner(self.part_radius(RadiusStep::Md))
     }
 
     /// The radius of buttons, toggles, inputs and selects of the default
@@ -382,8 +395,8 @@ impl Tokens {
         match self.control_radius {
             ControlRadius::Md => self.radius_md(),
             ControlRadius::Lg => self.radius_lg(),
-            ControlRadius::Xl2 => corner(self.radius.xl2()),
-            ControlRadius::Xl4 => corner(self.radius.xl4()),
+            ControlRadius::Xl2 => corner(self.part_radius(RadiusStep::Xl2)),
+            ControlRadius::Xl4 => corner(self.part_radius(RadiusStep::Xl4)),
         }
     }
 
@@ -395,14 +408,14 @@ impl Tokens {
         }
     }
 
-    /// `rounded-sm`.
+    /// `rounded-sm` on one of the style's own parts.
     pub fn radius_sm(&self) -> u8 {
-        corner(self.radius.sm())
+        corner(self.part_radius(RadiusStep::Sm))
     }
 
-    /// `rounded-lg`: the base radius.
+    /// `rounded-lg`, the base radius, on one of the style's own parts.
     pub fn radius_lg(&self) -> u8 {
-        corner(self.radius.lg())
+        corner(self.part_radius(RadiusStep::Lg))
     }
 
     /// `accent/50`: the hover fill of a row on the page background, a step

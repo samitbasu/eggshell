@@ -15,7 +15,9 @@ use taffy::style::{
 };
 use taffy::{Line, Rect, Size, Style};
 
+use super::paint::{RadiusSteps, Rounding};
 use super::{BoxPaint, Opacity, Sides, TextWidths, Tw};
+use crate::contract::Radius;
 
 /// A layout value as the Computed-style table writes it.
 #[cfg(debug_assertions)]
@@ -413,35 +415,55 @@ impl Layout<'_> {
 /// the corner radii and the opacity.
 pub(super) struct Shape<'a> {
     paint: &'a mut BoxPaint,
+    steps: &'a mut RadiusSteps,
     touched: &'a mut Touched,
 }
 
 impl Shape<'_> {
     pub(super) fn set_radius(&mut self, radius: CornerRadius) {
+        self.set_corners(radius, RadiusSteps::default());
+    }
+
+    pub(super) fn round(&mut self, rounding: Rounding) {
+        match rounding {
+            Rounding::Points(points) => self.set_radius(CornerRadius::same(points)),
+            Rounding::Step(step) => self.set_corners(
+                CornerRadius::same(crate::contract::corner(Radius::DEFAULT.step(step))),
+                RadiusSteps::every(step),
+            ),
+        }
+    }
+
+    fn set_corners(&mut self, radius: CornerRadius, steps: RadiusSteps) {
         self.touched.mark(Property::RadiusNw);
         self.touched.mark(Property::RadiusNe);
         self.touched.mark(Property::RadiusSw);
         self.touched.mark(Property::RadiusSe);
         self.paint.radius = radius;
+        *self.steps = steps;
     }
 
     pub(super) fn radius_ne(&mut self) -> &mut u8 {
         self.touched.mark(Property::RadiusNe);
+        self.steps.ne = None;
         &mut self.paint.radius.ne
     }
 
     pub(super) fn radius_se(&mut self) -> &mut u8 {
         self.touched.mark(Property::RadiusSe);
+        self.steps.se = None;
         &mut self.paint.radius.se
     }
 
     pub(super) fn radius_nw(&mut self) -> &mut u8 {
         self.touched.mark(Property::RadiusNw);
+        self.steps.nw = None;
         &mut self.paint.radius.nw
     }
 
     pub(super) fn radius_sw(&mut self) -> &mut u8 {
         self.touched.mark(Property::RadiusSw);
+        self.steps.sw = None;
         &mut self.paint.radius.sw
     }
 
@@ -543,6 +565,7 @@ impl Tw {
         let mut written = Touched::default();
         set(&mut Shape {
             paint: &mut self.paint,
+            steps: &mut self.radius_steps,
             touched: &mut written,
         });
         self.touched = self.touched | written;
@@ -607,6 +630,17 @@ impl Tw {
             ne: corners(mine.radius.ne, theirs.radius.ne, Property::RadiusNe),
             sw: corners(mine.radius.sw, theirs.radius.sw, Property::RadiusSw),
             se: corners(mine.radius.se, theirs.radius.se, Property::RadiusSe),
+        };
+        let (steps, over) = (self.radius_steps, other.radius_steps);
+        let step = |own, later, property| match other.touched.has(property) {
+            true => later,
+            false => own,
+        };
+        self.radius_steps = RadiusSteps {
+            nw: step(steps.nw, over.nw, Property::RadiusNw),
+            ne: step(steps.ne, over.ne, Property::RadiusNe),
+            sw: step(steps.sw, over.sw, Property::RadiusSw),
+            se: step(steps.se, over.se, Property::RadiusSe),
         };
         if other.touched.has(Property::Opacity) {
             mine.opacity = theirs.opacity;
@@ -694,7 +728,7 @@ mod tests {
         );
         let merged = tw().bg(Color32::RED).rounded_lg().merge(tw());
         assert_eq!(merged.paint.background, Some(Color32::RED));
-        assert_eq!(merged.paint.radius, CornerRadius::same(8));
+        assert_eq!(merged.paint.radius, CornerRadius::same(10));
     }
 
     #[test]
@@ -708,7 +742,7 @@ mod tests {
         let merged = tw().rounded_lg().merge(tw().rounded_tr_px(1.0));
         assert_eq!(
             (merged.paint.radius.ne, merged.paint.radius.nw),
-            (1, 8),
+            (1, 10),
             "one corner replaced, the others kept"
         );
         let merged = tw()

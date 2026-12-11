@@ -33,8 +33,8 @@ fn one_fill(shapes: &[ClippedShape]) -> &RectShape {
 }
 
 const TOP: CornerRadius = CornerRadius {
-    nw: 7,
-    ne: 7,
+    nw: 9,
+    ne: 9,
     sw: 0,
     se: 0,
 };
@@ -59,12 +59,15 @@ fn a_band_across_the_top_takes_the_inner_radius() {
     });
     let band = Rect::from_min_max(pos2(1.0, 1.0), pos2(99.0, 31.0));
     assert!(
-        band.contains(pos2(1.0, 1.0)) && band.contains(pos2(8.0, 8.0)),
+        band.contains(pos2(1.0, 1.0)) && band.contains(pos2(10.0, 10.0)),
         "precondition: the band covers the top corners and their arcs' centres"
     );
     let fill = one_fill(&shapes);
     assert_eq!(fill.rect, band);
-    assert_eq!(fill.corner_radius, TOP, "8 less the 1-point border");
+    assert_eq!(
+        fill.corner_radius, TOP,
+        "rounded-lg's 10 less the 1-point border"
+    );
 }
 
 /// A fill thinner than the radius, and one inset from the corner, keep
@@ -85,7 +88,7 @@ fn a_fill_that_does_not_cover_a_corner_is_left_alone() {
         });
         let fill = one_fill(&shapes);
         let corner = pos2(1.0, 1.0);
-        let centre = pos2(8.0, 8.0);
+        let centre = pos2(10.0, 10.0);
         assert!(
             !(fill.rect.contains(corner) && fill.rect.contains(centre)),
             "precondition: the fill misses a corner or its arc's centre: {:?}",
@@ -135,7 +138,7 @@ fn an_image_across_the_top_is_rounded() {
     assert_eq!(images.len(), 1, "one image");
     let image = images[0];
     assert!(
-        image.rect.contains(pos2(1.0, 1.0)) && image.rect.contains(pos2(8.0, 8.0)),
+        image.rect.contains(pos2(1.0, 1.0)) && image.rect.contains(pos2(10.0, 10.0)),
         "precondition: the image covers the top corners: {:?}",
         image.rect
     );
@@ -148,10 +151,10 @@ fn an_image_across_the_top_is_rounded() {
 #[test]
 fn nested_clips_round_by_the_arc_that_reaches_furthest_in() {
     for (inner, padding, expected) in [
-        (tw(), 0.0, 11),
-        (tw().rounded_sm(), 0.0, 11),
-        (tw().rounded_lg(), 0.0, 11),
-        (tw().rounded_md(), 6.0, 6),
+        (tw(), 0.0, 13),
+        (tw().rounded_sm(), 0.0, 13),
+        (tw().rounded_lg(), 0.0, 13),
+        (tw().rounded_md(), 6.0, 8),
         (tw(), 6.0, 0),
     ] {
         let shapes = shapes(&mut (), 1.0, |b| {
@@ -171,7 +174,7 @@ fn nested_clips_round_by_the_arc_that_reaches_furthest_in() {
         });
         let fill = one_fill(&shapes);
         assert!(
-            fill.rect.height() >= 12.0,
+            fill.rect.height() >= 14.0,
             "precondition: the fill is deeper than any radius"
         );
         assert_eq!(
@@ -233,7 +236,7 @@ fn a_scrolled_row_under_the_top_corners_is_rounded() {
     harness.run_steps(6);
     let after = row(&harness);
     let laid_out = after.rect.with_min_y(padding.min.y - above);
-    let arc_centre = padding.min + vec2(5.0, 5.0);
+    let arc_centre = padding.min + vec2(7.0, 7.0);
     assert!(
         laid_out.contains(padding.min) && laid_out.contains(arc_centre),
         "precondition: the row covers the top-left corner and its arc's centre"
@@ -241,7 +244,7 @@ fn a_scrolled_row_under_the_top_corners_is_rounded() {
     assert_eq!(after.rect.min, Pos2::new(padding.min.x, padding.min.y));
     assert_eq!(
         (after.corner_radius.nw, after.corner_radius.ne),
-        (5, 5),
-        "rounded-md's 6 less the 1-point border"
+        (7, 7),
+        "rounded-md's 8 less the 1-point border"
     );
 }

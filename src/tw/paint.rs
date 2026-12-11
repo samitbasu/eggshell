@@ -2,6 +2,8 @@
 
 use egui::{Color32, CornerRadius, Shadow};
 
+use crate::contract::{Radius, RadiusStep};
+
 #[cfg(debug_assertions)]
 use super::Property;
 use super::merge::Shape;
@@ -141,20 +143,51 @@ fn radius(points: u8) -> CornerRadius {
     CornerRadius::same(points)
 }
 
+/// What a `rounded-*` keyword rounds every corner to.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Rounding {
+    Points(u8),
+    /// A step of the theme's scale, known in points once the node is built.
+    Step(RadiusStep),
+}
+
+/// The corners rounded at a step of the theme's radius scale; the others
+/// hold points.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct RadiusSteps {
+    pub(super) nw: Option<RadiusStep>,
+    pub(super) ne: Option<RadiusStep>,
+    pub(super) sw: Option<RadiusStep>,
+    pub(super) se: Option<RadiusStep>,
+}
+
+impl RadiusSteps {
+    pub(super) fn every(step: RadiusStep) -> Self {
+        let step = Some(step);
+        Self {
+            nw: step,
+            ne: step,
+            sw: step,
+            se: step,
+        }
+    }
+}
+
 /// The box paint setters, on [`Tw`] and on [`BoxTw`]: a table for
 /// [`tw_setters`](super::table::tw_setters) and the rules' recorder.
 macro_rules! paint_table {
     ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
         rounded {
-                rounded_none, "`rounded-none`.", RoundedNone, 0;
-                rounded_sm, "`rounded-sm`: 2 points.", RoundedSm, 2;
-                rounded, "`rounded`: 4 points.", Rounded, 4;
-                rounded_md, "`rounded-md`: 6 points.", RoundedMd, 6;
-                rounded_lg, "`rounded-lg`: 8 points.", RoundedLg, 8;
-                rounded_xl, "`rounded-xl`: 12 points.", RoundedXl, 12;
-                rounded_2xl, "`rounded-2xl`: 16 points.", Rounded2xl, 16;
-                rounded_3xl, "`rounded-3xl`: 24 points.", Rounded3xl, 24;
-                rounded_full, "`rounded-full`: as round as the box allows.", RoundedFull, u8::MAX;
+                rounded_none, "`rounded-none`.", RoundedNone, Rounding::Points(0);
+                rounded_sm, "`rounded-sm`: the theme's `--radius-sm`, 6 points at shadcn's radius.", RoundedSm, Rounding::Step(RadiusStep::Sm);
+                rounded, "`rounded`: 4 points, whatever the theme's radius.", Rounded, Rounding::Points(4);
+                rounded_md, "`rounded-md`: the theme's `--radius-md`, 8 points at shadcn's radius.", RoundedMd, Rounding::Step(RadiusStep::Md);
+                rounded_lg, "`rounded-lg`: the theme's `--radius`, 10 points at shadcn's.", RoundedLg, Rounding::Step(RadiusStep::Lg);
+                rounded_xl, "`rounded-xl`: the theme's `--radius-xl`, 14 points at shadcn's radius.", RoundedXl, Rounding::Step(RadiusStep::Xl);
+                rounded_2xl, "`rounded-2xl`: the theme's `--radius-2xl`, 18 points at shadcn's radius.", Rounded2xl, Rounding::Step(RadiusStep::Xl2);
+                rounded_3xl, "`rounded-3xl`: the theme's `--radius-3xl`, 22 points at shadcn's radius.", Rounded3xl, Rounding::Step(RadiusStep::Xl3);
+                rounded_4xl, "`rounded-4xl`: the theme's `--radius-4xl`, 26 points at shadcn's radius.", Rounded4xl, Rounding::Step(RadiusStep::Xl4);
+                rounded_full, "`rounded-full`: as round as the box allows.", RoundedFull, Rounding::Points(u8::MAX);
         }
         side_colors {
                 border_color, "`border-<color>`: every side.", BorderColor, |p, c| p.border_colors = Sides { top: c, right: c, bottom: c, left: c };
@@ -262,6 +295,26 @@ macro_rules! paint_table {
 pub(crate) use paint_table;
 
 impl Tw {
+    /// The box paint at the theme's `radius`: [`paint_classes`](Self::paint_classes)
+    /// with the corners rounded at a step of the scale, as by `rounded-md`,
+    /// in its points.
+    pub fn paint_at(&self, radius: Radius) -> BoxPaint {
+        let steps = self.radius_steps;
+        let at = |step: Option<RadiusStep>, points: u8| {
+            step.map_or(points, |step| crate::contract::corner(radius.step(step)))
+        };
+        let corners = self.paint.radius;
+        BoxPaint {
+            radius: CornerRadius {
+                nw: at(steps.nw, corners.nw),
+                ne: at(steps.ne, corners.ne),
+                sw: at(steps.sw, corners.sw),
+                se: at(steps.se, corners.se),
+            },
+            ..self.paint
+        }
+    }
+
     #[cfg_attr(debug_assertions, track_caller)]
     fn painted(mut self, set: impl FnOnce(&mut BoxPaint)) -> Self {
         let mut after = self.paint;
@@ -379,13 +432,7 @@ mod tests {
     #[test]
     fn radii() {
         assert_eq!(paint(tw().rounded_none()).radius, radius(0));
-        assert_eq!(paint(tw().rounded_sm()).radius, radius(2));
         assert_eq!(paint(tw().rounded()).radius, radius(4));
-        assert_eq!(paint(tw().rounded_md()).radius, radius(6));
-        assert_eq!(paint(tw().rounded_lg()).radius, radius(8));
-        assert_eq!(paint(tw().rounded_xl()).radius, radius(12));
-        assert_eq!(paint(tw().rounded_2xl()).radius, radius(16));
-        assert_eq!(paint(tw().rounded_3xl()).radius, radius(24));
         assert_eq!(paint(tw().rounded_full()).radius, radius(255));
         assert_eq!(paint(tw().rounded_px(12.4)).radius, radius(12));
         assert_eq!(paint(tw().rounded_px(1e6)).radius, radius(255));
@@ -394,11 +441,52 @@ mod tests {
             (corners.ne, corners.se, corners.nw, corners.sw),
             (5, 3, 0, 0)
         );
-        let corners = paint(tw().rounded_lg().rounded_tl_px(0.0).rounded_bl_px(2.6)).radius;
+    }
+
+    #[test]
+    fn the_radius_steps_follow_the_themes_radius() {
+        let steps = |r: Radius| {
+            [
+                tw().rounded_sm(),
+                tw().rounded_md(),
+                tw().rounded_lg(),
+                tw().rounded_xl(),
+                tw().rounded_2xl(),
+                tw().rounded_3xl(),
+                tw().rounded_4xl(),
+            ]
+            .map(|classes| classes.paint_at(r).radius.nw)
+        };
+        assert_eq!(steps(Radius::DEFAULT), [6, 8, 10, 14, 18, 22, 26]);
+        assert_eq!(steps(Radius::new(5.0)), [3, 4, 5, 7, 9, 11, 13]);
+        assert_eq!(steps(Radius::new(0.0)), [0; 7]);
+        assert_eq!(paint(tw().rounded_md()).radius, radius(8));
+        assert_eq!(tw().rounded().paint_at(Radius::new(0.0)).radius, radius(4));
+    }
+
+    #[test]
+    fn a_corner_set_in_points_leaves_the_scale() {
+        let corners = tw()
+            .rounded_lg()
+            .rounded_tl_px(0.0)
+            .rounded_bl_px(2.6)
+            .paint_at(Radius::new(20.0))
+            .radius;
         assert_eq!(
             (corners.ne, corners.se, corners.nw, corners.sw),
-            (8, 8, 0, 3)
+            (20, 20, 0, 3)
         );
+        let merged = tw()
+            .rounded_px(3.0)
+            .merge(tw().rounded_tr_px(1.0))
+            .merge(tw().rounded_xl().merge(tw().rounded_tl_px(2.0)));
+        let corners = merged.paint_at(Radius::new(5.0)).radius;
+        assert_eq!(
+            (corners.ne, corners.se, corners.nw, corners.sw),
+            (7, 7, 2, 7)
+        );
+        let kept = tw().rounded_md().merge(tw().bg(Color32::RED));
+        assert_eq!(kept.paint_at(Radius::new(5.0)).radius, radius(4));
     }
 
     #[test]

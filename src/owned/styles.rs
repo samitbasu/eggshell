@@ -46,7 +46,7 @@ impl Popover {
             },
             border_width: 1.0,
             radius: menu_part(style, crate::owned::menu::Part::Content, &[])
-                .paint_classes()
+                .paint_at(k.radius)
                 .radius
                 .nw,
             shadow: k.shadow_md,

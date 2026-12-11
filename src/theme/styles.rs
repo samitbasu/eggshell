@@ -102,7 +102,8 @@ impl ShadcnStyle {
             }
             #[cfg(feature = "style-lyra")]
             Self::Lyra => {
-                t.radius = Radius::new(0.0);
+                t.radius = Radius::new(10.0);
+                t.part_corners = PartCorners::Square;
                 t.control_text = TextStep::Xs;
                 t.control_units = 8.0;
                 t.button_padding = vec2(2.5, 1.5);
@@ -193,7 +194,8 @@ impl ShadcnStyle {
             // centres `text-xs` in `h-10`.
             #[cfg(feature = "style-sera")]
             Self::Sera => {
-                t.radius = Radius::new(0.0);
+                t.radius = Radius::new(10.0);
+                t.part_corners = PartCorners::Square;
                 t.control_text = TextStep::Xs;
                 t.control_units = 10.0;
                 t.button_padding = vec2(6.0, 3.0);
@@ -268,6 +270,18 @@ impl Elevation {
             Self::Flat => None,
         }
     }
+}
+
+/// How a style rounds its own parts: its components and eggshell's
+/// controls and surfaces drawn after them. Content rounded with `rounded-md`
+/// and the other steps follows [`Tokens::radius`] in every style.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PartCorners {
+    /// At the steps of [`Tokens::radius`].
+    Scaled,
+    /// Square: every part is `rounded-none`, as in Lyra and Sera. A
+    /// `rounded-full` part stays round.
+    Square,
 }
 
 /// The step of the radius scale a button, toggle, input or select of the

@@ -313,7 +313,7 @@ impl Typeset {
         // `pre { padding: 0.75em 1em }`, in `em` of the code.
         let (x, y) = (em(CODE), 0.75 * em(CODE));
         sheet.replace_when(Part::CodeBlock, on, move |t| {
-            t.bg(k::muted).rounded_px(k::radius.lg()).px(x).py(y)
+            t.bg(k::muted).rounded_px(k::part_radius.lg()).px(x).py(y)
         });
         let code = self.code();
         sheet.replace_when(Part::Code, on, move |t| t.role(code.clone()));
@@ -340,7 +340,7 @@ impl Typeset {
                 .p(3.0)
                 .border(1.0)
                 .border_color(k::border)
-                .rounded_px(k::radius.lg())
+                .rounded_px(k::part_radius.lg())
         });
         sheet.replace_when(Part::UnsupportedLabel, on, |t| t.text(k::muted_foreground));
         // shadcn's code block: `[data-slot=code-block]>&:absolute top-3 end-3`,
@@ -474,7 +474,9 @@ impl Typeset {
                     marker: t.muted_foreground,
                 },
                 code_fill: t.muted,
-                code_radius: (t.radius.lg() * 0.6).min(0.35 * INLINE_CODE * base).round() as u8,
+                code_radius: (t.part_radius(crate::contract::RadiusStep::Lg) * 0.6)
+                    .min(0.35 * INLINE_CODE * base)
+                    .round() as u8,
                 code_size: Em::new(INLINE_CODE),
                 code_padding_x: 0.3 * INLINE_CODE * base,
                 code_padding_y: 0.125 * INLINE_CODE * base,
@@ -574,7 +576,7 @@ mod tests {
         let block = sheet.resolve(Part::CodeBlock, &[], &tokens);
         let expected = crate::tw()
             .bg(tokens.muted)
-            .rounded_px(tokens.radius.lg())
+            .rounded_px(f32::from(tokens.radius_lg()))
             .px(13.125 / UNIT)
             .py(0.75 * 13.125 / UNIT);
         assert_eq!(block.style(), expected.style());

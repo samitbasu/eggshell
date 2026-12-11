@@ -145,7 +145,7 @@ use egui::{Context, Id, Response, Role, Ui, WidgetInfo};
 pub(crate) fn input_frame(style: &Style, size: Size) -> Frame {
     let keys = input_keys(style.input.sizes.key_for(size), false);
     let classes = style.sheet.resolve(input::Part::Root, &keys, &style.tokens);
-    Frame::of(&classes, style.tokens.spacing)
+    Frame::of(&classes, &style.tokens)
 }
 
 use crate::contract::{Colors, Focus, Look, Paint, Size, States, Style};
@@ -702,7 +702,7 @@ pub(crate) fn text_field_classes<A: 'static>(
     let mut keys = input_keys(style.input.sizes.key_for(size), false);
     keys.extend(aria.map(crate::sheet::Key::Aria));
     let root = b.resolved_part(input::Part::Root, &keys);
-    let leaf = tw().rounded_px(f32::from(root.paint.radius.nw));
+    let leaf = tw().rounded_px(f32::from(root.paint_at(style.tokens.radius).radius.nw));
     let own_text = style.input.sizes.get(style.input.sizes.key_for(size)).text;
     let leaf = match (own_text, root.text.size, root.text.line_height) {
         (None, Some(size), Some(line_height)) => leaf.text_size(size, line_height.at(size)),

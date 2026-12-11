@@ -65,6 +65,8 @@ pub struct Tw {
     pub(crate) style: Style,
     pub(crate) ch: TextWidths,
     pub(crate) paint: BoxPaint,
+    /// The corners of `paint` rounded at a step of the theme's radius scale.
+    radius_steps: paint::RadiusSteps,
     pub(crate) text: TextClasses,
     pub(crate) z: Option<i16>,
     pub(crate) inert: bool,
@@ -128,6 +130,7 @@ pub fn tw() -> Tw {
         },
         ch: TextWidths::default(),
         paint: BoxPaint::default(),
+        radius_steps: paint::RadiusSteps::default(),
         text: TextClasses::default(),
         z: None,
         inert: false,
@@ -162,7 +165,9 @@ impl Tw {
         &self.style
     }
 
-    /// The box paint the classes have produced so far.
+    /// The box paint the classes have produced so far, the corners rounded at
+    /// a step of the radius scale (`rounded-md`) at shadcn's radius: see
+    /// [`paint_at`](Self::paint_at).
     pub fn paint_classes(&self) -> &BoxPaint {
         &self.paint
     }

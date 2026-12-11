@@ -153,7 +153,7 @@ fn every_token_can_be_overridden() {
     assert_eq!(style.visuals.hyperlink_color, rgb(0x12, 0x34, 0x56));
     assert_eq!(
         style.visuals.widgets.inactive.corner_radius,
-        egui::CornerRadius::same(4)
+        egui::CornerRadius::same(5)
     );
     assert_eq!(style.spacing.interact_size.y, 40.0);
     assert_eq!(
