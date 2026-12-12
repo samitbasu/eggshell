@@ -114,7 +114,9 @@ impl Part {
 /// out as body cells are. Its body rows say which is last, for the body's
 /// `[&_tr:last-child]:border-0`. A selected row keeps its fill under the
 /// pointer, as `data-[state=selected]:` follows `hover:` in Tailwind's
-/// order. Stripes are eggshell's own: `muted/30`. The footer is one band,
+/// order. Stripes are eggshell's own: `muted/30`, under the selection and
+/// hover fills, as an `even:` variant sorts before `hover:` and
+/// `data-[state=selected]:` in Tailwind's order. The footer is one band,
 /// not rows of the body's, so nothing rules it below, as the footer's
 /// `[&>tr]:last:border-b-0` leaves its last row.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
@@ -135,9 +137,11 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule_when(Part::Row, When::always().aria(Aria::Selected), |t| {
         t.hover(|p| p.bg(k::muted))
     });
-    sheet.rule_when(Part::Row, Part::striped_row(), |t| {
-        t.bg(k::muted.gamma_multiply(0.3))
-    });
+    sheet.rule_when(
+        Part::Row,
+        Part::striped_row().not_aria(Aria::Selected),
+        |t| t.bg(k::muted.gamma_multiply(0.3)),
+    );
 }
 
 /// The padding of a group row's cells, which shadcn does not draw: the one
