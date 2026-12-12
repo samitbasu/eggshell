@@ -426,6 +426,80 @@ mod stripe {
     fn a_table_is_striped_only_when_it_asks() {
         assert_eq!(striped_fills(Stripes::None), [false; 5]);
     }
+
+    /// The preset's own stripe, `muted/30`.
+    fn stripe(d: &Driver<App>) -> Color32 {
+        d.shell().style().tokens.muted.gamma_multiply(0.3)
+    }
+
+    fn striped_selectable() -> Driver<App> {
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let mut d = support::driver(
+            WINDOW,
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            App {
+                stripes: Stripes::Alternate,
+                ..App::new(Selection::On)
+            },
+            view,
+        )
+        .build();
+        d.frames(3);
+        d
+    }
+
+    fn select(d: &mut Driver<App>, row: &str) {
+        d.click(Target::suffix(&cell(row, 0)));
+        d.hover(egui::pos2(1.0, 1.0)).frames(12);
+    }
+
+    #[test]
+    fn a_selected_striped_row_paints_the_selection_as_an_unstriped_one_does() {
+        let mut d = striped_selectable();
+        let stripe = stripe(&d);
+        assert_eq!(
+            fill_of(&d, "Row(1024)"),
+            Some(stripe),
+            "Row(1024) is striped"
+        );
+        assert_ne!(fill_of(&d, "Row(31)"), Some(stripe), "Row(31) is not");
+
+        select(&mut d, "Row(1024)");
+        assert_eq!(d.app().selected, Some(1024));
+        let striped = fill_of(&d, "Row(1024)");
+
+        select(&mut d, "Row(31)");
+        assert_eq!(d.app().selected, Some(31));
+        let plain = fill_of(&d, "Row(31)");
+
+        assert_eq!(striped, Some(selected(&d)));
+        assert_eq!(striped, plain);
+        assert_eq!(
+            fill_of(&d, "Row(1024)"),
+            Some(stripe),
+            "deselected, the row is striped again"
+        );
+    }
+
+    #[test]
+    fn hovering_a_striped_row_fills_it_as_any_row() {
+        let mut d = striped_selectable();
+        assert_eq!(fill_of(&d, "Row(1024)"), Some(stripe(&d)), "precondition");
+        let at = d.rect(Target::suffix(&cell("Row(1024)", 0))).center();
+        d.hover(at);
+        d.frames(12);
+        assert_eq!(fill_of(&d, "Row(1024)"), Some(hover(&d)));
+    }
+
+    #[test]
+    fn hovering_a_selected_striped_row_keeps_the_selection() {
+        let mut d = striped_selectable();
+        select(&mut d, "Row(1024)");
+        let at = d.rect(Target::suffix(&cell("Row(1024)", 0))).center();
+        d.hover(at);
+        d.frames(12);
+        assert_eq!(fill_of(&d, "Row(1024)"), Some(selected(&d)));
+    }
 }
 
 mod hover {
