@@ -1400,6 +1400,176 @@ fn controls_gallery_select_open_dark() {
     select_open("controls_gallery_select_open_dark", egui::Theme::Dark);
 }
 
+/// One select, `top` points down a 360 by 320 window, opened over `chosen`
+/// among four options or twenty.
+struct SelectAt {
+    top: f32,
+    position: eggshell_ui::owned::select::Position,
+    options: usize,
+    chosen: usize,
+}
+
+const FRUITS: [&str; 20] = [
+    "Apple",
+    "Apricot",
+    "Banana",
+    "Blueberry",
+    "Cherry",
+    "Date",
+    "Fig",
+    "Grape",
+    "Guava",
+    "Kiwi",
+    "Lemon",
+    "Lime",
+    "Mango",
+    "Melon",
+    "Orange",
+    "Papaya",
+    "Peach",
+    "Pear",
+    "Plum",
+    "Quince",
+];
+
+fn select_at_view(b: &mut Builder<'_, '_, SelectAt>, app: &SelectAt) {
+    b.div(tw().flex().flex_col().pl_px(90.0).pt_px(app.top), |s| {
+        let options = FRUITS.into_iter().take(app.options).enumerate();
+        s.select("pick", app.chosen, options)
+            .position(app.position)
+            .named("Fruit")
+            .classes(tw().w_px(180.0))
+            .on_change(|_: &mut SelectAt, _| {});
+    });
+}
+
+fn select_at(name: &str, app: SelectAt) {
+    let mut harness = themed_harness(
+        ShadcnStyle::Vega,
+        Vec2::new(360.0, 320.0),
+        (app, select_at_view, common::base_text(egui::Theme::Light)),
+        (egui::Theme::Light, |_, _| {}),
+    );
+    let trigger = harness
+        .state()
+        .nodes
+        .iter()
+        .map(|(path, _)| path.clone())
+        .find(|path| path.ends_with(r#""pick""#))
+        .expect("the select");
+    support::click_node(&mut harness, &trigger);
+    harness.run_steps(12);
+    let open = harness
+        .state()
+        .nodes
+        .iter()
+        .any(|(path, _)| path.contains("List") && path.contains("/Option(0)"));
+    assert!(open, "the list is open");
+    harness.snapshot(name);
+}
+
+/// Item-aligned, in the middle: the chosen option over the trigger's value.
+#[test]
+fn select_item_aligned_middle_light() {
+    select_at(
+        "select_item_aligned_middle_light",
+        SelectAt {
+            top: 140.0,
+            position: eggshell_ui::owned::select::Position::ItemAligned,
+            options: 4,
+            chosen: 2,
+        },
+    );
+}
+
+/// Item-aligned, near the top: the last of four options pins the list to the
+/// top margin, below the trigger.
+#[test]
+fn select_item_aligned_top_light() {
+    select_at(
+        "select_item_aligned_top_light",
+        SelectAt {
+            top: 8.0,
+            position: eggshell_ui::owned::select::Position::ItemAligned,
+            options: 4,
+            chosen: 3,
+        },
+    );
+}
+
+/// Item-aligned, near the bottom: the first of four options pins the list to
+/// the bottom margin, above the trigger.
+#[test]
+fn select_item_aligned_bottom_light() {
+    select_at(
+        "select_item_aligned_bottom_light",
+        SelectAt {
+            top: 264.0,
+            position: eggshell_ui::owned::select::Position::ItemAligned,
+            options: 4,
+            chosen: 0,
+        },
+    );
+}
+
+/// Item-aligned, a long list near the top: scrolled to the chosen option,
+/// which sits under the scroll-up button, with the scroll-down button below.
+#[test]
+fn select_item_aligned_long_light() {
+    select_at(
+        "select_item_aligned_long_light",
+        SelectAt {
+            top: 8.0,
+            position: eggshell_ui::owned::select::Position::ItemAligned,
+            options: 20,
+            chosen: 6,
+        },
+    );
+}
+
+/// Popper, near the top: below the trigger, 4 points off it.
+#[test]
+fn select_popper_top_light() {
+    select_at(
+        "select_popper_top_light",
+        SelectAt {
+            top: 8.0,
+            position: eggshell_ui::owned::select::Position::Popper,
+            options: 4,
+            chosen: 2,
+        },
+    );
+}
+
+/// Popper, near the bottom: flipped above the trigger.
+#[test]
+fn select_popper_bottom_light() {
+    select_at(
+        "select_popper_bottom_light",
+        SelectAt {
+            top: 264.0,
+            position: eggshell_ui::owned::select::Position::Popper,
+            options: 4,
+            chosen: 2,
+        },
+    );
+}
+
+/// Popper, a long list: cut to the room inside the 10-point margin, with
+/// the scroll buttons.
+#[test]
+fn select_popper_long_light() {
+    select_at(
+        "select_popper_long_light",
+        SelectAt {
+            top: 120.0,
+            position: eggshell_ui::owned::select::Position::Popper,
+            options: 20,
+            chosen: 0,
+        },
+    );
+}
+
 /// How a gallery golden opens the overlay of a control.
 #[derive(Clone, Copy)]
 enum Opens {

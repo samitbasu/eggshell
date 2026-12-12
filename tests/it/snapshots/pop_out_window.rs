@@ -81,9 +81,16 @@ fn driver() -> Driver<()> {
         .build()
 }
 
+/// Where an overlay opens against its trigger.
+#[derive(Clone, Copy, Debug)]
+enum Opens {
+    Below,
+    Over,
+}
+
 /// Clicks `trigger` in the window and compares the window, with the overlay
-/// it opens showing `shows`, with the golden `name`.
-fn window_with_open(name: &str, trigger: &str, shows: &str) {
+/// it opens `opens` it and showing `shows`, with the golden `name`.
+fn window_with_open(name: &str, (trigger, opens): (&str, Opens), shows: &str) {
     let mut d = driver();
     assert!(!d.ctx().embed_viewports(), "precondition: native windows");
     assert!(
@@ -107,9 +114,13 @@ fn window_with_open(name: &str, trigger: &str, shows: &str) {
         "declared in the window: {paths:?}"
     );
     assert!(!open.is_exiting());
+    let placed = match opens {
+        Opens::Below => open.rect().min.y >= at.max.y,
+        Opens::Over => open.rect().contains(at.center()),
+    };
     assert!(
-        window.contains_rect(open.rect()) && open.rect().min.y >= at.max.y,
-        "below its trigger, in the window's coordinates: {:?}",
+        window.contains_rect(open.rect()) && placed,
+        "{opens:?} its trigger, in the window's coordinates: {:?}",
         open.rect()
     );
     assert!(!d.painted().shows(shows), "not drawn on the page");
@@ -128,10 +139,18 @@ fn window_with_open(name: &str, trigger: &str, shows: &str) {
 
 #[test]
 fn pop_out_window_dropdown_open_light() {
-    window_with_open("pop_out_window_dropdown_open_light", MORE, "Settings");
+    window_with_open(
+        "pop_out_window_dropdown_open_light",
+        (MORE, Opens::Below),
+        "Settings",
+    );
 }
 
 #[test]
 fn pop_out_window_select_open_light() {
-    window_with_open("pop_out_window_select_open_light", CHOOSE, "Banana");
+    window_with_open(
+        "pop_out_window_select_open_light",
+        (CHOOSE, Opens::Over),
+        "Banana",
+    );
 }

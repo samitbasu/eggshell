@@ -444,7 +444,7 @@ fn select_trigger_is_an_input_like_box_with_a_value_and_a_chevron() {
             shape.corner_radius,
             egui::CornerRadius::same(select.sizes.get(Size::DEFAULT).radius)
         );
-        let text = d.rect(Target::suffix("/\"region\"/<text>"));
+        let text = d.rect(Target::suffix("/\"region\"/select-value"));
         assert_eq!(text.left() - trigger.left(), 1.0 + 10.0, "pl-2.5");
         assert_eq!(text_color(&d, trigger, "Europe"), t.foreground);
         let glyph = d.rect(Target::suffix("/\"region\"/<glyph>"));

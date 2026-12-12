@@ -2,10 +2,12 @@
 //! The list is an overlay anchored to the trigger, and the select owns whether
 //! it is open: in egui's temp data, keyed by the trigger.
 
+use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Duration;
 
 use egui::accesskit::HasPopup;
-use egui::{Context, Id, Key, Role, WidgetInfo};
+use egui::{Context, Id, Key, Role, WidgetInfo, vec2};
 
 use super::choice::{self, Choice, IntoChoice};
 use super::number::{hold_arrows, pressed};
@@ -15,8 +17,11 @@ use super::{Chevron, Enablement, OnResponse, check, describe, tipped};
 use crate::Aria;
 use crate::builder::Slot;
 use crate::contract::{SelectStyle, Size};
-use crate::overlay::Fit;
-use crate::overlay::{Anchor, Distance, Focus, MatchWidth, Nav, Outside, Placement, Shown, Wrap};
+use crate::nav::Reveal;
+use crate::overlay::{
+    Among, Anchor, Distance, Entrance, Fit, Focus, ItemAligned, MatchWidth, Nav, Outside,
+    Placement, Shown, Wrap,
+};
 use crate::overlay_chain::OverlayChain;
 use crate::sheet::{Key as SheetKey, Part as SheetPart, Sheet, When};
 use crate::{Builder, NodeUi as _, Scope, nav, tw};
@@ -51,6 +56,12 @@ pub enum Part {
     ItemIndicator,
     /// TODO(prose): the check mark of the chosen option.
     ItemIndicatorIcon,
+    /// The bar over the top of a list that can scroll up, which scrolls it up
+    /// while the pointer rests on it.
+    ScrollUpButton,
+    /// The bar under the bottom of a list that can scroll down, which scrolls
+    /// it down while the pointer rests on it.
+    ScrollDownButton,
 }
 
 impl SheetPart for Part {
@@ -66,6 +77,8 @@ impl SheetPart for Part {
             Self::Item => "select-item",
             Self::ItemIndicator => "select-item-indicator",
             Self::ItemIndicatorIcon => "select-item-indicator-icon",
+            Self::ScrollUpButton => "select-scroll-up-button",
+            Self::ScrollDownButton => "select-scroll-down-button",
         }
     }
 }
@@ -94,6 +107,31 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectStyle) {
         });
     }
 }
+
+/// Where a select's list opens: the `position` of shadcn's `SelectContent`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Position {
+    /// Over the trigger, with the chosen option's label where the trigger
+    /// shows it, or the first enabled option's when none is chosen: Radix's
+    /// `item-aligned`. The list is at least as wide as the trigger and shifts
+    /// to stay 10 points inside the window, keeping five rows; a longer list
+    /// scrolls, opened with the chosen option in view. It opens and closes
+    /// without motion. A list with no enabled option opens as
+    /// [`Popper`](Self::Popper).
+    #[default]
+    ItemAligned,
+    /// Below the trigger, at least as wide, flipping above it for want of
+    /// room: Radix's `popper`.
+    Popper,
+}
+
+/// How far an open list keeps from the window's edges: Radix's
+/// `CONTENT_MARGIN`.
+const CONTENT_MARGIN: f32 = 10.0;
+
+/// How often a scroll button scrolls the list by a row while the pointer
+/// rests on it.
+const AUTO_SCROLL: Duration = Duration::from_millis(50);
 
 /// Whether the list is shown.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
@@ -129,7 +167,9 @@ impl Listing {
 /// With the trigger focused, Space, Enter, ArrowDown and ArrowUp open the
 /// list. While it is open the arrows (and Home and End) move the highlight,
 /// Enter or Space choose the highlighted option, and Escape closes it.
-/// Clicking an option chooses it. A list taller than the room it has scrolls.
+/// Clicking an option chooses it. The list opens over the trigger unless
+/// [`position`](Self::position) says otherwise. A list taller than the room
+/// it has scrolls, with a button at each end it can scroll past.
 ///
 /// ```html
 /// <button role="combobox" class="flex items-center justify-between gap-2 h-9 w-fit px-3 rounded-md
@@ -152,6 +192,7 @@ pub struct Chain<'a, 'f, A, T> {
     options: Vec<Choice<T>>,
     opts: Options,
     offset: Option<Distance>,
+    position: Position,
     size: Option<Size>,
     on_response: OnResponse<A>,
     validity: Validity,
@@ -173,6 +214,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             options: choice::collect(options),
             opts: Options::new(),
             offset: None,
+            position: Position::default(),
             size: None,
             on_response: OnResponse::default(),
             validity: Validity::Valid,
@@ -188,9 +230,16 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     }
 
     /// The gap between the trigger and its list, in place of the style's
-    /// [`MenuStyle::offset`](crate::contract::MenuStyle::offset).
+    /// [`MenuStyle::offset`](crate::contract::MenuStyle::offset), when the list
+    /// opens as [`Position::Popper`].
     pub fn offset(mut self, offset: Distance) -> Self {
         self.offset = Some(offset);
+        self
+    }
+
+    /// Where the list opens. [`Position::ItemAligned`] unless set.
+    pub fn position(mut self, position: Position) -> Self {
+        self.position = position;
         self
     }
 
@@ -218,6 +267,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             options,
             opts,
             offset,
+            position,
             size,
             on_response,
             validity,
@@ -260,8 +310,10 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let name = name.unwrap_or_default();
         let value = shown.clone();
         let label = name.clone();
+        let value_slot = b.slot_of(trigger.with("select-value"), "select-value".to_owned());
+        let value_id = value_slot.id;
         b.div_id_with(&slot, classes, |b| {
-            b.text(value_classes, shown);
+            b.text_in(&value_slot, value_classes, shown);
             b.glyph(icon, Chevron::Down.icon());
         })
         .open_focus(autofocus.open_focus())
@@ -294,20 +346,39 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                 Listing::Open => Shown::Open,
                 Listing::Closed => Shown::Closed,
             };
+            let first_enabled = (0..options.len()).find(|&at| enabled(&options, at));
+            let aligned = match position {
+                Position::ItemAligned => first_enabled.map(|first| current.unwrap_or(first)),
+                Position::Popper => None,
+            };
             let options = List {
                 options,
                 current,
+                aligned,
                 trigger,
                 list: list.id,
                 offset,
             };
             let choose: Choose<A, T> = Rc::new(choose);
             let close = ctx.clone();
-            OverlayChain::new(b.reborrow(), list)
+            let chain = OverlayChain::new(b.reborrow(), list)
                 .anchor(Anchor::Node(trigger))
                 .placement(options.placement())
-                .shown(shown)
-                .match_width(MatchWidth::Anchor)
+                .shown(shown);
+            let chain = match aligned {
+                Some(at) => chain
+                    .match_width(MatchWidth::Content)
+                    .item_aligned(ItemAligned {
+                        value: value_id,
+                        text: options.text_id(),
+                        among: Among::of(at, options.options.len()),
+                        cover: options.end_id(End::Up),
+                    })
+                    .entrance(Entrance::Fade)
+                    .transition(Duration::ZERO),
+                None => chain.match_width(MatchWidth::Anchor),
+            };
+            chain
                 .focus(Focus::Stay)
                 .nav(Nav::Listbox)
                 .wrap(Wrap::Stop)
@@ -322,43 +393,182 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
 
 type Choose<A, T> = Rc<dyn Fn(&mut A, &Context, T)>;
 
+fn enabled<T>(options: &[Choice<T>], at: usize) -> bool {
+    options.get(at).is_some_and(|option| {
+        option.gated(Enablement::Enabled, Refused::No).0 == Enablement::Enabled
+    })
+}
+
+/// An end of the list, which a scroll button covers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum End {
+    Up,
+    Down,
+}
+
 /// The options of an open list.
 struct List<T> {
     options: Vec<Choice<T>>,
     current: Option<usize>,
+    /// The option laid over the trigger, when the list opens item-aligned.
+    aligned: Option<usize>,
     trigger: Id,
     list: Id,
     offset: Distance,
 }
 
 impl<T: Copy + 'static> List<T> {
-    /// Where the list goes: under the trigger, flipping above it for want of room.
+    /// Where the list goes: under the trigger, flipping above it for want of
+    /// room, unless it is laid over it.
     fn placement(&self) -> Placement {
-        Placement::below().gap(self.offset)
+        Placement::below()
+            .gap(self.offset)
+            .margin(Distance::new(CONTENT_MARGIN))
+    }
+
+    /// The label of the option laid over the trigger.
+    fn text_id(&self) -> Id {
+        self.list.with("select-item-text")
+    }
+
+    fn end_id(&self, end: End) -> Id {
+        self.list.with(("select-scroll-button", end as u8))
     }
 
     fn show<'f, A: 'static>(&self, s: &mut Scope<'_, 'f, A>, choose: &Choose<A, T>, fit: Fit) {
         let content = s.part(Part::Content, &[], tw().flex().flex_col().min_h_0());
         let group = s.part(Part::Group, &[], tw().flex().flex_col());
-        super::fitted_box(s, fit, (Node::Box, Node::Rows), content, |s| {
-            s.div_id(Node::Group, group, |s| self.rows(s, choose, fit));
-        });
+        let bars = match fit {
+            Fit::Short { .. } => tw().scrollbar_none(),
+            Fit::Measuring | Fit::Fits => tw(),
+        };
+        let opening = !nav::has_highlight(s.kept(), self.list);
+        let row = Cell::new(None);
+        super::fitted_box_with(
+            s,
+            fit,
+            (Node::Box, Node::Rows),
+            (content, bars),
+            |s, scroller| {
+                s.div_id(Node::Group, group, |s| {
+                    row.set(self.rows(s, choose, (fit, scroller)));
+                });
+            },
+            |s, scroller| self.ends(s, (fit, scroller), opening, row.get()),
+        );
     }
 
-    fn rows<'f, A: 'static>(&self, s: &mut Scope<'_, 'f, A>, choose: &Choose<A, T>, fit: Fit) {
-        let enabled = |at: usize| {
-            self.options.get(at).is_some_and(|option| {
-                option.gated(Enablement::Enabled, Refused::No).0 == Enablement::Enabled
-            })
+    /// The scroll buttons at the ends the list can scroll past. While the
+    /// list is measured, the top one is built for the room it covers.
+    fn ends<'f, A: 'static>(
+        &self,
+        s: &mut Scope<'_, 'f, A>,
+        (fit, scroller): (Fit, Option<Id>),
+        opening: bool,
+        row: Option<Id>,
+    ) {
+        let (up, down) = match (fit, scroller) {
+            (Fit::Measuring, _) => (self.aligned.is_some(), false),
+            (
+                Fit::Short {
+                    natural,
+                    height,
+                    scrolled,
+                },
+                Some(scroller),
+            ) => {
+                let viewport = s.shell().viewport(scroller).filter(|_| !opening);
+                let (offset, max) = match viewport {
+                    Some(viewport) => (
+                        viewport.offset().y,
+                        viewport.content.height() - viewport.rect.height(),
+                    ),
+                    None => (scrolled, natural.y - height),
+                };
+                (offset > 0.5, offset < max - 0.5)
+            }
+            _ => (false, false),
         };
+        for (end, shown) in [(End::Up, up), (End::Down, down)] {
+            if shown {
+                self.scroll_button(s, end, scroller, row);
+            }
+        }
+    }
+
+    fn scroll_button<'f, A: 'static>(
+        &self,
+        s: &mut Scope<'_, 'f, A>,
+        end: End,
+        scroller: Option<Id>,
+        row: Option<Id>,
+    ) {
+        let (part, edge, chevron, sign) = match end {
+            End::Up => (Part::ScrollUpButton, tw().top(0.0), Chevron::Up, -1.0),
+            End::Down => (Part::ScrollDownButton, tw().bottom(0.0), Chevron::Down, 1.0),
+        };
+        let own = tw().absolute().inset_x(0.0).sense_hover().merge(edge);
+        let classes = s.part(part, &[], own);
+        let slot = s.slot_of(self.end_id(end), part.slot().to_owned());
+        s.div_id_with(&slot, classes, |s| s.glyph(tw(), chevron.icon()))
+            .draw(move |_, ui| {
+                let response = ui.node_response();
+                let since = response.id.with("auto-scroll");
+                let (Some(scroller), true) = (scroller, response.hovered()) else {
+                    ui.data_mut(|data| data.remove::<f64>(since));
+                    return;
+                };
+                let now = ui.input(|input| input.time);
+                // A pointer that only rests where the list opened over it does
+                // not scroll, as in Radix, which starts on a move or a press.
+                let stirred = ui.input(|input| {
+                    input.pointer.delta() != egui::Vec2::ZERO || input.pointer.any_down()
+                });
+                let from = match ui.data(|data| data.get_temp::<f64>(since)) {
+                    Some(from) => from,
+                    None if stirred => {
+                        ui.data_mut(|data| data.insert_temp(since, now));
+                        now
+                    }
+                    None => return,
+                };
+                if now - from >= AUTO_SCROLL.as_secs_f64()
+                    && let Some(shell) =
+                        crate::shell::shell_or_report(ui, "a select's scroll button")
+                {
+                    let step = row
+                        .and_then(|row| ui.ctx().read_response(row))
+                        .map_or(0.0, |row| row.rect.height());
+                    shell.scroll_by(scroller, vec2(0.0, sign * step));
+                    ui.data_mut(|data| data.insert_temp(since, now));
+                }
+                ui.ctx().request_repaint_after(AUTO_SCROLL);
+            });
+    }
+
+    /// Builds the rows, and returns the id of the one a scroll button steps
+    /// by.
+    fn rows<'f, A: 'static>(
+        &self,
+        s: &mut Scope<'_, 'f, A>,
+        choose: &Choose<A, T>,
+        (fit, scroller): (Fit, Option<Id>),
+    ) -> Option<Id> {
         let start = self
             .current
-            .filter(|&at| enabled(at))
-            .or_else(|| (0..self.options.len()).find(|&at| enabled(at)));
+            .filter(|&at| enabled(&self.options, at))
+            .or_else(|| (0..self.options.len()).find(|&at| enabled(&self.options, at)));
         // Scrolled to once the list is drawn, in the container it is drawn in.
         if let Some(at) = start.filter(|_| fit != Fit::Measuring) {
             let item = s.id_of(Node::Option(at));
-            nav::highlight_initially(s.ctx(), s.kept(), self.list, item, self.trigger);
+            let reveal = match (self.aligned, fit) {
+                (None, _) => Reveal::Center,
+                (Some(_), Fit::Short { scrolled, .. }) => {
+                    Reveal::At(scroller.map(|scroller| (scroller, scrolled)))
+                }
+                (Some(_), Fit::Measuring | Fit::Fits) => Reveal::At(None),
+            };
+            nav::highlight_initially(s.ctx(), s.kept(), (self.list, item, self.trigger), reveal);
         }
         let ctx = s.ctx().clone();
         for (index, option) in self.options.iter().enumerate() {
@@ -373,9 +583,14 @@ impl<T: Copy + 'static> List<T> {
             let item = s.part(Part::Item, keys, own.focusable_none());
             let indicator = s.part(Part::ItemIndicator, &[], tw());
             let mark = s.part(Part::ItemIndicatorIcon, &[], tw());
+            let text = (Some(index) == self.aligned)
+                .then(|| s.slot_of(self.text_id(), "select-item-text".to_owned()));
             let row = s
                 .div_id(Node::Option(index), item, |s| {
-                    s.text(tw(), label.clone());
+                    match &text {
+                        Some(text) => s.text_in(text, tw(), label.clone()),
+                        None => s.text(tw(), label.clone()),
+                    }
                     s.div(indicator, |s| {
                         if marked {
                             s.glyph(mark, check());
@@ -403,6 +618,7 @@ impl<T: Copy + 'static> List<T> {
                 });
             }
         }
+        self.aligned.or(start).map(|at| s.id_of(Node::Option(at)))
     }
 }
 

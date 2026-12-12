@@ -199,6 +199,40 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
         .pointer_events_none()
 };
 
+static SCROLL_UP_BUTTON_1: Table = rule_table! {
+    from(SERA, 1047, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 1047, "z-10")
+        .z(10)
+    from(SERA, 1047, "flex")
+        .flex()
+    from(SERA, 1047, "items-center")
+        .items_center()
+    from(SERA, 1047, "justify-center")
+        .justify_center()
+    from(SERA, 1047, "py-1")
+        .py(1.0)
+    from(SERA, 1047, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+};
+
+static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
+    from(SERA, 1051, "bg-popover")
+        .bg(k.popover)
+    from(SERA, 1051, "z-10")
+        .z(10)
+    from(SERA, 1051, "flex")
+        .flex()
+    from(SERA, 1051, "items-center")
+        .items_center()
+    from(SERA, 1051, "justify-center")
+        .justify_center()
+    from(SERA, 1051, "py-1")
+        .py(1.0)
+    from(SERA, 1051, "[&_svg:not([class*='size-'])]:size-3.5")
+        .descendants(Match::glyph(), |t| t.size(3.5))
+};
+
 /// TODO(prose): shadcn's `select` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
@@ -215,6 +249,8 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
     s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
     s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -233,6 +269,8 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1023  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-sera.css:1023  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-sera.css:1035  scroll-my-1.5 (no `Tw` method for `scroll-my-1.5`)
+    // unmapped: registry/styles/style-sera.css:1047  cursor-default (no `Tw` method for `cursor-default`)
+    // unmapped: registry/styles/style-sera.css:1051  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/styles/style-sera.css:995  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }
 
@@ -252,6 +290,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
     s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
     s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -270,5 +310,7 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1023  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-sera.css:1023  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-sera.css:1035  scroll-my-1.5 (no `Tw` method for `scroll-my-1.5`)
+    // unmapped: registry/styles/style-sera.css:1047  cursor-default (no `Tw` method for `cursor-default`)
+    // unmapped: registry/styles/style-sera.css:1051  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/styles/style-sera.css:995  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }

@@ -557,16 +557,44 @@ pub(crate) fn forget_lists(kept: &mut crate::kept::Kept, gone: &[Id]) {
     }
 }
 
-/// Highlights `item` in the listbox `listbox` as it opens, scrolled to the
-/// middle of its container, unless the listbox already has a highlight.
-pub(crate) fn highlight_initially(ctx: &Context, kept: &Handle, listbox: Id, item: Id, anchor: Id) {
+/// How a listbox shows the item it highlights as it opens.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Reveal {
+    /// Scrolled to the middle of its container.
+    Center,
+    /// Left where it is, the scroll container, if there is one, scrolled to
+    /// the distance from its top.
+    At(Option<(Id, f32)>),
+}
+
+/// Whether the listbox `listbox` has a highlight.
+pub(crate) fn has_highlight(kept: &Handle, listbox: Id) -> bool {
+    Active::load(kept).of(listbox).is_some()
+}
+
+/// Highlights `item` in the listbox `listbox` as it opens, shown as `reveal`
+/// says, unless the listbox already has a highlight.
+pub(crate) fn highlight_initially(
+    ctx: &Context,
+    kept: &Handle,
+    (listbox, item, anchor): (Id, Id, Id),
+    reveal: Reveal,
+) {
     let mut active = Active::load(kept);
     if active.of(listbox).is_some() {
         return;
     }
     active.set(listbox, item, Some(anchor));
     active.store(kept);
-    Shell::new(ctx, kept).scroll_into_view(item, Some(Align::Center));
+    let shell = Shell::new(ctx, kept);
+    match reveal {
+        Reveal::Center => shell.scroll_into_view(item, Some(Align::Center)),
+        Reveal::At(Some((scroll, offset))) => {
+            let top = Rect::from_min_size(egui::pos2(0.0, offset), Vec2::ZERO);
+            shell.scroll_to_rect(scroll, top, Some(Align::Min));
+        }
+        Reveal::At(None) => {}
+    }
 }
 
 /// The items listboxes highlight now.

@@ -1005,18 +1005,19 @@ const MENUBAR_ABSENT: [(&str, &str); 2] = [
     ),
 ];
 
-/// eggshell's select opens its list below the trigger and keeps it off the
-/// trigger by the menu's offset, as Radix's `popper` position does.
+/// eggshell's select places its list in code, as either of Radix's
+/// positions does, and keeps a `popper` list off the trigger by the menu's
+/// offset.
 const SELECT: [emit::Assumed; 5] = {
     use emit::{Assumed, Fact::*};
-    const BELOW: &str =
-        "eggshell's select opens its list below the trigger, as Radix's `popper` position does";
+    const ALIGNED: &str = "the select's `Position` places the list, and an item-aligned \
+                           list opens without motion in code";
     const OFFSET: &str = "the overlay keeps the list off its trigger by `MenuStyle::offset`";
     [
         Assumed {
             variant: "data-[align-trigger=true]",
             fact: Never,
-            why: BELOW,
+            why: ALIGNED,
         },
         Assumed {
             variant: "data-[side=bottom]",
@@ -1043,15 +1044,13 @@ const SELECT: [emit::Assumed; 5] = {
 
 /// The parts of shadcn's select that eggshell's does not draw. Its options
 /// are one group, `select-group`.
-const SELECT_ABSENT: [(&str, &str); 5] = {
+const SELECT_ABSENT: [(&str, &str); 3] = {
     const UNGROUPED: &str = "eggshell's select lists its options without groups";
     const SCROLLS: &str = "a list taller than its room scrolls in the overlay's own scroller";
     [
         ("select-label", UNGROUPED),
         ("select-separator", UNGROUPED),
         ("select-viewport", SCROLLS),
-        ("select-scroll-up-button", SCROLLS),
-        ("select-scroll-down-button", SCROLLS),
     ]
 };
 

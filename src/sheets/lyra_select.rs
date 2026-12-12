@@ -270,6 +270,40 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
         .pointer_events_none()
 };
 
+static SCROLL_UP_BUTTON_1: Table = rule_table! {
+    from(LYRA, 1031, "bg-popover")
+        .bg(k.popover)
+    from(LYRA, 1031, "z-10")
+        .z(10)
+    from(LYRA, 1031, "flex")
+        .flex()
+    from(LYRA, 1031, "items-center")
+        .items_center()
+    from(LYRA, 1031, "justify-center")
+        .justify_center()
+    from(LYRA, 1031, "py-1")
+        .py(1.0)
+    from(LYRA, 1031, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+};
+
+static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
+    from(LYRA, 1035, "bg-popover")
+        .bg(k.popover)
+    from(LYRA, 1035, "z-10")
+        .z(10)
+    from(LYRA, 1035, "flex")
+        .flex()
+    from(LYRA, 1035, "items-center")
+        .items_center()
+    from(LYRA, 1035, "justify-center")
+        .justify_center()
+    from(LYRA, 1035, "py-1")
+        .py(1.0)
+    from(LYRA, 1035, "[&_svg:not([class*='size-'])]:size-4")
+        .descendants(Match::glyph(), |t| t.size(4.0))
+};
+
 /// TODO(prose): shadcn's `select` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
@@ -285,6 +319,8 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
     s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
     s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -296,6 +332,8 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:1007  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-lyra.css:1007  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-lyra.css:1019  scroll-my-1 (no `Tw` method for `scroll-my-1`)
+    // unmapped: registry/styles/style-lyra.css:1031  cursor-default (no `Tw` method for `cursor-default`)
+    // unmapped: registry/styles/style-lyra.css:1035  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/styles/style-lyra.css:995  data-closed:animate-out (no `Tw` method for `animate-out`)
     // unmapped: registry/styles/style-lyra.css:995  data-closed:fade-out-0 (no `Tw` method for `fade-out-0`)
     // unmapped: registry/styles/style-lyra.css:995  data-closed:zoom-out-95 (no `Tw` method for `zoom-out-95`)
@@ -320,6 +358,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
     s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
     s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -331,6 +371,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:1007  *:[span]:last:items-center (variant `[span]:`)
     // unmapped: registry/styles/style-lyra.css:1007  not-data-[variant=destructive]:focus:**:text-accent-foreground (variant `not-data-[variant=destructive]:`)
     // unmapped: registry/styles/style-lyra.css:1019  scroll-my-1 (no `Tw` method for `scroll-my-1`)
+    // unmapped: registry/styles/style-lyra.css:1031  cursor-default (no `Tw` method for `cursor-default`)
+    // unmapped: registry/styles/style-lyra.css:1035  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/styles/style-lyra.css:995  data-closed:animate-out (no `Tw` method for `animate-out`)
     // unmapped: registry/styles/style-lyra.css:995  data-closed:fade-out-0 (no `Tw` method for `fade-out-0`)
     // unmapped: registry/styles/style-lyra.css:995  data-closed:zoom-out-95 (no `Tw` method for `zoom-out-95`)
