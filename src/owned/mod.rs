@@ -729,6 +729,7 @@ fn check() -> Icon {
 /// Which way a chevron points.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Chevron {
+    Up,
     Down,
     Right,
 }
@@ -736,6 +737,7 @@ enum Chevron {
 impl Chevron {
     fn icon(self) -> Icon {
         Icon::new(match self {
+            Self::Up => icons::CHEVRON_UP,
             Self::Down => icons::CHEVRON_DOWN,
             Self::Right => icons::CHEVRON_RIGHT,
         })
@@ -887,25 +889,44 @@ fn choice_card<A: 'static, K: crate::Key>(
 pub(crate) fn fitted_box<'f, A: 'static>(
     s: &mut crate::builder::Scope<'_, 'f, A>,
     fit: crate::overlay::Fit,
-    (key, scroller): (impl crate::Key, impl crate::Key),
+    keys: (impl crate::Key, impl crate::Key + Copy),
     classes: Tw,
     rows: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>),
+) {
+    fitted_box_with(s, fit, keys, (classes, tw()), |s, _| rows(s), |_, _| {});
+}
+
+/// [`fitted_box`], with `viewport`'s classes on the scroll container, and
+/// `ends` built in the box after it. `rows` and `ends` are given the scroll
+/// container's id when there is one.
+pub(crate) fn fitted_box_with<'f, A: 'static>(
+    s: &mut crate::builder::Scope<'_, 'f, A>,
+    fit: crate::overlay::Fit,
+    (key, scroller): (impl crate::Key, impl crate::Key + Copy),
+    (classes, viewport): (Tw, Tw),
+    rows: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>, Option<egui::Id>),
+    ends: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>, Option<egui::Id>),
 ) {
     use crate::overlay::Fit;
     use crate::scroll::{Axis, Focusable};
     match fit {
-        Fit::Short { natural } => {
+        Fit::Short { natural, .. } => {
             let height = natural.y - crate::builder::block_insets(&s.layout_of(&classes));
             s.div_id(key, classes.flex().flex_col().min_h_0(), |s| {
-                let viewport = tw().h_px(height).min_h_0().focusable_none();
+                let id = s.id_of(scroller);
+                let viewport = tw().h_px(height).min_h_0().focusable_none().merge(viewport);
                 s.scroll(scroller, viewport)
                     .axis(Axis::Y)
                     .focusable(Focusable::Auto)
-                    .children(rows);
+                    .children(|s| rows(s, Some(id)));
+                ends(s, Some(id));
             });
         }
         Fit::Measuring | Fit::Fits => {
-            s.div_id(key, classes, rows);
+            s.div_id(key, classes, |s| {
+                rows(s, None);
+                ends(s, None);
+            });
         }
     }
 }

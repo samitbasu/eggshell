@@ -8,7 +8,7 @@
 
 use std::collections::HashSet;
 
-use egui::{Context, Id, LayerId, Pos2, ViewportId};
+use egui::{Context, Id, LayerId, Pos2, Rect, ViewportId};
 
 use crate::dismiss::{FocusAt, Opening, WindowFocus};
 use crate::kept::Handle;
@@ -32,6 +32,9 @@ pub(crate) struct Open {
     pub(crate) window_focus: WindowFocus,
     /// What the last layout found of its room.
     pub(crate) fit: Fit,
+    /// Where an item-aligned overlay was put as it opened, relative to its
+    /// anchor's top-left.
+    pub(crate) aligned: Option<Rect>,
 }
 
 impl Open {
@@ -45,6 +48,7 @@ impl Open {
             focus: FocusAt::Nowhere,
             window_focus: WindowFocus::NotYet,
             fit: Fit::Measuring,
+            aligned: None,
         }
     }
 }

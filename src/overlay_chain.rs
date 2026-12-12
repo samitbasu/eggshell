@@ -6,8 +6,8 @@ use egui::{Id, Role};
 
 use crate::builder::{Builder, Scope, Slot};
 use crate::overlay::{
-    Anchor, Band, Behavior, DismissOn, Dismissed, Fit, Focus, HoverIntent, MatchWidth, Modal, Nav,
-    Outside, Placement, PointerOpen, ReturnsTo, Showing, Wrap,
+    Anchor, Band, Behavior, DismissOn, Dismissed, Fit, Focus, HoverIntent, ItemAligned, MatchWidth,
+    Modal, Nav, Outside, Placement, PointerOpen, ReturnsTo, Showing, Wrap,
 };
 use crate::pipeline::DismissFn;
 use crate::presence::{Entrance, ExitedFn, Motion, Shown, Staged};
@@ -25,6 +25,7 @@ pub struct Floating {
     anchor: Anchor,
     placement: Placement,
     match_width: MatchWidth,
+    aligned: Option<ItemAligned>,
 }
 
 /// An overlay chain that covers the screen with a scrim and holds a dialog
@@ -186,6 +187,7 @@ impl<'b, 'f, A, M> OverlayChain<'b, 'f, A, Unplaced, M> {
             anchor,
             placement: Placement::default(),
             match_width: MatchWidth::default(),
+            aligned: None,
         })
     }
 
@@ -526,6 +528,14 @@ impl<A, M> OverlayChain<'_, '_, A, Floating, M> {
         self.state.match_width = match_width;
         self
     }
+
+    /// Lays the overlay over its anchor with an item over the anchor's text,
+    /// in place of the [`placement`](Self::placement)'s side; the placement
+    /// still keeps it inside its boundary and margin.
+    pub(crate) fn item_aligned(mut self, aligned: ItemAligned) -> Self {
+        self.state.aligned = Some(aligned);
+        self
+    }
 }
 
 impl<'f, A, State, M> OverlayChain<'_, 'f, A, State, M> {
@@ -592,11 +602,13 @@ impl<'f, A, M> OverlayChain<'_, 'f, A, Floating, M> {
             anchor,
             placement,
             match_width,
+            aligned,
         } = self.state;
         let presentation = Presentation::Floating {
             anchor,
             placement,
             match_width,
+            aligned,
         };
         self.declare((presentation, showing), body);
     }
