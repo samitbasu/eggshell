@@ -41,7 +41,7 @@ use crate::prim::{Icon, Prim};
 use crate::roots::{
     Form, Here, Home, PlacedRoot, covers_screen, root_and_node, root_at, root_of, stacked_top_down,
 };
-use crate::rounded_clip::ClipCorners;
+use crate::rounded_clip::{ClipCorners, RoundedFill};
 use crate::scroll;
 use crate::scroll_keys;
 use crate::shadow_corners::{Corner, arc_segments, clip_mesh_to_triangle, outside_corner_fan};
@@ -406,20 +406,24 @@ fn paint_box(
     }
     let uniform = uniform_border(declared_border, paint.border_colors, grid);
     if paint.background.is_some() || uniform.is_some() {
-        let (rect, radius) = match uniform {
+        let fill = match uniform {
             None => corners.round(border, paint.radius),
-            Some(_) => (border, paint.radius),
+            Some(_) => RoundedFill {
+                rect: border,
+                radius: paint.radius,
+                clip: None,
+            },
         };
-        painter.add(RectShape::new(
-            rect,
-            radius,
+        fill.painter(painter).add(RectShape::new(
+            fill.rect,
+            fill.radius,
             paint.background.unwrap_or(Color32::TRANSPARENT),
             uniform.unwrap_or(Stroke::NONE),
             StrokeKind::Inside,
         ));
     }
     if uniform.is_none() {
-        paint_side_borders(painter, boxes, paint.border_colors);
+        paint_side_borders(painter, boxes, paint.border_colors, corners);
     }
     if let Some(ring) = paint
         .ring
@@ -579,7 +583,12 @@ fn paint_shadow(painter: &Painter, shadow: egui::Shadow, border: Rect, paint: &B
     }
 }
 
-fn paint_side_borders(painter: &Painter, boxes: &Boxes, colors: Sides<Option<Color32>>) {
+fn paint_side_borders(
+    painter: &Painter,
+    boxes: &Boxes,
+    colors: Sides<Option<Color32>>,
+    corners: ClipCorners,
+) {
     let Boxes {
         border: b,
         padding: p,
@@ -605,7 +614,9 @@ fn paint_side_borders(painter: &Painter, boxes: &Boxes, colors: Sides<Option<Col
     ];
     for (color, strip) in strips {
         if let Some(color) = color.filter(|_| strip.is_positive()) {
-            painter.rect_filled(strip, 0.0, color);
+            let fill = corners.round(strip, CornerRadius::ZERO);
+            fill.painter(painter)
+                .rect_filled(fill.rect, fill.radius, color);
         }
     }
 }
@@ -1923,12 +1934,20 @@ impl<A> Walk<'_, A> {
             Prim::Image(src) => {
                 let image = Image::new(src.clone());
                 match inherited.corners.round(content, CornerRadius::ZERO) {
-                    (_, CornerRadius::ZERO) => self.paint_image(image, content, inherited),
-                    (rect, radius) => {
+                    RoundedFill {
+                        radius: CornerRadius::ZERO,
+                        ..
+                    } => self.paint_image(image, content, inherited),
+                    RoundedFill { rect, radius, clip } => {
                         let uv = Rect::from_min_max(
                             ((rect.min - content.min) / content.size()).to_pos2(),
                             ((rect.max - content.min) / content.size()).to_pos2(),
                         );
+                        let inherited = Inherited {
+                            clip: clip
+                                .map_or(inherited.clip, |clip| inherited.clip.intersect(clip)),
+                            ..inherited
+                        };
                         self.paint_image(image.uv(uv).corner_radius(radius), rect, inherited);
                     }
                 }

@@ -11,7 +11,9 @@ use egui::epaint::Shape;
 use egui::{Key, KeyboardShortcut, Modifiers, Rect, Role, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
-use crate::support::{self, box_at, focused_path, press_and_release, ring_at, shapes, text_color};
+use crate::support::{
+    self, Seen as _, box_at, focused_path, press_and_release, ring_at, shapes, text_color,
+};
 
 const REGIONS: [(usize, &str); 3] = [(0, "Europe"), (1, "North America"), (2, "Asia Pacific")];
 
@@ -184,11 +186,31 @@ fn the_range_is_round_where_the_track_is_round_at_every_value() {
             "precondition: the range is as tall as the track"
         );
         assert_eq!(
-            box_at(&d, range_rect).corner_radius,
+            clipped_box_at(&d, range_rect).corner_radius,
             box_at(&d, bar_rect).corner_radius,
             "value {value}"
         );
     }
+}
+
+/// The last box that shows exactly over `rect`: one painted there, or one
+/// painted larger, as a fill narrower than its track's rounding is, and
+/// clipped back to `rect`.
+fn clipped_box_at(d: &Driver<App>, rect: Rect) -> egui::epaint::RectShape {
+    let mut found = None;
+    for clipped in &d.last_output().shapes {
+        let mut all = Vec::new();
+        support::flatten(&clipped.shape, &mut all);
+        for shape in all {
+            if let Shape::Rect(r) = shape
+                && support::same(r.rect.intersect(clipped.clip_rect), rect)
+                && (r.rect.min - rect.min).length() < 0.55
+            {
+                found = Some(r.clone());
+            }
+        }
+    }
+    found.unwrap_or_else(|| panic!("no box shows at {rect:?}"))
 }
 
 #[test]
