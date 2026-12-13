@@ -353,3 +353,39 @@ fn a_tables_columns_share_its_width_by_content_as_a_browsers() {
         }
     }
 }
+
+/// Chrome lays the docs site's table out 181 pt tall (shadcn-docs-ref,
+/// 1280 px window): a 42 pt header, and body rows of a 1 pt rule and 45 pt
+/// of cell, with the table's own rule below. A row's rule takes room in the
+/// row (#629): each band is its cells and its rule.
+#[test]
+fn a_tables_row_rules_take_room_in_their_rows() {
+    let d = docs_table_driver();
+    let bands = ["Header", "Row(0)", "Row(1)", "Row(2)"];
+    let band = |name: &str| block(&d, &format!("Block(0)/Table/{name}"));
+    assert_near(
+        docs_cell(&d, "Header", 0).height(),
+        42.0,
+        "precondition: a header cell",
+    );
+    for name in &bands[1..] {
+        assert_near(
+            docs_cell(&d, name, 0).height(),
+            45.0,
+            "precondition: a body cell",
+        );
+    }
+    for name in bands {
+        let (row, cell) = (band(name), docs_cell(&d, name, 0));
+        assert_near(
+            row.height(),
+            cell.height() + 1.0,
+            "a band is its cells and its rule",
+        );
+        assert_near(row.top(), cell.top(), "its cells start at its top");
+    }
+    for pair in bands.windows(2) {
+        assert_near(band(pair[1]).top(), band(pair[0]).bottom(), "bands abut");
+    }
+    assert_near(block(&d, "Block(0)").height(), 181.0, "the table");
+}

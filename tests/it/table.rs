@@ -253,7 +253,9 @@ mod layout {
         let d = harness(Selection::Off);
         let table = d.rect(Target::suffix(TABLE));
         let header = d.rect(Target::suffix(&band("Header")));
-        assert!((header.height() - header_height(&d.shell().style())).abs() < 0.6);
+        // shadcn's `h-10` head cells, and the row's `border-b` under them (#629).
+        let rule = 1.0;
+        assert!((header.height() - header_height(&d.shell().style()) - rule).abs() < 0.6);
         for name in ["Header", "Row(7)", "Row(1024)", "Row(31)", "Footer"] {
             let band = d.rect(Target::suffix(&band(name)));
             assert_eq!(
@@ -264,7 +266,10 @@ mod layout {
         }
         let first = d.rect(Target::suffix(&cell("Row(7)", 0)));
         let row = d.rect(Target::suffix(&band("Row(7)")));
-        assert_eq!((first.top(), first.bottom()), (row.top(), row.bottom()));
+        assert_eq!(
+            (first.top(), first.bottom() + rule),
+            (row.top(), row.bottom())
+        );
     }
 
     #[test]
@@ -1215,7 +1220,12 @@ mod groups {
         let last = d.rect(Target::suffix(&grouped_cell("Row(1024)", 2)));
         assert_eq!((title.left(), title.right()), (first.left(), last.right()));
         let band = d.rect(Target::suffix(&grouped_band("Group(1)")));
-        assert_eq!((title.top(), title.bottom()), (band.top(), band.bottom()));
+        let rule = 1.0;
+        assert_eq!(
+            (title.top(), title.bottom() + rule),
+            (band.top(), band.bottom()),
+            "the band is its cell and its rule"
+        );
         assert!(
             band.bottom() <= first.top() + 0.5,
             "the group row heads its rows"

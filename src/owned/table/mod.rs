@@ -1,7 +1,8 @@
 //! The owned table: one grid holds every cell, so content-sized columns line
 //! up across rows, and each row has a band spanning the grid behind its cells
-//! for its rule and its fills. Its `auto` columns share the grid's width as a
-//! browser's auto table layout shares a table's.
+//! for its rule and its fills, whose borders the cells leave room for. Its
+//! `auto` columns share the grid's width as a browser's auto table layout
+//! shares a table's.
 
 use std::fmt::{self, Debug};
 use std::hash::Hash;
@@ -960,6 +961,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             .div_id_with(&slot, classes, |_| {})
             .role(Role::Row)
             .hover_by_rect();
+        let band_node = row.node();
         let row = match group {
             Some(group) => row.in_virtual_group(group),
             None => row,
@@ -979,6 +981,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
             }
         });
         self.b.move_last_to(at);
+        self.b.clear_borders_of(band_node, at + 1);
     }
 }
 
