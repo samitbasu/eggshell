@@ -459,6 +459,29 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         }
     }
 
+    /// Makes the children from `from` on leave room inside their grid row
+    /// for the top and bottom borders of `band`, a sibling spanning that row
+    /// behind them: a table row's borders add to its height.
+    pub(crate) fn clear_borders_of(&mut self, band: NodeId, from: usize) {
+        let border = self.st.tree.style(band).border;
+        let (top, bottom) = (
+            length_px(border.top.into_raw()),
+            length_px(border.bottom.into_raw()),
+        );
+        if top == 0.0 && bottom == 0.0 {
+            return;
+        }
+        let grown = |margin: taffy::LengthPercentageAuto, by: f32| {
+            taffy::LengthPercentageAuto::length(length_px(margin.into_raw()) + by)
+        };
+        for &kid in self.kids.get(from..).unwrap_or_default() {
+            let mut style = self.st.tree.style(kid).clone();
+            style.margin.top = grown(style.margin.top, top);
+            style.margin.bottom = grown(style.margin.bottom, bottom);
+            self.st.tree.set_style(kid, style);
+        }
+    }
+
     pub(crate) fn reborrow(&mut self) -> Builder<'_, 'f, A> {
         Builder::new(
             self.st,
@@ -1722,6 +1745,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             visibility: tw.visibility,
             region: None,
             collapse: parts.collapse,
+            table: None,
             description: None,
             announced: None,
             action: None,
@@ -2523,6 +2547,16 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
 
     pub(crate) fn open_focus(mut self, open_focus: crate::pipeline::OpenFocus) -> Self {
         self.edit(|context| context.open_focus = open_focus);
+        self
+    }
+
+    /// Lays out the grid's `columns` as a table's, unless its classes gave it
+    /// other columns.
+    pub(crate) fn table_columns(mut self, columns: &[crate::Track]) -> Self {
+        let template = crate::tw::grid_template(columns);
+        if self.b.st.tree.style(self.node).grid_template_columns == template {
+            self.edit(|context| context.table = Some(columns.into()));
+        }
         self
     }
 

@@ -169,6 +169,28 @@ impl LayoutTree {
             .unwrap_or_default()
     }
 
+    /// The widths of a grid's explicit columns from the last solve; empty if
+    /// it is not a grid.
+    #[track_caller]
+    pub(crate) fn column_widths(&self, id: NodeId) -> Vec<f32> {
+        if !self.has(id) {
+            self.missing(Location::caller(), id);
+            return Vec::new();
+        }
+        let taffy::DetailedLayoutInfo::Grid(grid) = self.taffy.detailed_layout_info(id) else {
+            return Vec::new();
+        };
+        let columns = &grid.columns;
+        let first = usize::from(columns.negative_implicit_tracks);
+        columns
+            .positions
+            .iter()
+            .skip(first)
+            .take(usize::from(columns.explicit_tracks))
+            .map(|track| track.end - track.start)
+            .collect()
+    }
+
     /// Solves the tree under `root` in the room `available`, measuring each
     /// leaf with `measure`.
     #[track_caller]

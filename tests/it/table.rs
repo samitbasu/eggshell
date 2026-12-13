@@ -253,7 +253,9 @@ mod layout {
         let d = harness(Selection::Off);
         let table = d.rect(Target::suffix(TABLE));
         let header = d.rect(Target::suffix(&band("Header")));
-        assert!((header.height() - header_height(&d.shell().style())).abs() < 0.6);
+        // shadcn's `h-10` head cells, and the row's `border-b` under them (#629).
+        let rule = 1.0;
+        assert!((header.height() - header_height(&d.shell().style()) - rule).abs() < 0.6);
         for name in ["Header", "Row(7)", "Row(1024)", "Row(31)", "Footer"] {
             let band = d.rect(Target::suffix(&band(name)));
             assert_eq!(
@@ -264,7 +266,10 @@ mod layout {
         }
         let first = d.rect(Target::suffix(&cell("Row(7)", 0)));
         let row = d.rect(Target::suffix(&band("Row(7)")));
-        assert_eq!((first.top(), first.bottom()), (row.top(), row.bottom()));
+        assert_eq!(
+            (first.top(), first.bottom() + rule),
+            (row.top(), row.bottom())
+        );
     }
 
     #[test]
@@ -1215,7 +1220,12 @@ mod groups {
         let last = d.rect(Target::suffix(&grouped_cell("Row(1024)", 2)));
         assert_eq!((title.left(), title.right()), (first.left(), last.right()));
         let band = d.rect(Target::suffix(&grouped_band("Group(1)")));
-        assert_eq!((title.top(), title.bottom()), (band.top(), band.bottom()));
+        let rule = 1.0;
+        assert_eq!(
+            (title.top(), title.bottom() + rule),
+            (band.top(), band.bottom()),
+            "the band is its cell and its rule"
+        );
         assert!(
             band.bottom() <= first.top() + 0.5,
             "the group row heads its rows"
@@ -1649,4 +1659,125 @@ fn the_table_is_shadcns_with_its_bands_ruled() {
         Some(t.muted),
         "selected, under the pointer"
     );
+}
+
+/// Auto table layout (#628): a table's `auto` columns share its width as a
+/// browser's auto table layout shares it, by their content widths.
+mod auto_layout {
+    use super::*;
+
+    const WIDE: f32 = 600.0;
+    const FIXED: f32 = 60.0;
+
+    #[derive(Clone, Copy, Debug, Hash)]
+    enum Key {
+        Fit,
+        Wide,
+        Narrow,
+    }
+
+    fn levels(b: &mut Builder<'_, '_, ()>, key: Key) {
+        b.table(key)
+            .columns([
+                Column::new(Track::auto()),
+                Column::new(Track::auto()),
+                Column::new(Track::px(FIXED)),
+                Column::new(Track::auto()).truncate(),
+            ])
+            .header(|h| {
+                for text in ["Name", "A much longer heading", "Px", "Note"] {
+                    h.cell_text(text);
+                }
+            })
+            .rows(
+                &[1],
+                |n| *n,
+                |cells, _| {
+                    for text in ["Gain", "12", "3", "A longer note"] {
+                        cells.cell_text(text);
+                    }
+                },
+            )
+            .add();
+    }
+
+    /// The table at its max-content width, in a row that does not stretch
+    /// it; at a width with room past that; and at one too narrow for it.
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div(tw().flex().flex_col().items_start().gap(4.0), |b| {
+            b.div(tw().flex(), |b| levels(b, Key::Fit));
+            b.div(tw().w_px(WIDE), |b| levels(b, Key::Wide));
+            b.div(tw().w_px(300.0), |b| levels(b, Key::Narrow));
+        });
+    }
+
+    fn widths(d: &Driver<()>, key: Key) -> Vec<f32> {
+        (0..4)
+            .map(|column| {
+                d.rect(Target::suffix(&format!("/{key:?}/(Header, {column})")))
+                    .width()
+            })
+            .collect()
+    }
+
+    fn driver() -> Driver<()> {
+        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let mut d = support::driver(
+            vec2(640.0, 400.0),
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            (),
+            view,
+        )
+        .build();
+        d.frames(3);
+        d
+    }
+
+    #[track_caller]
+    fn assert_near(actual: f32, expected: f32, what: &str) {
+        assert!(
+            (actual - expected).abs() < 0.1,
+            "{what}: {actual} is not {expected}"
+        );
+    }
+
+    #[test]
+    fn room_past_the_content_is_shared_in_proportion_to_it() {
+        let d = driver();
+        let max = widths(&d, Key::Fit);
+        let wide = widths(&d, Key::Wide);
+        assert!(
+            max[1] > 2.0 * max[0],
+            "precondition: the columns' content widths differ: {max:?}"
+        );
+        let content: f32 = max[0] + max[1] + max[3];
+        let room = WIDE - FIXED;
+        assert!(
+            room > content + 50.0,
+            "precondition: room to share: {max:?}"
+        );
+        assert_near(wide[2], FIXED, "a fixed column keeps its width");
+        for column in [0, 1, 3] {
+            assert_near(
+                wide[column],
+                max[column] * room / content,
+                &format!("column {column}"),
+            );
+        }
+    }
+
+    #[test]
+    fn short_of_room_the_column_that_can_shrink_gives_way() {
+        let d = driver();
+        let max = widths(&d, Key::Fit);
+        let narrow = widths(&d, Key::Narrow);
+        assert!(
+            max.iter().sum::<f32>() > 300.0 + 20.0,
+            "precondition: the table is wider than its room: {max:?}"
+        );
+        for column in [0, 1, 2] {
+            assert_near(narrow[column], max[column], &format!("column {column}"));
+        }
+        assert_near(narrow.iter().sum(), 300.0, "the table fills its room");
+    }
 }
