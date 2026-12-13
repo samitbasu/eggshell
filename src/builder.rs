@@ -1722,6 +1722,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             visibility: tw.visibility,
             region: None,
             collapse: parts.collapse,
+            table: None,
             description: None,
             announced: None,
             action: None,
@@ -2523,6 +2524,16 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
 
     pub(crate) fn open_focus(mut self, open_focus: crate::pipeline::OpenFocus) -> Self {
         self.edit(|context| context.open_focus = open_focus);
+        self
+    }
+
+    /// Lays out the grid's `columns` as a table's, unless its classes gave it
+    /// other columns.
+    pub(crate) fn table_columns(mut self, columns: &[crate::Track]) -> Self {
+        let template = crate::tw::grid_template(columns);
+        if self.b.st.tree.style(self.node).grid_template_columns == template {
+            self.edit(|context| context.table = Some(columns.into()));
+        }
         self
     }
 

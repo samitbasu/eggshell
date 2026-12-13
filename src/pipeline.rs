@@ -120,6 +120,9 @@ pub(crate) struct Node {
     pub region: Option<NodeId>,
     /// For a collapsible's wrapper that is opening or closing.
     pub collapse: Option<Collapse>,
+    /// For a table's grid, the tracks of its columns, whose `auto` ones are
+    /// laid out as a browser's auto table layout lays out its columns.
+    pub table: Option<Box<[crate::Track]>>,
     pub description: Option<Box<Description>>,
     /// The role a library control announces from its draw closure.
     pub announced: Option<Role>,
@@ -161,6 +164,7 @@ impl Node {
             interaction: Interaction::default(),
             region: None,
             collapse: None,
+            table: None,
             description: None,
             announced: None,
             action: None,
@@ -1516,18 +1520,22 @@ pub(crate) fn solve(
     available: Size<AvailableSpace>,
 ) {
     crate::collapse::solve_in_motion(tree, root, |tree| {
-        tree.compute(root, available, |input, _, node, style| {
-            let Some(node) = node else {
-                return leaf_layout(input, style, |_| LayoutOutput::from_outer_size(Size::ZERO));
-            };
-            leaf_layout(input, style, |input| {
-                measure_content(
-                    ctx,
-                    node_content(node, measures),
-                    (&node.text, &node.style),
-                    &input,
-                )
-            })
+        crate::owned::table::solve(tree, root, |tree| {
+            tree.compute(root, available, |input, _, node, style| {
+                let Some(node) = node else {
+                    return leaf_layout(input, style, |_| {
+                        LayoutOutput::from_outer_size(Size::ZERO)
+                    });
+                };
+                leaf_layout(input, style, |input| {
+                    measure_content(
+                        ctx,
+                        node_content(node, measures),
+                        (&node.text, &node.style),
+                        &input,
+                    )
+                })
+            });
         });
     });
 }

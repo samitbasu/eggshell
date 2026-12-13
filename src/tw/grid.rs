@@ -141,13 +141,23 @@ impl Track {
         }
     }
 
+    /// Whether the track is [`auto`](Self::auto), once.
+    pub(crate) fn is_auto(&self) -> bool {
+        *self == Self::auto()
+    }
+
+    /// Whether the track takes a share of the free space, or repeats.
+    pub(crate) fn is_flexible(&self) -> bool {
+        matches!(self.max, Bound::Fr(_)) || self.repeat.is_some()
+    }
+
     /// `minmax(0, <fraction>fr)`: tracks that share space evenly.
     pub fn flex(fraction: f32) -> Self {
         Self::single(Bound::Length(0.0), Bound::Fr(fraction))
     }
 }
 
-fn template(tracks: &[Track]) -> Vec<GridTemplateComponent<String>> {
+pub(crate) fn template(tracks: &[Track]) -> Vec<GridTemplateComponent<String>> {
     tracks
         .iter()
         .map(|track| match track.repeat {

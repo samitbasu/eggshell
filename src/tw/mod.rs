@@ -36,6 +36,7 @@ pub(crate) use ch::{MinWidth, TextWidths};
 pub use easing::Easing;
 pub use grid::Track;
 pub(crate) use grid::grid_table;
+pub(crate) use grid::template as grid_template;
 pub(crate) use layout::layout_table;
 #[cfg(debug_assertions)]
 pub use merge::Property;

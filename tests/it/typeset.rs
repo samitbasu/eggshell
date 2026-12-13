@@ -292,3 +292,64 @@ fn inline_code_is_0_85_em_and_a_links_underline_is_a_faint_foreground() {
     });
     assert!(underline, "the link's underline is the foreground at 30%");
 }
+
+/// The docs site's sample table (eggshell-docs/content/placeholder-a/code.md).
+const DOCS_TABLE: &str = "| Lorem | Ipsum | Dolor |
+|:------|:-----:|------:|
+| sit   | amet  | 1     |
+| consectetur | adipiscing | 22 |
+| elit  | `sed` | 333 |
+";
+
+/// The docs site's article is 632 pt wide at a 1280 pt window.
+const ARTICLE: f32 = 632.0;
+
+fn docs_table_view<'f>(b: &mut Builder<'_, 'f, ()>, _: &'f ()) {
+    b.div(tw().w_px(ARTICLE), |b| {
+        b.markdown("doc", DOCS_TABLE).add();
+    });
+}
+
+fn docs_table_driver() -> Driver<()> {
+    let mut d = support::driver(
+        vec2(WIDE, 600.0),
+        TextStyle::new(PAGE_TEXT, Color32::BLACK),
+        (),
+        docs_table_view,
+    )
+    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+        typeset,
+    )))
+    .build();
+    d.frames(4);
+    d
+}
+
+fn docs_cell(d: &Driver<()>, band: &str, column: usize) -> Rect {
+    block(d, &format!("Block(0)/Table/({band}, {column})"))
+}
+
+/// Chrome lays the docs site's table out at 232.03 / 237.61 / 162.36 pt
+/// (shadcn-docs-ref, 1280 px window): auto table layout shares the room left
+/// past the columns' max-content widths in their proportion (#628).
+#[test]
+fn a_tables_columns_share_its_width_by_content_as_a_browsers() {
+    let d = docs_table_driver();
+    let table = block(&d, "Block(0)");
+    assert_near(
+        table.width(),
+        ARTICLE,
+        "precondition: the table fills the article",
+    );
+    let widths: Vec<f32> = (0..3).map(|c| docs_cell(&d, "Header", c).width()).collect();
+    let sum: f32 = widths.iter().sum();
+    assert_near(sum, ARTICLE, "precondition: the columns fill the table");
+    for (width, chrome) in widths.iter().zip([232.031, 237.609, 162.359]) {
+        assert_near(*width, chrome, "a column's width");
+    }
+    for band in ["Row(0)", "Row(1)", "Row(2)"] {
+        for (column, width) in widths.iter().enumerate() {
+            assert_near(docs_cell(&d, band, column).width(), *width, "a body cell");
+        }
+    }
+}
