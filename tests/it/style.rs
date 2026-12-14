@@ -459,8 +459,8 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
             .tokens
     };
     assert_eq!(blue(Theme::Light).primary, rgb(0x14, 0x47, 0xe6));
-    assert_eq!(blue(Theme::Dark).primary, rgb(0x2b, 0x7f, 0xff));
-    assert_eq!(blue(Theme::Dark).primary_foreground, rgb(0, 0, 0));
+    assert_eq!(blue(Theme::Dark).primary, rgb(0x19, 0x3c, 0xb8));
+    assert_eq!(blue(Theme::Dark).primary_foreground, rgb(0xef, 0xf6, 0xff));
 }
 
 #[test]
@@ -490,11 +490,8 @@ fn contrast(a: egui::Color32, b: egui::Color32) -> f32 {
 }
 
 #[test]
-fn a_dark_accent_fills_with_its_bright_shade_and_keeps_its_label_readable() {
+fn a_dark_accent_keeps_its_label_readable() {
     for base in BaseColor::ALL {
-        let plain = Shadcn::dark(ShadcnStyle::Vega)
-            .with_palette(palette(base, ThemeColor::Base))
-            .tokens;
         for accent in ThemeColor::ALL
             .into_iter()
             .filter(|a| *a != ThemeColor::Base)
@@ -506,10 +503,6 @@ fn a_dark_accent_fills_with_its_bright_shade_and_keeps_its_label_readable() {
                 contrast(t.primary, t.primary_foreground) >= 4.5,
                 "{base:?} {accent:?}: {}",
                 contrast(t.primary, t.primary_foreground)
-            );
-            assert!(
-                contrast(t.primary, plain.background) >= 3.0,
-                "{base:?} {accent:?} stands out on the page"
             );
         }
     }

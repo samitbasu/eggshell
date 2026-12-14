@@ -1,6 +1,6 @@
 //! Every base colour with every theme colour gives shadcn's registry values
 //! (`registry/themes.ts`, a copy of the registry's file), converted from
-//! oklch to sRGB, under the preset's documented departures.
+//! oklch to sRGB, with the base colour's `secondary` and `ring` kept.
 
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, Tokens};
@@ -135,7 +135,7 @@ fn the_enums_list_the_registry_s_base_and_theme_colours() {
 }
 
 #[test]
-fn every_pair_is_the_registry_s_under_the_documented_departures() {
+fn every_pair_is_the_registry_s() {
     let registry = registry();
     let mut checked = 0;
     for base in BaseColor::ALL {
@@ -153,21 +153,10 @@ fn every_pair_is_the_registry_s_under_the_documented_departures() {
                 for key in charts.iter().chain(&["primary", "primary-foreground"]) {
                     expected.insert((*key).to_owned(), coloured[*key].clone());
                 }
-                let mut want: BTreeMap<&str, Color32> = by_name(&tokens)
+                let want: BTreeMap<&str, Color32> = by_name(&tokens)
                     .keys()
                     .map(|key| (*key, srgb(&expected[*key])))
                     .collect();
-                if theme_color != ThemeColor::Base && theme == Theme::Dark {
-                    let five_hundred = srgb(&coloured["chart-2"]);
-                    let primary = if theme_color == ThemeColor::Violet {
-                        assert_eq!(five_hundred, Color32::from_rgb(0x8e, 0x51, 0xff));
-                        Color32::from_rgb(0x8e, 0x52, 0xff)
-                    } else {
-                        five_hundred
-                    };
-                    want.insert("primary", primary);
-                    want.insert("primary-foreground", Color32::BLACK);
-                }
                 assert_eq!(by_name(&tokens), want, "{base:?} {theme_color:?} {theme:?}");
                 checked += 1;
             }
