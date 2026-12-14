@@ -81,7 +81,7 @@ Automation lives in the `xtask` crate; run `cargo xtask --help` for the list.
 - `cargo xtask fuzz [--cases N]`: the randomised continuity fuzzers with many cases (500 per test by default, in the lightly optimised `fuzz` profile), the `fuzz` step of `ci`; plain `cargo test` runs 32 per test. Pass a larger `--cases` for a deeper hunt. A failing sequence is shrunk and saved under `tests/proptest-regressions/`, to be committed
 - `cargo xtask example [NAME] [--release]`: run an example, or list them
 - `cargo xtask loc`: lines of code per source file, without comments, blank lines or `#[cfg(test)]` items
-- `cargo xtask web NAME [--release] [--port N]`: build an example for the browser (wasm32) and serve it locally until Ctrl+C (see below)
+- `cargo xtask web NAME [--release] [--port N]`: build an example for the browser (wasm32) and serve it locally until Ctrl+C; `cargo xtask web NAME --out DIR` writes its small bundle for hosting to `DIR` instead (see below)
 - `cargo xtask snapshots [--update] [--filter NAME] [--clean]`: golden-image tests (see below)
 
 ### Examples in the browser
@@ -95,6 +95,15 @@ the version `Cargo.lock` pins; if yours differs, the command prints the
 checks that the library and all examples compile for wasm32, and that library
 code does not use `std::time::Instant` or `SystemTime` (they panic in the
 browser; use egui's clock). Try UI changes in the browser as well as natively.
+
+`cargo xtask web hello --out DIR` builds the same example for hosting and
+writes it to `DIR` without serving it, through the pipeline
+`cargo xtask docs --web` uses for the docs: the size-optimised `web` profile,
+`wasm-bindgen`, `wasm-opt -Oz` when it is installed (from binaryen), an
+`index.html`, and a `.br` and a `.gz` beside each file. Copy `DIR` anywhere and
+serve it as static files; a server that answers `Accept-Encoding` with the
+precompressed files sends a fraction of the bytes. `--out` always builds the
+`web` profile, so it takes neither `--release` nor `--port`.
 
 ### Golden images
 

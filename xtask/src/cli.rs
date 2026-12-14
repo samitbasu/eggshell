@@ -1,6 +1,7 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 
+use crate::bundle;
 use crate::docs;
 use crate::examples;
 use crate::loc;
@@ -66,7 +67,8 @@ pub enum Command {
         #[arg(long)]
         release: bool,
     },
-    /// Build an example for wasm32 and serve it at a local URL until Ctrl+C
+    /// Build an example for wasm32 and serve it at a local URL until Ctrl+C,
+    /// or, with --out, write its small bundle for hosting to a directory
     Web {
         /// Example to build; see `cargo xtask example`
         name: String,
@@ -76,6 +78,12 @@ pub enum Command {
         /// Port to serve on; 0 picks a free one
         #[arg(long, default_value_t = 8080)]
         port: u16,
+        /// Write the bundle to this directory instead of serving it, as
+        /// `docs --web` does: the size-optimised `web` profile, wasm-bindgen,
+        /// wasm-opt when installed, an index.html and precompressed .br and
+        /// .gz copies. Any static file server can host it under any path
+        #[arg(long, value_name = "DIR", conflicts_with_all = ["release", "port"])]
+        out: Option<std::path::PathBuf>,
     },
     /// Build the documentation site for hosting: the web bundle (wasm-bindgen,
     /// wasm-opt when installed, precompressed .br and .gz) in OUT/web, which
@@ -176,14 +184,10 @@ impl Command {
                 name,
                 release,
                 port,
+                out,
             } => web::run(&web::Plan {
                 example: name,
-                profile: if release {
-                    Profile::Release
-                } else {
-                    Profile::Debug
-                },
-                port,
+                mode: web_mode(release, port, out),
             }),
             Command::ShadcnImport {
                 reference,
@@ -224,6 +228,20 @@ impl Command {
                 snapshots::run(&snapshots::Plan { mode, filter })
             }
         }
+    }
+}
+
+fn web_mode(release: bool, port: u16, out: Option<std::path::PathBuf>) -> web::Mode {
+    match out {
+        Some(out) => web::Mode::Write(out),
+        None => web::Mode::Serve {
+            profile: if release {
+                bundle::Profile::Release
+            } else {
+                bundle::Profile::Debug
+            },
+            port,
+        },
     }
 }
 
@@ -328,26 +346,49 @@ mod tests {
         assert!(release);
     }
 
-    #[test]
-    fn web_parses_name_release_and_port() {
+    fn web_mode_of(args: &[&str]) -> web::Mode {
         let Command::Web {
-            name,
-            release,
-            port,
-        } = parse(&["web", "hello"])
+            release, port, out, ..
+        } = parse(args)
         else {
             panic!("expected web")
         };
-        assert_eq!((name.as_str(), release, port), ("hello", false, 8080));
-        assert!(matches!(
-            parse(&["web", "hello", "--release", "--port", "0"]),
-            Command::Web {
-                release: true,
-                port: 0,
-                ..
+        web_mode(release, port, out)
+    }
+
+    #[test]
+    fn web_parses_name_release_and_port() {
+        let Command::Web { name, .. } = parse(&["web", "hello"]) else {
+            panic!("expected web")
+        };
+        assert_eq!(name, "hello");
+        assert_eq!(
+            web_mode_of(&["web", "hello"]),
+            web::Mode::Serve {
+                profile: bundle::Profile::Debug,
+                port: 8080
             }
-        ));
+        );
+        assert_eq!(
+            web_mode_of(&["web", "hello", "--release", "--port", "0"]),
+            web::Mode::Serve {
+                profile: bundle::Profile::Release,
+                port: 0
+            }
+        );
         assert!(Cli::try_parse_from(["xtask", "web"]).is_err());
+    }
+
+    #[test]
+    fn web_out_writes_the_bundle_and_rejects_serving_flags() {
+        assert_eq!(
+            web_mode_of(&["web", "hello", "--out", "dist/hello"]),
+            web::Mode::Write("dist/hello".into())
+        );
+        assert!(Cli::try_parse_from(["xtask", "web", "hello", "--out", "d", "--release"]).is_err());
+        assert!(
+            Cli::try_parse_from(["xtask", "web", "hello", "--out", "d", "--port", "1"]).is_err()
+        );
     }
 
     #[test]
