@@ -36,7 +36,7 @@
 //!    `&mut` the application.
 //!
 //! ```
-//! use eggshell_ui::{Builder, LayoutState, SharedStyle, tw};
+//! use eggshell_ui::{Builder, LayoutState, SharedLook, tw};
 //! use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
 //!
 //! struct App { count: u32 }
@@ -49,8 +49,8 @@
 //! }
 //!
 //! // Kept across frames: what eggshell remembers between them.
-//! let style = SharedStyle::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
-//! let mut layout = LayoutState::new(&style);
+//! let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+//! let mut layout = LayoutState::new(&look);
 //! let mut app = App { count: 0 };
 //! let ctx = egui::Context::default();
 //! ctx.run_ui(Default::default(), |ui| {
@@ -95,7 +95,7 @@
 //!   files dragged in from outside the app.
 //! - **Commands** ([`Commands`]): actions with titles, shortcuts and
 //!   enablement, run from keys or menus.
-//! - **Styles** ([`Style`], [`contract`]): what every control is drawn from.
+//! - **The look** ([`Look`], [`contract`]): what every control is drawn from.
 //!   The `eggshell-ui-shadcn` crate fills it with shadcn/ui's styles and
 //!   theme colours, light and dark.
 //! - **Per-layout state** ([`Shell`]): scroll offsets, requests and the
@@ -120,11 +120,11 @@
 //! [`Tw::font_weight`] with a [`Weight`]. It is inherited like the other
 //! text classes.
 //!
-//! egui has no weights, so a layout's [`Style`]'s [`Faces`] name the
+//! egui has no weights, so a layout's [`Look`]'s [`Faces`] name the
 //! registered family that draws each weight of a family; a family is its own
 //! normal face. A weight with no registered face is drawn by the nearest
 //! lighter one that has one, never by a heavier or synthesised face, and a
-//! debug build warns once when the style declares no face for it at all.
+//! debug build warns once when the look declares no face for it at all.
 //!
 //! ```
 //! use eggshell_ui::{Faces, Weight, tw};
@@ -145,16 +145,16 @@
 //! The symbol face, a subset of DejaVu Sans with the modifier and editing
 //! key glyphs (⌘, ⇧, ⌥) that egui's faces lack, is added last, at the
 //! lowest priority, to the proportional family and to every family the
-//! style's faces name, so those glyphs draw in every weight.
+//! look's faces name, so those glyphs draw in every weight.
 //!
 //! The `eggshell-ui-shadcn` preset fills the faces itself: with its default
 //! `fonts` feature it bundles Geist and registers it at every weight.
 //!
-//! # Styling: named styles and merge
+//! # Named classes and merge
 //!
-//! A [`Tw`] is a plain value, so a style is a function that returns one. Name
-//! the small styles an interface repeats (`card`, `toolbar`, `muted`) and
-//! compose them; a caller's overrides go on top with [`Tw::merge`], where the
+//! A [`Tw`] is a plain value, so a named set of classes is a function that
+//! returns one. Name the small sets an interface repeats (`card`, `toolbar`,
+//! `muted`) and compose them; a caller's overrides go on top with [`Tw::merge`], where the
 //! later list wins property by property, as `cn()` with `tailwind-merge` does
 //! in a web app: `padding` over `px` leaves the vertical padding alone.
 //!
@@ -172,12 +172,12 @@
 //!
 //! let wide = card().merge(tw().w_full().px(2.0));
 //! assert_eq!(
-//!     wide.style(),
-//!     tw().flex().flex_col().gap(2.0).p(4.0).rounded_lg().border(1.0).w_full().px(2.0).style()
+//!     wide.taffy_style(),
+//!     tw().flex().flex_col().gap(2.0).p(4.0).rounded_lg().border(1.0).w_full().px(2.0).taffy_style()
 //! );
 //! ```
 //!
-//! A style is a `fn`, not a `const`: the class methods are not `const fn`
+//! A named set is a `fn`, not a `const`: the class methods are not `const fn`
 //! (they are generic over their arguments and write through closures), so a
 //! `const CARD: Tw` cannot be built. Calling the function is cheap.
 //!
@@ -454,7 +454,7 @@ pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};
 pub use collapse::{CollapseAxis, CollapsibleChain, Flight};
 pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand};
-pub use contract::{Style, Tone, WindowFocus};
+pub use contract::{Look, Tone, WindowFocus};
 pub use debug::Debug;
 pub use dnd::{
     Cause, DragEnd, DragImage, Dragging, Drop, EdgeBand, EdgeScroll, File, Files, Over,
@@ -466,7 +466,7 @@ pub use measure::{Measure, fill};
 pub use mount::MountChain;
 pub use overlay::{Boundary, Distance, InsetBoundary};
 pub use overlay_input::Blur;
-pub use pipeline::{Built, LayoutState, NodeKind, Placed, PlacedNode, SharedStyle};
+pub use pipeline::{Built, LayoutState, NodeKind, Placed, PlacedNode, SharedLook};
 pub use prim::{Icon, SwappingIcon, TurningIcon};
 pub use region::RegionInfo;
 pub(crate) use report::report;

@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::testing::reports;
 use eggshell_ui::{
-    Builder, LayoutState, NodeUi as _, Problem, SharedStyle, Style, TextSpec, Weight, tw,
+    Builder, LayoutState, Look, NodeUi as _, Problem, SharedLook, TextSpec, Weight, tw,
 };
 use egui::{FontFamily, Theme, vec2};
 use egui_kittest::Harness;
@@ -19,13 +19,13 @@ use egui_kittest::kittest::Queryable as _;
 const LIGHT: f32 = 11.0;
 const DARK: f32 = 22.0;
 
-fn padded(padding: f32) -> Arc<Style> {
-    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    style.scroll.width = padding;
-    Arc::new(style)
+fn padded(padding: f32) -> Arc<Look> {
+    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    look.scroll.width = padding;
+    Arc::new(look)
 }
 
-fn pair() -> Themed<Arc<Style>> {
+fn pair() -> Themed<Arc<Look>> {
     Themed {
         light: padded(LIGHT),
         dark: padded(DARK),
@@ -34,16 +34,16 @@ fn pair() -> Themed<Arc<Style>> {
 
 struct Scene {
     layout: LayoutState,
-    /// What the build's `Builder::style` gave.
+    /// What the build's `Builder::look` gave.
     built: Option<f32>,
-    /// What a draw closure's `node_style` gave.
+    /// What a draw closure's `node_look` gave.
     drawn: Option<f32>,
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, built: &mut Option<f32>) {
-    *built = Some(b.style().scroll.width);
+    *built = Some(b.look().scroll.width);
     b.span("probe", tw(), "probe").draw(|_, ui| {
-        let padding = ui.node_style().scroll.width;
+        let padding = ui.node_look().scroll.width;
         ui.ctx()
             .data_mut(|data| data.insert_temp(egui::Id::NULL.with("drawn"), padding));
     });
@@ -76,25 +76,25 @@ fn harness(layout: LayoutState) -> Harness<'static, Scene> {
     harness
 }
 
-/// The table rule width of the style derived from egui's.
+/// The table rule width of the look derived from egui's.
 fn derived() -> f32 {
     eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-        .style()
+        .build()
         .scroll
         .width
 }
 
 #[test]
-fn a_layout_s_own_style_is_the_one_it_builds_and_draws_with() {
+fn a_layout_s_own_look_is_the_one_it_builds_and_draws_with() {
     assert_ne!(derived(), LIGHT, "precondition");
-    let harness = harness(LayoutState::new(&eggshell_ui::SharedStyle::new(pair())));
+    let harness = harness(LayoutState::new(&eggshell_ui::SharedLook::new(pair())));
     assert_eq!(harness.state().built, Some(LIGHT));
     assert_eq!(harness.state().drawn, Some(LIGHT));
 }
 
 #[test]
 fn the_pair_follows_the_context_s_theme() {
-    let mut harness = harness(LayoutState::new(&eggshell_ui::SharedStyle::new(pair())));
+    let mut harness = harness(LayoutState::new(&eggshell_ui::SharedLook::new(pair())));
     assert_eq!(harness.state().built, Some(LIGHT), "precondition: light");
     harness.ctx.set_theme(Theme::Dark);
     harness.run_steps(2);
@@ -103,8 +103,8 @@ fn the_pair_follows_the_context_s_theme() {
 }
 
 #[test]
-fn set_swaps_the_style_from_the_next_build() {
-    let shared = SharedStyle::new(pair());
+fn set_swaps_the_look_from_the_next_build() {
+    let shared = SharedLook::new(pair());
     let mut harness = harness(LayoutState::new(&shared));
     shared.set(Themed {
         light: padded(33.0),
@@ -116,7 +116,7 @@ fn set_swaps_the_style_from_the_next_build() {
 
 #[test]
 fn every_layout_made_from_a_handle_follows_its_set() {
-    let shared = SharedStyle::new(pair());
+    let shared = SharedLook::new(pair());
     let mut layouts = [
         LayoutState::new(&shared),
         LayoutState::named("second", &shared),
@@ -127,7 +127,7 @@ fn every_layout_made_from_a_handle_follows_its_set() {
     ctx.run_ui(egui::RawInput::default(), |ui| {
         for layout in &mut layouts {
             let _ = layout.build(ui.ctx(), |b: &mut Builder<'_, '_, ()>| {
-                built.push(b.style().scroll.width);
+                built.push(b.look().scroll.width);
             });
         }
     })
@@ -136,24 +136,24 @@ fn every_layout_made_from_a_handle_follows_its_set() {
 }
 
 #[test]
-fn the_shell_reads_the_layout_s_style() {
-    let harness = harness(LayoutState::new(&eggshell_ui::SharedStyle::new(pair())));
+fn the_shell_reads_the_layout_s_look() {
+    let harness = harness(LayoutState::new(&eggshell_ui::SharedLook::new(pair())));
     let shell = harness.state().layout.shell(&harness.ctx);
-    assert_eq!(shell.style().scroll.width, LIGHT);
-    let plain = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+    assert_eq!(shell.look().scroll.width, LIGHT);
+    let plain = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     assert_eq!(
-        plain.shell(&harness.ctx).style().scroll.width,
+        plain.shell(&harness.ctx).look().scroll.width,
         derived(),
-        "without a style of its own, the derived one"
+        "without a look of its own, the derived one"
     );
 }
 
 #[test]
-fn without_base_text_the_root_text_is_the_layout_s_style_text() {
-    fn tall() -> Arc<Style> {
-        let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-        style.text.line_height = 40.0;
-        Arc::new(style)
+fn without_base_text_the_root_text_is_the_layout_s_look_text() {
+    fn tall() -> Arc<Look> {
+        let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+        look.text.line_height = 40.0;
+        Arc::new(look)
     }
     let mut harness = Harness::builder()
         .with_size(vec2(300.0, 200.0))
@@ -169,7 +169,7 @@ fn without_base_text_the_root_text_is_the_layout_s_style_text() {
                     .data_mut(|data| data.insert_temp(egui::Id::NULL.with("height"), height));
                 placed.draw(&mut (), ui);
             },
-            LayoutState::new(&eggshell_ui::SharedStyle::new(Themed {
+            LayoutState::new(&eggshell_ui::SharedLook::new(Themed {
                 light: tall(),
                 dark: tall(),
             })),
@@ -182,13 +182,13 @@ fn without_base_text_the_root_text_is_the_layout_s_style_text() {
 }
 
 #[test]
-fn a_tooltip_waits_as_the_layout_s_style_says() {
-    fn delayed(delay: std::time::Duration) -> Arc<Style> {
-        let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-        let mut tooltip = style.tooltip.clone();
+fn a_tooltip_waits_as_the_layout_s_look_says() {
+    fn delayed(delay: std::time::Duration) -> Arc<Look> {
+        let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+        let mut tooltip = look.tooltip.clone();
         tooltip.delay = delay;
-        style.tooltip = tooltip;
-        Arc::new(style)
+        look.tooltip = tooltip;
+        Arc::new(look)
     }
     let mut harness = Harness::builder()
         .with_size(vec2(300.0, 200.0))
@@ -204,52 +204,52 @@ fn a_tooltip_waits_as_the_layout_s_style_says() {
                     .layout(ui.max_rect())
                     .draw(&mut (), ui);
             },
-            LayoutState::new(&eggshell_ui::SharedStyle::new(Themed {
+            LayoutState::new(&eggshell_ui::SharedLook::new(Themed {
                 light: delayed(std::time::Duration::ZERO),
                 dark: delayed(std::time::Duration::ZERO),
             })),
         );
     assert!(
         eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-            .style()
+            .build()
             .tooltip
             .delay
             > std::time::Duration::from_millis(200),
-        "precondition: the derived style would wait past the four steps"
+        "precondition: the derived look would wait past the four steps"
     );
     harness.run_steps(2);
     harness.get_by_label("Save").hover();
     harness.run_steps(4);
     assert!(
         harness.query_by_label("Saves it").is_some(),
-        "the layout's style opens it at once"
+        "the layout's look opens it at once"
     );
 }
 
-/// A style that declares a face for Proportional at Medium.
-/// The default style without the tokens' font, so it declares no weighted face.
-fn fontless() -> Style {
-    Style::new(&eggshell_ui::theme::Tokens {
+/// A look that declares a face for Proportional at Medium.
+/// The default look without the tokens' font, so it declares no weighted face.
+fn fontless() -> Look {
+    Look::new(&eggshell_ui::theme::Tokens {
         font: None,
         ..eggshell_ui::theme::Tokens::light(ShadcnStyle::Vega)
     })
 }
 
-/// A style that declares no face for any weight.
-fn faceless() -> Style {
-    let mut style = fontless();
-    style.faces = Default::default();
-    style
+/// A look that declares no face for any weight.
+fn faceless() -> Look {
+    let mut look = fontless();
+    look.faces = Default::default();
+    look
 }
 
-fn with_medium() -> Arc<Style> {
-    let mut style = fontless();
-    style.faces = style.faces.clone().with(
+fn with_medium() -> Arc<Look> {
+    let mut look = fontless();
+    look.faces = look.faces.clone().with(
         FontFamily::Proportional,
         Weight::Medium,
         FontFamily::Name("bespoke-medium".into()),
     );
-    Arc::new(style)
+    Arc::new(look)
 }
 
 fn medium_reports(layout: LayoutState) -> (usize, bool) {
@@ -286,31 +286,27 @@ fn medium_reports(layout: LayoutState) -> (usize, bool) {
 }
 
 #[test]
-fn text_is_drawn_in_the_faces_the_layout_s_style_declares() {
-    let (missing, _) = medium_reports(LayoutState::new(&eggshell_ui::SharedStyle::new(
+fn text_is_drawn_in_the_faces_the_layout_s_look_declares() {
+    let (missing, _) = medium_reports(LayoutState::new(&eggshell_ui::SharedLook::new(
         Themed::both(Arc::new(faceless())),
     )));
-    assert_eq!(
-        missing, 1,
-        "precondition: the style declares no medium face"
-    );
-    let (missing, _) = medium_reports(LayoutState::new(&eggshell_ui::SharedStyle::new(Themed {
+    assert_eq!(missing, 1, "precondition: the look declares no medium face");
+    let (missing, _) = medium_reports(LayoutState::new(&eggshell_ui::SharedLook::new(Themed {
         light: with_medium(),
         dark: with_medium(),
     })));
-    assert_eq!(missing, 0, "the layout's style declares one");
+    assert_eq!(missing, 0, "the layout's look declares one");
 }
 
 #[test]
-fn the_symbol_face_backs_the_families_the_layout_s_style_declares() {
-    let (_, registered) = medium_reports(LayoutState::new(&eggshell_ui::SharedStyle::new(
+fn the_symbol_face_backs_the_families_the_layout_s_look_declares() {
+    let (_, registered) = medium_reports(LayoutState::new(&eggshell_ui::SharedLook::new(
         crate::support::shadcn(),
     )));
     assert!(!registered, "precondition: no layout declares the family");
-    let (_, registered) =
-        medium_reports(LayoutState::new(&eggshell_ui::SharedStyle::new(Themed {
-            light: with_medium(),
-            dark: with_medium(),
-        })));
+    let (_, registered) = medium_reports(LayoutState::new(&eggshell_ui::SharedLook::new(Themed {
+        light: with_medium(),
+        dark: with_medium(),
+    })));
     assert!(registered, "the build registers the symbol face under it");
 }

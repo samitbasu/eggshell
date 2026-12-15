@@ -218,7 +218,7 @@ fn add_bar(ui: &mut egui::Ui, state: &mut State) {
 
 fn main() -> eframe::Result {
     let mut state = State::default();
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout_state = eggshell_ui::LayoutState::new(&shared);
     let mut theme_bar = common::ThemeBar::new(&shared);
     common::launch("todo", None, move |ui| {

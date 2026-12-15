@@ -91,7 +91,7 @@ impl Readout {
             autofocus,
             ..
         } = self;
-        let style = b.style().clone();
+        let look = b.look().clone();
         let classes = match paint {
             Some(colors) => painted(text, colors),
             None => text,
@@ -145,7 +145,7 @@ impl Readout {
                 });
             return;
         }
-        let frame = crate::owned::input_frame(&style, size);
+        let frame = crate::owned::input_frame(&look, size);
         let field = Field::singleline("").sized(size).inset();
         let measured = field.clone();
         let slot = b.slot(&Node::Readout);
@@ -166,7 +166,7 @@ impl Readout {
                     .tabular_nums(),
             )
             .children(|s| {
-                let keys = crate::owned::input::keys(style.input.sizes.key_for(size), false);
+                let keys = crate::owned::input::keys(look.input.sizes.key_for(size), false);
                 let leaf = s.part(
                     crate::owned::input::GroupPart::Input,
                     &keys,

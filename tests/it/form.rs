@@ -166,23 +166,23 @@ fn generated_slider_track(style: ShadcnStyle, tokens: &Tokens) -> Color32 {
 #[test]
 fn every_track_is_the_generated_fill() {
     for theme in [Theme::Light, Theme::Dark] {
-        for &look in ShadcnStyle::ALL {
+        for &shadcn in ShadcnStyle::ALL {
             for base in BaseColor::ALL {
                 for colour in ThemeColor::ALL {
-                    let preset = Shadcn::for_theme(theme, look)
-                        .with_palette(Palette::new().base(base).theme(colour));
-                    let style = preset.style();
+                    let preset = Shadcn::for_theme(theme, shadcn)
+                        .palette(Palette::new().base(base).theme_color(colour));
+                    let look = preset.build();
                     let tokens = &preset.tokens;
-                    let at = format!("{theme:?} {} {base:?} {colour:?}", look.name());
+                    let at = format!("{theme:?} {} {base:?} {colour:?}", shadcn.name());
                     let filled = |classes: eggshell_ui::Tw| classes.paint_classes().background;
                     assert_eq!(
-                        filled(support::part_at(&style, slider::Part::Track, &[])),
-                        Some(generated_slider_track(look, tokens)),
+                        filled(support::part_at(&look, slider::Part::Track, &[])),
+                        Some(generated_slider_track(shadcn, tokens)),
                         "{at}: slider"
                     );
                     assert_eq!(
                         filled(support::part_at(
-                            &style,
+                            &look,
                             tabs::Part::List,
                             &tabs::Part::list_keys(
                                 Size::DEFAULT,
@@ -194,7 +194,7 @@ fn every_track_is_the_generated_fill() {
                         "{at}: segmented"
                     );
                     assert_eq!(
-                        filled(support::part_at(&style, progress::Part::Root, &[])),
+                        filled(support::part_at(&look, progress::Part::Root, &[])),
                         Some(tokens.muted),
                         "{at}: progress"
                     );
@@ -276,7 +276,7 @@ fn a_choice_field_fills_its_line_in_a_form_and_in_a_row() {
 
 /// A section's frame is shadcn's card at `size="sm"` (card.tsx: `ring-1
 /// rounded-xl bg-card`, and `py-(--card-spacing) gap-(--card-spacing)` at
-/// `--spacing(4)`), drawn from the style's sheet; a divided section's
+/// `--spacing(4)`), drawn from the look's sheet; a divided section's
 /// separator takes the card's gap on each side.
 #[test]
 fn a_sections_frame_is_shadcns_small_card() {
@@ -439,10 +439,10 @@ mod tighter {
     }
 
     /// The first row's offset into the box and the space between the rows,
-    /// in a style `edit` has changed.
-    fn spacing(edit: impl Fn(&mut eggshell_ui::Style)) -> (f32, f32) {
+    /// in a look `edit` has changed.
+    fn spacing(edit: impl Fn(&mut eggshell_ui::Look)) -> (f32, f32) {
         let mut d = support::driver(vec2(420.0, 300.0), base(), App::default(), view)
-            .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+            .look(&eggshell_ui::SharedLook::new(support::shadcn_with(edit)))
             .build();
         d.frames(4);
         let frame = d.rect(Target::suffix(BOX));
@@ -457,9 +457,8 @@ mod tighter {
 
     #[test]
     fn an_app_rule_on_the_card_sets_its_padding_and_gap() {
-        let tight = spacing(|style| {
-            style
-                .sheet
+        let tight = spacing(|look| {
+            look.sheet
                 .as_app()
                 .rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
         });
@@ -468,9 +467,8 @@ mod tighter {
 
     #[test]
     fn a_negative_margin_on_the_separators_pulls_the_rows_together() {
-        let tight = spacing(|style| {
-            style
-                .sheet
+        let tight = spacing(|look| {
+            look.sheet
                 .as_app()
                 .rule(separator::Part::Root, |t| t.my(-4.0));
         });
@@ -483,9 +481,8 @@ mod tighter {
 
     #[test]
     fn a_negative_margin_on_the_rows_pulls_them_into_the_cards_spacing() {
-        let tight = spacing(|style| {
-            style
-                .sheet
+        let tight = spacing(|look| {
+            look.sheet
                 .as_app()
                 .rule(eggshell_ui::owned::form::ItemPart::Root, |t| t.my(-2.0));
         });

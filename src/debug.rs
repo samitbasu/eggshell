@@ -503,7 +503,7 @@ fn overflows(ctx: &Context, nodes: &Nodes, prims: &[Option<Prim>], index: usize)
             crate::pipeline::wanted(
                 ctx,
                 Content::Prim(prim),
-                (&node.text, &node.style),
+                (&node.text, &node.look),
                 content_size,
             )
         });

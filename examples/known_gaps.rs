@@ -290,7 +290,7 @@ pub fn window<A>(b: &mut B<'_, '_, A>) {
 }
 
 fn main() -> eframe::Result {
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout = LayoutState::new(&shared);
     let mut theme_bar = common::ThemeBar::new(&shared);
     common::launch("known_gaps", Some(egui::vec2(1100.0, 860.0)), move |ui| {

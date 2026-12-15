@@ -1,5 +1,5 @@
-//! The parts of a menu, the look a style without a preset draws them with,
-//! and the layout [`MenuStyle`]'s metrics give them.
+//! The parts of a menu, how they are drawn without a preset,
+//! and the layout [`MenuLook`]'s metrics give them.
 
 use crate::Aria;
 use crate::contract::Variant;

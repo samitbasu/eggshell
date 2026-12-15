@@ -18,7 +18,7 @@ use super::options::{Configure, Interactive, Options, Resolved, Respond};
 use super::{Chevron, Enablement, Mark, OnResponse, check, describe, tipped};
 use crate::builder::{Scope, Slot};
 use crate::commands::Bound;
-use crate::contract::{MenuStyle, Style, Variant};
+use crate::contract::{Look, MenuLook, Variant};
 use crate::kept::Handle;
 use crate::overlay::{
     Anchor, Distance, Fit, Nav, Outside, Placement, PointerOpen, ReturnsTo, Shown, Wrap,
@@ -223,7 +223,7 @@ impl Anatomy {
         }
     }
 
-    /// How long the menu takes to leave, where it is not the style's: a menu
+    /// How long the menu takes to leave, where it is not the look's: a menu
     /// bar's vanishes at once, as shadcn's `menubar-content` has no exit
     /// animation, so a switch never shows two menus.
     fn exit(self) -> Option<std::time::Duration> {
@@ -249,7 +249,7 @@ struct Shared {
     root: Id,
     link: Option<MenuLink>,
     anatomy: Anatomy,
-    style: Arc<Style>,
+    look: Arc<Look>,
     kept: Handle,
     ctx: Context,
 }
@@ -260,7 +260,7 @@ impl Shared {
             root,
             link: None,
             anatomy: Anatomy::Dropdown,
-            style: b.style().clone(),
+            look: b.look().clone(),
             kept: b.kept().clone(),
             ctx: b.ctx().clone(),
         }
@@ -283,7 +283,7 @@ pub(crate) enum Tone {
     Destructive,
 }
 
-impl MenuStyle {
+impl MenuLook {
     /// The height of one item in the text role `text`.
     pub fn row_height(&self, text: &TextSpec) -> f32 {
         text.line_height + 2.0 * self.item_padding.y
@@ -1044,7 +1044,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
         self
     }
 
-    /// Draws the trigger as the style's button variant `variant`.
+    /// Draws the trigger as the look's button variant `variant`.
     pub fn variant(mut self, variant: Variant) -> Self {
         self.options = self.options.variant(variant);
         self
@@ -1056,8 +1056,8 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
         self
     }
 
-    /// The gap between the trigger and its menu, in place of the style's
-    /// [`MenuStyle::offset`](crate::contract::MenuStyle::offset).
+    /// The gap between the trigger and its menu, in place of the look's
+    /// [`MenuLook::offset`](crate::contract::MenuLook::offset).
     pub fn offset(mut self, offset: Distance) -> Self {
         self.offset = Some(offset);
         self
@@ -1132,7 +1132,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
         }
         let open = shared.kept.with(|kept| kept.menus.is_open(trigger));
         let name = options.name_or(&face).to_owned();
-        let select = &shared.style.select;
+        let select = &shared.look.select;
         let (chevron, opacity) = (select.chevron, select.chevron_opacity);
         let button = button::Chain::new(b.reborrow(), key, face)
             .with_options(options)
@@ -1188,7 +1188,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             .on_click(move |_| on_click.change(|menus| menus.toggle(trigger)));
         let close = shared.clone();
         let placement = Placement::below()
-            .gap(offset.unwrap_or(shared.style.menu.offset))
+            .gap(offset.unwrap_or(shared.look.menu.offset))
             .shift(align_shift);
         let menu = OverlayChain::new(b.reborrow(), list)
             .anchor(Anchor::Node(trigger))
@@ -1324,10 +1324,10 @@ pub(crate) fn draw_text_menu(
     (kept, slot): (&Handle, &TextMenuSlot),
     area: egui::Rect,
 ) -> Option<crate::testing::PlacedFrame> {
-    let (asked, style) = kept.with(|kept| (kept.text_menu_at.take(), kept.style.clone()));
+    let (asked, look) = kept.with(|kept| (kept.text_menu_at.take(), kept.look.clone()));
     let mut slot = slot.borrow_mut();
     if let Some(at) = asked {
-        slot.get_or_insert_with(|| Box::new(crate::LayoutState::new(&style)))
+        slot.get_or_insert_with(|| Box::new(crate::LayoutState::new(&look)))
             .kept()
             .with(|menu| menu.menus.open(text_menu(), Some(at)));
     }

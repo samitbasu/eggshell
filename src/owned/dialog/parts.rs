@@ -1,4 +1,4 @@
-//! The anatomies of the dialog surface, for the style's sheet: shadcn's
+//! The anatomies of the dialog surface, for the look's sheet: shadcn's
 //! `dialog`, `alert-dialog`, `sheet` and `popover`, each drawn by the
 //! surface it names.
 

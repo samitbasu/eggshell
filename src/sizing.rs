@@ -3,7 +3,7 @@
 //!
 //! The style is the context's global style with the node's font override,
 //! which is what the draw phase gives a node's `Ui`; the text edit's frame
-//! comes from the [`Style`](crate::Style) contract's input section instead.
+//! comes from the [`Look`](crate::Look)'s input section instead.
 //! Custom themes that change widget frames are not followed.
 
 use std::sync::Arc;
@@ -11,7 +11,7 @@ use std::sync::Arc;
 use egui::epaint::text::TextWrapping;
 use egui::{Align, Context, FontId, Galley, Style, TextWrapMode, Ui, WidgetText};
 
-use crate::{NodeUi as _, Style as EggshellStyle, TextStyle};
+use crate::{Look, NodeUi as _, TextStyle};
 
 /// A width a widget will be given, for wrapping its text and growing its
 /// height.
@@ -39,11 +39,11 @@ pub(crate) struct Sizer<'a> {
     /// The line height of the node's text role, when the sizer is made from
     /// one; a `Ui` carries only egui's own spacing.
     pub role_line_height: Option<f32>,
-    pub contract: Arc<EggshellStyle>,
+    pub contract: Arc<Look>,
 }
 
 impl<'a> Sizer<'a> {
-    pub fn new(ctx: &'a Context, text: &TextStyle, contract: &Arc<EggshellStyle>) -> Self {
+    pub fn new(ctx: &'a Context, text: &TextStyle, contract: &Arc<Look>) -> Self {
         let font = text.spec.font_id(ctx);
         let mut style = (*ctx.global_style()).clone();
         style.override_font_id = Some(font.clone());
@@ -69,7 +69,7 @@ impl<'a> Sizer<'a> {
             style,
             font,
             role_line_height: None,
-            contract: ui.node_style(),
+            contract: ui.node_look(),
         }
     }
 

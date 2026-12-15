@@ -25,8 +25,8 @@
 //! }
 //! ```
 
+mod look;
 mod section;
-mod style;
 mod tree;
 
 use crate::owned::accordion;
@@ -39,8 +39,8 @@ use crate::owned::{Enablement, OnResponse, button::Face, hooked};
 use crate::{Builder, Key, NodeUi as _, Problem, Progress, tw};
 use egui::Role;
 
+pub use look::Look;
 pub use section::SectionChain;
-pub use style::Style;
 pub(crate) use tree::write_tree_exceptions;
 pub use tree::{FileChain, FileTreePart, FolderChain, Tree, TreeChain, TreeExt};
 
@@ -275,7 +275,7 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
             autofocus,
             ..
         } = opts.resolve(b, slot.id);
-        let style = b.style().disclosure.clone();
+        let look = b.look().disclosure.clone();
         let mut keys = vec![];
         if current.is_open() {
             keys.push(crate::sheet::Key::Aria(crate::Aria::Expanded));
@@ -299,7 +299,7 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
                 .merge(classes),
         );
         let glyph_classes = b.part(CollapsiblePart::TriggerIcon, &keys, tw().shrink_0());
-        let glyph = style.tree.at(turned(
+        let glyph = look.tree.at(turned(
             b.ctx(),
             slot.id.with("chevron"),
             &glyph_classes,

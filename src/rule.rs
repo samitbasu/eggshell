@@ -6,10 +6,10 @@
 //! A setter takes a [`Value`]: a literal, a token of the [`k`] module, such as
 //! `k::primary` or `k::radius.md()`, or an op over values, such as
 //! `k::ring.gamma_multiply(0.5)`. Tokens are read when the rule is resolved,
-//! so a rule written once follows the tokens of the style it is resolved in.
+//! so a rule written once follows the tokens of the look it is resolved in.
 //!
 //! A sheet compares rules by what they record. A build keeps what it resolved
-//! for a sheet, so a [`Builder::styled`](crate::Builder::styled) scope that
+//! for a sheet, so a [`Builder::with_look`](crate::Builder::with_look) scope that
 //! writes the same rule each frame resolves its parts once.
 //!
 //! ```
@@ -919,17 +919,17 @@ impl Setting {
             Self::Behavior(setting) => behavior(t, setting, k),
             Self::Fact(setting) => fact(t, setting, k),
             Self::State(state, settings) => {
-                let style = |p: Paint| settings.iter().fold(p, |p, s| state_paint(p, s, k));
+                let paint = |p: Paint| settings.iter().fold(p, |p, s| state_paint(p, s, k));
                 match state {
-                    State::GroupHover => t.group_hover(style),
-                    State::Hover => t.hover(style),
-                    State::FocusWithin => t.focus_within(style),
-                    State::Focus => t.focus(style),
-                    State::Highlighted => t.highlighted(style),
-                    State::Active => t.active(style),
-                    State::DragAccepts => t.drag_accepts(style),
-                    State::DragOver => t.drag_over(style),
-                    State::DragLifted => t.drag_lifted(style),
+                    State::GroupHover => t.group_hover(paint),
+                    State::Hover => t.hover(paint),
+                    State::FocusWithin => t.focus_within(paint),
+                    State::Focus => t.focus(paint),
+                    State::Highlighted => t.highlighted(paint),
+                    State::Active => t.active(paint),
+                    State::DragAccepts => t.drag_accepts(paint),
+                    State::DragOver => t.drag_over(paint),
+                    State::DragLifted => t.drag_lifted(paint),
                 }
             }
             Self::Descendants(rule) => {
@@ -1159,10 +1159,10 @@ impl RuleTw {
     }
 
     #[cfg_attr(debug_assertions, track_caller)]
-    fn state(self, state: State, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+    fn state(self, state: State, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
         self.push(Setting::State(
             state,
-            style(RulePaint::default()).settings.into(),
+            paint(RulePaint::default()).settings.into(),
         ))
     }
 
@@ -1184,56 +1184,56 @@ impl RuleTw {
 
     /// As [`Tw::group_hover`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn group_hover(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::GroupHover, style)
+    pub fn group_hover(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::GroupHover, paint)
     }
 
     /// As [`Tw::hover`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn hover(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::Hover, style)
+    pub fn hover(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::Hover, paint)
     }
 
     /// As [`Tw::focus_within`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn focus_within(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::FocusWithin, style)
+    pub fn focus_within(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::FocusWithin, paint)
     }
 
     /// As [`Tw::focus`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn focus(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::Focus, style)
+    pub fn focus(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::Focus, paint)
     }
 
     /// As [`Tw::highlighted`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn highlighted(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::Highlighted, style)
+    pub fn highlighted(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::Highlighted, paint)
     }
 
     /// As [`Tw::active`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn active(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::Active, style)
+    pub fn active(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::Active, paint)
     }
 
     /// As [`Tw::drag_accepts`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn drag_accepts(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::DragAccepts, style)
+    pub fn drag_accepts(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::DragAccepts, paint)
     }
 
     /// As [`Tw::drag_over`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn drag_over(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::DragOver, style)
+    pub fn drag_over(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::DragOver, paint)
     }
 
     /// As [`Tw::drag_lifted`].
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn drag_lifted(self, style: impl FnOnce(RulePaint) -> RulePaint) -> Self {
-        self.state(State::DragLifted, style)
+    pub fn drag_lifted(self, paint: impl FnOnce(RulePaint) -> RulePaint) -> Self {
+        self.state(State::DragLifted, paint)
     }
 
     /// As [`Tw::descendants`].
@@ -1288,9 +1288,9 @@ impl RuleBox {
 
     /// `hover:`, for the node the `has` rule is on: [`BoxState`]'s setters.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn hover(self, style: impl FnOnce(RuleBoxState) -> RuleBoxState) -> Self {
+    pub fn hover(self, paint: impl FnOnce(RuleBoxState) -> RuleBoxState) -> Self {
         self.push(BoxSetting::Hover(
-            style(RuleBoxState::default()).settings.into(),
+            paint(RuleBoxState::default()).settings.into(),
         ))
     }
 }

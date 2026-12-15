@@ -12,7 +12,7 @@ impl ShadcnStyle {
     /// Sets the style-dependent fields of `tokens`; the colours are untouched.
     pub(crate) fn shape(self, tokens: &mut Tokens) {
         let t = tokens;
-        t.style = self;
+        t.shadcn_style = self;
         match self {
             #[cfg(feature = "style-vega")]
             Self::Vega => {

@@ -20,13 +20,13 @@ use egui::{Align, Id, ImageSource, TextureOptions};
 
 use super::parse::{Block, Construct, Item, List, Table, Task};
 use super::typeset::Viewport;
-use super::{Directive, Directives, HeadingHref, Highlights, OnLink, Part, Style};
+use super::{Directive, Directives, HeadingHref, Highlights, Look, OnLink, Part};
 use crate::owned::separator::{self, Orientation};
 use crate::sheet::Key as SheetKey;
 use crate::spans::LinkLook;
 
 pub(super) struct Context<'s, 'f, A> {
-    pub style: Arc<Style>,
+    pub look: Arc<Look>,
     pub viewport: Viewport,
     pub links: Rc<Links<A>>,
     pub directives: Option<(&'s Directives<A>, &'f A)>,
@@ -115,7 +115,7 @@ enum Node {
 /// A heading's `spans` as one link to `href` that shows it only under the
 /// pointer, with the `#` after them.
 fn anchored<A>(spans: &Spans, href: &str, context: &Context<'_, '_, A>) -> Spans {
-    let anchor = &context.style.rich.anchor;
+    let anchor = &context.look.rich.anchor;
     let look = LinkLook::Quiet {
         underline_offset: anchor.underline_offset,
     };
@@ -144,7 +144,7 @@ pub(super) fn document<'f, A: 'static, K: Key>(
             emit(s, blocks, 0..blocks.len(), context, Depth::default());
         });
     };
-    b.styled(|page| context.style.restyle(page), body);
+    b.with_look(|page| context.look.over_page(page), body);
 }
 
 /// The top-level block `index` of `blocks` alone, spaced from the block
@@ -167,7 +167,7 @@ pub(super) fn block<'f, A: 'static, K: Key>(
             emit(s, blocks, index..index + 1, context, Depth::default());
         });
     };
-    b.styled(|page| context.style.restyle(page), body);
+    b.with_look(|page| context.look.over_page(page), body);
 }
 
 /// How many lists the blocks are inside, and how many of those are
@@ -181,10 +181,10 @@ struct Depth {
 impl Depth {
     /// The space between blocks: a list item's blocks sit as close as its
     /// items do.
-    fn gap(self, style: &Style) -> f32 {
+    fn gap(self, look: &Look) -> f32 {
         match self.lists {
-            0 => style.block_gap,
-            _ => style.item_gap,
+            0 => look.block_gap,
+            _ => look.item_gap,
         }
     }
 
@@ -205,7 +205,7 @@ fn emit<'f, A: 'static>(
     context: &Context<'_, 'f, A>,
     depth: Depth,
 ) {
-    let style = &context.style;
+    let look = &context.look;
     let mut previous = range
         .start
         .checked_sub(1)
@@ -213,7 +213,7 @@ fn emit<'f, A: 'static>(
     for (index, block) in blocks.iter().enumerate().take(range.end).skip(range.start) {
         let top = match previous {
             None => 0.0,
-            Some(previous) => space_above(style, depth, previous, block),
+            Some(previous) => space_above(look, depth, previous, block),
         };
         previous = Some(block);
         let at = tw().mt(top);
@@ -272,15 +272,15 @@ fn emit<'f, A: 'static>(
 /// The space above `block`, which follows `previous`: typeset.css's
 /// cascade, in which a heading owns the space below it and a list item's
 /// blocks sit as close as its items.
-fn space_above(style: &Style, depth: Depth, previous: &Block, block: &Block) -> f32 {
+fn space_above(look: &Look, depth: Depth, previous: &Block, block: &Block) -> f32 {
     match (previous, block) {
-        (Block::Heading(_), Block::Heading(heading)) => style.heading(heading.level).after_heading,
-        (Block::Rule, Block::Heading(heading)) => style.heading(heading.level).after_rule,
-        (_, Block::Heading(heading)) => style.heading(heading.level).margin_top,
-        (_, Block::Rule) => style.rule_gap,
-        _ if depth.lists > 0 => depth.gap(style),
-        (Block::Heading(_), Block::Paragraph(_)) => style.after_heading,
-        _ => style.block_gap,
+        (Block::Heading(_), Block::Heading(heading)) => look.heading(heading.level).after_heading,
+        (Block::Rule, Block::Heading(heading)) => look.heading(heading.level).after_rule,
+        (_, Block::Heading(heading)) => look.heading(heading.level).margin_top,
+        (_, Block::Rule) => look.rule_gap,
+        _ if depth.lists > 0 => depth.gap(look),
+        (Block::Heading(_), Block::Paragraph(_)) => look.after_heading,
+        _ => look.block_gap,
     }
 }
 
@@ -508,7 +508,7 @@ fn highlighted<A>(context: &Context<'_, '_, A>, info: &str, text: &str, shown: &
     runs.filter_map(|(range, class)| {
         let piece = shown.get(range.start..range.end.min(shown.len()))?;
         let span = Span::new(piece);
-        Some(match context.style.syntax.color(class) {
+        Some(match context.look.syntax.color(class) {
             Some(color) => span.color(color),
             None => span,
         })

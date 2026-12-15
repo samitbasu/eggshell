@@ -142,7 +142,7 @@ fn every_pair_is_the_registry_s() {
         for theme_color in ThemeColor::ALL {
             for theme in [Theme::Light, Theme::Dark] {
                 let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega)
-                    .with_palette(Palette::new().base(base).theme(theme_color));
+                    .with_palette(Palette::new().base(base).theme_color(theme_color));
                 let pick = |(light, dark): &(Vars, Vars)| match theme {
                     Theme::Light => light.clone(),
                     Theme::Dark => dark.clone(),
@@ -169,7 +169,7 @@ fn every_pair_is_the_registry_s() {
 fn the_charts_follow_the_theme_colour() {
     for theme in [Theme::Light, Theme::Dark] {
         let teal = Tokens::for_theme(theme, ShadcnStyle::Vega)
-            .with_palette(Palette::new().theme(ThemeColor::Teal));
+            .with_palette(Palette::new().theme_color(ThemeColor::Teal));
         assert_eq!(
             [teal.chart_1, teal.chart_5],
             [

@@ -1,13 +1,13 @@
-//! [`Style`]: everything the owned widgets draw with.
+//! [`Look`]: everything the owned widgets draw with.
 //!
 //! Core defines what its widgets need and a preset (such as the `eggshell-ui-shadcn` crate) fills it, so a design
-//! system is data: an app gives a layout its [`Style`] with
+//! system is data: an app gives a layout its [`Look`] with
 //! [`LayoutState::new`](crate::LayoutState::new) and the widgets
 //! follow, with no code change.
 //!
 //! Every field is exact: the owned widgets draw exactly these values. Only the
 //! text input, which stays a wrapped egui `TextEdit`, is approximated (egui
-//! paints it from fixed widget slots): see [`InputStyle`].
+//! paints it from fixed widget slots): see [`InputLook`].
 
 use crate::overlay::Distance;
 use std::collections::BTreeMap;
@@ -17,16 +17,16 @@ use std::time::Duration;
 
 use egui::{Color32, Context, FontFamily, Id, Shadow, Theme, Vec2};
 
-pub use crate::presence::{Entry, KindMotion, MotionStyle};
+pub use crate::presence::{Entry, KindMotion, MotionLook};
 use crate::theme::Tokens;
 use crate::{Faces, Opacity, Progress, TextSpec, Weight};
 
-/// A button variant, named by the style that defines it.
+/// A button variant, named by the look that defines it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Variant(pub &'static str);
 
 impl Variant {
-    /// The name of a style's default variant.
+    /// The name of a look's default variant.
     pub const DEFAULT: Self = Self("default");
 }
 
@@ -36,12 +36,12 @@ impl std::fmt::Display for Variant {
     }
 }
 
-/// A control size, named by the style that defines it.
+/// A control size, named by the look that defines it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Size(pub &'static str);
 
 impl Size {
-    /// The name of a style's default size.
+    /// The name of a look's default size.
     pub const DEFAULT: Self = Self("default");
 }
 
@@ -51,9 +51,9 @@ impl std::fmt::Display for Size {
     }
 }
 
-/// Entries by key with one that stands in for any key the style lacks. A
-/// widget drawn with a key the style lacks uses the default entry and is
-/// reported as [`Problem::MissingStyleEntry`](crate::Problem::MissingStyleEntry).
+/// Entries by key with one that stands in for any key the look lacks. A
+/// widget drawn with a key the look lacks uses the default entry and is
+/// reported as [`Problem::MissingLookEntry`](crate::Problem::MissingLookEntry).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Keyed<K, T> {
     default_key: K,
@@ -92,7 +92,7 @@ impl<K: Ord + Copy + Debug, T> Keyed<K, T> {
         self.default_key
     }
 
-    /// `key` if the style defines it, else the key of the default entry.
+    /// `key` if the look defines it, else the key of the default entry.
     pub fn key_for(&self, key: K) -> K {
         if key == self.default_key || self.others.contains_key(&key) {
             key
@@ -109,21 +109,21 @@ impl<K: Ord + Copy + Debug, T> Keyed<K, T> {
         self.others.get(&key).unwrap_or(&self.default)
     }
 
-    /// [`Self::get`], reporting a key the style does not define.
+    /// [`Self::get`], reporting a key the look does not define.
     #[track_caller]
     pub(crate) fn lookup(&self, ctx: &Context, key: K) -> &T {
         if key != self.default_key && !self.others.contains_key(&key) {
             crate::report::report(
                 ctx,
-                crate::Problem::MissingStyleEntry,
+                crate::Problem::MissingLookEntry,
                 Some(Id::NULL.with(("style-entry", format!("{key:?}")))),
-                || format!("the style defines no {key:?}; drawing its default entry"),
+                || format!("the look defines no {key:?}; drawing its default entry"),
             );
         }
         self.get(key)
     }
 
-    /// The entry under `key`, if the style defines it.
+    /// The entry under `key`, if the look defines it.
     pub fn get_mut(&mut self, key: K) -> Option<&mut T> {
         if key == self.default_key {
             Some(&mut self.default)
@@ -137,7 +137,7 @@ impl<K: Ord + Copy + Debug, T> Keyed<K, T> {
         &mut self.default
     }
 
-    /// The keys the style defines.
+    /// The keys the look defines.
     pub fn keys(&self) -> impl Iterator<Item = K> + '_ {
         std::iter::once(self.default_key).chain(self.others.keys().copied())
     }
@@ -288,7 +288,7 @@ pub struct Paint {
 }
 
 impl Paint {
-    /// A shadowless paint with the style's focus ring.
+    /// A shadowless paint with the look's focus ring.
     pub fn new(states: States) -> Self {
         Self {
             states,
@@ -298,10 +298,10 @@ impl Paint {
         }
     }
 
-    /// This paint with a border `width` points wide, making it a [`Look`].
+    /// This paint with a border `width` points wide, making it a [`BoxLook`].
     #[must_use]
-    pub fn bordered(self, width: f32) -> Look {
-        Look {
+    pub fn bordered(self, width: f32) -> BoxLook {
+        BoxLook {
             paint: self,
             border_width: width,
         }
@@ -343,15 +343,15 @@ impl Paint {
 /// paints holds one border width and two [`Paint`]s, so that switching states
 /// cannot move anything.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Look {
+pub struct BoxLook {
     /// How the box is painted.
     pub paint: Paint,
     /// Border width in points.
     pub border_width: f32,
 }
 
-impl Look {
-    /// A borderless, shadowless look with the style's focus ring.
+impl BoxLook {
+    /// A borderless, shadowless look with the look's focus ring.
     pub fn new(states: States) -> Self {
         Paint::new(states).bordered(0.0)
     }
@@ -610,10 +610,10 @@ pub struct CheckboxMetrics {
 /// Checkboxes.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct CheckboxStyle {
+pub struct CheckboxLook {
     /// The box and its label's gap and text per size.
     pub sizes: Keyed<Size, CheckboxMetrics>,
-    /// The text role of the label, or `None` for [`Style::text`].
+    /// The text role of the label, or `None` for [`Look::text`].
     pub text: Option<TextSpec>,
 }
 
@@ -629,10 +629,10 @@ pub struct RadioMetrics {
 /// Radio buttons.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct RadioStyle {
+pub struct RadioLook {
     /// The circle and its label's gap and text per size.
     pub sizes: Keyed<Size, RadioMetrics>,
-    /// The text role of the label, or `None` for [`Style::text`].
+    /// The text role of the label, or `None` for [`Look::text`].
     pub text: Option<TextSpec>,
 }
 
@@ -646,12 +646,12 @@ pub struct SwitchMetrics {
 /// Switches. The thumb takes the `text` colour of the track's look.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct SwitchStyle {
+pub struct SwitchLook {
     /// Track and thumb per size.
     pub sizes: Keyed<Size, SwitchMetrics>,
     /// Gap between the track and its label, or `None` for the field's.
     pub gap: Option<f32>,
-    /// The text role of the label, or `None` for [`Style::text`].
+    /// The text role of the label, or `None` for [`Look::text`].
     pub text: Option<TextSpec>,
     /// How long the thumb takes to slide.
     pub slide: Duration,
@@ -677,7 +677,7 @@ pub struct SliderMetrics {
 /// Sliders. A track holds a range that ends under a thumb.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct SliderStyle {
+pub struct SliderLook {
     /// Track and thumb dimensions per size.
     pub sizes: Keyed<Size, SliderMetrics>,
     /// The label above the track; only `text` of `rest` and `disabled` applies.
@@ -689,17 +689,17 @@ pub struct SliderStyle {
 /// Determinate progress bars: a track filled up to a fraction.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct ProgressStyle {
+pub struct ProgressLook {
     /// Corner radius of the track and its range; `u8::MAX` makes them round.
     pub radius: u8,
     /// The range's colours; only `fill` applies.
     pub range: Colors,
 }
 
-/// TODO(prose): Select triggers: each size's metrics and the chevron. The trigger's look is the sheet's [`select::Part::Trigger`](crate::owned::select::Part::Trigger); the list it opens is drawn from [`MenuStyle`].
+/// TODO(prose): Select triggers: each size's metrics and the chevron. The trigger's look is the sheet's [`select::Part::Trigger`](crate::owned::select::Part::Trigger); the list it opens is drawn from [`MenuLook`].
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct SelectStyle {
+pub struct SelectLook {
     // #497 stage 5: height, gap, radius and text feed only write_select_exceptions; padding_x is read only by the command list; min_width and glyph nowhere.
     /// Size of the trigger per size: height, padding, gap between value and
     /// chevron, and corner radius.
@@ -714,14 +714,14 @@ pub struct SelectStyle {
 /// TODO(prose): Menus: the metrics of a dropdown's, a context menu's and a submenu's box, items and shortcuts, and of the list a select opens. Their look is the sheet's [`menu::Part`](crate::owned::menu::Part)s and [`select::Part`](crate::owned::select::Part)s.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct MenuStyle {
+pub struct MenuLook {
     /// The gap between a trigger and its dropdown menu or select list.
     pub offset: Distance,
     // #497 stage 5: read only by the command list.
     /// Left-right and top-bottom padding of an item.
     pub item_padding: Vec2,
     // #497 stage 5: read only by the command list.
-    /// The text role of items and headings, or `None` for [`Style::text`].
+    /// The text role of items and headings, or `None` for [`Look::text`].
     pub text: Option<TextSpec>,
     // #497 stage 5: read only by the command list.
     /// The text role of a shortcut.
@@ -737,10 +737,10 @@ pub struct Arrow {
     pub size: f32,
 }
 
-/// TODO(prose): Tooltips: the optional arrow, where the box sits and the timing. The box's look is the sheet's [`tooltip::Part::Content`](crate::owned::tooltip::Part::Content); how one enters and leaves is [`MotionStyle::tooltip`].
+/// TODO(prose): Tooltips: the optional arrow, where the box sits and the timing. The box's look is the sheet's [`tooltip::Part::Content`](crate::owned::tooltip::Part::Content); how one enters and leaves is [`MotionLook::tooltip`].
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct TooltipStyle {
+pub struct TooltipLook {
     /// The arrow, if there is one.
     pub arrow: Option<Arrow>,
     /// The space between the trigger and the box (or its arrow).
@@ -754,7 +754,7 @@ pub struct TooltipStyle {
 /// Key chips (`kbd`): a key or a chord, shown as a small box.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct KbdStyle {
+pub struct KbdLook {
     /// A chip on the page.
     pub page: Colors,
     /// A chip inside a tooltip, which is drawn on the tooltip's box.
@@ -774,7 +774,7 @@ pub struct KbdStyle {
 /// TODO(prose): how a mount with a caption is framed.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct MountStyle {
+pub struct MountLook {
     /// TODO(prose)
     pub caption: Color32,
     /// TODO(prose)
@@ -798,7 +798,7 @@ pub struct MountStyle {
 /// TODO(prose)
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct RichTextStyle {
+pub struct RichTextLook {
     /// Link text and underline.
     pub link: Color32,
     /// TODO(prose): a link's underline, in place of `link`.
@@ -874,7 +874,7 @@ pub struct InputMetrics {
 }
 
 /// TODO(prose): Text fields, which are egui's `TextEdit` wrapped: egui paints them from
-/// fixed widget slots, so [`Style::map_input`] approximates the sheet's
+/// fixed widget slots, so [`Look::map_input`] approximates the sheet's
 /// [`input::Part::Root`](crate::owned::input::Part::Root) and this section on
 /// the field's own `Ui`, and the library's size estimate reads the same
 /// values.
@@ -889,12 +889,12 @@ pub struct InputMetrics {
 /// | the part's shadow and focus ring | not drawn: egui's frame has no shadow and its ring is the 1 pt border |
 /// | the part's radius, padding and height | exact |
 /// | `hint` | exact when set; otherwise egui's own grey-out of the text colour |
-/// | [`Style::selection`] fill | exact |
+/// | [`Look::selection`] fill | exact |
 ///
 /// The text cursor keeps the colour of the `Ui`'s visuals.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct InputStyle {
+pub struct InputLook {
     /// TODO(prose): the text and icons per size; the sheet gives the radius, padding and height.
     pub sizes: Keyed<Size, InputMetrics>,
     /// The colour of hint text, or `None` for egui's grey-out of the text.
@@ -988,7 +988,7 @@ impl WindowFocus {
 /// painted with these colours.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct ScrollStyle {
+pub struct ScrollLook {
     /// The bar's width: the width of the vertical bar and the height of the
     /// horizontal one, in points.
     pub width: f32,
@@ -1042,7 +1042,7 @@ impl Default for EdgeFade {
     }
 }
 
-impl ScrollStyle {
+impl ScrollLook {
     /// The bar's width, never negative.
     pub(crate) fn bar_width(&self) -> f32 {
         self.width.max(0.0)
@@ -1093,7 +1093,7 @@ pub enum GroupEnd {
 /// TODO(prose): Tables: a group's title and end. The rest of a table's look is the sheet's [`table::Part`](crate::owned::table::Part)s.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct TableStyle {
+pub struct TableLook {
     /// TODO(prose): the size of a group row's title; `None` keeps the
     /// table's.
     pub group_text_size: Option<TextSize>,
@@ -1104,14 +1104,14 @@ pub struct TableStyle {
 }
 
 /// TODO(prose): the severity of a status a control shows: a badge, an
-/// alert, a notification. Its colours come from [`Style::tones`].
+/// alert, a notification. Its colours come from [`Look::tones`].
 ///
 /// ```
-/// use eggshell_ui::{Style, Tone};
+/// use eggshell_ui::{Look, Tone};
 ///
-/// let style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
+/// let look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
 /// for tone in Tone::ALL {
-///     let colours = style.tones.get(tone);
+///     let colours = look.tones.get(tone);
 ///     assert_ne!(colours.tone, colours.foreground);
 /// }
 /// ```
@@ -1230,7 +1230,7 @@ impl<T> Themed<T> {
     }
 }
 
-/// What an opt-in widget's style is built from: the tokens and the core
+/// What an opt-in widget's look is built from: the tokens and the core
 /// sections it follows.
 #[cfg(any(
     feature = "badge",
@@ -1244,54 +1244,54 @@ pub(crate) struct Base<'a> {
     #[cfg(feature = "notify")]
     pub text: &'a TextSpec,
     #[cfg(any(feature = "hover-card", feature = "notify"))]
-    pub menu: &'a MenuStyle,
+    pub menu: &'a MenuLook,
     #[cfg(feature = "hover-card")]
-    pub motion: &'a MotionStyle,
+    pub motion: &'a MotionLook,
 }
 
 /// The look of every widget eggshell draws.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
-pub struct Style {
+pub struct Look {
     /// The text role of controls.
     pub text: TextSpec,
     /// The registered family that draws each weight of a family.
     pub faces: Faces,
     /// Checkboxes.
-    pub checkbox: CheckboxStyle,
+    pub checkbox: CheckboxLook,
     /// Radio buttons.
-    pub radio: RadioStyle,
+    pub radio: RadioLook,
     /// Switches.
-    pub switch: SwitchStyle,
+    pub switch: SwitchLook,
     /// Sliders.
-    pub slider: SliderStyle,
+    pub slider: SliderLook,
     /// Progress bars.
-    pub progress: ProgressStyle,
+    pub progress: ProgressLook,
     /// Select triggers.
-    pub select: SelectStyle,
+    pub select: SelectLook,
     /// Menus, and the lists selects open.
-    pub menu: MenuStyle,
+    pub menu: MenuLook,
     /// Tooltips.
-    pub tooltip: TooltipStyle,
+    pub tooltip: TooltipLook,
     /// Key chips.
-    pub kbd: KbdStyle,
+    pub kbd: KbdLook,
     /// TODO(prose)
-    pub mount: MountStyle,
+    pub mount: MountLook,
     /// Rich text: links and inline code.
-    pub rich: RichTextStyle,
+    pub rich: RichTextLook,
     /// Text fields.
-    pub input: InputStyle,
+    pub input: InputLook,
     /// Selected text.
     pub selection: Selection,
     /// Scroll containers.
-    pub scroll: ScrollStyle,
+    pub scroll: ScrollLook,
     /// Tables.
-    pub table: TableStyle,
+    pub table: TableLook,
     /// What a modal overlay paints over the screen behind its box. Usually
     /// translucent.
     pub scrim: Color32,
     /// How overlays that declare when they are shown enter and leave.
-    pub motion: MotionStyle,
+    pub motion: MotionLook,
     /// TODO(prose): the colours of each [`Tone`].
     pub tones: Tones,
     /// TODO(prose): the design system's named values, from which egui's own look is set.
@@ -1303,13 +1303,13 @@ pub struct Style {
     pub fonts: Vec<egui::FontInsert>,
     /// TODO(prose): badges and chips.
     #[cfg(feature = "badge")]
-    pub badge: crate::owned::badge::Style,
+    pub badge: crate::owned::badge::Look,
     /// TODO(prose): disclosures and accordions.
     #[cfg(feature = "disclosure")]
-    pub disclosure: crate::owned::disclosure::Style,
+    pub disclosure: crate::owned::disclosure::Look,
     /// TODO(prose): hover cards.
     #[cfg(feature = "hover-card")]
-    pub hover_card: crate::owned::hover_card::Style,
+    pub hover_card: crate::owned::hover_card::Look,
     /// TODO(prose): the typeset Markdown documents are spaced by; its
     /// parts' rules are in the sheet, which [`Typeset::apply`] writes with it.
     ///
@@ -1318,19 +1318,19 @@ pub struct Style {
     pub markdown: crate::owned::markdown::Typeset,
     /// TODO(prose): navigation menus' delays and panels.
     #[cfg(feature = "navigation-menu")]
-    pub navigation_menu: crate::owned::navigation_menu::Style,
+    pub navigation_menu: crate::owned::navigation_menu::Look,
     /// TODO(prose): notifications.
     #[cfg(feature = "notify")]
-    pub notify: crate::owned::notify::Style,
+    pub notify: crate::owned::notify::Look,
     /// TODO(prose): skeletons.
     #[cfg(feature = "skeleton")]
-    pub skeleton: crate::owned::skeleton::Style,
+    pub skeleton: crate::owned::skeleton::Look,
     /// TODO(prose): spinners.
     #[cfg(feature = "spinner")]
-    pub spinner: crate::owned::spinner::Style,
+    pub spinner: crate::owned::spinner::Look,
 }
 
-impl Style {
+impl Look {
     /// [`role`](Self::role) with a control size's text size laid over it.
     pub fn role_sized(&self, section: &Option<TextSpec>, size: Option<TextSize>) -> TextSpec {
         let role = self.role(section).clone();
@@ -1344,16 +1344,16 @@ impl Style {
         }
     }
 
-    /// The text role of a widget section: its own, or [`Style::text`].
+    /// The text role of a widget section: its own, or [`Look::text`].
     pub fn role<'a>(&'a self, section: &'a Option<TextSpec>) -> &'a TextSpec {
         section.as_ref().unwrap_or(&self.text)
     }
 
-    /// The light style of the first enabled shadcn style, built once: the
-    /// style of a `Ui` that is no node's.
+    /// The light look of the first enabled shadcn style, built once: the
+    /// look of a `Ui` that is no node's.
     pub(crate) fn shared_default() -> Arc<Self> {
-        static DEFAULT: std::sync::LazyLock<Arc<Style>> = std::sync::LazyLock::new(|| {
-            Arc::new(Style::new(&Tokens::light(
+        static DEFAULT: std::sync::LazyLock<Arc<Look>> = std::sync::LazyLock::new(|| {
+            Arc::new(Look::new(&Tokens::light(
                 crate::theme::ShadcnStyle::first_enabled(),
             )))
         });
@@ -1416,7 +1416,7 @@ impl Style {
         // over its controls' `text-xs`.
         let label_text = t.text_role_at(t.label_weight);
         #[cfg(feature = "style-sera")]
-        let label_text = if t.style == crate::theme::ShadcnStyle::Sera {
+        let label_text = if t.shadcn_style == crate::theme::ShadcnStyle::Sera {
             TextSpec {
                 size: t.text.sm.size,
                 line_height: t.text.sm.line_height,
@@ -1427,7 +1427,7 @@ impl Style {
         };
         let checkbox = {
             let box_at = |gap: Option<f32>, text| CheckboxMetrics { gap, text };
-            CheckboxStyle {
+            CheckboxLook {
                 sizes: Keyed::new(Size::DEFAULT, box_at(None, None))
                     .with(size::SM, box_at(Some(u(1.5)), None))
                     .with(size::XS, box_at(Some(u(1.5)), xs_text)),
@@ -1436,7 +1436,7 @@ impl Style {
         };
         let radio = {
             let circle = |gap: Option<f32>, text| RadioMetrics { gap, text };
-            RadioStyle {
+            RadioLook {
                 sizes: Keyed::new(Size::DEFAULT, circle(None, None))
                     .with(size::SM, circle(Some(u(1.5)), None))
                     .with(size::XS, circle(Some(u(1.5)), xs_text)),
@@ -1445,7 +1445,7 @@ impl Style {
         };
         let switch = {
             let switch_at = |text| SwitchMetrics { text };
-            SwitchStyle {
+            SwitchLook {
                 sizes: Keyed::new(Size::DEFAULT, switch_at(None))
                     .with(size::SM, switch_at(None))
                     .with(size::XS, switch_at(xs_text)),
@@ -1465,7 +1465,7 @@ impl Style {
                 text,
                 header_gap,
             };
-            SliderStyle {
+            SliderLook {
                 sizes: Keyed::new(
                     Size::DEFAULT,
                     slider_at(
@@ -1499,7 +1499,7 @@ impl Style {
         };
         let input = {
             let field_at = |text| InputMetrics { text };
-            InputStyle {
+            InputLook {
                 sizes: Keyed::new(Size::DEFAULT, field_at(None))
                     .with(size::SM, field_at(None))
                     .with(size::XS, field_at(xs_text)),
@@ -1517,7 +1517,7 @@ impl Style {
             exit: Duration::from_millis(150),
             easing: crate::Easing::Default,
         };
-        let motion = MotionStyle {
+        let motion = MotionLook {
             popover: animate,
             menu: animate,
             tooltip: KindMotion {
@@ -1538,7 +1538,7 @@ impl Style {
             },
         };
         let text = t.text_role();
-        let select = SelectStyle {
+        let select = SelectLook {
             sizes: Keyed::new(Size::DEFAULT, control)
                 .with(size::SM, small(control))
                 .with(size::XS, tiny(control)),
@@ -1547,7 +1547,7 @@ impl Style {
         };
         // shadcn's DropdownMenu: items `px-2 py-1.5` and a `text-xs`
         // shortcut. The look is the generated sheet's.
-        let menu = MenuStyle {
+        let menu = MenuLook {
             item_padding: t.points_vec(t.item_padding),
             offset: Distance::new(4.0),
             text: None,
@@ -1560,7 +1560,7 @@ impl Style {
         };
         // shadcn's typography: a link is `font-medium text-primary underline`,
         // inline code `rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm`.
-        let rich = RichTextStyle {
+        let rich = RichTextLook {
             link: t.primary,
             link_underline: None,
             link_weight: Weight::Medium,
@@ -1601,20 +1601,20 @@ impl Style {
         #[cfg(feature = "badge")]
         let badge = crate::theme::Shadcn::badge(t, &base);
         #[cfg(feature = "disclosure")]
-        let disclosure = crate::owned::disclosure::Style::shadcn();
+        let disclosure = crate::owned::disclosure::Look::shadcn();
         #[cfg(feature = "hover-card")]
         let hover_card = crate::theme::Shadcn::hover_card(t, &base);
         #[cfg(feature = "markdown")]
         let markdown = crate::owned::markdown::Typeset::default();
         #[cfg(feature = "navigation-menu")]
-        let navigation_menu = crate::owned::navigation_menu::Style::default();
+        let navigation_menu = crate::owned::navigation_menu::Look::default();
         #[cfg(feature = "notify")]
         let notify = crate::theme::Shadcn::notify(t, &base);
         #[cfg(feature = "skeleton")]
         let skeleton = crate::theme::Shadcn::skeleton(t, &base);
         #[cfg(feature = "spinner")]
-        let spinner = crate::owned::spinner::Style::from_base(&base);
-        let mut style = Self {
+        let spinner = crate::owned::spinner::Look::from_base(&base);
+        let mut look = Self {
             text,
             faces: t
                 .font
@@ -1624,7 +1624,7 @@ impl Style {
             radio,
             switch,
             slider,
-            progress: ProgressStyle {
+            progress: ProgressLook {
                 radius: u8::MAX,
                 range: flat(t.primary, t.primary_foreground),
             },
@@ -1634,7 +1634,7 @@ impl Style {
             // The delay is deliberately not shadcn's 0 ms, which assumes
             // tooltips are rare (desktop apps use them densely); the grace is
             // Radix's `skipDelayDuration`.
-            tooltip: TooltipStyle {
+            tooltip: TooltipLook {
                 arrow: Some(Arrow { size: 10.0 }),
                 offset: Distance::new(0.0),
                 delay: Duration::from_millis(300),
@@ -1643,7 +1643,7 @@ impl Style {
             // shadcn's Kbd: `bg-muted text-muted-foreground h-5 min-w-5 rounded-sm
             // px-1 text-xs font-medium`, and inside a tooltip
             // `bg-background/20 text-background` (`/10` in the dark theme).
-            kbd: KbdStyle {
+            kbd: KbdLook {
                 page: flat(t.muted, t.muted_foreground),
                 tooltip: flat(
                     if dark {
@@ -1666,7 +1666,7 @@ impl Style {
             },
             // A captioned mount: `text-muted-foreground` above `border rounded-md
             // p-4`, as the docs page's examples were rendered for the pick.
-            mount: MountStyle {
+            mount: MountLook {
                 caption: t.muted_foreground,
                 caption_text: None,
                 gap: 6.0,
@@ -1682,7 +1682,7 @@ impl Style {
             selection: Selection::browser(),
             // shadcn's ScrollArea: `w-2.5` bar, `bg-border` `rounded-full` thumb;
             // Radix's keeps its thumb at least 18 px long.
-            scroll: ScrollStyle {
+            scroll: ScrollLook {
                 width: 10.0,
                 reveal: BarReveal::HOVER,
                 thumb: t.border,
@@ -1695,7 +1695,7 @@ impl Style {
             },
             // shadcn's Table: `border-b` rows, none under the last; the stripes
             // and groups are eggshell's own.
-            table: TableStyle {
+            table: TableLook {
                 group_text_size: Some(TextSize {
                     size: 12.0,
                     line_height: 16.0,
@@ -1728,17 +1728,17 @@ impl Style {
             #[cfg(feature = "spinner")]
             spinner,
         };
-        style.write_look();
-        style
+        look.write_look();
+        look
     }
 
-    /// What an opt-in widget's style is built from, from this style.
+    /// What an opt-in widget's look is built from, from this look.
     /// Writes the widgets' look: the generated sheets of the tokens' style
     /// and theme, eggshell's own rules around them, the recorded exceptions
     /// over them, and the tokens' refinements over all of those.
     fn write_look(&mut self) {
         crate::owned::table::write_group_band(&mut self.sheet);
-        crate::sheets::write(&mut self.sheet, self.tokens.style, self.tokens.theme);
+        crate::sheets::write(&mut self.sheet, self.tokens.shadcn_style, self.tokens.theme);
         crate::owned::input::write_field_sizes(&mut self.sheet);
         self.write_exceptions();
         #[cfg(feature = "disclosure")]
@@ -1752,13 +1752,13 @@ impl Style {
         #[cfg(feature = "notify")]
         crate::owned::notify::write_exceptions(&self.notify, &mut self.sheet);
         #[cfg(feature = "alert")]
-        crate::owned::alert::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::alert::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
         #[cfg(feature = "menubar")]
-        crate::owned::menubar::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::menubar::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
         #[cfg(feature = "navigation-menu")]
-        crate::owned::navigation_menu::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::navigation_menu::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
         #[cfg(feature = "badge")]
-        crate::owned::badge::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::badge::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
         #[cfg(feature = "form")]
         crate::owned::form::write_exceptions(&mut self.sheet);
         #[cfg(feature = "markdown")]
@@ -1766,10 +1766,10 @@ impl Style {
         self.tokens.refinements.write(&mut self.sheet);
     }
 
-    /// Writes the [`InputStyle`] and the selection colours for a window whose
+    /// Writes the [`InputLook`] and the selection colours for a window whose
     /// focus is `focus` into `egui`, the style of the `Ui` a text field is
-    /// drawn in, so that egui's `TextEdit` draws as the style says, at `size`.
-    /// See [`InputStyle`] for what is approximated.
+    /// drawn in, so that egui's `TextEdit` draws as the look says, at `size`.
+    /// See [`InputLook`] for what is approximated.
     pub fn map_input(&self, egui: &mut egui::Style, size: Size, focus: WindowFocus) {
         self.map_input_as(egui, (size, focus), None);
     }
@@ -1834,13 +1834,17 @@ impl Style {
     /// TODO(prose): writes the recorded exceptions over the rules at the sheet's current layer. The input's: the sizes other than the default keep their metrics. The select's: a size the trigger's rules leave out keeps its metrics. The tabs': the trigger's 1 px trim comes out of its padding, the sizes other than the default keep their metrics, and wrapping lists keep their rows. The menu's: an item of the default variant keeps the generated look. The table's: its bands' borders, the last row's, a selected row's fill under the pointer, stripes and the first column's inset. The splitter's: its hit area, and the band and line it lights while hot (#53). The choice controls': a radio's dot is centred in its circle, and a size their rules leave out keeps its metrics. A preset calls this after its generated look.
     fn write_exceptions(&mut self) {
         #[cfg(feature = "style-nova")]
-        crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::button::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
         crate::owned::toggle::write_exceptions(&mut self.sheet);
-        crate::owned::input::write_exceptions(&mut self.sheet, &self.input, self.tokens.style);
+        crate::owned::input::write_exceptions(
+            &mut self.sheet,
+            &self.input,
+            self.tokens.shadcn_style,
+        );
         crate::owned::select::write_select_exceptions(&mut self.sheet, &self.select);
         crate::owned::tabs::write_exceptions(&mut self.sheet);
-        crate::owned::menu::write_exceptions(&mut self.sheet, self.tokens.style);
-        crate::owned::slider::write_exceptions(&mut self.sheet, self.tokens.style);
+        crate::owned::menu::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
+        crate::owned::slider::write_exceptions(&mut self.sheet, self.tokens.shadcn_style);
         crate::owned::table::write_exceptions(&mut self.sheet);
         crate::owned::splitter::write_exceptions(&mut self.sheet);
         crate::owned::field::write_exceptions(

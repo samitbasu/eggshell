@@ -39,7 +39,7 @@
 
 use core::time::Duration;
 
-use crate::contract::Look;
+use crate::contract::BoxLook;
 use crate::overlay::{Align, Distance, HoverIntent, Placement};
 
 use crate::{Builder, Key, Scope, Tw, tw};
@@ -65,11 +65,11 @@ impl crate::sheet::Part for Part {
     }
 }
 
-/// TODO(prose): how hover cards look and when they open: a [`Style`]'s
+/// TODO(prose): how hover cards look and when they open: a [`Look`]'s
 /// extension, else one made from it.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct Style {
+pub struct Look {
     /// TODO(prose): how long the pointer or focus rests on the trigger before
     /// the card opens.
     pub open_delay: Duration,
@@ -77,7 +77,7 @@ pub struct Style {
     /// card is hovered.
     pub close_delay: Duration,
     /// TODO(prose): the box: its `rest` colours, border and shadow.
-    pub look: Look,
+    pub look: BoxLook,
     /// TODO(prose): corner radius of the box.
     pub radius: u8,
     /// TODO(prose): padding inside the box, in points.
@@ -90,10 +90,10 @@ pub struct Style {
     pub transition: Duration,
 }
 
-impl Style {
+impl Look {
     /// TODO(prose): Radix's delays, and the box of `style`'s menus.
-    pub(crate) fn from_base(style: &crate::contract::Base<'_>) -> Self {
-        let popover = crate::owned::styles::Popover::of_tokens(style.tokens);
+    pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
+        let popover = crate::owned::looks::Popover::of_tokens(base.tokens);
         Self {
             open_delay: Duration::from_millis(700),
             close_delay: Duration::from_millis(300),
@@ -101,8 +101,8 @@ impl Style {
             radius: popover.radius,
             padding: 16.0,
             width: 256.0,
-            offset: style.menu.offset,
-            transition: style.motion.popover.enter,
+            offset: base.menu.offset,
+            transition: base.motion.popover.enter,
         }
     }
 
@@ -212,23 +212,23 @@ where
             open_delay,
             close_delay,
         } = card;
-        let style = b.style().hover_card.clone();
+        let look = b.look().hover_card.clone();
         let trigger = b.id_of(key.clone());
         let mut intent = HoverIntent::new(
-            open_delay.unwrap_or(style.open_delay),
-            close_delay.unwrap_or(style.close_delay),
+            open_delay.unwrap_or(look.open_delay),
+            close_delay.unwrap_or(look.close_delay),
         );
         if let Some(text) = b.description_of(("hover-card", trigger), &content) {
             intent = intent.description(text);
         }
-        let placement = placement.unwrap_or_else(|| style.placement());
+        let placement = placement.unwrap_or_else(|| look.placement());
         let classes = b.part(Part::Trigger, &[], classes);
         b.div_id(key, classes, |t| {
             body(t);
             t.overlay("Card")
                 .hover_anchored(trigger, intent)
-                .transition(style.transition)
-                .exit_transition(style.transition)
+                .transition(look.transition)
+                .exit_transition(look.transition)
                 .placement(placement)
                 .children(|c| {
                     let card = c.part(Part::Content, &[], tw().flex().flex_col());

@@ -19,7 +19,7 @@ use eggshell_ui::refine::Refinements;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::Key as SheetKey;
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens};
-use eggshell_ui::{Builder, LayoutState, SharedStyle, TextSpec, TextStyle, Tw, Weight, tw};
+use eggshell_ui::{Builder, LayoutState, SharedLook, TextSpec, TextStyle, Tw, Weight, tw};
 use egui::{Color32, Context, FontFamily, Key, Role, Theme, ThemePreference};
 
 pub mod dnd;
@@ -50,10 +50,10 @@ pub fn toggle_debug(ctx: &Context) {
     eggshell_ui::Debug::toggle_on(ctx, Key::F12);
 }
 
-/// The tokens the examples are drawn with: those of [`style`] for the
+/// The tokens the examples are drawn with: those of [`look`] for the
 /// context's current theme.
 pub fn tokens(ctx: &Context) -> Tokens {
-    style(ctx).get(ctx.theme()).tokens.clone()
+    look(ctx).get(ctx.theme()).tokens.clone()
 }
 
 /// The shadcn style, palette and refinements the examples are drawn in, kept
@@ -110,28 +110,28 @@ fn choose(ctx: &Context, chosen: Chosen) {
 }
 
 fn adopted_id() -> egui::Id {
-    egui::Id::NULL.with("examples-shared-style")
+    egui::Id::NULL.with("examples-shared-look")
 }
 
 /// The handle an example's layouts are made from, in the default style and
 /// palette until [`adopt`] has the choice follow it.
-pub fn shared_style() -> SharedStyle {
-    SharedStyle::new(initial_style())
+pub fn shared_look() -> SharedLook {
+    SharedLook::new(initial_look())
 }
 
 /// Makes `shared` the handle the style and palette pickers switch on `ctx`,
 /// in the style already chosen. Safe to call every frame.
-pub fn adopt(ctx: &Context, shared: &SharedStyle) {
+pub fn adopt(ctx: &Context, shared: &SharedLook) {
     ctx.data_mut(|data| data.insert_temp(adopted_id(), shared.clone()));
     sync(ctx);
 }
 
-/// Gives the adopted handle the chosen style, unless it has it.
+/// Gives the adopted handle the look of the chosen style, unless it has it.
 fn sync(ctx: &Context) {
-    let Some(shared) = ctx.data(|data| data.get_temp::<SharedStyle>(adopted_id())) else {
+    let Some(shared) = ctx.data(|data| data.get_temp::<SharedLook>(adopted_id())) else {
         return;
     };
-    let want = style(ctx);
+    let want = look(ctx);
     let have = shared.get();
     if !(Arc::ptr_eq(&have.light, &want.light) && Arc::ptr_eq(&have.dark, &want.dark)) {
         shared.set(want);
@@ -154,19 +154,19 @@ pub fn style_of(ctx: &Context) -> ShadcnStyle {
     chosen(ctx).style
 }
 
-/// The preset in its default style and palette.
-fn initial_style() -> Themed<Arc<eggshell_ui::Style>> {
+/// The preset's look in its default style and palette.
+fn initial_look() -> Themed<Arc<eggshell_ui::Look>> {
     themed(&Chosen::default())
 }
 
-/// The preset `chosen` names, light and dark.
-fn themed(chosen: &Chosen) -> Themed<Arc<eggshell_ui::Style>> {
+/// The look of the preset `chosen` names, light and dark.
+fn themed(chosen: &Chosen) -> Themed<Arc<eggshell_ui::Look>> {
     let half = |theme| {
         Arc::new(
             Shadcn::for_theme(theme, chosen.style)
-                .with_palette(chosen.palette)
-                .with_refinements(chosen.refinements.clone())
-                .style(),
+                .palette(chosen.palette)
+                .refinements(chosen.refinements.clone())
+                .build(),
         )
     };
     Themed {
@@ -175,22 +175,22 @@ fn themed(chosen: &Chosen) -> Themed<Arc<eggshell_ui::Style>> {
     }
 }
 
-/// The style the examples' layouts build with: the preset in the chosen style
-/// and palette. The same style is handed back until the choice changes, so a
-/// layout given it every frame keeps its look without rebuilding it.
-pub fn style(ctx: &Context) -> Themed<Arc<eggshell_ui::Style>> {
-    type Kept = (ChosenTuple, Themed<Arc<eggshell_ui::Style>>);
+/// The look the examples' layouts build with: the preset in the chosen style
+/// and palette. The same look is handed back until the choice changes, so a
+/// layout given it every frame keeps it without rebuilding it.
+pub fn look(ctx: &Context) -> Themed<Arc<eggshell_ui::Look>> {
+    type Kept = (ChosenTuple, Themed<Arc<eggshell_ui::Look>>);
     let chosen = chosen(ctx);
     let key = (chosen.style, chosen.palette, chosen.refinements.clone());
-    let id = egui::Id::NULL.with("examples-style");
-    if let Some((kept, styled)) = ctx.data(|data| data.get_temp::<Kept>(id))
+    let id = egui::Id::NULL.with("examples-look");
+    if let Some((kept, look)) = ctx.data(|data| data.get_temp::<Kept>(id))
         && kept == key
     {
-        return styled;
+        return look;
     }
-    let styled = themed(&chosen);
-    ctx.data_mut(|data| data.insert_temp::<Kept>(id, (key, styled.clone())));
-    styled
+    let look = themed(&chosen);
+    ctx.data_mut(|data| data.insert_temp::<Kept>(id, (key, look.clone())));
+    look
 }
 
 /// Draws the examples in `palette` from the next frame on.
@@ -218,7 +218,7 @@ pub fn use_refinements(ctx: &Context, refinements: Refinements) {
 
 /// [`use_palette`] with `theme_color` on the neutral base.
 pub fn use_theme_color(ctx: &Context, theme_color: ThemeColor) {
-    use_palette(ctx, Palette::new().theme(theme_color));
+    use_palette(ctx, Palette::new().theme_color(theme_color));
 }
 
 /// [`use_theme_color`] with [`ACCENT`], for an example's `prepare`.
@@ -317,12 +317,12 @@ pub fn unit_frame<S: 'static>(state: S, view: View<S>) -> impl FnMut(&mut egui::
 /// [`run`] for examples whose state is the application: their nodes sense
 /// pointer events and their draw closures change the state.
 pub fn run_app<S: 'static>(title: &str, state: S, view: AppView<S>) -> eframe::Result {
-    run_app_styled(title, state, |_, _| {}, view)
+    run_app_prepared(title, state, |_, _| {}, view)
 }
 
-/// [`run_app`] for examples whose state also sets egui's style, which
+/// [`run_app`] for examples whose state also sets egui's own `Style`, which
 /// `prepare` does before every frame is built.
-pub fn run_app_styled<S: 'static>(
+pub fn run_app_prepared<S: 'static>(
     title: &str,
     state: S,
     prepare: fn(&egui::Context, &S),
@@ -331,7 +331,7 @@ pub fn run_app_styled<S: 'static>(
     launch(title, None, app_frame(state, prepare, view))
 }
 
-/// [`run_app_styled`] in a native window of `inner_size`.
+/// [`run_app_prepared`] in a native window of `inner_size`.
 pub fn run_app_sized<S: 'static>(
     title: &str,
     inner_size: egui::Vec2,
@@ -342,7 +342,7 @@ pub fn run_app_sized<S: 'static>(
     launch(title, Some(inner_size), app_frame(state, prepare, view))
 }
 
-/// One frame of [`run_app_styled`]'s window: the theme bar and `view` on the
+/// One frame of [`run_app_prepared`]'s window: the theme bar and `view` on the
 /// page.
 pub fn app_frame<S: 'static>(
     state: S,
@@ -362,7 +362,7 @@ fn shell<S: 'static>(
     prepare: fn(&egui::Context, &S),
     mut frame: impl FnMut(&mut S, &mut LayoutState, egui::Rect, &mut egui::Ui) + 'static,
 ) -> impl FnMut(&mut egui::Ui) + 'static {
-    let shared = shared_style();
+    let shared = shared_look();
     let mut layout_state = LayoutState::new(&shared);
     let mut theme_bar = ThemeBar::new(&shared);
     move |ui| {
@@ -495,7 +495,7 @@ where
 
 /// The enabled styles as a select showing the current one, named "Style": a
 /// select keeps its width however many styles there are. The choice lives in
-/// the context, where [`style`] reads it.
+/// the context, where [`look`] reads it.
 ///
 /// ```html
 /// <select class="cn-select-trigger" aria-label="Style"><option>Vega</option> …</select>
@@ -531,13 +531,13 @@ where
 /// ```
 pub struct ThemeBar {
     layout: LayoutState,
-    shared: SharedStyle,
+    shared: SharedLook,
 }
 
 impl ThemeBar {
     /// A strip whose layout is made from `shared`, the handle its pickers
     /// switch.
-    pub fn new(shared: &SharedStyle) -> Self {
+    pub fn new(shared: &SharedLook) -> Self {
         Self {
             layout: LayoutState::named("theme-bar", shared),
             shared: shared.clone(),
@@ -721,10 +721,10 @@ pub fn choice<S, K, T>(
     group.on_change(move |state, value| *lens(state) = value);
 }
 
-/// A text field filling its row, in the style's input look: the library's
+/// A text field filling its row, drawn from the look's input section: the library's
 /// own field, so its height, border, radius and focus ring follow the
-/// style. `name` is its accessible name. While `error` is `Some` the field
-/// is invalid, and takes the style's destructive border and ring.
+/// look. `name` is its accessible name. While `error` is `Some` the field
+/// is invalid, and takes the look's destructive border and ring.
 ///
 /// ```html
 /// <input class="w-full" placeholder="Your name" aria-invalid="true">
@@ -746,17 +746,17 @@ pub fn text_box<S, K>(
         .on_change(move |state, text| *lens(state) = text);
 }
 
-/// The radius the style's sheet gives a menu's `part`.
+/// The radius the look's sheet gives a menu's `part`.
 fn menu_radius<S>(b: &Builder<'_, '_, S>, part: menu::Part, keys: &[SheetKey]) -> f32 {
-    let style = b.style();
-    let classes = style.sheet.resolve(part, keys, &style.tokens);
-    f32::from(classes.paint_at(style.tokens.radius).radius.nw)
+    let look = b.look();
+    let classes = look.sheet.resolve(part, keys, &look.tokens);
+    f32::from(classes.paint_at(look.tokens.radius).radius.nw)
 }
 
 /// The box of a hand-built list: the menu look.
 pub fn popup_box<S>(b: &Builder<'_, '_, S>) -> Tw {
-    let style = b.style();
-    let k = &style.tokens;
+    let look = b.look();
+    let k = &look.tokens;
     tw().flex()
         .flex_col()
         .min_h_0()
@@ -771,9 +771,9 @@ pub fn popup_box<S>(b: &Builder<'_, '_, S>) -> Tw {
 
 /// An item of a hand-built list: the menu item look.
 pub fn popup_item<S>(b: &Builder<'_, '_, S>) -> Tw {
-    let style = b.style();
-    let menu = &&&&&&style.menu;
-    let (fill, text) = (style.tokens.accent, style.tokens.accent_foreground);
+    let look = b.look();
+    let menu = &&&&&&look.menu;
+    let (fill, text) = (look.tokens.accent, look.tokens.accent_foreground);
     tw().px_px(menu.item_padding.x)
         .py_px(menu.item_padding.y)
         .rounded_px(menu_radius(

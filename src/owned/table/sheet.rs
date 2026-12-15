@@ -1,5 +1,5 @@
-//! The parts of a table, the look a style without a preset draws them with,
-//! and the rules written from [`TableStyle`].
+//! The parts of a table, how they are drawn without a preset,
+//! and the rules written from [`TableLook`].
 
 use crate::Aria;
 use crate::rule::k;

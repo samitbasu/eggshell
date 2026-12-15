@@ -1,11 +1,11 @@
 //! Typeset (#352): shadcn's prose parameters generate the Markdown widget's
-//! style, measured on the page as drawn. Every expected length is derived
+//! look, measured on the page as drawn. Every expected length is derived
 //! from typeset.css at shadcn's defaults: 15 pt, leading 1.75, flow 1.25em.
 
 use eggshell_ui::owned::markdown::{Directives, Typeset};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, Style, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, Look, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, Rect, vec2};
 
 use crate::support;
@@ -38,8 +38,8 @@ const PAGE_TEXT: TextSpec = TextSpec {
     weight: Weight::Normal,
 };
 
-fn typeset(style: &mut Style) {
-    Typeset::default().apply(style);
+fn typeset(look: &mut Look) {
+    Typeset::default().apply(look);
 }
 
 fn view<'f>(b: &mut Builder<'_, 'f, ()>, app: &'f ()) {
@@ -60,18 +60,18 @@ const WIDE: f32 = 800.0;
 /// A viewport below it: the base size ×1.125.
 const NARROW: f32 = 700.0;
 
-fn driver_with(edit: fn(&mut Style)) -> Driver<()> {
+fn driver_with(edit: fn(&mut Look)) -> Driver<()> {
     driver_at(WIDE, edit)
 }
 
-fn driver_at(width: f32, edit: fn(&mut Style)) -> Driver<()> {
+fn driver_at(width: f32, edit: fn(&mut Look)) -> Driver<()> {
     let mut d = support::driver(
         vec2(width, 600.0),
         TextStyle::new(PAGE_TEXT, Color32::BLACK),
         (),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(edit)))
     .build();
     d.frames(4);
     d
@@ -108,7 +108,7 @@ fn a_paragraph_is_set_at_the_base_size_and_leading() {
 
 /// The line height of the first paragraph, as drawn in a `width`-wide
 /// viewport.
-fn body_line(width: f32, edit: fn(&mut Style)) -> f32 {
+fn body_line(width: f32, edit: fn(&mut Look)) -> f32 {
     block(&driver_at(width, edit), "Block(0)").height()
 }
 
@@ -135,12 +135,12 @@ fn the_narrow_look_ends_at_48rem() {
 
 #[test]
 fn a_typeset_without_a_narrow_look_keeps_its_size_on_a_narrow_screen() {
-    fn plain(style: &mut Style) {
+    fn plain(look: &mut Look) {
         let typeset = Typeset {
             narrow: None,
             ..Typeset::default()
         };
-        typeset.apply(style);
+        typeset.apply(look);
     }
     assert_near(body_line(NARROW, plain), BASE * 1.75, "one line");
 }
@@ -196,7 +196,7 @@ fn the_measure_is_its_width_in_ems_of_the_base() {
 }
 
 /// A typeset table, inline code and a link, and a table outside the
-/// document, which keeps the page's style.
+/// document, which keeps the page's look.
 const RICH: &str = "Call `run()` or read [the guide](guide).
 
 | Name | Kind |
@@ -224,9 +224,7 @@ fn rich_driver() -> Driver<()> {
         (),
         rich_view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        typeset,
-    )))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(typeset)))
     .build();
     d.frames(4);
     d
@@ -261,11 +259,11 @@ fn a_tables_cells_are_padded_in_ems_and_its_first_column_is_flush() {
 }
 
 #[test]
-fn a_table_outside_the_document_keeps_the_pages_style() {
+fn a_table_outside_the_document_keeps_the_pages_look() {
     let d = rich_driver();
-    let page = d.shell().style();
+    let page = d.shell().look();
     let page_padding = crate::support::part(&page, eggshell_ui::owned::table::Part::Cell)
-        .style_at(page.tokens.spacing)
+        .taffy_style_at(page.tokens.spacing)
         .padding
         .left
         .into_raw()
@@ -284,7 +282,7 @@ fn inline_code_is_0_85_em_and_a_links_underline_is_a_faint_foreground() {
     let code = support::section_of(&galley, "run()");
     assert_near(code.font_id.size, 0.85 * BASE, "inline code");
     let link = support::section_of(&galley, "the guide");
-    let foreground = d.shell().style().tokens.foreground;
+    let foreground = d.shell().look().tokens.foreground;
     assert_eq!(link.color, foreground, "a link is the text's colour");
     let faint = foreground.gamma_multiply(0.3);
     let underline = support::shapes(&d).into_iter().any(|shape| {
@@ -317,9 +315,7 @@ fn docs_table_driver() -> Driver<()> {
         (),
         docs_table_view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        typeset,
-    )))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(typeset)))
     .build();
     d.frames(4);
     d

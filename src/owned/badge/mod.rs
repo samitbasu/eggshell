@@ -22,9 +22,9 @@
 //! ```
 
 mod chip;
-mod style;
+mod look;
 
-use crate::contract::{Look, Variant};
+use crate::contract::{BoxLook, Variant};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, Tw, tw};
 
@@ -119,7 +119,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
 const LINK: (&str, &str) = ("link", "true");
 
 pub use chip::{ChipChain, Handler, Unset};
-pub use style::Style;
+pub use look::Look;
 
 /// TODO(prose): adds [`badge`](Self::badge) and [`chip`](Self::chip) to the
 /// builder.
@@ -184,20 +184,20 @@ impl Options {
 }
 
 impl Face {
-    /// The look of the face's variant, else the style's default.
-    fn look(&self, style: &Style) -> Look {
-        *style.variants.get(self.variant(style))
+    /// The look of the face's variant, else the look's default.
+    fn look(&self, look: &Look) -> BoxLook {
+        *look.variants.get(self.variant(look))
     }
 
-    fn variant(&self, style: &Style) -> Variant {
-        self.options.variant.unwrap_or(style.variants.default_key())
+    fn variant(&self, look: &Look) -> Variant {
+        self.options.variant.unwrap_or(look.variants.default_key())
     }
 
-    /// The variant the style draws for the badge's: a variant its sheet
-    /// does not name is reported and drawn as the style's default.
+    /// The variant the look draws for the badge's: a variant its sheet
+    /// does not name is reported and drawn as the look's default.
     #[track_caller]
-    fn drawn(&self, ctx: &egui::Context, sheet: &crate::sheet::Sheet, style: &Style) -> Variant {
-        let variant = self.variant(style);
+    fn drawn(&self, ctx: &egui::Context, sheet: &crate::sheet::Sheet, look: &Look) -> Variant {
+        let variant = self.variant(look);
         if sheet
             .keys::<Part>()
             .any(|key| key == SheetKey::Variant(variant))
@@ -206,24 +206,24 @@ impl Face {
         }
         crate::report(
             ctx,
-            crate::Problem::MissingStyleEntry,
+            crate::Problem::MissingLookEntry,
             Some(egui::Id::NULL.with(("style-entry", format!("{variant:?}")))),
-            || format!("the style defines no {variant:?}; drawing its default entry"),
+            || format!("the look defines no {variant:?}; drawing its default entry"),
         );
-        style.variants.default_key()
+        look.variants.default_key()
     }
 
-    /// The badge's classes: the style's sheet, then `call_site` and the
+    /// The badge's classes: the look's sheet, then `call_site` and the
     /// caller's over them.
     #[track_caller]
     fn part<A>(
         &mut self,
         b: &mut Builder<'_, '_, A>,
-        style: &Style,
+        look: &Look,
         root: Root,
         call_site: Tw,
     ) -> Tw {
-        let drawn = self.drawn(b.ctx(), &b.style().sheet, style);
+        let drawn = self.drawn(b.ctx(), &b.look().sheet, look);
         let mut keys = vec![SheetKey::Variant(drawn)];
         let stop = match root {
             Root::Clickable => {
@@ -246,7 +246,7 @@ impl Face {
 }
 
 /// TODO(prose): a badge, after shadcn/ui's Badge: a label drawn in the
-/// [`Style`] variant's rest colours, which takes no input. Start one
+/// [`Look`] variant's rest colours, which takes no input. Start one
 /// with [`Ext::badge`] and finish it with [`add`](Self::add).
 ///
 /// ```html
@@ -284,8 +284,8 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     #[track_caller]
     pub fn add(self) {
         let Self { b, key, mut face } = self;
-        let style = b.style().badge.clone();
-        let classes = face.part(b, &style, Root::Static, tw());
+        let badge = b.look().badge.clone();
+        let classes = face.part(b, &badge, Root::Static, tw());
         b.div_id(key, classes, |s| face.content(s));
     }
 }

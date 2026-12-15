@@ -709,7 +709,7 @@ const WIDGETS: [emit::Widget; 34] = [
         inherited: &[],
         absent: &[(
             "progress-indicator",
-            "eggshell paints the fill, to end straight at the value and follow the track's rounded end, in the style's range colour",
+            "eggshell paints the fill, to end straight at the value and follow the track's rounded end, in the look's range colour",
         )],
         copies: &[],
     },
@@ -872,7 +872,7 @@ const ALERT_DIALOG: [emit::Assumed; 4] = {
 
 /// The parts of shadcn's alert dialog that eggshell's surface does not draw.
 const ALERT_DIALOG_ABSENT: [(&str, &str); 4] = {
-    const BUTTON: &str = "the footer's buttons are core buttons, in the style's variants";
+    const BUTTON: &str = "the footer's buttons are core buttons, in the look's variants";
     [
         ("alert-dialog-overlay", SCRIM),
         ("alert-dialog-media", "eggshell's alert dialog has no media"),
@@ -1012,7 +1012,7 @@ const SELECT: [emit::Assumed; 5] = {
     use emit::{Assumed, Fact::*};
     const ALIGNED: &str = "the select's `Position` places the list, and an item-aligned \
                            list opens without motion in code";
-    const OFFSET: &str = "the overlay keeps the list off its trigger by `MenuStyle::offset`";
+    const OFFSET: &str = "the overlay keeps the list off its trigger by `MenuLook::offset`";
     [
         Assumed {
             variant: "data-[align-trigger=true]",

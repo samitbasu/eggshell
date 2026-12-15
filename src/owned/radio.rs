@@ -23,7 +23,7 @@ enum Node {
     Label(usize),
 }
 
-/// Radio buttons that choose one of `options`, drawn from the [`Style`](crate::Style). Start
+/// Radio buttons that choose one of `options`, drawn from the [`Look`](crate::Look). Start
 /// a group with [`Builder::radio_group`] and finish it with
 /// [`on_change`](Self::on_change).
 ///
@@ -123,8 +123,8 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             autofocus,
             ..
         } = opts.resolve(&mut b, slot.id);
-        let style = b.style().clone();
-        let radio = &style.radio;
+        let look = b.look().clone();
+        let radio = &look.radio;
         let size = b.size_of(size);
         let metrics = *radio.sizes.lookup(b.ctx(), size);
         let size = radio.sizes.key_for(size);
@@ -132,7 +132,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let whole_tip = group_tip.clone();
         let target = choice::focus_target(&options, &current, enablement);
         let group_id = slot.id;
-        let outset = choice_hit_outset(&style);
+        let outset = choice_hit_outset(&look);
         b.div_id_with(&slot, group, |b| {
             for (index, option) in options.into_iter().enumerate() {
                 let autofocus = if Some(index) == target {
@@ -158,7 +158,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                 let (on_circle, on_label) = (select.clone(), select.clone());
                 let row = choice_row(
                     b,
-                    &style.role_sized(&radio.text, metrics.text),
+                    &look.role_sized(&radio.text, metrics.text),
                     (enablement, &validity),
                     metrics.gap,
                 );

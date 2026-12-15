@@ -235,7 +235,7 @@ pub fn sidebar(s: &mut S<'_, '_>, app: &App) {
 }
 
 /// The sidebar's box, which its caller keys.
-pub fn sidebar_style(k: &Theme, app: &App) -> Tw {
+pub fn sidebar_classes(k: &Theme, app: &App) -> Tw {
     tw().flex()
         .flex_col()
         .w_px(app.width(Pane::Sidebar).into())

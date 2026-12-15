@@ -5,7 +5,7 @@ use egui::epaint::text::{ByteIndex, LayoutJob, LayoutSection};
 use egui::{Color32, FontFamily, FontId, Galley, Pos2, Rangef, Rect, TextFormat, pos2};
 use std::ops::Range;
 
-use crate::contract::RichTextStyle;
+use crate::contract::RichTextLook;
 use crate::ink::{self, Ink};
 use crate::text::{FontStyle, TextDecoration, TextSpec, TextStyle, Weight};
 
@@ -33,7 +33,7 @@ pub struct Span {
 /// How a link shows that it is one.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) enum LinkLook {
-    /// In the style's link colour and weight, always underlined: a link in
+    /// In the look's link colour and weight, always underlined: a link in
     /// running text.
     #[default]
     Prose,
@@ -66,7 +66,7 @@ enum SpanFont {
     #[default]
     Text,
     Monospace,
-    /// Monospace on the style's inline-code tint.
+    /// Monospace on the look's inline-code tint.
     Code,
 }
 
@@ -252,7 +252,7 @@ impl Spans {
         &self,
         ctx: &egui::Context,
         style: &TextStyle,
-        rich: &RichTextStyle,
+        rich: &RichTextLook,
     ) -> (LayoutJob, Vec<Mark>) {
         let mut job = LayoutJob::default();
         let mut marks = Vec::with_capacity(self.0.len());
@@ -295,7 +295,7 @@ impl Span {
         &self,
         ctx: &egui::Context,
         inherited: &TextStyle,
-        rich: &RichTextStyle,
+        rich: &RichTextLook,
     ) -> TextFormat {
         let prose = self.link.is_some() && self.look == LinkLook::Prose;
         let style = TextStyle {
@@ -550,7 +550,7 @@ pub(crate) fn underlines(
 pub(crate) fn code_tints(
     runs: &[Run],
     marks: &[Mark],
-    rich: &RichTextStyle,
+    rich: &RichTextLook,
     anchor: Pos2,
 ) -> Vec<Rect> {
     runs.iter()
@@ -795,7 +795,7 @@ mod tests {
             &ctx,
             &style,
             &crate::theme::Shadcn::light(crate::theme::ShadcnStyle::Vega)
-                .style()
+                .build()
                 .rich,
         );
         assert_eq!(job.text, "SSSSX", "precondition: casing lengthens the text");

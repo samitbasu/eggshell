@@ -81,7 +81,7 @@ impl FontSet {
             .filter(|weight| *weight != Weight::Normal)
     }
 
-    /// The named family of each weight but Normal, for the style contract.
+    /// The named family of each weight but Normal, for the look contract.
     pub(crate) fn declared(&self) -> Faces {
         self.weighted().fold(Faces::default(), |faces, weight| {
             faces.with(FontFamily::Proportional, weight, self.family(weight))

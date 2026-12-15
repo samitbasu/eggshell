@@ -433,17 +433,17 @@ mod tests {
             resolved(truncated.clone()).white_space,
             WhiteSpace::Truncate
         );
-        assert_eq!(truncated.style().overflow.x, Overflow::Hidden);
-        assert_eq!(truncated.style().overflow.y, Overflow::Visible);
+        assert_eq!(truncated.taffy_style().overflow.x, Overflow::Hidden);
+        assert_eq!(truncated.taffy_style().overflow.y, Overflow::Visible);
     }
 
     #[test]
     fn text_classes_leave_layout_alone() {
-        let styled = tw()
+        let classes = tw()
             .role(base().spec)
             .text(Color32::RED)
             .italic()
             .text_center();
-        assert_eq!(*styled.style(), *tw().style());
+        assert_eq!(*classes.taffy_style(), *tw().taffy_style());
     }
 }

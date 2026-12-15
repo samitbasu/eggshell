@@ -1,4 +1,4 @@
-//! The `Tw` style builder, in Tailwind vocabulary.
+//! The `Tw` class builder, in Tailwind vocabulary.
 //!
 //! A [`Tw`] holds fully resolved values: points, [`egui::Color32`] and
 //! [`TextSpec`](crate::TextSpec). Theming is the application's concern.
@@ -55,7 +55,7 @@ pub(crate) use text::text_table;
 pub use units::{Angle, Mirror, Opacity, Progress};
 pub use variants::{BoxState, Paint};
 pub(crate) use variants::{
-    Focusability, Grouping, Look, PointerEvents, Presence, Scrollbar, Sensing, State, Variants,
+    Focusability, Grouping, NodeLook, PointerEvents, Presence, Scrollbar, Sensing, State, Variants,
     Visibility,
 };
 pub(crate) use variants::{behavior_table, box_state_table, state_paint_table};
@@ -63,7 +63,7 @@ pub(crate) use variants::{behavior_table, box_state_table, state_paint_table};
 /// A node's classes: layout, box paint, inherited text and behaviour.
 #[derive(Clone, Debug)]
 pub struct Tw {
-    pub(crate) style: Style,
+    pub(crate) layout: Style,
     pub(crate) ch: TextWidths,
     pub(crate) paint: BoxPaint,
     /// The corners of `paint` rounded at a step of the theme's radius scale.
@@ -125,7 +125,7 @@ impl Lengths {
 /// A fresh class list. Like CSS, it starts as `display: block`.
 pub fn tw() -> Tw {
     Tw {
-        style: Style {
+        layout: Style {
             display: Display::Block,
             ..Style::default()
         },
@@ -160,10 +160,10 @@ impl Tw {
         tw()
     }
 
-    /// The layout style the classes have produced so far, its lengths given
-    /// in spacing units still in units: TODO(prose), see [`style_at`](Self::style_at).
-    pub fn style(&self) -> &Style {
-        &self.style
+    /// The taffy layout the classes have produced so far, its lengths given
+    /// in spacing units still in units: TODO(prose), see [`taffy_style_at`](Self::taffy_style_at).
+    pub fn taffy_style(&self) -> &Style {
+        &self.layout
     }
 
     /// The box paint the classes have produced so far, the corners rounded at
@@ -179,10 +179,10 @@ impl Tw {
     }
 
     /// TODO(prose): the layout style in points, its lengths given in spacing
-    /// units turned into points at `spacing`. [`style`](Self::style) keeps
+    /// units turned into points at `spacing`. [`taffy_style`](Self::taffy_style) keeps
     /// them in units.
-    pub fn style_at(&self, spacing: crate::contract::Spacing) -> Style {
-        let mut style = self.style.clone();
+    pub fn taffy_style_at(&self, spacing: crate::contract::Spacing) -> Style {
+        let mut style = self.layout.clone();
         merge::in_points(&mut style, self.spaced, spacing.into());
         style
     }
@@ -204,7 +204,7 @@ impl Tw {
     }
 
     #[cfg_attr(debug_assertions, track_caller)]
-    fn styled(mut self, set: impl FnOnce(&mut Layout<'_>)) -> Self {
+    fn with_layout(mut self, set: impl FnOnce(&mut Layout<'_>)) -> Self {
         self.write_layout(Given::Points, set);
         self
     }
@@ -318,7 +318,7 @@ mod tests {
     fn starts_as_a_block_with_default_taffy_style() {
         let tw = tw();
         assert_eq!(
-            *tw.style(),
+            *tw.taffy_style(),
             Style {
                 display: Display::Block,
                 ..Style::default()
@@ -348,7 +348,7 @@ mod tests {
             width.clone().grid_cols_tracks(&[Track::px(f32::NAN)]),
         ];
         for classes in rejected {
-            assert_eq!(*classes.style(), *width.style());
+            assert_eq!(*classes.taffy_style(), *width.taffy_style());
             assert_eq!(classes.ch, width.ch);
             assert_eq!(classes.lengths, Lengths::Rejected);
         }
@@ -374,7 +374,7 @@ mod tests {
     #[test]
     fn merging_keeps_the_note_and_a_rejected_class_overrides_nothing() {
         let merged = tw().w_px(4.0).merge(tw().w_px(f32::NAN));
-        assert_eq!(*merged.style(), *tw().w_px(4.0).style());
+        assert_eq!(*merged.taffy_style(), *tw().w_px(4.0).taffy_style());
         assert_eq!(merged.lengths, Lengths::Rejected);
         let merged = tw().w_px(f32::NAN).merge(tw().p(1.0));
         assert_eq!(merged.lengths, Lengths::Rejected);
@@ -382,9 +382,9 @@ mod tests {
 
     #[test]
     fn z_and_inert_do_not_touch_layout() {
-        let styled = tw().z(30).inert();
-        assert_eq!(styled.z, Some(30));
-        assert!(styled.inert);
-        assert_eq!(*styled.style(), *tw().style());
+        let classes = tw().z(30).inert();
+        assert_eq!(classes.z, Some(30));
+        assert!(classes.inert);
+        assert_eq!(*classes.taffy_style(), *tw().taffy_style());
     }
 }

@@ -102,7 +102,7 @@ fn direction(side: Side) -> Vec2 {
     }
 }
 
-/// An [`Entrance`] without a side, as the style names one; the side of a
+/// An [`Entrance`] without a side, as the look names one; the side of a
 /// sheet is its own edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Entry {
@@ -158,7 +158,7 @@ impl KindMotion {
 /// own does.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct MotionStyle {
+pub struct MotionLook {
     /// Anchored overlays that are not menus.
     pub popover: KindMotion,
     /// Menus and the lists selects open.
@@ -171,7 +171,7 @@ pub struct MotionStyle {
     pub tooltip: KindMotion,
 }
 
-impl MotionStyle {
+impl MotionLook {
     /// No overlay moves.
     pub const INSTANT: Self = Self {
         popover: KindMotion::INSTANT,
@@ -182,7 +182,7 @@ impl MotionStyle {
     };
 }
 
-impl Default for MotionStyle {
+impl Default for MotionLook {
     fn default() -> Self {
         Self::INSTANT
     }
@@ -238,7 +238,7 @@ impl Staged {
     }
 }
 
-/// What the chain declared, with the style's defaults filled in.
+/// What the chain declared, with the look's defaults filled in.
 pub(crate) struct Motion {
     pub(crate) shown: Shown,
     pub(crate) enter: Duration,

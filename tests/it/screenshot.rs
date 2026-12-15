@@ -31,7 +31,7 @@ fn harness(scale: Scale, theme: Theme) -> Harness<'static, Scene> {
                 placed.draw(&mut (), ui);
             },
             Scene {
-                layout: LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn())),
+                layout: LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn())),
                 swatch: None,
             },
         )
@@ -172,7 +172,7 @@ fn popped_out(scale: Scale, windows: Windows) -> Harness<'static, PopOut> {
                     .draw(&mut (), ui);
             },
             PopOut {
-                layout: LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn())),
+                layout: LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn())),
                 pane: None,
             },
         )
@@ -243,7 +243,7 @@ enum Given {
 /// an eframe app shares eframe's.
 fn native_with_text(given: Given) -> Harness<'static, PopOut> {
     let renderer = screenshot::wgpu_render_state(Pixels::Native).expect("a renderer");
-    let layout = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+    let layout = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     layout.set_render_state((given == Given::RenderState).then(|| renderer.clone()));
     screenshot::builder_with(renderer, Scale::X2, Theme::Light)
         .with_size(vec2(300.0, 240.0))

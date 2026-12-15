@@ -3,7 +3,7 @@
 //! their keys draw exactly as `Builder::segmented` does, at the size and enablement a
 //! subtree gives them (`Builder::control_size`, `Builder::enablement`).
 
-use eggshell_ui::contract::{Size, Style};
+use eggshell_ui::contract::{Look, Size};
 use eggshell_ui::owned::{
     segmented::{self, Cell},
     tabs,
@@ -38,11 +38,11 @@ struct App {
     rows: segmented::Rows,
 }
 
-fn edit(style: &mut Style, ambient: Ambient) {
+fn edit(look: &mut Look, ambient: Ambient) {
     if ambient == Ambient::Inert {
-        *style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
+        *look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
     }
-    style.sheet.as_app();
+    look.sheet.as_app();
 }
 
 /// The library's control, then the same one built from the public classes.
@@ -104,7 +104,7 @@ fn harness(ambient: Ambient, rows: segmented::Rows) -> Harness<'static, Rig<App>
     );
     harness
         .state_mut()
-        .set_style(support::shadcn_with(|style| edit(style, ambient)));
+        .set_look(support::shadcn_with(|look| edit(look, ambient)));
     harness.ctx.set_theme(Theme::Light);
     harness.run_steps(12);
     harness

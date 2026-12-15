@@ -84,9 +84,11 @@ fn driver() -> Driver<App> {
     )
     .build();
     d.ctx().set_theme(Theme::Light);
-    d.set_style(eggshell_ui::contract::Themed::both(std::sync::Arc::new(
-        Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style(),
-    )));
+    d.set_look(&eggshell_ui::SharedLook::new(
+        eggshell_ui::contract::Themed::both(std::sync::Arc::new(
+            Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build(),
+        )),
+    ));
     d.frames(6);
     d
 }

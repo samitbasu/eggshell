@@ -510,7 +510,7 @@ fn gallery_hand() -> (Hand<'static>, Session) {
                 ui,
                 app,
                 layout,
-                &mut eggshell_ui::LayoutState::new(&eggshell_ui::SharedStyle::new(
+                &mut eggshell_ui::LayoutState::new(&eggshell_ui::SharedLook::new(
                     crate::support::shadcn(),
                 )),
             );

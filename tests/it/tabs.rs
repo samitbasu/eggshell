@@ -476,9 +476,8 @@ mod look {
 
     /// An app's rules on the tabs' parts: the list, the selected trigger,
     /// and the gap between the list and the panel.
-    fn restyled(style: &mut eggshell_ui::Style) {
-        style
-            .sheet
+    fn ruled(look: &mut eggshell_ui::Look) {
+        look.sheet
             .as_app()
             .rule(tabs::Part::List, |t| t.bg(TRACK))
             .rule_when(
@@ -490,7 +489,7 @@ mod look {
     }
 
     #[test]
-    fn an_app_rule_on_a_tabs_part_restyles_the_tabs_and_the_segmented_control() {
+    fn an_app_rule_on_a_tabs_part_changes_the_tabs_and_the_segmented_control() {
         let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut harness = support::harness(
             vec2(500.0, 300.0),
@@ -498,9 +497,7 @@ mod look {
             App::new(Page::Html),
             side_by_side,
         );
-        harness
-            .state_mut()
-            .set_style(support::shadcn_with(restyled));
+        harness.state_mut().set_look(support::shadcn_with(ruled));
         harness.run_steps(4);
         let fill = |path: &str| support::box_at(&harness, rect_of(&harness, path)).fill;
         for list in ["/\"segmented\"".to_owned(), format!("{ROOT}/List")] {

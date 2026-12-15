@@ -49,7 +49,7 @@ macro_rules! tw_setters {
             #[doc = $kdoc]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $kname(self) -> Self {
-                self.styled(|$ks| $kset)
+                self.with_layout(|$ks| $kset)
             }
         )*)?
 
@@ -87,7 +87,7 @@ macro_rules! tw_setters {
             #[doc = concat!("[`", stringify!($sname), "`](Self::", stringify!($sname), ") in points.")]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $spx(self, points: f32) -> Self {
-                self.styled(|$ss| { let $sv = points; $sset })
+                self.with_layout(|$ss| { let $sv = points; $sset })
             }
         )*)?
 
@@ -101,25 +101,25 @@ macro_rules! tw_setters {
             #[doc = concat!("Sets ", $lwhat, " in points.")]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $lpx(self, points: f32) -> Self {
-                self.styled(|$ls| { let $ll = Len::Length(points); $lset })
+                self.with_layout(|$ls| { let $ll = Len::Length(points); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " to the fraction `numerator / denominator` of the parent.")]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $lfrac(self, numerator: f32, denominator: f32) -> Self {
-                self.styled(|$ls| { let $ll = Len::fraction(numerator, denominator); $lset })
+                self.with_layout(|$ls| { let $ll = Len::fraction(numerator, denominator); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " to 100% of the parent.")]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $lfull(self) -> Self {
-                self.styled(|$ls| { let $ll = Len::Fraction(1.0); $lset })
+                self.with_layout(|$ls| { let $ll = Len::Fraction(1.0); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " to `auto`.")]
             #[cfg_attr(debug_assertions, track_caller)]
             pub fn $lauto(self) -> Self {
-                self.styled(|$ls| { let $ll = Len::Auto; $lset })
+                self.with_layout(|$ls| { let $ll = Len::Auto; $lset })
             }
         )*)?
 

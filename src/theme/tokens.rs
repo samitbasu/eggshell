@@ -81,7 +81,7 @@ pub struct Tokens {
     /// `--chart-5`.
     pub chart_5: Color32,
     /// The shadcn style these sizes belong to.
-    pub style: ShadcnStyle,
+    pub shadcn_style: ShadcnStyle,
     /// TODO(prose): `--spacing`, the points of one spacing unit.
     pub spacing: Spacing,
     /// `--radius` and the steps derived from it: `rounded-lg` is the base,
@@ -265,7 +265,7 @@ impl Tokens {
             chart_3: none,
             chart_4: none,
             chart_5: none,
-            style,
+            shadcn_style: style,
             spacing: Spacing::DEFAULT,
             radius: Radius::new(0.0),
             text: TextScale::default(),

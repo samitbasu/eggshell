@@ -1,5 +1,5 @@
-//! A menu's parts are drawn from the style's sheet, so a rule on a part
-//! restyles every menu that builds it.
+//! A menu's parts are drawn from the look's sheet, so a rule on a part
+//! changes every menu that builds it.
 
 use eggshell_ui::owned::{Mark, menu};
 use eggshell_ui::testing::Target;
@@ -25,7 +25,7 @@ const ITEM: &str = r#"/("file", Menu)/Box/"copy""#;
 const CHECKBOX: &str = r#"/("file", Menu)/Box/"grid""#;
 
 #[test]
-fn a_rule_on_the_item_part_restyles_the_items_of_that_kind_only() {
+fn a_rule_on_the_item_part_changes_the_items_of_that_kind_only() {
     let text = TextStyle::new(
         TextSpec {
             size: 14.0,
@@ -36,9 +36,9 @@ fn a_rule_on_the_item_part_restyles_the_items_of_that_kind_only() {
         Color32::BLACK,
     );
     let mut d = support::driver(vec2(400.0, 300.0), text, App, view)
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            |style| {
-                style.sheet.as_app().rule(menu::Part::Item, |t| t.bg(RED));
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+            |look| {
+                look.sheet.as_app().rule(menu::Part::Item, |t| t.bg(RED));
             },
         )))
         .build();

@@ -311,7 +311,7 @@ pub fn centre<'f>(s: &mut S<'_, 'f>, app: &'f App) {
 }
 
 /// The centre pane's box, which its caller keys.
-pub fn centre_style(k: &Theme) -> Tw {
+pub fn centre_classes(k: &Theme) -> Tw {
     tw().flex()
         .flex_col()
         .grow()

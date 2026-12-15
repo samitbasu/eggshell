@@ -14,7 +14,7 @@ use crate::{
 };
 use egui::{Color32, Context, Id, Role};
 
-use crate::owned::styles::{Popover, menu_part};
+use crate::owned::looks::{Popover, menu_part};
 
 use super::{ComboboxPart, Part};
 
@@ -216,7 +216,7 @@ pub(crate) struct ListOptions<A> {
 }
 
 /// Whose parts a list draws: a combobox's or a command palette's, from the
-/// style's sheet with the list's own look as their defaults, or the list's
+/// look's sheet with the list's own look as their defaults, or the list's
 /// own look alone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Looks {
@@ -438,7 +438,7 @@ impl<A> Listing<A> {
     }
 }
 
-/// What the list's rows are drawn with, as `style`'s menu items are: the
+/// What the list's rows are drawn with, as `look`'s menu items are: the
 /// colours from the tokens, the item's radius and the heading's weight
 /// from the sheet's menu parts.
 #[derive(Clone, Copy)]
@@ -449,15 +449,15 @@ struct Rows {
 }
 
 impl Rows {
-    fn of(style: &crate::Style) -> Self {
-        let k = &style.tokens;
-        let heading_role = style.role(&Some(style.menu.shortcut_text.clone())).clone();
-        let heading = menu_part(style, menu::Part::Label, &[])
+    fn of(look: &crate::Look) -> Self {
+        let k = &look.tokens;
+        let heading_role = look.role(&Some(look.menu.shortcut_text.clone())).clone();
+        let heading = menu_part(look, menu::Part::Label, &[])
             .text_classes()
             .over(&crate::TextStyle::new(heading_role, Color32::PLACEHOLDER));
         Self {
             muted: k.muted_foreground,
-            separator: menu_part(style, menu::Part::Separator, &[])
+            separator: menu_part(look, menu::Part::Separator, &[])
                 .paint_classes()
                 .background
                 .unwrap_or(k.border),
@@ -496,7 +496,7 @@ pub(crate) fn show<'f, A: 'static>(
     options: Options<'f, A>,
     shape: ListOptions<A>,
 ) {
-    let style = Arc::clone(b.style());
+    let look = Arc::clone(b.look());
     let ctx = b.ctx().clone();
     let (field, query) = match &shape.field {
         Field::Own => (None, Query::get(&ctx, key)),
@@ -555,8 +555,8 @@ pub(crate) fn show<'f, A: 'static>(
             }
             return;
         }
-        let text = style.role(&style.menu.text).clone();
-        let row_height = style.menu.row_height(&text);
+        let text = look.role(&look.menu.text).clone();
+        let row_height = look.menu.row_height(&text);
         let list_classes = looks.part(
             s,
             (ListPart::List, &[]),
@@ -802,14 +802,13 @@ fn combobox_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
 /// Writes the command palette's recorded exceptions: its dialog's box, its
 /// shortcut's text ([`shortcut_text`](crate::owned::menu::shortcut_text))
 /// and its group headings, which shadcn draws through classes the generated
-/// look does not carry, in the palette's colours from `style`.
-pub(crate) fn write_exceptions(style: &mut crate::Style) {
-    let popover = Popover::of(style);
-    let (padding_x, rows) = (style.menu.item_padding.x, Rows::of(style));
-    let role = style.role(&Some(style.menu.shortcut_text.clone())).clone();
-    let shadcn = style.tokens.style;
-    style
-        .sheet
+/// look does not carry, in the palette's colours from `look`.
+pub(crate) fn write_exceptions(look: &mut crate::Look) {
+    let popover = Popover::of(look);
+    let (padding_x, rows) = (look.menu.item_padding.x, Rows::of(look));
+    let role = look.role(&Some(look.menu.shortcut_text.clone())).clone();
+    let shadcn = look.tokens.shadcn_style;
+    look.sheet
         .rule_under(Part::Dialog, move |_, _| dialog_box(&popover))
         .rule_under(Part::GroupHeading, move |_, _| {
             heading_from(padding_x, role.clone(), &rows, Place::First)

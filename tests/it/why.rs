@@ -33,15 +33,15 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style.sheet.as_base().rule(Chip, |t| {
+    b.with_look(
+        |look| {
+            look.sheet.as_base().rule(Chip, |t| {
                 t.w_px(100.0)
                     .h_px(30.0)
                     .bg(k::muted.gamma_multiply(0.5))
                     .hover(|p| p.bg(Color32::RED))
             });
-            style.sheet.as_app().rule(Chip, |t| t.w_px(80.0));
+            look.sheet.as_app().rule(Chip, |t| t.w_px(80.0));
         },
         |b| {
             b.div_id(

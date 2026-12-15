@@ -70,7 +70,7 @@ struct App {
     lead: f32,
     /// A row to scroll into view, asked for in the build that adds it.
     reveal: Option<u32>,
-    style: Option<eggshell_ui::contract::ScrollStyle>,
+    look: Option<eggshell_ui::contract::ScrollLook>,
 }
 
 impl Default for App {
@@ -87,7 +87,7 @@ impl Default for App {
             header_clicks: 0,
             lead: 0.0,
             reveal: None,
-            style: None,
+            look: None,
         }
     }
 }
@@ -1121,7 +1121,7 @@ mod nested {
 
 mod bars {
     use super::*;
-    use eggshell_ui::contract::ScrollStyle;
+    use eggshell_ui::contract::ScrollLook;
 
     fn bar_shapes(d: &H, color: Option<Color32>) -> usize {
         let list = d.rect(Target::suffix(LIST));
@@ -1145,7 +1145,7 @@ mod bars {
     }
 
     fn thumb(d: &H) -> Color32 {
-        d.shell().style().tokens.border
+        d.shell().look().tokens.border
     }
 
     #[test]
@@ -1239,17 +1239,17 @@ mod bars {
     }
 
     #[test]
-    fn a_container_style_changes_the_bar_and_the_thumb() {
+    fn a_container_look_changes_the_bar_and_the_thumb() {
         let own = |d: &H| {
-            let mut style = d.shell().style().scroll;
-            style.width = 16.0;
-            style.thumb = Color32::from_rgb(200, 30, 30);
-            style
+            let mut look = d.shell().look().scroll;
+            look.width = 16.0;
+            look.thumb = Color32::from_rgb(200, 30, 30);
+            look
         };
-        fn styled(b: &mut Builder<'_, '_, App>, app: &App) {
+        fn own_bars(b: &mut Builder<'_, '_, App>, app: &App) {
             let list = b.scroll("list", tw().w_px(200.0).h_px(100.0).focusable_none());
-            let list = match app.style {
-                Some(style) => list.scrollbar_style(style),
+            let list = match app.look {
+                Some(look) => list.scrollbar_look(look),
                 None => list,
             };
             list.children(|s| {
@@ -1258,10 +1258,10 @@ mod bars {
                 }
             });
         }
-        let mut d = support::driver(SIZE, base(), App::default(), styled).build();
+        let mut d = support::driver(SIZE, base(), App::default(), own_bars).build();
         d.frames(1);
-        let style: ScrollStyle = own(&d);
-        d.app_mut().style = Some(style);
+        let look: ScrollLook = own(&d);
+        d.app_mut().look = Some(look);
         d.frames(8);
         assert_eq!(
             d.rect(Target::suffix(CONTENT)).width(),
@@ -1270,19 +1270,19 @@ mod bars {
         );
         assert!(
             bar_shapes_with(&d, 16.0, Color32::from_rgb(200, 30, 30)) > 0,
-            "the thumb has the style's colour"
+            "the thumb has the look's colour"
         );
     }
 
-    /// A track shorter than the style's shortest thumb: the thumb is the
+    /// A track shorter than the look's shortest thumb: the thumb is the
     /// track, and a press on the bar scrolls instead of panicking in egui's
     /// clamp, which a window shrunk under a scroll container reached (#243).
     #[test]
     fn a_press_on_a_track_shorter_than_the_shortest_thumb_scrolls() {
-        fn styled(b: &mut Builder<'_, '_, App>, app: &App) {
+        fn own_bars(b: &mut Builder<'_, '_, App>, app: &App) {
             let list = b.scroll("list", tw().w_px(200.0).h_px(100.0).focusable_none());
-            let list = match app.style {
-                Some(style) => list.scrollbar_style(style),
+            let list = match app.look {
+                Some(look) => list.scrollbar_look(look),
                 None => list,
             };
             list.children(|s| {
@@ -1291,18 +1291,18 @@ mod bars {
                 }
             });
         }
-        let mut d = support::driver(SIZE, base(), App::default(), styled).build();
+        let mut d = support::driver(SIZE, base(), App::default(), own_bars).build();
         d.frames(1);
-        let mut style = d.shell().style().scroll;
-        style.min_thumb_length = 150.0;
-        d.app_mut().style = Some(style);
+        let mut look = d.shell().look().scroll;
+        look.min_thumb_length = 150.0;
+        d.app_mut().look = Some(look);
         d.frames(4);
         let list = d.rect(Target::suffix(LIST));
         assert!(
-            list.height() < style.min_thumb_length,
+            list.height() < look.min_thumb_length,
             "precondition: the track is shorter than the shortest thumb"
         );
-        let bar = list.max.x - style.width / 2.0;
+        let bar = list.max.x - look.width / 2.0;
         press_and_release(&mut d, Pos2::new(bar, list.max.y - 2.0));
         d.frames(4);
         let bottom = offset(&d).y;
@@ -1335,12 +1335,12 @@ mod bars {
         for theme in [egui::Theme::Light, egui::Theme::Dark] {
             let d = harness(10);
             d.ctx().set_theme(theme);
-            let style = d.shell().style().scroll;
+            let look = d.shell().look().scroll;
             let tokens =
                 eggshell_ui::theme::Tokens::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega);
-            assert_eq!(style.thumb, tokens.border, "{theme:?}");
-            assert_eq!(style.width, 10.0);
-            assert_eq!(style.track, Color32::TRANSPARENT);
+            assert_eq!(look.thumb, tokens.border, "{theme:?}");
+            assert_eq!(look.width, 10.0);
+            assert_eq!(look.track, Color32::TRANSPARENT);
         }
     }
 }
@@ -1784,7 +1784,7 @@ mod reveal {
     }
 
     fn opaque_thumb(d: &Driver<()>) -> Rect {
-        let thumb = d.shell().style().scroll.thumb;
+        let thumb = d.shell().look().scroll.thumb;
         let found = thumbs(d);
         assert!(
             matches!(found.as_slice(), [(_, fill)] if *fill == thumb),
@@ -1800,7 +1800,7 @@ mod reveal {
     }
 
     fn hide_after(d: &Driver<()>) -> Duration {
-        match d.shell().style().scroll.reveal {
+        match d.shell().look().scroll.reveal {
             scroll::BarReveal::Hover { hide_delay, fade } => hide_delay + fade,
             scroll::BarReveal::Always => panic!("precondition: the preset reveals on hover"),
         }
@@ -1832,7 +1832,7 @@ mod reveal {
         opaque_thumb(&d);
         let fading = Duration::from_millis(600 + 60) - Duration::from_millis(400);
         d.advance(fading);
-        let thumb = d.shell().style().scroll.thumb;
+        let thumb = d.shell().look().scroll.thumb;
         assert!(
             thumbs(&d)
                 .iter()

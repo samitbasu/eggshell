@@ -115,12 +115,8 @@ fn backspace_does_nothing_to_a_chip_without_focus() {
 #[test]
 fn a_hovered_chip_takes_its_variants_hover_fill() {
     let mut d = harness(chips, App::default());
-    let style = d.shell().style().badge.clone();
-    let states = style
-        .variants
-        .get(style.variants.default_key())
-        .paint
-        .states;
+    let look = d.shell().look().badge.clone();
+    let states = look.variants.get(look.variants.default_key()).paint.states;
     assert_ne!(states.rest.fill, states.hover.fill, "precondition");
     let chip = d.rect(Target::suffix("/\"both\""));
     assert_eq!(box_at(&d, chip).fill, states.rest.fill);
@@ -146,15 +142,15 @@ fn badges(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 #[test]
-fn each_badge_variant_draws_its_styles_rest_colours() {
+fn each_badge_variant_draws_its_looks_rest_colours() {
     let d = harness(badges, App::default());
-    let style = d.shell().style().badge.clone();
+    let look = d.shell().look().badge.clone();
     for variant in VARIANTS {
         assert!(
-            style.variants.keys().any(|key| key == variant),
+            look.variants.keys().any(|key| key == variant),
             "the preset defines {variant}"
         );
-        let rest = style.variants.get(variant).paint.states.rest;
+        let rest = look.variants.get(variant).paint.states.rest;
         let badge = d.rect(Target::suffix(&format!("/{variant:?}")));
         assert_eq!(badge.height(), 20.0, "h-5: {variant}");
         let drawn = box_at(&d, badge);
@@ -162,24 +158,24 @@ fn each_badge_variant_draws_its_styles_rest_colours() {
         assert_eq!(drawn.stroke.color, rest.border, "{variant}");
     }
     let plain = box_at(&d, d.rect(Target::suffix("/\"plain\"")));
-    let default = style.variants.get(style.variants.default_key());
+    let default = look.variants.get(look.variants.default_key());
     assert_eq!(plain.fill, default.paint.states.rest.fill);
     assert_eq!(
-        style.variants.default_key(),
+        look.variants.default_key(),
         variant::PRIMARY,
         "shadcn's default"
     );
 }
 
 #[test]
-fn a_variant_the_style_lacks_is_reported_and_drawn_as_the_default() {
+fn a_variant_the_look_lacks_is_reported_and_drawn_as_the_default() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
         b.badge("odd", "Odd").variant(Variant("missing")).add();
     }
     let mut d = harness(view, App::default());
-    d.expect_reported(Problem::MissingStyleEntry);
-    let style = d.shell().style().badge.clone();
-    let default = style.variants.get(style.variants.default_key());
+    d.expect_reported(Problem::MissingLookEntry);
+    let look = d.shell().look().badge.clone();
+    let default = look.variants.get(look.variants.default_key());
     let drawn = box_at(&d, d.rect(Target::suffix("/\"odd\"")));
     assert_eq!(drawn.fill, default.paint.states.rest.fill);
 }
@@ -308,15 +304,14 @@ fn a_badge_is_no_tab_stop() {
     }
 }
 
-/// The badge is drawn from the style's sheet: an App rule on its part
-/// restyles it over the preset's look.
+/// The badge is drawn from the look's sheet: an App rule on its part
+/// changes it over the preset's look.
 #[test]
-fn an_app_rule_restyles_a_badge() {
+fn an_app_rule_changes_a_badge() {
     let d = builder(badges, App::default())
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            |style| {
-                style
-                    .sheet
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+            |look| {
+                look.sheet
                     .as_app()
                     .rule(eggshell_ui::owned::badge::Part::Root, |t| {
                         t.bg(egui::Color32::RED)
@@ -356,15 +351,14 @@ fn a_chip_rings_while_its_x_has_the_focus() {
     assert!(support::ring_at(&d, chip).is_some(), "the chip is ringed");
 }
 
-/// A spinner draws from the style's sheet: an App rule restyles it, and its
+/// A spinner draws from the look's sheet: an App rule changes it, and its
 /// size stays its size's entry over the sheet's `size-4`.
 #[test]
-fn an_app_rule_restyles_a_spinner() {
+fn an_app_rule_changes_a_spinner() {
     let mut d = builder(spinners, App::default())
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            |style| {
-                style
-                    .sheet
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+            |look| {
+                look.sheet
                     .as_app()
                     .rule(eggshell_ui::owned::spinner::Part::Root, |t| {
                         t.bg(egui::Color32::RED).size(10.0)

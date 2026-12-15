@@ -130,7 +130,7 @@ impl<S: Into<String>> From<(Icon, S)> for Face {
     }
 }
 
-/// A button drawn from the [`Style`](crate::Style): one of its variants, with
+/// A button drawn from the [`Look`](crate::Look): one of its variants, with
 /// an icon, a label or both. Start one with [`Builder::button`] and finish it
 /// with [`on_click`](Self::on_click), or [`add`](Self::add) for a button that
 /// does nothing.
@@ -201,7 +201,7 @@ type Children<'a, 'f, A> = Box<dyn for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a>;
 /// face, as a plain value that can be built once and applied to many buttons
 /// with [`with_options`](Chain::with_options).
 ///
-/// A setting that was never set leaves the button's own (or the style's) in
+/// A setting that was never set leaves the button's own (or the look's) in
 /// place. When two sets of options meet in [`merge`](Self::merge), a setting
 /// the second one has set wins, and classes merge as [`Tw::merge`](crate::Tw::merge) does.
 ///
@@ -261,20 +261,20 @@ impl Options {
     }
 
     /// Puts `icon` before the label, tinted by the button's text colour in
-    /// each state and sized by the style's glyph size for the button's size.
+    /// each state and sized by the look's glyph size for the button's size.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
         self
     }
 
-    /// Draws the button as the style's variant `variant`. A toggle takes the
+    /// Draws the button as the look's variant `variant`. A toggle takes the
     /// variant's off and on looks from its own part's rules.
     pub fn variant(mut self, variant: Variant) -> Self {
         self.variant = Some(variant);
         self
     }
 
-    /// Draws the button at the style's size `size`.
+    /// Draws the button at the look's size `size`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = Some(size);
         self
@@ -444,20 +444,20 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 
     /// Puts `icon` before the label, tinted by the button's text colour in
-    /// each state and sized by the style's glyph size for the button's size.
+    /// each state and sized by the look's glyph size for the button's size.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.opts = self.opts.icon(icon);
         self
     }
 
-    /// Draws the button as the style's variant `variant`. A toggle takes the
+    /// Draws the button as the look's variant `variant`. A toggle takes the
     /// variant's off and on looks from its own part's rules.
     pub fn variant(mut self, variant: Variant) -> Self {
         self.opts = self.opts.variant(variant);
         self
     }
 
-    /// Draws the button at the style's size `size`.
+    /// Draws the button at the look's size `size`.
     pub fn size(mut self, size: Size) -> Self {
         self.opts = self.opts.size(size);
         self

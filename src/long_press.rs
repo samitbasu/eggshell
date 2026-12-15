@@ -26,7 +26,7 @@ use egui::{
     PointerButton, Pos2, RawInput, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, pos2, vec2,
 };
 
-use crate::contract::Style;
+use crate::contract::Look;
 use crate::intent::now;
 
 /// How long a finger rests on text before the word under it is selected.
@@ -85,11 +85,11 @@ enum Step {
 }
 
 /// Where the selection is on screen, and the look its bubble takes from the
-/// text's style.
+/// text's look.
 #[derive(Clone, Debug, PartialEq)]
 struct Shown {
     selection: Option<Selection>,
-    look: Option<Arc<Look>>,
+    look: Option<Arc<BubbleLook>>,
 }
 
 impl Shown {
@@ -108,7 +108,7 @@ struct Selection {
 /// The bubble's look: shadcn's tooltip, `bg-primary`,
 /// `text-primary-foreground`, `text-xs`, with its arrow.
 #[derive(Clone, Debug, PartialEq)]
-struct Look {
+struct BubbleLook {
     fill: Color32,
     text: Color32,
     radius: f32,
@@ -117,20 +117,20 @@ struct Look {
     arrow: Option<f32>,
 }
 
-impl Look {
-    fn of(ctx: &Context, style: &Style) -> Self {
-        let tokens = &style.tokens;
+impl BubbleLook {
+    fn of(ctx: &Context, look: &Look) -> Self {
+        let tokens = &look.tokens;
         Self {
             fill: tokens.primary,
             text: tokens.primary_foreground,
             radius: tokens.part_radius(crate::contract::RadiusStep::Md),
             font: crate::TextSpec {
                 size: tokens.text.xs.size,
-                ..style.text.clone()
+                ..look.text.clone()
             }
             .font_id(ctx),
             padding: vec2(3.0, 1.5) * f32::from(tokens.spacing),
-            arrow: style.tooltip.arrow.map(|arrow| arrow.size),
+            arrow: look.tooltip.arrow.map(|arrow| arrow.size),
         }
     }
 }
@@ -247,7 +247,7 @@ pub(crate) fn place(
         .map(|range| selection(galley, origin, range.sorted_cursors()));
     let look = shown
         .look
-        .or_else(|| Some(Arc::new(Look::of(ctx, &crate::NodeUi::node_style(ui)))));
+        .or_else(|| Some(Arc::new(BubbleLook::of(ctx, &crate::NodeUi::node_look(ui)))));
     set_hold(
         ctx,
         Some(Hold::Selecting {
@@ -497,7 +497,7 @@ struct BubbleResponse {
 
 /// Shows the bubble above `rows`, or below them where there is no room
 /// above.
-fn show_bubble(ctx: &Context, look: &Look, rows: Rect) -> BubbleResponse {
+fn show_bubble(ctx: &Context, look: &BubbleLook, rows: Rect) -> BubbleResponse {
     let galley = ctx
         .fonts_mut(|fonts| fonts.layout_no_wrap("Copy".to_owned(), look.font.clone(), look.text));
     let size = galley.size() + 2.0 * look.padding;

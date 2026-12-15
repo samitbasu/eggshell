@@ -33,15 +33,15 @@ pub enum Part {
     /// every track:
     ///
     /// ```
-    /// # let mut style = eggshell_ui::theme::Shadcn::for_theme(
+    /// # let mut look = eggshell_ui::theme::Shadcn::for_theme(
     /// #     egui::Theme::Light,
     /// #     eggshell_ui::theme::ShadcnStyle::Vega,
     /// # )
-    /// # .style();
+    /// # .build();
     /// use eggshell_ui::owned::tabs::Part;
     /// use eggshell_ui::rule::k;
     ///
-    /// style.sheet.as_app().rule(Part::List, |t| t.bg(k::input));
+    /// look.sheet.as_app().rule(Part::List, |t| t.bg(k::input));
     /// ```
     ///
     /// or for the tracks inside one panel, on the panel's classes:

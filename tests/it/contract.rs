@@ -1,11 +1,11 @@
-//! `eggshell_ui::Style`: the neutral default, installing and caching, and open
+//! `eggshell_ui::Look`: the neutral default, installing and caching, and open
 //! keys that fall back to the default entry and are reported.
 
 use eggshell_ui::contract::{Highlight, Keyed, Selection, Size, Variant};
 use eggshell_ui::testing::{Headless, assert_no_reports, assert_reported};
 use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::{Builder, Problem, Style, WindowFocus};
+use eggshell_ui::{Builder, Look, Problem, WindowFocus};
 use egui::{Color32, Theme, vec2};
 
 #[test]
@@ -23,7 +23,7 @@ fn unknown_keys_fall_back_to_the_default_entry() {
 }
 
 #[test]
-fn a_widget_drawn_at_a_size_the_style_lacks_is_reported_and_uses_the_default() {
+fn a_widget_drawn_at_a_size_the_look_lacks_is_reported_and_uses_the_default() {
     let mut headless = Headless::new(vec2(200.0, 100.0));
     let placed_at = |headless: &mut Headless, size: Size| {
         headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
@@ -35,7 +35,7 @@ fn a_widget_drawn_at_a_size_the_style_lacks_is_reported_and_uses_the_default() {
     let default = placed_at(&mut headless, Size::DEFAULT);
     assert_no_reports(headless.ctx());
     let missing = placed_at(&mut headless, Size("huge"));
-    let report = assert_reported(headless.ctx(), Problem::MissingStyleEntry);
+    let report = assert_reported(headless.ctx(), Problem::MissingLookEntry);
     assert!(
         report.message.contains("Size(\"huge\")"),
         "{}",
@@ -59,7 +59,7 @@ fn a_replaced_default_entry_is_what_unknown_keys_get() {
     assert!(keyed.get_mut(Size("sm")).is_none());
 }
 
-fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors)> {
+fn disabled_colours(look: &Look) -> Vec<(String, eggshell_ui::contract::Colors)> {
     let mut all = Vec::new();
     // shadcn fades a disabled toggle with `opacity-50`, off or on.
     let outline = eggshell_ui::theme::variant::OUTLINE;
@@ -77,7 +77,7 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
         if on {
             keys.push(eggshell_ui::sheet::Key::Aria(eggshell_ui::Aria::Pressed));
         }
-        let classes = crate::support::part_at(style, eggshell_ui::owned::toggle::Part::Root, &keys);
+        let classes = crate::support::part_at(look, eggshell_ui::owned::toggle::Part::Root, &keys);
         all.push((
             name.to_string(),
             eggshell_ui::contract::Colors {
@@ -86,7 +86,7 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
                     .background
                     .unwrap_or(Color32::TRANSPARENT),
                 border: Color32::TRANSPARENT,
-                text: match crate::support::ink(style, &classes) {
+                text: match crate::support::ink(look, &classes) {
                     Color32::PLACEHOLDER => Color32::TRANSPARENT,
                     ink => ink,
                 },
@@ -94,7 +94,7 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
         ));
     }
     let item = crate::support::part_at(
-        style,
+        look,
         eggshell_ui::owned::menu::Part::Item,
         &[
             eggshell_ui::sheet::Key::Variant(Variant::DEFAULT),
@@ -102,7 +102,7 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
         ],
     );
     // shadcn fades a disabled item with `opacity-50` and gives it no colours.
-    let text = crate::support::ink(style, &item);
+    let text = crate::support::ink(look, &item);
     if text != Color32::PLACEHOLDER {
         all.push((
             "menu item".to_string(),
@@ -122,7 +122,7 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
         ("slider range", eggshell_ui::owned::slider::Part::Range),
         ("slider thumb", eggshell_ui::owned::slider::Part::Thumb),
     ] {
-        let classes = crate::support::part_at(style, part, &disabled);
+        let classes = crate::support::part_at(look, part, &disabled);
         let paint = classes.paint_classes();
         all.push((
             name.to_string(),
@@ -138,15 +138,15 @@ fn disabled_colours(style: &Style) -> Vec<(String, eggshell_ui::contract::Colors
 
 #[test]
 fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
-    let mut styles = Vec::new();
+    let mut looks = Vec::new();
     for theme in [Theme::Light, Theme::Dark] {
-        styles.push((
+        looks.push((
             format!("{theme:?}"),
-            Shadcn::for_theme(theme, ShadcnStyle::Vega).style(),
+            Shadcn::for_theme(theme, ShadcnStyle::Vega).build(),
         ));
     }
-    for (which, style) in styles {
-        let all = disabled_colours(&style);
+    for (which, look) in looks {
+        let all = disabled_colours(&look);
         assert!(
             all.len() >= 6,
             "precondition: the walk reaches the toggles and slider parts"
@@ -189,17 +189,16 @@ fn a_disabled_colour_is_half_way_to_the_surface_it_sits_on() {
 /// shows.
 #[test]
 fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
-    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
+    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
     let c = |n: u8| Color32::from_rgb(n, n, n);
-    let mut input = style.input.clone();
+    let mut input = look.input.clone();
     input.sizes = eggshell_ui::contract::Keyed::new(
         eggshell_ui::contract::Size::DEFAULT,
         eggshell_ui::contract::InputMetrics { text: None },
     );
     input.hint = Some(c(99));
-    style.input = input;
-    style
-        .sheet
+    look.input = input;
+    look.sheet
         .as_app()
         .rule(eggshell_ui::owned::input::Part::Root, move |t| {
             t.bg(c(10))
@@ -213,10 +212,10 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
                 .hover(|p| p.border_color(c(21)))
                 .focus(|p| p.border_color(c(23)))
         });
-    style.selection = Selection::new(Highlight::new(c(77), Some(c(88))));
+    look.selection = Selection::new(Highlight::new(c(77), Some(c(88))));
 
     let mut egui_style = egui::Style::default();
-    style.map_input(
+    look.map_input(
         &mut egui_style,
         eggshell_ui::contract::Size::DEFAULT,
         WindowFocus::Focused,
@@ -250,13 +249,13 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
 #[test]
 fn the_input_frame_is_drawn_from_the_sheets_rule() {
     use eggshell_ui::owned::input;
-    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    style.sheet.as_app().rule(input::Part::Root, |t| {
+    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    look.sheet.as_app().rule(input::Part::Root, |t| {
         t.bg(Color32::from_rgb(1, 2, 3))
             .border_color(Color32::from_rgb(4, 5, 6))
     });
     let mut egui_style = egui::Style::default();
-    style.map_input(&mut egui_style, Size::DEFAULT, WindowFocus::Focused);
+    look.map_input(&mut egui_style, Size::DEFAULT, WindowFocus::Focused);
     assert_eq!(
         egui_style.visuals.text_edit_bg_color,
         Some(Color32::from_rgb(1, 2, 3))
@@ -300,7 +299,7 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     );
     for &shadcn in ShadcnStyle::ALL {
         for theme in [Theme::Light, Theme::Dark] {
-            let style = Shadcn::for_theme(theme, shadcn).style();
+            let look = Shadcn::for_theme(theme, shadcn).build();
             let what = format!("{shadcn:?} {theme:?}");
             for on in [false, true] {
                 let at = |variant: Variant| {
@@ -311,12 +310,12 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
                     if on {
                         keys.push(eggshell_ui::sheet::Key::Aria(eggshell_ui::Aria::Pressed));
                     }
-                    crate::support::part_at(&style, eggshell_ui::owned::toggle::Part::Root, &keys)
+                    crate::support::part_at(&look, eggshell_ui::owned::toggle::Part::Root, &keys)
                 };
                 let (default, outline) = (at(Variant::DEFAULT), at(OUTLINE));
                 let width = |classes: &eggshell_ui::Tw| {
                     classes
-                        .style_at(style.tokens.spacing)
+                        .taffy_style_at(look.tokens.spacing)
                         .border
                         .left
                         .into_raw()
@@ -325,7 +324,7 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
                 assert_eq!(width(&default), 0.0, "{what}");
                 assert_eq!(width(&outline), 1.0, "{what}");
                 let paint = outline.paint_classes();
-                assert_eq!(paint.border_colors.top, Some(style.tokens.input), "{what}");
+                assert_eq!(paint.border_colors.top, Some(look.tokens.input), "{what}");
                 assert_eq!(
                     paint.shadow.is_some(),
                     shadcn == ShadcnStyle::Vega,

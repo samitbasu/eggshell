@@ -14,12 +14,12 @@ fn nested(after: impl Fn(&egui::Ui) + 'static) {
     let after: Rc<dyn Fn(&egui::Ui)> = Rc::new(after);
     let ctx = egui::Context::default();
     ctx.run_ui(Default::default(), |ui| {
-        let mut outer = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+        let mut outer = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
         let placed = outer
             .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
                 b.div_id("host", tw().w_px(100.0).h_px(40.0), |_| {})
                     .draw(|app, ui| {
-                        let mut inner = LayoutState::new(&eggshell_ui::SharedStyle::new(
+                        let mut inner = LayoutState::new(&eggshell_ui::SharedLook::new(
                             crate::support::shadcn(),
                         ));
                         let ctx = ui.ctx().clone();
@@ -74,7 +74,7 @@ fn walks_of_nested_layouts_draw_scroll_and_focus_within_without_reports() {
     for _ in 0..2 {
         ctx.run_ui(Default::default(), |ui| {
             let mut outer =
-                LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+                LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
             let placed = outer
                 .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
                     b.div_id(
@@ -83,7 +83,7 @@ fn walks_of_nested_layouts_draw_scroll_and_focus_within_without_reports() {
                         |_| {},
                     )
                     .draw(|app, ui| {
-                        let mut inner = LayoutState::new(&eggshell_ui::SharedStyle::new(
+                        let mut inner = LayoutState::new(&eggshell_ui::SharedLook::new(
                             crate::support::shadcn(),
                         ));
                         let ctx = ui.ctx().clone();
@@ -119,13 +119,13 @@ fn a_nested_layouts_ring_is_not_covered_by_a_later_outer_sibling() {
     for _ in 0..2 {
         let output = ctx.run_ui(Default::default(), |ui| {
             let mut outer =
-                LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+                LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
             let placed = outer
                 .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
                     b.div(tw().flex().p(8.0), |b| {
                         b.div_id("host", tw().w_px(100.0).h_px(40.0), |_| {})
                             .draw(|app, ui| {
-                                let mut inner = LayoutState::new(&eggshell_ui::SharedStyle::new(
+                                let mut inner = LayoutState::new(&eggshell_ui::SharedLook::new(
                                     crate::support::shadcn(),
                                 ));
                                 let ctx = ui.ctx().clone();

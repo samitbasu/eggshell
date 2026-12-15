@@ -12,7 +12,7 @@ use egui::{Context, Role};
 
 use crate::sheet::Key as SheetKey;
 
-use super::{ChangeFn, OnChange, Style, Unset, name_of, toggled};
+use super::{ChangeFn, Look, OnChange, Unset, name_of, toggled};
 
 /// The parts of a section, under its key.
 #[derive(Clone, Copy, Debug, Hash)]
@@ -66,7 +66,7 @@ type HeaderChildren<'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + '
 /// [`Respond`], in scope through the [`prelude`](crate::prelude), and are
 /// the header's: [`named`](Configure::named) names the header and the
 /// region in place of the face, and [`classes`](Configure::classes) are
-/// merged over the header's styled ones.
+/// merged over the header's sheet classes.
 #[must_use = "a section is built by `.children(..)`"]
 pub struct SectionChain<'s, 'b, 'f, A, K, H> {
     b: &'s mut Builder<'b, 'f, A>,
@@ -158,7 +158,7 @@ impl<'f, A: 'static, K: Key, H> SectionChain<'_, '_, 'f, A, K, H> {
         self
     }
 
-    /// Classes merged over the region's styled ones: the wrapper that opens
+    /// Classes merged over the region's sheet classes: the wrapper that opens
     /// and closes, around the content block. A shadcn accordion's region is
     /// `overflow-hidden`; `overflow_visible` here lets an open region's
     /// focus rings show whole, as a Radix collapsible's content does.
@@ -212,7 +212,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
             membership,
             header_children,
         } = self;
-        let style = b.style().disclosure.clone();
+        let look = b.look().disclosure.clone();
         let slot = b.slot(&key);
         let trigger = child_id(slot.id, &Node::Header);
         let Resolved {
@@ -225,7 +225,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
         } = opts.resolve(b, trigger);
         let name = name.unwrap_or_else(|| name_of(&face).to_owned());
         let header = Header {
-            style: &style,
+            look: &look,
             face,
             name,
             header_children,
@@ -268,7 +268,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
 
 /// A section's header, ready to build.
 struct Header<'a, 'f, A> {
-    style: &'a Style,
+    look: &'a Look,
     face: Face,
     name: String,
     header_children: Option<HeaderChildren<'f, A>>,
@@ -284,7 +284,7 @@ struct Header<'a, 'f, A> {
 impl<'f, A: 'static> Header<'_, 'f, A> {
     fn build(self, b: &mut Scope<'_, 'f, A>, open: Progress, region: egui::Id) {
         let Self {
-            style,
+            look,
             face,
             name,
             header_children,
@@ -302,7 +302,7 @@ impl<'f, A: 'static> Header<'_, 'f, A> {
         };
         let keys = keys_of(enablement);
         let box_classes = b.part(accordion::Part::Trigger, keys, sense);
-        let glyph = style.section.at(current);
+        let glyph = look.section.at(current);
         let glyph_classes = b.part(accordion::Part::TriggerIcon, keys, tw());
         let handle = b
             .div_id(Node::Header, box_classes.merge(classes), |b| {
@@ -352,7 +352,7 @@ impl<'f, A: 'static> Header<'_, 'f, A> {
     }
 }
 
-/// The keys a section's parts carry for the style's sheet.
+/// The keys a section's parts carry for the look's sheet.
 fn keys_of(enablement: Enablement) -> &'static [SheetKey] {
     match enablement {
         Enablement::Enabled => &[],

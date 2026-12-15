@@ -15,10 +15,9 @@ use egui_kittest::kittest::{By, Queryable as _};
 use egui_kittest::{Harness, HarnessBuilder};
 
 use super::{PixelsPerPoint, PlacedFrame, list};
-use crate::contract::Themed;
 pub use crate::contract::WindowFocus;
 use crate::key::{Key, child_id};
-use crate::{Builder, Chord, LayoutState, Problem, Report, Shell, Style, TextStyle};
+use crate::{Builder, Chord, LayoutState, Problem, Report, Shell, TextStyle};
 
 /// egui's own animation time, which kittest sets to zero.
 const FULL_MOTION: f32 = 1.0 / 12.0;
@@ -80,8 +79,8 @@ type Setup = Box<dyn FnOnce(&egui::Context)>;
 /// let mut d = Driver::new((), view).build();
 /// d.hover(d.path("help"));
 /// assert!(!d.painted().shows("More about this"));
-/// let style = d.shell().style();
-/// d.advance(style.tooltip.delay + style.motion.tooltip.enter + Duration::from_millis(100));
+/// let look = d.shell().look();
+/// d.advance(look.tooltip.delay + look.motion.tooltip.enter + Duration::from_millis(100));
 /// assert!(d.painted().shows("More about this"));
 /// ```
 ///
@@ -110,7 +109,7 @@ pub struct Driver<A: 'static> {
     reports: Reports,
     claimed: Vec<Problem>,
     start: f64,
-    style: crate::SharedStyle,
+    look: crate::SharedLook,
     /// The native window the pointer last went to.
     pointer: Option<ViewportId>,
 }
@@ -323,7 +322,7 @@ impl<A: 'static> Driver<A> {
             step: Duration::from_nanos(1_000_000_000 / 60),
             motion: Animation::Full,
             base_text: None,
-            style: None,
+            look: None,
             setup: None,
             after: After::Settle,
             cap: Duration::from_secs(2),
@@ -344,7 +343,7 @@ pub struct DriverBuilder<A: 'static> {
     step: Duration,
     motion: Animation,
     base_text: Option<TextStyle>,
-    style: Option<crate::SharedStyle>,
+    look: Option<crate::SharedLook>,
     setup: Option<Setup>,
     after: After,
     cap: Duration,
@@ -392,8 +391,8 @@ impl<A: 'static> DriverBuilder<A> {
 
     /// TODO(prose): the layout's style, the handle it is made from, as
     /// [`LayoutState::new`]; shadcn's default when unset.
-    pub fn style(mut self, style: &crate::SharedStyle) -> Self {
-        self.style = Some(style.clone());
+    pub fn look(mut self, look: &crate::SharedLook) -> Self {
+        self.look = Some(look.clone());
         self
     }
 
@@ -451,7 +450,7 @@ impl<A: 'static> DriverBuilder<A> {
             step,
             motion,
             base_text,
-            style,
+            look,
             setup,
             after,
             cap,
@@ -478,8 +477,8 @@ impl<A: 'static> DriverBuilder<A> {
         if let Some(setup) = setup {
             builder = builder.with_context_setup(setup);
         }
-        let style = style.unwrap_or_else(|| crate::SharedStyle::new(super::default_style()));
-        let layout = LayoutState::new(&style);
+        let look = look.unwrap_or_else(|| crate::SharedLook::new(super::default_look()));
+        let layout = LayoutState::new(&look);
         let layout = match base_text {
             Some(base) => layout.with_base_text(base),
             None => layout,
@@ -510,7 +509,7 @@ impl<A: 'static> DriverBuilder<A> {
             reports,
             claimed: Vec::new(),
             start,
-            style,
+            look,
             pointer: None,
         };
         if after == After::Settle && driver.repainting() {
@@ -1107,10 +1106,10 @@ impl<A: 'static> Driver<A> {
         &self.harness.state().layout
     }
 
-    /// TODO(prose): swaps the layout's style, through the handle it is made
-    /// from ([`SharedStyle::set`](crate::SharedStyle::set)); the next frame uses it.
-    pub fn set_style(&mut self, style: Themed<Arc<Style>>) -> &mut Self {
-        self.style.set(style);
+    /// TODO(prose): swaps the layout's look for `look`'s, through the handle it is made
+    /// from ([`SharedLook::set`](crate::SharedLook::set)); the next frame uses it.
+    pub fn set_look(&mut self, look: &crate::SharedLook) -> &mut Self {
+        self.look.set(look.get());
         self
     }
 

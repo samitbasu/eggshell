@@ -82,7 +82,7 @@
 //! with [`NodeHandle::draw_widgets`](crate::NodeHandle::draw_widgets)); the
 //! overflow is the layout's, so a container becomes a stop as its content
 //! grows. Being a stop affects no layout. A focused container paints the
-//! style's focus ring inside its border box, **last**: over its content, bars
+//! look's focus ring inside its border box, **last**: over its content, bars
 //! and fades, as a browser's outline, taking no space and following the
 //! container's corner radius. A container whose classes set a `focus:` look
 //! keeps that look and gets no ring. Focus that moves to a node
@@ -100,11 +100,11 @@
 //! a container's own overflow classes are replaced by it.
 //!
 //! A bar is drawn only on an axis where the content is larger than the
-//! viewport, and only while [`ScrollStyle::reveal`] says: by default, as
+//! viewport, and only while [`ScrollLook::reveal`] says: by default, as
 //! Radix's `type="hover"`, while the pointer is over the container, while it
 //! scrolls (by the wheel, a drag, the keys or a request such as
 //! [`Shell::scroll_by`]) and while its bar is held, fading out 600 ms after
-//! the last of those. When it shows, it is the style's full width at full
+//! the last of those. When it shows, it is the look's full width at full
 //! contrast and does not grow under the pointer; while it shows it takes the
 //! pointer within its rect, and while it is hidden it takes nothing.
 //!
@@ -135,8 +135,8 @@
 //! the ring's width as padding, as shadcn's and Radix's lists do with `p-1`.
 //!
 //! The bar is egui's, which handles its drag, painted with the colours of
-//! [`ScrollStyle`] ([`Style::scroll`](crate::contract::Style::scroll); the
-//! shadcn preset gives shadcn's `ScrollArea`). [`ScrollChain::scrollbar_style`]
+//! [`ScrollLook`] ([`Look::scroll`](crate::contract::Look::scroll); the
+//! shadcn preset gives shadcn's `ScrollArea`). [`ScrollChain::scrollbar_look`]
 //! changes it for one container.
 //!
 //! # The wheel
@@ -182,7 +182,7 @@ use egui::{Align, Context, Id, Pos2, Rect, Role, Vec2, Vec2b};
 
 use crate::Opacity;
 use crate::builder::{Builder, NodeHandle, Scope, Slot};
-pub use crate::contract::{BarReveal, EdgeFade, ScrollStyle};
+pub use crate::contract::{BarReveal, EdgeFade, ScrollLook};
 use crate::dnd::EdgeScroll;
 use crate::finite::clamp_vec2;
 use crate::key::Key;
@@ -327,7 +327,7 @@ pub struct ScrollChain<'a, 'f, A> {
     classes: Tw,
     axis: Axis,
     edge: Option<EdgeScroll>,
-    bars: Option<ScrollStyle>,
+    bars: Option<ScrollLook>,
     fade: Option<EdgeFade>,
     focusable: Focusable,
     role: Option<Role>,
@@ -403,16 +403,16 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
         self
     }
 
-    /// The container's scroll bar, instead of the style's
-    /// ([`Style::scroll`](crate::contract::Style::scroll)).
-    pub fn scrollbar_style(mut self, bars: ScrollStyle) -> Self {
+    /// The container's scroll bar, instead of the look's
+    /// ([`Look::scroll`](crate::contract::Look::scroll)).
+    pub fn scrollbar_look(mut self, bars: ScrollLook) -> Self {
         self.bars = Some(bars);
         self
     }
 
     /// Fades the container's edges by `fade` where more content lies beyond
     /// them, for a carousel or a tab strip. Containers do not fade unless
-    /// this is set ([`ScrollStyle::fade`] is off).
+    /// this is set ([`ScrollLook::fade`] is off).
     pub fn fade_edges(mut self, fade: EdgeFade) -> Self {
         self.fade = Some(fade);
         self
@@ -456,11 +456,11 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
             role,
             name,
         } = self;
-        let mut style = bars.unwrap_or_else(|| b.style().clone().scroll);
+        let mut look = bars.unwrap_or_else(|| b.look().clone().scroll);
         if let Some(fade) = fade {
-            style.fade = fade;
+            look.fade = fade;
         }
-        let bars = Bars::new(style, axis, classes.scrollbar);
+        let bars = Bars::new(look, axis, classes.scrollbar);
         let options = ScrollOptions {
             axis,
             edge,
@@ -905,7 +905,7 @@ pub(crate) fn state_id(node: Id) -> Id {
     area_scope(node).with(egui::IdSalt::new(AREA_SALT))
 }
 
-/// Splits a scroll container's `frame` style in two. The returned style is the
+/// Splits a scroll container's `frame` layout in two. The returned layout is the
 /// content root's: every property that lays out the container's children,
 /// moved out of `frame`. What stays in `frame` is the container's box.
 ///
@@ -1039,27 +1039,27 @@ impl Description {
     }
 }
 
-/// The bars of a container: their style, whether they show at all, and the
+/// The bars of a container: their look, whether they show at all, and the
 /// axes they are on.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Bars {
-    pub(crate) style: ScrollStyle,
+    pub(crate) look: ScrollLook,
     /// Whether the container shows its bars at all.
     pub(crate) visibility: Scrollbar,
     axis: Axis,
 }
 
 impl Bars {
-    fn new(style: ScrollStyle, axis: Axis, visibility: Scrollbar) -> Self {
+    fn new(look: ScrollLook, axis: Axis, visibility: Scrollbar) -> Self {
         Self {
-            style,
+            look,
             visibility,
             axis,
         }
     }
 
     /// These bars as the node's settled classes say: a `scrollbar-none` a
-    /// style's sheet gives the node is known only once the sheet is applied.
+    /// look's sheet gives the node is known only once the sheet is applied.
     pub(crate) fn settled(mut self, visibility: Scrollbar) -> Self {
         self.visibility = visibility;
         self
@@ -1074,7 +1074,7 @@ impl Bars {
         base: &egui::style::ScrollStyle,
         viewport: Vec2,
     ) -> egui::style::ScrollStyle {
-        let width = self.style.bar_width();
+        let width = self.look.bar_width();
         egui::style::ScrollStyle {
             floating: true,
             bar_width: width,
@@ -1091,8 +1091,8 @@ impl Bars {
             active_handle_opacity: 1.0,
             interact_handle_opacity: 1.0,
             fade: egui::style::ScrollFadeStyle {
-                strength: self.style.fade.strength.into(),
-                size: self.style.fade.size,
+                strength: self.look.fade.strength.into(),
+                size: self.look.fade.size,
             },
             ..*base
         }
@@ -1103,7 +1103,7 @@ impl Bars {
     /// of the corner the other runs through, as Radix's corner.
     pub(crate) fn track(&self, viewport: Rect, scrolls: Vec2b) -> Rect {
         if scrolls.x && scrolls.y {
-            let width = self.style.bar_width();
+            let width = self.look.bar_width();
             Rect::from_min_max(
                 viewport.min,
                 (viewport.max - Vec2::splat(width)).max(viewport.min),
@@ -1113,7 +1113,7 @@ impl Bars {
         }
     }
 
-    /// The style's shortest thumb, but at most half of the shortest track
+    /// The look's shortest thumb, but at most half of the shortest track
     /// beside `viewport`: a thumb longer than its track has nowhere to move,
     /// and egui's bar panics on a press beside it.
     fn shortest_thumb(&self, viewport: Vec2) -> f32 {
@@ -1125,29 +1125,29 @@ impl Bars {
         tracks
             .into_iter()
             .flatten()
-            .fold(self.style.min_thumb_length, |shortest, track| {
+            .fold(self.look.min_thumb_length, |shortest, track| {
                 shortest.min(track / 2.0)
             })
             .max(0.0)
     }
 
-    /// Paints the bar with `style`'s colours at `shown` of their opacity:
+    /// Paints the bar with `look`'s colours at `shown` of their opacity:
     /// egui paints it from the widget visuals of the `Ui` it is shown in.
     pub(crate) fn paint_in(&self, visuals: &mut egui::Visuals, shown: Opacity) {
-        let style = &self.style;
+        let look = &self.look;
         let at = |color: egui::Color32| color.gamma_multiply(shown.into());
         let widgets = &mut visuals.widgets;
-        widgets.inactive.bg_fill = at(style.thumb);
-        widgets.hovered.bg_fill = at(style.thumb_hover);
-        widgets.active.bg_fill = at(style.thumb_active);
+        widgets.inactive.bg_fill = at(look.thumb);
+        widgets.hovered.bg_fill = at(look.thumb_hover);
+        widgets.active.bg_fill = at(look.thumb_active);
         for widget in [
             &mut widgets.inactive,
             &mut widgets.hovered,
             &mut widgets.active,
         ] {
-            widget.corner_radius = style.radius;
+            widget.corner_radius = look.radius;
         }
-        visuals.extreme_bg_color = at(style.track);
+        visuals.extreme_bg_color = at(look.track);
     }
 
     /// What egui does with the bars of a container that overflows along
@@ -1188,7 +1188,7 @@ fn pinned_id() -> Id {
 }
 
 /// Shows every scroll container's bars on `ctx` whenever its content
-/// overflows, as [`BarReveal::Always`], whatever the style says.
+/// overflows, as [`BarReveal::Always`], whatever the look says.
 pub(crate) fn pin_bars(ctx: &Context) {
     ctx.data_mut(|data| data.insert_temp(pinned_id(), true));
 }

@@ -435,13 +435,13 @@ impl BaseColor {
 /// ```
 /// use eggshell_ui::theme::{BaseColor, Palette, ThemeColor};
 ///
-/// let palette = Palette::new().base(BaseColor::Zinc).theme(ThemeColor::Blue);
+/// let palette = Palette::new().base(BaseColor::Zinc).theme_color(ThemeColor::Blue);
 /// # let _ = palette;
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Palette {
     base: BaseColor,
-    theme: ThemeColor,
+    theme_color: ThemeColor,
 }
 
 impl Palette {
@@ -449,7 +449,7 @@ impl Palette {
     pub const fn new() -> Self {
         Self {
             base: BaseColor::Neutral,
-            theme: ThemeColor::Base,
+            theme_color: ThemeColor::Base,
         }
     }
 
@@ -459,17 +459,20 @@ impl Palette {
         Self { base, ..self }
     }
 
-    /// This palette with `theme` for `primary` and the charts.
+    /// This palette with `theme_color` for `primary` and the charts.
     #[must_use]
-    pub const fn theme(self, theme: ThemeColor) -> Self {
-        Self { theme, ..self }
+    pub const fn theme_color(self, theme_color: ThemeColor) -> Self {
+        Self {
+            theme_color,
+            ..self
+        }
     }
 
     /// The colours of this palette in `theme`.
     pub(crate) fn scheme(self, theme: Theme) -> Scheme {
         let base = self.base.scheme(theme);
-        let (primary, primary_foreground) = self.theme.primary(theme, &base);
-        let charts = self.theme.charts(&base);
+        let (primary, primary_foreground) = self.theme_color.primary(theme, &base);
+        let charts = self.theme_color.charts(&base);
         Scheme {
             primary,
             primary_foreground,

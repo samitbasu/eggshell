@@ -156,10 +156,10 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: crate::theme::ShadcnSty
 }
 
 /// TODO(prose): when navigation menus' panels open and close, and how they
-/// enter: a [`Style`](crate::Style)'s extension.
+/// enter: a [`Look`](crate::Look)'s extension.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
-pub struct Style {
+pub struct Look {
     /// TODO(prose): how long the pointer rests on a trigger before its panel
     /// opens: Radix's `delayDuration`.
     pub open_delay: Duration,
@@ -183,7 +183,7 @@ pub struct Style {
     pub chevron: TurningIcon,
 }
 
-impl Default for Style {
+impl Default for Look {
     /// TODO(prose): Radix's delays (200 ms, 300 ms, and its 150 ms close
     /// timer), and shadcn's panel 6 pt under its trigger.
     fn default() -> Self {
@@ -253,7 +253,7 @@ struct Menu {
     open_delay: Duration,
     close_delay: Duration,
     indicator: Indicator,
-    style: Style,
+    look: Look,
 }
 
 type Declare<'s, 'f, A> = Box<dyn for<'x> FnOnce(&mut Builder<'x, 'f, A>, &Menu) + 's>;
@@ -396,7 +396,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             tooltip,
             ..
         } = opts.resolve(b, slot.id);
-        let style = b.style().navigation_menu.clone();
+        let look = b.look().navigation_menu.clone();
         // A node shows its role to assistive technology only if it senses.
         let own = tw().sense_hover();
         let root = b.part(Part::Root, &[], own.clone().merge(classes));
@@ -404,12 +404,12 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             let menu = Menu {
                 group: TriggerGroup::new(
                     b.id_of(Node::List),
-                    skip_delay.unwrap_or(style.skip_delay),
+                    skip_delay.unwrap_or(look.skip_delay),
                 ),
-                open_delay: open_delay.unwrap_or(style.open_delay),
-                close_delay: close_delay.unwrap_or(style.close_delay),
+                open_delay: open_delay.unwrap_or(look.open_delay),
+                close_delay: close_delay.unwrap_or(look.close_delay),
                 indicator,
-                style,
+                look,
             };
             let list = b.part(Part::List, &[], own);
             b.div_id(Node::List, list, |b| {
@@ -465,14 +465,14 @@ fn panel_item<'f, A: 'static, K: Key>(
         };
         let intent = HoverIntent::new(menu.open_delay, menu.close_delay).group(menu.group);
         let placement = Placement::below()
-            .align(menu.style.align)
-            .gap(menu.style.offset);
+            .align(menu.look.align)
+            .gap(menu.look.offset);
         let panel = b.id_of(Node::Panel);
         b.overlay(Node::Panel)
             .nav(Nav::Grid)
             .hover_anchored(trigger, intent)
-            .transition(menu.style.transition)
-            .exit_transition(menu.style.transition)
+            .transition(menu.look.transition)
+            .exit_transition(menu.look.transition)
             .placement(placement)
             .children(|c| {
                 let classes = c.part(Part::Content, &[], tw().sense_hover());
@@ -483,7 +483,7 @@ fn panel_item<'f, A: 'static, K: Key>(
             });
         let classes = b.part(Part::Trigger, &keys, own.merge(caller));
         let chevron = menu
-            .style
+            .look
             .chevron
             .at(crate::presence::progress(b.kept(), panel));
         b.div_id_with(&slot, classes, |b| {
@@ -659,7 +659,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> Link<'s, 'b, 'f, A, K> {
             LinkLook::Bar => link.merge(b.part(Part::Trigger, &keys, tw())),
         }
         .merge(caller);
-        let muted = b.style().tokens.muted_foreground;
+        let muted = b.look().tokens.muted_foreground;
         let node = b.div_id_with(&slot, classes, |b| {
             if let Some(icon) = icon {
                 b.glyph(tw(), icon);

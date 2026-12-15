@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use eggshell_ui::contract::Themed;
 use eggshell_ui::testing::{Headless, PixelsPerPoint};
-use eggshell_ui::{Builder, Placed, Style, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, Look, Placed, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, Theme, vec2};
 
 use crate::support::{self, rect_of};
@@ -276,7 +276,7 @@ fn themed_width(theme: Theme) -> f32 {
         .prepare(move |ctx| {
             ctx.data_mut(|data| data.insert_temp(prepared, ()));
         })
-        .style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+        .look(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .theme(theme);
     headless
         .layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
@@ -380,7 +380,7 @@ fn a_view_may_lend_the_app_to_its_nodes_for_the_frame() {
         label: "Telemetry".to_owned(),
     };
     let mut headless =
-        Headless::new(SIZE).style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+        Headless::new(SIZE).look(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     let placed: eggshell_ui::testing::Placed<Labelled> =
         headless.layout(&app, |b, app| app.build(b));
     assert!(
@@ -435,7 +435,7 @@ fn text_agrees_at(scale: PixelsPerPoint) {
     let placed = Headless::new(SIZE)
         .pixels_per_point(scale)
         .base_text(shadcn_body())
-        .style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+        .look(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .theme(Theme::Light)
         .layout(&(), wrapping_card);
     let card = placed.at(Region::Viewport).at(Part::Card);
@@ -478,10 +478,10 @@ fn large_role() -> TextSpec {
     }
 }
 
-fn large_text() -> Themed<Arc<Style>> {
-    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    style.text = large_role();
-    Themed::both(Arc::new(style))
+fn large_text() -> Themed<Arc<Look>> {
+    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    look.text = large_role();
+    Themed::both(Arc::new(look))
 }
 
 fn card_text_rects(headless: Headless) -> Vec<egui::Rect> {
@@ -493,18 +493,18 @@ fn card_text_rects(headless: Headless) -> Vec<egui::Rect> {
 }
 
 #[test]
-fn without_a_base_text_a_layout_reads_its_style() {
+fn without_a_base_text_a_layout_reads_its_look() {
     let given = card_text_rects(
         Headless::new(SIZE)
-            .style(&eggshell_ui::SharedStyle::new(large_text()))
+            .look(&eggshell_ui::SharedLook::new(large_text()))
             .base_text(TextStyle::new(large_role(), Color32::BLACK)),
     );
     let defaulted =
-        card_text_rects(Headless::new(SIZE).style(&eggshell_ui::SharedStyle::new(large_text())));
+        card_text_rects(Headless::new(SIZE).look(&eggshell_ui::SharedLook::new(large_text())));
     let body = card_text_rects(Headless::new(SIZE));
     assert_ne!(
         given, body,
-        "precondition: the style's text lays out unlike egui's Body"
+        "precondition: the look's text lays out unlike egui's Body"
     );
     assert_eq!(defaulted, given);
 }

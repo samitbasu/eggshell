@@ -538,12 +538,12 @@ fn two_layout_states_keep_their_regions_apart() {
     let pair = Pair {
         left: LayoutState::named(
             "left",
-            &eggshell_ui::SharedStyle::new(crate::support::shadcn()),
+            &eggshell_ui::SharedLook::new(crate::support::shadcn()),
         )
         .with_base_text(base()),
         right: LayoutState::named(
             "right",
-            &eggshell_ui::SharedStyle::new(crate::support::shadcn()),
+            &eggshell_ui::SharedLook::new(crate::support::shadcn()),
         )
         .with_base_text(base()),
         seen: Vec::new(),

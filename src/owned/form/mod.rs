@@ -181,9 +181,9 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
     /// ```
     /// use eggshell_ui::owned::{form::CardPart, separator};
     ///
-    /// let mut style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
-    /// style.sheet.as_app().rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
-    /// style.sheet.as_app().rule(separator::Part::Root, |t| t.my(-1.0));
+    /// let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    /// look.sheet.as_app().rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
+    /// look.sheet.as_app().rule(separator::Part::Root, |t| t.my(-1.0));
     /// ```
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;

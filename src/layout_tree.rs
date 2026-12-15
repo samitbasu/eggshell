@@ -274,7 +274,7 @@ mod tests {
         Node::bare(
             NodeKind::Div,
             String::new(),
-            (crate::text::tests::base(), crate::text::tests::style()),
+            (crate::text::tests::base(), crate::text::tests::look()),
         )
     }
 

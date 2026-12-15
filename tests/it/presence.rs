@@ -417,7 +417,7 @@ fn a_fade_leaves_the_box_opaque_and_fades_only_the_scrim() {
             _ => None,
         })
         .expect("the scrim is painted");
-    let full = d.shell().style().scrim.a();
+    let full = d.shell().look().scrim.a();
     assert!(
         scrim.a() > 0 && scrim.a() < full,
         "the scrim is part-way: {scrim:?} of {full}"
@@ -447,7 +447,7 @@ fn a_zoom_scales_the_box_about_its_centre() {
 }
 
 #[test]
-fn an_overlay_without_motion_in_the_style_appears_and_vanishes_at_once() {
+fn an_overlay_without_motion_in_the_look_appears_and_vanishes_at_once() {
     fn instant_view(b: &mut Builder<'_, '_, App>, app: &App) {
         page(b);
         b.overlay(Part::Sheet)
@@ -463,12 +463,11 @@ fn an_overlay_without_motion_in_the_style_appears_and_vanishes_at_once() {
             });
     }
     let mut d = harness(instant_view);
-    let mut style =
-        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
-    style.motion = eggshell_ui::contract::MotionStyle::INSTANT;
-    d.set_style(eggshell_ui::contract::Themed::both(std::sync::Arc::new(
-        style,
-    )));
+    let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    look.motion = eggshell_ui::contract::MotionLook::INSTANT;
+    d.set_look(&eggshell_ui::SharedLook::new(
+        eggshell_ui::contract::Themed::both(std::sync::Arc::new(look)),
+    ));
     open(&mut d);
     assert_eq!(painted_offset(&d), 0.0);
     close(&mut d);

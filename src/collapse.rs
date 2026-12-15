@@ -121,7 +121,7 @@ impl<'b, 'f, A> CollapsibleChain<'b, 'f, A> {
     }
 
     /// How long opening and closing take: 200 ms unless told otherwise;
-    /// zero opens and closes at once, as does a style whose egui
+    /// zero opens and closes at once, as does a look whose egui
     /// `animation_time` is zero.
     pub fn transition(mut self, duration: Duration) -> Self {
         self.transition = duration;
@@ -199,7 +199,7 @@ impl<'b, 'f, A> CollapsibleChain<'b, 'f, A> {
     /// region is, the eased progress its size follows: use it for what moves
     /// with the region, such as a chevron turning over, so that the two cannot
     /// drift. Zero is closed and one is open; it is the same value in the
-    /// frame, and a style without animation time snaps it as it snaps the
+    /// frame, and a look without animation time snaps it as it snaps the
     /// size.
     #[track_caller]
     pub fn children_with_header(
@@ -341,7 +341,7 @@ mod tests {
         let mut node = Node::bare(
             NodeKind::Div,
             String::new(),
-            (text, crate::text::tests::style()),
+            (text, crate::text::tests::look()),
         );
         node.collapse = flight.map(|flight| Collapse {
             axis: flight.axis,

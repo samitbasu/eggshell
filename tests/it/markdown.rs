@@ -38,23 +38,23 @@ fn driver_sized(size: egui::Vec2) -> Driver<page::State> {
     d
 }
 
-fn style(d: &Driver<page::State>) -> markdown::Typeset {
-    d.shell().style().markdown.clone()
+fn typeset(d: &Driver<page::State>) -> markdown::Typeset {
+    d.shell().look().markdown.clone()
 }
 
 fn tokens(d: &Driver<page::State>) -> eggshell_ui::theme::Tokens {
-    d.shell().style().tokens.clone()
+    d.shell().look().tokens.clone()
 }
 
 /// The text size the sheet gives a heading at `level` (`"1"` to `"6"`), in
 /// the driver's narrow viewport.
 fn heading_size(d: &Driver<page::State>, level: &'static str) -> f32 {
-    let style = d.shell().style();
+    let look = d.shell().look();
     let keys = [
         eggshell_ui::sheet::Key::Attr("level", level),
         eggshell_ui::sheet::Key::Attr("viewport", "narrow"),
     ];
-    support::part_at(&style, markdown::Part::Heading, &keys)
+    support::part_at(&look, markdown::Part::Heading, &keys)
         .text_classes()
         .over(&common::base_text(Theme::Light))
         .spec
@@ -98,7 +98,7 @@ fn the_page_shows_every_text_block() {
 }
 
 #[test]
-fn headings_take_their_level_style_and_anchor_keys() {
+fn headings_take_their_level_look_and_anchor_keys() {
     let d = driver();
     assert_ne!(
         heading_size(&d, "1"),
@@ -385,21 +385,21 @@ fn a_registered_directive_mounts_a_live_example() {
 }
 
 #[test]
-fn the_shadcn_preset_fills_the_markdown_style() {
+fn the_shadcn_preset_fills_the_markdown_typeset() {
     let d = driver();
     let tokens = common::tokens(d.ctx());
     let preset = eggshell_ui::theme::Shadcn { tokens };
     let tokens = &preset.tokens;
-    let installed = style(&d);
-    let style = preset.style();
-    assert_eq!(installed, style.markdown);
+    let installed = typeset(&d);
+    let look = preset.build();
+    assert_eq!(installed, look.markdown);
     let rule = support::part_at(
-        &style,
+        &look,
         eggshell_ui::owned::separator::Part::Root,
         &[eggshell_ui::sheet::Key::Attr("orientation", "horizontal")],
     );
     assert_eq!(rule.paint_classes().background, Some(tokens.border));
-    let code = support::part(&style, markdown::Part::CodeBlock);
+    let code = support::part(&look, markdown::Part::CodeBlock);
     assert_eq!(code.paint_classes().background, Some(tokens.muted));
 }
 
@@ -655,7 +655,7 @@ fn headless_places_the_table_where_the_frame_draws_it() {
     let d = driver();
     let placed = Headless::new(vec2(720.0, 1700.0) - vec2(16.0, 16.0))
         .base_text(common::base_text(Theme::Light))
-        .style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+        .look(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .layout(&page::State::default(), page::view);
     let drawn: Vec<_> = support::nodes(&d)
         .into_iter()

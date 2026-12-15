@@ -9,16 +9,16 @@ use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::owned::{Enablement, button::Face, choice::Choice, tooltip};
 use eggshell_ui::testing::{Driver, Target, Timeline, record};
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Builder, Progress, Style, TextStyle, Tw, tw};
+use eggshell_ui::{Builder, Look, Progress, TextStyle, Tw, tw};
 use egui::{Key, KeyboardShortcut, Rect, RichText, Shape, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support;
 
-/// The widest `style` draws a tooltip's box.
-fn max_width(style: &Style) -> f32 {
-    let width = support::part(style, tooltip::Part::Content)
-        .style_at(style.tokens.spacing)
+/// The widest `look` draws a tooltip's box.
+fn max_width(look: &Look) -> f32 {
+    let width = support::part(look, tooltip::Part::Content)
+        .taffy_style_at(look.tokens.spacing)
         .max_size
         .width
         .into_raw();
@@ -56,18 +56,18 @@ struct Mounted {
 /// Clicks on the button inside a built tooltip's content.
 static INSIDE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 
-fn timed(style: &mut Style) {
-    let mut tooltip = style.tooltip.clone();
+fn timed(look: &mut Look) {
+    let mut tooltip = look.tooltip.clone();
     tooltip.delay = DELAY;
     tooltip.grace = GRACE;
-    style.tooltip = tooltip;
+    look.tooltip = tooltip;
 }
 
 fn harness_of(view: support::View<App>) -> Driver<App> {
-    harness_styled(view, timed)
+    harness_with_look(view, timed)
 }
 
-fn harness_styled(view: support::View<App>, edit: fn(&mut Style)) -> Driver<App> {
+fn harness_with_look(view: support::View<App>, edit: fn(&mut Look)) -> Driver<App> {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 600.0),
@@ -75,7 +75,7 @@ fn harness_styled(view: support::View<App>, edit: fn(&mut Style)) -> Driver<App>
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(edit)))
     .build();
     d.frames(12);
     d
@@ -388,7 +388,7 @@ fn a_tooltip_sits_above_its_trigger_and_flips_below_at_the_top() {
 
 #[test]
 fn long_text_wraps_at_the_maximum_width() {
-    const LONG: &str = "A tooltip that says a great deal more than will fit on a single line of the maximum width the style allows it";
+    const LONG: &str = "A tooltip that says a great deal more than will fit on a single line of the maximum width the look allows it";
     let mut d = harness_of(|b, _| {
         b.div(tw().pt(10.0), |b| {
             b.button("long", "Long").tooltip(LONG).add();
@@ -397,7 +397,7 @@ fn long_text_wraps_at_the_maximum_width() {
     d.hover(Target::suffix("/\"long\""));
     d.advance(DELAY + GRACE);
     let tip = tip_box(&d).expect("shown");
-    let max = max_width(&d.shell().style());
+    let max = max_width(&d.shell().look());
     assert!(tip.width() <= max + 0.5, "{} is within {max}", tip.width());
     assert!(
         tip.width() >= max - 40.0,
@@ -435,16 +435,16 @@ fn a_tooltip_opening_swapping_and_closing_never_teleports() {
 fn the_shadcn_tooltip_is_inverted_with_an_arrow() {
     for theme in [Theme::Light, Theme::Dark] {
         let preset = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega);
-        let style = preset.style();
-        let content = support::part(&style, tooltip::Part::Content);
+        let look = preset.build();
+        let content = support::part(&look, tooltip::Part::Content);
         assert_eq!(
             content.paint_classes().background,
             Some(preset.tokens.foreground)
         );
-        assert_eq!(support::ink(&style, &content), preset.tokens.background);
-        assert_eq!(style.tooltip.arrow.map(|arrow| arrow.size), Some(10.0));
+        assert_eq!(support::ink(&look, &content), preset.tokens.background);
+        assert_eq!(look.tooltip.arrow.map(|arrow| arrow.size), Some(10.0));
         assert_eq!(
-            style.motion.tooltip.entry,
+            look.motion.tooltip.entry,
             eggshell_ui::contract::Entry::Zoom
         );
     }
@@ -535,8 +535,8 @@ fn galley_of<'h>(d: &'h Driver<App>, text: &str) -> &'h egui::Galley {
 }
 
 fn tooltip_ink(d: &Driver<App>) -> egui::Color32 {
-    let style = d.shell().style();
-    support::ink(&style, &support::part(&style, tooltip::Part::Content))
+    let look = d.shell().look();
+    support::ink(&look, &support::part(&look, tooltip::Part::Content))
 }
 
 #[test]
@@ -756,7 +756,7 @@ fn closed_builds(accesskit: bool) -> usize {
         ctx.enable_accesskit();
     }
     let mut state =
-        eggshell_ui::LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+        eggshell_ui::LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     for _ in 0..4 {
         let mut output = ctx.run_pass(Default::default(), |ctx| {
             let builds = builds.clone();
@@ -885,7 +885,7 @@ fn a_kbd_takes_the_tooltip_look_inside_a_tooltip_and_its_own_on_the_page() {
     let mut d = rich_harness();
     d.hover(Target::suffix("/\"built\""));
     d.advance(DELAY + GRACE);
-    let kbd = d.shell().style().kbd.clone();
+    let kbd = d.shell().look().kbd.clone();
     assert_ne!(
         kbd.page.text, kbd.tooltip.text,
         "precondition: the two looks differ"
@@ -894,10 +894,9 @@ fn a_kbd_takes_the_tooltip_look_inside_a_tooltip_and_its_own_on_the_page() {
     assert_eq!(d.painted().expect("Ctrl+S").color(), kbd.tooltip.text);
 }
 
-fn red_tooltips(style: &mut Style) {
-    timed(style);
-    style
-        .sheet
+fn red_tooltips(look: &mut Look) {
+    timed(look);
+    look.sheet
         .as_app()
         .rule(eggshell_ui::owned::tooltip::Part::Content, |t| {
             t.bg(egui::Color32::RED)
@@ -905,8 +904,8 @@ fn red_tooltips(style: &mut Style) {
 }
 
 #[test]
-fn a_rule_on_the_content_part_restyles_the_box_and_its_arrow() {
-    let mut d = harness_styled(view, red_tooltips);
+fn a_rule_on_the_content_part_changes_the_box_and_its_arrow() {
+    let mut d = harness_with_look(view, red_tooltips);
     d.hover(Target::suffix("/\"undo\""));
     d.advance(DELAY + GRACE);
     assert!(tip_box(&d).is_some(), "precondition: the tooltip is shown");
@@ -941,13 +940,13 @@ fn the_arrow_is_painted_between_the_box_and_its_trigger() {
         tip.bottom() <= trigger.top(),
         "precondition: the tooltip sits above its trigger"
     );
-    let style = d.shell().style();
-    let size = style
+    let look = d.shell().look();
+    let size = look
         .tooltip
         .arrow
-        .expect("precondition: the shadcn style has an arrow")
+        .expect("precondition: the shadcn look has an arrow")
         .size;
-    let fill = support::part(&style, tooltip::Part::Content)
+    let fill = support::part(&look, tooltip::Part::Content)
         .paint_classes()
         .background
         .expect("precondition: the box is filled");
@@ -1169,7 +1168,7 @@ mod dismissed {
             },
             view,
         )
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
             super::timed,
         )))
         .build();
@@ -1607,7 +1606,7 @@ fn the_tooltip_is_shadcns_after_a_section_change_and_reaches_its_kbd_chip() {
         );
     });
     assert_eq!(
-        d.shell().style().tooltip.delay,
+        d.shell().look().tooltip.delay,
         DELAY,
         "precondition: the delay is the one set after the preset"
     );

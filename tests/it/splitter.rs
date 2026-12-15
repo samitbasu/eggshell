@@ -90,17 +90,17 @@ fn harness() -> Driver<App> {
     harness_with(Refinements::NONE)
 }
 
-/// The harness in a style that draws `refinements`.
+/// The harness in a look that draws `refinements`.
 fn harness_with(refinements: Refinements) -> Driver<App> {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let preset = |theme| {
         std::sync::Arc::new(
             Shadcn::for_theme(theme, ShadcnStyle::Vega)
-                .with_refinements(refinements.clone())
-                .style(),
+                .refinements(refinements.clone())
+                .build(),
         )
     };
-    let style = eggshell_ui::contract::Themed {
+    let look = eggshell_ui::contract::Themed {
         light: preset(Theme::Light),
         dark: preset(Theme::Dark),
     };
@@ -110,7 +110,7 @@ fn harness_with(refinements: Refinements) -> Driver<App> {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(style))
+    .look(&eggshell_ui::SharedLook::new(look))
     .build();
     d.ctx().set_theme(Theme::Light);
     d.frames(4);
@@ -196,7 +196,7 @@ fn line_fill(d: &Driver<App>, path: &str) -> Option<Color32> {
 
 fn tokens() -> Tokens {
     Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-        .style()
+        .build()
         .tokens
         .clone()
 }

@@ -18,7 +18,7 @@ use taffy::Overflow;
 
 use crate::commands::{Declared, Visit};
 use crate::continuity::{self, Motion, NodeFrame, OverlayFrame, OverlayStage, RecordedPass};
-use crate::contract::{Selection, Style};
+use crate::contract::{Look, Selection};
 use crate::debug::{self, Debug, Phase, Timer};
 use crate::dnd::{self, Decls, Stakes};
 use crate::focus;
@@ -50,7 +50,7 @@ use crate::stack::{self, Drawn};
 use crate::text::{Interactive, TextAlign, TextStyle};
 use crate::transition::{self, LayoutAnimation};
 use crate::tw::{
-    BoxPaint, Grouping, Look, Mirror, Opacity, Paint, PointerEvents, Presence, Progress,
+    BoxPaint, Grouping, Mirror, NodeLook, Opacity, Paint, PointerEvents, Presence, Progress,
     RingPlacement, Sides, State, Variants, Visibility,
 };
 use crate::window;
@@ -1191,7 +1191,7 @@ impl<A> Walk<'_, A> {
         if variants.has_focus() || !self.scroller_takes_focus(index) {
             return Cow::Borrowed(variants);
         }
-        let ring = node.style.tokens.focus();
+        let ring = node.look.tokens.focus();
         Cow::Owned(
             variants
                 .clone()
@@ -1391,7 +1391,7 @@ impl<A> Walk<'_, A> {
             return;
         };
         let ctx = self.ui.ctx().clone();
-        let Some(leaf) = TextLeaf::of(&ctx, prim, (node.text(), &node.style.rich)) else {
+        let Some(leaf) = TextLeaf::of(&ctx, prim, (node.text(), &node.look.rich)) else {
             return;
         };
         let said = leaf.said().to_owned();
@@ -1494,7 +1494,7 @@ impl<A> Walk<'_, A> {
             _ => node.text().color,
         };
         let look = variants.resolve(
-            Look {
+            NodeLook {
                 paint: *node.paint(),
                 translate: Vec2::ZERO,
                 text: base_color,
@@ -1711,7 +1711,7 @@ impl<A> Walk<'_, A> {
                     data.insert_temp(scope, TextTag(text.clone()));
                     data.insert_temp(scope, PaddingTag(boxes.padding));
                     data.insert_temp(scope, DragsTag(inherited.drags));
-                    data.insert_temp(scope, StyleTag(node.style.clone()));
+                    data.insert_temp(scope, LookTag(node.look.clone()));
                     if let Some(response) = response {
                         data.insert_temp(scope, ResponseTag(response.clone()));
                     } else {
@@ -1813,7 +1813,7 @@ impl<A> Walk<'_, A> {
                 let shown = scroll::bar_opacity(
                     ui.ctx(),
                     id,
-                    plan.bars.style.reveal,
+                    plan.bars.look.reveal,
                     hovered || held || plan.moved,
                 );
                 let area = area.scroll_bar_visibility(plan.bars.egui_visibility(
@@ -1922,7 +1922,7 @@ impl<A> Walk<'_, A> {
         inherited: Inherited,
     ) -> Option<Elided> {
         let content = boxes.content;
-        if let Some(leaf) = TextLeaf::of(self.ui.ctx(), prim, (text, &node.style.rich)) {
+        if let Some(leaf) = TextLeaf::of(self.ui.ctx(), prim, (text, &node.look.rich)) {
             return self.paint_text(&leaf, index, node, boxes, inherited);
         }
         match prim {
@@ -1989,7 +1989,7 @@ impl<A> Walk<'_, A> {
         let marks = leaf.marks.as_deref();
         let runs = marks.map_or_else(Vec::new, |marks| spans::runs(&galley, marks));
         if let Some(marks) = marks {
-            let rich = &node.style.rich;
+            let rich = &node.look.rich;
             let painter = self.painter(inherited.clip, inherited.opacity);
             for tint in spans::code_tints(&runs, marks, rich, anchor) {
                 painter.rect_filled(tint, rich.code.radius, rich.code.fill);
@@ -2020,7 +2020,7 @@ impl<A> Walk<'_, A> {
                 (id, own),
                 (galley, anchor),
                 content,
-                (text, node.style.selection),
+                (text, node.look.selection),
                 (inherited, place),
             ))
         } else {
@@ -2039,7 +2039,7 @@ impl<A> Walk<'_, A> {
                 links,
                 (&drawn, &runs, anchor),
                 (&response, id, node_id),
-                (&node.style.rich.link_focus, text.spec.size),
+                (&node.look.rich.link_focus, text.spec.size),
                 inherited,
             ),
             _ => None,
@@ -2518,7 +2518,7 @@ impl<A> Placed<A> {
     ///         state.drawn = Some(placed.draw(&mut (), ui));
     ///     },
     ///     State {
-    ///         layout: LayoutState::new(&eggshell_ui::SharedStyle::new(eggshell_ui::theme::Shadcn::themed(eggshell_ui::theme::ShadcnStyle::Vega, eggshell_ui::theme::Palette::new()))),
+    ///         layout: LayoutState::new(&eggshell_ui::SharedLook::new(eggshell_ui::theme::Shadcn::themed(eggshell_ui::theme::ShadcnStyle::Vega, eggshell_ui::theme::Palette::new()))),
     ///         drawn: None,
     ///     },
     /// );
@@ -3053,7 +3053,7 @@ pub(crate) fn drags(ui: &Ui) -> Drags {
 }
 
 #[derive(Clone)]
-struct StyleTag(Arc<Style>);
+struct LookTag(Arc<Look>);
 
 /// The full text of the node's own text, which was drawn cut short.
 #[derive(Clone)]
@@ -3238,21 +3238,21 @@ pub trait NodeUi {
     fn node_id(&self) -> Option<egui::Id>;
 
     /// TODO(prose): the style the node is drawn with: its layout's, or that of
-    /// the [`styled`](crate::Builder::styled) scope the node was built in. On
+    /// the [`with_look`](crate::Builder::with_look) scope the node was built in. On
     /// any other `Ui`, the light style of the first enabled
     /// [`ShadcnStyle`](crate::theme::ShadcnStyle).
     ///
     /// ```
-    /// use eggshell_ui::{NodeUi as _, Style};
+    /// use eggshell_ui::{NodeUi as _, Look};
     ///
     /// let ctx = egui::Context::default();
     /// ctx.run_ui(Default::default(), |ui| {
-    ///     let derived = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
-    ///     assert_eq!(ui.node_style().text, derived.text);
+    ///     let derived = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    ///     assert_eq!(ui.node_look().text, derived.text);
     /// })
     /// .drop_without_applying_deltas();
     /// ```
-    fn node_style(&self) -> Arc<Style>;
+    fn node_look(&self) -> Arc<Look>;
 
     /// Whether the node, or a widget inside it, has keyboard focus. See
     /// [`Shell::focus_within`](crate::Shell::focus_within).
@@ -3279,10 +3279,10 @@ impl NodeUi for Ui {
             .map(|tag| tag.0)
     }
 
-    fn node_style(&self) -> Arc<Style> {
+    fn node_look(&self) -> Arc<Look> {
         let scope = self.unique_id();
-        self.data(|data| data.get_temp::<StyleTag>(scope))
-            .map_or_else(Style::shared_default, |tag| tag.0)
+        self.data(|data| data.get_temp::<LookTag>(scope))
+            .map_or_else(Look::shared_default, |tag| tag.0)
     }
 
     #[track_caller]

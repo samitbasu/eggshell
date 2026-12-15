@@ -160,7 +160,7 @@ const WIDTHS: [Option<f32>; 3] = [None, Some(150.0), Some(70.0)];
 /// What egui allocates for `add`, drawn in a `Ui` `width` wide with the
 /// node's font override, as the draw phase sets up its own.
 fn drawn(
-    Tweaked { ctx, style }: &Tweaked,
+    Tweaked { ctx, look }: &Tweaked,
     text: &TextStyle,
     width: Option<f32>,
     mut add: impl FnMut(&mut Ui) -> Response,
@@ -171,7 +171,7 @@ fn drawn(
             ui.style_mut().override_font_id = Some(text.spec.font_id(ui.ctx()));
             let room = Rect::from_min_size(pos2(0.0, 0.0), vec2(width.unwrap_or(5000.0), 5000.0));
             ui.scope_builder(UiBuilder::new().max_rect(room), |ui| {
-                style.map_input(
+                look.map_input(
                     ui.style_mut(),
                     eggshell_ui::contract::Size::DEFAULT,
                     eggshell_ui::WindowFocus::Focused,
@@ -185,42 +185,42 @@ fn drawn(
 }
 
 /// A context with a tweak applied and its fonts loaded, which sizes mean
-/// nothing without, and the style its widgets are estimated and drawn in.
+/// nothing without, and the look its widgets are estimated and drawn in.
 struct Tweaked {
     ctx: Context,
-    style: std::sync::Arc<eggshell_ui::Style>,
+    look: std::sync::Arc<eggshell_ui::Look>,
 }
 
-/// The tweak's context and style: the preset's, else Vega's light one. A field is drawn with the style's input section mapped onto
+/// The tweak's context and look: the preset's, else Vega's light one. A field is drawn with the look's input section mapped onto
 /// its `Ui`, as the library draws its text edits.
 fn context(tweak: &Tweak) -> Tweaked {
     let ctx = Context::default();
-    let preset = tweak.preset.map(|(theme, style)| {
+    let preset = tweak.preset.map(|(theme, shadcn)| {
         ctx.set_theme(theme);
-        let style = Shadcn::for_theme(theme, style).style();
-        ctx.style_mut_of(theme, |egui| style.egui_style(theme, egui));
-        for font in &style.fonts {
+        let look = Shadcn::for_theme(theme, shadcn).build();
+        ctx.style_mut_of(theme, |egui| look.egui_style(theme, egui));
+        for font in &look.fonts {
             ctx.add_font(font.clone());
         }
-        style
+        look
     });
     ctx.global_style_mut(tweak.apply);
     ctx.run_ui(egui::RawInput::default(), |_| {})
         .drop_without_applying_deltas();
-    let style = preset.unwrap_or_else(|| Shadcn::light(ShadcnStyle::Vega).style());
+    let look = preset.unwrap_or_else(|| Shadcn::light(ShadcnStyle::Vega).build());
     Tweaked {
         ctx,
-        style: std::sync::Arc::new(style),
+        look: std::sync::Arc::new(look),
     }
 }
 
 fn estimate(
-    Tweaked { ctx, style }: &Tweaked,
+    Tweaked { ctx, look }: &Tweaked,
     text: &TextStyle,
     width: Option<f32>,
     widget: &impl Stock,
 ) -> Vec2 {
-    widget.size(ctx, text, style, width.map(Width::new))
+    widget.size(ctx, text, look, width.map(Width::new))
 }
 
 type Add = Box<dyn Fn(&mut Ui, Option<f32>) -> Response>;

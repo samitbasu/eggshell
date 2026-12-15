@@ -5,31 +5,31 @@
 //! and all fill the same contract.
 
 use eggshell_ui::Tw;
-use eggshell_ui::contract::{Size, Style, TextScale, TextSize, TextStep, Variant};
+use eggshell_ui::contract::{Look, Size, TextScale, TextSize, TextStep, Variant};
 use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
 use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
 use egui::{Color32, Theme, vec2};
 
-fn style_of(theme: Theme, style: ShadcnStyle) -> Style {
-    Shadcn::for_theme(theme, style).style()
+fn look_of(theme: Theme, shadcn: ShadcnStyle) -> Look {
+    Shadcn::for_theme(theme, shadcn).build()
 }
 
-/// The classes `style`'s sheet gives a button of `variant` and `size`.
-fn button(style: &Style, variant: Variant, size: Size) -> Tw {
-    style.sheet.resolve(
+/// The classes `look`'s sheet gives a button of `variant` and `size`.
+fn button(look: &Look, variant: Variant, size: Size) -> Tw {
+    look.sheet.resolve(
         button::Part::Root,
         &[Key::Variant(variant), Key::Size(size)],
-        &style.tokens,
+        &look.tokens,
     )
 }
 
 /// A button's height and corner radius.
-fn box_of(style: &Style, size: Size) -> (Option<f32>, u8) {
-    let classes = button(style, Variant::DEFAULT, size);
+fn box_of(look: &Look, size: Size) -> (Option<f32>, u8) {
+    let classes = button(look, Variant::DEFAULT, size);
     (
         classes
-            .style_at(style.tokens.spacing)
+            .taffy_style_at(look.tokens.spacing)
             .size
             .height
             .into_option(),
@@ -38,13 +38,12 @@ fn box_of(style: &Style, size: Size) -> (Option<f32>, u8) {
 }
 
 /// The corner radius the sheet gives a default toggle of `size`.
-fn toggle_radius(style: &Style, size: Size) -> u8 {
-    style
-        .sheet
+fn toggle_radius(look: &Look, size: Size) -> u8 {
+    look.sheet
         .resolve(
             eggshell_ui::owned::toggle::Part::Root,
             &[Key::Variant(Variant::DEFAULT), Key::Size(size)],
-            &style.tokens,
+            &look.tokens,
         )
         .paint_classes()
         .radius
@@ -52,11 +51,11 @@ fn toggle_radius(style: &Style, size: Size) -> u8 {
 }
 
 /// The height, padding and radius the sheet gives a text field of `size`.
-fn field_of(style: &Style, size: Size) -> (f32, egui::Vec2, u8) {
-    let classes = style
+fn field_of(look: &Look, size: Size) -> (f32, egui::Vec2, u8) {
+    let classes = look
         .sheet
-        .resolve(input::Part::Root, &[Key::Size(size)], &style.tokens);
-    let layout = classes.style_at(style.tokens.spacing);
+        .resolve(input::Part::Root, &[Key::Size(size)], &look.tokens);
+    let layout = classes.taffy_style_at(look.tokens.spacing);
     (
         layout.size.height.into_raw().value(),
         vec2(
@@ -71,7 +70,7 @@ fn field_of(style: &Style, size: Size) -> (f32, egui::Vec2, u8) {
 fn vega_is_the_default_and_the_tokens_of_before() {
     assert_eq!(ShadcnStyle::Vega, ShadcnStyle::Vega);
     let t = Tokens::light(ShadcnStyle::Vega);
-    assert_eq!(t.style, ShadcnStyle::Vega);
+    assert_eq!(t.shadcn_style, ShadcnStyle::Vega);
     assert_eq!((t.radius.lg(), t.control_height()), (10.0, 36.0));
     assert_eq!(t.control_text, TextStep::Sm, "text-sm");
     assert_eq!(
@@ -101,23 +100,23 @@ fn lyra_values_are_style_lyra_css() {
         assert_eq!(t.ring_width, 1.0, "ring-1");
         assert_eq!((t.slider_track, t.slider_thumb), (1.0, 3.0), "h-1, size-3");
 
-        let style = style_of(theme, ShadcnStyle::Lyra);
+        let look = look_of(theme, ShadcnStyle::Lyra);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(32.0), 0),
             "h-8 rounded-none"
         );
-        assert_eq!(style.tokens.focus().width, 1.0);
-        assert_eq!(style.text.size, 12.0);
-        assert_eq!(style.tokens.checkbox_radius, 0);
-        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, 0);
+        assert_eq!(look.tokens.focus().width, 1.0);
+        assert_eq!(look.text.size, 12.0);
+        assert_eq!(look.tokens.checkbox_radius, 0);
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, 0);
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 0),
             "h-8 px-2.5 py-1 rounded-none"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
@@ -153,40 +152,40 @@ fn nova_values_are_style_nova_css() {
             "px-1.5 py-0.5, style-nova.css:1325"
         );
 
-        let style = style_of(theme, ShadcnStyle::Nova);
+        let look = look_of(theme, ShadcnStyle::Nova);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(32.0), 10),
             "h-8 rounded-lg"
         );
-        assert_eq!(style.tokens.focus().width, 3.0);
-        assert_eq!(style.text.size, 14.0);
-        assert_eq!(style.tokens.checkbox_radius, 4, "rounded-[4px]");
-        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.text.size, 14.0);
+        assert_eq!(look.tokens.checkbox_radius, 4, "rounded-[4px]");
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 10),
             "h-8 px-2.5 py-1 rounded-lg"
         );
         assert_eq!(
-            toggle_radius(&style, Size::DEFAULT),
+            toggle_radius(&look, Size::DEFAULT),
             10,
             "rounded-lg, style-nova.css:1343"
         );
         assert_eq!(
-            toggle_radius(&style, eggshell_ui::theme::size::SM),
+            toggle_radius(&look, eggshell_ui::theme::size::SM),
             8,
             "rounded-[min(var(--radius-md),12px)], style-nova.css:1363"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
             "Nova's outline has no shadow-xs"
         );
-        let page = eggshell_ui::TextStyle::new(style.tokens.text_role(), egui::Color32::BLACK);
-        let small = button(&style, Variant::DEFAULT, eggshell_ui::theme::size::SM)
+        let page = eggshell_ui::TextStyle::new(look.tokens.text_role(), egui::Color32::BLACK);
+        let small = button(&look, Variant::DEFAULT, eggshell_ui::theme::size::SM)
             .text_classes()
             .over(&page)
             .spec;
@@ -230,38 +229,38 @@ fn maia_values_are_style_maia_css() {
             "px-2 py-1, style-maia.css:1326"
         );
 
-        let style = style_of(theme, ShadcnStyle::Maia);
+        let look = look_of(theme, ShadcnStyle::Maia);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(36.0), 26),
             "h-9 rounded-4xl"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::SM),
+            box_of(&look, eggshell_ui::theme::size::SM),
             (Some(32.0), 26),
             "h-8, the base's rounded-4xl"
         );
-        assert_eq!(style.tokens.focus().width, 3.0);
-        assert_eq!(style.text.size, 14.0);
-        assert_eq!(style.tokens.checkbox_radius, 6, "rounded-[6px]");
-        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.text.size, 14.0);
+        assert_eq!(look.tokens.checkbox_radius, 6, "rounded-[6px]");
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (36.0, vec2(12.0, 4.0), 26),
             "h-9 px-3 py-1 rounded-4xl"
         );
         assert_eq!(
-            toggle_radius(&style, Size::DEFAULT),
+            toggle_radius(&look, Size::DEFAULT),
             26,
             "rounded-4xl, style-maia.css:1340"
         );
         assert_eq!(
-            toggle_radius(&style, eggshell_ui::theme::size::SM),
+            toggle_radius(&look, eggshell_ui::theme::size::SM),
             26,
             "rounded-4xl, style-maia.css:1340"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
@@ -300,37 +299,37 @@ fn mira_values_are_style_mira_css() {
             "px-1.5 py-0.5, style-mira.css:1327"
         );
 
-        let style = style_of(theme, ShadcnStyle::Mira);
+        let look = look_of(theme, ShadcnStyle::Mira);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(28.0), 8),
             "h-7 rounded-md"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::SM),
+            box_of(&look, eggshell_ui::theme::size::SM),
             (Some(24.0), 8),
             "h-6, the base's rounded-md"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::XS),
+            box_of(&look, eggshell_ui::theme::size::XS),
             (Some(20.0), 6),
             "h-5 rounded-sm, style-mira.css:178"
         );
-        assert_eq!(style.tokens.focus().width, 2.0);
-        assert_eq!(style.text.size, 12.0);
-        assert_eq!(style.tokens.checkbox_radius, 4, "rounded-[4px]");
+        assert_eq!(look.tokens.focus().width, 2.0);
+        assert_eq!(look.text.size, 12.0);
+        assert_eq!(look.tokens.checkbox_radius, 4, "rounded-[4px]");
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (28.0, vec2(8.0, 2.0), 8),
             "h-7 px-2 py-0.5 rounded-md"
         );
         assert_eq!(
-            toggle_radius(&style, Size::DEFAULT),
+            toggle_radius(&look, Size::DEFAULT),
             8,
             "rounded-md, style-mira.css:1341"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
@@ -373,33 +372,33 @@ fn luma_values_are_style_luma_css() {
             "px-3 py-1, style-luma.css:430"
         );
 
-        let style = style_of(theme, ShadcnStyle::Luma);
+        let look = look_of(theme, ShadcnStyle::Luma);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(36.0), 26),
             "h-9 rounded-4xl"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::SM),
+            box_of(&look, eggshell_ui::theme::size::SM),
             (Some(32.0), 26),
             "h-8, the base's rounded-4xl"
         );
-        assert_eq!(style.tokens.focus().width, 3.0);
-        assert_eq!(style.text.size, 14.0);
-        assert_eq!(style.tokens.checkbox_radius, 5, "rounded-[5px]");
-        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.text.size, 14.0);
+        assert_eq!(look.tokens.checkbox_radius, 5, "rounded-[5px]");
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (36.0, vec2(12.0, 4.0), 22),
             "h-9 px-3 py-1 rounded-3xl, style-luma.css:154"
         );
         assert_eq!(
-            toggle_radius(&style, Size::DEFAULT),
+            toggle_radius(&look, Size::DEFAULT),
             22,
             "rounded-3xl, style-luma.css:1323"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
@@ -456,42 +455,42 @@ fn sera_values_are_style_sera_css() {
             "peer-data-[slot=checkbox]:font-normal, style-sera.css:781"
         );
 
-        let style = style_of(theme, ShadcnStyle::Sera);
+        let look = look_of(theme, ShadcnStyle::Sera);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(40.0), 0),
             "h-10 rounded-none"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::SM),
+            box_of(&look, eggshell_ui::theme::size::SM),
             (Some(36.0), 0),
             "h-9, style-sera.css:178"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::XS),
+            box_of(&look, eggshell_ui::theme::size::XS),
             (Some(28.0), 0),
             "h-7, style-sera.css:174"
         );
-        assert_eq!(style.tokens.focus().width, 2.0);
-        assert_eq!(style.text.size, 12.0);
-        assert_eq!(style.tokens.checkbox_radius, 0, "rounded-none");
+        assert_eq!(look.tokens.focus().width, 2.0);
+        assert_eq!(look.text.size, 12.0);
+        assert_eq!(look.tokens.checkbox_radius, 0, "rounded-none");
         assert_eq!(
-            style.checkbox.text.as_ref().map(|text| text.size),
+            look.checkbox.text.as_ref().map(|text| text.size),
             Some(14.0),
             "peer-data-[slot=checkbox]:text-sm, style-sera.css:781"
         );
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (40.0, vec2(0.0, 4.0), 0),
             "h-10 px-0 py-1 rounded-none, style-sera.css:669"
         );
         assert_eq!(
-            toggle_radius(&style, Size::DEFAULT),
+            toggle_radius(&look, Size::DEFAULT),
             0,
             "rounded-none, style-sera.css:1330"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
@@ -532,38 +531,38 @@ fn rhea_values_are_style_rhea_css() {
             "px-1.5 py-0.5, style-rhea.css:430"
         );
 
-        let style = style_of(theme, ShadcnStyle::Rhea);
+        let look = look_of(theme, ShadcnStyle::Rhea);
         assert_eq!(
-            box_of(&style, Size::DEFAULT),
+            box_of(&look, Size::DEFAULT),
             (Some(32.0), 18),
             "h-8 rounded-2xl"
         );
         assert_eq!(
-            box_of(&style, eggshell_ui::theme::size::SM),
+            box_of(&look, eggshell_ui::theme::size::SM),
             (Some(28.0), 18),
             "h-7, the base's rounded-2xl"
         );
-        assert_eq!(style.tokens.focus().width, 3.0);
-        assert_eq!(style.text.size, 14.0);
-        assert_eq!(style.tokens.checkbox_radius, 5, "rounded-[5px]");
-        assert_eq!(style.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.text.size, 14.0);
+        assert_eq!(look.tokens.checkbox_radius, 5, "rounded-[5px]");
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
-            field_of(&style, Size::DEFAULT),
+            field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 18),
             "h-8 px-2.5 py-1 rounded-2xl"
         );
         assert_eq!(
-            toggle_radius(&style, Size::DEFAULT),
+            toggle_radius(&look, Size::DEFAULT),
             18,
             "rounded-2xl, style-rhea.css:1323"
         );
         assert_eq!(
-            toggle_radius(&style, eggshell_ui::theme::size::SM),
+            toggle_radius(&look, eggshell_ui::theme::size::SM),
             18,
             "rounded-2xl, style-rhea.css:1323"
         );
         assert!(
-            button(&style, variant::OUTLINE, Size::DEFAULT)
+            button(&look, variant::OUTLINE, Size::DEFAULT)
                 .paint_classes()
                 .shadow
                 .is_none(),
@@ -577,7 +576,7 @@ fn both_styles_tint_the_destructive_button() {
     let t = Tokens::light(ShadcnStyle::Vega);
     for &style in ShadcnStyle::ALL {
         let classes = button(
-            &style_of(Theme::Light, style),
+            &look_of(Theme::Light, style),
             variant::DESTRUCTIVE,
             Size::DEFAULT,
         );
@@ -591,12 +590,12 @@ fn both_styles_tint_the_destructive_button() {
 
 #[test]
 fn every_style_names_the_same_variants_and_sizes() {
-    let keys = |style: &Style| -> Vec<Key> { style.sheet.keys::<button::Part>().collect() };
-    let vega = style_of(Theme::Light, ShadcnStyle::Vega);
+    let keys = |look: &Look| -> Vec<Key> { look.sheet.keys::<button::Part>().collect() };
+    let vega = look_of(Theme::Light, ShadcnStyle::Vega);
     for &style in ShadcnStyle::ALL {
         assert_eq!(
             keys(&vega),
-            keys(&style_of(Theme::Light, style)),
+            keys(&look_of(Theme::Light, style)),
             "{style:?}"
         );
     }
@@ -611,8 +610,8 @@ fn every_style_names_the_same_variants_and_sizes() {
 fn style_light_dark_and_theme_colour_vary_independently() {
     for &style in ShadcnStyle::ALL {
         let sizes = |theme, color| {
-            let preset = Shadcn::for_theme(theme, style).with_palette(Palette::new().theme(color));
-            let s = preset.style();
+            let preset = Shadcn::for_theme(theme, style).palette(Palette::new().theme_color(color));
+            let s = preset.build();
             (
                 box_of(&s, Size::DEFAULT),
                 field_of(&s, Size::DEFAULT).0,
@@ -648,15 +647,15 @@ fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
         let neutral = Shadcn::for_theme(theme, ShadcnStyle::Vega);
         for color in ThemeColor::ALL {
             let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
-                .with_palette(Palette::new().theme(color));
+                .palette(Palette::new().theme_color(color));
             assert_eq!(
                 preset.tokens.ring, neutral.tokens.ring,
                 "{theme:?} {color:?}: the registry's coloured themes leave `ring` to the base colour"
             );
-            let ring = preset.style().tokens.focus().color;
+            let ring = preset.build().tokens.focus().color;
             assert_eq!(
                 ring,
-                neutral.style().tokens.focus().color,
+                neutral.build().tokens.focus().color,
                 "{theme:?} {color:?}"
             );
         }
@@ -670,7 +669,7 @@ fn a_disabled_sliders_track_is_its_generated_track_faded() {
     let disabled = [Key::Aria(eggshell_ui::Aria::Disabled)];
     for theme in [Theme::Light, Theme::Dark] {
         for &style in ShadcnStyle::ALL {
-            let s = style_of(theme, style);
+            let s = look_of(theme, style);
             let track = |keys: &[Key]| {
                 s.sheet
                     .resolve(slider::Part::Track, keys, &s.tokens)
@@ -695,12 +694,12 @@ fn a_disabled_sliders_track_is_its_generated_track_faded() {
 }
 
 #[test]
-fn each_themed_half_is_the_preset_s_style_with_its_fonts() {
+fn each_themed_half_is_the_preset_s_look_with_its_fonts() {
     for &style in ShadcnStyle::ALL {
         let pair = Shadcn::themed(style, Palette::new());
         for (theme, half) in [(Theme::Light, &pair.light), (Theme::Dark, &pair.dark)] {
-            let preset = Shadcn::for_theme(theme, style).with_palette(Palette::new());
-            let core = preset.style();
+            let preset = Shadcn::for_theme(theme, style).palette(Palette::new());
+            let core = preset.build();
             let at = format!("{theme:?} {style:?}");
             assert_eq!(half.tokens, core.tokens, "{at}");
             assert_eq!(half.text, core.text, "{at}");
@@ -725,7 +724,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
     for &shadcn in ShadcnStyle::ALL {
         let mut preset = Shadcn::light(shadcn);
         preset.tokens.text = distinct;
-        let style = preset.style();
+        let look = preset.build();
         let want = preset.tokens.control_text_size().size;
         let page = eggshell_ui::TextStyle::new(
             eggshell_ui::TextSpec {
@@ -734,12 +733,10 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
             },
             egui::Color32::BLACK,
         );
-        let input = style.sheet.resolve(
-            input::Part::Root,
-            &[Key::Size(Size::DEFAULT)],
-            &style.tokens,
-        );
-        let button = button(&style, Variant::DEFAULT, Size::DEFAULT);
+        let input =
+            look.sheet
+                .resolve(input::Part::Root, &[Key::Size(Size::DEFAULT)], &look.tokens);
+        let button = button(&look, Variant::DEFAULT, Size::DEFAULT);
         // Sera's field is `md:text-sm` (`style-sera.css` 669) beside its
         // `text-xs` buttons.
         let field = if shadcn == ShadcnStyle::Sera {

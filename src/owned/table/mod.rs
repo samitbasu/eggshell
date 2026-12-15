@@ -14,7 +14,7 @@ mod layout;
 mod sheet;
 
 use crate::builder::Slot;
-use crate::contract::{GroupEnd, TableStyle};
+use crate::contract::{GroupEnd, TableLook};
 use crate::members::VirtualGroup;
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped_whole;
@@ -613,7 +613,7 @@ enum Last {
     No,
 }
 
-/// Whether a body row is one of the second, fourth, … that the style's
+/// Whether a body row is one of the second, fourth, … that the look's
 /// stripe fills.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stripe {
@@ -648,7 +648,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
             selection,
         } = self;
         let attrs: Rc<[SheetKey]> = attrs.into();
-        let table = b.style().table.clone();
+        let table = b.look().table.clone();
         let tracks: Vec<Track> = columns.iter().map(|column| column.track).collect();
         let columns: Rc<[Column]> = columns.into();
         let column_count = columns.len();
@@ -746,7 +746,7 @@ struct Picking<A, K> {
 /// rows after them.
 pub struct Rows<'r, 'f, A, K> {
     b: Builder<'r, 'f, A>,
-    table: TableStyle,
+    table: TableLook,
     columns: Rc<[Column]>,
     stripes: Stripes,
     attrs: Rc<[SheetKey]>,
@@ -874,14 +874,13 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
         // is not.
         let (band_part, keys) = self.band_part(part, row_state(stripe, Last::No, picking.as_ref()));
         let band_text = self.b.resolved_part(band_part, &keys);
-        let (columns, attrs, style) =
-            (self.columns.clone(), self.attrs.clone(), self.table.clone());
+        let (columns, attrs, look) = (self.columns.clone(), self.attrs.clone(), self.table.clone());
         self.b.inheriting(&band_text, |b| {
             let mut row = Cells {
                 b: b.reborrow(),
                 columns,
                 attrs,
-                style,
+                look,
                 band: slot.id,
                 label,
                 line,
@@ -990,7 +989,7 @@ pub struct Cells<'r, 'f, A> {
     b: Builder<'r, 'f, A>,
     columns: Rc<[Column]>,
     attrs: Rc<[SheetKey]>,
-    style: TableStyle,
+    look: TableLook,
     band: Id,
     label: String,
     line: i16,
@@ -1046,9 +1045,9 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
     fn group_cell(&mut self, title: String) {
         self.count = self.columns.len();
         // The text role laid here carries the inherited weight, so the group's is set after it.
-        let classes = crate::owned::text_sized(&self.b, self.style.group_text_size)
+        let classes = crate::owned::text_sized(&self.b, self.look.group_text_size)
             .col_span_full()
-            .font_weight(self.style.group_weight);
+            .font_weight(self.look.group_weight);
         let span = Span::Row(self.columns.len());
         self.place(classes, (0, span), Named::ByText, |b| {
             b.keyed_text(CELL_TEXT, tw(), title);

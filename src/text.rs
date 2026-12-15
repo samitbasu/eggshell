@@ -13,18 +13,18 @@ pub struct TextSpec {
     pub line_height: f32,
     /// The registered font family, drawn at [`Weight::Normal`].
     pub family: FontFamily,
-    /// The weight, drawn by the face the [`Style`](crate::Style)'s
+    /// The weight, drawn by the face the [`Look`](crate::Look)'s
     /// [`Faces`] name for it.
     pub weight: Weight,
 }
 
 impl TextSpec {
     /// The egui font for this role in `ctx`: the family of the face the
-    /// installed [`Style`](crate::Style)'s [`Faces`] give its weight.
+    /// installed [`Look`](crate::Look)'s [`Faces`] give its weight.
     ///
     /// A weight with no registered face is drawn by the nearest lighter one
     /// that has a face, never by a synthesised or heavier one. A weight the
-    /// style declares no face for at all is reported as
+    /// look declares no face for at all is reported as
     /// [`Problem::MissingFace`](crate::Problem::MissingFace).
     pub fn font_id(&self, ctx: &Context) -> FontId {
         FontId::new(self.size, self.face(ctx))
@@ -194,7 +194,7 @@ impl Faces {
     }
 
     /// Every weight in egui's regular face, which every font has: the faces
-    /// of a style whose tokens carry no font of their own.
+    /// of a look whose tokens carry no font of their own.
     pub(crate) fn egui_regular() -> Self {
         Weight::ALL
             .into_iter()
@@ -245,7 +245,7 @@ fn report_missing(ctx: &Context, family: &FontFamily, weight: Weight) {
         Some(Id::NULL.with(("missing-face", family, weight))),
         || {
             format!(
-                "no {weight:?} ({}) face of {family:?} is declared in the style's `faces`; \
+                "no {weight:?} ({}) face of {family:?} is declared in the look's `faces`; \
                  drawing the nearest lighter weight that has one",
                 weight.number()
             )
@@ -545,9 +545,9 @@ impl TextStyle {
         }
     }
 
-    /// `style`'s text in egui's text colour.
-    pub(crate) fn of_style(ctx: &egui::Context, style: &crate::Style) -> Self {
-        Self::new(style.text.clone(), ctx.global_style().visuals.text_color())
+    /// `look`'s text in egui's text colour.
+    pub(crate) fn of_look(ctx: &egui::Context, look: &crate::Look) -> Self {
+        Self::new(look.text.clone(), ctx.global_style().visuals.text_color())
     }
 
     /// The style egui itself would give body text: [`egui::TextStyle::Body`]'s
@@ -555,7 +555,7 @@ impl TextStyle {
     /// the line height.
     ///
     /// This is the default base of a [`LayoutState`](crate::LayoutState)
-    /// build in a context with no [`Style`](crate::Style) installed. It reads the context's current style, so a theme change is
+    /// build in a context with no [`Look`](crate::Look) installed. It reads the context's current style, so a theme change is
     /// reflected on the next call. Fonts must be available: run at least one
     /// egui pass on `ctx` first.
     pub fn from_egui(ctx: &egui::Context) -> Self {
@@ -710,7 +710,7 @@ mod weight_tests {
     }
 
     /// A context with egui's default fonts, plus `medium` registered as a
-    /// named family, and a style that declares it for Proportional.
+    /// named family, and a look that declares it for Proportional.
     fn context() -> Context {
         let ctx = Context::default();
         let mut fonts = egui::FontDefinitions::default();
@@ -806,9 +806,9 @@ pub(crate) mod tests {
         )
     }
 
-    /// The style a test node is built with: egui's default, derived.
-    pub(crate) fn style() -> std::sync::Arc<crate::Style> {
-        std::sync::Arc::new(crate::theme::Shadcn::light(crate::theme::ShadcnStyle::Vega).style())
+    /// The look a test node is built with: egui's default, derived.
+    pub(crate) fn look() -> std::sync::Arc<crate::Look> {
+        std::sync::Arc::new(crate::theme::Shadcn::light(crate::theme::ShadcnStyle::Vega).build())
     }
 
     #[test]

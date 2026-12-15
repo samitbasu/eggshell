@@ -391,11 +391,11 @@ fn rig_harness() -> Harness<'static, Rig> {
         eggshell_ui::theme::ShadcnStyle::Vega,
     );
     let base = TextStyle::new(tokens.text_role(), tokens.foreground);
-    let style = eggshell_ui::SharedStyle::new(crate::support::shadcn());
+    let look = eggshell_ui::SharedLook::new(crate::support::shadcn());
     let rig = Rig {
         app: App::default(),
-        layout: LayoutState::new(&style).with_base_text(base.clone()),
-        bar: Bar::new(base, &style),
+        layout: LayoutState::new(&look).with_base_text(base.clone()),
+        bar: Bar::new(base, &look),
         seen: Seen::default(),
         focus_after_bar: Vec::new(),
     };
@@ -413,7 +413,7 @@ fn rig_harness() -> Harness<'static, Rig> {
                     seen,
                     focus_after_bar,
                 } = rig;
-                let background = layout.shell(ui.ctx()).style().tokens.background;
+                let background = layout.shell(ui.ctx()).look().tokens.background;
                 ui.painter()
                     .rect_filled(ui.ctx().content_rect(), 0.0, background);
                 bar.show(ui);

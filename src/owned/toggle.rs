@@ -147,14 +147,14 @@ impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
         self
     }
 
-    /// Draws the toggle as the off and on looks of the style's toggle variant
+    /// Draws the toggle as the off and on looks of the look's toggle variant
     /// `variant`.
     pub fn variant(mut self, variant: Variant) -> Self {
         self.button = self.button.variant(variant);
         self
     }
 
-    /// Draws the toggle at the style's size `size`.
+    /// Draws the toggle at the look's size `size`.
     pub fn size(mut self, size: Size) -> Self {
         self.button = self.button.size(size);
         self

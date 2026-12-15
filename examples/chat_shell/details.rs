@@ -197,7 +197,7 @@ pub fn details<'f>(s: &mut S<'_, 'f>, app: &'f App) {
 }
 
 /// The details pane's box, which its caller keys.
-pub fn details_style(k: &Theme, app: &App) -> Tw {
+pub fn details_classes(k: &Theme, app: &App) -> Tw {
     tw().flex()
         .flex_col()
         .w_px(app.width(Pane::Details).into())

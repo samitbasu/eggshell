@@ -1,4 +1,4 @@
-//! A style's sheet (#443): the classes it gives a widget's parts, which
+//! A look's sheet (#443): the classes it gives a widget's parts, which
 //! layer's win, and where the rules of the containers above come in.
 
 use eggshell_ui::contract::Variant;
@@ -56,9 +56,8 @@ fn chevron() -> Icon {
     Icon::new(icons::CHEVRON_DOWN)
 }
 
-fn chip_rules(style: &mut eggshell_ui::Style) {
-    style
-        .sheet
+fn chip_rules(look: &mut eggshell_ui::Look) {
+    look.sheet
         .rule(Chip::Root, |t| t.w_px(100.0).h_px(30.0))
         .rule_when(Chip::Root, When::always().variant(WIDE), |t| t.w_px(160.0))
         .rule_when(Chip::Root, When::always().aria(Aria::Invalid), |t| {
@@ -68,7 +67,7 @@ fn chip_rules(style: &mut eggshell_ui::Style) {
 }
 
 fn parts(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(chip_rules, |b| {
+    b.with_look(chip_rules, |b| {
         let plain = b.part(Chip::Root, &[], tw());
         b.div_id("plain", plain, |_| {});
         let wide = b.part(Chip::Root, &[Key::Variant(WIDE)], tw());
@@ -99,7 +98,7 @@ fn the_call_site_wins_over_the_sheet_property_by_property() {
 }
 
 fn icons_in_containers(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(chip_rules, |b| {
+    b.with_look(chip_rules, |b| {
         let alone = b.part(Chip::Icon, &[], tw());
         b.icon("alone", alone, chevron());
         b.div_id(
@@ -132,7 +131,7 @@ fn the_rules_of_a_container_go_over_the_sheet_and_under_the_call_site() {
 }
 
 fn slots(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(chip_rules, |b| {
+    b.with_look(chip_rules, |b| {
         b.div_id(
             "container",
             tw().children(Match::slot("chip-icon"), |t| t.size_px(9.0)),
@@ -153,11 +152,10 @@ fn a_part_declares_its_slot_for_the_rules_that_match_one() {
 }
 
 fn layers(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style.sheet.as_app().rule(Chip::Root, |t| t.w_px(80.0));
-            style
-                .sheet
+    b.with_look(
+        |look| {
+            look.sheet.as_app().rule(Chip::Root, |t| t.w_px(80.0));
+            look.sheet
                 .as_base()
                 .rule(Chip::Root, |t| t.w_px(100.0).h_px(30.0));
         },
@@ -175,12 +173,11 @@ fn a_later_layer_wins_whatever_order_its_rules_were_written_in() {
 }
 
 fn replaced(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style.sheet.as_base();
-            chip_rules(style);
-            style
-                .sheet
+    b.with_look(
+        |look| {
+            look.sheet.as_base();
+            chip_rules(look);
+            look.sheet
                 .as_app()
                 .replace_when(Chip::Root, When::always().variant(WIDE), |t| t.h_px(44.0));
         },
@@ -207,7 +204,7 @@ fn replace_discards_the_rules_below_it_where_it_holds() {
 }
 
 fn unnamed(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(chip_rules, |b| {
+    b.with_look(chip_rules, |b| {
         let odd = b.part(Chip::Root, &[Key::Variant(Variant("missing"))], tw());
         b.div_id("odd", odd, |_| {});
     });
@@ -216,15 +213,14 @@ fn unnamed(b: &mut Builder<'_, '_, ()>, _: &()) {
 #[test]
 fn a_variant_the_sheet_leaves_out_is_reported_and_drawn_without_it() {
     let mut d = driver(unnamed);
-    d.expect_reported(Problem::MissingStyleEntry);
+    d.expect_reported(Problem::MissingLookEntry);
     assert_eq!(size_of(&d, "\"odd\""), (100.0, 30.0));
 }
 
 fn negated(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style
-                .sheet
+    b.with_look(
+        |look| {
+            look.sheet
                 .rule_when(Chip::Root, When::always().not_aria(Aria::HasPopup), |t| {
                     t.w_px(70.0).h_px(20.0)
                 });
@@ -253,7 +249,7 @@ fn a_preset_hands_out_the_sheet_of_each_theme_at_the_base_layer() {
     assert_eq!(themed.dark.sheet.layer(), eggshell_ui::sheet::Layer::Base);
     assert_eq!(
         eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega)
-            .style()
+            .build()
             .sheet
             .layer(),
         eggshell_ui::sheet::Layer::Base
@@ -261,17 +257,16 @@ fn a_preset_hands_out_the_sheet_of_each_theme_at_the_base_layer() {
 }
 
 fn by_token(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style
-                .sheet
+    b.with_look(
+        |look| {
+            look.sheet
                 .rule(Chip::Root, |t| t.w_px(k::control_height).h_px(10.0));
         },
         |b| {
             let before = b.part(Chip::Root, &[], tw());
             b.div_id("before", before, |_| {});
-            b.styled(
-                |style| style.tokens.control_units = 77.0 / style.tokens.spacing.points(1.0),
+            b.with_look(
+                |look| look.tokens.control_units = 77.0 / look.tokens.spacing.points(1.0),
                 |b| {
                     let scoped = b.part(Chip::Root, &[], tw());
                     b.div_id("scoped", scoped, |_| {});
@@ -284,7 +279,7 @@ fn by_token(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 #[test]
-fn a_rule_body_is_given_the_tokens_of_the_style_it_is_resolved_in() {
+fn a_rule_body_is_given_the_tokens_of_the_look_it_is_resolved_in() {
     let d = driver(by_token);
     let standard = size_of(&d, "\"before\"");
     assert_ne!(standard.0, 77.0, "precondition");
@@ -312,9 +307,9 @@ static COUNTED_RUNS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicU
 /// An app rule whose closure body counts its runs: it runs only when a build
 /// resolves the part again.
 #[allow(deprecated, reason = "a closure body is what counts the runs")]
-fn counting_style() -> eggshell_ui::SharedStyle {
-    eggshell_ui::SharedStyle::new(support::shadcn_with(|style| {
-        style.sheet.as_app().rule_fn(Chip::Root, |t, _| {
+fn counting_look() -> eggshell_ui::SharedLook {
+    eggshell_ui::SharedLook::new(support::shadcn_with(|look| {
+        look.sheet.as_app().rule_fn(Chip::Root, |t, _| {
             COUNTED_RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             t.h_px(30.0)
         });
@@ -322,9 +317,9 @@ fn counting_style() -> eggshell_ui::SharedStyle {
 }
 
 fn scoped_data(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style.sheet.rule(Chip::Root, |t| t.w_px(80.0));
+    b.with_look(
+        |look| {
+            look.sheet.rule(Chip::Root, |t| t.w_px(80.0));
         },
         |b| {
             let root = b.part(Chip::Root, &[], tw());
@@ -335,9 +330,9 @@ fn scoped_data(b: &mut Builder<'_, '_, ()>, _: &()) {
 
 #[allow(deprecated, reason = "the closure form is what data is compared with")]
 fn scoped_closure(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.styled(
-        |style| {
-            style.sheet.rule_fn(Chip::Root, |t, _| t.w_px(80.0));
+    b.with_look(
+        |look| {
+            look.sheet.rule_fn(Chip::Root, |t, _| t.w_px(80.0));
         },
         |b| {
             let root = b.part(Chip::Root, &[], tw());
@@ -350,7 +345,7 @@ fn scoped_closure(b: &mut Builder<'_, '_, ()>, _: &()) {
 /// its root.
 fn runs_over_frames(view: fn(&mut Builder<'_, '_, ()>, &())) -> (usize, usize, (f32, f32)) {
     let mut d = support::driver(vec2(300.0, 200.0), base_text(), (), view)
-        .style(&counting_style())
+        .look(&counting_look())
         .build();
     d.frames(2);
     let before = COUNTED_RUNS.load(std::sync::atomic::Ordering::Relaxed);

@@ -189,7 +189,7 @@ fn tab_to(d: &mut Driver<App>, path: &str) {
 
 /// The rows, among `0..count` of `list`, drawn in the item's highlight colours.
 fn highlighted(d: &Driver<App>, list: &str, count: usize) -> Vec<usize> {
-    let hover = d.shell().style().tokens.accent;
+    let hover = d.shell().look().tokens.accent;
     (0..count)
         .filter(|&index| support::fill_of(d, &row(list, index)) == Some(hover))
         .collect()
@@ -414,7 +414,7 @@ mod tall {
         d.press(Key::End).frames(4);
         assert!(visible(&d, 49), "End shows the last option");
         assert!(!visible(&d, 0));
-        let hover = d.shell().style().tokens.accent;
+        let hover = d.shell().look().tokens.accent;
         assert_eq!(
             support::fill_of(&d, &tall_row(49)),
             Some(hover),
@@ -739,7 +739,7 @@ mod beside_another_frame {
     const STEP: Duration = Duration::from_millis(250);
 
     fn harness() -> Driver<App> {
-        let mut bar = LayoutState::new(&eggshell_ui::SharedStyle::new(support::shadcn()))
+        let mut bar = LayoutState::new(&eggshell_ui::SharedLook::new(support::shadcn()))
             .with_base_text(base_text());
         let mut d = Driver::whole_frame(App::default(), move |ui, app, page| {
             let area = ui.max_rect();
@@ -755,7 +755,7 @@ mod beside_another_frame {
         })
         .size(SCREEN)
         .base_text(base_text())
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn()))
+        .look(&eggshell_ui::SharedLook::new(support::shadcn()))
         .step(STEP)
         .after(After::Frames(0))
         .settle_within(STEP * 4)
@@ -784,7 +784,7 @@ mod beside_another_frame {
 }
 
 #[test]
-fn the_list_pops_in_with_the_styles_menu_motion_and_leaves_the_same_way() {
+fn the_list_pops_in_with_the_looks_menu_motion_and_leaves_the_same_way() {
     use eggshell_ui::testing::{Motion, record};
 
     let step = Duration::from_millis(20);
@@ -798,7 +798,7 @@ fn the_list_pops_in_with_the_styles_menu_motion_and_leaves_the_same_way() {
         .build();
     d.frames(4);
     record(d.ctx());
-    let motion = d.shell().style().motion.menu;
+    let motion = d.shell().look().motion.menu;
     assert!(
         !motion.enter.is_zero(),
         "precondition: the shadcn preset moves menus"

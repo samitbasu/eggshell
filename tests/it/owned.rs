@@ -2,7 +2,7 @@
 //! kittest pointer and key events, the draw walk and the accessibility check
 //! the support harness switches on.
 
-use eggshell_ui::Style;
+use eggshell_ui::Look;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
@@ -87,8 +87,8 @@ fn harness(theme: Theme) -> Driver<App> {
     d
 }
 
-fn style(theme: Theme) -> Style {
-    Shadcn::for_theme(theme, ShadcnStyle::Vega).style()
+fn vega(theme: Theme) -> Look {
+    Shadcn::for_theme(theme, ShadcnStyle::Vega).build()
 }
 
 fn move_away(d: &mut Driver<App>) {
@@ -149,10 +149,10 @@ fn every_variant_and_state_draws_shadcns_classes() {
 #[test]
 fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
     let primary = [Keyed::Variant(variant::PRIMARY), Keyed::Size(Size::DEFAULT)];
-    let light_style = style(Theme::Light);
-    let light = light_style
+    let light_look = vega(Theme::Light);
+    let light = light_look
         .sheet
-        .resolve(button::Part::Root, &primary, &light_style.tokens);
+        .resolve(button::Part::Root, &primary, &light_look.tokens);
     assert_eq!(
         light.paint_classes().background,
         Some(Color32::from_rgb(0x17, 0x17, 0x17))
@@ -182,16 +182,16 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
         );
     }
     let outline = [Keyed::Variant(variant::OUTLINE), Keyed::Size(Size::DEFAULT)];
-    let dark_style = style(Theme::Dark);
-    let dark = dark_style
+    let dark_look = vega(Theme::Dark);
+    let dark = dark_look
         .sheet
-        .resolve(button::Part::Root, &outline, &dark_style.tokens);
+        .resolve(button::Part::Root, &outline, &dark_look.tokens);
     assert_eq!(
         dark.paint_classes().background,
         Some(Tokens::dark(ShadcnStyle::Vega).input.gamma_multiply(0.3)),
         "dark:bg-input/30"
     );
-    assert_eq!(style(Theme::Light).tokens.checkbox_radius, 4);
+    assert_eq!(vega(Theme::Light).tokens.checkbox_radius, 4);
 }
 
 #[test]
@@ -533,15 +533,15 @@ fn accessibility_roles_labels_and_state() {
 
 #[test]
 fn an_app_rule_changes_the_drawing() {
-    let mut style = style(Theme::Light);
+    let mut look = vega(Theme::Light);
     let red = Color32::from_rgb(200, 30, 30);
-    style.sheet.as_app().rule_when(
+    look.sheet.as_app().rule_when(
         button::Part::Root,
         When::always().variant(variant::PRIMARY),
         move |t| t.bg(red).rounded_px(0.0).h_px(40.0),
     );
     let mut d = harness(Theme::Light);
-    d.set_style(Themed::both(Arc::new(style)));
+    d.set_look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(look))));
     d.frames(12);
     let rect = d.rect(Target::suffix(&path(variant::PRIMARY, Enablement::Enabled)));
     let shape = box_at(&d, rect);
@@ -683,15 +683,14 @@ fn a_button_that_opens_a_popup_stays_put_when_pressed() {
 
 #[test]
 fn an_app_rule_can_take_the_press_shift_away() {
-    let mut style = style(Theme::Light);
-    style
-        .sheet
+    let mut look = vega(Theme::Light);
+    look.sheet
         .as_app()
         .rule_when(button::Part::Root, When::always(), |t| {
             t.active(|p| p.translate_y(0.0))
         });
     let mut d = harness(Theme::Light);
-    d.set_style(Themed::both(Arc::new(style)));
+    d.set_look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(look))));
     d.frames(4);
     let rect = d.rect(Target::suffix(&path(variant::PRIMARY, Enablement::Enabled)));
     press_at(&mut d, rect.center());

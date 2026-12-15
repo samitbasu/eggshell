@@ -29,7 +29,7 @@ use view::view;
 
 fn main() -> eframe::Result {
     let mut app = App::default();
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout_state = LayoutState::new(&shared);
     common::launch("chat_shell", Some(egui::vec2(1280.0, 800.0)), move |ui| {
         common::toggle_debug(ui.ctx());

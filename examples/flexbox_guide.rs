@@ -199,9 +199,9 @@ fn fixed_link() -> Tw {
     link().w_px(100.0).flex_none().text_center()
 }
 
-fn links<A>(b: &mut B<'_, '_, A>, style: impl Fn(usize) -> Tw) {
+fn links<A>(b: &mut B<'_, '_, A>, classes: impl Fn(usize) -> Tw) {
     for (index, label) in LINKS.into_iter().enumerate() {
-        b.div(style(index), |b| b.text(tw(), label));
+        b.div(classes(index), |b| b.text(tw(), label));
     }
 }
 

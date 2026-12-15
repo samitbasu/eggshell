@@ -75,21 +75,21 @@ fn step_to_phase(d: &mut Driver<App>, phase: f64) {
 #[test]
 fn the_preset_gives_the_skeleton_shadcns_look() {
     let light = Shadcn::light(ShadcnStyle::Vega);
-    let style = light.style();
-    let skeleton = style.skeleton.clone();
+    let look = light.build();
+    let skeleton = look.skeleton.clone();
     assert_eq!(skeleton.fill, light.tokens.muted, "bg-muted");
     assert_eq!(skeleton.radius, light.tokens.radius_md(), "rounded-md");
     assert_eq!(skeleton.period, Duration::from_secs(2), "animate-pulse");
     assert_eq!(f32::from(skeleton.low), 0.5);
     let lyra = Shadcn::light(ShadcnStyle::Lyra);
-    assert_eq!(lyra.style().skeleton.radius, 0, "rounded-none");
+    assert_eq!(lyra.build().skeleton.radius, 0, "rounded-none");
 }
 
 #[test]
 fn a_skeleton_pulses_from_full_fill_down_to_half() {
     let mut d = harness(App, Animation::Full);
     assert_eq!(
-        d.shell().style().skeleton.fill,
+        d.shell().look().skeleton.fill,
         muted(),
         "precondition: the preset's"
     );
@@ -128,17 +128,16 @@ fn a_skeleton_is_not_announced() {
     assert!(!d.ctx().has_accesskit_node(id));
 }
 
-/// A skeleton draws from the style's sheet: an App rule restyles it.
+/// A skeleton draws from the look's sheet: an App rule changes it.
 #[test]
-fn an_app_rule_restyles_a_skeleton() {
+fn an_app_rule_changes_a_skeleton() {
     let mut d = support::driver(vec2(300.0, 200.0), base(), App, view)
         .step(FRAME)
         .theme(Theme::Light)
         .motion(Animation::Reduced)
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            |style| {
-                style
-                    .sheet
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+            |look| {
+                look.sheet
                     .as_app()
                     .rule(eggshell_ui::owned::skeleton::Part::Root, |t| {
                         t.bg(Color32::RED)

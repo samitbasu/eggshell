@@ -73,9 +73,11 @@ fn driver(theme: Theme) -> Driver<App> {
     )
     .build();
     d.ctx().set_theme(theme);
-    d.set_style(eggshell_ui::contract::Themed::both(std::sync::Arc::new(
-        Shadcn::for_theme(theme, ShadcnStyle::Vega).style(),
-    )));
+    d.set_look(&eggshell_ui::SharedLook::new(
+        eggshell_ui::contract::Themed::both(std::sync::Arc::new(
+            Shadcn::for_theme(theme, ShadcnStyle::Vega).build(),
+        )),
+    ));
     d.frames(6);
     d
 }
@@ -123,7 +125,7 @@ fn a_checked_card_is_tinted_with_the_primary_colour() {
     for (theme, fill, border) in [(Theme::Light, 0.05, 0.3), (Theme::Dark, 0.1, 0.2)] {
         let d = driver(theme);
         let primary = Shadcn::for_theme(theme, ShadcnStyle::Vega)
-            .style()
+            .build()
             .tokens
             .primary;
         let chosen = box_at(&d, d.rect(Target::suffix("/\"plan\"/Label(0)")));
@@ -138,7 +140,7 @@ fn a_checked_card_is_tinted_with_the_primary_colour() {
         assert_eq!(
             other.stroke.color,
             Shadcn::for_theme(theme, ShadcnStyle::Vega)
-                .style()
+                .build()
                 .tokens
                 .border,
             "{theme:?}: an unchecked card's border"
@@ -174,7 +176,7 @@ fn a_focused_control_rings_its_card_not_itself() {
     let control = d.rect(Target::suffix("/\"backups\"/Label/Box"));
     let ring = ring_at(&d, card).expect("the card rings");
     let focus = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-        .style()
+        .build()
         .tokens
         .focus();
     assert_eq!(ring.stroke.width, focus.width);

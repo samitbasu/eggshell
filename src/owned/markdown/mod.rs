@@ -18,8 +18,8 @@
 //! ```
 
 mod build;
+mod look;
 mod parse;
-mod style;
 mod syntax;
 mod typeset;
 
@@ -31,8 +31,8 @@ use crate::{Builder, Key, Problem, Scope};
 use egui::cache::{ComputerMut, FrameCache};
 
 pub use eggshell_highlight::{Class, Highlights};
+use look::Look;
 pub use parse::{Heading, Level};
-use style::Style;
 pub use typeset::{Measure, Narrow, Typeset};
 
 /// TODO(prose): a Markdown document's anatomy for the style's sheet. shadcn
@@ -253,11 +253,11 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
         let doc = self.b.id_of(self.key.clone());
         report_malformed(&ctx, doc, &parsed.malformed);
         let width = ctx.input_for(self.b.viewport(), |i| i.viewport_rect().width());
-        let page = self.b.style();
-        let (style, viewport) = page.markdown.at(width, &page.tokens);
+        let page = self.b.look();
+        let (look, viewport) = page.markdown.at(width, &page.tokens);
         let links = build::Links::new(self.on_link, fragments, self.b.shell(), doc);
         let context = build::Context {
-            style: Arc::new(style),
+            look: Arc::new(look),
             viewport,
             links: Rc::new(links),
             directives: self.directives,
@@ -412,7 +412,7 @@ impl ComputerMut<&str, Arc<parse::Parsed>> for Parse {
 /// The blocks of `source`, parsed once while it is shown. The cache is the
 /// context's, not the layout's, and keyed by the source alone: sound because
 /// the blocks are a function of the source and nothing else. Link handling,
-/// directives and the style are applied when the blocks are built into
+/// directives and the look are applied when the blocks are built into
 /// nodes, never when they are parsed.
 fn parsed(ctx: &egui::Context, source: &str) -> Arc<parse::Parsed> {
     ctx.memory_mut(|memory| {

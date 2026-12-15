@@ -525,7 +525,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
             .query
             .clone()
             .unwrap_or_else(|| chosen.clone().unwrap_or_default());
-        let _style = Arc::clone(b.style());
+        let _look = Arc::clone(b.look());
         let group_id = b.id_of((key, Node::Group));
         let mut field_id = Id::NULL;
         let Resolved {
@@ -829,11 +829,11 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
         let (close, dismiss) = (ctx.clone(), ctx.clone());
         let after: Rc<dyn Fn(&mut A)> =
             Rc::new(move |_| Suggesting::Dismissed.store(&close, field_id));
-        let style = Arc::clone(b.style());
+        let look = Arc::clone(b.look());
         options.empty = Some(Box::new(|_| {}));
         b.overlay((key, Node::Suggestions))
             .anchor(Anchor::Node(field_id))
-            .placement(Placement::below().gap(style.menu.offset))
+            .placement(Placement::below().gap(look.menu.offset))
             .match_width(MatchWidth::Anchor)
             .focus(Focus::Stay)
             .on_dismiss_with(move |_, why| {

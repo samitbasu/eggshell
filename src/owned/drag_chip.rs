@@ -24,7 +24,7 @@ const TEXT_XS: TextSpec = TextSpec {
 /// <div class="absolute whitespace-nowrap rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground">text</div>
 /// ```
 pub fn drag_chip<A>(b: &mut Builder<'_, '_, A>, text: impl Into<String>) {
-    let t = b.style().tokens.clone();
+    let t = b.look().tokens.clone();
     let at = b.shell().drag_grab() + vec2(OFFSET, OFFSET);
     b.div(
         tw().absolute()

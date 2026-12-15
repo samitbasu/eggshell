@@ -9,7 +9,7 @@ use std::time::Duration;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::splitter::PaneSize;
 use eggshell_ui::testing::{After, Animation, Driver, Focused, Reports, Target, WindowFocus};
-use eggshell_ui::{Builder, Problem, Style, tw};
+use eggshell_ui::{Builder, Look, Problem, tw};
 use egui::{Key, Role, vec2};
 
 #[derive(Hash, Debug, Clone, Copy)]
@@ -176,19 +176,18 @@ fn a_tooltip_opens_after_its_delay_and_not_after_a_settle() {
         !d.painted().shows("More about this"),
         "a settle ends at the delay's repaint_after"
     );
-    let style = d.shell().style();
-    d.advance(style.tooltip.delay + style.motion.tooltip.enter + Duration::from_millis(100));
+    let look = d.shell().look();
+    d.advance(look.tooltip.delay + look.motion.tooltip.enter + Duration::from_millis(100));
     assert!(d.painted().shows("More about this"));
 }
 
-/// Both halves of a style whose tooltips wait `delay`.
-fn waiting(delay: Duration) -> Themed<Arc<Style>> {
-    let mut style =
-        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
-    let mut tooltip = style.tooltip.clone();
+/// Both halves of a look whose tooltips wait `delay`.
+fn waiting(delay: Duration) -> Themed<Arc<Look>> {
+    let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    let mut tooltip = look.tooltip.clone();
     tooltip.delay = delay;
-    style.tooltip = tooltip;
-    Themed::both(Arc::new(style))
+    look.tooltip = tooltip;
+    Themed::both(Arc::new(look))
 }
 
 /// Whether the tooltip shows `wait` after the pointer reaches its trigger.
@@ -202,14 +201,14 @@ fn shows_after(d: &mut Driver<App>, wait: Duration) -> bool {
 }
 
 #[test]
-fn a_driver_builds_with_the_style_it_is_given() {
+fn a_driver_builds_with_the_look_it_is_given() {
     let mut d = Driver::new(App::default(), view)
         .size(vec2(400.0, 300.0))
-        .style(&eggshell_ui::SharedStyle::new(waiting(
-            Duration::from_secs(3),
-        )))
+        .look(&eggshell_ui::SharedLook::new(waiting(Duration::from_secs(
+            3,
+        ))))
         .build();
-    let enter = d.shell().style().motion.tooltip.enter;
+    let enter = d.shell().look().motion.tooltip.enter;
     assert!(!shows_after(&mut d, Duration::from_secs(2)));
     assert!(shows_after(
         &mut d,
@@ -218,20 +217,22 @@ fn a_driver_builds_with_the_style_it_is_given() {
 }
 
 #[test]
-fn set_style_gives_the_layout_a_new_style_from_the_next_frame() {
+fn set_look_gives_the_layout_a_new_look_from_the_next_frame() {
     let mut d = Driver::new(App::default(), view)
         .size(vec2(400.0, 300.0))
-        .style(&eggshell_ui::SharedStyle::new(waiting(
-            Duration::from_secs(3),
-        )))
+        .look(&eggshell_ui::SharedLook::new(waiting(Duration::from_secs(
+            3,
+        ))))
         .build();
-    let enter = d.shell().style().motion.tooltip.enter;
+    let enter = d.shell().look().motion.tooltip.enter;
     let quick = Duration::from_millis(200) + enter + Duration::from_millis(100);
     assert!(
         !shows_after(&mut d, quick),
-        "precondition: the first style waits"
+        "precondition: the first look waits"
     );
-    d.set_style(waiting(Duration::from_millis(200)));
+    d.set_look(&eggshell_ui::SharedLook::new(waiting(
+        Duration::from_millis(200),
+    )));
     assert!(shows_after(&mut d, quick));
 }
 

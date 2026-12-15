@@ -1,8 +1,8 @@
-//! A style is data: switching the shadcn style of a running context changes
+//! A look is data: switching the shadcn style of a running context changes
 //! control sizes, radii and text size with no change to any layout code, and
 //! every example still fits under both.
 
-use eggshell_ui::contract::{Size, Style};
+use eggshell_ui::contract::{Look, Size};
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens};
 use eggshell_ui::widget::TextEdit;
 use eggshell_ui::{Builder, LayoutState, Placed, tw};
@@ -47,7 +47,7 @@ fn context(theme: Theme, style: ShadcnStyle) -> Context {
 }
 
 fn place<A>(ctx: &Context, build: impl for<'f> FnOnce(&mut Builder<'_, 'f, A>)) -> Placed<A> {
-    LayoutState::new(&eggshell_ui::SharedStyle::new(common::style(ctx)))
+    LayoutState::new(&eggshell_ui::SharedLook::new(common::look(ctx)))
         .with_base_text(common::base_text_in(ctx))
         .build(ctx, build)
         .layout(AREA)
@@ -59,7 +59,7 @@ fn place_borrowing<A>(
     app: &A,
     build: impl for<'f> FnOnce(&mut Builder<'_, 'f, A>, &'f A),
 ) -> Placed<A> {
-    LayoutState::new(&eggshell_ui::SharedStyle::new(common::style(ctx)))
+    LayoutState::new(&eggshell_ui::SharedLook::new(common::look(ctx)))
         .with_base_text(common::base_text_in(ctx))
         .build(ctx, |b| build(b, app))
         .layout(AREA)
@@ -99,12 +99,12 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
     for theme in [Theme::Light, Theme::Dark] {
         let ctx = context(theme, ShadcnStyle::Vega);
         let vega = place(&ctx, controls);
-        let vega_style = common::style(&ctx).get(theme).clone();
+        let vega_look = common::look(&ctx).get(theme).clone();
         let vega_tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
 
         common::set_style(&ctx, ShadcnStyle::Lyra);
         let lyra = place(&ctx, controls);
-        let lyra_style = common::style(&ctx).get(theme).clone();
+        let lyra_look = common::look(&ctx).get(theme).clone();
         let lyra_tokens = Tokens::for_theme(theme, ShadcnStyle::Lyra);
 
         assert_ne!(
@@ -128,18 +128,18 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
             }
         }
 
-        assert_eq!(vega_style.text.size, 14.0);
-        assert_eq!(lyra_style.text.size, 12.0);
-        let radius = |style: &Style| default_button(style).paint_classes().radius.nw;
-        assert_eq!(radius(&vega_style), vega_tokens.radius_md());
-        assert_eq!(radius(&lyra_style), 0, "Lyra is square");
-        assert!(radius(&vega_style) > 0, "precondition: Vega is rounded");
-        assert_eq!(vega_style.tokens.focus().width, 3.0);
-        assert_eq!(lyra_style.tokens.focus().width, 1.0);
-        let field = |style| crate::support::field_box(style, eggshell_ui::contract::Size::DEFAULT);
-        assert_eq!(field(&vega_style).height, 36.0);
-        assert_eq!(field(&lyra_style).height, 32.0);
-        assert_eq!(field(&lyra_style).radius, 0);
+        assert_eq!(vega_look.text.size, 14.0);
+        assert_eq!(lyra_look.text.size, 12.0);
+        let radius = |look: &Look| default_button(look).paint_classes().radius.nw;
+        assert_eq!(radius(&vega_look), vega_tokens.radius_md());
+        assert_eq!(radius(&lyra_look), 0, "Lyra is square");
+        assert!(radius(&vega_look) > 0, "precondition: Vega is rounded");
+        assert_eq!(vega_look.tokens.focus().width, 3.0);
+        assert_eq!(lyra_look.tokens.focus().width, 1.0);
+        let field = |look| crate::support::field_box(look, eggshell_ui::contract::Size::DEFAULT);
+        assert_eq!(field(&vega_look).height, 36.0);
+        assert_eq!(field(&lyra_look).height, 32.0);
+        assert_eq!(field(&lyra_look).radius, 0);
 
         common::set_style(&ctx, ShadcnStyle::Vega);
         let again = place(&ctx, controls);
@@ -155,14 +155,14 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
 
 #[test]
 fn style_and_theme_colour_are_chosen_independently() {
-    let neutral = |style| Shadcn::light(style).style();
+    let neutral = |style| Shadcn::light(style).build();
     let blue = |style| {
         Shadcn::light(style)
-            .with_palette(Palette::new().theme(ThemeColor::Blue))
-            .style()
+            .palette(Palette::new().theme_color(ThemeColor::Blue))
+            .build()
     };
-    let primary = |style: &Style| {
-        *crate::support::button::classes(style, eggshell_ui::theme::variant::PRIMARY, Size::DEFAULT)
+    let primary = |look: &Look| {
+        *crate::support::button::classes(look, eggshell_ui::theme::variant::PRIMARY, Size::DEFAULT)
             .paint_classes()
     };
     for &style in ShadcnStyle::ALL {
@@ -177,8 +177,8 @@ fn style_and_theme_colour_are_chosen_independently() {
         primary(&neutral(ShadcnStyle::Lyra))
     );
     assert_eq!(
-        default_button(&blue(ShadcnStyle::Lyra)).style(),
-        default_button(&neutral(ShadcnStyle::Lyra)).style(),
+        default_button(&blue(ShadcnStyle::Lyra)).taffy_style(),
+        default_button(&neutral(ShadcnStyle::Lyra)).taffy_style(),
         "the theme colour does not change sizes"
     );
 }
@@ -294,10 +294,10 @@ fn a_harness_switched_to_lyra_draws_lyra() {
     .build();
     common::set_style(d.ctx(), ShadcnStyle::Lyra);
     d.frames(4);
-    let style = d.shell().style();
+    let look = d.shell().look();
     assert_eq!(
-        default_button(&style)
-            .style_at(style.tokens.spacing)
+        default_button(&look)
+            .taffy_style_at(look.tokens.spacing)
             .size
             .height,
         taffy::Dimension::length(32.0),
@@ -305,14 +305,14 @@ fn a_harness_switched_to_lyra_draws_lyra() {
     );
 }
 
-/// The classes `style`'s sheet gives a button that names no variant or size.
-fn default_button(style: &Style) -> eggshell_ui::Tw {
-    style.sheet.resolve(
+/// The classes `look`'s sheet gives a button that names no variant or size.
+fn default_button(look: &Look) -> eggshell_ui::Tw {
+    look.sheet.resolve(
         eggshell_ui::owned::button::Part::Root,
         &[
             eggshell_ui::sheet::Key::Variant(eggshell_ui::contract::Variant::DEFAULT),
             eggshell_ui::sheet::Key::Size(Size::DEFAULT),
         ],
-        &style.tokens,
+        &look.tokens,
     )
 }

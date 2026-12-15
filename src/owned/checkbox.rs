@@ -23,7 +23,7 @@ enum Node {
     Label,
 }
 
-/// A checkbox drawn from the [`Style`](crate::Style), with an optional label. Start one with
+/// A checkbox drawn from the [`Look`](crate::Look), with an optional label. Start one with
 /// [`Builder::checkbox`] and finish it with [`on_change`](Self::on_change).
 ///
 /// It shows `current` and is checked when that is its `on` value: `true` for
@@ -183,8 +183,8 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
         } = opts.resolve(&mut b, slot.id);
         let (mark, toggled) = flip([off, on], current);
         let on_toggle = Rc::new(move |app: &mut A, ctx: &Context| on_change(app, ctx, toggled));
-        let style = b.style().clone();
-        let checkbox = &style.checkbox;
+        let look = b.look().clone();
+        let checkbox = &look.checkbox;
         let size = b.size_of(size);
         let metrics = *checkbox.sizes.lookup(b.ctx(), size);
         let mut keys = form.keys(Part::keys(checkbox.sizes.key_for(size), mark, enablement));
@@ -201,13 +201,13 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             let control = b.id_of(Node::Box);
             let row = choice_row(
                 b,
-                &style.role_sized(&checkbox.text, metrics.text),
+                &look.role_sized(&checkbox.text, metrics.text),
                 (enablement, &validity),
                 metrics.gap,
             );
             let on_press = on_toggle.clone();
             let validity = validity.clone();
-            let outset = choice_hit_outset(&style);
+            let outset = choice_hit_outset(&look);
             let build_box = move |b: &mut Builder<'_, '_, A>| {
                 b.div_id(Node::Box, box_classes, |b| {
                     let indicator = b.part(Part::Indicator, &keys, tw());

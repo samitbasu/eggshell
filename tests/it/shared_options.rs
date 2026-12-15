@@ -16,7 +16,7 @@ use eggshell_ui::owned::{Enablement, Mark, toggle_group};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Style, TextStyle, Track};
+use eggshell_ui::{Look, TextStyle, Track};
 use egui::{Context, Id, Role, Shape, Theme, vec2};
 use egui_kittest::kittest::Queryable as _;
 
@@ -298,10 +298,10 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     });
 }
 
-fn quick_tooltips(style: &mut Style) {
-    let mut tooltip = style.tooltip.clone();
+fn quick_tooltips(look: &mut Look) {
+    let mut tooltip = look.tooltip.clone();
     tooltip.delay = Duration::from_millis(100);
-    style.tooltip = tooltip;
+    look.tooltip = tooltip;
 }
 
 fn driver(app: App) -> Driver<App> {
@@ -317,7 +317,7 @@ fn rig<A: 'static>(app: A, view: support::View<A>) -> Driver<A> {
         app,
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
         quick_tooltips,
     )))
     .build();

@@ -1,4 +1,4 @@
-//! The anatomy of a combobox, for the style's sheet.
+//! The anatomy of a combobox, for the look's sheet.
 
 /// TODO(prose): the anatomy of a combobox: shadcn's `combobox`, as eggshell
 /// draws it, a field with its list below. Its trigger and clear buttons

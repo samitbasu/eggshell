@@ -1,13 +1,13 @@
 //! The input family's parts, and the sheet rules that give them today's
-//! [`InputStyle`] look.
+//! [`InputLook`] look.
 //!
-//! TODO(#446): these rules are written from the values `InputStyle` holds, as
+//! TODO(#446): these rules are written from the values `InputLook` holds, as
 //! the step that moves the mechanism onto the sheet; the generated rules of
 //! shadcn's `cn-input` and `cn-input-group` replace them.
 
 use egui::{Color32, Vec2};
 
-use crate::contract::{InputStyle, Size};
+use crate::contract::{InputLook, Size};
 use crate::rule::{Value, k};
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::{ShadcnStyle, Tokens};
@@ -73,7 +73,7 @@ pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
 /// at the sheet's current layer: the sizes other than the default keep their
 /// metrics, and Maia's and Luma's
 /// groups around a textarea are `rounded-xl` and `rounded-2xl`.
-pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputStyle, style: ShadcnStyle) {
+pub(crate) fn write_exceptions(sheet: &mut Sheet, input: &InputLook, style: ShadcnStyle) {
     write_size_exceptions(sheet, input);
     write_textarea_exception(sheet, style);
 }
@@ -114,7 +114,7 @@ fn write_textarea_exception(sheet: &mut Sheet, style: ShadcnStyle) {
 /// its own (a recorded exception, #446). Their control's text, their addons'
 /// icons and the `icon_gap` between an icon and the text follow each size's
 /// metrics; their height and padding are the preset's.
-fn write_size_exceptions(sheet: &mut Sheet, input: &InputStyle) {
+fn write_size_exceptions(sheet: &mut Sheet, input: &InputLook) {
     let default = input.sizes.default_key();
     // The default size keeps the generated look. Naming it says so, for the
     // check that a size its parts' rules leave out is a mistake.
@@ -224,8 +224,8 @@ impl Frame {
     pub(crate) fn of(classes: &Tw, tokens: &Tokens) -> Self {
         use crate::builder::length_px;
         use crate::tw::State;
-        let width = classes.style().border.left.into_raw();
-        let layout = classes.style_at(tokens.spacing);
+        let width = classes.taffy_style().border.left.into_raw();
+        let layout = classes.taffy_style_at(tokens.spacing);
         let rest = classes.paint.border_colors;
         let over = |state: Sides<Option<Color32>>| Sides {
             top: state.top.or(rest.top),

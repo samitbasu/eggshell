@@ -255,7 +255,7 @@ fn snapshot_ink(
     layout: impl for<'f> Fn(&mut Builder<'_, 'f, ()>, ImageSource<'static>),
 ) {
     report_renderer();
-    let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+    let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .with_base_text(TextStyle::new(layouts::BODY, ink));
     let mut logo: Option<TextureHandle> = None;
     let mut harness = Harness::builder()
@@ -2611,7 +2611,7 @@ fn dnd_gallery_chip_in(name: &str, theme: egui::Theme) {
                 ui,
                 app,
                 layout,
-                &mut LayoutState::new(&eggshell_ui::SharedStyle::new(support::shadcn())),
+                &mut LayoutState::new(&eggshell_ui::SharedLook::new(support::shadcn())),
             );
         },
     );
@@ -3326,7 +3326,7 @@ mod motion {
 /// `VK_ICD_FILENAMES` the software renderer.
 mod tooltip_candidates {
     use super::*;
-    use eggshell_ui::Style;
+    use eggshell_ui::Look;
     use eggshell_ui::overlay::Distance;
 
     fn out() -> std::path::PathBuf {
@@ -3337,26 +3337,25 @@ mod tooltip_candidates {
     }
 
     /// (a) shadcn's TooltipContent: inverted, with its arrow.
-    fn inverted_with_arrow(_: &Tokens, _: &mut Style) {}
+    fn inverted_with_arrow(_: &Tokens, _: &mut Look) {}
 
     /// (b) the same without the arrow.
-    fn inverted_without_arrow(_: &Tokens, style: &mut Style) {
-        let mut tooltip = style.tooltip.clone();
+    fn inverted_without_arrow(_: &Tokens, look: &mut Look) {
+        let mut tooltip = look.tooltip.clone();
         tooltip.arrow = None;
         tooltip.offset = Distance::new(4.0);
-        style.tooltip = tooltip;
+        look.tooltip = tooltip;
     }
 
     /// (c) a popover: `bg-popover`, a border and `shadow-md`, no arrow.
-    fn popover(tokens: &Tokens, style: &mut Style) {
+    fn popover(tokens: &Tokens, look: &mut Look) {
         let (fill, border, text, shadow) = (
             tokens.popover,
             tokens.border,
             tokens.popover_foreground,
             tokens.shadow_md,
         );
-        style
-            .sheet
+        look.sheet
             .rule(eggshell_ui::owned::tooltip::Part::Content, move |t| {
                 t.bg(fill)
                     .border(1.0)
@@ -3364,10 +3363,10 @@ mod tooltip_candidates {
                     .text(text)
                     .shadow(shadow)
             });
-        let mut tooltip = style.tooltip.clone();
+        let mut tooltip = look.tooltip.clone();
         tooltip.arrow = None;
         tooltip.offset = Distance::new(4.0);
-        style.tooltip = tooltip;
+        look.tooltip = tooltip;
     }
 
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
@@ -3378,7 +3377,7 @@ mod tooltip_candidates {
         });
     }
 
-    fn render(name: &str, theme: egui::Theme, scale: f32, edit: fn(&Tokens, &mut Style)) {
+    fn render(name: &str, theme: egui::Theme, scale: f32, edit: fn(&Tokens, &mut Look)) {
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let mut harness = support::harness_at(
             Vec2::new(240.0, 120.0),
@@ -3389,7 +3388,7 @@ mod tooltip_candidates {
         );
         harness
             .state_mut()
-            .set_style(support::shadcn_with(|style| edit(&tokens, style)));
+            .set_look(support::shadcn_with(|look| edit(&tokens, look)));
         harness.state_mut().page = support::Page::Themed;
         harness.state_mut().companion = support::Companion::Alone;
         harness.ctx.set_theme(theme);
@@ -3495,7 +3494,7 @@ fn rich_tooltip_dark() {
 /// `VK_ICD_FILENAMES` the software renderer.
 mod kbd_candidates {
     use super::*;
-    use eggshell_ui::Style;
+    use eggshell_ui::Look;
     use eggshell_ui::contract::Colors;
 
     fn out() -> std::path::PathBuf {
@@ -3507,24 +3506,24 @@ mod kbd_candidates {
 
     /// (a) shadcn's Kbd in a tooltip: `bg-background/20 text-background`,
     /// `/10` in the dark theme.
-    fn tinted(_: &Tokens, _: &mut Style) {}
+    fn tinted(_: &Tokens, _: &mut Look) {}
 
     /// (b) an outline: no fill, a 1 pt `background/40` border.
-    fn outlined(tokens: &Tokens, style: &mut Style) {
-        style.kbd.tooltip = Colors {
+    fn outlined(tokens: &Tokens, look: &mut Look) {
+        look.kbd.tooltip = Colors {
             fill: Color32::TRANSPARENT,
             border: tokens.background.gamma_multiply(0.4),
             text: tokens.background,
         };
-        style.kbd.border_width = 1.0;
+        look.kbd.border_width = 1.0;
     }
 
     /// (c) the page's chip as it is: `bg-muted text-muted-foreground`.
-    fn muted(_: &Tokens, style: &mut Style) {
-        style.kbd.tooltip = style.kbd.page;
+    fn muted(_: &Tokens, look: &mut Look) {
+        look.kbd.tooltip = look.kbd.page;
     }
 
-    fn render(name: &str, theme: egui::Theme, scale: f32, edit: fn(&Tokens, &mut Style)) {
+    fn render(name: &str, theme: egui::Theme, scale: f32, edit: fn(&Tokens, &mut Look)) {
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let mut harness = support::harness_at(
             Vec2::new(240.0, 120.0),
@@ -3535,7 +3534,7 @@ mod kbd_candidates {
         );
         harness
             .state_mut()
-            .set_style(support::shadcn_with(|style| edit(&tokens, style)));
+            .set_look(support::shadcn_with(|look| edit(&tokens, look)));
         rich_tooltip_open(&mut harness, theme);
         let label = if theme == egui::Theme::Light {
             "light"
@@ -4761,7 +4760,7 @@ mod navigation_menu {
     ];
 
     fn view(b: &mut Builder<'_, '_, Scene>, scene: &Scene) {
-        let muted = b.style().tokens.muted_foreground;
+        let muted = b.look().tokens.muted_foreground;
         let links = scene.links;
         b.div_id(
             "Page",
@@ -4979,9 +4978,8 @@ fn notice_in(name: &str, style: ShadcnStyle, theme: egui::Theme, focused: Option
     .build();
     support::set_companion(&d, support::Companion::Alone);
     support::set_page(&d, support::Page::Themed);
-    d.set_style(eggshell_ui::theme::Shadcn::themed(
-        style,
-        eggshell_ui::theme::Palette::new(),
+    d.set_look(&eggshell_ui::SharedLook::new(
+        eggshell_ui::theme::Shadcn::themed(style, eggshell_ui::theme::Palette::new()),
     ));
     d.frames(2);
     d.click(Target::role(egui::accesskit::Role::Button, "Post notice"));

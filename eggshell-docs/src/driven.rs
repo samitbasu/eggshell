@@ -16,7 +16,7 @@ fn driver(size: Vec2) -> Driver<State> {
     let mut d = Driver::new(State::new(), view)
         .size(size)
         .base_text(common::base_text(Theme::Light))
-        .style(&common::shared_style())
+        .look(&common::shared_look())
         .build();
     d.frames(4);
     d
@@ -183,7 +183,7 @@ fn tall(after: After) -> Driver<State> {
         .theme(Theme::Light)
         .after(after)
         .base_text(common::base_text(Theme::Light))
-        .style(&common::shared_style())
+        .look(&common::shared_look())
         .build();
     d.frames(4);
     d
@@ -273,7 +273,7 @@ fn the_highlighting_page_colours_rust_and_leaves_python_plain() {
     let mut d = tall(After::Settle);
     open(&mut d, "Placeholder: highlighted code");
     let code = rust_fence();
-    let foreground = d.shell().style().tokens.foreground;
+    let foreground = d.shell().look().tokens.foreground;
     assert_eq!(color_of(&d, code, "struct"), KEYWORD_LIGHT);
     assert_eq!(color_of(&d, code, "/// A counter"), COMMENT_LIGHT);
     let python = "print(\"a language the highlighter does not know\")";
@@ -384,7 +384,7 @@ fn the_search_buttons_corners_are_the_themes_large_radius() {
             .nodes()
             .find(|node| node.path().ends_with("/Search"))
             .expect("the bar's search button");
-        let lg = d.shell().style().tokens.radius.lg();
+        let lg = d.shell().look().tokens.radius.lg();
         assert!(
             lg > 8.0,
             "precondition: the theme's radius is not Tailwind's 8"
@@ -402,7 +402,7 @@ fn the_theme_switchs_track_is_muted_in_both_themes() {
     for theme in [Theme::Light, Theme::Dark] {
         d.set_theme(theme);
         d.frames(2);
-        let tokens = d.shell().style().tokens.clone();
+        let tokens = d.shell().look().tokens.clone();
         assert_ne!(tokens.muted, tokens.input, "{theme:?}: precondition");
         let track = d
             .frame()
@@ -609,7 +609,7 @@ fn opened_at(hash: &str, address: Box<dyn Address>, inbox: Inbox) -> Driver<Stat
     let mut d = Driver::new(State::opened(hash, address, inbox), view)
         .size(vec2(1400.0, 900.0))
         .base_text(common::base_text(Theme::Light))
-        .style(&common::shared_style())
+        .look(&common::shared_look())
         .build();
     d.frames(8);
     d
@@ -939,7 +939,7 @@ fn clicked_into_links_page(text: &str) -> Driver<State> {
     )
     .size(vec2(1400.0, 900.0))
     .base_text(common::base_text(Theme::Light))
-    .style(&common::shared_style())
+    .look(&common::shared_look())
     .build();
     d.frames(4);
     let at = d
@@ -1059,7 +1059,7 @@ fn text_page(theme: Theme) -> Driver<State> {
     .size(vec2(1400.0, 900.0))
     .theme(theme)
     .base_text(common::base_text(theme))
-    .style(&common::shared_style())
+    .look(&common::shared_look())
     .build();
     d.frames(4);
     d

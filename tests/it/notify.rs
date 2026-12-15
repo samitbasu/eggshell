@@ -372,7 +372,7 @@ fn the_preset_gives_sonners_notification_look() {
     use eggshell_ui::Weight;
     use eggshell_ui::theme::{Shadcn, ShadcnStyle};
     let vega = Shadcn::light(ShadcnStyle::Vega);
-    let notify = vega.style().notify;
+    let notify = vega.build().notify;
     assert_eq!(notify.fill, vega.tokens.popover, "--normal-bg");
     assert_eq!(notify.border, vega.tokens.border, "--normal-border");
     assert_eq!(notify.text, vega.tokens.popover_foreground, "--normal-text");
@@ -393,11 +393,11 @@ fn the_preset_gives_sonners_notification_look() {
     assert_eq!((notify.role.size, notify.role.line_height), (13.0, 19.5));
     assert_eq!(notify.role.weight, Weight::Medium, "data-title: 500");
     let lyra = Shadcn::light(ShadcnStyle::Lyra);
-    assert_eq!(lyra.style().notify.radius, 0, "rounded-none");
+    assert_eq!(lyra.build().notify.radius, 0, "rounded-none");
 }
 
 #[test]
-fn a_card_is_the_styles_width_and_a_stack_shows_only_its_newest() {
+fn a_card_is_the_looks_width_and_a_stack_shows_only_its_newest() {
     let mut d = harness(App {
         notices: (1..=5).map(notice).collect(),
         ..App::default()
@@ -417,8 +417,8 @@ fn a_card_is_the_styles_width_and_a_stack_shows_only_its_newest() {
     );
 }
 
-/// A notice's card draws from the style's sheet: shadcn's rounding is a
-/// rule over its look (vega `rounded-2xl`), and an App rule restyles it.
+/// A notice's card draws from the look's sheet: shadcn's rounding is a
+/// rule over its look (vega `rounded-2xl`), and an App rule changes it.
 fn action(id: u64) -> String {
     format!("{}/(\"action\", 0)", card(NOTICES, id))
 }
@@ -442,7 +442,7 @@ fn a_notices_buttons_are_the_librarys_small_buttons_in_its_row() {
     assert!(card.contains_rect(close), "the × sits inside the card");
     assert_eq!(
         support::box_at(&d, action).fill,
-        d.shell().style().tokens.primary,
+        d.shell().look().tokens.primary,
         "variant primary"
     );
 }
@@ -454,7 +454,7 @@ fn rings_on_keyboard_focus(node: &str) {
         notices: vec![notice(1)],
         ..App::default()
     });
-    let tokens = d.shell().style().tokens.clone();
+    let tokens = d.shell().look().tokens.clone();
     let rect = d.rect(Target::suffix(node));
     assert!(support::ring_at(&d, rect).is_none(), "no ring at rest");
     d.tab_to(Target::suffix(node));
@@ -485,10 +485,9 @@ fn a_notice_card_draws_from_the_sheet() {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        |style| {
-            style
-                .sheet
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+        |look| {
+            look.sheet
                 .as_app()
                 .rule(eggshell_ui::owned::notify::Part::Toast, |t| {
                     t.bg(egui::Color32::RED)

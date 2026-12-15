@@ -29,7 +29,7 @@ use crate::pipeline::{
 use crate::presence::{self, Entrance, Motion, Phase as Presence, Shown, Step};
 use crate::prim::{Icon, Prim};
 use crate::region::{RegionBody, RegionDecl};
-use crate::roots::{Layer, LayerKind, OverlayDecl, Presentation, RootDecl, overlay_style};
+use crate::roots::{Layer, LayerKind, OverlayDecl, Presentation, RootDecl, overlay_layout};
 use crate::scroll::TabRule;
 use crate::scroll::{ScrollChain, ScrollOptions};
 use crate::sizing::Width;
@@ -136,7 +136,7 @@ pub struct Builder<'b, 'f, A: 'f> {
     kids: &'b mut Vec<NodeId>,
     inherited: &'b TextStyle,
     ambient: Ambient,
-    style: &'b Arc<crate::Style>,
+    look: &'b Arc<crate::Look>,
 }
 
 /// The leaf a virtual list's rows are built into, as its region needs it.
@@ -145,7 +145,7 @@ pub(crate) struct RowsLeaf {
     readable: String,
     text: TextStyle,
     ambient: Ambient,
-    style: Arc<crate::Style>,
+    look: Arc<crate::Look>,
 }
 
 /// What a subtree's nodes take from where it is built, beyond text.
@@ -202,7 +202,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         frame: &'b mut dyn Sink<'f, A>,
         path: Id,
         kids: &'b mut Vec<NodeId>,
-        (inherited, ambient, style): (&'b TextStyle, Ambient, &'b Arc<crate::Style>),
+        (inherited, ambient, look): (&'b TextStyle, Ambient, &'b Arc<crate::Look>),
     ) -> Self {
         Self {
             st,
@@ -211,7 +211,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             kids,
             inherited,
             ambient,
-            style,
+            look,
         }
     }
 
@@ -227,7 +227,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// TODO(prose): the size a control built here draws at unless it sets
     /// its own: the one its subtree inherits from
-    /// [`control_size`](Tw::control_size), else the style's default.
+    /// [`control_size`](Tw::control_size), else the look's default.
     ///
     /// ```
     /// use eggshell_ui::contract::Size;
@@ -263,13 +263,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     }
 
     /// TODO(prose): the style the nodes built here are built, measured and
-    /// drawn with: the layout's, or that of the [`styled`](Self::styled)
+    /// drawn with: the layout's, or that of the [`with_look`](Self::with_look)
     /// scope around them.
-    pub fn style(&self) -> &Arc<crate::Style> {
-        self.style
+    pub fn look(&self) -> &Arc<crate::Look> {
+        self.look
     }
 
-    /// TODO(prose): the classes of `part` for a node with `keys`: the style's sheet's, with `call_site`'s over them and the rules of the containers above between; the node says its ARIA and attribute keys, for the rules that match it. A variant or size the sheet leaves out is reported as [`Problem::MissingStyleEntry`](crate::Problem::MissingStyleEntry).
+    /// TODO(prose): the classes of `part` for a node with `keys`: the style's sheet's, with `call_site`'s over them and the rules of the containers above between; the node says its ARIA and attribute keys, for the rules that match it. A variant or size the sheet leaves out is reported as [`Problem::MissingLookEntry`](crate::Problem::MissingLookEntry).
     #[track_caller]
     pub fn part<P: crate::sheet::Part>(
         &mut self,
@@ -311,24 +311,24 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         said.merge(call_site)
     }
 
-    /// What the style's sheet gives `part` for a node with `keys`, on its own.
+    /// What the look's sheet gives `part` for a node with `keys`, on its own.
     #[track_caller]
     pub(crate) fn resolved_part<P: crate::sheet::Part>(
         &mut self,
         part: P,
         keys: &[crate::sheet::Key],
     ) -> Tw {
-        let style = self.style;
-        let sheet = &style.sheet;
-        let (classes, fresh) = self.st.sheets.resolve(sheet, part, keys, &style.tokens);
+        let look = self.look;
+        let sheet = &look.sheet;
+        let (classes, fresh) = self.st.sheets.resolve(sheet, part, keys, &look.tokens);
         if fresh && let Some(missing) = sheet.unnamed(part, keys) {
             crate::report::report(
                 self.frame.ctx,
-                crate::Problem::MissingStyleEntry,
+                crate::Problem::MissingLookEntry,
                 Some(Id::NULL.with(("style-entry", format!("{part:?} {missing:?}")))),
                 || {
                     format!(
-                        "the style's sheet names no {missing:?} for {part:?}; drawing without it"
+                        "the look's sheet names no {missing:?} for {part:?}; drawing without it"
                     )
                 },
             );
@@ -341,7 +341,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// among them, is built, measured and drawn with it; nothing outside
     /// changes, and a scope inside starts from this one. No node is created.
     ///
-    /// The fonts a style's [`faces`](crate::Style::faces) name are the
+    /// The fonts a style's [`faces`](crate::Look::faces) name are the
     /// context's, so a scope cannot change which faces exist.
     ///
     /// ```
@@ -349,9 +349,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// use eggshell_ui::{Builder, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.styled(
-    ///         |style| {
-    ///             style.sheet.rule(table::Part::Cell, |t| t.p(4.0));
+    ///     b.with_look(
+    ///         |look| {
+    ///             look.sheet.rule(table::Part::Cell, |t| t.p(4.0));
     ///         },
     ///         |b| {
     ///             b.text(tw(), "Tables built here are roomier.");
@@ -359,21 +359,21 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///     );
     /// }
     /// ```
-    pub fn styled(
+    pub fn with_look(
         &mut self,
-        edit: impl FnOnce(&mut crate::Style),
+        edit: impl FnOnce(&mut crate::Look),
         body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
-        let mut style = crate::Style::clone(self.style);
-        style.sheet.as_scope();
-        edit(&mut style);
-        self.with_style(&Arc::new(style), body);
+        let mut look = crate::Look::clone(self.look);
+        look.sheet.as_scope();
+        edit(&mut look);
+        self.in_look(&Arc::new(look), body);
     }
 
-    /// Builds `body` in place with `style` for this scope's.
-    pub(crate) fn with_style(
+    /// Builds `body` in place with `look` for this scope's.
+    pub(crate) fn in_look(
         &mut self,
-        style: &Arc<crate::Style>,
+        look: &Arc<crate::Look>,
         body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
         body(&mut Builder::new(
@@ -381,7 +381,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             self.path,
             self.kids,
-            (self.inherited, self.ambient, style),
+            (self.inherited, self.ambient, look),
         ));
     }
 
@@ -398,7 +398,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             self.path,
             self.kids,
-            (&inherited, self.ambient, self.style),
+            (&inherited, self.ambient, self.look),
         ))
     }
 
@@ -429,7 +429,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             parent,
             self.kids,
-            (self.inherited, self.ambient, self.style),
+            (self.inherited, self.ambient, self.look),
         )));
     }
 
@@ -440,7 +440,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             slot.id,
             self.kids,
-            (self.inherited, self.ambient, self.style),
+            (self.inherited, self.ambient, self.look),
         )));
         self.st.names.pop_to(mark);
     }
@@ -488,7 +488,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             self.path,
             self.kids,
-            (self.inherited, self.ambient, self.style),
+            (self.inherited, self.ambient, self.look),
         )
     }
 
@@ -668,7 +668,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             &mut lensed,
             self.path,
             self.kids,
-            (self.inherited, self.ambient, self.style),
+            (self.inherited, self.ambient, self.look),
         ))
     }
 
@@ -726,7 +726,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             readable,
             text,
             ambient,
-            style,
+            look,
         }: RowsLeaf,
         list: Id,
         run: crate::vlist::ListRun<'f, A>,
@@ -737,7 +737,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             readable,
             text,
             ambient,
-            style,
+            look,
             body: RegionBody::List(run),
         });
     }
@@ -778,7 +778,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             readable,
             text,
             ambient,
-            style: self.style.clone(),
+            look: self.look.clone(),
         }
     }
 
@@ -902,7 +902,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             readable,
             text,
             ambient,
-            style: self.style.clone(),
+            look: self.look.clone(),
             body: RegionBody::Closure(Box::new(body)),
         });
     }
@@ -992,15 +992,15 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             &mut frame,
             self.path,
             &mut kids,
-            (self.inherited, self.ambient, self.style),
+            (self.inherited, self.ambient, self.look),
         ));
         let root = st.tree.new_node(
-            overlay_style(),
+            overlay_layout(),
             &kids,
             Node::bare(
                 NodeKind::Root,
                 String::new(),
-                (self.inherited.clone(), self.style.clone()),
+                (self.inherited.clone(), self.look.clone()),
             ),
         );
         let loose = Size {
@@ -1213,7 +1213,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             slot.id,
             &mut kids,
-            (&text, ambient.cut(), self.style),
+            (&text, ambient.cut(), self.look),
         ));
         body(&mut scope);
         if native {
@@ -1260,7 +1260,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         }
         let band = decl.band;
         let classes = match decl.presentation {
-            Presentation::Modal(_) => tw().bg(self.style.scrim),
+            Presentation::Modal(_) => tw().bg(self.look.scrim),
             Presentation::Floating { .. } => tw(),
         };
         if let Some(on_dismiss) = on_dismiss {
@@ -1279,7 +1279,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             node.pointer_events = PointerEvents::None;
         }
         let text = node.text.clone();
-        let root = self.st.tree.new_node(overlay_style(), &[], node);
+        let root = self.st.tree.new_node(overlay_layout(), &[], node);
         let at = self.frame.roots.len();
         let mount = self.frame.mount();
         self.frame.roots.push(RootDecl {
@@ -1298,7 +1298,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             slot.id,
             &mut kids,
-            (&text, self.ambient.cut(), self.style),
+            (&text, self.ambient.cut(), self.look),
         )));
         self.st.names.pop_to(mark);
         self.frame.current = parent;
@@ -1339,7 +1339,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             slot.id,
             &mut kids,
-            (&leaf.text, ambient, self.style),
+            (&leaf.text, ambient, self.look),
         )));
         self.st.names.pop_to(mark);
         let mut content_node = self.node(
@@ -1348,8 +1348,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         );
         content_node.text = leaf.text.clone();
         let mut style = self.resolved_style(&classes, &leaf);
-        let content_style = crate::scroll::take_content_layout(&mut style);
-        let content = self.st.tree.new_node(content_style, &kids, content_node);
+        let content_layout = crate::scroll::take_content_layout(&mut style);
+        let content = self.st.tree.new_node(content_layout, &kids, content_node);
         let tab = TabRule::of(focusable, &classes, &self.st.tree, &kids);
         leaf.identity = Identity::Identified(Identified {
             id: slot.id,
@@ -1361,7 +1361,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 bars,
                 tab,
                 description,
-                padding: classes.scroll_padding_points(self.style.tokens.spacing),
+                padding: classes.scroll_padding_points(self.look.tokens.spacing),
                 content,
                 extent: egui::Vec2::ZERO,
             }),
@@ -1503,7 +1503,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.handle(node, slot.id)
     }
 
-    /// Text in `slot`, laid out and styled as [`text`](Self::text) is.
+    /// Text in `slot`, laid out and drawn as [`text`](Self::text) is.
     #[track_caller]
     pub(crate) fn text_in(&mut self, slot: &Slot, tw: Tw, text: impl Into<String>) {
         self.identified_leaf_with(slot, tw, NodeKind::Text, Prim::Text(text.into()));
@@ -1517,7 +1517,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// Text under `key`, which a group it titles can be named by
     /// ([`NamedBy::Text`](crate::relation::NamedBy::Text)); laid out and
-    /// styled as [`text`](Self::text) is.
+    /// drawn as [`text`](Self::text) is.
     pub(crate) fn keyed_text<K: Key>(
         &mut self,
         key: K,
@@ -1546,8 +1546,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     }
 
     /// A key chip: `keys`, a key or a chord, in a small box, as HTML's
-    /// `<kbd>`. Inside a tooltip it takes the look the style gives a chip on
-    /// a tooltip ([`KbdStyle`](crate::contract::KbdStyle)).
+    /// `<kbd>`. Inside a tooltip it takes the look the look gives a chip on
+    /// a tooltip ([`KbdLook`](crate::contract::KbdLook)).
     pub fn kbd(&mut self, keys: impl Into<String>) {
         let keys = keys.into();
         self.kbd_with(|b| b.text(tw(), keys));
@@ -1556,8 +1556,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// A key chip holding what `body` adds, such as an icon for a key with
     /// no name to print, as shadcn's `Kbd` holds its children.
     pub fn kbd_with(&mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        let style = self.style.clone();
-        let kbd = &style.kbd;
+        let look = self.look.clone();
+        let kbd = &look.kbd;
         let colors = match self.surface() {
             Surface::Page => kbd.page,
             Surface::Tooltip => kbd.tooltip,
@@ -1732,10 +1732,10 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             identity: Identity::of(parts.id),
             path: parts.path,
             kind: parts.kind,
-            paint: tw.paint_at(self.style.tokens.radius),
+            paint: tw.paint_at(self.look.tokens.radius),
             text: tw.text.over(self.inherited),
-            style: self.style.clone(),
-            text_valign: VAlign::of(&tw.style),
+            look: self.look.clone(),
+            text_valign: VAlign::of(&tw.layout),
             prim: parts.prim,
             measure: parts.measure,
             draw_kind: DrawKind::Paint,
@@ -1771,12 +1771,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         }
     }
 
-    /// `tw`'s layout style in points, at the style's spacing.
+    /// `tw`'s taffy layout in points, at the look's spacing.
     pub(crate) fn layout_of(&self, tw: &Tw) -> taffy::Style {
-        tw.style_at(self.style.tokens.spacing)
+        tw.taffy_style_at(self.look.tokens.spacing)
     }
 
-    /// The node's layout style, its widths in `ch` and its reservation
+    /// The node's taffy layout, its widths in `ch` and its reservation
     /// measured in its resolved text style.
     fn resolved_style(&self, tw: &Tw, node: &Node) -> taffy::Style {
         let ctx = self.frame.ctx;
@@ -1831,8 +1831,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let Some(applied) = tw.with_has(&seen) else {
             return (tw, seen);
         };
-        node.paint = applied.paint_at(self.style.tokens.radius);
-        node.text_valign = VAlign::of(&applied.style);
+        node.paint = applied.paint_at(self.look.tokens.radius);
+        node.text_valign = VAlign::of(&applied.layout);
         #[cfg(debug_assertions)]
         {
             node.origins = applied.origins.clone();
@@ -1888,8 +1888,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 self.ambient.enablement
             },
             size: classes.control_size.or(self.ambient.size),
-            flex: (classes.style.display == taffy::Display::Flex)
-                .then_some(classes.style.flex_direction),
+            flex: (classes.layout.display == taffy::Display::Flex)
+                .then_some(classes.layout.flex_direction),
             rules: self.ambient.rules.within(classes, &mut self.st.links),
             part: classes.facts().said_slot().or(self.ambient.part),
             ..self.ambient
@@ -1929,7 +1929,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                     surface,
                     ..self.ambient
                 },
-                self.style,
+                self.look,
             ),
         ));
     }
@@ -1997,7 +1997,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             self.path.with(("eggshell-text-of", salt)),
             &mut kids,
-            (self.inherited, self.ambient, self.style),
+            (self.inherited, self.ambient, self.look),
         ));
         self.st.names.pop_to(mark);
         let tree = &self.st.tree;
@@ -2037,7 +2037,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame,
             path,
             &mut kids,
-            (&text, ambient, self.style),
+            (&text, ambient, self.look),
         ));
         let (tw, below) = self.closed(tw, &mut node, &kids);
         let style = self.resolved_style(&tw, &node);
@@ -3122,7 +3122,7 @@ fn report_outgrown(ctx: &egui::Context, node: &Node, reserve: &crate::Reserve, r
     let Some(prim) = &node.prim else {
         return;
     };
-    let Some(leaf) = crate::measure::TextLeaf::of(ctx, prim, (&node.text, &node.style.rich)) else {
+    let Some(leaf) = crate::measure::TextLeaf::of(ctx, prim, (&node.text, &node.look.rich)) else {
         return;
     };
     let galley = ctx.fonts_mut(|fonts| leaf.unwrapped(fonts));

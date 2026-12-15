@@ -10,7 +10,7 @@ egui's state for a widget follows the data it shows.
 
 ```rust,no_run
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
-use eggshell_ui::{Builder, LayoutState, SharedStyle, tw};
+use eggshell_ui::{Builder, LayoutState, SharedLook, tw};
 
 struct App {
     count: u32,
@@ -24,8 +24,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn main() -> eframe::Result {
-    let style = SharedStyle::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
-    let mut layout = LayoutState::new(&style);
+    let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+    let mut layout = LayoutState::new(&look);
     let mut app = App { count: 0 };
     eframe::run_ui_native("counter", Default::default(), move |ui, _| {
         egui::CentralPanel::default().show(ui, |ui| {
@@ -52,11 +52,11 @@ fn main() -> eframe::Result {
   grids).
 - Drag and drop, commands with keyboard shortcuts, and per-layout state
   (`Shell`).
-- A style contract (`eggshell_ui::Style`), filled by the
+- A look contract (`eggshell_ui::Look`), filled by the
   `eggshell-ui-shadcn` crate with shadcn/ui's styles and theme colours,
   light and dark.
 - Font weights as classes (`font_medium`, `font_semibold`, `font_bold`),
-  each drawn by the face the style names for it, or the nearest lighter
+  each drawn by the face the look names for it, or the nearest lighter
   one. The shadcn preset bundles Geist at every weight behind its default
   `fonts` feature; eggshell itself bundles only a symbol face for ⌘, ⇧
   and ⌥, last in every weight.
@@ -155,9 +155,9 @@ Geist is licensed under the SIL Open Font License 1.1; the licence is shipped
 beside the font in [`src/fonts/OFL.txt`](src/fonts/OFL.txt) and applies to the font
 file only. The crate's code is MIT.
 
-- Swap the font with `Shadcn::with_fonts(Some(FontSet::variable(..)))` or
+- Swap the font with `Shadcn::fonts(Some(FontSet::variable(..)))` or
   `FontSet::faces(..)` for static files, or keep egui's fonts with
-  `with_fonts(None)`.
+  `fonts(None)`.
 - Leave it out with `default-features = false`: nothing is embedded, and
   weights are drawn in the regular face with a debug warning.
 - egui's own `default_fonts` feature embeds Ubuntu-Light, which Geist makes a

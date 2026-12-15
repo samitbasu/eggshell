@@ -14,7 +14,7 @@ use eggshell_ui::owned::{
     switch, tabs,
 };
 use eggshell_ui::theme::{Shadcn, Tokens};
-use eggshell_ui::{Builder, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::epaint::{CircleShape, Shape};
 use egui::{Key, KeyboardShortcut, Rect, Role, Theme, vec2};
 
@@ -108,16 +108,16 @@ fn harness_stepping(theme: Theme, step_dt: f32) -> Driver<App> {
     d
 }
 
-fn style(theme: Theme) -> Style {
-    Shadcn::for_theme(theme, ShadcnStyle::Vega).style()
+fn vega(theme: Theme) -> Look {
+    Shadcn::for_theme(theme, ShadcnStyle::Vega).build()
 }
 
-/// The fills `style` gives an enabled switch's track and thumb, `on` or not.
-fn switch_look(style: &Style, on: bool) -> (egui::Color32, egui::Color32) {
+/// The fills `look` gives an enabled switch's track and thumb, `on` or not.
+fn switch_look(look: &Look, on: bool) -> (egui::Color32, egui::Color32) {
     let mark = if on { Mark::On } else { Mark::Off };
     let keys = switch::Part::keys(Size::DEFAULT, mark, Enablement::Enabled);
     let fill = |part| {
-        support::part_at(style, part, &keys)
+        support::part_at(look, part, &keys)
             .paint_classes()
             .background
             .expect("filled")
@@ -319,16 +319,16 @@ fn thumb(d: &Driver<App>, path: &str) -> (Rect, CircleShape) {
 }
 
 #[test]
-fn switch_track_and_thumb_are_the_styles_off_and_on() {
+fn switch_track_and_thumb_are_the_looks_off_and_on() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let tokens = style(theme).tokens.clone();
+        let tokens = vega(theme).tokens.clone();
         let (track_size, diameter) = (tokens.switch_track, tokens.points(tokens.switch_thumb));
         for on in [false, true] {
             if on {
                 d.click(Target::suffix("/\"air\"/Track")).frames(12);
             }
-            let (track_look, thumb_look) = switch_look(&style(theme), on);
+            let (track_look, thumb_look) = switch_look(&vega(theme), on);
             let (rect, thumb) = thumb(&d, "/\"air\"/Track");
             assert!((rect.size() - track_size).abs().max_elem() < 0.01);
             let track = box_at(&d, rect);
@@ -349,8 +349,8 @@ fn switch_track_and_thumb_are_the_styles_off_and_on() {
             assert!((thumb.center.y - rect.center().y).abs() < 0.6);
         }
         assert_ne!(
-            switch_look(&style(theme), true).0,
-            switch_look(&style(theme), false).0
+            switch_look(&vega(theme), true).0,
+            switch_look(&vega(theme), false).0
         );
     }
 }
@@ -392,16 +392,16 @@ fn a_switch_flips_from_the_track_the_label_and_the_keyboard() {
 }
 
 #[test]
-fn a_focused_switch_shows_the_styles_ring() {
+fn a_focused_switch_shows_the_looks_ring() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let style = style(theme);
+        let look = vega(theme);
         tab_to(&mut d, "/\"air\"/Track");
         d.frames(12);
         let rect = d.rect(Target::suffix("/\"air\"/Track"));
         let ring = ring_at(&d, rect).expect("a focus ring");
-        assert_eq!(ring.stroke.width, style.tokens.focus().width);
-        assert_eq!(ring.stroke.color, style.tokens.focus().color);
+        assert_eq!(ring.stroke.width, look.tokens.focus().width);
+        assert_eq!(ring.stroke.color, look.tokens.focus().color);
     }
 }
 
@@ -417,7 +417,7 @@ fn a_muted_panel_gives_its_segmented_tracks_the_input_fill() {
             TextStyle::new(tokens.text_role(), tokens.foreground),
             App::default(),
             |b: &mut Builder<'_, '_, App>, app: &App| {
-                let (muted, input) = (b.style().tokens.muted, b.style().tokens.input);
+                let (muted, input) = (b.look().tokens.muted, b.look().tokens.input);
                 b.div(tw().bg(muted).p(4.0), |b| {
                     b.segmented("seg", app.segment, SEGMENTS)
                         .on_change(|app: &mut App, unit| app.segment = unit);
@@ -436,7 +436,7 @@ fn a_muted_panel_gives_its_segmented_tracks_the_input_fill() {
         .build();
         d.ctx().set_theme(theme);
         d.frames(4);
-        let tokens = style(theme).tokens.clone();
+        let tokens = vega(theme).tokens.clone();
         assert_ne!(tokens.input, tokens.muted, "precondition");
         let track = d.rect(Target::suffix("/\"seg\""));
         assert_eq!(box_at(&d, track).fill, tokens.muted, "{theme:?}: generated");
@@ -454,10 +454,10 @@ fn cell_path(unit: Unit) -> String {
 }
 
 #[test]
-fn segmented_track_and_cells_are_the_styles() {
+fn segmented_track_and_cells_are_the_looks() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let tokens = style(theme).tokens.clone();
+        let tokens = vega(theme).tokens.clone();
         let track = d.rect(Target::suffix("/\"seg\""));
         assert_eq!(track.height(), tokens.control_height());
         assert_eq!(
@@ -473,7 +473,7 @@ fn segmented_track_and_cells_are_the_styles() {
         );
         let selected = box_at(&d, metric);
         let trigger = support::part_at(
-            &style(theme),
+            &vega(theme),
             tabs::Part::Trigger,
             &tabs::Part::trigger_keys(
                 Size::DEFAULT,
@@ -592,8 +592,8 @@ fn tab_enters_a_group_on_its_chosen_option_wherever_it_is() {
 #[test]
 fn the_switch_track_eases_to_its_new_colour() {
     let mut d = harness_stepping(Theme::Light, 0.016);
-    let style = style(Theme::Light);
-    let (off, on) = (switch_look(&style, false).0, switch_look(&style, true).0);
+    let look = vega(Theme::Light);
+    let (off, on) = (switch_look(&look, false).0, switch_look(&look, true).0);
     assert_ne!(off, on);
     let track = d.rect(Target::suffix("/\"air\"/Track"));
     assert_eq!(box_at(&d, track).fill, off);
@@ -615,7 +615,7 @@ fn the_switch_track_eases_to_its_new_colour() {
 #[test]
 fn the_switch_thumb_keeps_its_rest_colour_when_hovered_or_pressed() {
     let mut d = harness(Theme::Light);
-    let rest = switch_look(&style(Theme::Light), false).1;
+    let rest = switch_look(&vega(Theme::Light), false).1;
     let (_, at_rest) = thumb(&d, "/\"air\"/Track");
     assert_eq!(at_rest.fill, rest);
     d.hover(Target::suffix("/\"air\"/Track")).frames(12);
@@ -754,11 +754,10 @@ mod app_rules {
         });
     }
 
-    fn restyled() -> Style {
-        let mut style = style(Theme::Light);
+    fn ruled() -> Look {
+        let mut look = vega(Theme::Light);
         let checked = When::always().aria(Aria::Checked);
-        style
-            .sheet
+        look.sheet
             .as_app()
             .rule_when(checkbox::Part::Root, checked, |t| t.bg(RED))
             .rule_when(radio::Part::Item, checked, |t| t.bg(RED))
@@ -766,11 +765,11 @@ mod app_rules {
             .rule_when(switch::Part::Root, checked, |t| t.bg(RED))
             .rule_when(switch::Part::Thumb, checked, |t| t.bg(BLUE))
             .rule(field::Part::Label, |t| t.text(GREEN));
-        style
+        look
     }
 
     #[test]
-    fn an_app_rule_on_a_choice_part_restyles_it() {
+    fn an_app_rule_on_a_choice_part_changes_it() {
         let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut d = support::driver(
             vec2(500.0, 400.0),
@@ -780,7 +779,9 @@ mod app_rules {
         )
         .build();
         d.ctx().set_theme(Theme::Light);
-        d.set_style(Themed::both(Arc::new(restyled())));
+        d.set_look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(
+            ruled(),
+        ))));
         d.frames(12);
 
         let tick = d.rect(Target::suffix("/\"tick\"/Box"));

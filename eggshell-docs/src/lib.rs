@@ -22,7 +22,7 @@ pub use site::{Columns, Part, State, view};
 /// [`launch`](common::launch) runs it: on the web at the page's location,
 /// which follows the route shown.
 pub fn frame() -> impl FnMut(&mut egui::Ui) + 'static {
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout_state = LayoutState::new(&shared);
     let mut state = None;
     move |ui| {

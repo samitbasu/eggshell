@@ -14,7 +14,7 @@
 //! keeps for itself; Ctrl+G is find next.
 //!
 //! Accent's trigger is a swatch of its own, and its menu is wider than the
-//! style's.
+//! look's.
 //!
 //! F12 toggles the layout debug overlay and its frame-timing readout.
 

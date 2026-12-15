@@ -189,7 +189,7 @@ pub fn frame(ui: &mut Ui, app: &mut State, layout_state: &mut LayoutState) -> Pl
 
 fn main() -> eframe::Result {
     let mut state = State::new();
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout_state = LayoutState::new(&shared);
     let mut theme_bar = common::ThemeBar::new(&shared);
     common::launch("dnd_zones", None, move |ui| {

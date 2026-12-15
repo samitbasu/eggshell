@@ -24,7 +24,7 @@ impl Laid {
         let ctx = Context::default();
         ctx.run_ui(egui::RawInput::default(), |_| {})
             .drop_without_applying_deltas();
-        let mut layout = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+        let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
         let mut laid = None;
         ctx.run_ui(egui::RawInput::default(), |_| {
             let placed = layout

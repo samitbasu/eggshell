@@ -41,13 +41,13 @@ pub(crate) struct Kept {
     viewports: HashMap<ViewportId, Viewport>,
     /// Where clipboard reads and writes go; the system's when unset.
     pub(crate) clipboard: Option<std::sync::Arc<dyn crate::ClipboardSource>>,
-    /// The layout's style: the handle it was made from.
-    pub(crate) style: crate::SharedStyle,
+    /// The layout's look: the handle it was made from.
+    pub(crate) look: crate::SharedLook,
     /// Where the text menu was asked to open, until the layout's draw opens
     /// it.
     pub(crate) text_menu_at: Option<egui::Pos2>,
-    /// The layout's style as it was last given to egui.
-    pub(crate) egui_applied: Option<crate::contract::Themed<std::sync::Arc<crate::Style>>>,
+    /// The layout's look as it was last given to egui.
+    pub(crate) egui_applied: Option<crate::contract::Themed<std::sync::Arc<crate::Look>>>,
     #[cfg(all(
         feature = "window-shots",
         any(target_os = "linux", target_os = "macos", target_os = "windows")
@@ -56,7 +56,7 @@ pub(crate) struct Kept {
 }
 
 impl Kept {
-    fn new(style: crate::SharedStyle) -> Self {
+    fn new(look: crate::SharedLook) -> Self {
         Self {
             listbox: Default::default(),
             menus: Default::default(),
@@ -72,7 +72,7 @@ impl Kept {
             viewports: Default::default(),
             clipboard: Default::default(),
             text_menu_at: None,
-            style,
+            look,
             egui_applied: Default::default(),
             #[cfg(all(
                 feature = "window-shots",
@@ -114,9 +114,9 @@ pub(crate) struct Viewport {
 pub(crate) struct Handle(Arc<Mutex<Kept>>);
 
 impl Handle {
-    /// What a layout of `style` keeps, before its first frame.
-    pub(crate) fn new(style: crate::SharedStyle) -> Self {
-        Self(Arc::new(Mutex::new(Kept::new(style))))
+    /// What a layout of `look` keeps, before its first frame.
+    pub(crate) fn new(look: crate::SharedLook) -> Self {
+        Self(Arc::new(Mutex::new(Kept::new(look))))
     }
 
     /// Tells this layout's state from the others of a context.

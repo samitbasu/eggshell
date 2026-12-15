@@ -1,14 +1,14 @@
 //! TODO(prose): the parts of the choice controls (a checkbox, a radio group, a switch) and
 //! of the field row that holds one beside its label, and the sheet rules that
-//! give them today's [`CheckboxStyle`], [`RadioStyle`] and [`SwitchStyle`]
+//! give them today's [`CheckboxLook`], [`RadioLook`] and [`SwitchLook`]
 //! look.
 //!
-//! TODO(#446): these rules are written from the values the style sections
+//! TODO(#446): these rules are written from the values the look sections
 //! hold, as the step that moves the mechanism onto the sheet; the generated
 //! rules of shadcn's `cn-checkbox*`, `cn-radio-group*`, `cn-switch*` and
 //! `cn-field*` replace them.
 
-use crate::contract::{CheckboxStyle, RadioStyle, Size, SwitchStyle};
+use crate::contract::{CheckboxLook, RadioLook, Size, SwitchLook};
 use crate::rule::{Value, k};
 use crate::sheet::{Key, Sheet, When};
 use crate::theme::{Tokens, size};
@@ -126,7 +126,7 @@ pub(crate) fn choice_keys(size: Size, mark: Mark, enablement: Enablement) -> Vec
 /// its switch two.
 pub(crate) fn write_exceptions(
     sheet: &mut Sheet,
-    (checkbox, radio, switch): (&CheckboxStyle, &RadioStyle, &SwitchStyle),
+    (checkbox, radio, switch): (&CheckboxLook, &RadioLook, &SwitchLook),
 ) {
     sheet.rule(radio::Part::Indicator, |t| t.size_full());
     sheet.rule(checkbox::Part::Indicator, |t| {

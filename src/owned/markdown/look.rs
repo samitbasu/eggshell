@@ -13,7 +13,7 @@ use super::parse::Level;
 /// Lengths are in Tailwind spacing units (a unit is 4 points), as [`Tw`](crate::Tw)'s
 /// spacing classes take them.
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct Style {
+pub(super) struct Look {
     /// Space above every block but the first, outside lists.
     pub block_gap: f32,
     /// Space above a paragraph that follows a heading, in place
@@ -27,7 +27,7 @@ pub(super) struct Style {
     /// Space between a list item's blocks.
     pub item_gap: f32,
     /// The document's links and inline code, over the page's
-    /// [`RichTextStyle`](crate::contract::RichTextStyle).
+    /// [`RichTextLook`](crate::contract::RichTextLook).
     pub rich: RichLook,
     /// The colours of highlighted code, in the tokens' theme.
     pub syntax: super::syntax::SyntaxColors,
@@ -63,11 +63,11 @@ pub(super) struct HeadingAnchor {
     pub marker: Color32,
 }
 
-impl Style {
-    /// The page's style with this document's rich text over it.
-    pub(super) fn restyle(&self, style: &mut crate::Style) {
+impl Look {
+    /// Lays this document's rich text over the page's look.
+    pub(super) fn over_page(&self, page: &mut crate::Look) {
         let look = &self.rich;
-        let rich = &mut style.rich;
+        let rich = &mut page.rich;
         rich.link = look.link;
         rich.link_underline = Some(look.link_underline);
         rich.link_weight = look.link_weight;
@@ -93,7 +93,7 @@ pub(super) struct HeadingFlow {
     pub after_rule: f32,
 }
 
-impl Style {
+impl Look {
     /// The space above `level`'s headings.
     pub(super) fn heading(&self, level: Level) -> &HeadingFlow {
         let [h1, h2, h3, h4, h5, h6] = &self.headings;

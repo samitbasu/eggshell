@@ -25,17 +25,17 @@ const LOADER: ImageSource<'static> = include_image!("loader-circle.svg");
 ///
 /// ```
 /// use std::time::Duration;
-/// use eggshell_ui::owned::spinner::Style;
+/// use eggshell_ui::owned::spinner::Look;
 ///
-/// let mut style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
-/// let mut look = style.spinner.clone();
+/// let mut page = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+/// let mut look: Look = page.spinner.clone();
 /// look.period = Duration::from_secs(2);
-/// style.spinner = look;
-/// assert_eq!(style.spinner.period, Duration::from_secs(2));
+/// page.spinner = look;
+/// assert_eq!(page.spinner.period, Duration::from_secs(2));
 /// ```
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct Style {
+pub struct Look {
     /// Side of the spinner per control size, in points.
     pub sizes: Keyed<Size, f32>,
     /// How long one turn takes.
@@ -58,12 +58,12 @@ impl crate::sheet::Part for Part {
     }
 }
 
-impl Style {
+impl Look {
     /// TODO(prose): a spinner as large as a control's icon at each of the
     /// style's sizes, turning once a second, as Tailwind's `animate-spin`.
-    pub(crate) fn from_base(style: &crate::contract::Base<'_>) -> Self {
+    pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
         use crate::theme::size;
-        let t = style.tokens;
+        let t = base.tokens;
         let icon = t.points(t.icon_size);
         let tiny = t.points(3.0);
         let sizes = Keyed::new(Size::DEFAULT, icon)
@@ -147,9 +147,9 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
             classes,
         } = self;
         let ctx = b.ctx().clone();
-        let style = b.style().spinner.clone();
+        let look = b.look().spinner.clone();
         let size = size.unwrap_or_else(|| b.control_size());
-        let side = *crate::owned::styles::entry(&ctx, &style.sizes, size);
+        let side = *crate::owned::looks::entry(&ctx, &look.sizes, size);
         let name = name.unwrap_or_else(|| "Loading".to_owned());
         // The size is the widget's, from its size's entry (#348), over the
         // sheet's `size-4`.
@@ -162,7 +162,7 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
                 .focusable_none()
                 .merge(classes),
         );
-        let icon = Icon::new(LOADER).rotated(turned(&ctx, style.period));
+        let icon = Icon::new(LOADER).rotated(turned(&ctx, look.period));
         let _ = b.icon(key, classes, icon).draw(move |_, ui| {
             let enabled = ui.is_enabled();
             ui.node_response()

@@ -1,11 +1,11 @@
-//! The gap between a trigger and its dropdown menu or select list: one style
+//! The gap between a trigger and its dropdown menu or select list: one look
 //! value, overridable per call.
 
 use eggshell_ui::overlay::Distance;
 use eggshell_ui::owned::Mark;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, Style, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, Look, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, vec2};
 
 use crate::support;
@@ -49,15 +49,15 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     });
 }
 
-fn offset_12(style: &mut Style) {
-    let mut menu = style.menu.clone();
+fn offset_12(look: &mut Look) {
+    let mut menu = look.menu.clone();
     menu.offset = Distance::new(12.0);
-    style.menu = menu;
+    look.menu = menu;
 }
 
-fn harness(app: App, edit: fn(&mut Style)) -> Driver<App> {
+fn harness(app: App, edit: fn(&mut Look)) -> Driver<App> {
     let mut d = support::driver(vec2(400.0, 300.0), base_text(), app, view)
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(edit)))
         .build();
     d.frames(4);
     d
@@ -85,7 +85,7 @@ fn by_default_both_open_four_points_below_their_trigger() {
 }
 
 #[test]
-fn the_style_offset_sets_the_gap_of_the_dropdown_and_the_select_list() {
+fn the_looks_offset_sets_the_gap_of_the_dropdown_and_the_select_list() {
     let mut d = harness(App::default(), offset_12);
     assert_eq!(gap_below(&mut d, FILE, MENU).round(), 12.0);
     let mut d = self::harness(App::default(), offset_12);
@@ -93,7 +93,7 @@ fn the_style_offset_sets_the_gap_of_the_dropdown_and_the_select_list() {
 }
 
 #[test]
-fn a_per_call_offset_wins_over_the_style() {
+fn a_per_call_offset_wins_over_the_look() {
     let app = || App {
         per_call: Some(Distance::new(20.0)),
     };

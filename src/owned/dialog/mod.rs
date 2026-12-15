@@ -195,7 +195,7 @@ impl<'c, 'f, A> Footer<'c, 'f, A> {
         }
     }
 
-    /// The button Esc presses: the style's cancel variant,
+    /// The button Esc presses: the look's cancel variant,
     /// [`cancel_action`](button::Chain::cancel_action) and
     /// [`dismisses`](button::Chain::dismisses). One added with no handler of
     /// its own runs the overlay's `on_dismiss`.
@@ -210,7 +210,7 @@ impl<'c, 'f, A> Footer<'c, 'f, A> {
         }
     }
 
-    /// The button Return presses: the style's default variant and
+    /// The button Return presses: the look's default variant and
     /// [`default_action`](button::Chain::default_action). Always last.
     pub fn default(
         self,

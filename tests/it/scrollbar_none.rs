@@ -16,7 +16,7 @@ const CONTENT: f32 = 400.0;
 enum Bar {
     Default,
     None,
-    /// `scrollbar_none` from a style's sheet, as a part's look.
+    /// `scrollbar_none` from a look's sheet, as a part's look.
     FromSheet,
 }
 
@@ -53,9 +53,9 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     match app.bar {
         Bar::Default => list(b, classes),
         Bar::None => list(b, classes.scrollbar_none()),
-        Bar::FromSheet => b.styled(
-            |style| {
-                style.sheet.rule(Lane, |t| t.scrollbar_none());
+        Bar::FromSheet => b.with_look(
+            |look| {
+                look.sheet.rule(Lane, |t| t.scrollbar_none());
             },
             |b| {
                 let classes = b.part(Lane, &[], classes);

@@ -613,7 +613,7 @@ mod composer_growth {
         field.size(
             d.ctx(),
             &Theme::of(d.ctx()).base_text(),
-            &d.shell().style(),
+            &d.shell().look(),
             Some(Width::new(width)),
         )
     }
@@ -746,7 +746,7 @@ mod appearance {
         assert_eq!(
             select_fill(&d),
             Some(egui::Color32::TRANSPARENT),
-            "the select is drawn with the preset's light style: bg-transparent"
+            "the select is drawn with the preset's light look: bg-transparent"
         );
 
         d.click(Target::suffix(DARK));
@@ -814,9 +814,9 @@ mod accents {
             assert_eq!(text_colors(&d, "Running"), [k[Tok::Accent]]);
             assert_ne!(k[Tok::Success], k[Tok::Danger], "precondition");
             assert_eq!(
-                d.shell().style().tokens.primary,
+                d.shell().look().tokens.primary,
                 eggshell_ui::theme::Shadcn::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega)
-                    .with_palette(eggshell_ui::theme::Palette::new().theme(ThemeColor::Blue))
+                    .palette(eggshell_ui::theme::Palette::new().theme_color(ThemeColor::Blue))
                     .tokens
                     .primary,
                 "the example's accent is blue"

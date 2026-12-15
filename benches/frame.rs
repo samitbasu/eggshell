@@ -1,5 +1,5 @@
 //! What a frame costs: build, layout and draw of plain trees at 100, 1,000
-//! and 5,000 nodes (#133), a page of buttons styled on each icon or by one
+//! and 5,000 nodes (#133), a page of buttons given their classes on each icon or by one
 //! rule on its container, or by a sheet (#443), a virtual list's frame at 1,000 to 100,000 rows,
 //! and the js-framework-benchmark operations on a virtual list (#54).
 //!
@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use criterion::{BatchSize, BenchmarkId, Criterion, criterion_group, criterion_main};
 use eggshell_ui::contract::Themed;
 use eggshell_ui::sheet::{Part, Sheet};
-use eggshell_ui::{Builder, Icon, LayoutState, Match, Style, icons, tw};
+use eggshell_ui::{Builder, Icon, LayoutState, Look, Match, icons, tw};
 use egui::{Context, Id, RawInput, Rect, pos2, vec2};
 
 /// Counts allocations, for the allocations-per-frame figures.
@@ -162,7 +162,7 @@ fn trees(c: &mut Criterion) {
     let ctx = context();
     for tree in [Tree::Grid, Tree::Text] {
         for nodes in TREE_SIZES {
-            let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(
+            let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(
                 eggshell_ui::theme::Shadcn::themed(
                     ShadcnStyle::Vega,
                     eggshell_ui::theme::Palette::new(),
@@ -181,7 +181,7 @@ fn trees(c: &mut Criterion) {
         group.sample_size(30);
         for phase in Phase::ALL {
             for nodes in TREE_SIZES {
-                let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(
+                let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(
                     eggshell_ui::theme::Shadcn::themed(
                         ShadcnStyle::Vega,
                         eggshell_ui::theme::Palette::new(),
@@ -246,7 +246,7 @@ fn rules(c: &mut Criterion) {
     group.sample_size(30);
     for styling in [Styling::Own, Styling::Rule] {
         for buttons in [100, 1_000] {
-            let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(
+            let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(
                 eggshell_ui::theme::Shadcn::themed(
                     ShadcnStyle::Vega,
                     eggshell_ui::theme::Palette::new(),
@@ -282,7 +282,7 @@ fn button_classes() -> eggshell_ui::Tw {
 enum Keeping {
     /// Built into each button's own classes.
     Own,
-    /// In the style's sheet, resolved for each button.
+    /// In the look's sheet, resolved for each button.
     Sheet,
 }
 
@@ -294,15 +294,15 @@ impl Keeping {
         }
     }
 
-    fn style(self) -> Themed<Arc<Style>> {
-        let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
+    fn look(self) -> Themed<Arc<Look>> {
+        let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
         let mut sheet = Sheet::new();
         sheet.rule(Button, |t| t.flex().items_center().gap(1.0).px(2.0));
-        style.sheet = sheet;
-        let style = Arc::new(style);
+        look.sheet = sheet;
+        let look = Arc::new(look);
         Themed {
-            light: style.clone(),
-            dark: style,
+            light: look.clone(),
+            dark: look,
         }
     }
 
@@ -325,7 +325,7 @@ fn sheets(c: &mut Criterion) {
     group.sample_size(30);
     for keeping in [Keeping::Own, Keeping::Sheet] {
         for buttons in [100, 1_000] {
-            let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(keeping.style()));
+            let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(keeping.look()));
             let view = |b: &mut Builder<'_, '_, ()>, _: &()| keeping.build(b, buttons);
             frame(&ctx, &mut state, &mut (), Phase::Layout, view);
             group.bench_function(BenchmarkId::new(keeping.name(), buttons), |bench| {
@@ -403,7 +403,7 @@ impl Fixture {
     fn new(count: u32, sizing: Rows) -> Self {
         let mut fixture = Self {
             ctx: context(),
-            state: LayoutState::new(&eggshell_ui::SharedStyle::new(
+            state: LayoutState::new(&eggshell_ui::SharedLook::new(
                 eggshell_ui::theme::Shadcn::themed(
                     ShadcnStyle::Vega,
                     eggshell_ui::theme::Palette::new(),
@@ -467,7 +467,7 @@ fn operations(c: &mut Criterion) {
                 || {
                     (
                         context(),
-                        LayoutState::new(&eggshell_ui::SharedStyle::new(
+                        LayoutState::new(&eggshell_ui::SharedLook::new(
                             eggshell_ui::theme::Shadcn::themed(
                                 ShadcnStyle::Vega,
                                 eggshell_ui::theme::Palette::new(),

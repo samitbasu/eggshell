@@ -27,7 +27,7 @@ enum Node {
     Thumb,
 }
 
-/// A horizontal slider drawn from the [`Style`](crate::Style). Start one with
+/// A horizontal slider drawn from the [`Look`](crate::Look). Start one with
 /// [`Builder::slider`] and finish it with [`on_change`](Self::on_change).
 ///
 /// Pressing the track jumps the thumb there, and dragging the track or the
@@ -298,8 +298,8 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             autofocus,
             ..
         } = opts.resolve(&mut b, slot.id);
-        let style = b.style().clone();
-        let slider = &style.slider;
+        let look = b.look().clone();
+        let slider = &look.slider;
         let metrics = *slider.sizes.lookup(b.ctx(), b.size_of(size));
         let (low, high) = (range.start(), range.end());
         let fraction = if high > low {
@@ -509,10 +509,10 @@ impl Row {
             text,
             size,
         } = self;
-        let style = b.style().clone();
+        let look = b.look().clone();
         let row = tw().flex().items_center().justify_between().w_full();
         let row = if header.parse.is_some() {
-            row.min_h_px(super::input_frame(&style, size).height)
+            row.min_h_px(super::input_frame(&look, size).height)
         } else {
             row
         };

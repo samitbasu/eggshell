@@ -2,7 +2,7 @@
 //! palette, light and dark, the shadcn style's sizes, the density tokens,
 //! the font and the contrast check.
 //!
-//! The shadcn/ui design system as a [`Style`](crate::Style).
+//! The shadcn/ui design system as a [`Look`](crate::Look).
 //!
 //! [`Shadcn`] is a preset: a [`ShadcnStyle`] (which of shadcn's styles, such as
 //! [`Vega`](ShadcnStyle::Vega) or [`Lyra`](ShadcnStyle::Lyra)), a
@@ -15,8 +15,8 @@
 //! [`ShadcnStyle`] at run time changes sizes, radii, text size and ring width
 //! with no code change in the application.
 //!
-//! TODO(prose): applying a preset is now giving a layout its style. It fills the [`Style`](crate::Style)
-//! contract with the tokens ([`Shadcn::style`]) and installs it for the
+//! TODO(prose): applying a preset is now giving a layout its style. It fills the [`Style`](crate::Look)
+//! contract with the tokens ([`Shadcn::build`]) and installs it for the
 //! preset's theme, which the owned widgets and the text edit of `eggshell`
 //! draw from. It maps the [`Tokens`] onto the egui [`Style`](egui::Style) of
 //! the preset's theme (widget fills, strokes, radii, selection, spacing) for
@@ -24,21 +24,21 @@
 //!
 //! ```
 //! use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor};
-//! use eggshell_ui::{LayoutState, SharedStyle};
+//! use eggshell_ui::{LayoutState, SharedLook};
 //!
-//! let style = SharedStyle::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
-//! let _page = LayoutState::new(&style);
-//! let _bar = LayoutState::named("bar", &style);
-//! style.set(Shadcn::themed(
+//! let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+//! let _page = LayoutState::new(&look);
+//! let _bar = LayoutState::named("bar", &look);
+//! look.set(Shadcn::themed(
 //!     ShadcnStyle::Lyra,
-//!     Palette::new().theme(ThemeColor::Blue),
+//!     Palette::new().theme_color(ThemeColor::Blue),
 //! ));
 //! let background = Shadcn::light(ShadcnStyle::Vega).tokens.background;
 //! # let _ = background;
 //! ```
 //!
 //! What eggshell cannot draw exactly and the preset therefore approximates is
-//! documented on [`InputStyle`](crate::contract::InputStyle) for the wrapped text edit;
+//! documented on [`InputLook`](crate::contract::InputLook) for the wrapped text edit;
 //! the owned widgets are exact except for the negative spread of `shadow-md`.
 //!
 //! # Fonts
@@ -47,7 +47,7 @@
 //! `--font-sans`, as one variable font (165 KiB, SIL Open Font License 1.1,
 //! `fonts/OFL.txt`) and TODO(prose): a [`LayoutState`](crate::LayoutState) given the preset's style registers it at every [`Weight`]:
 //! Normal as the first font of [`FontFamily::Proportional`], the others as
-//! named families its [`Faces`] declare. [`Shadcn::with_fonts`] swaps in
+//! named families its [`Faces`] declare. [`Shadcn::fonts`] swaps in
 //! another [`FontSet`], or `None` for egui's fonts as the application set
 //! them. Without the feature nothing is embedded and the preset starts with
 //! no font, so its medium controls are drawn in the regular face, with a

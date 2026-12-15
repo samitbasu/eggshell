@@ -16,7 +16,7 @@ use eggshell_examples::common;
 
 use eggshell_ui::contract::Themed;
 use eggshell_ui::testing::{After, Driver, DriverBuilder, PlacedFrame};
-use eggshell_ui::{Builder, LayoutState, SharedStyle, Shell, TextStyle};
+use eggshell_ui::{Builder, LayoutState, SharedLook, Shell, TextStyle};
 use egui::epaint::{RectShape, Shape, StrokeKind};
 use egui::{Color32, Event, Modifiers, PointerButton, Pos2, Rect, Vec2};
 use egui_kittest::Harness;
@@ -191,10 +191,10 @@ fn last_stop_id() -> egui::Id {
 }
 
 impl Bar {
-    /// A bar made from `style`, the handle of the page it sits over.
-    pub fn new(base_text: TextStyle, style: &SharedStyle) -> Self {
+    /// A bar made from `look`, the handle of the page it sits over.
+    pub fn new(base_text: TextStyle, look: &SharedLook) -> Self {
         Self {
-            layout: LayoutState::named("rig-bar", style).with_base_text(base_text),
+            layout: LayoutState::named("rig-bar", look).with_base_text(base_text),
             last_stop: None,
         }
     }
@@ -226,9 +226,9 @@ impl Bar {
 
 const BAR_HEIGHT: f32 = 44.0;
 
-/// The style a rig's layout builds with unless it `prepare`s its own: shadcn's
+/// The look a rig's layout builds with unless it `prepare`s its own: shadcn's
 /// default, light and dark.
-pub fn shadcn() -> Themed<Arc<eggshell_ui::Style>> {
+pub fn shadcn() -> Themed<Arc<eggshell_ui::Look>> {
     eggshell_ui::theme::Shadcn::themed(
         eggshell_ui::theme::ShadcnStyle::Vega,
         eggshell_ui::theme::Palette::new(),
@@ -236,18 +236,18 @@ pub fn shadcn() -> Themed<Arc<eggshell_ui::Style>> {
 }
 
 /// [`shadcn`] with `edit` made to each half.
-pub fn shadcn_with(edit: impl Fn(&mut eggshell_ui::Style)) -> Themed<Arc<eggshell_ui::Style>> {
+pub fn shadcn_with(edit: impl Fn(&mut eggshell_ui::Look)) -> Themed<Arc<eggshell_ui::Look>> {
     shadcn().map(|half| {
-        let mut style = (*half).clone();
-        edit(&mut style);
-        Arc::new(style)
+        let mut look = (*half).clone();
+        edit(&mut look);
+        Arc::new(look)
     })
 }
 
-/// `style` without its preset's generated looks: only the widgets' own rules
+/// `look` without its preset's generated looks: only the widgets' own rules
 /// its tokens give.
-pub fn sections_of(style: eggshell_ui::Style) -> eggshell_ui::Style {
-    eggshell_ui::Style::new(&style.tokens)
+pub fn sections_of(look: eggshell_ui::Look) -> eggshell_ui::Look {
+    eggshell_ui::Look::new(&look.tokens)
 }
 
 pub type View<A> = for<'b, 'f> fn(&mut Builder<'b, 'f, A>, &'f A);
@@ -282,12 +282,12 @@ pub struct Rig<A> {
     pub bar: Bar,
     pub layout: LayoutState,
     /// The handle the bar and the page are made from.
-    style: SharedStyle,
+    look: SharedLook,
     pub app: A,
     view: View<A>,
     /// Sets egui's style before each frame is built, and with it the layout
-    /// takes the examples' chosen style; without one the layout keeps the
-    /// style it was given.
+    /// takes the look of the examples' chosen style; without one the layout
+    /// keeps the look it was given.
     prepare: Option<fn(&egui::Context, &A)>,
     /// Every node of the last frame: its readable path and border box.
     pub nodes: Vec<(String, Rect)>,
@@ -304,15 +304,15 @@ pub fn harness<A>(
 }
 
 impl<A> Rig<A> {
-    /// Switches the bar's and the page's style, through the handle they are
+    /// Switches the bar's and the page's look, through the handle they are
     /// made from; the next frame uses it.
-    pub fn set_style(&mut self, style: Themed<Arc<eggshell_ui::Style>>) {
-        self.style.set(style);
+    pub fn set_look(&mut self, look: Themed<Arc<eggshell_ui::Look>>) {
+        self.look.set(look);
     }
 }
 
 /// [`harness`] for an app that sets egui's style: `prepare` runs before
-/// every frame is built, and the layout takes the examples' chosen style.
+/// every frame is built, and the layout takes the look of the examples' chosen style.
 pub fn harness_prepared<A>(
     size: Vec2,
     base_text: TextStyle,
@@ -375,13 +375,13 @@ fn harness_timed<A>(
     view: View<A>,
     prepare: Option<fn(&egui::Context, &A)>,
 ) -> Harness<'static, Rig<A>> {
-    let style = SharedStyle::new(shadcn());
+    let look = SharedLook::new(shadcn());
     let rig = Rig {
         page: Page::default(),
         companion: Companion::default(),
-        bar: Bar::new(base_text.clone(), &style),
-        layout: LayoutState::new(&style).with_base_text(base_text),
-        style,
+        bar: Bar::new(base_text.clone(), &look),
+        layout: LayoutState::new(&look).with_base_text(base_text),
+        look,
         app,
         view,
         prepare,
@@ -401,7 +401,7 @@ fn harness_timed<A>(
                     companion,
                     bar,
                     layout,
-                    style,
+                    look,
                     app,
                     view,
                     prepare,
@@ -412,10 +412,10 @@ fn harness_timed<A>(
                 eggshell_ui::testing::pin_scroll_bars(ui.ctx());
                 if let Some(prepare) = prepare {
                     prepare(ui.ctx(), &*app);
-                    common::adopt(ui.ctx(), style);
+                    common::adopt(ui.ctx(), look);
                 }
                 if *page == Page::Themed {
-                    let background = layout.shell(ui.ctx()).style().tokens.background;
+                    let background = layout.shell(ui.ctx()).look().tokens.background;
                     ui.painter()
                         .rect_filled(ui.ctx().content_rect(), 0.0, background);
                 }
@@ -556,11 +556,11 @@ pub fn hover_node<A>(harness: &mut Harness<'_, Rig<A>>, path: &str) {
 }
 
 /// Leaves the pointer resting until a tooltip it opens has entered: the
-/// style's delay and entry motion as frame time, then a few frames for the
+/// look's delay and entry motion as frame time, then a few frames for the
 /// overlay to be built and placed.
 pub fn rest_for_tooltip<D: Drives + Seen>(harness: &mut D) {
-    let style = harness.view_shell().style();
-    let wait = (style.tooltip.delay + style.motion.tooltip.enter).as_secs_f64();
+    let look = harness.view_shell().look();
+    let wait = (look.tooltip.delay + look.motion.tooltip.enter).as_secs_f64();
     let start = harness.context().input(|input| input.time);
     for _ in 0..10_000 {
         if harness.context().input(|input| input.time) - start >= wait {
@@ -846,11 +846,11 @@ pub fn frame_harness_scaled<A: 'static>(
     app: A,
     frame: fn(&mut egui::Ui, &mut A, &mut LayoutState),
 ) -> Harness<'static, FrameRig<A>> {
-    let style = SharedStyle::new(shadcn());
+    let look = SharedLook::new(shadcn());
     let rig = FrameRig {
         app,
-        bar: Bar::new(base_text.clone(), &style),
-        layout: LayoutState::new(&style).with_base_text(base_text),
+        bar: Bar::new(base_text.clone(), &look),
+        layout: LayoutState::new(&look).with_base_text(base_text),
     };
     let harness = Harness::builder()
         .with_size(size)
@@ -860,7 +860,7 @@ pub fn frame_harness_scaled<A: 'static>(
             move |ui, rig: &mut FrameRig<A>| {
                 full_motion(ui.ctx());
                 eggshell_ui::testing::pin_scroll_bars(ui.ctx());
-                let background = rig.layout.shell(ui.ctx()).style().tokens.background;
+                let background = rig.layout.shell(ui.ctx()).look().tokens.background;
                 ui.painter()
                     .rect_filled(ui.ctx().content_rect(), 0.0, background);
                 rig.bar.show(ui);
@@ -964,8 +964,8 @@ pub fn set_page<A>(d: &Driver<A>, page: Page) {
 pub const STEP: Duration = Duration::from_millis(50);
 
 /// A driver for `view` of `app` with what eggshell's own tests put around
-/// it: the shadcn style, a [`Bar`] above the window (see [`Companion`]), the
-/// [`Page`], and a style `prepare`d before each frame. It runs no frames
+/// it: the shadcn look, a [`Bar`] above the window (see [`Companion`]), the
+/// [`Page`], and a look `prepare`d before each frame. It runs no frames
 /// after an action ([`After::Frames(0)`]), and fails a test whose view
 /// reports a problem it does not claim.
 pub fn driver<A: 'static>(
@@ -978,7 +978,7 @@ pub fn driver<A: 'static>(
 }
 
 /// [`driver`] for an app that sets egui's style: `prepare` runs before every
-/// frame is built, and the layout takes the examples' chosen style.
+/// frame is built, and the layout takes the look of the examples' chosen style.
 pub fn prepared_driver<A: 'static>(
     size: Vec2,
     base_text: TextStyle,
@@ -997,9 +997,9 @@ fn rig_driver<A: 'static>(
     view: View<A>,
     prepare: Option<fn(&egui::Context, &A)>,
 ) -> DriverBuilder<A> {
-    let style = SharedStyle::new(shadcn());
-    let mut bar = Bar::new(base_text.clone(), &style);
-    let adopted = style.clone();
+    let look = SharedLook::new(shadcn());
+    let mut bar = Bar::new(base_text.clone(), &look);
+    let adopted = look.clone();
     Driver::whole_frame(app, move |ui, app, layout| {
         eggshell_ui::testing::pin_scroll_bars(ui.ctx());
         let area = ui.max_rect();
@@ -1009,7 +1009,7 @@ fn rig_driver<A: 'static>(
             common::adopt(ui.ctx(), &adopted);
         }
         if page == Page::Themed {
-            let background = layout.shell(ui.ctx()).style().tokens.background;
+            let background = layout.shell(ui.ctx()).look().tokens.background;
             ui.painter()
                 .rect_filled(ui.ctx().content_rect(), 0.0, background);
         }
@@ -1023,14 +1023,14 @@ fn rig_driver<A: 'static>(
     })
     .size(size)
     .base_text(base_text)
-    .style(&style)
+    .look(&look)
     .step(STEP)
     .after(After::Frames(0))
     .settle_within(STEP * 4)
 }
 
 /// A driver for a view that draws the whole frame itself (scroll areas,
-/// work after the draw), with the shadcn style, the themed page and a
+/// work after the draw), with the shadcn look, the themed page and a
 /// [`Bar`]; recording starts after the first frames.
 pub fn frame_driver<A: 'static>(
     size: Vec2,
@@ -1038,12 +1038,12 @@ pub fn frame_driver<A: 'static>(
     app: A,
     frame: fn(&mut egui::Ui, &mut A, &mut LayoutState) -> PlacedFrame,
 ) -> DriverBuilder<A> {
-    let style = SharedStyle::new(shadcn());
-    let mut bar = Bar::new(base_text.clone(), &style);
+    let look = SharedLook::new(shadcn());
+    let mut bar = Bar::new(base_text.clone(), &look);
     let step = Duration::from_nanos(1_000_000_000 / 60);
     Driver::whole_frame(app, move |ui, app, layout| {
         eggshell_ui::testing::pin_scroll_bars(ui.ctx());
-        let background = layout.shell(ui.ctx()).style().tokens.background;
+        let background = layout.shell(ui.ctx()).look().tokens.background;
         ui.painter()
             .rect_filled(ui.ctx().content_rect(), 0.0, background);
         bar.show(ui);
@@ -1051,7 +1051,7 @@ pub fn frame_driver<A: 'static>(
     })
     .size(size)
     .base_text(base_text)
-    .style(&style)
+    .look(&look)
     .step(step)
     .after(After::Frames(0))
     .settle_within(step * 4)
@@ -1065,32 +1065,32 @@ pub fn recorded<A: 'static>(builder: DriverBuilder<A>) -> Driver<A> {
     d
 }
 
-/// The classes `style`'s sheet gives `part` with no keys.
-pub fn part<P: eggshell_ui::sheet::Part>(style: &eggshell_ui::Style, part: P) -> eggshell_ui::Tw {
-    style.sheet.resolve(part, &[], &style.tokens)
+/// The classes `look`'s sheet gives `part` with no keys.
+pub fn part<P: eggshell_ui::sheet::Part>(look: &eggshell_ui::Look, part: P) -> eggshell_ui::Tw {
+    look.sheet.resolve(part, &[], &look.tokens)
 }
 
-/// The text colour `classes` give text in `style`.
-pub fn ink(style: &eggshell_ui::Style, classes: &eggshell_ui::Tw) -> Color32 {
+/// The text colour `classes` give text in `look`.
+pub fn ink(look: &eggshell_ui::Look, classes: &eggshell_ui::Tw) -> Color32 {
     classes
         .text_classes()
-        .over(&TextStyle::new(style.text.clone(), Color32::PLACEHOLDER))
+        .over(&TextStyle::new(look.text.clone(), Color32::PLACEHOLDER))
         .color
 }
 
-/// The classes `style`'s sheet gives `part` under `keys`.
+/// The classes `look`'s sheet gives `part` under `keys`.
 pub fn part_at<P: eggshell_ui::sheet::Part>(
-    style: &eggshell_ui::Style,
+    look: &eggshell_ui::Look,
     part: P,
     keys: &[eggshell_ui::sheet::Key],
 ) -> eggshell_ui::Tw {
-    style.sheet.resolve(part, keys, &style.tokens)
+    look.sheet.resolve(part, keys, &look.tokens)
 }
 
-/// The border width and rest colour `style`'s sheet gives a text field.
-pub fn input_border(style: &eggshell_ui::Style) -> (f32, Color32) {
-    let classes = part(style, eggshell_ui::owned::input::Part::Root);
-    let width = classes.style_at(style.tokens.spacing).border.left;
+/// The border width and rest colour `look`'s sheet gives a text field.
+pub fn input_border(look: &eggshell_ui::Look) -> (f32, Color32) {
+    let classes = part(look, eggshell_ui::owned::input::Part::Root);
+    let width = classes.taffy_style_at(look.tokens.spacing).border.left;
     let color = classes.paint_classes().border_colors.top;
     (
         width.into_raw().value(),
@@ -1098,7 +1098,7 @@ pub fn input_border(style: &eggshell_ui::Style) -> (f32, Color32) {
     )
 }
 
-/// What `style`'s sheet gives a text field of `size`: its height, padding
+/// What `look`'s sheet gives a text field of `size`: its height, padding
 /// and radius.
 pub struct FieldBox {
     pub height: f32,
@@ -1106,14 +1106,14 @@ pub struct FieldBox {
     pub radius: u8,
 }
 
-/// The [`FieldBox`] `style`'s sheet gives a text field of `size`.
-pub fn field_box(style: &eggshell_ui::Style, size: eggshell_ui::contract::Size) -> FieldBox {
+/// The [`FieldBox`] `look`'s sheet gives a text field of `size`.
+pub fn field_box(look: &eggshell_ui::Look, size: eggshell_ui::contract::Size) -> FieldBox {
     let classes = part_at(
-        style,
+        look,
         eggshell_ui::owned::input::Part::Root,
         &[eggshell_ui::sheet::Key::Size(size)],
     );
-    let layout = classes.style_at(style.tokens.spacing);
+    let layout = classes.taffy_style_at(look.tokens.spacing);
     FieldBox {
         height: layout.size.height.into_raw().value(),
         padding: Vec2::new(

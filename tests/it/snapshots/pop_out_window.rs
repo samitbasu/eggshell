@@ -76,7 +76,7 @@ fn driver() -> Driver<()> {
         .with_harness(harness)
         .size(vec2(420.0, 200.0))
         .theme(Theme::Light)
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn()))
+        .look(&eggshell_ui::SharedLook::new(support::shadcn()))
         .setup(|ctx| ctx.set_embed_viewports(false))
         .build()
 }

@@ -7,7 +7,7 @@ use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::badge::Ext as _;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, size};
-use eggshell_ui::{Builder, SharedStyle, tw};
+use eggshell_ui::{Builder, SharedLook, tw};
 use egui::epaint::Shape;
 use egui::{Theme, Vec2};
 
@@ -86,7 +86,7 @@ fn badge_and_small_button(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn styled_driver(style: ShadcnStyle) -> Driver<()> {
-    let half = |preset: Shadcn| Arc::new(preset.style());
+    let half = |preset: Shadcn| Arc::new(preset.build());
     let themed = Themed {
         light: half(Shadcn::light(style)),
         dark: half(Shadcn::dark(style)),
@@ -97,7 +97,7 @@ fn styled_driver(style: ShadcnStyle) -> Driver<()> {
         (),
         badge_and_small_button,
     )
-    .style(&SharedStyle::new(themed))
+    .look(&SharedLook::new(themed))
     .build();
     d.frames(3);
     d

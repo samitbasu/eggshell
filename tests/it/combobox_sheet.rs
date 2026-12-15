@@ -1,7 +1,7 @@
 //! TODO(prose): the combobox drawn from the style's sheet: the generated
 //! look, and an App rule that restyles it.
 
-use eggshell_ui::Style;
+use eggshell_ui::Look;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::command::ComboboxPart;
 use eggshell_ui::prelude::*;
@@ -33,7 +33,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     });
 }
 
-fn opened(style: Option<Style>) -> Driver<App> {
+fn opened(look: Option<Look>) -> Driver<App> {
     let text = TextStyle::new(
         TextSpec {
             size: 14.0,
@@ -44,8 +44,10 @@ fn opened(style: Option<Style>) -> Driver<App> {
         Color32::BLACK,
     );
     let mut d = support::driver(vec2(320.0, 320.0), text, App::default(), view).build();
-    if let Some(style) = style {
-        d.set_style(Themed::both(std::sync::Arc::new(style)));
+    if let Some(look) = look {
+        d.set_look(&eggshell_ui::SharedLook::new(Themed::both(
+            std::sync::Arc::new(look),
+        )));
     }
     d.frames(3);
     d.click(Target::suffix("Chevron)")).frames(8);
@@ -75,13 +77,13 @@ fn drawn_in(d: &Driver<App>, fill: Color32) -> usize {
 
 #[test]
 fn without_a_preset_the_highlighted_option_takes_the_accent_token() {
-    let style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    let accent = style.tokens.accent;
+    let look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let accent = look.tokens.accent;
     assert_ne!(
-        accent, style.selection.focused.fill,
+        accent, look.selection.focused.fill,
         "precondition: the accent is not the selection's colour"
     );
-    let d = opened(Some(style));
+    let d = opened(Some(look));
     assert_eq!(drawn_in(&d, accent), 1, "one highlighted option");
 }
 
@@ -105,13 +107,12 @@ fn the_highlighted_option_takes_shadcns_accent() {
 }
 
 #[test]
-fn an_app_rule_restyles_an_option() {
-    let mut style = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).style();
-    style
-        .sheet
+fn an_app_rule_changes_an_option() {
+    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    look.sheet
         .as_app()
         .rule(ComboboxPart::Item, |t| t.bg(Color32::RED));
-    let d = opened(Some(style));
+    let d = opened(Some(look));
     let red = support::shapes(&d)
         .into_iter()
         .filter(|shape| matches!(shape, Shape::Rect(r) if r.fill == Color32::RED))

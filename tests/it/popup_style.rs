@@ -1,7 +1,7 @@
-//! Risk 1 of the style contract: an egui `Popup` opened from inside a
+//! Risk 1 of the look contract: an egui `Popup` opened from inside a
 //! eggshell node does not take the node `Ui`'s scoped style, it takes the
 //! context's global style. The owned select therefore paints its list from
-//! `style.select` alone, which the second test pins.
+//! `look.select` alone, which the second test pins.
 
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
@@ -36,7 +36,7 @@ fn a_popup_opened_in_a_node_takes_the_global_style_not_the_nodes() {
                     Color32::BLACK,
                 );
                 probe.global = Some(ui.ctx().global_style().spacing.item_spacing);
-                LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+                LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
                     .with_base_text(base)
                     .build(ui.ctx(), |b| {
                         b.div_id("host", tw().w_px(100.0).h_px(30.0).sense_click(), |_| {})
@@ -82,7 +82,7 @@ impl Default for Pick {
     fn default() -> Self {
         Self(
             0,
-            LayoutState::new(&eggshell_ui::SharedStyle::new(Shadcn::themed(
+            LayoutState::new(&eggshell_ui::SharedLook::new(Shadcn::themed(
                 ShadcnStyle::Lyra,
                 Palette::new(),
             ))),

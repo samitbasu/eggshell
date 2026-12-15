@@ -4,7 +4,7 @@
 //!
 //! The controls are the owned ones of `eggshell_ui::owned` (text field,
 //! select, switch, toggle, button), so they take the selected style's look. A control marked
-//! disabled is drawn in the style's disabled colours: the beta switch, the
+//! disabled is drawn in the look's disabled colours: the beta switch, the
 //! region select and Save until the form can be saved.
 //! Tab visits the controls top to bottom, skipping what is inert; Enter or
 //! Space presses a focused toggle or swatch.
@@ -53,7 +53,7 @@ impl Mark {
     }
 
     /// The letter as the style it turns on looks.
-    fn styled(self) -> Tw {
+    fn classes(self) -> Tw {
         match self {
             Self::Bold => tw(),
             Self::Italic => tw().italic(),
@@ -177,7 +177,7 @@ impl State {
 }
 
 /// A form row: the label on the left, centred on the first line of
-/// controls beside it, which are as tall as the style's controls.
+/// controls beside it, which are as tall as the look's controls.
 ///
 /// ```html
 /// <div class="flex items-start gap-4">
@@ -255,7 +255,7 @@ fn switch(
 fn toggle(b: &mut B<'_, '_>, marks: &Group<State, Mark, Multiple>, mark: Mark) {
     b.toggle_item(marks, mark, Face::Empty(mark.name().to_owned()))
         .variant(variant::OUTLINE)
-        .children(move |s| s.text(mark.styled(), mark.letter()))
+        .children(move |s| s.text(mark.classes(), mark.letter()))
         .add();
 }
 
@@ -508,5 +508,5 @@ pub fn prepare(ctx: &egui::Context, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app_styled("form", State::default(), prepare, view)
+    common::run_app_prepared("form", State::default(), prepare, view)
 }

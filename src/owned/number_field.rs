@@ -16,7 +16,7 @@ use crate::owned::text_field::{self, Field, TextFieldChain};
 use crate::{Builder, tw};
 
 /// A number between the ends of a range, edited as text and stepped by the
-/// keyboard, drawn from the [`Style`](crate::Style): shadcn's `Input
+/// keyboard, drawn from the [`Look`](crate::Look): shadcn's `Input
 /// type="number"`, a text field with the input's look and no spin buttons.
 /// Start one with [`Builder::number_field`] and finish it with
 /// [`on_change`](Self::on_change).

@@ -41,12 +41,12 @@ fn headless() -> Headless {
         })
 }
 
-/// One content-sized span per text, all with the classes `style`.
-fn lay_out(texts: &[&str], style: Tw) -> Placed<()> {
+/// One content-sized span per text, all with `classes`.
+fn lay_out(texts: &[&str], classes: Tw) -> Placed<()> {
     headless().layout(&(), |b, ()| {
         b.div(tw().flex().flex_col().items_start().role(role()), |b| {
             for (i, text) in texts.iter().enumerate() {
-                b.span(i, style.clone().whitespace_nowrap(), (*text).to_owned());
+                b.span(i, classes.clone().whitespace_nowrap(), (*text).to_owned());
             }
         });
     })
@@ -92,13 +92,17 @@ fn every_digit_has_the_same_width() {
 }
 
 /// A readout whose value differs in every frame, in a row with a neighbour.
-fn readout(value: &str, style: Tw) -> Placed<()> {
+fn readout(value: &str, classes: Tw) -> Placed<()> {
     headless().layout(&(), |b, ()| {
         b.div_id(
             "row",
             tw().flex().items_center().gap(2.0).role(role()),
             |b| {
-                b.span("value", style.clone().whitespace_nowrap(), value.to_owned());
+                b.span(
+                    "value",
+                    classes.clone().whitespace_nowrap(),
+                    value.to_owned(),
+                );
                 b.span("unit", tw(), "ms");
             },
         );
@@ -175,7 +179,7 @@ fn mixed_text_still_lays_out() {
 
 #[test]
 fn wrapping_is_unchanged_beyond_widths() {
-    let wrapped = |digit: &str, style: Tw| {
+    let wrapped = |digit: &str, classes: Tw| {
         let text = [
             digit.repeat(3),
             digit.repeat(3),
@@ -185,7 +189,7 @@ fn wrapping_is_unchanged_beyond_widths() {
         .join(" ");
         headless().layout(&(), move |b, ()| {
             b.div_id("box", tw().w_px(100.0).role(role()), |b| {
-                b.span("p", style.clone(), text.clone());
+                b.span("p", classes.clone(), text.clone());
             });
         })
     };
