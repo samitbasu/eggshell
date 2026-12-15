@@ -7,22 +7,22 @@ use egui::Color32;
 
 #[test]
 fn each_tone_finds_its_own_entry() {
-    let mut style = Shadcn::light(ShadcnStyle::Vega).style();
+    let mut look = Shadcn::light(ShadcnStyle::Vega).build();
     for (index, tone) in Tone::ALL.into_iter().enumerate() {
         let marker = ToneColors {
             tone: Color32::from_rgb(index as u8 + 1, 0, 0),
             foreground: Color32::from_rgb(0, index as u8 + 1, 0),
         };
-        style.tones.set(tone, marker);
+        look.tones.set(tone, marker);
     }
     for (index, tone) in Tone::ALL.into_iter().enumerate() {
         assert_eq!(
-            style.tones.get(tone).tone,
+            look.tones.get(tone).tone,
             Color32::from_rgb(index as u8 + 1, 0, 0),
             "{tone:?}"
         );
         assert_eq!(
-            style.tones.get(tone).foreground,
+            look.tones.get(tone).foreground,
             Color32::from_rgb(0, index as u8 + 1, 0),
             "{tone:?}"
         );

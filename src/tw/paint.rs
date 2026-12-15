@@ -366,13 +366,13 @@ mod tests {
 
     #[test]
     fn paint_classes_leave_layout_alone() {
-        let styled = tw()
+        let classes = tw()
             .bg(Color32::RED)
             .border_color(Color32::BLUE)
             .rounded_lg()
             .ring(2.0, Color32::GREEN)
             .opacity(Opacity::new(0.5));
-        assert_eq!(*styled.style(), *tw().style());
+        assert_eq!(*classes.taffy_style(), *tw().taffy_style());
     }
 
     #[test]
@@ -506,10 +506,16 @@ mod tests {
     #[test]
     fn ring_inset_changes_no_layout() {
         assert_eq!(
-            format!("{:?}", tw().w_px(10.0).ring(2.0, Color32::RED).style()),
             format!(
                 "{:?}",
-                tw().w_px(10.0).ring(2.0, Color32::RED).ring_inset().style()
+                tw().w_px(10.0).ring(2.0, Color32::RED).taffy_style()
+            ),
+            format!(
+                "{:?}",
+                tw().w_px(10.0)
+                    .ring(2.0, Color32::RED)
+                    .ring_inset()
+                    .taffy_style()
             ),
         );
     }

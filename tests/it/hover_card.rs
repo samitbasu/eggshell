@@ -1,5 +1,5 @@
 //! The extras hover card: `b.hover_card(key).trigger(..).content(..)`, on
-//! the core `hover_anchored` primitive, with its style and delays.
+//! the core `hover_anchored` primitive, with its look and delays.
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
@@ -77,11 +77,11 @@ fn shown(d: &Driver<App>, card: &str) -> Option<egui::Rect> {
 #[test]
 fn the_shadcn_preset_gives_shadcns_hover_card() {
     let d = harness();
-    let given = d.shell().style().hover_card.clone();
+    let given = d.shell().look().hover_card.clone();
     let preset = Shadcn {
-        tokens: d.shell().style().tokens.clone(),
+        tokens: d.shell().look().tokens.clone(),
     };
-    assert_eq!(given, preset.style().hover_card);
+    assert_eq!(given, preset.build().hover_card);
     assert_eq!(given.width, 256.0, "w-64");
     assert_eq!(given.padding, 16.0, "p-4");
     assert_eq!(given.radius, preset.tokens.radius_lg(), "rounded-lg");
@@ -95,7 +95,7 @@ fn the_shadcn_preset_gives_shadcns_hover_card() {
 }
 
 #[test]
-fn resting_on_the_trigger_opens_the_styled_box_below_it_and_its_button_clicks() {
+fn resting_on_the_trigger_opens_the_box_below_it_and_its_button_clicks() {
     let mut d = harness();
     d.hover(Target::suffix(HANDLE))
         .advance(Duration::from_millis(500));
@@ -122,7 +122,7 @@ fn resting_on_the_trigger_opens_the_styled_box_below_it_and_its_button_clicks() 
 }
 
 #[test]
-fn a_cards_own_open_delay_overrides_the_style() {
+fn a_cards_own_open_delay_overrides_the_look() {
     let mut d = harness();
     d.hover(Target::suffix(QUICK))
         .advance(Duration::from_millis(200));
@@ -157,9 +157,9 @@ fn hovering_a_trigger_with_nothing_focusable_in_it_opens_the_card() {
 
 /// hover-card.tsx in `style-vega.css`: the card's box is drawn from the
 /// sheet, `ring-1 ring-foreground/10` where the widget's own look is
-/// bordered; an App rule on its part restyles it.
+/// bordered; an App rule on its part changes it.
 #[test]
-fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_restyles_it() {
+fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_changes_it() {
     use eggshell_ui::owned::hover_card;
     let open = |d: &mut Driver<App>| {
         d.hover(Target::suffix(HANDLE))
@@ -183,10 +183,9 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_restyles_it() {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        |style| {
-            style
-                .sheet
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+        |look| {
+            look.sheet
                 .as_app()
                 .rule(hover_card::Part::Content, |t| t.bg(egui::Color32::RED));
         },

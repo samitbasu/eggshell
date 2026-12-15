@@ -4,9 +4,9 @@ use super::common;
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, tw};
 
-use super::centre::{centre, centre_style};
-use super::details::{details, details_style};
-use super::sidebar::{Link, sidebar, sidebar_style};
+use super::centre::{centre, centre_classes};
+use super::details::{details, details_classes};
+use super::sidebar::{Link, sidebar, sidebar_classes};
 use super::state::{App, Pane, Panes};
 use super::theme::{Theme, Tok};
 
@@ -85,13 +85,13 @@ fn frame<'f>(b: &mut B<'_, 'f>, app: &'f App, panes: Panes) {
             .text(k[Tok::Ink]),
         |b| {
             if panes.shows(Pane::Sidebar) {
-                b.div_id(Part::Sidebar, sidebar_style(k, app), |s| sidebar(s, app));
+                b.div_id(Part::Sidebar, sidebar_classes(k, app), |s| sidebar(s, app));
                 splitter(b, app, Pane::Sidebar);
             }
-            b.div_id(Part::Centre, centre_style(k), |s| centre(s, app));
+            b.div_id(Part::Centre, centre_classes(k), |s| centre(s, app));
             if panes.shows(Pane::Details) {
                 splitter(b, app, Pane::Details);
-                b.div_id(Part::Details, details_style(k, app), |s| details(s, app));
+                b.div_id(Part::Details, details_classes(k, app), |s| details(s, app));
             }
         },
     );

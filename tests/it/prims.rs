@@ -93,25 +93,22 @@ fn measured_size_equals_the_size_used() {
     let d = harness();
     let ctx = d.ctx().clone();
     let text = base_text();
-    let style = d.shell().style();
+    let look = d.shell().look();
     let app = &d.app();
 
     for (name, measured) in [
         (
             "name",
-            TextEdit::singleline("").hint("Name").size(
-                &ctx,
-                &text,
-                &style,
-                Some(Width::new(220.0)),
-            ),
+            TextEdit::singleline("")
+                .hint("Name")
+                .size(&ctx, &text, &look, Some(Width::new(220.0))),
         ),
         (
             "notes",
             TextEdit::multiline("", 2).max_rows(4).hint("Notes").size(
                 &ctx,
                 &text,
-                &style,
+                &look,
                 Some(Width::new(220.0)),
             ),
         ),
@@ -246,7 +243,7 @@ fn a_multi_line_field_grows_with_its_content_up_to_its_cap() {
         .size(
             d.ctx(),
             &base_text(),
-            &d.shell().style(),
+            &d.shell().look(),
             Some(Width::new(220.0)),
         )
         .y;
@@ -515,7 +512,7 @@ fn a_bare_field_is_as_tall_as_the_text_it_replaces() {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let placed = Headless::new(vec2(400.0, 300.0))
         .theme(Theme::Light)
-        .style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+        .look(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .base_text(TextStyle::new(tokens.text_role(), tokens.foreground))
         .layout(&(), |b, _| {
             b.div(tw().flex().flex_col().w_px(120.0), |b| {
@@ -558,7 +555,7 @@ fn a_bare_field_draws_its_widget_in_its_leaf_not_at_the_input_height() {
     .build();
     let leaf = d.rect(Target::suffix("/\"box\"/\"bare\""));
     let input_height =
-        support::field_box(&d.shell().style(), eggshell_ui::contract::Size::DEFAULT).height;
+        support::field_box(&d.shell().look(), eggshell_ui::contract::Size::DEFAULT).height;
     assert!(
         leaf.height() < input_height,
         "precondition: the leaf ({}) is shorter than input.height ({input_height})",

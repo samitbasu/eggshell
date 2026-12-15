@@ -1,5 +1,5 @@
 //! The contract gaps of issues #42 and #43: text placed in taller boxes, icon
-//! cells and buttons, caller classes merged over the styled ones, text roles,
+//! cells and buttons, caller classes merged over the sheet's, text roles,
 //! toggle variants and node-opacity disabling. Pointer and
 //! key input goes through kittest's real events.
 
@@ -16,7 +16,7 @@ use eggshell_ui::owned::{
 };
 use eggshell_ui::sheet::When;
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens, size};
-use eggshell_ui::{Aria, Builder, Icon, Style, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Aria, Builder, Icon, Look, TextSpec, TextStyle, Weight, tw};
 use egui::TextureId;
 use egui::epaint::Shape;
 use egui::{Color32, FontFamily, Rect, Role, Theme, vec2};
@@ -43,7 +43,7 @@ const MODES: [(Mode, &str); 3] = [
 const ARMED: Variant = Variant("armed");
 
 struct App {
-    style: Style,
+    look: Look,
     mode: Mode,
     height: f32,
     font: f32,
@@ -79,11 +79,11 @@ type Harn = Driver<App>;
 fn harness_with(
     theme: Theme,
     shadcn: ShadcnStyle,
-    edit: impl FnOnce(&mut Style),
+    edit: impl FnOnce(&mut Look),
     view: support::View<App>,
 ) -> Harn {
-    let style = Shadcn::for_theme(theme, shadcn).style();
-    drive(theme, shadcn, style, edit, view)
+    let look = Shadcn::for_theme(theme, shadcn).build();
+    drive(theme, shadcn, look, edit, view)
 }
 
 /// [`harness_with`] on the preset's sections without its generated looks:
@@ -91,24 +91,24 @@ fn harness_with(
 fn sections_with(
     theme: Theme,
     shadcn: ShadcnStyle,
-    edit: impl FnOnce(&mut Style),
+    edit: impl FnOnce(&mut Look),
     view: support::View<App>,
 ) -> Harn {
-    let style = support::sections_of(Shadcn::for_theme(theme, shadcn).style());
-    drive(theme, shadcn, style, edit, view)
+    let look = support::sections_of(Shadcn::for_theme(theme, shadcn).build());
+    drive(theme, shadcn, look, edit, view)
 }
 
 fn drive(
     theme: Theme,
     shadcn: ShadcnStyle,
-    mut style: Style,
-    edit: impl FnOnce(&mut Style),
+    mut look: Look,
+    edit: impl FnOnce(&mut Look),
     view: support::View<App>,
 ) -> Harn {
-    edit(&mut style);
+    edit(&mut look);
     let tokens = Tokens::for_theme(theme, shadcn);
     let app = App {
-        style: style.clone(),
+        look: look.clone(),
         mode: Mode::default(),
         height: 40.0,
         font: 14.0,
@@ -122,9 +122,7 @@ fn drive(
         app,
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(
-        style,
-    ))))
+    .look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(look))))
     .build();
     d.ctx().set_theme(theme);
     let texture = d.ctx().load_texture(
@@ -160,17 +158,16 @@ const COMBINATIONS: [(Theme, ShadcnStyle); 16] = [
     (Theme::Dark, ShadcnStyle::Rhea),
 ];
 
-/// The height `style`'s sheet gives a tab list: `h-8` in Mira, whose
+/// The height `look`'s sheet gives a tab list: `h-8` in Mira, whose
 /// controls are `h-7`, and the controls' height in the other styles.
-fn tab_list_height(style: &Style) -> f32 {
-    style
-        .sheet
+fn tab_list_height(look: &Look) -> f32 {
+    look.sheet
         .resolve(
             tabs::Part::List,
             &[eggshell_ui::sheet::Key::Size(Size::DEFAULT)],
-            &style.tokens,
+            &look.tokens,
         )
-        .style_at(style.tokens.spacing)
+        .taffy_style_at(look.tokens.spacing)
         .size
         .height
         .into_option()
@@ -360,14 +357,13 @@ fn icon_cells(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 #[test]
-fn an_icon_cell_has_the_styled_icon_gap_label_and_the_cells_text_colour() {
+fn an_icon_cell_has_the_looks_icon_gap_label_and_the_cells_text_colour() {
     for (theme, shadcn) in COMBINATIONS {
         let d = harness_with(
             theme,
             shadcn,
-            |style| {
-                style
-                    .sheet
+            |look| {
+                look.sheet
                     .as_app()
                     .rule(tabs::Part::List, |t| t.gap_x_px(3.0))
                     .rule(tabs::Part::Trigger, |t| {
@@ -420,8 +416,8 @@ fn an_icon_follows_the_hover_colour_and_clicking_the_cell_chooses_it() {
     let mut d = sections_with(
         Theme::Light,
         ShadcnStyle::Vega,
-        |style| {
-            style.sheet.rule_when(
+        |look| {
+            look.sheet.rule_when(
                 tabs::Part::Trigger,
                 When::always().not_aria(Aria::Selected),
                 |t| t.hover(|p| p.text(Color32::from_rgb(200, 30, 30))),
@@ -449,7 +445,7 @@ fn an_icon_follows_the_hover_colour_and_clicking_the_cell_chooses_it() {
     );
 }
 
-// ----- #43 item 2: caller classes over the styled ones -----
+// ----- #43 item 2: caller classes over the sheet's -----
 
 fn merged_segmented(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().w_px(400.0), |b| {
@@ -461,13 +457,13 @@ fn merged_segmented(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 #[test]
-fn track_and_cell_classes_merge_over_the_styled_ones_and_keep_the_style() {
+fn track_and_cell_classes_merge_over_the_sheets_and_keep_the_look() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, merged_segmented);
-        let height = tab_list_height(&d.app().style);
+        let height = tab_list_height(&d.app().look);
         let track = d.rect(Target::suffix("/\"seg\""));
         assert_eq!(track.width(), 400.0, "w_full replaced w_fit");
-        assert_eq!(track.height(), height, "the styled height stays");
+        assert_eq!(track.height(), height, "the sheet's height stays");
         let cells = MODES.map(|(mode, _)| d.rect(Target::suffix(&cell_path(mode))));
         let widths: Vec<_> = cells.iter().map(|cell| cell.width()).collect();
         assert!(
@@ -481,11 +477,11 @@ fn track_and_cell_classes_merge_over_the_styled_ones_and_keep_the_style() {
             Cell::Pressed,
             Enablement::Enabled,
         );
-        let style = &d.app().style;
-        let fill = support::part_at(style, tabs::Part::Trigger, &keys)
+        let look = &d.app().look;
+        let fill = support::part_at(look, tabs::Part::Trigger, &keys)
             .paint_classes()
             .background;
-        assert_eq!(Some(box_at(&d, cells[0]).fill), fill, "styled paint");
+        assert_eq!(Some(box_at(&d, cells[0]).fill), fill, "the sheet's paint");
         for (mode, label) in MODES {
             let cell = d.rect(Target::suffix(&cell_path(mode)));
             let text = text_box(&d, cell, label);
@@ -536,7 +532,7 @@ fn classed(b: &mut Builder<'_, '_, App>, _: &App) {
 fn every_owned_widget_takes_caller_classes_over_its_own() {
     for (theme, shadcn) in COMBINATIONS {
         let d = harness_with(theme, shadcn, |_| {}, classed);
-        let style = &d.app().style;
+        let look = &d.app().look;
         for path in [
             "/\"button\"",
             "/\"checkbox\"/<div>",
@@ -552,14 +548,14 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
         let height = |path| d.rect(Target::suffix(path)).height();
         assert_eq!(
             height("/\"button\""),
-            support::button::height(style, Size::DEFAULT)
+            support::button::height(look, Size::DEFAULT)
         );
         assert_eq!(
             height("/\"select\""),
-            style.select.sizes.get(Size::DEFAULT).height
+            look.select.sizes.get(Size::DEFAULT).height
         );
-        assert_eq!(height("/\"number_field\""), style.tokens.control_height());
-        assert_eq!(height("/\"segmented\""), tab_list_height(style));
+        assert_eq!(height("/\"number_field\""), look.tokens.control_height());
+        assert_eq!(height("/\"segmented\""), tab_list_height(look));
     }
 }
 
@@ -594,14 +590,14 @@ fn size_of_text(d: &Harn, inside: &str, text: &str) -> f32 {
 }
 
 #[test]
-fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
+fn a_widget_section_has_its_own_text_role_that_defaults_to_the_looks() {
     for (theme, shadcn) in COMBINATIONS {
         let plain = harness_with(theme, shadcn, |_| {}, roles);
-        let base = plain.app().style.text.size;
+        let base = plain.app().look.text.size;
         // Sera's select trigger and checkbox label are `text-sm` beside its
         // `text-xs` controls (`style-sera.css` 995, 781).
         let sm = if shadcn == ShadcnStyle::Sera {
-            plain.app().style.tokens.text.sm.size
+            plain.app().look.tokens.text.sm.size
         } else {
             base
         };
@@ -616,23 +612,20 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
         let d = harness_with(
             theme,
             shadcn,
-            |style| {
-                style.sheet.as_app().rule_when(
+            |look| {
+                look.sheet.as_app().rule_when(
                     eggshell_ui::owned::button::Part::Root,
                     eggshell_ui::sheet::When::always(),
                     |t| t.role(spec(21.0)),
                 );
-                style
-                    .sheet
-                    .rule(tabs::Part::Trigger, |t| t.role(spec(17.0)));
-                style
-                    .sheet
+                look.sheet.rule(tabs::Part::Trigger, |t| t.role(spec(17.0)));
+                look.sheet
                     .rule(eggshell_ui::owned::select::Part::Trigger, |t| {
                         t.role(spec(19.0))
                     });
-                let mut checkbox = style.checkbox.clone();
+                let mut checkbox = look.checkbox.clone();
                 checkbox.text = Some(spec(23.0));
-                style.checkbox = checkbox;
+                look.checkbox = checkbox;
             },
             roles,
         );
@@ -654,22 +647,22 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_styles() {
 // ----- #43 item 8: toggle looks keyed by variant -----
 
 /// The fill and text colour a default toggle has at rest on a page in
-/// `style`, off or on.
-fn toggle_look(style: &Style, on: bool) -> (Color32, Color32) {
+/// `look`, off or on.
+fn toggle_look(look: &Look, on: bool) -> (Color32, Color32) {
     use eggshell_ui::sheet::Key;
     let mut keys = vec![Key::Variant(Variant::DEFAULT), Key::Size(Size::DEFAULT)];
     if on {
         keys.push(Key::Aria(Aria::Pressed));
     }
-    let classes = support::part_at(style, eggshell_ui::owned::toggle::Part::Root, &keys);
+    let classes = support::part_at(look, eggshell_ui::owned::toggle::Part::Root, &keys);
     (
         classes
             .paint_classes()
             .background
             .unwrap_or(Color32::TRANSPARENT),
-        match support::ink(style, &classes) {
+        match support::ink(look, &classes) {
             // shadcn's toggle sets no text colour: it inherits the page's.
-            Color32::PLACEHOLDER => style.tokens.foreground,
+            Color32::PLACEHOLDER => look.tokens.foreground,
             ink => ink,
         },
     )
@@ -691,14 +684,13 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
         let mut d = harness_with(
             theme,
             ShadcnStyle::Vega,
-            |style| {
+            |look| {
                 let toggle = eggshell_ui::owned::toggle::Part::Root;
                 let armed = When::always().variant(ARMED);
-                style.sheet.as_app().rule_when(toggle, armed, |t| {
+                look.sheet.as_app().rule_when(toggle, armed, |t| {
                     t.bg(Color32::from_rgb(40, 40, 40)).text(Color32::GRAY)
                 });
-                style
-                    .sheet
+                look.sheet
                     .rule_when(toggle, armed.aria(Aria::Pressed), |t| {
                         let green = Color32::from_rgb(10, 120, 60);
                         t.bg(green)
@@ -708,12 +700,12 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
             },
             toggles,
         );
-        let style = d.app().style.clone();
+        let look = d.app().look.clone();
         let plain = d.rect(Target::suffix("/\"plain\""));
         let tool = d.rect(Target::suffix("/\"tool\""));
         assert_eq!(
             box_at(&d, plain).fill,
-            toggle_look(&style, false).0,
+            toggle_look(&look, false).0,
             "the default variant is the old toggle"
         );
         assert_eq!(box_at(&d, tool).fill, Color32::from_rgb(40, 40, 40));
@@ -721,7 +713,7 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
         d.frames(14);
         assert!(d.app().on, "a toggle variant still toggles");
         assert_eq!(box_at(&d, tool).fill, Color32::from_rgb(10, 120, 60));
-        assert_eq!(box_at(&d, plain).fill, toggle_look(&style, true).0);
+        assert_eq!(box_at(&d, plain).fill, toggle_look(&look, true).0);
         assert_eq!(
             text_color(&d, tool, "Tool"),
             Color32::WHITE,
@@ -763,8 +755,8 @@ fn icon_buttons(b: &mut Builder<'_, '_, App>, app: &App) {
 fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, icon_buttons);
-        let style = d.app().style.clone();
-        let side = support::button::height(&style, size::ICON);
+        let look = d.app().look.clone();
+        let side = support::button::height(&look, size::ICON);
         let button = d.rect(Target::suffix("/\"icon\""));
         assert_eq!(
             button.size(),
@@ -1036,10 +1028,10 @@ fn icon_toggle(b: &mut Builder<'_, '_, App>, app: &App) {
 fn a_toggle_paints_its_icon_before_its_label_in_its_on_and_off_looks() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, icon_toggle);
-        let style = d.app().style.clone();
+        let look = d.app().look.clone();
         let toggle = d.rect(Target::suffix("/\"toggle\""));
         let root = support::part_at(
-            &style,
+            &look,
             eggshell_ui::owned::toggle::Part::Root,
             &[
                 eggshell_ui::sheet::Key::Variant(Variant::DEFAULT),
@@ -1047,13 +1039,13 @@ fn a_toggle_paints_its_icon_before_its_label_in_its_on_and_off_looks() {
             ],
         );
         let gap = root
-            .style_at(style.tokens.spacing)
+            .taffy_style_at(look.tokens.spacing)
             .gap
             .width
             .into_raw()
             .value();
         // `size-4`, Sera's `size-3.5` (style-sera.css:1330).
-        let glyph_side = style.tokens.points(if shadcn == ShadcnStyle::Sera {
+        let glyph_side = look.tokens.points(if shadcn == ShadcnStyle::Sera {
             3.5
         } else {
             4.0
@@ -1065,14 +1057,14 @@ fn a_toggle_paints_its_icon_before_its_label_in_its_on_and_off_looks() {
             (text.min.x - glyph.max.x - gap).abs() < 0.75,
             "{theme:?} {shadcn:?}: icon, then the toggle's gap, then the label"
         );
-        let off = toggle_look(&style, false);
+        let off = toggle_look(&look, false);
         assert_eq!(tint, off.1, "{theme:?} {shadcn:?}: tinted off");
 
         d.click(Target::suffix("/\"toggle\""));
         d.hover(egui::pos2(510.0, 390.0));
         d.frames(14);
         assert!(d.app().on, "the click toggled it");
-        let on = toggle_look(&style, true);
+        let on = toggle_look(&look, true);
         assert_eq!(box_at(&d, toggle).fill, on.0, "drawn in the on look");
         let (tint, _) = icon_in(&d, toggle);
         assert_eq!(tint, on.1, "{theme:?} {shadcn:?}: tinted on");
@@ -1113,16 +1105,15 @@ fn the_selected_cell_draws_its_own_weight_and_the_others_keep_the_base() {
         let d = sections_with(
             Theme::Light,
             ShadcnStyle::Vega,
-            |style| {
+            |look| {
                 let text = TextSpec {
                     weight: Weight::Medium,
-                    ..style.text.clone()
+                    ..look.text.clone()
                 };
-                style
-                    .sheet
+                look.sheet
                     .rule(tabs::Part::Trigger, move |t| t.role(text.clone()));
                 if let Some(weight) = selected_weight {
-                    style.sheet.rule_when(
+                    look.sheet.rule_when(
                         tabs::Part::Trigger,
                         When::always().aria(Aria::Selected),
                         move |t| t.font_weight(weight),
@@ -1194,7 +1185,7 @@ fn rule_along(d: &Harn, field: Rect, bottom: bool) -> Option<Color32> {
 fn a_sera_field_is_an_underline_that_takes_the_ring_colour_with_focus() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness_with(theme, ShadcnStyle::Sera, |_| {}, underlined_field);
-        let tokens = d.app().style.tokens.clone();
+        let tokens = d.app().look.tokens.clone();
         assert_ne!(tokens.input, tokens.ring, "precondition");
         let field = d.rect(Target::suffix("/\"field\""));
         assert_eq!(rule_along(&d, field, true), Some(tokens.input), "{theme:?}");
@@ -1232,7 +1223,7 @@ fn a_focused_number_field_still_paints_its_value() {
     for (theme, shadcn) in COMBINATIONS {
         let mut d = harness_with(theme, shadcn, |_| {}, number_field);
         let field = d.rect(Target::suffix("/\"number\""));
-        let fill = d.app().style.selection.focused.fill;
+        let fill = d.app().look.selection.focused.fill;
         assert!(
             !support::selection_painted(&d, field, "3", fill),
             "precondition: {theme:?} {shadcn:?} starts unselected"
@@ -1262,11 +1253,7 @@ fn text_field(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 /// The field `text_field` draws, focused, its text all selected.
-fn selected_field(
-    theme: Theme,
-    shadcn: ShadcnStyle,
-    edit: impl FnOnce(&mut Style),
-) -> (Harn, Rect) {
+fn selected_field(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Look)) -> (Harn, Rect) {
     let mut d = harness_with(theme, shadcn, edit, text_field);
     let target = Target::suffix("/\"text\"");
     let field = d.rect(target.clone());
@@ -1282,7 +1269,7 @@ fn selected_field(
         "precondition: {theme:?} {shadcn:?}: the field is focused, not {:?}",
         d.focused()
     );
-    let fill = d.app().style.selection.focused.fill;
+    let fill = d.app().look.selection.focused.fill;
     assert!(
         support::selection_painted(&d, field, NAME, fill),
         "precondition: {theme:?} {shadcn:?}: the text is selected"
@@ -1292,9 +1279,8 @@ fn selected_field(
 
 /// A field's input rule with every colour told apart: text, rest border and
 /// focus border.
-fn told_apart(style: &mut Style) {
-    style
-        .sheet
+fn told_apart(look: &mut Look) {
+    look.sheet
         .as_app()
         .rule(eggshell_ui::owned::input::Part::Root, |t| {
             t.border(2.0)
@@ -1305,7 +1291,7 @@ fn told_apart(style: &mut Style) {
 }
 
 /// The colour `text_field`'s text is painted in, unfocused.
-fn unselected(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Style)) -> Color32 {
+fn unselected(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Look)) -> Color32 {
     let d = harness_with(theme, shadcn, edit, text_field);
     text_color(&d, d.rect(Target::suffix("/\"text\"")), NAME)
 }

@@ -1,11 +1,11 @@
-//! `Builder::progress`: the style's progress track and range, announced as a
+//! `Builder::progress`: the look's progress track and range, announced as a
 //! progress indicator.
 
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{Shadcn, Tokens};
-use eggshell_ui::{Builder, Progress, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Look, Progress, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Rect, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -39,14 +39,14 @@ fn harness(progress: Progress) -> Driver<App> {
     d
 }
 
-fn style() -> Style {
-    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style()
+fn vega() -> Look {
+    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build()
 }
 
 #[test]
-fn the_bar_is_the_styles_track_and_range_filled_to_the_fraction() {
+fn the_bar_is_the_looks_track_and_range_filled_to_the_fraction() {
     let d = harness(Progress::new(0.4));
-    let progress = style().progress;
+    let progress = vega().progress;
     let bar = d.rect(Target::suffix("/\"upload\""));
     let tokens = eggshell_ui::theme::Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     assert_eq!(progress.range.fill, tokens.primary, "bg-primary");
@@ -78,9 +78,9 @@ fn it_is_a_progress_indicator_with_the_percentage_as_its_value() {
     }
 }
 
-/// The bar draws from the style's sheet: an App rule restyles its track.
+/// The bar draws from the look's sheet: an App rule changes its track.
 #[test]
-fn an_app_rule_restyles_the_track() {
+fn an_app_rule_changes_the_track() {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 100.0),
@@ -90,10 +90,9 @@ fn an_app_rule_restyles_the_track() {
         },
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        |style| {
-            style
-                .sheet
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+        |look| {
+            look.sheet
                 .as_app()
                 .rule(eggshell_ui::owned::progress::Part::Root, |t| {
                     t.bg(egui::Color32::RED)

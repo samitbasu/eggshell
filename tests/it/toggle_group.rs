@@ -12,7 +12,7 @@ use eggshell_ui::owned::{
 };
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, Tokens, size};
-use eggshell_ui::{Builder, Problem, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Look, Problem, TextStyle, tw};
 use egui::{Rect, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
@@ -83,10 +83,10 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness_of(view: support::View<App>) -> Driver<App> {
-    harness_styled(view, support::shadcn())
+    harness_with_look(view, support::shadcn())
 }
 
-fn harness_styled(view: support::View<App>, style: Themed<Arc<Style>>) -> Driver<App> {
+fn harness_with_look(view: support::View<App>, look: Themed<Arc<Look>>) -> Driver<App> {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(500.0, 200.0),
@@ -94,7 +94,7 @@ fn harness_styled(view: support::View<App>, style: Themed<Arc<Style>>) -> Driver
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(style))
+    .look(&eggshell_ui::SharedLook::new(look))
     .build();
     d.ctx().set_theme(Theme::Light);
     d.frames(6);
@@ -204,13 +204,13 @@ const TALL: f32 = 50.0;
 
 #[test]
 fn group_options_apply_to_every_member_and_a_members_own_override_it_alone() {
-    let mut style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
-    style.sheet.as_app().rule_when(
+    let mut look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
+    look.sheet.as_app().rule_when(
         eggshell_ui::owned::toggle::Part::Root,
         eggshell_ui::sheet::When::always().size(Size::DEFAULT),
         |t| t.h_px(TALL),
     );
-    let d = harness_styled(options_view, Themed::both(Arc::new(style)));
+    let d = harness_with_look(options_view, Themed::both(Arc::new(look)));
     let select = member_rect(&d, "Select");
     let pan = member_rect(&d, "Pan");
     let zoom = member_rect(&d, "Zoom");

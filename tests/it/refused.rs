@@ -9,7 +9,7 @@ use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::owned::{Enablement, choice::Choice};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Builder, Command, Commands, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Command, Commands, Look, TextStyle, tw};
 use egui::{Role, Shape, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
@@ -39,10 +39,10 @@ struct App {
     note: bool,
 }
 
-fn quick_tooltips(style: &mut Style) {
-    let mut tooltip = style.tooltip.clone();
+fn quick_tooltips(look: &mut Look) {
+    let mut tooltip = look.tooltip.clone();
     tooltip.delay = Duration::from_millis(100);
-    style.tooltip = tooltip;
+    look.tooltip = tooltip;
 }
 
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
@@ -119,7 +119,7 @@ fn harness_with(app: App) -> Driver<App> {
         app,
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
         quick_tooltips,
     )))
     .build();
@@ -441,15 +441,15 @@ fn a_refused_field_takes_the_disabled_look() {
         tokens.foreground.gamma_multiply(0.5),
         "the text at half: the control fades"
     );
-    let style = d.shell().style();
-    let enabled_border = style
+    let look = d.shell().look();
+    let enabled_border = look
         .sheet
         .resolve(
             eggshell_ui::owned::input::GroupPart::Root,
             &[eggshell_ui::sheet::Key::Size(
                 eggshell_ui::contract::Size::DEFAULT,
             )],
-            &style.tokens,
+            &look.tokens,
         )
         .paint_classes()
         .border_colors

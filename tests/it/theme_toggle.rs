@@ -19,7 +19,7 @@ fn bar() -> Harness<'static, common::ThemeBar> {
         .with_size(egui::vec2(600.0, 200.0))
         .build_ui_state(
             |ui, bar: &mut common::ThemeBar| bar.show(ui),
-            common::ThemeBar::new(&common::shared_style()),
+            common::ThemeBar::new(&common::shared_look()),
         )
 }
 
@@ -91,7 +91,7 @@ fn every_example_shows_the_toggle_and_none_pins_a_theme() {
     for (file, text) in examples {
         let shared_runner = text.contains("common::run(")
             || text.contains("common::run_app(")
-            || text.contains("common::run_app_styled(")
+            || text.contains("common::run_app_prepared(")
             || text.contains("common::run_app_sized(");
         let own_bar = text.contains("ThemeBar::new(") || text.contains("common::theme_toggle(");
         assert!(

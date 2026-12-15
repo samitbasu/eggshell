@@ -258,7 +258,7 @@ fn two_mounts_over_one_field_share_it() {
 #[test]
 fn a_mount_is_as_tall_as_its_content_unless_its_classes_say() {
     let d = harness();
-    let inset = d.shell().style().mount.bare_padding;
+    let inset = d.shell().look().mount.bare_padding;
     let mount = d.rect(Target::suffix(&path(&["Page", "Other"])));
     let add = d.rect(Target::suffix(&path(&["Page", "Other", "Frame", "Add"])));
     assert!(add.height() > 0.0, "precondition: the button is laid out");
@@ -641,7 +641,7 @@ mod paste {
 /// A caption sits above the mount, which is framed; a mount without one is
 /// not.
 mod caption {
-    use eggshell_ui::Style;
+    use eggshell_ui::Look;
 
     use super::*;
 
@@ -673,31 +673,31 @@ mod caption {
     }
 
     /// A frame and a gap that show: every measure apart from the others.
-    fn framed(style: &mut Style) {
-        style.mount.gap = 6.0;
-        style.mount.padding = 10.0;
-        style.mount.border_width = 2.0;
-        style.mount.border = Color32::from_rgb(200, 20, 20);
+    fn framed(look: &mut Look) {
+        look.mount.gap = 6.0;
+        look.mount.padding = 10.0;
+        look.mount.border_width = 2.0;
+        look.mount.border = Color32::from_rgb(200, 20, 20);
     }
 
     fn harness() -> Driver<Page> {
         let mut d = support::driver(vec2(480.0, 400.0), base_text(), Page::default(), view)
-            .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(framed)))
+            .look(&eggshell_ui::SharedLook::new(support::shadcn_with(framed)))
             .build();
         d.frames(4);
         d
     }
 
     #[test]
-    fn a_caption_sits_above_the_mount_framed_by_the_style() {
+    fn a_caption_sits_above_the_mount_framed_by_the_look() {
         let d = harness();
-        let look = d.shell().style().mount.clone();
+        let look = d.shell().look().mount.clone();
         let caption = d.rect(Target::suffix("/Page/Left/Caption"));
         let frame = d.rect(Target::suffix("/Page/Left/Frame"));
         let add = d.rect(Target::suffix("/Page/Left/Frame/Add"));
         assert!(
             look.gap > 0.0 && look.padding > 0.0,
-            "precondition: a style that shows it"
+            "precondition: a look that shows it"
         );
         let roles: Vec<_> = d
             .harness()
@@ -722,15 +722,15 @@ mod caption {
                     if rect.rect == frame && rect.stroke.width == look.border_width
                         && rect.stroke.color == look.border
             )),
-            "outlined in the style's border"
+            "outlined in the look's border"
         );
     }
 
     #[test]
     fn a_mount_without_a_caption_is_inset_by_its_bare_padding_and_not_outlined() {
         let d = harness();
-        let inset = d.shell().style().mount.bare_padding;
-        assert!(inset > 0.0, "precondition: the style insets it");
+        let inset = d.shell().look().mount.bare_padding;
+        assert!(inset > 0.0, "precondition: the look insets it");
         let mount = d.rect(Target::suffix("/Page/Right"));
         let frame = d.rect(Target::suffix("/Page/Right/Frame"));
         let add = d.rect(Target::suffix("/Page/Right/Frame/Add"));
@@ -1066,7 +1066,7 @@ mod selection {
     #[test]
     fn an_uncaptioned_examples_inset_keeps_a_focused_controls_ring_off_the_selected_ring() {
         let mut d = harness();
-        let style = d.shell().style();
+        let look = d.shell().look();
         let before = rect_at(&d, "/Notes/Frame/Note");
         click_on(&mut d, "/Notes/Frame/Note");
         assert_eq!(selected(&d), ["Example notes"]);
@@ -1077,13 +1077,13 @@ mod selection {
         let frame = rect_at(&d, "/Notes/Frame");
         let field = rect_at(&d, "/Notes/Frame/Note");
         assert_eq!(field, before, "selecting moves nothing");
-        let content = frame.shrink(style.mount.bare_padding);
+        let content = frame.shrink(look.mount.bare_padding);
         assert_eq!(
             field.min, content.min,
             "precondition: the field sits at the content's edge"
         );
-        let focus_ring = field.expand(style.tokens.focus().width);
-        let selected_ring = frame.expand(style.tokens.focus().width);
+        let focus_ring = field.expand(look.tokens.focus().width);
+        let selected_ring = frame.expand(look.tokens.focus().width);
         assert!(
             frame.contains_rect(focus_ring),
             "the focus ring {focus_ring:?} stays clear of the selected ring's band, \
@@ -1094,7 +1094,7 @@ mod selection {
     #[test]
     fn a_captioned_examples_selected_ring_stays_off_its_caption() {
         let mut d = harness();
-        let style = d.shell().style();
+        let look = d.shell().look();
         let before = rect_at(&d, "/Left/Caption");
         click_on(&mut d, "/Left/Frame/Add");
         assert_eq!(selected(&d), ["Example A"]);
@@ -1105,7 +1105,7 @@ mod selection {
             caption.max.y <= frame.min.y && caption.x_range().intersects(frame.x_range()),
             "precondition: the caption {caption:?} sits above the frame {frame:?}"
         );
-        let selected_ring = frame.expand(style.tokens.focus().width);
+        let selected_ring = frame.expand(look.tokens.focus().width);
         assert!(
             !selected_ring.intersects(caption),
             "the selected ring {selected_ring:?} stays clear of the caption {caption:?}"

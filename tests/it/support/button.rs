@@ -82,26 +82,26 @@ pub fn look(theme: Theme, name: Variant) -> Look {
     }
 }
 
-/// The classes `style`'s sheet gives a button of `variant` and `size`.
+/// The classes `look`'s sheet gives a button of `variant` and `size`.
 pub fn classes(
-    style: &eggshell_ui::Style,
+    look: &eggshell_ui::Look,
     variant: Variant,
     size: eggshell_ui::contract::Size,
 ) -> eggshell_ui::Tw {
-    style.sheet.resolve(
+    look.sheet.resolve(
         eggshell_ui::owned::button::Part::Root,
         &[
             eggshell_ui::sheet::Key::Variant(variant),
             eggshell_ui::sheet::Key::Size(size),
         ],
-        &style.tokens,
+        &look.tokens,
     )
 }
 
-/// The height `style`'s sheet gives a button of `size`.
-pub fn height(style: &eggshell_ui::Style, size: eggshell_ui::contract::Size) -> f32 {
-    classes(style, Variant::DEFAULT, size)
-        .style_at(style.tokens.spacing)
+/// The height `look`'s sheet gives a button of `size`.
+pub fn height(look: &eggshell_ui::Look, size: eggshell_ui::contract::Size) -> f32 {
+    classes(look, Variant::DEFAULT, size)
+        .taffy_style_at(look.tokens.spacing)
         .size
         .height
         .into_option()

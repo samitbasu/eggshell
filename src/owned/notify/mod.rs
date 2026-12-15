@@ -35,9 +35,9 @@
 //! app.notices.push(Notice::new(2, "Export failed.").action("Copy details", Act::CopyDetails));
 //! ```
 
+mod classes;
 mod dwell;
 mod look;
-mod style;
 
 use core::time::Duration;
 use std::collections::HashMap;
@@ -51,9 +51,9 @@ use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Scope, Sides, i
 use egui::accesskit::Live;
 use egui::{Context, Id, Modifiers, Role};
 
+use classes::Classes;
 use dwell::{Countdown, Dwell, Hold};
-use look::Look;
-pub use style::Style;
+pub use look::Look;
 
 /// TODO(prose): a notice's anatomy for the style's sheet, as shadcn's
 /// `sonner.tsx` names it. shadcn's classes style over sonner's own
@@ -352,10 +352,10 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
             on_action,
             on_dismiss,
         };
-        let look = Look::new(std::sync::Arc::new(b.style().notify.clone()));
-        let inset = inset.unwrap_or(look.style.inset);
+        let drawn = Classes::new(std::sync::Arc::new(b.look().notify.clone()));
+        let inset = inset.unwrap_or(drawn.look.inset);
         let items = items
-            .get(items.len().saturating_sub(look.style.visible)..)
+            .get(items.len().saturating_sub(drawn.look.visible)..)
             .unwrap_or(items);
         let ids: Vec<NoticeId> = items.iter().map(|notice| notice.id).collect();
         let nearest_first = anchor.side() == Side::Top;
@@ -368,9 +368,9 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
             .outside(Outside::PassThrough)
             .children(|s| {
                 let stack = s
-                    .div_id("stack", look.stack(), |s| {
+                    .div_id("stack", drawn.stack(), |s| {
                         let mut cards =
-                            |notice: &Notice<Act>| card(s, notice, &look, close, &handlers);
+                            |notice: &Notice<Act>| card(s, notice, &drawn, close, &handlers);
                         if nearest_first {
                             items.iter().rev().for_each(&mut cards);
                         } else {
@@ -446,14 +446,14 @@ fn tick(
 fn card<A: 'static, Act: Clone + 'static>(
     s: &mut Scope<'_, '_, A>,
     notice: &Notice<Act>,
-    look: &Look,
+    drawn: &Classes,
     close: CloseButton,
     handlers: &Handlers<A, Act>,
 ) {
     let id = notice.id;
     let classes = s.part(Part::Toast, &[], tw());
     let card = s.div_id(id, classes, |s| {
-        s.text(look.sentence(), notice.text.clone());
+        s.text(drawn.sentence(), notice.text.clone());
         for (at, action) in notice.actions.iter().enumerate() {
             let (act, on_action) = (action.act.clone(), handlers.on_action.clone());
             let (variant, size) = ACTION;
@@ -515,9 +515,9 @@ fn focus_was_inside(ui: &egui::Ui) -> bool {
 
 /// Writes the notice's recorded exception, from sonner's own stylesheet,
 /// which the generated look does not carry: its card, from `notify`.
-pub(crate) fn write_exceptions(notify: &Style, sheet: &mut crate::sheet::Sheet) {
+pub(crate) fn write_exceptions(notify: &Look, sheet: &mut crate::sheet::Sheet) {
     let notify = std::sync::Arc::new(notify.clone());
     sheet.rule_under(Part::Toast, move |_, _| {
-        look::Look::new(notify.clone()).card()
+        classes::Classes::new(notify.clone()).card()
     });
 }

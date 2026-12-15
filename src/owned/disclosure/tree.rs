@@ -236,7 +236,7 @@ impl<'f, A: 'static> Tree<'_, '_, 'f, A> {
     /// TODO(prose): a file named `name`. It is added by
     /// [`add`](FileChain::add).
     pub fn file<K: Key>(&mut self, key: K, name: impl Into<String>) -> FileChain<'_, 'f, A, K> {
-        let icon = self.b.style().disclosure.file.clone();
+        let icon = self.b.look().disclosure.file.clone();
         FileChain {
             row: RowChain::new(name.into()),
             key,
@@ -396,7 +396,7 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
         let mut b = tree.builder();
         let slot = b.slot(&key);
         let row_id = crate::child_id(slot.id, &Node::Row);
-        let style = b.style().disclosure.clone();
+        let look = b.look().disclosure.clone();
         let branch = Branch::Folder { shown, on_change };
         b.div_id_with(&slot, tw().flex().flex_col(), |b| {
             let chevron = b.part(FileTreePart::Chevron, &row_keys(Mark::Off, &branch), tw());
@@ -412,9 +412,9 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
             let shown_name = row.name.clone();
             build_row(b, Node::Row, classes, (row, place, branch), |b| {
                 let open = turned(b.ctx(), row_id.with("chevron"), &chevron, shown);
-                b.glyph(chevron, style.tree.at(open));
+                b.glyph(chevron, look.tree.at(open));
                 b.div(label, |b| {
-                    b.glyph(icon, style.folder.at(shown));
+                    b.glyph(icon, look.folder.at(shown));
                     b.text(name, shown_name);
                 });
             });

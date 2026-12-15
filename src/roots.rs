@@ -105,9 +105,9 @@ impl RootDecl {
     }
 }
 
-/// The style of an overlay's root: its content stacked, as large as it wants
+/// The layout of an overlay's root: its content stacked, as large as it wants
 /// until layout clamps it to the room.
-pub(crate) fn overlay_style() -> Style {
+pub(crate) fn overlay_layout() -> Style {
     Style {
         display: taffy::Display::Flex,
         flex_direction: FlexDirection::Column,
@@ -115,9 +115,9 @@ pub(crate) fn overlay_style() -> Style {
     }
 }
 
-/// The style of a modal's root: the screen, with its one child (the box)
+/// The layout of a modal's root: the screen, with its one child (the box)
 /// placed by `modal`.
-pub(crate) fn modal_style(modal: Modal, area: Rect) -> Style {
+pub(crate) fn modal_layout(modal: Modal, area: Rect) -> Style {
     let (direction, justify, align) = match modal {
         Modal::Center => (FlexDirection::Row, AlignContent::CENTER, AlignItems::CENTER),
         Modal::Edge(Side::Left) => (

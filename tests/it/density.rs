@@ -25,11 +25,11 @@ fn dense(tokens: &mut Tokens) {
     tokens.text.sm = DENSE_TEXT;
 }
 
-fn styled(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Themed<Arc<eggshell_ui::Style>> {
+fn themed(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Themed<Arc<eggshell_ui::Look>> {
     let half = |mut preset: Shadcn| {
         preset = preset.with_style(style);
         edit(&mut preset.tokens);
-        Arc::new(preset.style())
+        Arc::new(preset.build())
     };
     Themed {
         light: half(Shadcn::light(ShadcnStyle::Vega)),
@@ -75,7 +75,7 @@ fn driver(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Driver<()> {
         (),
         controls,
     )
-    .style(&eggshell_ui::SharedStyle::new(styled(style, edit)))
+    .look(&eggshell_ui::SharedLook::new(themed(style, edit)))
     .build();
     d.frames(4);
     d
@@ -157,17 +157,17 @@ fn a_call_sites_spacing_units_follow_the_theme_and_its_points_do_not() {
 #[test]
 fn the_presets_unit_tokens_scale_the_metrics_they_feed() {
     let d = driver(ShadcnStyle::Vega, dense);
-    let style = d.shell().style();
+    let look = d.shell().look();
     let u = |units: f32| units * 3.5;
-    assert_eq!(style.menu.item_padding, vec2(u(2.0), u(1.5)), "px-2 py-1.5");
-    let slider = style.slider.sizes.get(eggshell_ui::contract::Size::DEFAULT);
+    assert_eq!(look.menu.item_padding, vec2(u(2.0), u(1.5)), "px-2 py-1.5");
+    let slider = look.slider.sizes.get(eggshell_ui::contract::Size::DEFAULT);
     assert_eq!(
         (slider.track_height, slider.thumb_size),
         (u(1.5), u(4.0)),
         "h-1.5, size-4"
     );
     assert_eq!(
-        style.tokens.points_vec(style.tokens.button_padding),
+        look.tokens.points_vec(look.tokens.button_padding),
         vec2(u(4.0), u(2.0)),
         "px-4 py-2, as egui's button padding"
     );
@@ -204,18 +204,18 @@ fn new_tokens_on_the_same_sheet_lay_out_again() {
     let field = rect(&d, "/\"field\"");
     assert_eq!(support::box_at(&d, field).corner_radius.nw, 8);
     assert_eq!(rect(&d, "/\"Padded\"").height(), 32.0);
-    let mut edited = (*d.shell().style()).clone();
+    let mut edited = (*d.shell().look()).clone();
     let shared = edited.sheet.clone();
     edited.tokens.spacing = Spacing::new(3.5);
     edited.tokens.radius = Radius::new(8.0);
     let edited = Arc::new(edited);
-    d.set_style(Themed {
+    d.set_look(&eggshell_ui::SharedLook::new(Themed {
         light: Arc::clone(&edited),
         dark: edited,
-    });
+    }));
     d.frames(4);
     assert!(
-        d.shell().style().sheet == shared,
+        d.shell().look().sheet == shared,
         "precondition: the sheet is the one resolved before"
     );
     assert_eq!(rect(&d, "/\"Padded\"").height(), 28.0);

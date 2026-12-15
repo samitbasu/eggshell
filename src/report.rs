@@ -42,7 +42,7 @@ pub enum Problem {
     /// TODO(prose): Markdown whose structure the parser had to recover from.
     MalformedMarkdown,
     /// TODO(prose): a key the style has no entry for.
-    MissingStyleEntry,
+    MissingLookEntry,
     /// TODO(prose): two nodes of an overlay marked to take focus on open.
     FocusOnOpenTwice,
     /// TODO(prose): a call that needs an identified node, on an anonymous one.

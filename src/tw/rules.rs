@@ -660,7 +660,7 @@ mod tests {
     fn glyph_size(rules: &Rules, links: &[Link], own: Tw) -> taffy::Dimension {
         rules
             .apply_layered(links, own, NodeKind::Glyph)
-            .style
+            .layout
             .size
             .width
     }

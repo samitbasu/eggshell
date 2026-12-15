@@ -24,7 +24,7 @@ enum Node {
     Label,
 }
 
-/// A switch drawn from the [`Style`](crate::Style), with an optional label. Start one with
+/// A switch drawn from the [`Look`](crate::Look), with an optional label. Start one with
 /// [`Builder::switch`] and finish it with [`on_change`](Self::on_change).
 ///
 /// It shows `current` and is on when that is its `on` value: `true` for a
@@ -107,7 +107,7 @@ impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
         self
     }
 
-    /// Draws the switch at the style's size `size`.
+    /// Draws the switch at the look's size `size`.
     pub fn size(mut self, size: Size) -> Self {
         self.size = Some(size);
         self
@@ -184,12 +184,12 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
         } = opts.resolve(&mut b, slot.id);
         let (mark, toggled) = flip([off, on_value], current);
         let on_toggle = Rc::new(move |app: &mut A, ctx: &Context| on_change(app, ctx, toggled));
-        let style = b.style().clone();
-        let switch = &style.switch;
+        let look = b.look().clone();
+        let switch = &look.switch;
         let size = b.size_of(size);
         let metrics = *switch.sizes.lookup(b.ctx(), size);
         let size = switch.sizes.key_for(size);
-        let default_track = super::field::switch_track(&style.tokens, size);
+        let default_track = super::field::switch_track(&look.tokens, size);
         let thumb_scale = track.map_or(1.0, |track| track.y / default_track.y);
         let thumb = |b: &mut Builder<'_, '_, A>, mark| {
             let classes =
@@ -204,7 +204,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             (
                 egui::vec2(width, height) * thumb_scale,
                 fill,
-                classes.paint_at(style.tokens.radius).radius.nw,
+                classes.paint_at(look.tokens.radius).radius.nw,
             )
         };
         let ((thumb_off, fill_off, radius), (thumb_on, fill_on, _)) =
@@ -262,12 +262,12 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             let classes = b.part(Part::Root, &keys, own);
             let row = choice_row(
                 b,
-                &style.role_sized(&switch.text, metrics.text),
+                &look.role_sized(&switch.text, metrics.text),
                 (enablement, &validity),
                 switch.gap,
             );
             let on_press = on_toggle.clone();
-            let outset = choice_hit_outset(&style);
+            let outset = choice_hit_outset(&look);
             let build_track = move |b: &mut Builder<'_, '_, A>| {
                 b.div_id(Node::Track, classes, |b| {
                     b.paint(tw().w_full().h_full(), move |painter, rect, _| {

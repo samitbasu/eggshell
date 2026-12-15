@@ -1,4 +1,4 @@
-//! A style's rules for the parts of its widgets: the classes a part gets, by
+//! A look's rules for the parts of its widgets: the classes a part gets, by
 //! what it is and what state it is in, written by layers that win in order.
 
 use std::any::TypeId;
@@ -50,7 +50,7 @@ pub enum Layer {
     Base,
     /// TODO(prose): the application's.
     App,
-    /// TODO(prose): a [`Builder::styled`](crate::Builder::styled) scope's.
+    /// TODO(prose): a [`Builder::with_look`](crate::Builder::with_look) scope's.
     Scope,
     /// TODO(prose): the rules of the containers above a node.
     Ancestor,
@@ -276,7 +276,7 @@ type Rules = HashMap<PartKey, Vec<Stored>>;
 ///     .rule(Chip, |t| t.px(2.0).rounded_md())
 ///     .rule_when(Chip, When::always().variant(Variant("wide")), |t| t.px(4.0));
 /// let wide = sheet.resolve(Chip, &[Key::Variant(Variant("wide"))], &tokens);
-/// assert_eq!(wide.style(), tw().px(4.0).style());
+/// assert_eq!(wide.taffy_style(), tw().px(4.0).taffy_style());
 /// ```
 #[derive(Clone, Debug)]
 pub struct Sheet {
@@ -387,7 +387,7 @@ impl Sheet {
     /// sheet.rule(Chip, |t| t.px(2.0).gap(1.0));
     /// sheet.as_app().replace(Chip, |t| t.px(4.0));
     /// let chip = sheet.resolve(Chip, &[], &tokens);
-    /// assert_eq!(chip.style(), tw().px(4.0).style());
+    /// assert_eq!(chip.taffy_style(), tw().px(4.0).taffy_style());
     /// ```
     pub fn replace<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
         self.add(
@@ -408,7 +408,7 @@ impl Sheet {
         self.add(part, when, Replace::Below, Body::Data(Rule::record(body)))
     }
 
-    /// TODO(prose): [`rule`](Self::rule) with a closure for a body, run each time the part is resolved. A sheet cannot compare closures, so a [`Builder::styled`](crate::Builder::styled) scope that writes one resolves its parts again every frame.
+    /// TODO(prose): [`rule`](Self::rule) with a closure for a body, run each time the part is resolved. A sheet cannot compare closures, so a [`Builder::with_look`](crate::Builder::with_look) scope that writes one resolves its parts again every frame.
     #[deprecated(
         note = "write the body as data with `rule`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
     )]
@@ -686,7 +686,7 @@ impl Sheet {
 type Resolved = Vec<(Box<[Key]>, Tw)>;
 
 /// What a build has resolved, by sheet content hash. A [`Tw`] is not `Send`,
-/// so the sheet, which a style shares between threads, cannot keep it.
+/// so the sheet, which a look shares between threads, cannot keep it.
 #[derive(Default)]
 pub(crate) struct Memo {
     sheets: HashMap<u64, Kept>,
@@ -804,13 +804,13 @@ mod tests {
     fn the_rules_that_hold_are_merged_in_order_later_winning_per_property() {
         let sheet = sheet();
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(wide.style(), tw().px(4.0).gap(1.0).style());
+        assert_eq!(wide.taffy_style(), tw().px(4.0).gap(1.0).taffy_style());
         let invalid = sheet.resolve(
             Test::Root,
             &[Key::Variant(WIDE), Key::Aria(Aria::Invalid)],
             &tokens(),
         );
-        assert_eq!(invalid.style(), tw().px(4.0).gap(3.0).style());
+        assert_eq!(invalid.taffy_style(), tw().px(4.0).gap(3.0).taffy_style());
     }
 
     #[test]
@@ -824,18 +824,18 @@ mod tests {
                 t.py(3.0)
             });
         let free = sheet.resolve(Test::Root, &[], &tokens());
-        assert_eq!(free.style(), tw().px(2.0).py(3.0).style());
+        assert_eq!(free.taffy_style(), tw().px(2.0).py(3.0).taffy_style());
         let keys = [Key::Aria(Aria::Disabled), Key::Attr("side", "top")];
         assert_eq!(
-            sheet.resolve(Test::Root, &keys, &tokens()).style(),
-            tw().style()
+            sheet.resolve(Test::Root, &keys, &tokens()).taffy_style(),
+            tw().taffy_style()
         );
     }
 
     #[test]
     fn a_part_is_resolved_from_its_own_rules_only() {
         let icon = sheet().resolve(Test::Icon, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(icon.style(), tw().size(4.0).style());
+        assert_eq!(icon.taffy_style(), tw().size(4.0).taffy_style());
     }
 
     #[test]
@@ -845,7 +845,7 @@ mod tests {
         sheet.layer = Layer::Base;
         sheet.rule(Test::Root, |t| t.px(2.0).gap(1.0));
         let root = sheet.resolve(Test::Root, &[], &tokens());
-        assert_eq!(root.style(), tw().px(8.0).gap(1.0).style());
+        assert_eq!(root.taffy_style(), tw().px(8.0).gap(1.0).taffy_style());
     }
 
     #[test]
@@ -855,9 +855,9 @@ mod tests {
             .as_app()
             .replace_when(Test::Root, When::always().variant(WIDE), |t| t.py(5.0));
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(wide.style(), tw().py(5.0).style());
+        assert_eq!(wide.taffy_style(), tw().py(5.0).taffy_style());
         let narrow = sheet.resolve(Test::Root, &[Key::Variant(NARROW)], &tokens());
-        assert_eq!(narrow.style(), tw().px(1.0).gap(1.0).style());
+        assert_eq!(narrow.taffy_style(), tw().px(1.0).gap(1.0).taffy_style());
     }
 
     #[test]
@@ -868,8 +868,8 @@ mod tests {
         sheet.rule(Test::Root, |t| t.px(9.0));
         assert_ne!(sheet, clone);
         assert_eq!(
-            clone.resolve(Test::Root, &[], &tokens()).style(),
-            tw().px(2.0).gap(1.0).style(),
+            clone.resolve(Test::Root, &[], &tokens()).taffy_style(),
+            tw().px(2.0).gap(1.0).taffy_style(),
             "the clone keeps its rules"
         );
     }
@@ -912,7 +912,7 @@ mod tests {
         assert!(fresh);
         let (again, fresh) = resolve(&mut memo, &sheet());
         assert!(!fresh, "written apart, equal");
-        assert_eq!(again.style(), classes.style());
+        assert_eq!(again.taffy_style(), classes.taffy_style());
     }
 
     #[test]
@@ -925,7 +925,7 @@ mod tests {
         assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
         let (classes, fresh) = memo.resolve(&other, Test::Root, &[], &tokens());
         assert!(fresh);
-        assert_eq!(classes.style(), tw().py(7.0).style());
+        assert_eq!(classes.taffy_style(), tw().py(7.0).taffy_style());
         assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
     }
 
@@ -993,7 +993,11 @@ mod tests {
         sheet.replace(Test::Root, |t| t.px(3.0));
         sheet.rule_when(Test::Root, When::always().variant(NARROW), |t| t);
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(wide.style(), tw().px(3.0).style(), "precondition: replaced");
+        assert_eq!(
+            wide.taffy_style(),
+            tw().px(3.0).taffy_style(),
+            "precondition: replaced"
+        );
         assert_eq!(
             sheet.unnamed(Test::Root, &[Key::Variant(WIDE)]),
             Some(Key::Variant(WIDE))
@@ -1011,7 +1015,7 @@ mod tests {
     }
 
     /// `parent` with `edit` written in a scope over it, as
-    /// [`Builder::styled`](crate::Builder::styled) writes it, and the same
+    /// [`Builder::with_look`](crate::Builder::with_look) writes it, and the same
     /// rules written into one map of their own.
     fn scoped(parent: &Sheet, edit: impl Fn(&mut Sheet)) -> (Sheet, Sheet) {
         let mut scope = parent.clone();
@@ -1075,7 +1079,10 @@ mod tests {
         });
         assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
         let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(wide.style(), tw().px(6.0).gap(1.0).py(5.0).style());
+        assert_eq!(
+            wide.taffy_style(),
+            tw().px(6.0).gap(1.0).py(5.0).taffy_style()
+        );
         assert_alike(&scope, &flat);
     }
 
@@ -1090,11 +1097,11 @@ mod tests {
         });
         assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
         let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(wide.style(), tw().py(5.0).style());
+        assert_eq!(wide.taffy_style(), tw().py(5.0).taffy_style());
         let icon = scope.resolve(Test::Icon, &[], &tokens());
         assert_eq!(
-            icon.style(),
-            tw().size(4.0).style(),
+            icon.taffy_style(),
+            tw().size(4.0).taffy_style(),
             "other parts keep theirs"
         );
         assert_eq!(
@@ -1125,9 +1132,12 @@ mod tests {
         inner_edit(&mut flat_from_flat);
         assert_eq!(inner_flat, flat_from_flat, "precondition");
         let narrow = inner.resolve(Test::Root, &[Key::Variant(NARROW)], &tokens());
-        assert_eq!(narrow.style(), tw().py(7.0).style());
+        assert_eq!(narrow.taffy_style(), tw().py(7.0).taffy_style());
         let wide = inner.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
-        assert_eq!(wide.style(), tw().px(4.0).gap(2.0).py(5.0).style());
+        assert_eq!(
+            wide.taffy_style(),
+            tw().px(4.0).gap(2.0).py(5.0).taffy_style()
+        );
         assert_alike(&inner, &inner_flat);
         assert_alike(&outer, &outer_flat);
     }
@@ -1206,29 +1216,32 @@ mod tests {
             s.as_base().rule_under(Test::Root, |t, _| t.px(9.0).py(9.0));
         });
         let root = scope.resolve(Test::Root, &[], &tokens());
-        assert_eq!(root.style(), tw().px(2.0).gap(1.0).py(9.0).style());
+        assert_eq!(
+            root.taffy_style(),
+            tw().px(2.0).gap(1.0).py(9.0).taffy_style()
+        );
         assert_resolves_alike(&scope, &flat);
     }
 
-    /// The per-frame cost of a [`Builder::styled`](crate::Builder::styled)
-    /// scope that writes one rule over a whole style, against copying the
-    /// style's rules as the scope once did.
+    /// The per-frame cost of a [`Builder::with_look`](crate::Builder::with_look)
+    /// scope that writes one rule over a whole look, against copying the
+    /// look's rules as the scope once did.
     ///
     /// Run with `cargo test --release --lib -- --ignored --nocapture scope_cost`.
     #[test]
     #[ignore = "timing report, not a correctness test"]
     fn scope_cost() {
         use std::time::Instant;
-        let style = crate::theme::Shadcn::themed(
+        let look = crate::theme::Shadcn::themed(
             crate::theme::ShadcnStyle::Vega,
             crate::theme::Palette::new(),
         )
         .light;
-        let sheet = &style.sheet;
+        let sheet = &look.sheet;
         let rules: usize = sheet.maps().flat_map(|m| m.values()).map(Vec::len).sum();
         let runs = 2000;
         let scope = || {
-            let mut scoped = crate::Style::clone(&style);
+            let mut scoped = crate::Look::clone(&look);
             scoped.sheet.as_scope();
             scoped.sheet.rule(Test::Root, |t| t.px(6.0));
             scoped

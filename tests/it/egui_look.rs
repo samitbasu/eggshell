@@ -49,7 +49,7 @@ fn applied(style: ShadcnStyle) -> (String, String, Vec<String>) {
     egui_after(
         |ctx| {
             for theme in [Theme::Light, Theme::Dark] {
-                let half = Shadcn::for_theme(theme, style).style();
+                let half = Shadcn::for_theme(theme, style).build();
                 ctx.style_mut_of(theme, |egui| half.egui_style(theme, egui));
                 for font in &half.fonts {
                     ctx.add_font(font.clone());
@@ -63,14 +63,14 @@ fn applied(style: ShadcnStyle) -> (String, String, Vec<String>) {
 fn themed(style: ShadcnStyle) -> (String, String, Vec<String>) {
     egui_after(
         |_| {},
-        Some(LayoutState::new(&eggshell_ui::SharedStyle::new(
+        Some(LayoutState::new(&eggshell_ui::SharedLook::new(
             Shadcn::themed(style, Palette::new()),
         ))),
     )
 }
 
 #[test]
-fn a_layout_s_style_gives_egui_the_preset_s_look_in_both_themes() {
+fn a_layout_s_look_gives_egui_the_preset_s_look_in_both_themes() {
     for &style in ShadcnStyle::ALL {
         let (light, dark, _) = applied(style);
         let (themed_light, themed_dark, _) = themed(style);
@@ -80,7 +80,7 @@ fn a_layout_s_style_gives_egui_the_preset_s_look_in_both_themes() {
 }
 
 /// The fonts in `faces` that are not eggshell's own symbol backings, which
-/// follow the faces a layout's style declares.
+/// follow the faces a layout's look declares.
 fn added(faces: Vec<String>) -> Vec<String> {
     faces
         .into_iter()
@@ -89,7 +89,7 @@ fn added(faces: Vec<String>) -> Vec<String> {
 }
 
 #[test]
-fn a_layout_s_style_gives_egui_the_preset_s_fonts() {
+fn a_layout_s_look_gives_egui_the_preset_s_fonts() {
     let preset = added(applied(ShadcnStyle::Vega).2);
     let layout = added(themed(ShadcnStyle::Vega).2);
     let plain = added(egui_after(|_| {}, None).2);
@@ -98,11 +98,11 @@ fn a_layout_s_style_gives_egui_the_preset_s_fonts() {
 }
 
 #[test]
-fn set_style_gives_egui_the_new_look_on_the_next_build() {
+fn set_gives_egui_the_new_look_on_the_next_build() {
     let (lyra_light, _, _) = applied(ShadcnStyle::Lyra);
     let (vega_light, _, _) = applied(ShadcnStyle::Vega);
     assert!(lyra_light != vega_light, "precondition: the styles differ");
-    let shared = eggshell_ui::SharedStyle::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+    let shared = eggshell_ui::SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
     let mut harness = Harness::builder()
         .with_size(vec2(200.0, 100.0))
         .with_theme(Theme::Light)
@@ -128,25 +128,24 @@ fn set_style_gives_egui_the_new_look_on_the_next_build() {
 }
 
 #[test]
-fn the_style_s_tokens_are_the_preset_s() {
+fn the_look_s_tokens_are_the_preset_s() {
     for theme in [Theme::Light, Theme::Dark] {
         let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega);
-        assert_eq!(preset.style().tokens, preset.tokens, "{theme:?}");
+        assert_eq!(preset.build().tokens, preset.tokens, "{theme:?}");
     }
-    let _: Themed<std::sync::Arc<eggshell_ui::Style>> =
+    let _: Themed<std::sync::Arc<eggshell_ui::Look>> =
         Shadcn::themed(ShadcnStyle::Vega, Palette::new());
 }
 
 #[test]
 fn each_token_lands_where_egui_reads_it() {
-    let mut style =
-        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
+    let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
     let mut shade = 0u8;
     let mut next = || {
         shade += 9;
         egui::Color32::from_rgb(shade, 255 - shade, shade / 2)
     };
-    let t = &mut style.tokens;
+    let t = &mut look.tokens;
     for colour in [
         &mut t.background,
         &mut t.foreground,
@@ -167,9 +166,9 @@ fn each_token_lands_where_egui_reads_it() {
     t.radius = eggshell_ui::contract::Radius::new(9.0);
     t.control_units = 10.25;
     t.text.sm.size = 17.0;
-    let t = style.tokens.clone();
+    let t = look.tokens.clone();
     let mut egui = egui::Style::default();
-    style.egui_style(Theme::Light, &mut egui);
+    look.egui_style(Theme::Light, &mut egui);
     let v = &egui.visuals;
     let w = &v.widgets;
     assert_eq!(

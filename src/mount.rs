@@ -105,8 +105,8 @@ where
         } = self;
         let mount = Mount::new(Rc::new(lens), b.mount_within(&slot));
         let selected = b.declare_mount(&slot);
-        let style = b.style().clone();
-        let look = &style.mount;
+        let page = b.look().clone();
+        let look = &page.mount;
         let frame = crate::tw()
             .grow()
             .min_h_0()
@@ -119,7 +119,7 @@ where
                 .p_px(look.padding),
         };
         let frame = match selected {
-            Selected::Yes => frame.ring(style.tokens.focus().width, look.selected_ring),
+            Selected::Yes => frame.ring(page.tokens.focus().width, look.selected_ring),
             Selected::No => frame,
         };
         let caption_id = caption

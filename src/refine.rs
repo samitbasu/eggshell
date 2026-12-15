@@ -1,6 +1,6 @@
 //! eggshell's own refinements of the shadcn look, which an app turns on.
 //!
-//! A [`Style`](crate::Style) draws the generated shadcn sheets as they are.
+//! A [`Look`](crate::Look) draws the generated shadcn sheets as they are.
 //! A refinement is a look eggshell's author prefers where it differs from
 //! shadcn's; it is off unless the app names it in its tokens'
 //! [`refinements`](crate::theme::Tokens::refinements), and
@@ -13,7 +13,7 @@
 //!
 //! let plain = Shadcn::light(ShadcnStyle::Vega);
 //! assert_eq!(plain.tokens.refinements, Refinements::NONE);
-//! let refined = plain.with_refinements(Refinements::eggshell());
+//! let refined = plain.refinements(Refinements::eggshell());
 //! assert!(refined.tokens.refinements.contains(Refinement::SplitterBand));
 //! ```
 
@@ -43,7 +43,7 @@ impl Refinement {
     }
 }
 
-/// The refinements a style draws: none by default.
+/// The refinements a look draws: none by default.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Refinements(BTreeSet<Refinement>);
 

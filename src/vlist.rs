@@ -46,7 +46,7 @@ use crate::key::{Key, child_id};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
 use crate::owned::{Enablement, Mark};
-use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollStyle, TabRule};
+use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollLook, TabRule};
 use crate::shell::Shell;
 use crate::tw::{Tw, tw};
 
@@ -389,9 +389,9 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         self.container(|scroll| scroll.named(name))
     }
 
-    /// See [`ScrollChain::scrollbar_style`].
-    pub fn scrollbar_style(self, bars: ScrollStyle) -> Self {
-        self.container(|scroll| scroll.scrollbar_style(bars))
+    /// See [`ScrollChain::scrollbar_look`].
+    pub fn scrollbar_look(self, bars: ScrollLook) -> Self {
+        self.container(|scroll| scroll.scrollbar_look(bars))
     }
 
     /// See [`ScrollChain::fade_edges`].

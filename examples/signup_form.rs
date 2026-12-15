@@ -444,5 +444,5 @@ pub fn prepare(ctx: &egui::Context, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app_styled("signup_form", State::default(), prepare, view)
+    common::run_app_prepared("signup_form", State::default(), prepare, view)
 }

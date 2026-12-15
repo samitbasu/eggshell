@@ -7,7 +7,7 @@ use eggshell_ui::owned::alert::Announce;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Tokens, size, variant};
-use eggshell_ui::{Builder, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::accesskit::Live;
 use egui::{Role, Shape, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -22,11 +22,11 @@ struct App {
     rearmed: u32,
 }
 
-fn timed(style: &mut Style) {
-    let mut tooltip = style.tooltip.clone();
+fn timed(look: &mut Look) {
+    let mut tooltip = look.tooltip.clone();
     tooltip.delay = DELAY;
     tooltip.grace = GRACE;
-    style.tooltip = tooltip;
+    look.tooltip = tooltip;
 }
 
 fn harness(view: support::View<App>) -> Driver<App> {
@@ -37,7 +37,7 @@ fn harness(view: support::View<App>) -> Driver<App> {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(timed)))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(timed)))
     .theme(Theme::Light)
     .build();
     support::set_companion(&d, support::Companion::Alone);

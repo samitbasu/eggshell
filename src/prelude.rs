@@ -7,7 +7,7 @@
 //! `b.badge(..)`, `b.tabs(..)` and the rest are in scope.
 
 pub use crate::owned::options::{Configure as _, Interactive as _, Respond as _};
-pub use crate::{Builder, Style, Tw, tw};
+pub use crate::{Builder, Look, Tw, tw};
 
 #[cfg(feature = "accordion")]
 pub use crate::owned::accordion::Ext as _;

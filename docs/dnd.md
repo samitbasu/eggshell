@@ -57,7 +57,7 @@ What is missing, none of it in egui's job description: a *resolver* (which targe
 
 - "What is being dragged" is readable **at build with no lag and no app state**: `DragAndDrop::payload::<ItemKey>(b.ctx())` (`dnd_reorder::row` dims the lifted row from it).
 - "What it is over" is computed after draw from the final rects, so a highlight built from it is **one frame behind** (`dnd_zones`: `State::hover` set in `update`, read at the next build). Reorder is also one frame behind: the move happens in frame N's post-draw, the new order is built in N+1 and FLIP slides it.
-- One frame of lag is acceptable for highlights, gaps and placeholders (tests run at 50 ms per step and the gap, hint and slide all arrive within one step). It would be visible only as a flash on the very first frame of a drag. A zero-lag highlight is possible in a draw closure (`ui.node_response().contains_pointer()` paints directly), at the cost of bypassing the style system: that is the case for a `drag_over` paint variant (below), which is resolved at draw time next to `hover`.
+- One frame of lag is acceptable for highlights, gaps and placeholders (tests run at 50 ms per step and the gap, hint and slide all arrive within one step). It would be visible only as a flash on the very first frame of a drag. A zero-lag highlight is possible in a draw closure (`ui.node_response().contains_pointer()` paints directly), at the cost of bypassing the classes: that is the case for a `drag_over` paint variant (below), which is resolved at draw time next to `hover`.
 - State that must survive the gesture (original order for Esc, the grab offset) lives in the app, created in the `drag_started` handler.
 
 ### Identity across rebuilds
@@ -129,7 +129,7 @@ Built the minimum: egui's `ScrollArea::vertical()` hosting the eggshell build/la
 
 ## Target feedback: two levels
 
-Whether a target can tell *the cursor is over me* depends on the drag's source and the platform. *A compatible drag is in progress* is always known. So target feedback has two levels, styled once by the app; each level lights up wherever the platform supplies it:
+Whether a target can tell *the cursor is over me* depends on the drag's source and the platform. *A compatible drag is in progress* is always known. So target feedback has two levels, each given its look once by the app; each level lights up wherever the platform supplies it:
 
 | Level | Meaning | In-app drag | Outside drag, winit 0.30 | Outside drag, winit 0.31 |
 |---|---|---|---|---|
@@ -150,7 +150,7 @@ None were required to run the experiments. For production:
 | `NodeHandle::on_drag_source(payload)` / `.on_drop::<T>(accept, handler)` sugar over `on_response` | The handler body above is the same in every use: set payload on `drag_started`, request repaint, route cancel. |
 | An active-gesture model: `Dragging { payload, source, started }` owned by `LayoutState`/ctx, with Esc, focus loss, release-outside, vanished-source all folded into one `Ended { Dropped, Cancelled }` | Cancel was spread across three signals (Esc via `drag_stopped` with no payload, release position, focus loss which egui does not signal). |
 | One target resolver in the library: final rects of targets in `Placed`, the innermost target accepting the payload type wins, layer-aware | Per-widget `contains_pointer` is a frame stale and not exclusive. CLAUDE.md: encode priority once. |
-| `drag_accepts` and `drag_over` paint variants (draw-time, with `transition`; see *Target feedback*), plus `hover` variants keep working during a foreign drag | egui's `hovered()` is false for every other widget while one drags, so `hover(..)` styles go dead during a drag (read from egui source); variants resolved from the resolver avoid the one-frame build-time lag, and the two levels degrade cleanly where the platform gives no position. |
+| `drag_accepts` and `drag_over` paint variants (draw-time, with `transition`; see *Target feedback*), plus `hover` variants keep working during a foreign drag | egui's `hovered()` is false for every other widget while one drags, so `hover(..)` variants go dead during a drag (read from egui source); variants resolved from the resolver avoid the one-frame build-time lag, and the two levels degrade cleanly where the platform gives no position. |
 | `paint_layer(PaintLayer::Drag)` plus `paint_centered_at(Pos2)` (built in this spike) | The live drag image is the real node painted at the pointer, anchored in screen space at draw time, so it can't lag a moving slot or freeze. The per-node painted shape range is now needed only by #35. |
 | Repaint while auto-scrolling or with the pointer held still mid-drag | egui already repaints after every input frame (#63), so handlers need nothing; only motion without input (auto-scroll) must request frames. |
 | Test support: `FrameRig`/`frame_harness` (added here) so tests can run post-draw work and scroll areas | The stock `Rig` cannot. |
@@ -193,7 +193,7 @@ enum DragEnd { Dropped, Cancelled(Cause) }        // Cause: Esc | Outside | Focu
 ## Issues to file
 
 1. Production DnD: `drag_source`, `drop_target`, active-gesture model, `DragEnd` causes (covers #33, #23).
-2. `drag_accepts` / `drag_over` paint variants (two-level target feedback) and hover styles during a foreign drag.
+2. `drag_accepts` / `drag_over` paint variants (two-level target feedback) and hover variants during a foreign drag.
 3. Library target resolver (innermost, layer-aware, uses final rects; insertion index helper) with hysteresis for unequal item sizes.
 4. Per-node painted shape range from `draw` (#35 only; the drag image is the live node).
 5. Cancel on window focus loss and release outside the window.

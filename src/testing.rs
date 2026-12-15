@@ -58,7 +58,7 @@
 //! that frame, and recording started after it misses it.
 //!
 //! ```
-//! use eggshell_ui::{Builder, LayoutState, Style, tw};
+//! use eggshell_ui::{Builder, LayoutState, Look, tw};
 //! use eggshell_ui::contract::Themed;
 //! use egui_kittest::Harness;
 //! use std::sync::Arc;
@@ -82,7 +82,7 @@
 //!             placed.draw(app, ui);
 //!         },
 //!         (
-//!             LayoutState::new(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style())))),
+//!             LayoutState::new(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build())))),
 //!             App::default(),
 //!         ),
 //!     );
@@ -142,7 +142,7 @@
 //! harness; then check:
 //!
 //! ```
-//! # use eggshell_ui::{Builder, LayoutState, Style, tw};
+//! # use eggshell_ui::{Builder, LayoutState, Look, tw};
 //! # use eggshell_ui::contract::Themed;
 //! # use egui_kittest::Harness;
 //! # use std::sync::Arc;
@@ -153,7 +153,7 @@
 //! #             let view = |b: &mut Builder<'_, '_, ()>| { b.div_id("card", tw().w_px(80.0).h_px(40.0), |_| {}); };
 //! #             layout.build(ui.ctx(), view).layout(ui.max_rect()).draw(&mut (), ui);
 //! #         },
-//! #         LayoutState::new(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style())))),
+//! #         LayoutState::new(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build())))),
 //! #     );
 //! harness.run_steps(10);
 //! eggshell_ui::testing::Timeline::recorded(&harness.ctx).assert_continuous();
@@ -206,7 +206,7 @@ use crate::nodes::Nodes;
 use crate::pipeline::{LayoutState, PlacedNode};
 pub use crate::pipeline::{Placed, PlacedFrame};
 use crate::prim::Prim;
-use crate::{Builder, OverlayRef, Problem, Report, Style, TextStyle};
+use crate::{Builder, Look, OverlayRef, Problem, Report, TextStyle};
 
 type Prepare = Box<dyn FnOnce(&egui::Context)>;
 
@@ -235,7 +235,7 @@ pub struct Headless {
     ctx: egui::Context,
     size: Vec2,
     base_text: Option<TextStyle>,
-    style: crate::SharedStyle,
+    look: crate::SharedLook,
     name: Option<&'static str>,
     state: LayoutState,
     theme: Option<Theme>,
@@ -251,9 +251,9 @@ impl Headless {
             ctx: egui::Context::default(),
             size,
             base_text: None,
-            style: crate::SharedStyle::new(default_style()),
+            look: crate::SharedLook::new(default_look()),
             name: None,
-            state: LayoutState::new(&crate::SharedStyle::new(default_style())),
+            state: LayoutState::new(&crate::SharedLook::new(default_look())),
             theme: None,
             pixels_per_point: PixelsPerPoint::default(),
             pending: Vec::new(),
@@ -276,16 +276,16 @@ impl Headless {
 
     /// TODO(prose): the layout's style, the handle it is made from, as
     /// [`LayoutState::new`]; shadcn's default when unset.
-    pub fn style(mut self, style: &crate::SharedStyle) -> Self {
-        self.style = style.clone();
+    pub fn look(mut self, look: &crate::SharedLook) -> Self {
+        self.look = look.clone();
         self.state = self.fresh_state();
         self
     }
 
     fn fresh_state(&self) -> LayoutState {
         match self.name {
-            Some(name) => LayoutState::named(name, &self.style),
-            None => LayoutState::new(&self.style),
+            Some(name) => LayoutState::named(name, &self.look),
+            None => LayoutState::new(&self.look),
         }
     }
 
@@ -374,7 +374,7 @@ impl Headless {
 
 /// Shows the bars of every scroll container on `ctx` whenever its content
 /// overflows, as [`BarReveal::Always`](crate::scroll::BarReveal::Always),
-/// whatever the style's [`reveal`](crate::scroll::ScrollStyle::reveal) is.
+/// whatever the look's [`reveal`](crate::scroll::ScrollLook::reveal) is.
 /// By default a bar shows only while the pointer is over its container or
 /// it scrolls, so a still frame, such as a golden image, would show none.
 pub fn pin_scroll_bars(ctx: &egui::Context) {
@@ -947,9 +947,9 @@ impl crate::ClipboardSource for FakeClipboard {
     }
 }
 
-/// The style a test harness lays out in when the test gives none: the first
+/// The look a test harness lays out in when the test gives none: the first
 /// enabled shadcn style, light and dark.
-pub(crate) fn default_style() -> Themed<Arc<Style>> {
+pub(crate) fn default_look() -> Themed<Arc<Look>> {
     crate::theme::Shadcn::themed(
         crate::theme::ShadcnStyle::first_enabled(),
         crate::theme::Palette::new(),

@@ -168,7 +168,7 @@ fn shortcuts(ctx: &Context, state: &mut State) {
 
 fn main() -> eframe::Result {
     let mut state = State::default();
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout_state = LayoutState::new(&shared);
     let mut theme_bar = common::ThemeBar::new(&shared);
     common::launch("dnd_reorder", None, move |ui| {

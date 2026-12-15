@@ -51,7 +51,7 @@ impl Greys {
 }
 
 fn greys<A>(b: &B<'_, '_, A>) -> Greys {
-    Greys::of(&b.style().tokens)
+    Greys::of(&b.look().tokens)
 }
 
 /// A proportional text role of `size` points.
@@ -181,11 +181,11 @@ pub const LONG: &str = "This is a long text that will automatically wrap to mult
 ///   <div class="min-h-[16px] bg-[#00008b] text-white"><!-- one of the sizing modes --></div>
 /// </div>
 /// ```
-pub fn sized_child<A>(b: &mut B<'_, '_, A>, style: Tw, content: &'static str) {
+pub fn sized_child<A>(b: &mut B<'_, '_, A>, classes: Tw, content: &'static str) {
     let panel = greys(b).panel;
     b.div(tw().flex().w_px(600.0).items_start().bg(panel), |b| {
         b.div(
-            style
+            classes
                 .min_h_px(16.0)
                 .bg(Color32::DARK_BLUE)
                 .text(Color32::WHITE),

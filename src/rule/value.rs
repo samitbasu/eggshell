@@ -102,7 +102,7 @@ pub trait Kind: Copy + std::fmt::Debug + 'static {
     fn describe_op(op: &Self::Op, out: &mut String, operand: bool);
 }
 
-/// What a rule's setter is given: a literal, a token of the style the rule
+/// What a rule's setter is given: a literal, a token of the look the rule
 /// is resolved in, such as [`k::primary`], or an op over values, such as
 /// `k::ring.gamma_multiply(0.5)`. A literal converts into one, so a setter
 /// takes `2.0` or `Color32::RED` as well.
@@ -288,7 +288,7 @@ macro_rules! length_tokens {
     };
     (consts $($name:ident: $camel:ident => |$k:ident| $get:expr,)*) => {
         $(
-            #[doc = concat!("`k.", stringify!($name), "`, a length of the style's tokens.")]
+            #[doc = concat!("`k.", stringify!($name), "`, a length of the look's tokens.")]
             pub const $name: Value<f32> = Value::token(LenToken::$camel);
         )*
     };
@@ -357,7 +357,7 @@ macro_rules! colour_tokens {
             use super::*;
 
             $(
-                #[doc = concat!("`k.", stringify!($field), "`, a colour of the style's tokens.")]
+                #[doc = concat!("`k.", stringify!($field), "`, a colour of the look's tokens.")]
                 pub const $field: Value<Color32> = Value::token(ColorToken::$camel);
             )*
 

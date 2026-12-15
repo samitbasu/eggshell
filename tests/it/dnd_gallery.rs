@@ -62,7 +62,7 @@ pub fn window_frame(
         ui,
         app,
         layout,
-        &mut eggshell_ui::LayoutState::new(&eggshell_ui::SharedStyle::new(support::shadcn())),
+        &mut eggshell_ui::LayoutState::new(&eggshell_ui::SharedLook::new(support::shadcn())),
     )
 }
 

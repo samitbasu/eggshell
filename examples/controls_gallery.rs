@@ -23,7 +23,7 @@ use eggshell_ui::prelude::*;
 use std::collections::BTreeMap;
 
 use common::glyphs::{self, Glyph};
-use eggshell_ui::contract::{Style, Variant};
+use eggshell_ui::contract::{Look, Variant};
 use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
 use eggshell_ui::owned::accordion::Single;
@@ -366,7 +366,9 @@ impl Default for State {
 pub fn prepare(ctx: &Context, state: &State) {
     common::use_palette(
         ctx,
-        Palette::new().base(state.base).theme(state.theme_color),
+        Palette::new()
+            .base(state.base)
+            .theme_color(state.theme_color),
     );
     ctx.all_styles_mut(|style| {
         style.spacing.button_padding = state.padding.size();
@@ -375,13 +377,13 @@ pub fn prepare(ctx: &Context, state: &State) {
 }
 
 /// A toggle variant the preset does not define: solid when on, as a selected
-/// tool in a toolbar is. It is added to the style of the one row that uses it.
+/// tool in a toolbar is. It is added to the look of the one row that uses it.
 const ARMED: Variant = Variant("armed");
 
-/// `style` with the armed toggle variant: the default variant's look off,
+/// `look` with the armed toggle variant: the default variant's look off,
 /// and solid in `primary` when on, under the pointer too.
-fn add_armed_variant(style: &mut Style) {
-    style.sheet.rule_when(
+fn add_armed_variant(look: &mut Look) {
+    look.sheet.rule_when(
         owned::toggle::Part::Root,
         When::always().variant(ARMED).aria(Aria::Pressed),
         |t| {
@@ -419,17 +421,17 @@ fn observed(
     control: Control,
     overflow: Overflow,
     show: impl FnOnce(&mut State, &mut Ui),
-    probe: impl FnOnce(&mut Ui, f32, &Style) -> Rect,
+    probe: impl FnOnce(&mut Ui, f32, &Look) -> Rect,
 ) {
     let computed = ui.max_rect();
-    let style = eggshell_ui::NodeUi::node_style(ui);
+    let look = eggshell_ui::NodeUi::node_look(ui);
     show(state, ui);
     let offered = state.offered_width();
     let room = Rect::from_min_size(computed.min, vec2(offered, computed.height()));
     let natural = ui
         .scope_builder(
             UiBuilder::new().id_salt("probe").max_rect(room).invisible(),
-            |ui| probe(ui, offered, &style),
+            |ui| probe(ui, offered, &look),
         )
         .inner;
     let drawn = match overflow {
@@ -474,8 +476,8 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
                     |s, ui| {
                         w.show(ui, &mut s.single);
                     },
-                    |ui, width, style| {
-                        natural_edit(ui, style, &text, Lines::Single, width, Some(label)).rect
+                    |ui, width, look| {
+                        natural_edit(ui, look, &text, Lines::Single, width, Some(label)).rect
                     },
                 );
             });
@@ -492,9 +494,7 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
                     |s, ui| {
                         w.show(ui, &mut s.multi);
                     },
-                    |ui, width, style| {
-                        natural_edit(ui, style, &text, MULTI, width, Some(label)).rect
-                    },
+                    |ui, width, look| natural_edit(ui, look, &text, MULTI, width, Some(label)).rect,
                 );
             });
         }
@@ -513,8 +513,8 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
                         |s, ui| {
                             text_field::show(ui, &mut s.field_single, &field);
                         },
-                        |ui, width, style| {
-                            natural_edit(ui, style, &text, Lines::Single, width, Some(label)).rect
+                        |ui, width, look| {
+                            natural_edit(ui, look, &text, Lines::Single, width, Some(label)).rect
                         },
                     );
                 });
@@ -534,9 +534,7 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
                         |s, ui| {
                             text_field::show(ui, &mut s.field_multi, &field);
                         },
-                        |ui, width, style| {
-                            natural_edit(ui, style, &text, ONE_ROW, width, None).rect
-                        },
+                        |ui, width, look| natural_edit(ui, look, &text, ONE_ROW, width, None).rect,
                     );
                 });
         }
@@ -546,11 +544,11 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
 const MULTI: Lines = Lines::Multi { min: 2, max: None };
 const ONE_ROW: Lines = Lines::Multi { min: 1, max: None };
 
-/// A text edit as egui sizes it on its own, `width` wide, with `style`'s
+/// A text edit as egui sizes it on its own, `width` wide, with `look`'s
 /// input section mapped onto its `Ui` as the library maps it.
 fn natural_edit(
     ui: &mut Ui,
-    style: &Style,
+    look: &Look,
     text: &str,
     lines: Lines,
     width: f32,
@@ -567,7 +565,7 @@ fn natural_edit(
     }
     ui.scope(|ui| {
         let focus = eggshell_ui::WindowFocus::of(ui.ctx());
-        style.map_input(ui.style_mut(), eggshell_ui::contract::Size::DEFAULT, focus);
+        look.map_input(ui.style_mut(), eggshell_ui::contract::Size::DEFAULT, focus);
         ui.add(edit)
     })
     .inner
@@ -880,7 +878,7 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
                 .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
         });
         row(b, "toggle, armed", |b| {
-            b.styled(add_armed_variant, |b| {
+            b.with_look(add_armed_variant, |b| {
                 b.toggle("armed", "Armed", state.owned_toggled)
                     .variant(ARMED)
                     .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
@@ -909,9 +907,9 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
             });
         });
         tooltip_row(b, "Default tooltip");
-        b.styled(
-            |style| {
-                style.sheet.rule(owned::tooltip::Part::Content, |classes| {
+        b.with_look(
+            |look| {
+                look.sheet.rule(owned::tooltip::Part::Content, |classes| {
                     classes
                         .px(6.0)
                         .py(3.0)
@@ -925,7 +923,7 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
     });
 }
 
-/// A row named `name` with a button whose tooltip is drawn in the style here.
+/// A row named `name` with a button whose tooltip is drawn in the look here.
 fn tooltip_row(b: &mut B<'_, '_>, name: &'static str) {
     row(b, name, |b| {
         b.button(("tooltip", name), "Hover me")

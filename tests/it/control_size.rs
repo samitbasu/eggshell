@@ -1,7 +1,7 @@
 //! Control sizes: a control draws at its own size, else the one its subtree
 //! inherits, else the default (#127).
 
-use eggshell_ui::contract::{Size, Style};
+use eggshell_ui::contract::{Look, Size};
 use eggshell_ui::owned::button;
 use eggshell_ui::prelude::*;
 use eggshell_ui::sheet::When;
@@ -27,9 +27,8 @@ fn base_text() -> TextStyle {
     )
 }
 
-fn small_buttons(style: &mut Style) {
-    style
-        .sheet
+fn small_buttons(look: &mut Look) {
+    look.sheet
         .as_app()
         .rule_when(button::Part::Root, When::always().size(SM), |t| {
             t.h_px(18.0)
@@ -58,7 +57,7 @@ fn height(d: &Driver<()>, path: &str) -> f32 {
 #[test]
 fn a_control_takes_its_own_size_else_its_subtrees_else_the_default() {
     let mut d = support::driver(vec2(300.0, 300.0), base_text(), (), view)
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
             small_buttons,
         )))
         .build();

@@ -2,12 +2,12 @@
 
 use std::rc::Rc;
 
-use crate::contract::{Look, Variant};
+use crate::contract::{BoxLook, Variant};
 use crate::owned::Enablement;
 use crate::{Builder, Icon, Key, NodeUi as _, Tw, icons, tw};
 use egui::{Context, Modifiers, Role};
 
-use super::{Face, Options, Style};
+use super::{Face, Look, Options};
 
 /// TODO(prose): a chip handler not yet given.
 pub struct Unset;
@@ -213,8 +213,8 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
             mut face,
             name,
         } = self;
-        let (style, core) = (b.style().badge.clone(), b.style().clone());
-        let look = face.look(&style);
+        let (badge, core) = (b.look().badge.clone(), b.look().clone());
+        let look = face.look(&badge);
         let name = name.unwrap_or_else(|| face.label.clone());
         #[cfg(debug_assertions)]
         if name.is_empty() {
@@ -240,12 +240,12 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
             Stop::Chip => super::Root::Clickable,
             Stop::Remove => super::Root::Static,
         };
-        let classes = face.part(b, &style, root, ring);
+        let classes = face.part(b, &badge, root, ring);
         let removes = remove.map(|Handler(remove)| remove);
         let node = b.div_id(key, classes, |s| {
             face.content(s);
             if let Some(remove) = &removes {
-                remove_button(s, &style, &name, stop, remove.clone());
+                remove_button(s, &badge, &name, stop, remove.clone());
             }
         });
         if let Some(Handler(click)) = click {
@@ -261,7 +261,7 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
 }
 
 /// The ring of a chip whose × is its Tab stop, shown while the × has focus.
-fn focus_ring(look: Look, core: &crate::Style, enablement: Enablement) -> Tw {
+fn focus_ring(look: BoxLook, core: &crate::Look, enablement: Enablement) -> Tw {
     match enablement {
         Enablement::Enabled => {
             let ring = look.paint.focus.unwrap_or(core.tokens.focus());
@@ -275,7 +275,7 @@ fn focus_ring(look: Look, core: &crate::Style, enablement: Enablement) -> Tw {
 /// The × of a removable chip named `name`.
 fn remove_button<A: 'static>(
     b: &mut Builder<'_, '_, A>,
-    style: &Style,
+    badge: &Look,
     name: &str,
     stop: Stop,
     remove: Rc<ChipFn<A>>,
@@ -286,7 +286,7 @@ fn remove_button<A: 'static>(
         .justify_center()
         .shrink_0()
         .sense_click()
-        .transition(style.transition)
+        .transition(badge.transition)
         .attr("icon", "inline-end");
     let classes = b.part(super::Part::Remove, &[], classes);
     let classes = match stop {

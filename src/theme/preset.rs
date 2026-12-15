@@ -1,6 +1,6 @@
 use crate::contract;
 #[cfg(feature = "badge")]
-use crate::contract::{Colors, Focus, Keyed, Look as BoxLook, States};
+use crate::contract::{BoxLook, Colors, Focus, Keyed, States};
 #[cfg(feature = "notify")]
 use crate::{TextSpec, Weight};
 #[cfg(any(feature = "badge", feature = "notify"))]
@@ -17,7 +17,7 @@ use crate::theme::{ContrastPair, FontSet, Palette, Tokens};
 /// The shadcn/ui preset: [`Tokens`] for one egui theme.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shadcn {
-    /// The values; override any of them before applying. `tokens.style` is
+    /// The values; override any of them before applying. `tokens.shadcn_style` is
     /// the [`ShadcnStyle`] they belong to.
     pub tokens: Tokens,
 }
@@ -54,14 +54,14 @@ impl Shadcn {
 
     /// TODO(prose): this preset in `palette`'s colours.
     #[must_use]
-    pub fn with_palette(mut self, palette: Palette) -> Self {
+    pub fn palette(mut self, palette: Palette) -> Self {
         self.tokens = self.tokens.with_palette(palette);
         self
     }
 
     /// This preset drawing `refinements` over the shadcn look.
     #[must_use]
-    pub fn with_refinements(mut self, refinements: crate::refine::Refinements) -> Self {
+    pub fn refinements(mut self, refinements: crate::refine::Refinements) -> Self {
         self.tokens.refinements = refinements;
         self
     }
@@ -82,23 +82,23 @@ impl Shadcn {
     /// use eggshell_ui::LayoutState;
     /// use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
     ///
-    /// let style = Shadcn::themed(ShadcnStyle::Vega, Palette::new());
-    /// let _layout = LayoutState::new(&eggshell_ui::SharedStyle::new(style));
+    /// let look = Shadcn::themed(ShadcnStyle::Vega, Palette::new());
+    /// let _layout = LayoutState::new(&eggshell_ui::SharedLook::new(look));
     /// ```
     pub fn themed(
         style: ShadcnStyle,
         palette: Palette,
-    ) -> crate::contract::Themed<std::sync::Arc<contract::Style>> {
-        let half = |preset: Self| std::sync::Arc::new(preset.with_palette(palette).style());
+    ) -> crate::contract::Themed<std::sync::Arc<contract::Look>> {
+        let half = |preset: Self| std::sync::Arc::new(preset.palette(palette).build());
         crate::contract::Themed {
             light: half(Self::light(style)),
             dark: half(Self::dark(style)),
         }
     }
 
-    /// This preset as the [`Style`](crate::Style) contract.
-    pub fn style(&self) -> contract::Style {
-        contract::Style::new(&self.tokens)
+    /// This preset as a [`Look`](crate::Look), in the tokens' theme.
+    pub fn build(&self) -> contract::Look {
+        contract::Look::new(&self.tokens)
     }
 
     /// A box's colours at rest and under the pointer, with the focused
@@ -117,7 +117,7 @@ impl Shadcn {
     /// This preset drawing its text in `font`, or with `None` in egui's
     /// fonts as the application has set them.
     #[must_use]
-    pub fn with_fonts(mut self, font: Option<FontSet>) -> Self {
+    pub fn fonts(mut self, font: Option<FontSet>) -> Self {
         self.tokens.font = font;
         self
     }
@@ -150,13 +150,13 @@ impl Shadcn {
     ///   and `hsl(0 0% 25%)` under the pointer, in the dark (styles.css 520-
     ///   536).
     #[cfg(feature = "notify")]
-    pub(crate) fn notify(t: &Tokens, style: &contract::Base<'_>) -> crate::owned::notify::Style {
-        let mut notify = crate::owned::notify::Style::from_base(style);
+    pub(crate) fn notify(t: &Tokens, base: &contract::Base<'_>) -> crate::owned::notify::Look {
+        let mut notify = crate::owned::notify::Look::from_base(base);
         notify.fill = t.popover;
         notify.border = t.border;
         notify.text = t.popover_foreground;
         notify.border_width = 1.0;
-        notify.radius = match t.style {
+        notify.radius = match t.shadcn_style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => contract::corner(t.radius.lg() * 1.8),
             #[cfg(feature = "style-nova")]
@@ -192,11 +192,8 @@ impl Shadcn {
     /// rounded-md animate-pulse`: the muted fill, the radius of its style
     /// (square in Lyra) and Tailwind's two-second pulse down to half.
     #[cfg(feature = "skeleton")]
-    pub(crate) fn skeleton(
-        t: &Tokens,
-        style: &contract::Base<'_>,
-    ) -> crate::owned::skeleton::Style {
-        let mut skeleton = crate::owned::skeleton::Style::from_base(style);
+    pub(crate) fn skeleton(t: &Tokens, base: &contract::Base<'_>) -> crate::owned::skeleton::Look {
+        let mut skeleton = crate::owned::skeleton::Look::from_base(base);
         skeleton.fill = t.muted;
         skeleton.radius = t.radius_md();
         skeleton
@@ -222,12 +219,12 @@ impl Shadcn {
     ///
     /// let shadcn = Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let badge = shadcn
-    ///     .style()
+    ///     .build()
     ///     .badge;
     /// assert_eq!(badge.variants.default_key(), variant::PRIMARY);
     /// ```
     #[cfg(feature = "badge")]
-    pub(crate) fn badge(t: &Tokens, style: &contract::Base<'_>) -> crate::owned::badge::Style {
+    pub(crate) fn badge(t: &Tokens, base: &contract::Base<'_>) -> crate::owned::badge::Look {
         let dark = t.theme == Theme::Dark;
         let clear = Color32::TRANSPARENT;
         let flat = |fill, text| Colors {
@@ -253,7 +250,7 @@ impl Shadcn {
             border: t.border,
             text: t.foreground,
         };
-        let mut badge = crate::owned::badge::Style::from_base(style);
+        let mut badge = crate::owned::badge::Look::from_base(base);
         badge.variants = Keyed::new(
             variant::PRIMARY,
             look(
@@ -303,9 +300,9 @@ impl Shadcn {
     #[cfg(feature = "hover-card")]
     pub(crate) fn hover_card(
         t: &Tokens,
-        style: &contract::Base<'_>,
-    ) -> crate::owned::hover_card::Style {
-        let mut card = crate::owned::hover_card::Style::from_base(style);
+        base: &contract::Base<'_>,
+    ) -> crate::owned::hover_card::Look {
+        let mut card = crate::owned::hover_card::Look::from_base(base);
         card.radius = t.radius_lg();
         card.transition = Duration::from_millis(100);
         card

@@ -1,10 +1,10 @@
-//! What the widgets' styles share.
+//! What the widgets' looks share.
 
 #[cfg(any(feature = "badge", feature = "spinner"))]
 use egui::{Context, Id};
 
 #[cfg(any(feature = "badge", feature = "spinner"))]
-/// The entry of `keyed` under `key`, reporting a key the style does not
+/// The entry of `keyed` under `key`, reporting a key the look does not
 /// define as core's own widgets do.
 #[track_caller]
 pub(crate) fn entry<'k, K: Ord + Copy + std::fmt::Debug, T>(
@@ -15,9 +15,9 @@ pub(crate) fn entry<'k, K: Ord + Copy + std::fmt::Debug, T>(
     if !keyed.keys().any(|defined| defined == key) {
         crate::report(
             ctx,
-            crate::Problem::MissingStyleEntry,
+            crate::Problem::MissingLookEntry,
             Some(Id::NULL.with(("style-entry", format!("{key:?}")))),
-            || format!("the style defines no {key:?}; drawing its default entry"),
+            || format!("the look defines no {key:?}; drawing its default entry"),
         );
     }
     keyed.get(key)
@@ -36,8 +36,8 @@ pub(crate) struct Popover {
 #[cfg(any(feature = "command", feature = "hover-card", feature = "notify"))]
 impl Popover {
     #[cfg(feature = "command")]
-    pub(crate) fn of(style: &crate::Style) -> Self {
-        let k = &style.tokens;
+    pub(crate) fn of(look: &crate::Look) -> Self {
+        let k = &look.tokens;
         Self {
             colors: crate::contract::Colors {
                 fill: k.popover,
@@ -45,7 +45,7 @@ impl Popover {
                 text: k.popover_foreground,
             },
             border_width: 1.0,
-            radius: menu_part(style, crate::owned::menu::Part::Content, &[])
+            radius: menu_part(look, crate::owned::menu::Part::Content, &[])
                 .paint_at(k.radius)
                 .radius
                 .nw,
@@ -68,11 +68,11 @@ impl Popover {
         }
     }
 
-    /// The box as a [`Look`](crate::contract::Look), the same in every
+    /// The box as a [`BoxLook`](crate::contract::BoxLook), the same in every
     /// state.
     #[cfg(feature = "hover-card")]
-    pub(crate) fn look(&self) -> crate::contract::Look {
-        crate::contract::Look::new(crate::contract::States::still(
+    pub(crate) fn look(&self) -> crate::contract::BoxLook {
+        crate::contract::BoxLook::new(crate::contract::States::still(
             self.colors,
             self.colors.fill,
         ))
@@ -82,13 +82,13 @@ impl Popover {
 }
 
 #[cfg(feature = "command")]
-/// The classes `style`'s sheet gives the menu's `part` under `keys`.
+/// The classes `look`'s sheet gives the menu's `part` under `keys`.
 pub(crate) fn menu_part(
-    style: &crate::Style,
+    look: &crate::Look,
     part: crate::owned::menu::Part,
     keys: &[crate::sheet::Key],
 ) -> crate::Tw {
-    style.sheet.resolve(part, keys, &style.tokens)
+    look.sheet.resolve(part, keys, &look.tokens)
 }
 
 /// The generated menu's radius, from the tokens alone: `rounded-md`,
@@ -98,7 +98,7 @@ pub(crate) fn menu_part(
 /// 790) and `rounded-3xl` in Luma (`style-luma.css` 790).
 #[cfg(any(feature = "hover-card", feature = "notify", feature = "skeleton"))]
 pub(crate) fn radius(k: &crate::theme::Tokens) -> u8 {
-    match k.style {
+    match k.shadcn_style {
         #[cfg(feature = "style-vega")]
         crate::theme::ShadcnStyle::Vega => k.radius_md(),
         #[cfg(feature = "style-nova")]

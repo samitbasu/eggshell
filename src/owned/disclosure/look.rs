@@ -9,7 +9,7 @@ use crate::{Angle, Icon, SwappingIcon, TurningIcon, icons};
 ///
 #[derive(Clone, Debug)]
 #[non_exhaustive]
-pub struct Style {
+pub struct Look {
     /// A section header's chevron.
     pub section: SwappingIcon,
     /// A disclosure button's chevron, and a tree folder's.
@@ -20,7 +20,7 @@ pub struct Style {
     pub file: Icon,
 }
 
-impl Style {
+impl Look {
     /// TODO(prose): headers in the style's text, medium, with a muted
     /// `chevron-down` trailing a section's title that is `chevron-up` while
     /// the section is open, and a

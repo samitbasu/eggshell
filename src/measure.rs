@@ -7,7 +7,7 @@ use egui::epaint::text::{ByteIndex, LayoutJob, LayoutSection};
 use egui::{Align, Color32, FontId, FontSelection, Stroke, TextFormat, WidgetText};
 use taffy::{AvailableSpace, Baselines, LayoutInput, LayoutOutput, Size};
 
-use crate::contract::RichTextStyle;
+use crate::contract::RichTextLook;
 use crate::prim::Prim;
 use crate::text::{FontStyle, Numerals, TextAlign, TextDecoration, TextStyle, WhiteSpace};
 
@@ -20,27 +20,27 @@ pub struct Measure<'a> {
     ctx: &'a egui::Context,
     input: &'a LayoutInput,
     text: &'a TextStyle,
-    style: &'a Arc<crate::Style>,
+    look: &'a Arc<crate::Look>,
 }
 
 impl<'a> Measure<'a> {
     pub(crate) fn new(
         ctx: &'a egui::Context,
         input: &'a LayoutInput,
-        (text, style): (&'a TextStyle, &'a Arc<crate::Style>),
+        (text, look): (&'a TextStyle, &'a Arc<crate::Look>),
     ) -> Self {
         Self {
             ctx,
             input,
             text,
-            style,
+            look,
         }
     }
 
     /// TODO(prose): the style the leaf is measured with: the layout's, or that
-    /// of the [`styled`](crate::Builder::styled) scope it was built in.
-    pub fn style(&self) -> &Arc<crate::Style> {
-        self.style
+    /// of the [`with_look`](crate::Builder::with_look) scope it was built in.
+    pub fn look(&self) -> &Arc<crate::Look> {
+        self.look
     }
 
     /// The egui context, for fonts and other shared state.
@@ -134,7 +134,7 @@ impl<'a> TextLeaf<'a> {
     pub(crate) fn of(
         ctx: &egui::Context,
         prim: &'a Prim,
-        (style, rich): (&'a TextStyle, &RichTextStyle),
+        (style, rich): (&'a TextStyle, &RichTextLook),
     ) -> Option<Self> {
         match prim {
             Prim::Text(text) => Some(Self::plain(ctx, text, style)),
@@ -465,7 +465,7 @@ pub(crate) enum Content<'a> {
 pub(crate) fn measure_content(
     ctx: &egui::Context,
     content: Content<'_>,
-    (text, style): (&TextStyle, &Arc<crate::Style>),
+    (text, style): (&TextStyle, &Arc<crate::Look>),
     input: &LayoutInput,
 ) -> LayoutOutput {
     match content {

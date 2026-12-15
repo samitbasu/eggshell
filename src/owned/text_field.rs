@@ -451,7 +451,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
         let size = b.size_of(size);
         let field = field.sized(size);
         let measured = field.clone();
-        let style = b.style().clone();
+        let look = b.look().clone();
         if !field.is_single_line() && (leading.is_some() || trailing.is_some()) {
             crate::report::report(b.ctx(), crate::Problem::IgnoredIcons, Some(slot.id), || {
                 format!(
@@ -462,7 +462,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
         }
         let icons = leading.is_some() || trailing.is_some();
         let mut control_keys = crate::owned::input::keys(
-            style.input.sizes.key_for(size),
+            look.input.sizes.key_for(size),
             enablement == Enablement::Disabled,
         );
         for (icon, side) in [(&leading, INLINE_START), (&trailing, INLINE_END)] {
@@ -476,7 +476,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
         // A disabled field takes the input look's disabled colours through the
         // field box, as the number field's does; egui's own frame has none.
         if field.is_single_line() && (icons || disabled_frame) {
-            let size_key = SheetKey::Size(style.input.sizes.key_for(size));
+            let size_key = SheetKey::Size(look.input.sizes.key_for(size));
             let field_id = slot.id;
             let put = |s: &mut Scope<'_, '_, A>, (addon_key, part), side, icon| {
                 let mut keys = vec![size_key, SheetKey::Attr("align", side)];
@@ -514,7 +514,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
                 });
             return;
         }
-        let classes = text_sized(&b, style.input.sizes.lookup(b.ctx(), size).text).merge(classes);
+        let classes = text_sized(&b, look.input.sizes.lookup(b.ctx(), size).text).merge(classes);
         let in_group = b.within_part() == Some(input::GroupPart::Root.slot());
         let classes = if field.is_bare() && in_group {
             let control = match field.is_single_line() {

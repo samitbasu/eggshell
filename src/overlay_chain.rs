@@ -138,7 +138,7 @@ impl<'b, 'f, A, State, Motion> OverlayChain<'b, 'f, A, State, Motion> {
     }
 }
 
-/// What the chain said of the overlay's presence; the style fills in the
+/// What the chain said of the overlay's presence; the look fills in the
 /// rest.
 struct Presence<A> {
     shown: Option<Shown>,
@@ -192,7 +192,7 @@ impl<'b, 'f, A, M> OverlayChain<'b, 'f, A, Unplaced, M> {
     }
 
     /// Makes the overlay a modal: its root covers the screen with the
-    /// style's scrim, which takes every press and the wheel, and the
+    /// look's scrim, which takes every press and the wheel, and the
     /// content's classes size the box inside it. [`Modal::Center`] centres
     /// the box, [`Modal::Edge`] docks it to a side of the screen. Focus is
     /// trapped in the modal (and in what is above it) while it is open, and
@@ -458,8 +458,8 @@ impl<'b, 'f, A, State> OverlayChain<'b, 'f, A, State, Static> {
 }
 
 impl<A, State> OverlayChain<'_, '_, A, State, Animated> {
-    /// How long the overlay takes to enter and to leave. The style's
-    /// [`motion`](crate::contract::Style::motion) for the kind of overlay
+    /// How long the overlay takes to enter and to leave. The look's
+    /// [`motion`](crate::contract::Look::motion) for the kind of overlay
     /// unless set.
     pub fn transition(mut self, duration: Duration) -> Self {
         self.presence.transition = Some(duration);
@@ -499,7 +499,7 @@ impl<A, State> OverlayChain<'_, '_, A, State, Animated> {
         self.easing(Easing::InOut)
     }
 
-    /// How the overlay arrives and leaves. The style's entry for the kind of
+    /// How the overlay arrives and leaves. The look's entry for the kind of
     /// overlay unless set.
     pub fn entrance(mut self, entrance: Entrance) -> Self {
         self.presence.entrance = Some(entrance);
@@ -556,7 +556,7 @@ impl<'f, A, State, M> OverlayChain<'_, 'f, A, State, M> {
             state: _,
             motion: _,
         } = self;
-        let motion = presence.resolve(b.style(), &presentation, (band, behavior.nav));
+        let motion = presence.resolve(b.look(), &presentation, (band, behavior.nav));
         let decl = OverlayDecl {
             id: slot.id,
             presentation,
@@ -636,15 +636,15 @@ impl<'f, A, M> OverlayChain<'_, 'f, A, Modally, M> {
 }
 
 impl<A> Presence<A> {
-    /// The motion the overlay declared, over the style's for its kind.
+    /// The motion the overlay declared, over the look's for its kind.
     fn resolve(
         &self,
-        style: &crate::Style,
+        look: &crate::Look,
         presentation: &Presentation,
         (band, nav): (Band, Nav),
     ) -> Option<Motion> {
         let shown = self.shown?;
-        let motion = &style.motion;
+        let motion = &look.motion;
         let (kind, edge) = match presentation {
             Presentation::Floating { .. } if band == Band::Tooltip => (motion.tooltip, None),
             Presentation::Floating { .. } if nav.is_menu() || nav.is_listbox() => {

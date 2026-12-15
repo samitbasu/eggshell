@@ -37,7 +37,7 @@ pub enum Rows {
 
 /// A row of cells, one per option of `options` (anything [`IntoChoice`]; an icon
 /// goes before the label), of which the one
-/// equal to `current` is selected, drawn from the [`Style`](crate::Style). Start one with
+/// equal to `current` is selected, drawn from the [`Look`](crate::Look). Start one with
 /// [`Builder::segmented`] and finish it with [`on_change`](Self::on_change).
 ///
 /// Clicking a cell, or pressing Enter or Space on it, runs the handler with
@@ -123,7 +123,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         self
     }
 
-    /// Classes merged over the styled ones of every cell, such as `flex_1()`
+    /// Classes merged over the sheet's classes of every cell, such as `flex_1()`
     /// to share the track equally; the later class wins ([`Tw::merge`]).
     pub fn cells(mut self, cells: Tw) -> Self {
         self.cells = self.cells.merge(cells);
@@ -131,7 +131,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     }
 
     /// Takes the classes of the track and of each cell from `track` and `cell`
-    /// instead of the style, for a look the style does not describe. The cells
+    /// instead of the look, for a look the look does not describe. The cells
     /// sense clicks on top of them, and icons are the size of the cell's text.
     pub fn custom_classes(mut self, track: Tw, cell: impl Fn(Cell) -> Tw + 'a) -> Self {
         self.custom = Some(Custom {

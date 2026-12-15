@@ -1,4 +1,4 @@
-//! Constrained values used by style classes and display primitives.
+//! Constrained values used by classes and display primitives.
 
 use crate::finite::clamp;
 use core::cmp::Ordering;

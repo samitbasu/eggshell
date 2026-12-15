@@ -44,8 +44,8 @@ impl BoxTw {
     }
 
     #[cfg_attr(debug_assertions, track_caller)]
-    pub(super) fn styled(self, set: impl FnOnce(&mut super::Layout<'_>)) -> Self {
-        Self(self.0.styled(set))
+    pub(super) fn with_layout(self, set: impl FnOnce(&mut super::Layout<'_>)) -> Self {
+        Self(self.0.with_layout(set))
     }
 
     #[cfg_attr(debug_assertions, track_caller)]

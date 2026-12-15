@@ -1,4 +1,4 @@
-//! shadcn/typeset's parameters, and the Markdown style they generate.
+//! shadcn/typeset's parameters, and the Markdown look they generate.
 //!
 //! Every ratio and multiple is typeset.css's (shadcn-ui/ui,
 //! `apps/v4/app/(app)/(typeset)/typeset.css`), copied, not tuned. A length
@@ -11,7 +11,7 @@ use crate::rule::{RuleTw, k};
 use crate::{Opacity, TextSpec, Tracking, Weight};
 use egui::FontFamily;
 
-use super::style::{HeadingAnchor, HeadingFlow, RichLook, Style};
+use super::look::{HeadingAnchor, HeadingFlow, Look, RichLook};
 use super::syntax::SyntaxColors;
 use super::{Level, Part};
 use crate::owned::table;
@@ -246,9 +246,9 @@ impl Typeset {
     /// there, and this typeset as the one the widget spaces its blocks by.
     /// Every length and weight is derived from these parameters as
     /// typeset.css derives them, in the style's colours.
-    pub fn apply(&self, style: &mut crate::Style) {
-        self.write_rules(&mut style.sheet);
-        style.markdown = self.clone();
+    pub fn apply(&self, look: &mut crate::Look) {
+        self.write_rules(&mut look.sheet);
+        look.markdown = self.clone();
     }
 
     /// One `em` of an element `ratio` times the body's size, in units.
@@ -414,7 +414,7 @@ impl Typeset {
 
     /// The spacing and rich text of a document in a viewport `width` points
     /// wide, in `t`'s colours, and which of the parts' rule sets is for it.
-    pub(super) fn at(&self, width: f32, t: &Tokens) -> (Style, Viewport) {
+    pub(super) fn at(&self, width: f32, t: &Tokens) -> (Look, Viewport) {
         match self.narrow {
             Some(narrow) if width < narrow.below => {
                 (self.scaled(narrow.scale).flow(t), Viewport::Narrow)
@@ -425,7 +425,7 @@ impl Typeset {
 
     /// The space between a document's blocks, and its rich text in `t`'s
     /// colours.
-    fn flow(&self, t: &Tokens) -> Style {
+    fn flow(&self, t: &Tokens) -> Look {
         let base = self.size;
         let em = |ratio: f32| self.em(ratio);
         let flow = |ratio: f32| self.flow * em(ratio);
@@ -439,7 +439,7 @@ impl Typeset {
                 Minor::Muted | Minor::Small => self.flow * h.flows * em(h.size),
             },
         });
-        Style {
+        Look {
             block_gap: flow(1.0),
             after_heading: em(1.0),
             // `hr { margin-block-start: calc(var(--typeset-flow) * 2.4) }`
@@ -557,9 +557,9 @@ mod tests {
 
     #[test]
     fn a_minor_heading_has_one_flow_of_the_body_above_it() {
-        let style = Typeset::default().flow(&Tokens::light(crate::theme::ShadcnStyle::Vega));
+        let look = Typeset::default().flow(&Tokens::light(crate::theme::ShadcnStyle::Vega));
         for level in [Level::H5, Level::H6] {
-            assert!((style.heading(level).margin_top - style.block_gap).abs() < 1e-5);
+            assert!((look.heading(level).margin_top - look.block_gap).abs() < 1e-5);
         }
     }
 
@@ -579,7 +579,7 @@ mod tests {
             .rounded_px(f32::from(tokens.radius_lg()))
             .px(13.125 / UNIT)
             .py(0.75 * 13.125 / UNIT);
-        assert_eq!(block.style(), expected.style());
+        assert_eq!(block.taffy_style(), expected.taffy_style());
         assert_eq!(block.paint_classes(), expected.paint_classes());
     }
 

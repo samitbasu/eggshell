@@ -62,7 +62,7 @@ impl Sensing {
         self == Self::None
     }
 
-    /// What a style's sheet may make a node sense: what its looks need to
+    /// What a look's sheet may make a node sense: what its looks need to
     /// show (the pointer over it), never clicks or drags, which would make
     /// it a Tab stop. Whether a node is pressed or focused is the widget's.
     pub(crate) fn looks_only(self) -> Self {
@@ -225,10 +225,10 @@ impl super::BoxTw {
     ///     .has_child(Match::slot("field"), |b| b.hover(|p| p.bg(Color32::GRAY)));
     /// ```
     #[must_use]
-    pub fn hover(self, style: impl FnOnce(BoxState) -> BoxState) -> Self {
+    pub fn hover(self, paint: impl FnOnce(BoxState) -> BoxState) -> Self {
         Self(
             self.0
-                .variant(|variants| &mut variants.hover, |p| style(BoxState(p)).0),
+                .variant(|variants| &mut variants.hover, |p| paint(BoxState(p)).0),
         )
     }
 }
@@ -405,7 +405,7 @@ impl Paint {
 
     /// `look` moved `progress` of the way to this paint. Colours and opacity
     /// blend; ring, shadow and underline switch at the halfway point.
-    fn towards(&self, look: Look, progress: Progress) -> Look {
+    fn towards(&self, look: NodeLook, progress: Progress) -> NodeLook {
         if progress == Progress::START {
             return look;
         }
@@ -435,7 +435,7 @@ impl Paint {
             }),
             ..look.paint
         };
-        Look {
+        NodeLook {
             paint,
             translate: self.translate.map_or(look.translate, |to| {
                 look.translate + (to - look.translate) * f32::from(progress)
@@ -449,7 +449,7 @@ impl Paint {
     }
 }
 
-/// The states a node can be styled for, in the order they override one
+/// The states a node can have variants for, in the order they override one
 /// another (the order Tailwind emits them in).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum State {
@@ -524,7 +524,7 @@ impl Presence {
 
 /// What a node is painted with, besides its geometry.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct Look {
+pub(crate) struct NodeLook {
     pub paint: BoxPaint,
     /// How far the node and its subtree are painted from their layout.
     pub translate: Vec2,
@@ -567,7 +567,7 @@ impl Variants {
     }
 
     /// `base` with every variant applied at its [`Presence`].
-    pub(crate) fn resolve(&self, base: Look, presence: Presence) -> Look {
+    pub(crate) fn resolve(&self, base: NodeLook, presence: Presence) -> NodeLook {
         self.data()
             .map_or(base, |data| data.resolve(base, presence))
     }
@@ -681,7 +681,7 @@ impl VariantData {
     }
 
     /// `base` with every variant applied at its [`Presence`].
-    pub(crate) fn resolve(&self, base: Look, presence: Presence) -> Look {
+    pub(crate) fn resolve(&self, base: NodeLook, presence: Presence) -> NodeLook {
         State::ALL.iter().fold(base, |look, &state| {
             self.get(state)
                 .map_or(look, |paint| paint.towards(look, presence.of(state)))
@@ -719,18 +719,18 @@ impl Tw {
         self.variants.get(state)?.ring
     }
 
-    /// Sets the variant `slot` selects to `style` applied to it, unless that
+    /// Sets the variant `slot` selects to `paint` applied to it, unless that
     /// gives it a length that is not finite.
     #[cfg_attr(debug_assertions, track_caller)]
     fn variant(
         mut self,
         slot: fn(&mut VariantData) -> &mut Option<Paint>,
-        style: impl FnOnce(Paint) -> Paint,
+        paint: impl FnOnce(Paint) -> Paint,
     ) -> Self {
         let lengths = &mut self.lengths;
         self.variants.edit(|data| {
             let before = slot(data).unwrap_or_default();
-            *slot(data) = Some(lengths.keep(before, style(before), Paint::is_finite));
+            *slot(data) = Some(lengths.keep(before, paint(before), Paint::is_finite));
         });
         self
     }
@@ -738,10 +738,10 @@ impl Tw {
     /// `hover:`. The pointer is over the node's border box with no sensing
     /// node above it, or over a sensing descendant, as `:hover` is in CSS.
     /// Implies [`sense_hover`](Self::sense_hover).
-    /// `style` receives the paint set so far, so calls accumulate.
+    /// `paint` receives the paint set so far, so calls accumulate.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn hover(self, style: impl FnOnce(Paint) -> Paint) -> Self {
-        let mut tw = self.variant(|variants| &mut variants.hover, style);
+    pub fn hover(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
+        let mut tw = self.variant(|variants| &mut variants.hover, paint);
         tw.sensing = tw.sensing.or(Sensing::Hover);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantHover);
@@ -751,8 +751,8 @@ impl Tw {
     /// `active:`. The primary button is held on the node. Implies at least
     /// [`sense_click`](Self::sense_click).
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn active(self, style: impl FnOnce(Paint) -> Paint) -> Self {
-        let mut tw = self.variant(|variants| &mut variants.active, style);
+    pub fn active(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
+        let mut tw = self.variant(|variants| &mut variants.active, paint);
         tw.sensing = tw.sensing.pressable();
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantActive);
@@ -762,9 +762,9 @@ impl Tw {
     /// `group-hover:`. The nearest ancestor marked [`group`](Self::group) is
     /// hovered.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn group_hover(self, style: impl FnOnce(Paint) -> Paint) -> Self {
+    pub fn group_hover(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
-        let mut tw = self.variant(|variants| &mut variants.group_hover, style);
+        let mut tw = self.variant(|variants| &mut variants.group_hover, paint);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantGroupHover);
         tw
@@ -775,8 +775,8 @@ impl Tw {
     /// (see [`focusable_none`](Self::focusable_none)). egui does not give
     /// focus to a node on a click, so this is `focus-visible`, not `focus`.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn focus(self, style: impl FnOnce(Paint) -> Paint) -> Self {
-        let mut tw = self.variant(|variants| &mut variants.focus, style);
+    pub fn focus(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
+        let mut tw = self.variant(|variants| &mut variants.focus, paint);
         tw.sensing = tw.sensing.pressable();
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantFocus);
@@ -788,8 +788,8 @@ impl Tw {
     /// current; never true of a node that is not an item. Implies
     /// [`sense_hover`](Self::sense_hover).
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn highlighted(self, style: impl FnOnce(Paint) -> Paint) -> Self {
-        let mut tw = self.variant(|variants| &mut variants.highlighted, style);
+    pub fn highlighted(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
+        let mut tw = self.variant(|variants| &mut variants.highlighted, paint);
         tw.sensing = tw.sensing.or(Sensing::Hover);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantHighlighted);
@@ -800,9 +800,9 @@ impl Tw {
     /// descendant's registered, has keyboard focus. Needs an identified node
     /// but no sense. Widgets that appear this frame count from the next one.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn focus_within(self, style: impl FnOnce(Paint) -> Paint) -> Self {
+    pub fn focus_within(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
-        let mut tw = self.variant(|variants| &mut variants.focus_within, style);
+        let mut tw = self.variant(|variants| &mut variants.focus_within, paint);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantFocusWithin);
         tw
@@ -814,9 +814,9 @@ impl Tw {
     /// outside, from the moment they hover over the window. Needs an
     /// identified node.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn drag_accepts(self, style: impl FnOnce(Paint) -> Paint) -> Self {
+    pub fn drag_accepts(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
-        let mut tw = self.variant(|variants| &mut variants.drag_accepts, style);
+        let mut tw = self.variant(|variants| &mut variants.drag_accepts, paint);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantDragAccepts);
         tw
@@ -829,9 +829,9 @@ impl Tw {
     /// as targeted on a guess. Of nested targets, only the innermost one that
     /// takes the drag is over.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn drag_over(self, style: impl FnOnce(Paint) -> Paint) -> Self {
+    pub fn drag_over(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
-        let mut tw = self.variant(|variants| &mut variants.drag_over, style);
+        let mut tw = self.variant(|variants| &mut variants.drag_over, paint);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantDragOver);
         tw
@@ -841,12 +841,12 @@ impl Tw {
     /// [`DragImage::Live`](crate::DragImage::Live) the node is the image that
     /// follows the pointer, and this is its look; with a [`drag_preview`](crate::NodeHandle::drag_preview) or no image it
     /// is the look of the node in its slot. The slot of a live image is not
-    /// painted by the node, since the node has left it: style a node around
+    /// painted by the node, since the node has left it: give a node around
     /// it from [`Builder::dragging`](crate::Builder::dragging).
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn drag_lifted(self, style: impl FnOnce(Paint) -> Paint) -> Self {
+    pub fn drag_lifted(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         #[cfg_attr(not(debug_assertions), allow(unused_mut))]
-        let mut tw = self.variant(|variants| &mut variants.drag_lifted, style);
+        let mut tw = self.variant(|variants| &mut variants.drag_lifted, paint);
         #[cfg(debug_assertions)]
         tw.note(super::Property::VariantDragLifted);
         tw
@@ -1142,7 +1142,7 @@ mod tests {
         let merged = ring.merge(Paint::default().ring_inset());
         assert_eq!(merged.ring, ring.ring, "the ring stays");
         assert_eq!(merged.ring_placement, Some(RingPlacement::Inside));
-        let look = Look {
+        let look = NodeLook {
             paint: BoxPaint::default(),
             translate: Vec2::ZERO,
             text: Color32::BLACK,
@@ -1155,8 +1155,8 @@ mod tests {
     }
     use crate::tw::tw;
 
-    fn look() -> Look {
-        Look {
+    fn look() -> NodeLook {
+        NodeLook {
             paint: BoxPaint {
                 background: Some(Color32::from_rgb(0, 0, 0)),
                 ..BoxPaint::default()
@@ -1193,8 +1193,8 @@ mod tests {
             *tw()
                 .hover(|p| p.bg(Color32::RED))
                 .transition(Duration::from_millis(100))
-                .style(),
-            *tw().style()
+                .taffy_style(),
+            *tw().taffy_style()
         );
     }
 
@@ -1205,8 +1205,8 @@ mod tests {
         assert!(tw().focus(|p| p.underline()).needs_identity());
         assert!(tw().focus_within(|p| p.underline()).needs_identity());
         assert_eq!(
-            *tw().focus(|p| p.underline()).style(),
-            *tw().style(),
+            *tw().focus(|p| p.underline()).taffy_style(),
+            *tw().taffy_style(),
             "focus never touches layout"
         );
     }
@@ -1243,11 +1243,11 @@ mod tests {
 
     #[test]
     fn hover_calls_accumulate() {
-        let styled = tw()
+        let classes = tw()
             .hover(|p| p.bg(Color32::RED))
             .hover(|p| p.text(Color32::WHITE));
         assert_eq!(
-            styled.variants.get(State::Hover),
+            classes.variants.get(State::Hover),
             Some(&Paint::default().bg(Color32::RED).text(Color32::WHITE))
         );
     }
@@ -1255,14 +1255,14 @@ mod tests {
     #[test]
     fn drag_states_need_an_identity_and_leave_layout_alone() {
         let red = |p: Paint| p.bg(Color32::RED);
-        for styled in [
+        for classes in [
             tw().drag_accepts(red),
             tw().drag_over(red),
             tw().drag_lifted(red),
         ] {
-            assert!(styled.needs_identity());
-            assert_eq!(*styled.style(), *tw().style());
-            assert_eq!(styled.sensing, Sensing::None, "they sense nothing");
+            assert!(classes.needs_identity());
+            assert_eq!(*classes.taffy_style(), *tw().taffy_style());
+            assert_eq!(classes.sensing, Sensing::None, "they sense nothing");
         }
     }
 
@@ -1323,14 +1323,14 @@ mod tests {
             Paint::default().translate_y(1.0),
             Paint::default().translate(0.0, 1.0)
         );
-        let styled = tw().active(|p| p.translate_y(1.0));
-        assert_eq!(*styled.style(), *tw().style());
-        assert_eq!(styled.sensing, Sensing::Click);
+        let classes = tw().active(|p| p.translate_y(1.0));
+        assert_eq!(*classes.taffy_style(), *tw().taffy_style());
+        assert_eq!(classes.sensing, Sensing::Click);
     }
 
     #[test]
     fn a_background_the_base_lacks_fades_in() {
-        let bare = Look {
+        let bare = NodeLook {
             paint: BoxPaint::default(),
             ..look()
         };

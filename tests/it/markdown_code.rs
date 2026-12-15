@@ -110,7 +110,7 @@ fn a_fence_the_highlights_hold_is_coloured_by_class() {
     assert_eq!(color_at(&code, 0), keyword, "`fn`");
     assert_eq!(
         plain,
-        d.shell().style().tokens.foreground,
+        d.shell().look().tokens.foreground,
         "the rest is in the text's colour"
     );
 }
@@ -121,7 +121,7 @@ fn a_fence_they_do_not_hold_is_one_colour() {
     let painted = d.painted();
     let code = painted.expect("no highlights for this one");
     assert_eq!(code.galley().job.sections.len(), 1, "one run");
-    assert_eq!(color_at(&code, 0), d.shell().style().tokens.foreground);
+    assert_eq!(color_at(&code, 0), d.shell().look().tokens.foreground);
     assert_eq!(
         code.galley().job.sections[0].format.font_id.family,
         egui::FontFamily::Monospace
@@ -134,8 +134,8 @@ fn the_dark_theme_colours_from_its_own_palette() {
     assert_eq!(color_at(&d.painted().expect(shown()), 0), KEYWORD_LIGHT);
     d.set_theme(Theme::Dark);
     d.frames(4);
-    let style = d.shell().style();
-    assert_eq!(style.tokens.theme, Theme::Dark, "precondition: dark tokens");
+    let look = d.shell().look();
+    assert_eq!(look.tokens.theme, Theme::Dark, "precondition: dark tokens");
     let painted = d.painted();
     assert_eq!(color_at(&painted.expect(shown()), 0), KEYWORD_DARK);
 }
@@ -251,7 +251,7 @@ fn the_copy_button_shows_on_hover() {
     let painted_at = |d: &Driver<App>| {
         support::shapes(d).into_iter().any(|shape| match shape {
             egui::epaint::Shape::Rect(rect) => {
-                rect.rect == hidden && rect.fill == d.shell().style().tokens.background
+                rect.rect == hidden && rect.fill == d.shell().look().tokens.background
             }
             _ => false,
         })

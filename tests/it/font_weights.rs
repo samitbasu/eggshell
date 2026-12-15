@@ -33,14 +33,14 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn harness(fonts: impl Fn(Shadcn) -> Shadcn) -> Driver<()> {
-    let half = |preset: Shadcn| Arc::new(fonts(preset).style());
+    let half = |preset: Shadcn| Arc::new(fonts(preset).build());
     let mut d = support::driver(
         Vec2::new(300.0, 300.0),
         common::base_text(Theme::Light),
         (),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(Themed {
+    .look(&eggshell_ui::SharedLook::new(Themed {
         light: half(Shadcn::light(ShadcnStyle::Vega)),
         dark: half(Shadcn::dark(ShadcnStyle::Vega)),
     }))
@@ -88,7 +88,7 @@ fn a_shadcn_button_is_medium() {
 
 #[test]
 fn without_a_font_every_weight_draws_the_regular_family() {
-    let d = harness(|preset| preset.with_fonts(None));
+    let d = harness(|preset| preset.fonts(None));
     for text in ["Save", "medium", "bold"] {
         assert_eq!(family_of(&d, text), FontFamily::Proportional, "{text}");
     }
@@ -101,7 +101,7 @@ fn a_set_without_semibold_draws_semibold_in_its_medium_face() {
         "partial",
         [Weight::Normal, Weight::Medium, Weight::Bold].map(|weight| (weight, font.clone())),
     );
-    let mut d = harness(|preset| preset.with_fonts(Some(partial.clone())));
+    let mut d = harness(|preset| preset.fonts(Some(partial.clone())));
     let named = |weight: Weight| FontFamily::Name(format!("partial/{}", weight.number()).into());
     assert_eq!(
         family_of(&d, "semibold"),

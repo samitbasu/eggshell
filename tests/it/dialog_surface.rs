@@ -390,7 +390,7 @@ fn a_sheet_docks_to_each_side() {
 }
 
 #[test]
-fn the_popover_box_is_the_styles() {
+fn the_popover_box_is_the_looks() {
     let mut harness = harness(App {
         kind: Kind::Popover,
         ..App::default()

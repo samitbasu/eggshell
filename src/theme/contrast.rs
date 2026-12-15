@@ -332,8 +332,8 @@ impl RegistryMiss {
         }
         let palette = Palette::new()
             .base(self.base.unwrap_or_default())
-            .theme(self.colour.unwrap_or_default());
-        let registry = Tokens::for_theme(theme, tokens.style).with_palette(palette);
+            .theme_color(self.colour.unwrap_or_default());
+        let registry = Tokens::for_theme(theme, tokens.shadcn_style).with_palette(palette);
         pair.colours(&registry) == pair.colours(tokens)
     }
 }

@@ -55,7 +55,7 @@ impl<T> Choice<T> {
     }
 
     /// Puts `icon` before the label, tinted by the text colour of the option
-    /// in each state and sized by the style.
+    /// in each state and sized by the look.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
         self

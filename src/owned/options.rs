@@ -253,11 +253,11 @@ pub trait Configure: Sized {
         self
     }
 
-    /// Classes merged over the styled ones of the control's outermost node,
+    /// Classes merged over the sheet's classes of the control's outermost node,
     /// such as its width or placement; the later class wins
-    /// ([`Tw::merge`]), and calls merge too. The style's hover and pressed
+    /// ([`Tw::merge`]), and calls merge too. The look's hover and pressed
     /// looks still apply over them in their states: see
-    /// [the module docs](crate::owned#classes-and-the-styles-state-looks).
+    /// [the module docs](crate::owned#classes-and-the-looks-states).
     fn classes(mut self, classes: Tw) -> Self {
         let options = self.options();
         options.classes = std::mem::replace(&mut options.classes, tw()).merge(classes);
@@ -265,7 +265,7 @@ pub trait Configure: Sized {
     }
 
     /// Shown while the pointer hovers the control, in a tooltip overlay
-    /// ([`TooltipStyle`](crate::contract::TooltipStyle)): after the style's
+    /// ([`TooltipLook`](crate::contract::TooltipLook)): after the look's
     /// delay, at once when it has keyboard focus, and also when the control
     /// is disabled, as an HTML `title` is. Rich text keeps egui's
     /// formatting. It adds to the control's accessible name and does not

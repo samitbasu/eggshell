@@ -122,8 +122,8 @@ macro_rules! layout_properties {
     ($($name:ident: $($field:ident).+ => $ty:ty),+ $(,)?) => {
         /// TODO(prose): a property of a class list, named for the style field it sets.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-        #[expect(non_camel_case_types, reason = "named for the style field they stand for")]
-        #[cfg_attr(debug_assertions, expect(missing_docs, reason = "named for the style field they stand for"))]
+        #[expect(non_camel_case_types, reason = "named for the taffy field they stand for")]
+        #[cfg_attr(debug_assertions, expect(missing_docs, reason = "named for the taffy field they stand for"))]
         #[cfg_attr(not(debug_assertions), allow(dead_code))]
         pub enum Property {
             $($name,)+
@@ -477,7 +477,7 @@ impl Shape<'_> {
 impl Tw {
     /// The value the classes have for `property`, written out.
     pub(super) fn value_of(&self, property: Property) -> String {
-        if let Some(value) = property.layout_value(&self.style) {
+        if let Some(value) = property.layout_value(&self.layout) {
             return match self.spaced.has(property) {
                 true => value.replace("px", " units"),
                 false => value,
@@ -535,16 +535,16 @@ impl Tw {
     /// Writes layout with `set`, which records each property it writes.
     #[cfg_attr(debug_assertions, track_caller)]
     pub(super) fn write_layout(&mut self, given: Given, set: impl FnOnce(&mut Layout<'_>)) {
-        let (style, ch, spaced) = (self.style.clone(), self.ch.clone(), self.spaced);
+        let (style, ch, spaced) = (self.layout.clone(), self.ch.clone(), self.spaced);
         let mut written = Touched::default();
         set(&mut Layout {
-            style: &mut self.style,
+            style: &mut self.layout,
             ch: &mut self.ch,
             touched: &mut written,
             spaced: &mut self.spaced,
             given,
         });
-        if super::layout::is_finite(&self.style, &self.ch) {
+        if super::layout::is_finite(&self.layout, &self.ch) {
             self.touched = self.touched | written;
             #[cfg(debug_assertions)]
             self.note_all(
@@ -554,7 +554,7 @@ impl Tw {
                     .filter(|&p| written.has(p)),
             );
         } else {
-            (self.style, self.ch, self.spaced) = (style, ch, spaced);
+            (self.layout, self.ch, self.spaced) = (style, ch, spaced);
             self.lengths = super::Lengths::Rejected;
         }
     }
@@ -597,11 +597,11 @@ impl Tw {
     /// let card = tw().flex().flex_wrap().p(4.0).gap(2.0);
     /// let placed = card.merge(tw().flex_nowrap().px(1.0));
     /// let expected = tw().flex().flex_nowrap().p(4.0).px(1.0).gap(2.0);
-    /// assert_eq!(placed.style(), expected.style());
+    /// assert_eq!(placed.taffy_style(), expected.taffy_style());
     /// ```
     #[must_use]
     pub fn merge(mut self, other: Self) -> Self {
-        copy_layout(&mut self.style, &other.style, other.touched);
+        copy_layout(&mut self.layout, &other.layout, other.touched);
         for (property, mine, theirs) in [
             (Property::width, &mut self.ch.width, other.ch.width),
             (
@@ -708,9 +708,9 @@ mod tests {
     fn a_property_set_to_its_default_still_overrides() {
         let wrapped = tw().flex().flex_wrap().flex_row();
         let merged = wrapped.merge(tw().flex_nowrap().flex_row());
-        assert_eq!(merged.style().flex_wrap, FlexWrap::NoWrap);
+        assert_eq!(merged.taffy_style().flex_wrap, FlexWrap::NoWrap);
         let merged = tw().flex().merge(tw().block());
-        assert_eq!(merged.style().display, Display::Block);
+        assert_eq!(merged.taffy_style().display, Display::Block);
         let merged = tw()
             .opacity(Opacity::new(0.5))
             .merge(tw().opacity(Opacity::OPAQUE));
@@ -723,8 +723,8 @@ mod tests {
     fn a_property_the_later_list_leaves_alone_keeps_its_value() {
         let merged = tw().flex().gap(2.0).p(4.0).merge(tw().w_full());
         assert_eq!(
-            *merged.style(),
-            *tw().flex().gap(2.0).p(4.0).w_full().style()
+            *merged.taffy_style(),
+            *tw().flex().gap(2.0).p(4.0).w_full().taffy_style()
         );
         let merged = tw().bg(Color32::RED).rounded_lg().merge(tw());
         assert_eq!(merged.paint.background, Some(Color32::RED));
@@ -735,10 +735,13 @@ mod tests {
     fn sides_and_axes_merge_one_at_a_time() {
         let merged = tw().p(4.0).gap(1.0).merge(tw().px(1.0).gap_x(3.0));
         assert_eq!(
-            *merged.style(),
-            *tw().p(4.0).gap(1.0).px(1.0).gap_x(3.0).style()
+            *merged.taffy_style(),
+            *tw().p(4.0).gap(1.0).px(1.0).gap_x(3.0).taffy_style()
         );
-        assert_ne!(merged.style().padding.top, merged.style().padding.left);
+        assert_ne!(
+            merged.taffy_style().padding.top,
+            merged.taffy_style().padding.left
+        );
         let merged = tw().rounded_lg().merge(tw().rounded_tr_px(1.0));
         assert_eq!(
             (merged.paint.radius.ne, merged.paint.radius.nw),
@@ -768,14 +771,14 @@ mod tests {
             .hover(|p| p.bg(Color32::GREEN))
             .transition(std::time::Duration::from_millis(80));
         let merged = list.clone().merge(tw());
-        assert_eq!(*merged.style(), *list.style());
+        assert_eq!(*merged.taffy_style(), *list.taffy_style());
         assert_eq!(merged.paint, list.paint);
         assert_eq!(merged.text, list.text);
         assert_eq!(merged.z, list.z);
         assert_eq!(merged.variants, list.variants);
         assert_eq!(merged.sensing, list.sensing);
         let merged = tw().merge(list.clone());
-        assert_eq!(*merged.style(), *list.style());
+        assert_eq!(*merged.taffy_style(), *list.taffy_style());
         assert_eq!(merged.variants, list.variants);
     }
 
@@ -891,7 +894,7 @@ mod spacing {
 
     fn left_padding(classes: &super::Tw, points_per_unit: f32) -> f32 {
         classes
-            .style_at(Spacing::new(points_per_unit))
+            .taffy_style_at(Spacing::new(points_per_unit))
             .padding
             .left
             .into_raw()
@@ -901,7 +904,10 @@ mod spacing {
     #[test]
     fn a_class_in_units_holds_the_units_until_resolved() {
         let classes = tw().p(4.0);
-        assert_eq!(classes.style().padding.left, LengthPercentage::length(4.0));
+        assert_eq!(
+            classes.taffy_style().padding.left,
+            LengthPercentage::length(4.0)
+        );
         assert_eq!(left_padding(&classes, 3.5), 14.0);
         assert_eq!(left_padding(&classes, 4.0), 16.0);
     }
@@ -931,7 +937,7 @@ mod spacing {
 
     #[test]
     fn a_fraction_or_keyword_over_units_does_not_scale() {
-        let width = |classes: super::Tw| classes.style_at(Spacing::new(3.5)).size.width;
+        let width = |classes: super::Tw| classes.taffy_style_at(Spacing::new(3.5)).size.width;
         assert_eq!(width(tw().w(4.0).w_full()), Dimension::percent(1.0));
         assert_eq!(width(tw().w(4.0).w_auto()), Dimension::auto());
         assert_eq!(width(tw().w_full().w(4.0)), Dimension::length(14.0));
@@ -952,7 +958,7 @@ mod spacing {
             .min_w(4.0)
             .max_h(5.0)
             .basis(6.0)
-            .style_at(Spacing::new(0.5));
+            .taffy_style_at(Spacing::new(0.5));
         let raw = |length: CompactLength| length.value();
         assert_eq!(raw(style.margin.top.into_raw()), 0.5);
         assert_eq!(raw(style.gap.width.into_raw()), 1.0);

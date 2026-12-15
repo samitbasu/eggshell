@@ -8,7 +8,7 @@
 //! Esc the cancel button (Cancel), wherever the focus is inside the dialog.
 //!
 //! The boxes, headers, footers and close buttons are eggshell-ui-extras'
-//! dialog surface, in the style's look; the scrim is the core style's.
+//! dialog surface, in the look's sheet; the scrim is the core look's.
 //!
 //! F12 toggles the layout debug overlay and its frame-timing readout.
 
@@ -254,5 +254,5 @@ fn sheet(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app_styled("dialog", State::default(), common::use_accent, view)
+    common::run_app_prepared("dialog", State::default(), common::use_accent, view)
 }

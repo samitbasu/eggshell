@@ -7,7 +7,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::{Shadcn, Tokens};
-use eggshell_ui::{Builder, Style, TextStyle, Track, tw};
+use eggshell_ui::{Builder, Look, TextStyle, Track, tw};
 use egui::accesskit::Action;
 use egui::epaint::Shape;
 use egui::{Color32, Key, Modifiers, Rect, Role, Theme, Vec2, vec2};
@@ -156,22 +156,22 @@ fn cell(band: &str, column: usize) -> String {
     format!("{TABLE}/({band}, {column})")
 }
 
-fn style(d: &Driver<App>) -> eggshell_ui::contract::TableStyle {
-    d.shell().style().table.clone()
+fn table_look(d: &Driver<App>) -> eggshell_ui::contract::TableLook {
+    d.shell().look().table.clone()
 }
 
-/// The padding beside a body cell's content in `style`.
-fn cell_padding(style: &Style) -> f32 {
-    let padding = support::part(style, table::Part::Cell)
-        .style_at(style.tokens.spacing)
+/// The padding beside a body cell's content in `look`.
+fn cell_padding(look: &Look) -> f32 {
+    let padding = support::part(look, table::Part::Cell)
+        .taffy_style_at(look.tokens.spacing)
         .padding;
     padding.left.into_raw().value()
 }
 
-/// The height of a header cell in `style`.
-fn header_height(style: &Style) -> f32 {
-    let size = support::part(style, table::Part::Head)
-        .style_at(style.tokens.spacing)
+/// The height of a header cell in `look`.
+fn header_height(look: &Look) -> f32 {
+    let size = support::part(look, table::Part::Head)
+        .taffy_style_at(look.tokens.spacing)
         .size;
     size.height.into_raw().value()
 }
@@ -179,11 +179,11 @@ fn header_height(style: &Style) -> f32 {
 /// shadcn's `hover:bg-muted/50` and `data-[state=selected]:bg-muted`, in
 /// the theme `d` draws.
 fn hover(d: &Driver<App>) -> Color32 {
-    d.shell().style().tokens.muted.gamma_multiply(0.5)
+    d.shell().look().tokens.muted.gamma_multiply(0.5)
 }
 
 fn selected(d: &Driver<App>) -> Color32 {
-    d.shell().style().tokens.muted
+    d.shell().look().tokens.muted
 }
 
 fn press<A>(d: &mut Driver<A>, key: Key) {
@@ -243,19 +243,19 @@ mod layout {
             })
             .expect("INV-7 is drawn");
         assert!(
-            header.width() > narrow + 2.0 * cell_padding(&d.shell().style()),
+            header.width() > narrow + 2.0 * cell_padding(&d.shell().look()),
             "the column is as wide as its widest cell"
         );
     }
 
     #[test]
-    fn the_header_is_the_style_height_and_bands_span_the_table() {
+    fn the_header_is_the_looks_height_and_bands_span_the_table() {
         let d = harness(Selection::Off);
         let table = d.rect(Target::suffix(TABLE));
         let header = d.rect(Target::suffix(&band("Header")));
         // shadcn's `h-10` head cells, and the row's `border-b` under them (#629).
         let rule = 1.0;
-        assert!((header.height() - header_height(&d.shell().style()) - rule).abs() < 0.6);
+        assert!((header.height() - header_height(&d.shell().look()) - rule).abs() < 0.6);
         for name in ["Header", "Row(7)", "Row(1024)", "Row(31)", "Footer"] {
             let band = d.rect(Target::suffix(&band(name)));
             assert_eq!(
@@ -275,7 +275,7 @@ mod layout {
     #[test]
     fn an_end_column_aligns_header_and_body_text_to_its_end() {
         let d = harness(Selection::Off);
-        let padding = cell_padding(&d.shell().style());
+        let padding = cell_padding(&d.shell().look());
         for (band, text) in [
             ("Header", "Amount"),
             ("Row(7)", "$250.00"),
@@ -301,7 +301,7 @@ mod layout {
     #[test]
     fn rows_are_ruled_except_the_last() {
         let d = harness(Selection::Off);
-        let rule = d.shell().style().tokens.border;
+        let rule = d.shell().look().tokens.border;
         for name in ["Header", "Row(7)", "Row(1024)"] {
             assert!(
                 rule_under(&d, d.rect(Target::suffix(&band(name))), rule),
@@ -350,9 +350,9 @@ mod text {
             App::new(Selection::Off),
             view,
         )
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            |style| {
-                style.sheet.as_app().rule(table::Part::Row, |b| b.text(INK));
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+            |look| {
+                look.sheet.as_app().rule(table::Part::Row, |b| b.text(INK));
             },
         )))
         .build();
@@ -369,7 +369,7 @@ mod text {
     #[test]
     fn the_footer_is_ruled_above_and_not_below() {
         let d = harness(Selection::Off);
-        let rule = d.shell().style().tokens.border;
+        let rule = d.shell().look().tokens.border;
         let footer = d.rect(Target::suffix(&band("Footer")));
         let rule_over = support::shapes(&d).into_iter().any(|shape| match shape {
             Shape::Rect(r) => {
@@ -390,9 +390,8 @@ mod stripe {
 
     const STRIPE: Color32 = Color32::from_rgb(200, 220, 240);
 
-    fn striped(style: &mut Style) {
-        style
-            .sheet
+    fn striped(look: &mut Look) {
+        look.sheet
             .as_app()
             .rule_when(table::Part::Row, table::Part::striped_row(), |t| {
                 t.bg(STRIPE)
@@ -410,9 +409,7 @@ mod stripe {
             },
             view,
         )
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            striped,
-        )))
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(striped)))
         .build();
         d.frames(3);
         ["Header", "Row(7)", "Row(1024)", "Row(31)", "Footer"]
@@ -434,7 +431,7 @@ mod stripe {
 
     /// The preset's own stripe, `muted/30`.
     fn stripe(d: &Driver<App>) -> Color32 {
-        d.shell().style().tokens.muted.gamma_multiply(0.3)
+        d.shell().look().tokens.muted.gamma_multiply(0.3)
     }
 
     fn striped_selectable() -> Driver<App> {
@@ -572,9 +569,9 @@ mod selection {
             App::new(Selection::On),
             view,
         )
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-            |style| {
-                style.sheet.as_app().rule_when(
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+            |look| {
+                look.sheet.as_app().rule_when(
                     eggshell_ui::owned::table::Part::Row,
                     eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Selected),
                     |b| b.bg(Color32::RED),
@@ -870,11 +867,11 @@ mod preset {
     fn shadcn_draws_its_table() {
         let preset = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega);
         let t = &preset.tokens;
-        let style = preset.style();
-        assert_eq!(header_height(&style), 40.0);
-        assert_eq!(cell_padding(&style), 8.0);
+        let look = preset.build();
+        assert_eq!(header_height(&look), 40.0);
+        assert_eq!(cell_padding(&look), 8.0);
         let stripe = support::part_at(
-            &style,
+            &look,
             table::Part::Row,
             &[eggshell_ui::sheet::Key::Attr("stripe", "odd")],
         )
@@ -1019,14 +1016,14 @@ mod shape {
 
 /// The table fields a typeset needs (#355): its own top-bottom padding, a
 /// header sized by padding, a flush first column and a rule under the last
-/// row, each set in a `styled` scope.
+/// row, each set in a `with_look` scope.
 mod spacing {
     use super::*;
 
     const LINE: f32 = 20.0;
 
-    fn view<A: 'static>(b: &mut Builder<'_, '_, A>, edit: fn(&mut Style)) {
-        b.styled(edit, |b| {
+    fn view<A: 'static>(b: &mut Builder<'_, '_, A>, edit: fn(&mut Look)) {
+        b.with_look(edit, |b| {
             b.table("t")
                 .columns([Column::new(Track::auto()), Column::new(Track::auto())])
                 .header(|h| {
@@ -1045,7 +1042,7 @@ mod spacing {
         });
     }
 
-    fn harness(edit: fn(&mut Style)) -> Driver<fn(&mut Style)> {
+    fn harness(edit: fn(&mut Look)) -> Driver<fn(&mut Look)> {
         let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
         let mut text = tokens.text_role();
         text.line_height = LINE;
@@ -1060,25 +1057,24 @@ mod spacing {
         d
     }
 
-    fn cell(d: &Driver<fn(&mut Style)>, band: &str, column: usize) -> Rect {
+    fn cell(d: &Driver<fn(&mut Look)>, band: &str, column: usize) -> Rect {
         d.rect(Target::suffix(&format!("/\"t\"/({band}, {column})")))
     }
 
     #[test]
     fn a_first_column_inset_moves_only_the_first_columns_text() {
-        let d = harness(|style| {
+        let d = harness(|look| {
             for part in [
                 table::Part::Head,
                 table::Part::Cell,
                 table::Part::FooterCell,
             ] {
-                style
-                    .sheet
+                look.sheet
                     .as_app()
                     .rule_when(part, table::Part::first_column(), |t| t.pl_px(0.0));
             }
         });
-        let padding = cell_padding(&d.shell().style());
+        let padding = cell_padding(&d.shell().look());
         let (first, second) = (cell(&d, "Row(1)", 0), cell(&d, "Row(1)", 1));
         let alpha = d.painted().expect("alpha").pos();
         let beta = d.painted().expect("beta").pos();
@@ -1099,9 +1095,9 @@ mod spacing {
 
     #[test]
     fn rule_below_last_rules_off_the_last_row() {
-        let rule = |d: &Driver<fn(&mut Style)>| {
+        let rule = |d: &Driver<fn(&mut Look)>| {
             let last = d.rect(Target::suffix("/\"t\"/Row(2)"));
-            let color = d.shell().style().tokens.border;
+            let color = d.shell().look().tokens.border;
             support::shapes(d).into_iter().any(|shape| match shape {
                 Shape::Rect(r) => {
                     r.fill == color
@@ -1112,9 +1108,8 @@ mod spacing {
             })
         };
         assert!(!rule(&harness(|_| {})), "open by default");
-        assert!(rule(&harness(|style| {
-            style
-                .sheet
+        assert!(rule(&harness(|look| {
+            look.sheet
                 .as_app()
                 .rule_when(table::Part::Row, table::Part::last_row(), |t| {
                     t.border_b(1.0)
@@ -1178,8 +1173,8 @@ mod groups {
     /// A group fill unlike any other fill of the preset.
     const GROUP: Color32 = Color32::from_rgb(220, 240, 200);
 
-    fn group_filled(style: &mut Style) {
-        style.sheet.rule(table::Part::Group, |t| t.bg(GROUP));
+    fn group_filled(look: &mut Look) {
+        look.sheet.rule(table::Part::Group, |t| t.bg(GROUP));
     }
 
     fn harness_of(app: App) -> Driver<App> {
@@ -1190,7 +1185,7 @@ mod groups {
             app,
             grouped,
         )
-        .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+        .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
             group_filled,
         )))
         .build();
@@ -1260,7 +1255,7 @@ mod groups {
             ..App::new(Selection::Off)
         });
         d.frames(3);
-        let stripe = d.shell().style().tokens.muted.gamma_multiply(0.3);
+        let stripe = d.shell().look().tokens.muted.gamma_multiply(0.3);
         assert_ne!(
             stripe,
             Color32::TRANSPARENT,
@@ -1412,10 +1407,10 @@ mod groups {
             });
         }
 
-        fn gapped(style: &mut Style) {
-            let mut table = style.table.clone();
+        fn gapped(look: &mut Look) {
+            let mut table = look.table.clone();
             table.group_end = GroupEnd::Gap(GAP);
-            style.table = table;
+            look.table = table;
         }
 
         fn harness_with(app: App, view: support::View<App>) -> Driver<App> {
@@ -1426,7 +1421,7 @@ mod groups {
                 app,
                 view,
             )
-            .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(gapped)))
+            .look(&eggshell_ui::SharedLook::new(support::shadcn_with(gapped)))
             .build();
             d.frames(3);
             d
@@ -1471,7 +1466,7 @@ mod groups {
         }
 
         #[test]
-        fn a_group_s_end_shows_as_the_style_s_gap() {
+        fn a_group_s_end_shows_as_the_look_s_gap() {
             let d = harness_with(App::new(Selection::Off), ended);
             let (last, next) = (
                 d.rect(Target::suffix(&grouped_band("Row(7)"))),
@@ -1492,7 +1487,7 @@ mod groups {
                 },
                 ended,
             );
-            let stripe = d.shell().style().tokens.muted.gamma_multiply(0.3);
+            let stripe = d.shell().look().tokens.muted.gamma_multiply(0.3);
             assert_ne!(
                 stripe,
                 Color32::TRANSPARENT,
@@ -1611,11 +1606,11 @@ mod groups {
         #[test]
         fn a_group_ends_before_the_first_unlabelled_row() {
             let d = harness();
-            let gap = match style(&d).group_end {
+            let gap = match table_look(&d).group_end {
                 eggshell_ui::contract::GroupEnd::Gap(points) => points,
                 eggshell_ui::contract::GroupEnd::Rule { .. } => 0.0,
             };
-            assert!(gap > 0.0, "precondition: the style ends a group with a gap");
+            assert!(gap > 0.0, "precondition: the look ends a group with a gap");
             let (last, first) = (
                 d.rect(Target::suffix(&grouped_band("Row(3)"))),
                 d.rect(Target::suffix(&grouped_band("Row(4)"))),

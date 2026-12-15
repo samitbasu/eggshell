@@ -257,7 +257,7 @@ fn the_combobox_is_a_field_that_opens_on_a_click_filters_as_typed_and_picks() {
 
 /// The rects painted with a stroke in the focus ring's color.
 fn ring_rects(harness: &Harness<'_, Rig<State>>) -> Vec<egui::Rect> {
-    let ring = harness.view_shell().style().tokens.focus().color;
+    let ring = harness.view_shell().look().tokens.focus().color;
     harness
         .output()
         .shapes
@@ -439,7 +439,7 @@ fn results_height(harness: &Harness<'_, Rig<State>>) -> f32 {
 }
 
 #[test]
-fn the_list_is_as_tall_as_its_rows_up_to_the_style_limit() {
+fn the_list_is_as_tall_as_its_rows_up_to_the_looks_limit() {
     let mut harness = harness();
     combobox(&harness).click();
     harness.run_steps(20);
@@ -552,16 +552,16 @@ fn the_highlight_keeps_four_points_from_the_lists_edges_as_the_arrows_scroll_it(
     );
 }
 
-/// A driver over the example with the palette open, its style edited by
+/// A driver over the example with the palette open, its look edited by
 /// `edit`.
-fn palette_with(edit: impl Fn(&mut eggshell_ui::Style)) -> eggshell_ui::testing::Driver<State> {
+fn palette_with(edit: impl Fn(&mut eggshell_ui::Look)) -> eggshell_ui::testing::Driver<State> {
     let mut d = support::driver(
         vec2(800.0, 700.0),
         base_text(),
         State::default(),
         example::view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(edit)))
     .theme(egui::Theme::Light)
     .build();
     d.frames(4);
@@ -602,12 +602,11 @@ fn the_palettes_current_command_is_muted() {
     assert_eq!(support::box_at(&d, row).fill, tokens.muted, "bg-muted");
 }
 
-/// The palette draws from the style's sheet: an App rule restyles its panel.
+/// The palette draws from the look's sheet: an App rule changes its panel.
 #[test]
-fn an_app_rule_restyles_the_palette() {
-    let d = palette_with(|style| {
-        style
-            .sheet
+fn an_app_rule_changes_the_palette() {
+    let d = palette_with(|look| {
+        look.sheet
             .as_app()
             .rule(eggshell_ui::owned::command::Part::Root, |t| {
                 t.bg(Color32::RED)

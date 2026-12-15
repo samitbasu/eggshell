@@ -270,9 +270,9 @@ fn centred_across<A>(
     (line, grip): (&crate::Tw, &crate::Tw),
     axis: Axis,
 ) -> f32 {
-    let spacing = b.style().tokens.spacing;
+    let spacing = b.look().tokens.spacing;
     let across = |classes: &crate::Tw| {
-        let size = classes.style_at(spacing).size;
+        let size = classes.taffy_style_at(spacing).size;
         let side = match axis {
             Axis::X => size.width,
             Axis::Y => size.height,

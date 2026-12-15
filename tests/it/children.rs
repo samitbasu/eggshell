@@ -85,9 +85,9 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 
 fn driver(faded: bool) -> Driver<App> {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
-    let mut style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
+    let mut look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
     if faded {
-        style.sheet.as_app().rule_when(
+        look.sheet.as_app().rule_when(
             button::Part::Root,
             When::always().aria(Aria::Disabled),
             |t| t.opacity(Opacity::new(0.4)),
@@ -99,9 +99,7 @@ fn driver(faded: bool) -> Driver<App> {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(Themed::both(Arc::new(
-        style,
-    ))))
+    .look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(look))))
     .build();
     d.ctx().set_theme(Theme::Light);
     d.frames(12);
@@ -125,15 +123,15 @@ fn an_absolute_child_is_placed_inside_the_buttons_border() {
     let d = driver(false);
     let button = d.rect(Target::suffix("/\"abs\""));
     let bar = d.rect(Target::suffix("/\"abs\"/\"bar\""));
-    let style = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).style();
-    let border = style
+    let look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
+    let border = look
         .sheet
         .resolve(
             button::Part::Root,
             &[Key::Variant(Variant::DEFAULT), Key::Size(Size::DEFAULT)],
-            &style.tokens,
+            &look.tokens,
         )
-        .style()
+        .taffy_style()
         .border
         .bottom;
     assert_eq!(

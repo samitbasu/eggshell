@@ -78,7 +78,7 @@ fn logo(ctx: &egui::Context) -> TextureHandle {
 
 fn main() -> eframe::Result {
     let mut gallery = Gallery { selected: 0 };
-    let shared = common::shared_style();
+    let shared = common::shared_look();
     let mut layout = LayoutState::new(&shared);
     let mut logo_texture: Option<TextureHandle> = None;
     let mut theme_bar = common::ThemeBar::new(&shared);

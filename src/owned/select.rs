@@ -16,7 +16,7 @@ use super::options::{Configure, Interactive, Options, Resolved, Respond, Validit
 use super::{Chevron, Enablement, OnResponse, check, describe, tipped};
 use crate::Aria;
 use crate::builder::Slot;
-use crate::contract::{SelectStyle, Size};
+use crate::contract::{SelectLook, Size};
 use crate::nav::Reveal;
 use crate::overlay::{
     Among, Anchor, Distance, Entrance, Fit, Focus, ItemAligned, MatchWidth, Nav, Outside,
@@ -85,7 +85,7 @@ impl SheetPart for Part {
 
 /// Writes the select's recorded exception over the rules at the sheet's
 /// current layer: a size the trigger's rules leave out keeps its metrics.
-pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectStyle) {
+pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectLook) {
     for size in select.sizes.keys() {
         if sheet
             .unnamed(Part::Trigger, &[SheetKey::Size(size)])
@@ -161,7 +161,7 @@ impl Listing {
 }
 
 /// A trigger that shows the chosen option and opens the list of `options`,
-/// drawn from the [`Style`](crate::Style). Start one with [`Builder::select`] and finish it
+/// drawn from the [`Look`](crate::Look). Start one with [`Builder::select`] and finish it
 /// with [`on_change`](Self::on_change).
 ///
 /// With the trigger focused, Space, Enter, ArrowDown and ArrowUp open the
@@ -229,8 +229,8 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         self
     }
 
-    /// The gap between the trigger and its list, in place of the style's
-    /// [`MenuStyle::offset`](crate::contract::MenuStyle::offset), when the list
+    /// The gap between the trigger and its list, in place of the look's
+    /// [`MenuLook::offset`](crate::contract::MenuLook::offset), when the list
     /// opens as [`Position::Popper`].
     pub fn offset(mut self, offset: Distance) -> Self {
         self.offset = Some(offset);
@@ -285,8 +285,8 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         if enablement == Enablement::Disabled && Listing::of(&ctx, trigger) == Listing::Open {
             Listing::Closed.store(&ctx, trigger);
         }
-        let style = b.style().clone();
-        let offset = offset.unwrap_or(style.menu.offset);
+        let look = b.look().clone();
+        let offset = offset.unwrap_or(look.menu.offset);
         let mut keys = vec![SheetKey::Size(b.size_of(size))];
         if enablement == Enablement::Disabled {
             keys.push(SheetKey::Aria(Aria::Disabled));

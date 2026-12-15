@@ -1,10 +1,10 @@
 //! Controls built from eggshell nodes instead of wrapped egui widgets. A
 //! control is an identified node with a sense, `hover`, `active` and `focus`
-//! variants and text or paint children, styled from [`Style`] and measured
+//! variants and text or paint children, drawn from [`Look`] and measured
 //! by taffy, so there is no size estimate to drift.
 //!
 //! Every control sets its accessibility role, label and state, is a Tab stop
-//! (Space and Enter activate it), and is drawn in the style's explicit
+//! (Space and Enter activate it), and is drawn in the look's explicit
 //! disabled colours when disabled. Each builder method names the role a test
 //! queries the control by; [`testing`](crate::testing) has the table.
 //!
@@ -32,11 +32,11 @@
 //! anything that holds a value with `on_change`: it is passed the value
 //! the user chose, and the control shows the value it was built with.
 //!
-//! # Classes and the style's state looks
+//! # Classes and the look's states
 //!
-//! A control's `classes(..)` merge over the style's **base** classes, the
-//! later winning ([`Tw::merge`]). The style's looks for a state (hover,
-//! pressed, focus) are variants: they apply on top of the base, and so on
+//! A control's `classes(..)` merge over the look's **base** classes, the
+//! later winning ([`Tw::merge`]). What the look gives a state (hover,
+//! pressed, focus) is a variant: it applies on top of the base, and so on
 //! top of the caller's classes, while the control is in that state. A
 //! caller's `border_color` therefore holds at rest but gives way to a hover
 //! look that sets a border, as in CSS, where shadcn's
@@ -62,7 +62,7 @@
 //! ```
 //!
 //! When the colour follows only whether the control is chosen, carry it in
-//! the style variant's on and off looks instead.
+//! the on and off looks of the look's variant instead.
 
 // keep sorted
 #[cfg(feature = "disclosure")]
@@ -89,6 +89,18 @@ pub mod form;
 #[cfg(feature = "hover-card")]
 pub mod hover_card;
 pub mod input;
+#[cfg(any(
+    feature = "badge",
+    feature = "command",
+    feature = "form",
+    feature = "hover-card",
+    feature = "markdown",
+    feature = "notify",
+    feature = "skeleton",
+    feature = "spinner",
+    feature = "tabs"
+))]
+mod looks;
 #[cfg(feature = "markdown")]
 pub mod markdown;
 pub mod menu;
@@ -112,18 +124,6 @@ pub mod slider;
 #[cfg(feature = "spinner")]
 pub mod spinner;
 pub mod splitter;
-#[cfg(any(
-    feature = "badge",
-    feature = "command",
-    feature = "form",
-    feature = "hover-card",
-    feature = "markdown",
-    feature = "notify",
-    feature = "skeleton",
-    feature = "spinner",
-    feature = "tabs"
-))]
-mod styles;
 pub mod switch;
 pub mod table;
 pub mod tabs;
@@ -141,14 +141,14 @@ use std::time::Duration;
 
 use egui::{Context, Id, Response, Role, Ui, WidgetInfo};
 
-/// What `style` draws a text field of `size` with.
-pub(crate) fn input_frame(style: &Style, size: Size) -> Frame {
-    let keys = input_keys(style.input.sizes.key_for(size), false);
-    let classes = style.sheet.resolve(input::Part::Root, &keys, &style.tokens);
-    Frame::of(&classes, &style.tokens)
+/// What `look` draws a text field of `size` with.
+pub(crate) fn input_frame(look: &Look, size: Size) -> Frame {
+    let keys = input_keys(look.input.sizes.key_for(size), false);
+    let classes = look.sheet.resolve(input::Part::Root, &keys, &look.tokens);
+    Frame::of(&classes, &look.tokens)
 }
 
-use crate::contract::{Colors, Focus, Look, Paint, Size, States, Style};
+use crate::contract::{BoxLook, Colors, Focus, Look, Paint, Size, States};
 use crate::owned::tooltip::{Content, Tooltip};
 use crate::{Builder, Icon, NodeUi as _, TextSpec, Tw, icons, tw};
 use input::{Frame, keys as input_keys};
@@ -222,7 +222,7 @@ pub enum Enablement {
     /// Responds to the pointer and the keyboard.
     #[default]
     Enabled,
-    /// Inert, and drawn in the style's explicit disabled colours.
+    /// Inert, and drawn in the look's explicit disabled colours.
     Disabled,
 }
 
@@ -515,7 +515,7 @@ fn painted(classes: Tw, colors: Colors) -> Tw {
         .text(colors.text)
 }
 
-impl Look {
+impl BoxLook {
     /// The classes that draw a box of `radius` in this look, as the owned
     /// button does: the rest colours, the hover, pressed and focused looks
     /// over them, the focus ring and the shadow, or when `enablement` is
@@ -529,16 +529,16 @@ impl Look {
     /// use eggshell_ui::Builder;
     ///
     /// fn tile(b: &mut Builder<'_, '_, ()>) {
-    ///     let style = b.style().clone();
-    ///     let look = eggshell_ui::contract::Look::new(eggshell_ui::contract::States::still(
+    ///     let page = b.look().clone();
+    ///     let look = eggshell_ui::contract::BoxLook::new(eggshell_ui::contract::States::still(
     ///         eggshell_ui::contract::Colors {
-    ///             fill: style.tokens.secondary,
-    ///             border: style.tokens.border,
-    ///             text: style.tokens.secondary_foreground,
+    ///             fill: page.tokens.secondary,
+    ///             border: page.tokens.border,
+    ///             text: page.tokens.secondary_foreground,
     ///         },
-    ///         style.tokens.background,
+    ///         page.tokens.background,
     ///     ));
-    ///     let classes = look.classes(&style, 6, b.enablement(), Duration::from_millis(150));
+    ///     let classes = look.classes(&page, 6, b.enablement(), Duration::from_millis(150));
     ///     b.div_id("tile", classes.p(2.0), |b| b.text(eggshell_ui::tw(), "Tile"))
     ///         .role(egui::Role::Button)
     ///         .on_click(|_| {});
@@ -546,21 +546,21 @@ impl Look {
     /// ```
     pub fn classes(
         &self,
-        style: &Style,
+        look: &Look,
         radius: u8,
         enablement: Enablement,
         transition: Duration,
     ) -> Tw {
         self.paint
-            .classes(self.border_width, style, radius, enablement, transition)
+            .classes(self.border_width, look, radius, enablement, transition)
     }
 }
 
 impl Paint {
     /// The classes that draw a box of `radius` with a border `border_width`
-    /// wide in this paint: [`Look::classes`] for a paint and a border width
+    /// wide in this paint: [`BoxLook::classes`] for a paint and a border width
     /// apart. A disabled box is inert and has no variants: its colours are
-    /// the style's, not an opacity.
+    /// the look's, not an opacity.
     ///
     /// TODO(prose)
     ///
@@ -570,38 +570,38 @@ impl Paint {
     /// use eggshell_ui::Builder;
     ///
     /// fn cell(b: &mut Builder<'_, '_, ()>) {
-    ///     let style = b.style().clone();
+    ///     let page = b.look().clone();
     ///     let paint = eggshell_ui::contract::Paint::new(eggshell_ui::contract::States::still(
     ///         eggshell_ui::contract::Colors {
-    ///             fill: style.tokens.muted,
-    ///             border: style.tokens.border,
-    ///             text: style.tokens.foreground,
+    ///             fill: page.tokens.muted,
+    ///             border: page.tokens.border,
+    ///             text: page.tokens.foreground,
     ///         },
-    ///         style.tokens.background,
+    ///         page.tokens.background,
     ///     ));
-    ///     let classes = paint.classes(1.0, &style, 4, Enablement::Enabled, Duration::ZERO);
+    ///     let classes = paint.classes(1.0, &page, 4, Enablement::Enabled, Duration::ZERO);
     ///     b.div_id("cell", classes.size_px(16.0), |_| {});
     /// }
     /// ```
     pub fn classes(
         &self,
         border_width: f32,
-        style: &Style,
+        look: &Look,
         radius: u8,
         enablement: Enablement,
         transition: Duration,
     ) -> Tw {
         self.classes_in(
             border_width,
-            style.tokens.focus(),
+            look.tokens.focus(),
             radius,
             enablement,
             transition,
         )
     }
 
-    /// [`classes`](Self::classes) with the style's focus ring given apart,
-    /// for a sheet rule, which has no style to read.
+    /// [`classes`](Self::classes) with the look's focus ring given apart,
+    /// for a sheet rule, which has no look to read.
     pub(crate) fn classes_in(
         &self,
         border_width: f32,
@@ -692,18 +692,18 @@ pub(crate) fn expanded_key(open: bool) -> Option<crate::sheet::Key> {
 /// The classes of a framed text field's leaf in the ARIA state `aria`, if
 /// any: the ring around the box the field's own frame draws, from the
 /// field's rules, at rest (an invalid field's) and on focus. The frame's
-/// border is egui's, set by [`Style::map_input`].
+/// border is egui's, set by [`Look::map_input`].
 pub(crate) fn text_field_classes<A: 'static>(
     b: &mut Builder<'_, '_, A>,
     size: Size,
     aria: Option<crate::Aria>,
 ) -> Tw {
-    let style = b.style().clone();
-    let mut keys = input_keys(style.input.sizes.key_for(size), false);
+    let look = b.look().clone();
+    let mut keys = input_keys(look.input.sizes.key_for(size), false);
     keys.extend(aria.map(crate::sheet::Key::Aria));
     let root = b.resolved_part(input::Part::Root, &keys);
-    let leaf = tw().rounded_px(f32::from(root.paint_at(style.tokens.radius).radius.nw));
-    let own_text = style.input.sizes.get(style.input.sizes.key_for(size)).text;
+    let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
+    let own_text = look.input.sizes.get(look.input.sizes.key_for(size)).text;
     let leaf = match (own_text, root.text.size, root.text.line_height) {
         (None, Some(size), Some(line_height)) => leaf.text_size(size, line_height.at(size)),
         _ => leaf,
@@ -775,8 +775,8 @@ fn choice_row<A>(
 /// How far past its box a checkbox, radio button or switch takes the
 /// pointer: shadcn's unpainted `after:absolute after:-inset-x-3
 /// after:-inset-y-2`, which covers the gap before its label.
-fn choice_hit_outset(style: &Style) -> egui::Vec2 {
-    egui::vec2(3.0, 2.0) * f32::from(style.tokens.spacing)
+fn choice_hit_outset(look: &Look) -> egui::Vec2 {
+    egui::vec2(3.0, 2.0) * f32::from(look.tokens.spacing)
 }
 
 /// The visible label of the control `control`: clicking it runs `on_click`,

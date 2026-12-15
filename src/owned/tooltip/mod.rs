@@ -2,7 +2,7 @@
 //!
 //! A trigger is a draw closure that says so (`register`); nothing is
 //! declared for it at build. At the end of the draw the frame's triggers are
-//! resolved against the pointer, the keyboard focus and the style's timing
+//! resolved against the pointer, the keyboard focus and the look's timing
 //! (`Intent::tick`, pure), and the next build declares one overlay per
 //! tooltip that is open or still leaving (`declare`). The state is
 //! `Kept::tooltips`, so it is per `LayoutState`.
@@ -153,12 +153,12 @@ impl Tooltip {
     }
 }
 
-/// What an open tooltip shows, and the style its trigger was built in,
+/// What an open tooltip shows, and the look its trigger was built in,
 /// which the tooltip is built and drawn with.
 #[derive(Clone)]
 pub(crate) struct Shows {
     content: Content,
-    style: Arc<crate::Style>,
+    look: Arc<crate::Look>,
 }
 
 pub(crate) type Tooltips = Intent<Shows>;
@@ -222,14 +222,14 @@ pub(crate) fn describes(response: &egui::Response, tip: &Tooltip) {
 /// a key.
 fn request(ui: &Ui, tip: &Tooltip, causes: [Option<Cause>; 3], rect: Rect) {
     let id = crate::draw::node_id_or_report(ui, "a tooltip");
-    let style = ui.node_style();
+    let look = ui.node_look();
     let wants = |cause| {
         let Some(id) = id else { return };
         let trigger = Trigger {
             id,
             payload: Shows {
                 content: tip.content.clone(),
-                style: style.clone(),
+                look: look.clone(),
             },
             cause,
             rect,
@@ -281,11 +281,11 @@ pub(crate) fn end(
         .into_iter()
         .filter(|trigger| !quiet.holds(trigger.id))
         .collect();
-    let style = crate::Shell::new(ctx, kept).style();
+    let look = crate::Shell::new(ctx, kept).look();
     let timing = Timing {
-        open: style.tooltip.delay,
+        open: look.tooltip.delay,
         close: Duration::ZERO,
-        skip: Skip::Grace(style.tooltip.grace),
+        skip: Skip::Grace(look.tooltip.grace),
         focus: FocusOpens::AtOnce,
         press: PressDoes::Pins,
     };
@@ -319,7 +319,7 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
         .viewport(b.viewport(), |here| here.tooltips.present.clone());
     for tip in present {
         let slot = b.slot(&Tip(tip.trigger));
-        let Shows { content, style } = &tip.payload;
+        let Shows { content, look } = &tip.payload;
         let shows = content.shows_in(b);
         let viewport = b.viewport();
         let kept = b.kept().with(|kept| {
@@ -335,18 +335,18 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
         if !kept {
             continue;
         }
-        let tooltip = &style.tooltip;
+        let tooltip = &look.tooltip;
         let arrow = tooltip.arrow;
         let gap = f32::from(tooltip.offset) + arrow.map_or(0.0, |arrow| arrow.size);
         let trigger = tip.trigger;
-        b.with_style(style, |b| {
+        b.in_look(look, |b| {
             let classes = b.part(Part::Content, &[], tw());
             let resolved = b.resolved_part(Part::Content, &[]);
             let fill = resolved
                 .paint
                 .background
                 .unwrap_or(egui::Color32::TRANSPARENT);
-            let border = Vec2::splat(resolved.style().border.left.into_raw().value());
+            let border = Vec2::splat(resolved.taffy_style().border.left.into_raw().value());
             OverlayChain::new(b.reborrow(), slot)
                 .band(Band::Tooltip)
                 .anchor(Anchor::Node(trigger))

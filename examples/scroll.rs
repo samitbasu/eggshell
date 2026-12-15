@@ -7,7 +7,7 @@
 //! vertical list inside a vertical page: the carousel takes horizontal
 //! gestures and leaves vertical ones to the page. Every container draws its
 //! bar over its edge, only when its content overflows and only while the
-//! pointer is over it or it scrolls; one pane gives its bar a style of its
+//! pointer is over it or it scrolls; one pane gives its bar a look of its
 //! own. The buttons above the first
 //! pane use the programmatic API.
 
@@ -32,7 +32,7 @@ pub enum Part {
     Vertical,
     Horizontal,
     Both,
-    Styled,
+    CustomBar,
     Nested,
     Carousel,
     List,
@@ -163,21 +163,21 @@ fn both(b: &mut B<'_, '_>) {
 }
 
 /// A vertical list with a bar of its own: wider, with a coloured thumb and a
-/// track. The container reserves the style's width, whatever it is.
+/// track. The container reserves the bar's width, whatever it is.
 ///
 /// ```html
 /// <div class="grow min-h-0 overflow-y-auto p-2" style="scrollbar-width: 16px; scrollbar-color: primary muted">…</div>
 /// ```
-fn styled(b: &mut B<'_, '_>) {
+fn custom_bar(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
-    let mut bar = b.style().scroll;
+    let mut bar = b.look().scroll;
     bar.width = 16.0;
     bar.thumb = t.primary;
     bar.thumb_hover = t.primary.gamma_multiply(0.8);
     bar.thumb_active = t.primary.gamma_multiply(0.6);
     bar.track = t.muted;
-    b.scroll(Part::Styled, tw().grow().min_h_0().p(5.0))
-        .scrollbar_style(bar)
+    b.scroll(Part::CustomBar, tw().grow().min_h_0().p(5.0))
+        .scrollbar_look(bar)
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
                 for n in 0..ROWS {
@@ -321,7 +321,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                 pane(b, "Vertical", vertical);
                 pane(b, "Horizontal", horizontal);
                 pane(b, "Both", both);
-                pane(b, "Custom bar style", styled);
+                pane(b, "Custom bar style", custom_bar);
                 pane(b, "Nested", nested);
             });
         },

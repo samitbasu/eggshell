@@ -8,7 +8,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::overlay::{Distance, HoverIntent, Placement};
 use eggshell_ui::testing::{Animation, Driver, Target};
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Builder, Problem, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Look, Problem, TextStyle, tw};
 use egui::{Event, Key, Pos2, Rect, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
@@ -31,10 +31,10 @@ struct App {
     after: bool,
 }
 
-fn quick_tooltips(style: &mut Style) {
-    let mut tooltip = style.tooltip.clone();
+fn quick_tooltips(look: &mut Look) {
+    let mut tooltip = look.tooltip.clone();
     tooltip.delay = TOOLTIP;
-    style.tooltip = tooltip;
+    look.tooltip = tooltip;
 }
 
 /// ```html
@@ -93,7 +93,7 @@ fn harness_with(app: App) -> Driver<App> {
         app,
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
         quick_tooltips,
     )))
     // Motion off: a card that closes is gone in the same frame.

@@ -49,7 +49,7 @@ fn place<A>(
     build: impl for<'f> FnOnce(&mut Builder<'_, 'f, A>),
 ) -> (Placed<A>, Tokens) {
     let ctx = ctx_in(theme);
-    let placed = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+    let placed = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .with_base_text(common::base_text(theme))
         .build(&ctx, build)
         .layout(AREA);
@@ -239,7 +239,7 @@ fn controls_gallery_applies_the_chosen_base_and_theme_colour() {
         controls_gallery::prepare(&ctx, &state);
         let palette = Palette::new()
             .base(eggshell_ui::theme::BaseColor::Zinc)
-            .theme(ThemeColor::Green);
+            .theme_color(ThemeColor::Green);
         let tokens = Shadcn::of(&ctx).tokens;
         assert_eq!(
             tokens.foreground,
@@ -268,7 +268,7 @@ fn controls_gallery_uses_the_example_accent() {
         assert_eq!(
             primary,
             Tokens::for_theme(theme, ShadcnStyle::Vega)
-                .with_palette(Palette::new().theme(ThemeColor::Blue))
+                .with_palette(Palette::new().theme_color(ThemeColor::Blue))
                 .primary,
             "{theme:?}"
         );

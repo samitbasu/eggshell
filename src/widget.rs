@@ -17,8 +17,8 @@
 //! # }
 //! ```
 //!
-//! The field is drawn from the [`Style`]'s input section, mapped onto the
-//! node's `Ui` by [`Style::map_input`]; the size reads the same values.
+//! The field is drawn from the [`Look`]'s input section, mapped onto the
+//! node's `Ui` by [`Look::map_input`]; the size reads the same values.
 //! `tests/it/sizing.rs` asserts that the size equals what egui allocates when
 //! it draws the widget.
 
@@ -31,27 +31,22 @@ use taffy::Size;
 use crate::contract::Size as ControlSize;
 use crate::sizing::Sizer;
 use crate::text::{Numerals, TextAlign};
-use crate::{Measure, NodeUi as _, Style, TextStyle, Width};
+use crate::{Look, Measure, NodeUi as _, TextStyle, Width};
 
 mod caret;
 
 /// A stock widget the builder can size.
 pub trait Stock: Clone + 'static {
     /// The widget's size in `ctx` for text in `text` and controls in
-    /// `style`, when `width` is the width it will be given. `None` is the
+    /// `look`, when `width` is the width it will be given. `None` is the
     /// natural width.
-    fn size(
-        &self,
-        ctx: &Context,
-        text: &TextStyle,
-        style: &Arc<Style>,
-        width: Option<Width>,
-    ) -> Vec2;
+    fn size(&self, ctx: &Context, text: &TextStyle, look: &Arc<Look>, width: Option<Width>)
+    -> Vec2;
 
     /// The size as a leaf's measure: the known or definite width is the
     /// width the widget is given.
     fn measure(&self, m: &Measure<'_>) -> Size<f32> {
-        let size = self.size(m.ctx(), m.text(), m.style(), m.width().map(Width::new));
+        let size = self.size(m.ctx(), m.text(), m.look(), m.width().map(Width::new));
         Size {
             width: size.x,
             height: size.y,
@@ -291,7 +286,7 @@ impl TextEdit {
     /// instead of showing one row too many or too few for a frame.
     pub fn show(&self, ui: &mut Ui, text: &mut String) -> Response {
         let focus = crate::contract::WindowFocus::of(ui.ctx());
-        ui.node_style()
+        ui.node_look()
             .map_input_as(ui.style_mut(), (self.size, focus), self.aria);
         if self.framing != Framing::Framed {
             // egui floors a single-line field at interact_size.y, which
@@ -387,7 +382,7 @@ impl TextEdit {
             }
         };
         if self.framing == Framing::Framed {
-            let frame = ui.node_style().input_frame_as(self.size, self.aria);
+            let frame = ui.node_look().input_frame_as(self.size, self.aria);
             if frame.sided() {
                 frame.paint_sides(ui.painter(), placed.rect, &response);
             }
@@ -527,10 +522,10 @@ impl Stock for TextEdit {
         &self,
         ctx: &Context,
         text: &TextStyle,
-        style: &Arc<Style>,
+        look: &Arc<Look>,
         width: Option<Width>,
     ) -> Vec2 {
-        self.fit(&Sizer::new(ctx, text, style), &self.text, width)
+        self.fit(&Sizer::new(ctx, text, look), &self.text, width)
             .size
     }
 }

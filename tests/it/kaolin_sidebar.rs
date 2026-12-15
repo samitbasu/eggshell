@@ -17,8 +17,8 @@ mod kaolin;
 /// The rects of the sidebar's rows, and of the buttons drawn in them.
 fn sidebar(theme: Theme) -> (Vec<Rect>, Vec<Rect>) {
     let step = Duration::from_millis(250);
-    let style = common::shared_style();
-    let adopted = style.clone();
+    let look = common::shared_look();
+    let adopted = look.clone();
     let mut d = Driver::whole_frame(
         kaolin::Gallery { selected: 1 },
         move |ui, gallery: &mut kaolin::Gallery, layout| {
@@ -34,7 +34,7 @@ fn sidebar(theme: Theme) -> (Vec<Rect>, Vec<Rect>) {
         },
     )
     .size(vec2(900.0, 700.0))
-    .style(&style)
+    .look(&look)
     .theme(theme)
     .base_text(common::base_text(theme))
     .step(step)

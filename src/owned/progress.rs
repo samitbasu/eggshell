@@ -87,7 +87,7 @@ impl crate::sheet::Part for Part {
     }
 }
 
-/// A bar filled to `progress`, drawn from the [`Style`](crate::Style)'s progress entry, and
+/// A bar filled to `progress`, drawn from the [`Look`](crate::Look)'s progress entry, and
 /// announced to assistive technology as a progress indicator whose value is
 /// the percentage. The fill ends in a straight edge at the value and follows
 /// the track's rounded end on the left. Start one with
@@ -134,8 +134,8 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             tooltip,
             ..
         } = opts.resolve(&mut b, slot.id);
-        let style = b.style().clone();
-        let bar = &style.progress;
+        let look = b.look().clone();
+        let bar = &look.progress;
         let track = b.part(Part::Root, &[], classes);
         let (radius, fill) = (f32::from(bar.radius), bar.range.fill);
         let percent = f64::from(f32::from(progress) * 100.0);

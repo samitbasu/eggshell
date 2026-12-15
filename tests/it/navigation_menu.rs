@@ -158,12 +158,12 @@ fn open_by_keys(d: &mut Driver<App>, item: &str) {
 }
 
 #[test]
-fn the_style_holds_radixs_delays() {
+fn the_look_holds_radixs_delays() {
     let d = harness();
-    let style = d.shell().style().navigation_menu.clone();
-    assert_eq!(style.open_delay, OPEN, "delayDuration");
-    assert_eq!(style.skip_delay, SKIP, "skipDelayDuration");
-    assert_eq!(style.close_delay, CLOSE, "Radix's close timer");
+    let look = d.shell().look().navigation_menu.clone();
+    assert_eq!(look.open_delay, OPEN, "delayDuration");
+    assert_eq!(look.skip_delay, SKIP, "skipDelayDuration");
+    assert_eq!(look.close_delay, CLOSE, "Radix's close timer");
 }
 
 #[test]
@@ -190,7 +190,7 @@ fn resting_on_a_trigger_opens_its_panel_after_the_delay_below_it() {
 }
 
 #[test]
-fn a_menus_own_open_delay_overrides_the_style() {
+fn a_menus_own_open_delay_overrides_the_look() {
     let mut d = harness_with(App {
         quick: true,
         ..App::default()

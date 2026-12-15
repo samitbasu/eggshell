@@ -1,4 +1,4 @@
-//! The tooltip's part, and the look a style without a preset draws it with.
+//! The tooltip's part, and how it is drawn without a preset.
 
 /// TODO(prose): the anatomy of a tooltip: shadcn's `tooltip`, of which eggshell draws the content. The arrow takes its colour from the content's background.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

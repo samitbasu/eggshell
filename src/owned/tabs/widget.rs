@@ -103,7 +103,7 @@ enum Node {
 /// [`Respond`], in scope through the [`prelude`](crate::prelude). Its name
 /// is the tab list's, its classes the whole control's, holding the list and
 /// the panel ([`list_classes`](Self::list_classes) and
-/// [`panel_classes`](Self::panel_classes) style those), and its tooltip
+/// [`panel_classes`](Self::panel_classes) are those), and its tooltip
 /// and refusal the list's; a tab's own tooltip shows instead. Focus goes to
 /// the selected tab, and the response is each tab's.
 #[must_use = "tabs are not added until you call `.on_change(..)` and `.panel(..)`"]

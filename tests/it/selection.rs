@@ -269,16 +269,16 @@ const FOCUSED: Color32 = Color32::from_rgb(10, 120, 240);
 const UNFOCUSED: Color32 = Color32::from_rgb(200, 200, 200);
 const SELECTED_TEXT: Color32 = Color32::from_rgb(250, 20, 20);
 
-/// The paragraphs, in a style whose selection looks differ by the window's
+/// The paragraphs, in a look whose selection looks differ by the window's
 /// focus: own-coloured text on `FOCUSED` while focused, `SELECTED_TEXT` on
 /// `UNFOCUSED` while not. The first paragraph's text is dragged across.
 fn selected_first(focused_text: Option<Color32>) -> (Driver<App>, Rect) {
-    let style = support::shadcn_with(move |style| {
-        style.selection = Selection::new(Highlight::new(UNFOCUSED, Some(SELECTED_TEXT)));
-        style.selection.focused = Highlight::new(FOCUSED, focused_text);
+    let look = support::shadcn_with(move |look| {
+        look.selection = Selection::new(Highlight::new(UNFOCUSED, Some(SELECTED_TEXT)));
+        look.selection.focused = Highlight::new(FOCUSED, focused_text);
     });
     let mut d = support::driver(vec2(300.0, 200.0), base(), App::default(), view)
-        .style(&eggshell_ui::SharedStyle::new(style))
+        .look(&eggshell_ui::SharedLook::new(look))
         .build();
     d.frames(6);
     let rect = text_of(&d, "first");

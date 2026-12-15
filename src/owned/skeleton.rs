@@ -19,7 +19,7 @@ use egui::Color32;
 /// TODO(prose): how skeletons look: their fill, corners and pulse.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
-pub struct Style {
+pub struct Look {
     /// TODO(prose): the fill at full opacity.
     pub fill: Color32,
     /// TODO(prose): the corner radius.
@@ -31,14 +31,14 @@ pub struct Style {
     pub low: Opacity,
 }
 
-impl Style {
+impl Look {
     /// TODO(prose): a translucent grey over any ground, `rounded-md` of the
     /// style's menus, and Tailwind's `animate-pulse`: two seconds down to
     /// half.
-    pub(crate) fn from_base(style: &crate::contract::Base<'_>) -> Self {
+    pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
         Self {
             fill: Color32::from_gray(128).gamma_multiply(0.2),
-            radius: crate::owned::styles::radius(style.tokens),
+            radius: crate::owned::looks::radius(base.tokens),
             period: Duration::from_secs(2),
             low: Opacity::new(0.5),
         }
@@ -71,15 +71,15 @@ pub trait Ext {
 
 impl<A: 'static> Ext for Builder<'_, '_, A> {
     fn skeleton(&mut self, classes: Tw) {
-        let style = self.style().skeleton.clone();
-        let opacity = cycle(self.ctx(), style.period)
-            .map_or(Opacity::OPAQUE, |phase| pulse(phase, style.low));
-        let styled = self.part(
+        let look = self.look().skeleton.clone();
+        let opacity =
+            cycle(self.ctx(), look.period).map_or(Opacity::OPAQUE, |phase| pulse(phase, look.low));
+        let classes = self.part(
             Part::Root,
             &[],
             tw().shrink_0().opacity(opacity).merge(classes),
         );
-        self.div(styled, |_| {});
+        self.div(classes, |_| {});
     }
 }
 

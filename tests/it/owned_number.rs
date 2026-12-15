@@ -6,7 +6,7 @@ use eggshell_ui::owned::{Enablement, number::Step, slider};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens};
-use eggshell_ui::{Builder, Style, TextStyle, tw};
+use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Key, KeyboardShortcut, Modifiers, Rect, Role, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -101,8 +101,8 @@ fn harness(theme: Theme) -> Driver<App> {
     d
 }
 
-fn style(theme: Theme) -> Style {
-    Shadcn::for_theme(theme, ShadcnStyle::Vega).style()
+fn vega(theme: Theme) -> Look {
+    Shadcn::for_theme(theme, ShadcnStyle::Vega).build()
 }
 
 fn tab_to(d: &mut Driver<App>, path: &str) {
@@ -137,10 +137,10 @@ fn range(d: &Driver<App>, slider: &str) -> Rect {
 }
 
 #[test]
-fn slider_track_range_and_thumb_are_the_styles() {
+fn slider_track_range_and_thumb_are_the_looks() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let slider = style(theme).slider;
+        let slider = vega(theme).slider;
         let track = d.rect(Target::suffix(TRACK));
         assert_eq!(track.height(), slider.sizes.get(Size::DEFAULT).thumb_size);
         let bar = bar(&d, "volume");
@@ -298,13 +298,13 @@ fn slider_keys_step_page_and_jump_to_the_ends() {
 fn a_focused_thumb_shows_the_ring_and_the_slider_is_one_tab_stop() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let style = style(theme);
+        let look = vega(theme);
         tab_to(&mut d, THUMB);
         d.frames(12);
         let ring = ring_at(&d, d.rect(Target::suffix(THUMB))).expect("a ring on the thumb");
         // shadcn's thumb: `hover:ring-4 focus-visible:ring-4 ring-ring/50`.
-        assert_eq!(ring.stroke.width, style.tokens.slider_halo);
-        assert_eq!(ring.stroke.color, style.tokens.ring.gamma_multiply(0.5));
+        assert_eq!(ring.stroke.width, look.tokens.slider_halo);
+        assert_eq!(ring.stroke.color, look.tokens.ring.gamma_multiply(0.5));
         d.press(Key::Tab).frames(1);
         assert_ne!(
             focused_path(&d).as_deref(),
@@ -318,7 +318,7 @@ fn a_focused_thumb_shows_the_ring_and_the_slider_is_one_tab_stop() {
 fn the_thumb_shows_its_halo_under_the_pointer_and_not_at_rest() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let tokens = style(theme).tokens;
+        let tokens = vega(theme).tokens;
         let halo = (tokens.slider_halo, tokens.ring.gamma_multiply(0.5));
         let thumb = d.rect(Target::suffix(THUMB));
         assert!(ring_at(&d, thumb).is_none(), "{theme:?}: no ring at rest");
@@ -370,10 +370,10 @@ fn a_disabled_slider_ignores_the_pointer_and_the_keyboard() {
         );
     }
     // Recorded exception (#40): opaque blends, not the root's opacity-50.
-    let style = style(Theme::Light);
+    let look = vega(Theme::Light);
     let disabled = [eggshell_ui::sheet::Key::Aria(eggshell_ui::Aria::Disabled)];
     let fill = |part| {
-        support::part_at(&style, part, &disabled)
+        support::part_at(&look, part, &disabled)
             .paint_classes()
             .background
     };
@@ -426,7 +426,7 @@ fn select_trigger_is_an_input_like_box_with_a_value_and_a_chevron() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
         let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
-        let select = style(theme).select.clone();
+        let select = vega(theme).select.clone();
         let trigger = d.rect(Target::suffix(REGION));
         assert_eq!(trigger.size(), vec2(200.0, 36.0), "h-9");
         let shape = box_at(&d, trigger);
@@ -468,7 +468,7 @@ fn clicking_the_trigger_opens_the_list_and_clicking_an_option_chooses_it() {
     d.click(Target::suffix(REGION)).frames(4);
     assert!(is_open(&d), "a click opens");
 
-    let highlight = style(Theme::Light).tokens.accent;
+    let highlight = vega(Theme::Light).tokens.accent;
     // The list's own box: the smallest one around an option of it.
     let option = d
         .harness()
@@ -621,9 +621,9 @@ const FIELD: &str = "/\"count\"";
 fn number_field_is_a_number_input_with_the_inputs_look() {
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let style = style(theme);
+        let look = vega(theme);
         let field = d.rect(Target::suffix(FIELD));
-        assert_eq!(field.height(), style.tokens.control_height());
+        assert_eq!(field.height(), look.tokens.control_height());
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let shape = box_at(&d, field);
         assert_eq!(shape.stroke.color, tokens.input, "border-input");
@@ -850,9 +850,9 @@ fn the_select_list_is_as_wide_as_its_options_not_the_window() {
     );
 }
 
-/// The slider draws from the style's sheet: an App rule restyles its range.
+/// The slider draws from the look's sheet: an App rule changes its range.
 #[test]
-fn an_app_rule_restyles_a_sliders_range() {
+fn an_app_rule_changes_a_sliders_range() {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 500.0),
@@ -860,10 +860,9 @@ fn an_app_rule_restyles_a_sliders_range() {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        |style| {
-            style
-                .sheet
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+        |look| {
+            look.sheet
                 .as_app()
                 .rule(eggshell_ui::owned::slider::Part::Range, |t| {
                     t.bg(egui::Color32::RED)
@@ -878,9 +877,9 @@ fn an_app_rule_restyles_a_sliders_range() {
 }
 
 /// A disabled slider's colours are on the sheet, recorded exception and all:
-/// an App rule restyles its thumb.
+/// an App rule changes its thumb.
 #[test]
-fn an_app_rule_restyles_a_disabled_sliders_thumb() {
+fn an_app_rule_changes_a_disabled_sliders_thumb() {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut d = support::driver(
         vec2(400.0, 500.0),
@@ -888,9 +887,9 @@ fn an_app_rule_restyles_a_disabled_sliders_thumb() {
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(
-        |style| {
-            style.sheet.as_app().rule_when(
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+        |look| {
+            look.sheet.as_app().rule_when(
                 eggshell_ui::owned::slider::Part::Thumb,
                 eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Disabled),
                 |t| t.bg(egui::Color32::RED),

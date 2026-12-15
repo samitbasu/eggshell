@@ -17,7 +17,7 @@ use egui::{Color32, Context, Theme};
 
 fn tokens(theme: Theme, base: BaseColor, colour: ThemeColor) -> Tokens {
     Tokens::for_theme(theme, ShadcnStyle::Vega)
-        .with_palette(Palette::new().base(base).theme(colour))
+        .with_palette(Palette::new().base(base).theme_color(colour))
 }
 
 fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
@@ -115,12 +115,12 @@ fn borders_and_inputs_against_the_page_are_reported() {
     println!("input on background, lowest: {input:.2}:1 ({at_input}); 3:1 is not checked");
 }
 
-/// A context whose layout is given `preset`'s style, then given it again as
-/// a new style.
+/// A context whose layout is given `preset`'s look, then given it again as
+/// a new look.
 fn applied(preset: &Shadcn) -> Context {
     let ctx = Context::default();
-    let given = || Themed::both(Arc::new(preset.style()));
-    let shared = eggshell_ui::SharedStyle::new(given());
+    let given = || Themed::both(Arc::new(preset.build()));
+    let shared = eggshell_ui::SharedLook::new(given());
     let mut layout = LayoutState::new(&shared);
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput::default(), |ui| {
@@ -144,7 +144,7 @@ fn low_contrast() -> Shadcn {
 fn the_default_themes_and_every_palette_warn_of_nothing() {
     for (theme, base, colour) in every_combination() {
         let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
-            .with_palette(Palette::new().base(base).theme(colour));
+            .palette(Palette::new().base(base).theme_color(colour));
         assert_no_reports(&applied(&preset));
     }
     assert_no_reports(&applied(&Shadcn::light(ShadcnStyle::Vega)));
@@ -161,7 +161,7 @@ fn a_low_contrast_token_set_is_reported_once_in_a_debug_build() {
         let report = assert_reported(&ctx, Problem::LowContrast);
         assert_eq!(
             report.count, 2,
-            "one report, counted again when the style is given again"
+            "one report, counted again when the look is given again"
         );
         assert_eq!(reports(&ctx).len(), 1);
         assert_eq!(

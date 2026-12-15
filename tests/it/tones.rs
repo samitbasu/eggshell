@@ -16,13 +16,13 @@ fn expected(t: &Tokens, tone: Tone) -> ToneColors {
 }
 
 #[test]
-fn the_preset_s_style_takes_each_tone_from_its_tokens() {
+fn the_preset_s_look_takes_each_tone_from_its_tokens() {
     for theme in [Theme::Light, Theme::Dark] {
         let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega);
-        let style = preset.style();
+        let look = preset.build();
         for tone in Tone::ALL {
             assert_eq!(
-                style.tones.get(tone),
+                look.tones.get(tone),
                 expected(&preset.tokens, tone),
                 "{theme:?} {tone:?}"
             );
@@ -33,12 +33,12 @@ fn the_preset_s_style_takes_each_tone_from_its_tokens() {
 #[test]
 fn every_tone_has_its_own_colour() {
     for theme in [Theme::Light, Theme::Dark] {
-        let style = Shadcn::for_theme(theme, ShadcnStyle::Vega).style();
+        let look = Shadcn::for_theme(theme, ShadcnStyle::Vega).build();
         for (i, a) in Tone::ALL.into_iter().enumerate() {
             for b in Tone::ALL.into_iter().skip(i + 1) {
                 assert_ne!(
-                    style.tones.get(a).tone,
-                    style.tones.get(b).tone,
+                    look.tones.get(a).tone,
+                    look.tones.get(b).tone,
                     "{theme:?}: {a:?} and {b:?}"
                 );
             }

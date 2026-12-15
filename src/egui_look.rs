@@ -1,4 +1,4 @@
-//! egui's own look from a [`Style`]'s tokens: the visuals, spacing and text
+//! egui's own look from a [`Look`]'s tokens: the visuals, spacing and text
 //! sizes egui's widgets are drawn with outside eggshell's.
 
 use egui::{
@@ -7,7 +7,7 @@ use egui::{
     vec2,
 };
 
-use crate::Style;
+use crate::Look;
 use crate::theme::Tokens;
 
 impl Tokens {
@@ -29,16 +29,16 @@ impl Tokens {
     }
 }
 
-impl Style {
+impl Look {
     /// TODO(prose): writes this style's look into egui's `style` for `theme`: its visuals, spacing and text sizes, from the tokens. egui's own widgets get an approximation of the design system; eggshell's controls draw it exactly.
     ///
     /// ```
-    /// use eggshell_ui::Style;
+    /// use eggshell_ui::Look;
     ///
     /// let mut egui = egui::Style::default();
-    /// let style = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).style();
-    /// style.egui_style(egui::Theme::Light, &mut egui);
-    /// assert_eq!(egui.visuals.panel_fill, style.tokens.background);
+    /// let look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    /// look.egui_style(egui::Theme::Light, &mut egui);
+    /// assert_eq!(egui.visuals.panel_fill, look.tokens.background);
     /// ```
     pub fn egui_style(&self, theme: Theme, style: &mut egui::Style) {
         let t = &self.tokens;

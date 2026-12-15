@@ -380,7 +380,7 @@ fn the_innermost_container_holding_the_focus_scrolls_and_the_keys_do_not_chain()
 }
 
 fn focus_rings(h: &H) -> Vec<Rect> {
-    let ring = h.shell().style().tokens.focus().color;
+    let ring = h.shell().look().tokens.focus().color;
     support::shapes(h)
         .into_iter()
         .filter_map(|shape| match shape {
@@ -631,8 +631,8 @@ fn a_click_in_a_container_shows_no_ring_only_the_keyboard_does() {
 
 const FRAME: &str = "/\"list\"";
 
-fn focus_style(h: &H) -> eggshell_ui::contract::Focus {
-    h.shell().style().tokens.focus()
+fn focus_ring(h: &H) -> eggshell_ui::contract::Focus {
+    h.shell().look().tokens.focus()
 }
 
 /// Every shape of the last frame in paint order, with the clip it is painted in.
@@ -648,7 +648,7 @@ fn painted(h: &H) -> Vec<(Rect, &Shape)> {
 
 /// The shapes that stroke `rect` in the focus ring's colour.
 fn ring_shapes(h: &H, rect: Rect) -> Vec<(usize, Rect, RectShape)> {
-    let color = focus_style(h).color;
+    let color = focus_ring(h).color;
     painted(h)
         .into_iter()
         .enumerate()
@@ -676,7 +676,7 @@ fn the_focus_ring_is_painted_after_all_content_bars_and_fade_inside_the_border_b
     let rings = ring_shapes(&h, border_box);
     assert_eq!(rings.len(), 1, "one ring: {rings:?}");
     let (at, clip, ring) = &rings[0];
-    let focus = focus_style(&h);
+    let focus = focus_ring(&h);
     assert_eq!(ring.stroke_kind, egui::StrokeKind::Inside);
     assert_eq!(ring.stroke.width, focus.width);
     assert!(clip.contains_rect(border_box), "fully visible: {clip:?}");
@@ -857,16 +857,16 @@ fn a_default_container_paints_no_fade_and_an_opted_in_one_does() {
 }
 
 #[test]
-fn neither_the_default_style_nor_the_shadcn_preset_fades() {
+fn neither_the_default_look_nor_the_shadcn_preset_fades() {
     assert_eq!(
         eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-            .style()
+            .build()
             .scroll
             .fade,
         EdgeFade::OFF
     );
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
-        let style = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega).style();
-        assert_eq!(style.scroll.fade, EdgeFade::OFF, "{theme:?}");
+        let look = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega).build();
+        assert_eq!(look.scroll.fade, EdgeFade::OFF, "{theme:?}");
     }
 }

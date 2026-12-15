@@ -525,11 +525,11 @@ mod example {
             boxed.width() <= 512.0 + 0.5 && boxed.width() > 400.0,
             "{boxed:?}"
         );
-        let scrim = d.shell().style().scrim;
+        let scrim = d.shell().look().scrim;
         assert_eq!(
             support::fill_of(&d, "/Dialog"),
             Some(scrim),
-            "the root is painted with the style's scrim"
+            "the root is painted with the look's scrim"
         );
     }
 
@@ -549,7 +549,7 @@ mod example {
     fn a_modal_reports_how_it_presents() {
         use eggshell_ui::testing::Headless;
         let placed = Headless::new(SCREEN)
-            .style(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+            .look(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
             .layout(&State::default(), |b, _| {
                 let open = State {
                     dialog: Shown::Open,
@@ -783,7 +783,7 @@ mod example {
     }
 
     fn highlight(d: &Driver<State>) -> egui::Color32 {
-        d.shell().style().tokens.accent
+        d.shell().look().tokens.accent
     }
 
     #[test]
@@ -892,7 +892,7 @@ mod two_frames {
             SCREEN,
             common::base_text(egui::Theme::Light),
             Shell {
-                header: LayoutState::new(&eggshell_ui::SharedStyle::new(support::shadcn())),
+                header: LayoutState::new(&eggshell_ui::SharedLook::new(support::shadcn())),
                 state: State::default(),
             },
             frame,

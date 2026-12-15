@@ -61,7 +61,7 @@ impl<'f, S: 'static> RegionDecl<'f, S> {
             readable: self.readable,
             text: self.text,
             ambient: self.ambient,
-            style: self.style,
+            look: self.look,
             body,
         }
     }
@@ -76,7 +76,7 @@ pub(crate) struct RegionDecl<'f, A> {
     pub(crate) readable: String,
     pub(crate) text: TextStyle,
     pub(crate) ambient: Ambient,
-    pub(crate) style: Arc<crate::Style>,
+    pub(crate) look: Arc<crate::Look>,
     pub(crate) body: RegionBody<'f, A>,
 }
 
@@ -95,9 +95,9 @@ pub(crate) fn content_box(tree: &LayoutTree, leaf: NodeId) -> (Vec2, Vec2) {
     (inset, size)
 }
 
-/// The style of the root of a region's content: the size of the leaf's
+/// The layout of the root of a region's content: the size of the leaf's
 /// content box, with its children placed as the base root's are.
-fn content_style(size: Vec2) -> Style {
+fn content_layout(size: Vec2) -> Style {
     Style {
         display: Display::Block,
         size: Size {
@@ -124,7 +124,7 @@ pub(crate) fn run<'f, A>(
         readable,
         text,
         ambient,
-        style,
+        look,
         body,
     } = region;
     let (_, size) = content_box(&st.tree, leaf);
@@ -134,7 +134,7 @@ pub(crate) fn run<'f, A>(
     let laid = match body {
         RegionBody::Closure(body) => {
             body(
-                &mut Builder::new(st, frame, id, &mut kids, (&text, ambient, &style)),
+                &mut Builder::new(st, frame, id, &mut kids, (&text, ambient, &look)),
                 RegionInfo { size, id },
             );
             None
@@ -142,18 +142,18 @@ pub(crate) fn run<'f, A>(
         RegionBody::List(mut list) => {
             let view = list.view(ctx, &st.tree, leaf, size.x);
             Some(list.build(
-                &mut Builder::new(st, frame, id, &mut kids, (&text, ambient, &style)),
+                &mut Builder::new(st, frame, id, &mut kids, (&text, ambient, &look)),
                 view,
             ))
         }
     };
     let content = st.tree.new_node(
-        content_style(size),
+        content_layout(size),
         &kids,
         Node::bare(
             NodeKind::RegionContent,
             format!("{readable}/<regioncontent>"),
-            (text, style),
+            (text, look),
         ),
     );
     if let Some(leaf) = st.tree.node_mut(leaf) {

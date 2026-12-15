@@ -193,7 +193,7 @@ impl Stock for Unmeasurable {
         &self,
         _: &Context,
         _: &TextStyle,
-        _: &std::sync::Arc<eggshell_ui::Style>,
+        _: &std::sync::Arc<eggshell_ui::Look>,
         _: Option<Width>,
     ) -> Vec2 {
         vec2(f32::NAN, f32::INFINITY)

@@ -1,5 +1,5 @@
-//! A scoped style (#355): `b.styled(edit, body)` gives the nodes `body`
-//! builds a style edited from their parent's, read at build, measure and
+//! A scoped look (#355): `b.with_look(edit, body)` gives the nodes `body`
+//! builds a look edited from their parent's, read at build, measure and
 //! draw, and leaves every node outside it alone.
 
 use eggshell_ui::owned::table::{self, Column};
@@ -39,7 +39,7 @@ fn spans() -> Spans {
 
 /// Notes the table rule width a draw closure's node is drawn with.
 fn seen(ui: &egui::Ui, at: &'static str) {
-    let padding = ui.node_style().scroll.width;
+    let padding = ui.node_look().scroll.width;
     ui.ctx()
         .data_mut(|data| data.insert_temp(egui::Id::NULL.with(at), padding));
 }
@@ -47,17 +47,16 @@ fn seen(ui: &egui::Ui, at: &'static str) {
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
         table(b, "plain");
-        b.styled(
-            |style| {
-                style.sheet.rule(table::Part::Cell, |t| t.py_px(PADDING));
+        b.with_look(
+            |look| {
+                look.sheet.rule(table::Part::Cell, |t| t.py_px(PADDING));
             },
             |b| {
-                table(b, "styled");
-                b.styled(
-                    |style| {
+                table(b, "scoped");
+                b.with_look(
+                    |look| {
                         // Only the bottom: the top is the scope around's.
-                        style
-                            .sheet
+                        look.sheet
                             .rule(table::Part::Cell, |t| t.pb_px(PADDING + 2.0 * MORE));
                     },
                     |b| table(b, "nested"),
@@ -66,9 +65,9 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         );
         b.span("probe", tw(), "probe")
             .draw(|_, ui| seen(ui, "outside"));
-        b.styled(
-            |style| {
-                style.scroll.width = PADDING;
+        b.with_look(
+            |look| {
+                look.scroll.width = PADDING;
             },
             |b| {
                 b.span("scoped probe", tw(), "probe")
@@ -76,10 +75,10 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             },
         );
         b.spans("outside", tw(), spans());
-        b.styled(
-            |style| {
-                style.rich.code.padding_x = CODE_PADDING;
-                style.rich.link = LINK;
+        b.with_look(
+            |look| {
+                look.rich.code.padding_x = CODE_PADDING;
+                look.rich.link = LINK;
             },
             |b| {
                 b.spans("inside", tw(), spans());
@@ -101,10 +100,10 @@ fn harness() -> Driver<()> {
     d
 }
 
-/// The padding above a body cell in `style`.
-fn cell_padding(style: &eggshell_ui::Style) -> f32 {
-    support::part(style, table::Part::Cell)
-        .style_at(style.tokens.spacing)
+/// The padding above a body cell in `look`.
+fn cell_padding(look: &eggshell_ui::Look) -> f32 {
+    support::part(look, table::Part::Cell)
+        .taffy_style_at(look.tokens.spacing)
         .padding
         .top
         .into_raw()
@@ -118,36 +117,36 @@ fn body_cell(d: &Driver<()>, key: &str) -> f32 {
 }
 
 #[test]
-fn a_table_inside_styled_takes_the_override_and_one_outside_does_not() {
+fn a_table_inside_with_look_takes_the_override_and_one_outside_does_not() {
     let d = harness();
-    let global = cell_padding(&d.shell().style());
+    let global = cell_padding(&d.shell().look());
     assert_ne!(global, PADDING, "precondition: the override differs");
-    let (plain, styled) = (body_cell(&d, "plain"), body_cell(&d, "styled"));
+    let (plain, scoped) = (body_cell(&d, "plain"), body_cell(&d, "scoped"));
     assert!(
-        (styled - plain - 2.0 * (PADDING - global)).abs() < 0.6,
-        "{styled} is {plain} with {PADDING} for {global} padding"
+        (scoped - plain - 2.0 * (PADDING - global)).abs() < 0.6,
+        "{scoped} is {plain} with {PADDING} for {global} padding"
     );
     assert_eq!(
-        cell_padding(&d.shell().style()),
+        cell_padding(&d.shell().look()),
         global,
-        "the context's style is untouched"
+        "the context's look is untouched"
     );
 }
 
 #[test]
-fn a_nested_scope_edits_the_style_of_the_one_around_it() {
+fn a_nested_scope_edits_the_look_of_the_one_around_it() {
     let d = harness();
-    let (styled, nested) = (body_cell(&d, "styled"), body_cell(&d, "nested"));
+    let (scoped, nested) = (body_cell(&d, "scoped"), body_cell(&d, "nested"));
     assert!(
-        (nested - styled - 2.0 * MORE).abs() < 0.6,
-        "{nested} is {styled} with {MORE} more padding on each side"
+        (nested - scoped - 2.0 * MORE).abs() < 0.6,
+        "{nested} is {scoped} with {MORE} more padding on each side"
     );
 }
 
 #[test]
-fn rich_text_inside_styled_is_measured_and_drawn_with_the_override() {
+fn rich_text_inside_with_look_is_measured_and_drawn_with_the_override() {
     let d = harness();
-    let global = d.shell().style().rich.clone();
+    let global = d.shell().look().rich.clone();
     assert_ne!(global.code.padding_x, CODE_PADDING, "precondition");
     assert_ne!(global.link, LINK, "precondition");
     let (outside, inside) = (
@@ -173,14 +172,14 @@ fn rich_text_inside_styled_is_measured_and_drawn_with_the_override() {
 }
 
 #[test]
-fn a_draw_closure_reads_the_style_its_node_was_built_in() {
+fn a_draw_closure_reads_the_look_its_node_was_built_in() {
     let d = harness();
     let seen = |at: &str| {
         d.ctx()
             .data(|data| data.get_temp::<f32>(egui::Id::NULL.with(at)))
     };
     assert_eq!(seen("inside"), Some(PADDING));
-    assert_eq!(seen("outside"), Some(d.shell().style().scroll.width));
+    assert_eq!(seen("outside"), Some(d.shell().look().scroll.width));
 }
 
 const TIP_PADDING: Vec2 = vec2(40.0, 20.0);
@@ -189,20 +188,19 @@ const TIP_OFFSET: f32 = 9.0;
 fn tooltips(b: &mut Builder<'_, '_, ()>, _: &()) {
     fn tip(b: &mut Builder<'_, '_, ()>) {
         b.span("tip", tw(), "Tip").draw(|_, ui| {
-            let offset = f32::from(ui.node_style().tooltip.offset);
+            let offset = f32::from(ui.node_look().tooltip.offset);
             ui.ctx()
                 .data_mut(|data| data.insert_temp(egui::Id::NULL.with("tip"), offset));
         });
     }
     b.div(tw().flex().gap(16.0).p(16.0).pt(24.0), |b| {
         b.button("outside", "Outside").tooltip_with(tip).add();
-        b.styled(
-            |style| {
-                let mut tooltip = style.tooltip.clone();
+        b.with_look(
+            |look| {
+                let mut tooltip = look.tooltip.clone();
                 tooltip.offset = eggshell_ui::overlay::Distance::new(TIP_OFFSET);
-                style.tooltip = tooltip;
-                style
-                    .sheet
+                look.tooltip = tooltip;
+                look.sheet
                     .rule(eggshell_ui::owned::tooltip::Part::Content, |t| {
                         t.px_px(TIP_PADDING.x).py_px(TIP_PADDING.y)
                     });
@@ -237,19 +235,19 @@ fn tooltip_of(trigger: &str) -> (egui::Rect, Option<f32>, (f32, Vec2)) {
     let seen = d
         .ctx()
         .data(|data| data.get_temp::<f32>(egui::Id::NULL.with("tip")));
-    let style = d.shell().style();
-    let padding = support::part(&style, eggshell_ui::owned::tooltip::Part::Content)
-        .style_at(style.tokens.spacing)
+    let look = d.shell().look();
+    let padding = support::part(&look, eggshell_ui::owned::tooltip::Part::Content)
+        .taffy_style_at(look.tokens.spacing)
         .padding;
     let padding = vec2(
         padding.left.into_raw().value(),
         padding.top.into_raw().value(),
     );
-    (boxes[0], seen, (f32::from(style.tooltip.offset), padding))
+    (boxes[0], seen, (f32::from(look.tooltip.offset), padding))
 }
 
 #[test]
-fn a_tooltip_inside_styled_draws_with_the_override_and_one_outside_does_not() {
+fn a_tooltip_inside_with_look_draws_with_the_override_and_one_outside_does_not() {
     let (outside, outside_seen, (offset, padding)) = tooltip_of("outside");
     let (inside, inside_seen, _) = tooltip_of("inside");
     assert_eq!(outside_seen, Some(offset), "the content outside");

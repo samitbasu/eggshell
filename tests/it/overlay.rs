@@ -453,7 +453,7 @@ struct World<A> {
 fn world<A>(app: A, view: fn(&mut Builder<'_, '_, A>, &A)) -> Harness<'static, World<A>> {
     let world = World {
         app,
-        layout: LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+        layout: LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
             .with_base_text(body()),
         view,
         seen: Vec::new(),
@@ -1488,7 +1488,7 @@ mod boundary {
 #[test]
 fn an_overlay_of_a_layout_in_a_strip_of_the_window_opens_past_the_strip() {
     const STRIP: f32 = 40.0;
-    let mut layout = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+    let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .with_base_text(body());
     let seen = std::rc::Rc::new(std::cell::Cell::new(None));
     let probe = std::rc::Rc::clone(&seen);

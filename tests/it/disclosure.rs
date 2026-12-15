@@ -317,7 +317,7 @@ fn an_unnamed_disclosure_button_is_reported() {
                     .draw(fold, ui);
             },
             Rig {
-                layout: eggshell_ui::LayoutState::new(&eggshell_ui::SharedStyle::new(
+                layout: eggshell_ui::LayoutState::new(&eggshell_ui::SharedLook::new(
                     crate::support::shadcn(),
                 )),
                 fold: Shown::Closed,
@@ -337,7 +337,7 @@ fn the_disclosure_button_is_a_square_with_an_accent_tint_under_the_pointer() {
         (24.0, 24.0),
         "a 24 pt square"
     );
-    let accent = support::shell(&harness).style().tokens.accent;
+    let accent = support::shell(&harness).look().tokens.accent;
     let tinted = |harness: &Harness<'_, Rig<App>>| {
         support::shapes(harness)
             .into_iter()
@@ -352,14 +352,14 @@ fn the_disclosure_button_is_a_square_with_an_accent_tint_under_the_pointer() {
     assert!(tinted(&harness), "the accent tint under the pointer");
 }
 
-fn driver_with(edit: impl Fn(&mut eggshell_ui::Style)) -> eggshell_ui::testing::Driver<App> {
+fn driver_with(edit: impl Fn(&mut eggshell_ui::Look)) -> eggshell_ui::testing::Driver<App> {
     let mut d = support::driver(
         vec2(400.0, 400.0),
         common::base_text(egui::Theme::Light),
         App::default(),
         view,
     )
-    .style(&eggshell_ui::SharedStyle::new(support::shadcn_with(edit)))
+    .look(&eggshell_ui::SharedLook::new(support::shadcn_with(edit)))
     .build();
     d.frames(4);
     d
@@ -378,12 +378,11 @@ fn a_sections_header_is_shadcns_accordion_trigger() {
     );
 }
 
-/// The section draws from the style's sheet: an App rule restyles its header.
+/// The section draws from the look's sheet: an App rule changes its header.
 #[test]
-fn an_app_rule_restyles_a_sections_header() {
-    let d = driver_with(|style| {
-        style
-            .sheet
+fn an_app_rule_changes_a_sections_header() {
+    let d = driver_with(|look| {
+        look.sheet
             .as_app()
             .rule(eggshell_ui::owned::accordion::Part::Trigger, |t| {
                 t.bg(egui::Color32::RED)

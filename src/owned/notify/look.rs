@@ -1,50 +1,63 @@
-//! What a notice looks like: its card, its stack and its sentence, from the
-//! [`Style`].
+//! How notifications look: the card and the stack.
 
-use std::sync::Arc;
+use crate::{Distance, TextSpec};
+use egui::Color32;
+use egui::epaint::Shadow;
 
-use crate::{Tw, tw};
-
-use super::Style;
-
-pub(super) struct Look {
-    pub(super) style: Arc<Style>,
+/// TODO(prose): how a notice and its stack look, after sonner's toast and
+/// the shadcn skin of it.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Look {
+    /// TODO(prose): the card's fill.
+    pub fill: Color32,
+    /// TODO(prose): the card's border.
+    pub border: Color32,
+    /// TODO(prose): the card's text.
+    pub text: Color32,
+    /// TODO(prose): how thick the border is.
+    pub border_width: f32,
+    /// TODO(prose): the card's corner radius.
+    pub radius: u8,
+    /// TODO(prose): the card's shadow, if it has one.
+    pub shadow: Option<Shadow>,
+    /// TODO(prose): the text of a notice's sentence.
+    pub role: TextSpec,
+    /// TODO(prose): the width of a card.
+    pub width: f32,
+    /// TODO(prose): the padding inside a card.
+    pub padding: f32,
+    /// TODO(prose): the gap between the parts of a card.
+    pub gap: f32,
+    /// TODO(prose): the gap between the cards of a stack.
+    pub stack_gap: f32,
+    /// TODO(prose): how many of the newest notices of a stack show at once.
+    pub visible: usize,
+    /// TODO(prose): how far a stack sits from the window's edges unless set.
+    pub inset: Distance,
 }
 
 impl Look {
-    pub(super) fn new(style: Arc<Style>) -> Self {
-        Self { style }
-    }
-
-    pub(super) fn stack(&self) -> Tw {
-        tw().flex()
-            .flex_col()
-            .gap_px(self.style.stack_gap)
-            .sense_hover()
-    }
-
-    pub(super) fn card(&self) -> Tw {
-        let style = &self.style;
-        let card = tw()
-            .relative()
-            .flex()
-            .items_center()
-            .gap_px(style.gap)
-            .w_px(style.width)
-            .p_px(style.padding)
-            .border(style.border_width)
-            .border_color(style.border)
-            .bg(style.fill)
-            .text(style.text)
-            .rounded_px(f32::from(style.radius))
-            .role(style.role.clone());
-        match style.shadow {
-            Some(shadow) => card.shadow(shadow),
-            None => card,
+    /// TODO(prose): the page's popover surface, at sonner's sizes: 356 points
+    /// wide, 16 points of padding, 6 between a card's parts, 14 between
+    /// cards, 3 on show and 24 points from the window's edges.
+    pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
+        let popup = crate::owned::looks::Popover::of_tokens(base.tokens);
+        let colors = popup.colors;
+        Self {
+            fill: colors.fill,
+            border: colors.border,
+            text: colors.text,
+            border_width: popup.border_width,
+            radius: popup.radius,
+            shadow: Some(popup.shadow),
+            role: base.menu.text.clone().unwrap_or_else(|| base.text.clone()),
+            width: 356.0,
+            padding: 16.0,
+            gap: 6.0,
+            stack_gap: 14.0,
+            visible: 3,
+            inset: Distance::new(24.0),
         }
-    }
-
-    pub(super) fn sentence(&self) -> Tw {
-        tw().flex_1().min_w_0()
     }
 }

@@ -337,11 +337,11 @@ fn voiceovers_cursor_on_a_palette_setting_runs_nothing_and_its_press_runs_it() {
     assert!(d.app().grid, "VO-Space runs it");
 }
 
-/// Choosing a style restyles the whole page, and the trigger keeps its
-/// accessibility node and the focus through it: the restyle remounts
+/// Choosing a style changes the whole page's look, and the trigger keeps its
+/// accessibility node and the focus through it: the change remounts
 /// nothing, so VoiceOver stays where it was.
 #[test]
-fn a_restyle_from_the_style_select_keeps_its_trigger_and_focus() {
+fn a_choice_from_the_style_select_keeps_its_trigger_and_focus() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         eggshell_examples::common::style_select(b, "style");
     }

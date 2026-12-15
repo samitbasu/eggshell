@@ -142,17 +142,17 @@ fn a_span_weight_draws_the_face_of_its_weight() {
 }
 
 #[test]
-fn a_link_takes_the_style_link_colour() {
+fn a_link_takes_the_looks_link_colour() {
     let d = driver(Select::Auto);
     let galley = d.painted().expect(&sample_text()).galley().clone();
-    let link = d.shell().style().rich.link;
+    let link = d.shell().look().rich.link;
     assert_eq!(support::section_of(&galley, LINK).color, link);
     assert_ne!(support::section_of(&galley, "Read").color, link);
 }
 
 /// The code tint painted over `glyphs`.
 fn tint_over(d: &Driver<App>, glyphs: Rect) -> egui::epaint::RectShape {
-    let fill = d.shell().style().rich.code.fill;
+    let fill = d.shell().look().rich.code.fill;
     support::shapes(d)
         .into_iter()
         .find_map(|shape| match shape {
@@ -173,7 +173,7 @@ fn inline_code_is_monospace_on_a_rounded_tint_behind_its_glyphs() {
         FontFamily::Monospace
     );
     let glyphs = rect_of_part(&d, CODE);
-    let fill = d.shell().style().rich.code.fill;
+    let fill = d.shell().look().rich.code.fill;
     assert_ne!(fill, Color32::TRANSPARENT, "precondition: code has a tint");
     let tint = tint_over(&d, glyphs);
     assert!(
@@ -436,9 +436,9 @@ fn a_link_in_unselectable_text_takes_the_keyboard_too() {
     assert_eq!(d.app().followed, vec![HREF.to_owned()]);
 }
 
-/// The rings painted in the style's link focus colour.
+/// The rings painted in the look's link focus colour.
 fn focus_rings(d: &Driver<App>) -> Vec<Rect> {
-    let color = d.shell().style().rich.link_focus.ring.color;
+    let color = d.shell().look().rich.link_focus.ring.color;
     support::shapes(d)
         .into_iter()
         .filter_map(|shape| match shape {
@@ -509,8 +509,8 @@ fn hovering_a_link_draws_its_underline_in_the_text_colour() {
         common::base_text(Theme::Light),
         App::default(),
         |b: &mut Builder<'_, '_, App>, _: &App| {
-            b.styled(
-                |style| style.rich.link_underline = Some(FAINT),
+            b.with_look(
+                |look| look.rich.link_underline = Some(FAINT),
                 |b| {
                     b.div(tw().p(4.0), |b| {
                         b.spans("para", tw(), sample());
@@ -529,7 +529,7 @@ fn hovering_a_link_draws_its_underline_in_the_text_colour() {
     );
     d.hover(link.center());
     d.frames(1);
-    let text = d.shell().style().rich.link;
+    let text = d.shell().look().rich.link;
     assert_eq!(underline_colors(&d, link), vec![text]);
     assert_eq!(
         underline_colors(&d, other),

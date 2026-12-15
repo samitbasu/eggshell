@@ -31,7 +31,7 @@ use crate::prim::Prim;
 use crate::region::{self, RegionDecl};
 use crate::roots::{
     ById, Form, Home, Layer, LayerKind, PlacedOverlay, PlacedRoot, PlacedRootKind, Presentation,
-    RootDecl, modal_style, root_of,
+    RootDecl, modal_layout, root_of,
 };
 use crate::scroll::{Axis, Bars, Description, ScrollPlan, Settle};
 use crate::shell::Shell;
@@ -104,9 +104,9 @@ pub(crate) struct Node {
     pub kind: NodeKind,
     pub paint: BoxPaint,
     pub text: TextStyle,
-    /// The style the node is built, measured and drawn with: the context's,
-    /// or a [`styled`](Builder::styled) scope's.
-    pub style: Arc<crate::Style>,
+    /// The look the node is built, measured and drawn with: the context's,
+    /// or a [`with_look`](Builder::with_look) scope's.
+    pub look: Arc<crate::Look>,
     pub text_valign: VAlign,
     pub prim: Option<Prim>,
     pub measure: Option<usize>,
@@ -144,7 +144,7 @@ impl Node {
     pub(crate) fn bare(
         kind: NodeKind,
         path: String,
-        (text, style): (TextStyle, Arc<crate::Style>),
+        (text, look): (TextStyle, Arc<crate::Look>),
     ) -> Self {
         Self {
             identity: Identity::Anonymous,
@@ -152,7 +152,7 @@ impl Node {
             kind,
             paint: BoxPaint::default(),
             text,
-            style,
+            look,
             text_valign: VAlign::Top,
             prim: None,
             measure: None,
@@ -359,7 +359,7 @@ pub(crate) struct BuildState {
     pub observed: std::collections::HashMap<NodeId, Vec<crate::tw::Observed>>,
     /// The rules containers declared this frame, by the index `Rules` holds.
     pub links: Vec<crate::tw::Link>,
-    /// What the style's sheet gave the parts built so far.
+    /// What the look's sheet gave the parts built so far.
     pub sheets: crate::sheet::Memo,
     pub names: ReadablePath,
     pub pass: Pass,
@@ -384,7 +384,7 @@ impl BuildState {
             name: self.name,
             alive: self.alive.clone(),
             built_at: self.built_at,
-            kept: Handle::new(self.kept.with(|kept| kept.style.clone())),
+            kept: Handle::new(self.kept.with(|kept| kept.look.clone())),
             tree: self.tree.scratch(),
             seen: Seen::default(),
             observed: std::collections::HashMap::new(),
@@ -640,31 +640,31 @@ impl<'f, A> Sink<'f, A> for Frame<'f, A> {
 /// it builds and draws with; [`set`](Self::set) switches them all from their
 /// next build. A cheap handle: clones share the style.
 #[derive(Clone)]
-pub struct SharedStyle(
-    std::sync::Arc<std::sync::Mutex<crate::contract::Themed<std::sync::Arc<crate::Style>>>>,
+pub struct SharedLook(
+    std::sync::Arc<std::sync::Mutex<crate::contract::Themed<std::sync::Arc<crate::Look>>>>,
 );
 
-impl SharedStyle {
-    /// TODO(prose): a handle holding `style`.
-    pub fn new(style: crate::contract::Themed<std::sync::Arc<crate::Style>>) -> Self {
-        Self(std::sync::Arc::new(std::sync::Mutex::new(style)))
+impl SharedLook {
+    /// TODO(prose): a handle holding `look`.
+    pub fn new(look: crate::contract::Themed<std::sync::Arc<crate::Look>>) -> Self {
+        Self(std::sync::Arc::new(std::sync::Mutex::new(look)))
     }
 
     /// TODO(prose): switches the style of every layout made from this handle,
     /// from their next build.
-    pub fn set(&self, style: crate::contract::Themed<std::sync::Arc<crate::Style>>) {
-        *crate::sync::lock(&self.0) = style;
+    pub fn set(&self, look: crate::contract::Themed<std::sync::Arc<crate::Look>>) {
+        *crate::sync::lock(&self.0) = look;
     }
 
     /// TODO(prose): the style, light and dark.
-    pub fn get(&self) -> crate::contract::Themed<std::sync::Arc<crate::Style>> {
+    pub fn get(&self) -> crate::contract::Themed<std::sync::Arc<crate::Look>> {
         crate::sync::lock(&self.0).clone()
     }
 }
 
 /// Owns the state a frame is built in; reuse one across frames.
 ///
-/// The root's text style defaults to the layout's own [`Style`](crate::Style)'s
+/// The root's text style defaults to the layout's own [`Look`](crate::Look)'s
 /// text, else [`TextStyle::from_egui`], recomputed on every build so theme
 /// changes apply. [`with_base_text`](Self::with_base_text)
 /// replaces it, and [`set_base_text`](Self::set_base_text) changes or clears
@@ -690,34 +690,34 @@ fn fresh_scope() -> Id {
     ))
 }
 
-/// Gives egui the look of the layout's own style, both themes and its
+/// Gives egui the look of the layout's own look, both themes and its
 /// fonts, when it differs from the one given last: egui's widgets read
 /// their visuals and fonts from the context.
 fn give_egui_its_look(ctx: &egui::Context, kept: &Handle) {
     use std::sync::Arc;
-    let style = kept.with(|kept| kept.style.get());
+    let look = kept.with(|kept| kept.look.get());
     let given = kept.with(|kept| {
         kept.egui_applied.as_ref().is_some_and(|applied| {
-            Arc::ptr_eq(&applied.light, &style.light) && Arc::ptr_eq(&applied.dark, &style.dark)
+            Arc::ptr_eq(&applied.light, &look.light) && Arc::ptr_eq(&applied.dark, &look.dark)
         })
     });
     if given {
         return;
     }
-    crate::theme::warn_low_contrast(ctx, &style.light.tokens);
-    if !Arc::ptr_eq(&style.light, &style.dark) {
-        crate::theme::warn_low_contrast(ctx, &style.dark.tokens);
+    crate::theme::warn_low_contrast(ctx, &look.light.tokens);
+    if !Arc::ptr_eq(&look.light, &look.dark) {
+        crate::theme::warn_low_contrast(ctx, &look.dark.tokens);
     }
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
-        let half = style.get(theme).clone();
+        let half = look.get(theme).clone();
         ctx.style_mut_of(theme, |egui| half.egui_style(theme, egui));
     }
-    for half in [&style.light, &style.dark] {
+    for half in [&look.light, &look.dark] {
         for font in &half.fonts {
             ctx.add_font(font.clone());
         }
     }
-    kept.with(|kept| kept.egui_applied = Some(style));
+    kept.with(|kept| kept.egui_applied = Some(look));
 }
 
 impl LayoutState {
@@ -737,14 +737,14 @@ impl LayoutState {
     }
 
     /// TODO(prose): an empty state that builds, draws and gives egui its
-    /// look in `style`'s style, the half for the context's theme; it follows
-    /// [`SharedStyle::set`].
+    /// look in `look`'s style, the half for the context's theme; it follows
+    /// [`SharedLook::set`].
     ///
     /// Node ids derive from a root shared by every unnamed state, so two
     /// unnamed states in one egui context must not use the same top-level
     /// key; [`named`](Self::named) keeps their ids apart.
-    pub fn new(style: &SharedStyle) -> Self {
-        Self::with_name(None, style)
+    pub fn new(look: &SharedLook) -> Self {
+        Self::with_name(None, look)
     }
 
     /// An empty state whose node ids are salted by `name`.
@@ -758,11 +758,11 @@ impl LayoutState {
     /// In debug builds, another state of the context built with the same
     /// name in the same pass is reported as
     /// [`Problem::LayoutNameClash`](crate::Problem::LayoutNameClash).
-    pub fn named(name: &'static str, style: &SharedStyle) -> Self {
-        Self::with_name(Some(name), style)
+    pub fn named(name: &'static str, look: &SharedLook) -> Self {
+        Self::with_name(Some(name), look)
     }
 
-    fn with_name(name: Option<&'static str>, style: &SharedStyle) -> Self {
+    fn with_name(name: Option<&'static str>, look: &SharedLook) -> Self {
         Self {
             st: BuildState {
                 scope: fresh_scope(),
@@ -770,7 +770,7 @@ impl LayoutState {
                 name,
                 alive: std::sync::Arc::default(),
                 built_at: std::panic::Location::caller(),
-                kept: Handle::new(style.clone()),
+                kept: Handle::new(look.clone()),
                 tree: LayoutTree::new(),
                 seen: Seen::default(),
                 observed: std::collections::HashMap::new(),
@@ -825,7 +825,7 @@ impl LayoutState {
     ///
     /// The root inherits the override from
     /// [`with_base_text`](Self::with_base_text) if set, else the text of the
-    /// layout's own [`Style`](crate::Style), else
+    /// layout's own [`Look`](crate::Look), else
     /// [`TextStyle::from_egui`] of `ctx`. `ctx` is also used by
     /// [`Built::layout`] to measure text. `'f` covers this borrow, `ctx`, and
     /// the application data that the frame's measure closures capture.
@@ -839,14 +839,14 @@ impl LayoutState {
         #[cfg(debug_assertions)]
         crate::tw::trace(crate::inspect::wants_trace(ctx));
         give_egui_its_look(ctx, &self.st.kept);
-        let style = crate::Shell::new(ctx, &self.st.kept).style();
-        crate::text::apply_faces(ctx, &style.faces);
-        crate::symbols::install(ctx, &style.faces);
+        let look = crate::Shell::new(ctx, &self.st.kept).look();
+        crate::text::apply_faces(ctx, &look.faces);
+        crate::symbols::install(ctx, &look.faces);
         crate::icons::install(ctx);
         let base = self
             .base_text
             .clone()
-            .unwrap_or_else(|| TextStyle::of_style(ctx, &style));
+            .unwrap_or_else(|| TextStyle::of_look(ctx, &look));
         let st = &mut self.st;
         st.built_at = std::panic::Location::caller();
         #[cfg(debug_assertions)]
@@ -864,14 +864,14 @@ impl LayoutState {
             &mut frame,
             st.root,
             &mut kids,
-            (&base, crate::builder::Ambient::PAGE, &style),
+            (&base, crate::builder::Ambient::PAGE, &look),
         );
         f(&mut builder);
         crate::owned::tooltip::declare(&mut builder);
         let root = st.tree.new_node(
             Style::default(),
             &kids,
-            Node::bare(NodeKind::Root, "<root>".to_owned(), (base, style)),
+            Node::bare(NodeKind::Root, "<root>".to_owned(), (base, look)),
         );
         Built {
             st,
@@ -1243,7 +1243,7 @@ impl<'f, A> Built<'f, A> {
                         Home::Page => ctx.content_rect(),
                         Home::Window(_) => area,
                     };
-                    st.tree.set_style(node, modal_style(modal, screen));
+                    st.tree.set_style(node, modal_layout(modal, screen));
                     solve(
                         ctx,
                         &frame.measures,
@@ -1531,7 +1531,7 @@ pub(crate) fn solve(
                     measure_content(
                         ctx,
                         node_content(node, measures),
-                        (&node.text, &node.style),
+                        (&node.text, &node.look),
                         &input,
                     )
                 })
@@ -1844,7 +1844,7 @@ impl Probe<'_, '_> {
             Content::Leaf(measure) => wanted(
                 self.ctx,
                 Content::Leaf(measure),
-                (&node.text, &node.style),
+                (&node.text, &node.look),
                 content,
             ),
             _ => None,
@@ -1859,7 +1859,7 @@ impl Probe<'_, '_> {
 pub(crate) fn wanted(
     ctx: &egui::Context,
     content_of: Content<'_>,
-    text: (&TextStyle, &Arc<crate::Style>),
+    text: (&TextStyle, &Arc<crate::Look>),
     content: Size<f32>,
 ) -> Option<egui::Vec2> {
     if matches!(content_of, Content::Empty | Content::Prim(Prim::Icon(_))) {
@@ -2005,7 +2005,7 @@ fn collect(
         flow,
         paint: node.paint,
         text: node.text.clone(),
-        style: node.style.clone(),
+        look: node.look.clone(),
         text_valign: node.text_valign,
         z: node.z,
         inert: node.inert,
@@ -2146,7 +2146,7 @@ pub struct PlacedNode {
     pub(crate) flow: Flow,
     paint: BoxPaint,
     pub(crate) text: TextStyle,
-    pub(crate) style: Arc<crate::Style>,
+    pub(crate) look: Arc<crate::Look>,
     text_valign: VAlign,
     z: i16,
     inert: bool,
@@ -2195,7 +2195,7 @@ impl PlacedNode {
             flow: Flow::Normal,
             paint: BoxPaint::default(),
             text: crate::text::tests::base(),
-            style: crate::text::tests::style(),
+            look: crate::text::tests::look(),
             text_valign: VAlign::Top,
             z: 0,
             inert: false,

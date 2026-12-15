@@ -760,22 +760,23 @@ mod trigger {
 
     #[test]
     fn a_selects_chevron_takes_its_size_from_the_sheet() {
-        let restyled = |chevron: f32, opacity: f32| {
+        let ruled = |chevron: f32, opacity: f32| {
             let mut d = opened(chevron_and_select);
-            d.set_style(support::shadcn_with(|style| {
-                style
-                    .sheet
-                    .as_app()
-                    .rule(eggshell_ui::owned::select::Part::Trigger, move |t| {
-                        t.descendants(eggshell_ui::Match::glyph(), |g| {
-                            g.size_px(chevron).opacity(Opacity::new(opacity))
-                        })
-                    });
-            }));
+            d.set_look(&eggshell_ui::SharedLook::new(support::shadcn_with(
+                |look| {
+                    look.sheet
+                        .as_app()
+                        .rule(eggshell_ui::owned::select::Part::Trigger, move |t| {
+                            t.descendants(eggshell_ui::Match::glyph(), |g| {
+                                g.size_px(chevron).opacity(Opacity::new(opacity))
+                            })
+                        });
+                },
+            )));
             d.frames(4);
             d
         };
-        assert_eq!(glyph(&restyled(20.0, 1.0), SEL).size(), vec2(20.0, 20.0));
+        assert_eq!(glyph(&ruled(20.0, 1.0), SEL).size(), vec2(20.0, 20.0));
     }
 
     #[test]
@@ -838,7 +839,7 @@ mod trigger {
         let plain = width(&mut d, "plain");
         assert!(
             plain < 300.0,
-            "the other menu keeps the style's width: {plain}"
+            "the other menu keeps the look's width: {plain}"
         );
     }
 }
@@ -863,8 +864,8 @@ mod open_query {
     fn observable<A: 'static>(app: A, view: support::View<A>) -> (Driver<A>, Observer<A>) {
         let observer: Observer<A> = Rc::default();
         let observe = Rc::clone(&observer);
-        let style = eggshell_ui::SharedStyle::new(support::shadcn());
-        let mut bar = support::Bar::new(base_text(), &style);
+        let look = eggshell_ui::SharedLook::new(support::shadcn());
+        let mut bar = support::Bar::new(base_text(), &look);
         let mut d = Driver::whole_frame(app, move |ui, app, layout| {
             let area = ui.max_rect();
             bar.show(ui);
@@ -876,7 +877,7 @@ mod open_query {
         })
         .size(SCREEN)
         .base_text(base_text())
-        .style(&style)
+        .look(&look)
         .step(support::STEP)
         .after(After::Frames(0))
         .settle_within(support::STEP * 4)

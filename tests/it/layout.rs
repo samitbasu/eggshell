@@ -61,8 +61,7 @@ fn ctx() -> &'static Context {
 }
 
 fn fixed_state() -> LayoutState {
-    LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
-        .with_base_text(base())
+    LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn())).with_base_text(base())
 }
 
 fn place(f: impl for<'f> FnOnce(&mut Builder<'_, 'f, ()>)) -> Placed<()> {
@@ -191,7 +190,7 @@ fn kaolin_direction_and_alignment() {
 
     assert_eq!(
         layouts::direction_and_alignment()
-            .style_at(eggshell_ui::contract::Spacing::DEFAULT)
+            .taffy_style_at(eggshell_ui::contract::Spacing::DEFAULT)
             .gap
             .width,
         taffy::LengthPercentage::length(10.0)
@@ -228,10 +227,10 @@ fn kaolin_direction_and_alignment() {
 ///   <div class="..."><!-- one of the sizing modes, with the content text if any --></div>
 /// </div>
 /// ```
-fn sized_child(style: eggshell_ui::Tw, content: &'static str) -> Rect {
+fn sized_child(classes: eggshell_ui::Tw, content: &'static str) -> Rect {
     let placed = place(|b| {
         b.div(tw().flex().w_px(600.0).h_px(300.0).items_start(), |b| {
-            b.div(style, |b| {
+            b.div(classes, |b| {
                 if !content.is_empty() {
                     b.text(tw(), content)
                 }
@@ -1171,7 +1170,7 @@ fn fresh_ctx() -> Context {
 #[test]
 fn the_override_replaces_the_default() {
     let ctx = fresh_ctx();
-    let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()))
+    let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
         .with_base_text(base());
     assert_ne!(TextStyle::from_egui(&ctx), base());
     assert_eq!(root_text(&mut state, &ctx), base());
@@ -1180,7 +1179,7 @@ fn the_override_replaces_the_default() {
 #[test]
 fn the_default_follows_the_theme() {
     let ctx = fresh_ctx();
-    let mut state = LayoutState::new(&eggshell_ui::SharedStyle::new(crate::support::shadcn()));
+    let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     ctx.set_visuals(egui::Visuals::dark());
     let dark = root_text(&mut state, &ctx).color;
     ctx.set_visuals(egui::Visuals::light());
