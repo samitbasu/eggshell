@@ -284,8 +284,8 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     #[track_caller]
     pub fn add(self) {
         let Self { b, key, mut face } = self;
-        let style = b.look().badge.clone();
-        let classes = face.part(b, &style, Root::Static, tw());
+        let badge = b.look().badge.clone();
+        let classes = face.part(b, &badge, Root::Static, tw());
         b.div_id(key, classes, |s| face.content(s));
     }
 }

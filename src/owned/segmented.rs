@@ -88,7 +88,7 @@ pub struct Chain<'a, 'f, A, T> {
 }
 
 /// The classes of the track and of each cell, given instead of read from the
-/// style.
+/// look.
 struct Custom<'a> {
     track: Tw,
     cell: Box<dyn Fn(Cell) -> Tw + 'a>,

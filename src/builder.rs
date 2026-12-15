@@ -1771,12 +1771,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         }
     }
 
-    /// `tw`'s layout style in points, at the look's spacing.
+    /// `tw`'s taffy layout in points, at the look's spacing.
     pub(crate) fn layout_of(&self, tw: &Tw) -> taffy::Style {
         tw.taffy_style_at(self.look.tokens.spacing)
     }
 
-    /// The node's layout style, its widths in `ch` and its reservation
+    /// The node's taffy layout, its widths in `ch` and its reservation
     /// measured in its resolved text style.
     fn resolved_style(&self, tw: &Tw, node: &Node) -> taffy::Style {
         let ctx = self.frame.ctx;

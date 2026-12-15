@@ -1188,7 +1188,7 @@ fn pinned_id() -> Id {
 }
 
 /// Shows every scroll container's bars on `ctx` whenever its content
-/// overflows, as [`BarReveal::Always`], whatever the style says.
+/// overflows, as [`BarReveal::Always`], whatever the look says.
 pub(crate) fn pin_bars(ctx: &Context) {
     ctx.data_mut(|data| data.insert_temp(pinned_id(), true));
 }
