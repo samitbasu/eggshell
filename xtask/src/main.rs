@@ -1,5 +1,6 @@
 //! Project automation: `cargo xtask --help`.
 
+mod bundle;
 mod cli;
 mod clock;
 mod docs;

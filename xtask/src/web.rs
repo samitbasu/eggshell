@@ -1,11 +1,12 @@
-//! `cargo xtask web NAME`: build an example for the browser and serve it.
+//! `cargo xtask web NAME`: build an example for the browser and serve it, or
+//! write its hostable bundle to a directory.
 //!
-//! The build is `cargo build --target wasm32-unknown-unknown --example NAME`
-//! followed by the `wasm-bindgen` CLI (`--target web`), whose output plus a
-//! generated `index.html` land in `web/NAME/` under cargo's target directory. A std-only static
+//! Serving builds at the debug or release profile through [`bundle::page`]
+//! into `web/NAME/` under cargo's target directory, and a std-only static
 //! server, in this process, serves that directory until Ctrl+C. Nothing is
 //! spawned that outlives xtask, and the build children run in process groups
-//! it ends itself.
+//! it ends itself. `--out DIR` writes [`bundle::hostable`]'s bundle instead,
+//! as `cargo xtask docs --web` does for the docs.
 
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
@@ -15,26 +16,36 @@ use std::thread;
 
 use anyhow::{Context, Result, bail};
 
+use crate::bundle::{self, Artifact};
 use crate::process;
-use crate::steps::{Profile, Step, WASM_TARGET};
-
-/// The files `wasm-bindgen` writes: the glue the page imports, and the wasm.
-pub const JS_FILE: &str = "app.js";
-pub const WASM_FILE: &str = "app_bg.wasm";
 
 pub struct Plan {
     pub example: String,
-    pub profile: Profile,
-    pub port: u16,
+    pub mode: Mode,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Build at `profile` and serve on `port`.
+    Serve { profile: bundle::Profile, port: u16 },
+    /// Write the hostable bundle to this directory, relative to the
+    /// workspace root.
+    Write(PathBuf),
 }
 
 pub fn run(plan: &Plan) -> Result<()> {
     let root = process::workspace_root();
     ensure_example_exists(&root, &plan.example)?;
-    ensure_wasm_bindgen(&root)?;
-    let out_dir = process::target_dir().join("web").join(&plan.example);
-    build(plan, &out_dir)?;
-    serve(&out_dir, plan.port)
+    let example = Artifact::Example(&plan.example);
+    let title = format!("eggshell: {}", plan.example);
+    match &plan.mode {
+        Mode::Serve { profile, port } => {
+            let out = process::target_dir().join("web").join(&plan.example);
+            bundle::page(example, *profile, &title, &out)?;
+            serve(&out, *port)
+        }
+        Mode::Write(out) => bundle::hostable(example, &title, &root.join(out)),
+    }
 }
 
 fn ensure_example_exists(root: &Path, name: &str) -> Result<()> {
@@ -44,100 +55,6 @@ fn ensure_example_exists(root: &Path, name: &str) -> Result<()> {
     }
     let names: Vec<_> = known.iter().map(|e| e.name.as_str()).collect();
     bail!("no example `{name}`; known: {}", names.join(", "))
-}
-
-/// The version of `wasm-bindgen` that `Cargo.lock` pins; the CLI must match
-/// it exactly.
-pub fn locked_wasm_bindgen_version(lock: &str) -> Option<String> {
-    let mut lines = lock.lines();
-    while let Some(line) = lines.next() {
-        if line.trim() == "name = \"wasm-bindgen\"" {
-            return lines
-                .next()?
-                .trim()
-                .strip_prefix("version = \"")?
-                .strip_suffix('"')
-                .map(str::to_owned);
-        }
-    }
-    None
-}
-
-pub fn ensure_wasm_bindgen(root: &Path) -> Result<()> {
-    let lock = fs::read_to_string(root.join("Cargo.lock")).context("reading Cargo.lock")?;
-    let wanted = locked_wasm_bindgen_version(&lock)
-        .context("Cargo.lock does not pin `wasm-bindgen`; build the example for wasm32 first")?;
-    let install = format!("cargo install wasm-bindgen-cli --version {wanted} --locked");
-    let Some(found) = process::tool_version("wasm-bindgen") else {
-        bail!("`wasm-bindgen` is not installed; install it with: {install}");
-    };
-    if found.split_whitespace().last() != Some(wanted.as_str()) {
-        bail!(
-            "`{found}` does not match the {wanted} that Cargo.lock pins; install it with: {install}"
-        );
-    }
-    Ok(())
-}
-
-fn build(plan: &Plan, out_dir: &Path) -> Result<()> {
-    let (profile_flag, profile_dir) = match plan.profile {
-        Profile::Debug => (None, "debug"),
-        Profile::Release => (Some("--release"), "release"),
-    };
-    let mut args = vec!["build", "--target", WASM_TARGET, "--example", &plan.example];
-    args.extend(profile_flag);
-    Step::cargo("wasm build", &args).run()?;
-
-    let wasm = process::target_dir()
-        .join(WASM_TARGET)
-        .join(profile_dir)
-        .join("examples")
-        .join(format!("{}.wasm", plan.example));
-    let _ = fs::remove_dir_all(out_dir);
-    fs::create_dir_all(out_dir)?;
-    bindgen(&wasm, out_dir)?;
-    fs::write(
-        out_dir.join("index.html"),
-        index_html(&format!("eggshell: {}", plan.example)),
-    )?;
-    Ok(())
-}
-
-/// Runs the `wasm-bindgen` CLI on `wasm`, for the web, into `out_dir`:
-/// [`JS_FILE`] and [`WASM_FILE`].
-pub fn bindgen(wasm: &Path, out_dir: &Path) -> Result<()> {
-    let bindgen_args: Vec<String> = [
-        "--target".as_ref(),
-        "web".as_ref(),
-        "--no-typescript".as_ref(),
-        "--out-name".as_ref(),
-        "app".as_ref(),
-        "--out-dir".as_ref(),
-        out_dir.as_os_str(),
-        wasm.as_os_str(),
-    ]
-    .iter()
-    .map(|arg| arg.to_string_lossy().into_owned())
-    .collect();
-    eprintln!("==> wasm-bindgen: wasm-bindgen {}", bindgen_args.join(" "));
-    let (status, _) = process::run_program("wasm-bindgen", &bindgen_args, &[])?;
-    if !status.success() {
-        bail!("wasm-bindgen failed ({status})");
-    }
-    Ok(())
-}
-
-/// eggshell's page, with its loading indicator, which loads [`JS_FILE`]
-/// beside it onto the canvas the examples look for.
-pub fn index_html(title: &str) -> String {
-    include_str!("../../src/web/index.html").replace("%TITLE%", &escape_html(title))
-}
-
-fn escape_html(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
 }
 
 fn serve(dir: &Path, port: u16) -> Result<()> {
@@ -219,16 +136,6 @@ mod tests {
     use crate::testing::TempDir;
 
     #[test]
-    fn finds_the_locked_version() {
-        let lock = "[[package]]\nname = \"other\"\nversion = \"1.0.0\"\n\n[[package]]\nname = \"wasm-bindgen\"\nversion = \"0.2.130\"\n";
-        assert_eq!(
-            locked_wasm_bindgen_version(lock).as_deref(),
-            Some("0.2.130")
-        );
-        assert_eq!(locked_wasm_bindgen_version("name = \"x\"\n"), None);
-    }
-
-    #[test]
     fn resolve_stays_inside_the_directory() {
         let dir = Path::new("/srv");
         assert_eq!(resolve(dir, "/"), Some(dir.join("index.html")));
@@ -243,34 +150,6 @@ mod tests {
             content_type(Path::new("app.js")),
             "text/javascript; charset=utf-8"
         );
-    }
-
-    #[test]
-    fn index_lets_the_page_scroll_the_edited_field_above_the_keyboard() {
-        let index = index_html("hello");
-        let page_rule = index
-            .lines()
-            .find(|line| line.starts_with("html, body {"))
-            .expect("precondition: the rule exists");
-        assert!(!page_rule.contains("overflow"));
-    }
-
-    #[test]
-    fn index_names_the_canvas_the_examples_look_for() {
-        let canvas_id = include_str!("../../eggshell-examples/src/common/mod.rs")
-            .lines()
-            .find_map(|l| l.strip_prefix("pub const WEB_CANVAS_ID: &str = \""))
-            .and_then(|l| l.strip_suffix("\";"))
-            .unwrap();
-        assert!(index_html("hello").contains(&format!("id=\"{canvas_id}\"")));
-    }
-
-    #[test]
-    fn index_loads_the_bindgen_output_and_fills_in_its_name() {
-        let index = index_html("a <b> & c");
-        assert!(index.contains(&format!("from \"./{JS_FILE}\"")));
-        assert!(index.contains("<title>a &lt;b&gt; &amp; c</title>"));
-        assert!(!index.contains("%TITLE%"));
     }
 
     #[test]
