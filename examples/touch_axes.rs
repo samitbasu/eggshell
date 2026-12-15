@@ -53,7 +53,7 @@ fn strip(b: &mut B<'_, '_>, state: &State, n: u32) {
     .children(|s| {
         s.div(tw().flex().gap(3.0).p(2.0).px(4.0), |s| {
             for i in 0..CARDS {
-                s.div_id(Part::Card(n, i), card(&t), |s| {
+                s.div_with_key(Part::Card(n, i), card(&t), |s| {
                     s.text(tw(), format!("Card {}", i + 1));
                     if n == 1 && i == 0 {
                         s.slider("slider", state.value, 0.0..=100.0)

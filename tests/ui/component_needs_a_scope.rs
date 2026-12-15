@@ -2,7 +2,7 @@
 use eggshell_ui::{Builder, Scope, tw};
 
 fn component(s: &mut Scope<'_, '_, ()>) {
-    s.span("title", tw(), "Title");
+    s.text_with_key("title", tw(), "Title");
 }
 
 fn plain_builder_can_not_place_a_component(b: &mut Builder<'_, '_, ()>) {

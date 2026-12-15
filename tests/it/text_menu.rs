@@ -55,9 +55,9 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     let table = commands(app);
     b.commands(&table, app);
     b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
-        b.div_id("first", tw(), |b| b.text(tw(), FIRST));
-        b.div_id("second", tw(), |b| b.text(tw(), SECOND));
-        b.div_id("owned", tw(), |b| b.text(tw().select_text(), OWNED))
+        b.div_with_key("first", tw(), |b| b.text(tw(), FIRST));
+        b.div_with_key("second", tw(), |b| b.text(tw(), SECOND));
+        b.div_with_key("owned", tw(), |b| b.text(tw().select_text(), OWNED))
             .context_menu(|m| {
                 m.item("mine", "Mine")
                     .on_click(|app: &mut App| app.app_menu += 1);

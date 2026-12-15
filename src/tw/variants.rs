@@ -1027,7 +1027,7 @@ macro_rules! behavior_table {
     /// let placed = Headless::new(vec2(240.0, 100.0)).layout(&(), |b, _| {
     ///     b.scroll("list", tw().w_px(200.0).h_px(100.0).scrollbar_none())
     ///         .children(|s| {
-    ///             s.div_id("row", tw().w_full().h_px(300.0), |_| {});
+    ///             s.div_with_key("row", tw().w_full().h_px(300.0), |_| {});
     ///         });
     /// });
     /// assert_eq!(placed.at("list").at("row").rect().width(), 200.0);

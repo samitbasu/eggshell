@@ -22,11 +22,11 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     } else {
         eggshell_ui::owned::Enablement::Enabled
     };
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(4.0).p(4.0).w_px(300.0),
         |s| {
-            s.div_id("sized", tw().control_size(app.size), |s| {
+            s.div_with_key("sized", tw().control_size(app.size), |s| {
                 s.text_field("search", app.text.clone())
                     .named("Search")
                     .hint("Search")
@@ -643,7 +643,7 @@ fn a_bare_field_is_the_groups_control_only_inside_an_input_group() {
         ))
         .layout(&(), |b, _| {
             b.div(tw().flex().flex_col().w_px(120.0), |b| {
-                b.span("line", tw(), "1.234");
+                b.text_with_key("line", tw(), "1.234");
                 b.text_field_with(
                     "bare",
                     eggshell_ui::owned::text_field::Field::singleline("1.234").bare(),
@@ -698,7 +698,7 @@ fn a_disabled_group_fades_its_addon_and_keeps_its_border() {
 /// A command list, whose search box is an input group with the search icon
 /// in its addon.
 fn command_list(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().p(4.0).w_px(300.0), |s| {
+    b.div_with_key("Page", tw().p(4.0).w_px(300.0), |s| {
         s.command_list("commands").named("Commands").items(|items| {
             items.item("alpha", "Alpha").on_pick(|_| {});
         });

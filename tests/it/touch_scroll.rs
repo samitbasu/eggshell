@@ -52,11 +52,11 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                             .on_change(|app: &mut App, text| app.text = text);
                     }
                     Start::Pressable => {
-                        s.div_id(
+                        s.div_with_key(
                             "grp",
                             tw().flex().flex_col().items_stretch().group().sense_hover(),
                             |s| {
-                                s.div_id(
+                                s.div_with_key(
                                     "ctl",
                                     tw().h_px(40.0)
                                         .bg(IDLE)
@@ -65,7 +65,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                                     |_| {},
                                 )
                                 .on_click(|app: &mut App| app.clicks += 1);
-                                s.div_id(
+                                s.div_with_key(
                                     "mark",
                                     tw().h_px(10.0).bg(IDLE).group_hover(|p| p.bg(LIT)),
                                     |_| {},

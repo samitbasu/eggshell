@@ -49,8 +49,8 @@ fn quick_tooltips(look: &mut Look) {
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
-        b.div_id("around", tw().flex().p(6.0), |b| {
-            b.div_id("trigger", tw().flex(), |t| {
+        b.div_with_key("around", tw().flex().p(6.0), |b| {
+            b.div_with_key("trigger", tw().flex(), |t| {
                 t.button("handle", "@nextjs")
                     .tooltip("Inner tip")
                     .on_click(|app: &mut App| app.clicks += 1);
@@ -61,13 +61,13 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .hover_anchored(trigger, intent)
                 .placement(Placement::below().gap(Distance::new(4.0)))
                 .children(|c| {
-                    c.div_id("Box", tw().w_px(160.0).p(4.0).border(1.0), |c| {
+                    c.div_with_key("Box", tw().w_px(160.0).p(4.0).border(1.0), |c| {
                         c.text(tw(), "The React Framework");
                         c.button("follow", "Follow")
                             .tooltip("Follow tip")
                             .on_click(|app: &mut App| app.follows += 1);
                         if app.nested {
-                            c.div_id("inner-trigger", tw().flex(), |t| {
+                            c.div_with_key("inner-trigger", tw().flex(), |t| {
                                 t.text(tw(), "@vercel");
                             });
                             let inner = c.id_of("inner-trigger");

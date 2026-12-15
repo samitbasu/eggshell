@@ -14,14 +14,14 @@ use crate::support::{self, box_at};
 const OPEN_TINT: Color32 = Color32::from_rgb(200, 0, 200);
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         for key in ["menu_row", "select_row", "combo_row"] {
             let row = tw()
                 .flex()
                 .p(2.0)
                 .w_px(220.0)
                 .has(Match::aria(Aria::Expanded), |p| p.bg(OPEN_TINT));
-            s.div_id(key, row, |s| match key {
+            s.div_with_key(key, row, |s| match key {
                 "menu_row" => s
                     .dropdown_menu("menu", "Actions")
                     .variant(Variant("outline"))

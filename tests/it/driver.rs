@@ -34,14 +34,14 @@ struct App {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(Part::Page, tw().flex().flex_col().gap(4.0).p(4.0), |b| {
+    b.div_with_key(Part::Page, tw().flex().flex_col().gap(4.0).p(4.0), |b| {
         b.button(Part::Save, format!("Saved {}", app.clicks))
             .on_click(|app: &mut App| app.clicks += 1);
         b.text_field(Part::Name, app.name.clone())
             .named("Name")
             .classes(tw().w_px(160.0))
             .on_change(|app: &mut App, text| app.name = text);
-        b.div_id(Part::Help, tw().w_px(80.0).h_px(20.0), |_| {})
+        b.div_with_key(Part::Help, tw().w_px(80.0).h_px(20.0), |_| {})
             .tooltip("More about this");
         b.dropdown_menu(Part::Menu, "Menu").items(|m| {
             m.item("pick", "Pick")
@@ -257,14 +257,14 @@ fn the_clock_moves_one_step_a_frame() {
 }
 
 fn split(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(Part::Page, tw().flex().size_full(), |b| {
-        b.div_id(Part::Sidebar, tw().w_px(app.sidebar), |_| {});
+    b.div_with_key(Part::Page, tw().flex().size_full(), |b| {
+        b.div_with_key(Part::Sidebar, tw().w_px(app.sidebar), |_| {});
         b.splitter(Part::Split)
             .before(PaneSize::new(app.sidebar))
             .range(100.0..=300.0)
             .named("Sidebar")
             .on_resize(|app: &mut App, size| app.sidebar = size.into());
-        b.div_id(Part::Main, tw().flex_1(), |_| {});
+        b.div_with_key(Part::Main, tw().flex_1(), |_| {});
     });
 }
 
@@ -286,7 +286,7 @@ fn a_drag_moves_a_splitter() {
 }
 
 fn spinning(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("spinner", tw().w_px(20.0).h_px(20.0), |_| {})
+    b.div_with_key("spinner", tw().w_px(20.0).h_px(20.0), |_| {})
         .draw(|_, ui| ui.ctx().request_repaint());
 }
 
@@ -316,8 +316,8 @@ fn settle_fails_on_a_view_that_never_settles() {
 }
 
 fn duplicated(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("twice", tw(), |_| {});
-    b.div_id("twice", tw(), |_| {});
+    b.div_with_key("twice", tw(), |_| {});
+    b.div_with_key("twice", tw(), |_| {});
 }
 
 #[cfg(debug_assertions)]
@@ -356,11 +356,11 @@ fn reduced_motion_jumps_to_the_end() {
 }
 
 fn narrow(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(Part::Page, tw().flex().flex_col().gap(4.0).p(4.0), |b| {
-        b.div_id(Part::Narrow, tw().w_px(60.0), |b| {
-            b.span("long", tw(), "A label far too long for its box");
+    b.div_with_key(Part::Page, tw().flex().flex_col().gap(4.0).p(4.0), |b| {
+        b.div_with_key(Part::Narrow, tw().w_px(60.0), |b| {
+            b.text_with_key("long", tw(), "A label far too long for its box");
         });
-        b.span("short", tw(), "Fits");
+        b.text_with_key("short", tw(), "Fits");
     });
 }
 

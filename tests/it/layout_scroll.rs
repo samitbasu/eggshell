@@ -21,7 +21,7 @@ fn lay_out(layout: &mut LayoutState, ctx: &Context, content: f32) -> Id {
             .build(ctx, |b: &mut Builder<'_, '_, ()>| {
                 b.scroll("list", tw().w_px(100.0).h_px(100.0))
                     .children(|s| {
-                        s.div_id("rows", tw().h_px(content), |_| {});
+                        s.div_with_key("rows", tw().h_px(content), |_| {});
                     });
             })
             .layout(Rect::from_min_size(pos2(0.0, 0.0), vec2(200.0, 200.0)));
@@ -65,9 +65,9 @@ fn draw_pass(layout: &mut LayoutState, ctx: &Context, ask: fn(&egui::Ui, Id)) ->
                 let id = b.id_of("list");
                 b.scroll("list", tw().w_px(100.0).h_px(100.0))
                     .children(|s| {
-                        s.div_id("rows", tw().h_px(300.0), |_| {});
+                        s.div_with_key("rows", tw().h_px(300.0), |_| {});
                     });
-                b.div_id("pad", tw().h_px(10.0), |_| {})
+                b.div_with_key("pad", tw().h_px(10.0), |_| {})
                     .draw(move |_, ui| ask(ui, id));
             })
             .layout(Rect::from_min_size(pos2(0.0, 0.0), vec2(200.0, 200.0)));

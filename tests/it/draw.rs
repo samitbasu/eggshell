@@ -321,7 +321,7 @@ fn opacity_multiplies_down_the_subtree() {
     let probe = Rc::clone(&seen);
     let shapes = shapes(&mut (), 1.0, move |b| {
         b.div(tw().opacity(Opacity::new(0.5)), |b| {
-            b.div_id(
+            b.div_with_key(
                 "child",
                 tw().opacity(Opacity::new(0.5))
                     .w_px(10.0)
@@ -352,14 +352,14 @@ fn inert_disables_the_whole_subtree_and_only_it() {
     let (inner, deep, outside) = (record("inner"), record("deep"), record("outside"));
     shapes(&mut (), 1.0, move |b| {
         b.div(tw().inert(), |b| {
-            b.div_id("inner", tw(), |b| {
+            b.div_with_key("inner", tw(), |b| {
                 b.div(tw(), |b| {
-                    b.div_id("deep", tw(), |_| {}).draw(deep);
+                    b.div_with_key("deep", tw(), |_| {}).draw(deep);
                 });
             })
             .draw(inner);
         });
-        b.div_id("outside", tw(), |_| {}).draw(outside);
+        b.div_with_key("outside", tw(), |_| {}).draw(outside);
     });
     assert_eq!(
         *enabled.borrow(),
@@ -426,7 +426,7 @@ fn overflow_hidden_clips_the_subtree_but_not_the_node_itself() {
                 .overflow_hidden()
                 .bg(Color32::GREEN),
             |b| {
-                b.div_id(
+                b.div_with_key(
                     "child",
                     tw().w_px(200.0).h_px(200.0).bg(Color32::RED),
                     |_| {},
@@ -673,7 +673,7 @@ fn icons_are_tinted_with_the_text_colour() {
     .mirrored(eggshell_ui::Mirror::Horizontal);
     let shapes = shapes(&mut (), 1.0, move |b| {
         b.div(tw().text(Color32::RED), |b| {
-            b.glyph(tw().size_px(16.0), icon);
+            b.icon(tw().size_px(16.0), icon);
         });
     });
     let mesh = shapes
@@ -735,12 +735,12 @@ fn draw_closures_mutate_the_application_in_pre_order() {
         |name: &'static str| move |app: &mut Counter, _: &mut egui::Ui| app.visits.push(name);
     let (outer, inner, sibling) = (record("outer"), record("inner"), record("sibling"));
     shapes(&mut app, 1.0, move |b| {
-        b.div_id("outer", tw(), |b| {
-            b.div_id("inner", tw().h_px(10.0), |_| {}).draw(inner);
+        b.div_with_key("outer", tw(), |b| {
+            b.div_with_key("inner", tw().h_px(10.0), |_| {}).draw(inner);
         })
         .draw(outer);
-        b.span("sibling", tw(), "after").draw(sibling);
-        b.div_id("skipped", tw().hidden(), |_| {});
+        b.text_with_key("sibling", tw(), "after").draw(sibling);
+        b.div_with_key("skipped", tw().hidden(), |_| {});
     });
     assert_eq!(app.visits, ["outer", "inner", "sibling"]);
 }
@@ -752,7 +752,7 @@ fn draw_closures_mutate_the_application_in_pre_order() {
 fn the_nodes_text_style_reaches_egui_widgets_in_its_ui() {
     let family = FontFamily::Monospace;
     let shapes = shapes(&mut (), 1.0, |b| {
-        b.div_id(
+        b.div_with_key(
             "styled",
             tw().role(TextSpec {
                 size: 31.0,
@@ -797,7 +797,7 @@ fn node_ui_ids(host: Host) -> (Id, Vec<(Option<Id>, Id)>) {
         layout
             .build(ui.ctx(), |b| {
                 expected.set(b.id_of("node"));
-                b.div_id("node", tw().w_px(10.0).h_px(10.0), |_| {})
+                b.div_with_key("node", tw().w_px(10.0).h_px(10.0), |_| {})
                     .draw(move |_: &mut (), ui| {
                         probe.borrow_mut().push((ui.node_id(), ui.scope_id()))
                     });
@@ -881,7 +881,7 @@ fn node_accessors_on_a_ui_nested_in_a_draw_closure_answer_without_panicking() {
             .with_base_text(base());
         layout
             .build(ui.ctx(), |b| {
-                b.div_id("node", tw().w_px(10.0).h_px(10.0), |_| {})
+                b.div_with_key("node", tw().w_px(10.0).h_px(10.0), |_| {})
                     .draw(move |_: &mut (), ui| {
                         let outer = ui.node_id();
                         ui.scope(|inner| {
@@ -954,13 +954,14 @@ fn egui_sees_the_backgrounds_eggshell_painted_as_the_stack_backdrop() {
     let under = Color32::from_rgb(200, 0, 0);
     let over = Color32::from_rgba_unmultiplied(0, 0, 255, 128);
     let seen = observed_backdrops(|b| {
-        b.div_id("bare", tw(), |_| {}).draw(probe("bare"));
-        b.div_id("plain", tw().bg(under), |b| {
-            b.div_id("nested", tw().bg(over), |_| {})
+        b.div_with_key("bare", tw(), |_| {}).draw(probe("bare"));
+        b.div_with_key("plain", tw().bg(under), |b| {
+            b.div_with_key("nested", tw().bg(over), |_| {})
                 .draw(probe("nested"));
         })
         .draw(probe("plain"));
-        b.div_id("sibling", tw(), |_| {}).draw(probe("sibling"));
+        b.div_with_key("sibling", tw(), |_| {})
+            .draw(probe("sibling"));
     });
     assert_ne!(under.blend(over), over, "precondition: B is translucent");
     assert_eq!(
@@ -978,7 +979,7 @@ fn egui_sees_the_backgrounds_eggshell_painted_as_the_stack_backdrop() {
 fn label_and_text(classes: eggshell_ui::Tw) -> (Rect, Rect) {
     let shapes = shapes(&mut (), 1.0, |b| {
         b.div(tw().flex().items_start(), |b| {
-            b.span("label", classes.clone(), "Velocity");
+            b.text_with_key("label", classes.clone(), "Velocity");
         });
     });
     let text = shapes
@@ -994,7 +995,7 @@ fn label_and_text(classes: eggshell_ui::Tw) -> (Rect, Rect) {
         .base_text(base())
         .layout(&(), |b, _| {
             b.div(tw().flex().items_start(), |b| {
-                b.span("label", classes, "Velocity");
+                b.text_with_key("label", classes, "Velocity");
             });
         });
     (placed.at("label").rect(), text)

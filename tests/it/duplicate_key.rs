@@ -33,9 +33,9 @@ fn assert_names_call(report: &Report, line: u32) {
 fn a_duplicate_div_id_names_the_second_call() {
     let mut line = 0;
     let report = report_of(|b| {
-        b.div_id("row", tw(), |_| {});
+        b.div_with_key("row", tw(), |_| {});
         line = line!() + 1;
-        b.div_id("row", tw(), |_| {});
+        b.div_with_key("row", tw(), |_| {});
     });
     assert_names_call(&report, line);
 }

@@ -8,9 +8,9 @@ use egui::vec2;
 /// The tops of `parts` laid out in one wrapping row `width` points wide.
 fn row(headless: &mut Headless, width: f32, parts: &'static [(f32, f32)]) -> Vec<f32> {
     let placed = headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-        b.div_id("row", tw().flex().flex_wrap().w_px(width), |b| {
+        b.div_with_key("row", tw().flex().flex_wrap().w_px(width), |b| {
             for (index, (numerator, denominator)) in parts.iter().enumerate() {
-                b.div_id(
+                b.div_with_key(
                     index,
                     tw().w_frac(*numerator, *denominator).h_px(10.0),
                     |_| {},

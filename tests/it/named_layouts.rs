@@ -36,7 +36,7 @@ fn area() -> Rect {
 fn top_id(layout: &mut LayoutState, ctx: &Context, key: &'static str) -> Id {
     layout
         .build(ctx, |b: &mut Builder<'_, '_, ()>| {
-            b.div_id(key, tw(), |_| {});
+            b.div_with_key(key, tw(), |_| {});
         })
         .layout(area())
         .at(key)

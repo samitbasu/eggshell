@@ -28,7 +28,7 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().gap(4.0).p(4.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(4.0).p(4.0), |s| {
         s.text_field("plain", "Pedro")
             .named("plain")
             .classes(tw().w_px(200.0))

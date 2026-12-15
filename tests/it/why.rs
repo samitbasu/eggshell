@@ -44,12 +44,12 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             look.sheet.as_app().rule(Chip, |t| t.w_px(80.0));
         },
         |b| {
-            b.div_id(
+            b.div_with_key(
                 "container",
                 tw().descendants(Match::slot("chip"), |t| t.w_px(60.0)),
                 |b| {
                     let classes = b.part(Chip, &[], tw().w_px(50.0));
-                    b.div_id("chip", classes, |_| {});
+                    b.div_with_key("chip", classes, |_| {});
                 },
             );
         },

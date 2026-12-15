@@ -211,12 +211,12 @@ fn example(s: &mut Scope<'_, '_, State>, _: &State, directive: &Directive<'_>) {
             s.div(tw().flex().flex_row().items_center().gap(3.0), |b| {
                 b.button("add", "Add one")
                     .on_click(|state: &mut State| state.count += 1);
-                b.span("count", tw(), "Counted");
+                b.text_with_key("count", tw(), "Counted");
             });
         }
         name => {
             let muted = common::tokens(s.ctx()).muted_foreground;
-            s.span(
+            s.text_with_key(
                 "missing",
                 tw().text(muted),
                 format!("No example named {name:?}"),
@@ -249,7 +249,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             |b| {
                 if !state.trail.is_empty() {
                     let back = landing.clone();
-                    b.spans(Part::Back, tw(), Span::new("Back").link("back"))
+                    b.spans_with_key(Part::Back, tw(), Span::new("Back").link("back"))
                         .on_link(move |state: &mut State, _| back.back(state));
                 }
                 b.markdown(Part::Doc, state.page.source())
@@ -257,7 +257,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     .directives(&directives, state)
                     .add();
                 let followed = state.followed.last().map_or("nothing yet", String::as_str);
-                b.span(
+                b.text_with_key(
                     Part::Followed,
                     tw().text(muted),
                     format!("Followed: {followed}; counted {}", state.count),

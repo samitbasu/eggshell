@@ -38,17 +38,17 @@ fn themed(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Themed<Arc<eggshell_ui::
 }
 
 fn controls(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().items_start().gap(2.0), |s| {
-        s.div_id("Padded", tw().p(4.0), |_| {});
-        s.div_id("Pointed", tw().p_px(4.0), |_| {});
-        s.div_id("Parent", tw().children(Match::any(), |t| t.p(4.0)), |s| {
-            s.div_id("Child", tw(), |_| {});
+    b.div_with_key("Page", tw().flex().flex_col().items_start().gap(2.0), |s| {
+        s.div_with_key("Padded", tw().p(4.0), |_| {});
+        s.div_with_key("Pointed", tw().p_px(4.0), |_| {});
+        s.div_with_key("Parent", tw().children(Match::any(), |t| t.p(4.0)), |s| {
+            s.div_with_key("Child", tw(), |_| {});
         });
-        s.div_id("Holder", tw().has(Match::any(), |b| b.p(4.0)), |s| {
-            s.div_id("Held", tw(), |_| {});
+        s.div_with_key("Holder", tw().has(Match::any(), |b| b.p(4.0)), |s| {
+            s.div_with_key("Held", tw(), |_| {});
         });
         s.scroll("Scroller", tw().h_px(40.0).p(4.0)).children(|s| {
-            s.div_id("Inside", tw().h_px(1.0), |_| {});
+            s.div_with_key("Inside", tw().h_px(1.0), |_| {});
         });
         s.button("save", "Save").on_click(|_| {});
         s.switch("air", "Airplane mode", false).on_change(|_, _| {});

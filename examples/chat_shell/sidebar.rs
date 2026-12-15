@@ -83,7 +83,7 @@ fn row(k: &Theme) -> Tw {
 /// </a>
 /// ```
 fn link(b: &mut B<'_, '_>, k: &Theme, link: Link) {
-    b.div_id(
+    b.div_with_key(
         Part::Link(link),
         row(k)
             .hover(|p| p.bg(k[Tok::Hover]).text(k[Tok::Ink]))
@@ -128,7 +128,7 @@ fn recent(b: &mut B<'_, '_>, k: &Theme, session: &Session, selected: bool) {
         look.hover(|p| p.bg(k[Tok::Hover]).text(k[Tok::Ink]))
             .transition(FAST)
     };
-    b.div_id(key, look, |b| {
+    b.div_with_key(key, look, |b| {
         b.text(tw().grow().truncate(), session.title);
         if let Some(status) = session.status {
             b.rule(
@@ -155,7 +155,7 @@ fn recent(b: &mut B<'_, '_>, k: &Theme, session: &Session, selected: bool) {
 /// </div>
 /// ```
 fn account(b: &mut B<'_, '_>, k: &Theme) {
-    b.div_id(
+    b.div_with_key(
         Part::Account,
         tw().flex()
             .flex_col()

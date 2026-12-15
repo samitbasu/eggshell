@@ -39,7 +39,7 @@ impl Default for Levels {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, Levels>, levels: &'f Levels) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex()
             .flex_col()
@@ -54,14 +54,14 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Levels>, levels: &'f Levels) {
                 .readout(|v| format!("{v:.0}%"))
                 .editable(|text| text.trim().trim_end_matches('%').parse().ok())
                 .on_change(|app: &mut Levels, v| app.volume = v);
-            s.div_id("sm", tw().control_size(size::SM), |s| {
+            s.div_with_key("sm", tw().control_size(size::SM), |s| {
                 s.slider("brightness", levels.brightness, 0.0..=100.0)
                     .label("Brightness")
                     .readout(|v| format!("{v:.0}"))
                     .editable(|text| text.trim().parse().ok())
                     .on_change(|app: &mut Levels, v| app.brightness = v);
             });
-            s.div_id("xs", tw().control_size(size::XS), |s| {
+            s.div_with_key("xs", tw().control_size(size::XS), |s| {
                 s.slider("bass", levels.bass, 0.0..=100.0)
                     .label("Bass")
                     .readout(|v| format!("{v:.0}"))

@@ -207,15 +207,15 @@
 //!
 //! fn striped(b: &mut Builder<'_, '_, ()>, _: &()) {
 //!     let columns = [Track::auto(), Track::fr(1.0)];
-//!     b.div_id("table", tw().grid().grid_cols_tracks(&columns).gap_x(4.0).w_px(240.0), |b| {
+//!     b.div_with_key("table", tw().grid().grid_cols_tracks(&columns).gap_x(4.0).w_px(240.0), |b| {
 //!         for (index, (key, value)) in ROWS.into_iter().enumerate() {
 //!             let row = index as i16 + 1;
 //!             if index % 2 == 1 {
 //!                 let stripe = tw().col_span_full().row_start(row).rounded_md();
-//!                 b.div_id(("stripe", index), stripe.bg(Color32::from_gray(240)), |_| {});
+//!                 b.div_with_key(("stripe", index), stripe.bg(Color32::from_gray(240)), |_| {});
 //!             }
-//!             b.span(("key", index), tw().col_start(1).row_start(row), key);
-//!             b.span(("value", index), tw().col_start(2).row_start(row), value);
+//!             b.text_with_key(("key", index), tw().col_start(1).row_start(row), key);
+//!             b.text_with_key(("value", index), tw().col_start(2).row_start(row), value);
 //!         }
 //!     });
 //! }

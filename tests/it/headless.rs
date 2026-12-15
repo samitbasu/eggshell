@@ -53,10 +53,10 @@ fn headless() -> Headless {
 /// ```
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.scope(Region::Viewport, |b| {
-        b.div_id(Part::Panel, tw().flex().flex_col().gap(8.0).p(16.0), |b| {
+        b.div_with_key(Part::Panel, tw().flex().flex_col().gap(8.0).p(16.0), |b| {
             for pick in [Pick::Mono, Pick::Serif] {
-                b.div_id(pick, tw().w_px(200.0).p(8.0), |b| {
-                    b.span("name", tw(), format!("{pick:?}"));
+                b.div_with_key(pick, tw().w_px(200.0).p(8.0), |b| {
+                    b.text_with_key("name", tw(), format!("{pick:?}"));
                     b.text(tw(), "tail");
                 });
             }
@@ -108,9 +108,9 @@ fn at_hashes_keys_as_the_builder_does() {
     let ids = std::cell::RefCell::new(Vec::new());
     let placed = headless().layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
         b.scope(Region::Viewport, |b| {
-            b.div_id(Part::Card, tw().w_px(50.0), |b| {
+            b.div_with_key(Part::Card, tw().w_px(50.0), |b| {
                 ids.borrow_mut().push(b.id_of("sample"));
-                b.span("sample", tw(), "Aa");
+                b.text_with_key("sample", tw(), "Aa");
             });
             ids.borrow_mut().push(b.id_of(Part::Card));
         });
@@ -131,9 +131,9 @@ fn at_hashes_keys_as_the_builder_does() {
 )]
 fn at_on_a_missing_node_names_the_path_and_the_siblings() {
     let placed = headless().layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-        b.div_id(Part::Panel, tw(), |b| {
-            b.div_id(Pick::Mono, tw(), |_| {});
-            b.div_id(Pick::Serif, tw(), |_| {});
+        b.div_with_key(Part::Panel, tw(), |b| {
+            b.div_with_key(Pick::Mono, tw(), |_| {});
+            b.div_with_key(Pick::Serif, tw(), |_| {});
         });
     });
     placed.at(Part::Panel).at(Part::Card);
@@ -194,9 +194,9 @@ fn identical_layouts_have_no_changes() {
 fn card_of(width: f32) -> Placed<()> {
     headless().layout(&(), move |b: &mut Builder<'_, '_, ()>, _: &()| {
         b.div(tw().flex().flex_col(), |b| {
-            b.div_id("a", tw().w_px(100.0).h_px(10.0), |_| {});
-            b.div_id("b", tw().w_px(width).h_px(10.0), |_| {});
-            b.div_id("c", tw().w_px(100.0).h_px(10.0), |_| {});
+            b.div_with_key("a", tw().w_px(100.0).h_px(10.0), |_| {});
+            b.div_with_key("b", tw().w_px(width).h_px(10.0), |_| {});
+            b.div_with_key("c", tw().w_px(100.0).h_px(10.0), |_| {});
         });
     })
 }
@@ -215,8 +215,8 @@ fn diff_reports_the_changed_node_and_nothing_else_unrelated() {
 fn diff_reports_the_siblings_a_change_pushes() {
     let make = |height: f32| {
         headless().layout(&(), move |b: &mut Builder<'_, '_, ()>, _: &()| {
-            b.div_id("a", tw().h_px(height).w_px(10.0), |_| {});
-            b.div_id("b", tw().h_px(10.0).w_px(10.0), |_| {});
+            b.div_with_key("a", tw().h_px(height).w_px(10.0), |_| {});
+            b.div_with_key("b", tw().h_px(10.0).w_px(10.0), |_| {});
         })
     };
     let changes = make(10.0).diff(&make(30.0));
@@ -228,10 +228,10 @@ fn diff_reports_the_siblings_a_change_pushes() {
 fn moved_is_a_shift_not_a_resize_or_an_arrival() {
     let make = |height: f32, extra: bool| {
         headless().layout(&(), move |b: &mut Builder<'_, '_, ()>, _: &()| {
-            b.div_id("a", tw().h_px(height).w_px(10.0), |_| {});
-            b.div_id("b", tw().h_px(10.0).w_px(10.0), |_| {});
+            b.div_with_key("a", tw().h_px(height).w_px(10.0), |_| {});
+            b.div_with_key("b", tw().h_px(10.0).w_px(10.0), |_| {});
             if extra {
-                b.div_id("extra", tw().w_px(10.0).h_px(10.0), |_| {});
+                b.div_with_key("extra", tw().w_px(10.0).h_px(10.0), |_| {});
             }
         })
     };
@@ -254,9 +254,9 @@ fn moved_is_a_shift_not_a_resize_or_an_arrival() {
 fn diff_reports_a_node_present_in_one_layout() {
     let with = |extra: bool| {
         headless().layout(&(), move |b: &mut Builder<'_, '_, ()>, _: &()| {
-            b.div_id("a", tw().w_px(10.0).h_px(10.0), |_| {});
+            b.div_with_key("a", tw().w_px(10.0).h_px(10.0), |_| {});
             if extra {
-                b.div_id("extra", tw().w_px(10.0).h_px(10.0), |_| {});
+                b.div_with_key("extra", tw().w_px(10.0).h_px(10.0), |_| {});
             }
         })
     };
@@ -288,7 +288,7 @@ fn themed_width(theme: Theme) -> f32 {
                 b.ctx().data(|data| data.get_temp::<()>(prepared)).is_some(),
                 "prepare ran before the build"
             );
-            b.div_id("t", tw().w_px(width), |_| {});
+            b.div_with_key("t", tw().w_px(width), |_| {});
         })
         .at("t")
         .rect()
@@ -317,14 +317,14 @@ enum Item {
 /// ```
 fn toggle_card(chosen: bool) -> Placed<()> {
     headless().layout(&(), move |b: &mut Builder<'_, '_, ()>, _: &()| {
-        b.div_id(
+        b.div_with_key(
             Item::Lettering(Pick::Mono),
             tw().flex().items_center().gap(2.0).p(2.0).w_px(140.0),
             |b| {
-                b.span("sample", tw().w_px(34.0).flex_none(), "Aa");
-                b.span("name", tw(), "Monospace");
+                b.text_with_key("sample", tw().w_px(34.0).flex_none(), "Aa");
+                b.text_with_key("name", tw(), "Monospace");
                 if chosen {
-                    b.span("check", tw().w_px(16.0), "ok");
+                    b.text_with_key("check", tw().w_px(16.0), "ok");
                 }
             },
         );
@@ -400,7 +400,7 @@ fn a_view_may_lend_the_app_to_its_nodes_for_the_frame() {
 /// ```
 fn wrapping_card(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.scope(Region::Viewport, |b| {
-        b.div_id(
+        b.div_with_key(
             Part::Card,
             tw().flex()
                 .flex_col()
@@ -409,8 +409,8 @@ fn wrapping_card(b: &mut Builder<'_, '_, ()>, _: &()) {
                 .p(12.0)
                 .w_px(260.0),
             |b| {
-                b.span("title", tw().font_weight(Weight::SemiBold), CARD_TITLE);
-                b.span("body", tw(), CARD_BODY);
+                b.text_with_key("title", tw().font_weight(Weight::SemiBold), CARD_TITLE);
+                b.text_with_key("body", tw(), CARD_BODY);
             },
         );
     });

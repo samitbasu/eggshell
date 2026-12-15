@@ -41,7 +41,7 @@ mod layout {
     }
 
     fn trigger(b: &mut Builder<'_, '_, ()>, at: Pos2, size: Vec2) {
-        b.div_id(
+        b.div_with_key(
             "trigger",
             tw().absolute()
                 .left_px(at.x)
@@ -53,7 +53,7 @@ mod layout {
     }
 
     fn panel(s: &mut Scope<'_, '_, ()>, size: Vec2) {
-        s.div_id("panel", tw().w_px(size.x).h_px(size.y), |_| {});
+        s.div_with_key("panel", tw().w_px(size.x).h_px(size.y), |_| {});
     }
 
     fn below(placed: &Placed<()>, key: &'static str) -> (Rect, Side, Anchored) {
@@ -151,7 +151,7 @@ mod layout {
             .axis(Axis::Y)
             .children(|s| {
                 for row in 0..30_u32 {
-                    s.span(row, tw().h_px(20.0), format!("row {row}"));
+                    s.text_with_key(row, tw().h_px(20.0), format!("row {row}"));
                 }
             });
     }
@@ -200,10 +200,10 @@ mod layout {
     /// A pane that clips its content, with a trigger `at` points down it.
     fn pane_with_trigger(b: &mut Builder<'_, '_, ()>, at: f32) -> Id {
         let mut trigger = None;
-        b.div_id("pane", tw().w_px(100.0).h_px(50.0).overflow_hidden(), |s| {
+        b.div_with_key("pane", tw().w_px(100.0).h_px(50.0).overflow_hidden(), |s| {
             s.div(tw().h_px(at), |_| {});
             trigger = Some(s.id_of("trigger"));
-            s.div_id("trigger", tw().w_px(50.0).h_px(20.0), |_| {});
+            s.div_with_key("trigger", tw().w_px(50.0).h_px(20.0), |_| {});
         });
         trigger.expect("the pane's body ran")
     }
@@ -256,7 +256,7 @@ mod layout {
                 b.overlay(key)
                     .anchor(Anchor::Point(pos2(20.0, 20.0)))
                     .children(|s| {
-                        s.div_id("item", tw().w_px(100.0).h_px(30.0), |_| {});
+                        s.div_with_key("item", tw().w_px(100.0).h_px(30.0), |_| {});
                         if key == "second" {
                             let item = s.id_of("item");
                             s.overlay("sub")
@@ -556,9 +556,9 @@ mod stacking {
             .children(|s| {
                 let classes = tw().w_px(120.0).h_px(80.0);
                 if app.bare {
-                    s.div_id("box", classes, |_| {});
+                    s.div_with_key("box", classes, |_| {});
                 } else {
-                    s.div_id("box", classes.bg(Color32::LIGHT_BLUE).sense_click(), |_| {})
+                    s.div_with_key("box", classes.bg(Color32::LIGHT_BLUE).sense_click(), |_| {})
                         .on_click(move |app: &mut App| app.clicked.push(format!("{pane:?}")));
                 }
                 if app.nested && pane == Pane::A {
@@ -568,7 +568,7 @@ mod stacking {
     }
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id("page", tw().w_full().h_full().sense_click(), |_| {})
+        b.div_with_key("page", tw().w_full().h_full().sense_click(), |_| {})
             .on_click(|app: &mut App| app.clicked.push("page".to_owned()));
         for &which in &app.open {
             pane(b, app, which);
@@ -703,19 +703,19 @@ mod stacking {
     #[test]
     fn a_detached_overlay_is_not_drawn_and_takes_no_input() {
         fn detached(b: &mut Builder<'_, '_, App>, app: &App) {
-            b.div_id("page", tw().w_full().h_full().sense_click(), |_| {})
+            b.div_with_key("page", tw().w_full().h_full().sense_click(), |_| {})
                 .on_click(|app: &mut App| app.clicked.push("page".to_owned()));
             let mut trigger = None;
-            b.div_id("pane", tw().w_px(40.0).h_px(20.0).overflow_hidden(), |s| {
+            b.div_with_key("pane", tw().w_px(40.0).h_px(20.0).overflow_hidden(), |s| {
                 s.div(tw().h_px(60.0), |_| {});
                 trigger = Some(s.id_of("trigger"));
-                s.div_id("trigger", tw().w_px(10.0).h_px(10.0), |_| {});
+                s.div_with_key("trigger", tw().w_px(10.0).h_px(10.0), |_| {});
             });
             if !app.open.is_empty() {
                 b.overlay("pop")
                     .anchor(Anchor::Node(trigger.expect("the pane's body ran")))
                     .children(|s| {
-                        s.div_id(
+                        s.div_with_key(
                             "box",
                             tw().w_px(120.0).h_px(80.0).bg(Color32::RED).sense_click(),
                             |_| {},
@@ -1019,7 +1019,7 @@ mod pointer {
     /// </div>
     /// ```
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id("canvas", tw().w_full().h_full().sense_click_drag(), |_| {})
+        b.div_with_key("canvas", tw().w_full().h_full().sense_click_drag(), |_| {})
             .on_response(|app: &mut App, response| {
                 app.hovered = response.hovered();
                 app.dragged |= response.dragged();
@@ -1037,8 +1037,8 @@ mod pointer {
             Panel::Unpainted => classes,
             Panel::PassThrough => classes.bg(Color32::LIGHT_GRAY).pointer_events_none(),
         };
-        b.div_id("panel", classes, |s| {
-            s.div_id(
+        b.div_with_key("panel", classes, |s| {
+            s.div_with_key(
                 "button",
                 tw().w_px(40.0).h_px(40.0).sense_click_drag(),
                 |_| {},
@@ -1122,7 +1122,7 @@ mod pointer {
     #[test]
     fn a_painted_descendant_of_a_sensing_node_leaves_it_the_click() {
         fn cards(b: &mut Builder<'_, '_, App>, _: &App) {
-            b.div_id("card", tw().w_px(100.0).h_px(100.0).sense_click(), |s| {
+            b.div_with_key("card", tw().w_px(100.0).h_px(100.0).sense_click(), |s| {
                 s.div(tw().w_px(50.0).h_px(50.0).bg(Color32::GOLD), |_| {});
             })
             .on_click(|app: &mut App| app.card_clicks += 1);
@@ -1147,7 +1147,7 @@ mod pointer_anchor {
                 .anchor(Anchor::Pointer)
                 .placement(Placement::menu())
                 .children(|s| {
-                    s.div_id("box", tw().w_px(60.0).h_px(40.0), |_| {});
+                    s.div_with_key("box", tw().w_px(60.0).h_px(40.0), |_| {});
                 });
         }
     }
@@ -1388,7 +1388,7 @@ mod boundary {
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         if app.canvas {
-            b.div_id(
+            b.div_with_key(
                 "canvas",
                 tw().absolute()
                     .sense_click()
@@ -1419,7 +1419,7 @@ mod boundary {
                 app.anchor = None;
             })
             .children(|s| {
-                s.div_id("panel", tw().w_px(PANEL.x).h_px(PANEL.y), |_| {});
+                s.div_with_key("panel", tw().w_px(PANEL.x).h_px(PANEL.y), |_| {});
             });
     }
 
@@ -1498,10 +1498,10 @@ fn an_overlay_of_a_layout_in_a_strip_of_the_window_opens_past_the_strip() {
             let strip = Rect::from_min_size(ui.max_rect().min, vec2(400.0, STRIP));
             let placed = layout
                 .build(ui.ctx(), |b| {
-                    b.div_id("trigger", tw().w_px(80.0).h_px(30.0), |_| {});
+                    b.div_with_key("trigger", tw().w_px(80.0).h_px(30.0), |_| {});
                     let anchor = b.id_of("trigger");
                     b.overlay("pop").anchor(Anchor::Node(anchor)).children(|s| {
-                        s.div_id("panel", tw().w_px(120.0).h_px(100.0), |_| {});
+                        s.div_with_key("panel", tw().w_px(120.0).h_px(100.0), |_| {});
                     });
                 })
                 .layout(strip);

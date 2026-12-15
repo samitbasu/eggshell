@@ -312,9 +312,9 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let label = name.clone();
         let value_slot = b.slot_of(trigger.with("select-value"), "select-value".to_owned());
         let value_id = value_slot.id;
-        b.div_id_with(&slot, classes, |b| {
+        b.div_in(&slot, classes, |b| {
             b.text_in(&value_slot, value_classes, shown);
-            b.glyph(icon, Chevron::Down.icon());
+            b.icon(icon, Chevron::Down.icon());
         })
         .open_focus(autofocus.open_focus())
         .draw(move |app, ui| {
@@ -450,7 +450,7 @@ impl<T: Copy + 'static> List<T> {
             (Node::Box, Node::Rows),
             (content, bars),
             |s, scroller| {
-                s.div_id(Node::Group, group, |s| {
+                s.div_with_key(Node::Group, group, |s| {
                     row.set(self.rows(s, choose, (fit, scroller)));
                 });
             },
@@ -510,7 +510,7 @@ impl<T: Copy + 'static> List<T> {
         let own = tw().absolute().inset_x(0.0).sense_hover().merge(edge);
         let classes = s.part(part, &[], own);
         let slot = s.slot_of(self.end_id(end), part.slot().to_owned());
-        s.div_id_with(&slot, classes, |s| s.glyph(tw(), chevron.icon()))
+        s.div_in(&slot, classes, |s| s.icon(tw(), chevron.icon()))
             .draw(move |_, ui| {
                 let response = ui.node_response();
                 let since = response.id.with("auto-scroll");
@@ -586,14 +586,14 @@ impl<T: Copy + 'static> List<T> {
             let text = (Some(index) == self.aligned)
                 .then(|| s.slot_of(self.text_id(), "select-item-text".to_owned()));
             let row = s
-                .div_id(Node::Option(index), item, |s| {
+                .div_with_key(Node::Option(index), item, |s| {
                     match &text {
                         Some(text) => s.text_in(text, tw(), label.clone()),
                         None => s.text(tw(), label.clone()),
                     }
                     s.div(indicator, |s| {
                         if marked {
-                            s.glyph(mark, check());
+                            s.icon(mark, check());
                         }
                     });
                 })

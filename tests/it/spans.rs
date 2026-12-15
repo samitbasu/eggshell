@@ -72,14 +72,14 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         Select::None => tw().select_none(),
     };
     b.div(tw().flex().flex_col().gap(4.0).p(4.0), |b| {
-        b.spans("para", select, sample())
+        b.spans_with_key("para", select, sample())
             .on_link(|app: &mut App, href: &str| app.followed.push(href.to_owned()));
         b.div(tw().flex().flex_row().gap(4.0), |b| {
             b.div(tw().w_px(120.0), |b| {
-                b.spans("spans", tw(), vec![Span::new(LONG)]);
+                b.spans_with_key("spans", tw(), vec![Span::new(LONG)]);
             });
             b.div(tw().w_px(120.0), |b| {
-                b.span("plain", tw(), LONG);
+                b.text_with_key("plain", tw(), LONG);
             });
         });
     });
@@ -513,7 +513,7 @@ fn hovering_a_link_draws_its_underline_in_the_text_colour() {
                 |look| look.rich.link_underline = Some(FAINT),
                 |b| {
                     b.div(tw().p(4.0), |b| {
-                        b.spans("para", tw(), sample());
+                        b.spans_with_key("para", tw(), sample());
                     });
                 },
             );
@@ -569,7 +569,7 @@ fn skip_ink_driver() -> Driver<App> {
         App::default(),
         |b: &mut Builder<'_, '_, App>, _: &App| {
             b.div(tw().p(4.0), |b| {
-                b.spans(
+                b.spans_with_key(
                     "para",
                     tw(),
                     vec![
@@ -622,4 +622,32 @@ fn an_underline_under_letters_without_descenders_is_unbroken() {
         pieces[0].min - link.min.x < 1.0 && link.max.x - pieces[0].max < 1.0,
         "{link:?} {pieces:?}"
     );
+}
+
+#[test]
+fn plain_spans_without_links_report_nothing() {
+    let mut headless = eggshell_ui::testing::Headless::new(vec2(400.0, 100.0));
+    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
+        b.spans(
+            tw(),
+            vec![Span::new("It is "), Span::new(BOLD).weight(Weight::Bold)],
+        );
+    });
+    eggshell_ui::testing::assert_no_reports(headless.ctx());
+}
+
+#[test]
+fn a_link_in_plain_spans_is_reported_as_unkeyed() {
+    let mut headless = eggshell_ui::testing::Headless::new(vec2(400.0, 100.0));
+    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
+        b.spans(tw(), vec![Span::new("Read "), Span::new(LINK).link(HREF)]);
+    });
+    let report =
+        eggshell_ui::testing::assert_reported(headless.ctx(), eggshell_ui::Problem::UnkeyedLink);
+    assert!(
+        report.message.contains("spans_with_key"),
+        "{}",
+        report.message
+    );
+    assert!(report.message.contains(HREF), "{}", report.message);
 }

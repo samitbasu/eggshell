@@ -87,9 +87,9 @@ fn row(b: &mut B<'_, '_, State>, key: ItemKey, title: &str, state: &State, lifte
         Image::Chip => row.drag_lifted(|p| p.opacity(Opacity::new(0.35))),
         Image::Live => row,
     };
-    b.div_id(key, slot, |b| {
+    b.div_with_key(key, slot, |b| {
         let source = b
-            .div_id("row", row, |b| b.text(tw().grow().truncate(), title))
+            .div_with_key("row", row, |b| b.text(tw().grow().truncate(), title))
             .drag_source(key)
             .on_response(move |app, response| move_with_keys(app, response, key));
         if state.image == Image::Chip {
@@ -122,7 +122,7 @@ fn move_with_keys(app: &mut State, response: &Response, key: ItemKey) {
 pub fn view(b: &mut B<'_, '_, State>, state: &State) {
     let carried = b.dragging::<ItemKey>();
     b.on_drag_end::<ItemKey>(|app, key, end| app.status = format!("{key:?}: {end:?}"));
-    b.div_id(
+    b.div_with_key(
         "list",
         tw().flex()
             .flex_col()

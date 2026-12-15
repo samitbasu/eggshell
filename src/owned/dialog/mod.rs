@@ -302,10 +302,10 @@ fn surface<'c, 'f, A: 'static, M>(
             classes, tooltip, ..
         } = dialog.opts.clone().resolve(s, trigger);
         let classes = shape.part(s, Slot::Content, tw().relative().merge(classes));
-        s.div_id(Node::Box, classes, |s| {
+        s.div_with_key(Node::Box, classes, |s| {
             header(s, shape, &dialog);
             if let Some(body) = parts.body {
-                s.div_id(Node::Body, shape.body_classes(), body);
+                s.div_with_key(Node::Body, shape.body_classes(), body);
             }
             if let Some(footer) = parts.footer {
                 buttons(s, shape, footer);
@@ -444,7 +444,7 @@ fn header<A>(s: &mut Scope<'_, '_, A>, shape: Shape, dialog: &Dialog) {
     let classes = shape.part(s, Slot::Header, tw());
     let title = shape.part(s, Slot::Title, tw());
     let description = shape.part(s, Slot::Description, tw());
-    s.div_id(Node::Header, classes, |s| {
+    s.div_with_key(Node::Header, classes, |s| {
         s.keyed_text(Node::Title, title, dialog.title.as_str());
         if let Some(text) = &dialog.description {
             s.text(description, text.as_str());
@@ -459,7 +459,7 @@ fn buttons<'f, A: 'static>(s: &mut Scope<'_, 'f, A>, shape: Shape, footer: Foote
         default,
     } = footer;
     let classes = shape.part(s, Slot::Footer, tw());
-    s.div_id(Node::Footer, classes, |s| {
+    s.div_with_key(Node::Footer, classes, |s| {
         if let Some(Button { face, then }) = leading {
             let push = match shape {
                 Shape::Centered(_) => tw().mr_auto(),
@@ -500,7 +500,7 @@ impl<'f, A, M> PopoverExt<'f, A> for OverlayChain<'_, 'f, A, Floating, M> {
     fn popover(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
         self.children(|s| {
             let classes = s.part(PopoverPart::Content, &[], tw().flex().flex_col());
-            s.div_id(Node::Box, classes, body);
+            s.div_with_key(Node::Box, classes, body);
         });
     }
 }

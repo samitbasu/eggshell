@@ -58,7 +58,7 @@ fn name(path: &str) -> &str {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().w_px(state.width).p(4.0),
         |b| {

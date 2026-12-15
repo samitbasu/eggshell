@@ -573,17 +573,17 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             Lead::Check(mark) | Lead::Dot(mark) => Some(*mark),
         };
         self.b
-            .div_id_with(&slot, classes, |b| {
+            .div_in(&slot, classes, |b| {
                 match lead {
                     Lead::Nothing | Lead::Inset => {}
                     Lead::Icon(icon) => {
-                        b.icon("icon", tw(), icon);
+                        b.icon_with_key("icon", tw(), icon);
                     }
                     Lead::Check(mark) | Lead::Dot(mark) => {
                         let classes = anatomy.part(b, Part::ItemIndicator, &[], tw());
                         b.div(classes, |b| {
                             if mark == Mark::On {
-                                b.glyph(tw(), check());
+                                b.icon(tw(), check());
                             }
                         });
                     }
@@ -596,7 +596,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
                         b.text(classes, keys);
                     }
                     Trail::Chevron => {
-                        b.glyph(tw().ml_auto(), Chevron::Right.icon());
+                        b.icon(tw().ml_auto(), Chevron::Right.icon());
                     }
                 }
             })
@@ -1154,7 +1154,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
                     children(s);
                 }
                 if trail == TriggerTrail::Chevron {
-                    s.glyph(
+                    s.icon(
                         tw().size_px(chevron).shrink_0().opacity(opacity),
                         Chevron::Down.icon(),
                     );

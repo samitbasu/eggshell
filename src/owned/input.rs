@@ -169,7 +169,7 @@ pub(crate) fn addon<'f, A: 'static, K: crate::Key>(
 ) {
     use crate::NodeUi as _;
     let classes = classes.sense_click().focusable_none();
-    b.div_id(key, classes, body).draw(move |_, ui| {
+    b.div_with_key(key, classes, body).draw(move |_, ui| {
         let response = ui.node_response();
         if response.hovered() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Text);

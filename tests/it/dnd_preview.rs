@@ -26,7 +26,7 @@ struct App {
 
 fn view(b: &mut eggshell_ui::Builder<'_, '_, App>, app: &App) {
     let carried = b.dragging::<Item>();
-    b.div_id(
+    b.div_with_key(
         "grid",
         tw().flex()
             .flex_row()
@@ -44,7 +44,7 @@ fn view(b: &mut eggshell_ui::Builder<'_, '_, App>, app: &App) {
             }
             for key in order {
                 let built = app.built.clone();
-                b.div_id(
+                b.div_with_key(
                     Item(key),
                     tw().w_px(100.0).h_px(60.0).bg(Color32::from_gray(90)),
                     |_| {},

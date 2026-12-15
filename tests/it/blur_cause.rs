@@ -41,7 +41,7 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field("name", app.draft.clone())
             .named("Name")
             .classes(tw().w_px(160.0))
@@ -64,7 +64,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .named("Count")
             .when_blurred(|app: &mut App, cause| app.count_causes.push(cause))
             .on_change(|app: &mut App, count| app.count = count);
-        s.div_id("levels", tw().w_px(240.0), |s| {
+        s.div_with_key("levels", tw().w_px(240.0), |s| {
             s.slider("level", app.level, 0.0..=100.0)
                 .label("Level")
                 .readout(|level| format!("{level:.0}"))
@@ -74,7 +74,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     app.levels.push(level);
                 });
         });
-        s.div_id("canvas", tw().w_px(160.0).h_px(60.0), |_| {})
+        s.div_with_key("canvas", tw().w_px(160.0).h_px(60.0), |_| {})
             .draw(|app: &mut App, ui| {
                 if ui.input(|input| input.key_pressed(Key::Escape)) {
                     app.escapes += 1;

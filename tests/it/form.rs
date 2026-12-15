@@ -37,7 +37,7 @@ fn base() -> TextStyle {
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(6.0).p(4.0).w_px(360.0),
         |b| {
@@ -225,11 +225,11 @@ fn the_example_passes_kittests_accessibility_check() {
 #[test]
 fn a_choice_field_fills_its_line_in_a_form_and_in_a_row() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id(
+        b.div_with_key(
             "Page",
             tw().flex().flex_col().gap(6.0).p(4.0).w_px(360.0),
             |b| {
-                b.div_id(
+                b.div_with_key(
                     "Row",
                     tw().flex().flex_wrap().items_center().gap(2.0),
                     |b| {
@@ -308,7 +308,7 @@ fn a_sections_frame_is_shadcns_small_card() {
 #[test]
 fn a_section_at_the_default_size_is_spaced_as_the_default_card() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+        b.div_with_key("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
             b.form_section("audio").size(Size::DEFAULT).children(|b| {
                 b.labeled_text("Gain", "0 dB");
                 b.labeled_text("Sample rate", "48 kHz");
@@ -430,7 +430,7 @@ mod tighter {
     use eggshell_ui::testing::Target;
 
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+        b.div_with_key("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
             b.form_section("audio").divided().children(|b| {
                 b.labeled_text("Gain", "0 dB");
                 b.labeled_text("Sample rate", "48 kHz");

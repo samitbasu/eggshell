@@ -47,7 +47,7 @@ fn harness(app: App, view: support::View<App>) -> H {
 /// </button>
 /// ```
 fn badge(b: &mut Builder<'_, '_, App>, _: &App) {
-    b.div_id(
+    b.div_with_key(
         "button",
         tw().w_px(120.0)
             .h_px(60.0)
@@ -55,7 +55,7 @@ fn badge(b: &mut Builder<'_, '_, App>, _: &App) {
             .bg(Color32::GRAY)
             .sense_click(),
         |b| {
-            b.div_id("badge", tw().w_px(30.0).h_px(20.0).bg(Color32::RED), |_| {});
+            b.div_with_key("badge", tw().w_px(30.0).h_px(20.0).bg(Color32::RED), |_| {});
         },
     )
     .on_click(|app: &mut App| app.clicks += 1);
@@ -89,7 +89,7 @@ fn label_over_plot(b: &mut Builder<'_, '_, App>, app: &App) {
         if app.pass_through {
             label = label.pointer_events_none();
         }
-        b.div_id("label", label, |_| {});
+        b.div_with_key("label", label, |_| {});
     });
 }
 
@@ -128,7 +128,7 @@ fn a_label_that_lets_the_pointer_through_leaves_the_plot_its_click() {
 /// </div>
 /// ```
 fn canvas(b: &mut Builder<'_, '_, App>, _: &App) {
-    b.div_id(
+    b.div_with_key(
         "canvas",
         tw().w_px(200.0)
             .h_px(100.0)
@@ -137,7 +137,7 @@ fn canvas(b: &mut Builder<'_, '_, App>, _: &App) {
             .gap(8.0)
             .sense_click(),
         |b| {
-            b.span("a", tw().w_px(60.0).h_px(40.0).bg(Color32::RED), "a");
+            b.text_with_key("a", tw().w_px(60.0).h_px(40.0).bg(Color32::RED), "a");
         },
     )
     .draw_widgets(|app: &mut App, ui| {
@@ -175,7 +175,7 @@ fn rows(b: &mut Builder<'_, '_, App>, app: &App) {
                         row = row.sense_click();
                     }
                     let node = s
-                        .div_id(i, row, |_| {})
+                        .div_with_key(i, row, |_| {})
                         .on_click(move |app: &mut App| app.row_clicks.push(i));
                     if drags {
                         node.drag_source(i);
@@ -242,7 +242,7 @@ fn a_drag_on_a_dnd_source_in_a_scroll_area_is_the_sources() {
 /// <div id="card" class="w-[200px] p-2 bg-gray" onclick="..."><input id="name"></div>
 /// ```
 fn card(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         "card",
         tw().w_px(200.0).p(8.0).bg(Color32::DARK_GRAY).sense_click(),
         |b| {
@@ -274,7 +274,7 @@ fn clicking_a_field_in_a_card_focuses_it_and_does_not_click_the_card() {
 fn onto_custom(b: &mut Builder<'_, '_, App>, _: &App) {
     b.on_drag_end::<u32>(|app: &mut App, _, _| app.ended += 1);
     b.div(tw().flex().gap(16.0), |b| {
-        b.div_id(
+        b.div_with_key(
             "source",
             tw().w_px(40.0).h_px(40.0).bg(Color32::RED),
             |_| {},
@@ -308,14 +308,14 @@ fn a_custom_node_sees_the_payload_of_an_eggshell_drag_over_it() {
 /// </div>
 /// ```
 fn hover_parent(b: &mut Builder<'_, '_, App>, _: &App) {
-    b.div_id(
+    b.div_with_key(
         "parent",
         tw().w_px(100.0)
             .p(16.0)
             .bg(Color32::GRAY)
             .hover(|p| p.bg(Color32::RED)),
         |b| {
-            b.div_id(
+            b.div_with_key(
                 "child",
                 tw().w_px(40.0).h_px(40.0).bg(Color32::BLUE),
                 |_| {},
@@ -344,7 +344,7 @@ fn maybe_painted(b: &mut Builder<'_, '_, App>, app: &App) {
         if app.pass_through {
             face = face.bg(Color32::GRAY);
         }
-        b.div_id("box", face, |_| {});
+        b.div_with_key("box", face, |_| {});
         b.button("tab", "Tab").on_click(|_: &mut App| {});
     });
 }
@@ -391,9 +391,9 @@ fn panel_in_scroll(b: &mut Builder<'_, '_, App>, app: &App) {
     b.scroll("list", tw().w_px(200.0).h_px(100.0))
         .children(|s| {
             s.div(tw().flex().flex_col(), |s| {
-                s.div_id("under", under, |_| {})
+                s.div_with_key("under", under, |_| {})
                     .on_response(|app: &mut App, response| app.sees_payload |= response.dragged());
-                s.div_id(
+                s.div_with_key(
                     "panel",
                     tw().absolute().w_px(60.0).h_px(60.0).bg(Color32::GRAY),
                     |_| {},
@@ -440,14 +440,14 @@ fn with_a_touch_screen_a_drag_on_painted_content_scrolls_the_area() {
 fn focusable_card(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().flex().flex_col().gap(8.0), |b| {
         b.button("other", "Other").on_click(|_: &mut App| {});
-        b.div_id(
+        b.div_with_key(
             "card",
             tw().w_px(100.0)
                 .p(16.0)
                 .bg(Color32::DARK_GRAY)
                 .sense_click(),
             |b| {
-                b.div_id("badge", tw().w_px(40.0).h_px(40.0).bg(Color32::RED), |_| {});
+                b.div_with_key("badge", tw().w_px(40.0).h_px(40.0).bg(Color32::RED), |_| {});
             },
         )
         .on_click(|app: &mut App| app.clicks += 1);
@@ -503,7 +503,7 @@ fn anonymous_badge(b: &mut Builder<'_, '_, App>, app: &App) {
         if app.pass_through {
             b.div(tw().w_px(1.0).h_px(0.0), |_| {});
         }
-        b.div_id("card", tw().w_px(100.0).p(16.0).sense_click(), |b| {
+        b.div_with_key("card", tw().w_px(100.0).p(16.0).sense_click(), |b| {
             b.div(tw().w_px(40.0).h_px(40.0).bg(Color32::RED), |_| {});
         })
         .on_click(|app: &mut App| app.clicks += 1);

@@ -52,7 +52,7 @@ fn matching(query: &str) -> Vec<Row> {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().w_px(200.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().w_px(200.0), |s| {
         s.text_field("query", app.query.clone())
             .role(Role::ComboBox)
             .named("Search")
@@ -300,7 +300,7 @@ fn modal(b: &mut Builder<'_, '_, Modal>, app: &Modal) {
         .role(Role::Dialog)
         .named("Palette")
         .children(|s| {
-            s.div_id(
+            s.div_with_key(
                 "Box",
                 tw().flex().flex_col().w_px(200.0).bg(Color32::WHITE),
                 |s| {

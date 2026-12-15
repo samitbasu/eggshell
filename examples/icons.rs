@@ -34,15 +34,15 @@ const SIZES: [f32; 4] = [12.0, 16.0, 20.0, 24.0];
 /// </div>
 /// ```
 pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().gap(3.0).p(4.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(3.0).p(4.0), |s| {
         for size in SIZES {
-            s.div_id(size as u32, tw().flex().gap(3.0).items_center(), |s| {
+            s.div_with_key(size as u32, tw().flex().gap(3.0).items_center(), |s| {
                 for src in SET {
-                    s.glyph(tw().size_px(size), Icon::new(src));
+                    s.icon(tw().size_px(size), Icon::new(src));
                 }
             });
         }
-        s.div_id("context", tw().flex().gap(3.0).items_center(), |s| {
+        s.div_with_key("context", tw().flex().gap(3.0).items_center(), |s| {
             s.button("button", "Settings")
                 .icon(Icon::new(icons::GEAR))
                 .variant(eggshell_ui::theme::variant::OUTLINE)

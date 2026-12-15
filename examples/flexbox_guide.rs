@@ -131,7 +131,7 @@ fn controls(b: &mut B<'_, '_, State>, state: &State) {
             } else {
                 Cell::Released
             };
-            b.span(
+            b.text_with_key(
                 demo.title,
                 common::menu_item(&t, cell).sense_click(),
                 demo.title,

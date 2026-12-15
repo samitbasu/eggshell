@@ -143,7 +143,7 @@ fn commands() -> Commands<State> {
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     b.commands(&commands(), state);
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex().flex_col().items_start().gap(4.0).p(4.0),
         |s| {
@@ -182,7 +182,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     });
             });
             let last = state.last.unwrap_or("nothing yet");
-            s.div_id(Part::Log, tw(), |s| {
+            s.div_with_key(Part::Log, tw(), |s| {
                 s.text(tw(), format!("Last: {last}; undone {}", state.undone));
             });
         },

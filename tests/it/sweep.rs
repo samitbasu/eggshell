@@ -72,9 +72,9 @@ fn grid_view(b: &mut Builder<'_, '_, Grid>, grid: &Grid) {
         Flaw::OffsetFlip if grid.width >= 700.0 => 120.0,
         _ => 0.0,
     };
-    b.div_id("grid", tw().flex().flex_wrap().w_full(), |b| {
+    b.div_with_key("grid", tw().flex().flex_wrap().w_full(), |b| {
         for &panel in &grid.panels {
-            b.div_id(
+            b.div_with_key(
                 panel,
                 tw().w_frac(1.0, grid.cols as f32)
                     .aspect_square()

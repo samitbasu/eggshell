@@ -119,7 +119,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                                 });
                         }
                         _ => {
-                            b.div_id(Part::Column(overflow), classes, |s| {
+                            b.div_with_key(Part::Column(overflow), classes, |s| {
                                 for _ in 0..count {
                                     s.text(tw(), label.clone());
                                 }

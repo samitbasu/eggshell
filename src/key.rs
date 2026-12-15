@@ -246,7 +246,7 @@ impl ReadablePath {
 /// # use eggshell_ui::{Builder, child_id, tw};
 /// fn list(b: &mut Builder<'_, '_, ()>) {
 ///     let list = b.id_of("list");
-///     b.div_id("list", tw(), |s| {
+///     b.div_with_key("list", tw(), |s| {
 ///         assert_eq!(s.id_of("row"), child_id(list, &"row"));
 ///     });
 /// }

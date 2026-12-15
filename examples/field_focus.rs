@@ -39,16 +39,16 @@ pub struct State {
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     let t = common::tokens(b.ctx());
-    b.div_id(Part::Page, tw().flex().flex_col().gap(3.0).p(4.0), |s| {
-        s.div_id(
+    b.div_with_key(Part::Page, tw().flex().flex_col().gap(3.0).p(4.0), |s| {
+        s.div_with_key(
             Part::Log,
             tw().flex().flex_col().gap(1.0).min_h_px(80.0),
             |s| {
                 for (at, message) in state.sent.iter().enumerate() {
-                    s.span(at, tw(), message.clone());
+                    s.text_with_key(at, tw(), message.clone());
                 }
                 if state.sent.is_empty() {
-                    s.span("none", tw().text(t.muted_foreground), "No messages yet.");
+                    s.text_with_key("none", tw().text(t.muted_foreground), "No messages yet.");
                 }
             },
         );

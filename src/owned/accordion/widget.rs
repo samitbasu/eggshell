@@ -221,7 +221,7 @@ impl<'f, A: 'static, K: Key, M: Mode<T, Change = C>, T: Value, C: 'static>
             tw().flex().flex_col().merge(classes),
         );
         let handle = b
-            .div_id_with(&slot, column, |b| {
+            .div_in(&slot, column, |b| {
                 items(&mut Items {
                     b,
                     mode: Rc::new(mode),

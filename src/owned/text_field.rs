@@ -485,7 +485,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
                 }
                 let addon = s.part(input::GroupPart::Addon, &keys, tw().attr("align", side));
                 input::addon(s, addon_key, addon, field_id, |s| {
-                    s.icon(part, tw().shrink_0(), icon);
+                    s.icon_with_key(part, tw().shrink_0(), icon);
                 });
             };
             let field = field.inset();

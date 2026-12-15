@@ -47,6 +47,9 @@ pub enum Problem {
     FocusOnOpenTwice,
     /// TODO(prose): a call that needs an identified node, on an anonymous one.
     NeedsIdentity,
+    /// A link in text that has no key, as [`Builder::spans`](crate::Builder::spans)
+    /// adds: it is drawn as a link but cannot be followed.
+    UnkeyedLink,
     /// TODO(prose): a keyboard pattern only an overlay has, on a group on the page.
     NavNeedsOverlay,
     /// A [`Wrap`](crate::overlay::Wrap) given to a [`Nav`](crate::overlay::Nav)
@@ -114,8 +117,8 @@ enum Target {
 ///
 /// let mut headless = Headless::new(vec2(100.0, 100.0));
 /// headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-///     b.div_id("a", tw(), |_| {});
-///     b.div_id("a", tw(), |_| {});
+///     b.div_with_key("a", tw(), |_| {});
+///     b.div_with_key("a", tw(), |_| {});
 /// });
 /// for report in headless.reports() {
 ///     println!("{}x {:?} at {}: {}", report.count, report.problem, report.at, report.message);

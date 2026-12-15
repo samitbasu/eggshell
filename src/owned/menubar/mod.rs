@@ -223,7 +223,7 @@ impl<'f, A: 'static, K: Key + Clone> Chain<'_, '_, 'f, A, K> {
         // A node shows its role to assistive technology only if it senses.
         let own = tw().sense_hover();
         let classes = b.part(Part::Root, &[], own.merge(classes));
-        b.div_id_with(&slot, classes, |b| menus(&mut Bar { b, link }))
+        b.div_in(&slot, classes, |b| menus(&mut Bar { b, link }))
             .role(Role::MenuBar)
             .named(name.unwrap_or_else(|| "Menu bar".to_owned()))
             .nav(Nav::Row)

@@ -319,7 +319,7 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
                             s.commands(&table, app);
                         }
                         let classes = s.part(Part::Dialog, &[], tw());
-                        s.div_id(Node::Box, classes, |s| {
+                        s.div_with_key(Node::Box, classes, |s| {
                             list::show(s, key, given, options, ListOptions::palette(Some(close)));
                             if let Some(footer) = footer {
                                 footer(s);
@@ -547,7 +547,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         let clearing = clear.filter(|_| value.is_some());
         let on_response = std::mem::take(&mut options.on_response);
         let described = tooltip.clone();
-        let group = b.div_id((key, Node::Group), group_classes, |s| {
+        let group = b.div_with_key((key, Node::Group), group_classes, |s| {
             field_id = s.id_of((key, Node::Field));
             let mut field = s
                 .text_field((key, Node::Field), text.clone())
@@ -611,8 +611,8 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                     let cleared = ctx.clone();
                     let icon = s.part(ComboboxPart::ClearIcon, &[], tw());
                     let classes = end_button(s, ComboboxPart::Clear, &[]);
-                    s.div_id((key, Node::Clear), classes, |s| {
-                        s.glyph(icon, Icon::new(icons::CLOSE));
+                    s.div_with_key((key, Node::Clear), classes, |s| {
+                        s.icon(icon, Icon::new(icons::CLOSE));
                     })
                     .role(Role::Button)
                     .named("Clear")
@@ -628,8 +628,8 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                         false => &[],
                     };
                     let classes = end_button(s, ComboboxPart::Trigger, expanded);
-                    s.div_id((key, Node::Chevron), classes, |s| {
-                        s.glyph(icon, Icon::new(icons::CHEVRON_DOWN))
+                    s.div_with_key((key, Node::Chevron), classes, |s| {
+                        s.icon(icon, Icon::new(icons::CHEVRON_DOWN))
                     })
                     .role(Role::Button)
                     .named("Show options")
@@ -670,7 +670,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
             .on_dismiss(move |_| Typing::CLOSED.store(&dismiss, key))
             .children(|s| {
                 let content = s.part(ComboboxPart::Content, &[], tw().flex().flex_col().min_h_0());
-                s.div_id(Node::Box, content, |s| {
+                s.div_with_key(Node::Box, content, |s| {
                     list::show(
                         s,
                         key,
@@ -845,7 +845,7 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
             })
             .children(|s| {
                 let content = s.part(ComboboxPart::Content, &[], tw().flex().flex_col().min_h_0());
-                s.div_id(Node::Box, content, |s| {
+                s.div_with_key(Node::Box, content, |s| {
                     list::show(
                         s,
                         key,

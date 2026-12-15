@@ -80,11 +80,13 @@ fn cell() -> eggshell_ui::Tw {
 /// ```
 fn row(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().flex().gap(2.0), |b| {
-        b.div_id("first", cell().z(10), |_| {}).draw(mark("first"));
-        b.div_id("second", cell(), |_| {}).draw(mark("second"));
-        b.div_id("skipped", cell().focusable_none(), |_| {})
+        b.div_with_key("first", cell().z(10), |_| {})
+            .draw(mark("first"));
+        b.div_with_key("second", cell(), |_| {})
+            .draw(mark("second"));
+        b.div_with_key("skipped", cell().focusable_none(), |_| {})
             .draw(mark("skipped"));
-        b.div_id("last", cell(), |_| {}).draw(mark("last"));
+        b.div_with_key("last", cell(), |_| {}).draw(mark("last"));
     });
 }
 
@@ -210,12 +212,12 @@ fn shift_tab_visits_nodes_in_reverse_layout_order_whatever_their_z() {
 /// ```
 fn nested(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().flex().gap(2.0), |b| {
-        b.div_id("a", cell(), |_| {}).draw(mark("a"));
+        b.div_with_key("a", cell(), |_| {}).draw(mark("a"));
         b.div(tw().flex().gap(2.0).z(20), |b| {
-            b.div_id("b1", cell().z(10), |_| {}).draw(mark("b1"));
-            b.div_id("b2", cell(), |_| {}).draw(mark("b2"));
+            b.div_with_key("b1", cell().z(10), |_| {}).draw(mark("b1"));
+            b.div_with_key("b2", cell(), |_| {}).draw(mark("b2"));
         });
-        b.div_id("c", cell(), |_| {}).draw(mark("c"));
+        b.div_with_key("c", cell(), |_| {}).draw(mark("c"));
     });
 }
 
@@ -242,13 +244,13 @@ fn tab_follows_layout_order_through_nested_z() {
 /// ```
 fn overlapping(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().relative().size_px(200.0), |b| {
-        b.div_id(
+        b.div_with_key(
             "over",
             cell().absolute().left_px(0.0).top_px(0.0).z(5),
             |_| {},
         )
         .draw(mark("over"));
-        b.div_id(
+        b.div_with_key(
             "under",
             cell().absolute().left_px(20.0).top_px(20.0),
             |_| {},
@@ -326,9 +328,10 @@ fn a_pointer_click_does_not_focus_the_node() {
 fn with_inert(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().flex().flex_col().gap(2.0), |b| {
         b.div(tw().inert(), |b| {
-            b.div_id("frozen", cell(), |_| {}).draw(mark("frozen"));
+            b.div_with_key("frozen", cell(), |_| {})
+                .draw(mark("frozen"));
         });
-        b.div_id("live", cell(), |_| {}).draw(mark("live"));
+        b.div_with_key("live", cell(), |_| {}).draw(mark("live"));
     });
 }
 
@@ -359,7 +362,7 @@ fn two_fields(b: &mut Builder<'_, '_, App>, _: &App) {
             ("one", field_text as fn(&mut App) -> &mut String),
             ("two", |app: &mut App| &mut app.other),
         ] {
-            b.div_id(
+            b.div_with_key(
                 key,
                 tw().p(2.0).bg(PLAIN).focus_within(|p| p.bg(WITHIN)),
                 |_| {},
@@ -435,12 +438,12 @@ fn tab_away_from_a_held_text_field_keeps_focus_where_tab_put_it() {
 fn growing(b: &mut Builder<'_, '_, App>, _: &App) {
     let wide = b.has_focus("field");
     b.div(tw().flex().gap(2.0), |b| {
-        b.div_id(
+        b.div_with_key(
             "box",
             tw().h_px(20.0).w_px(if wide { 200.0 } else { 100.0 }),
             |_| {},
         );
-        b.div_id("field", cell(), |_| {}).draw(mark("field"));
+        b.div_with_key("field", cell(), |_| {}).draw(mark("field"));
     });
 }
 
@@ -482,12 +485,12 @@ fn has_focus_within_sees_widgets_registered_in_the_previous_frame() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
         let wide = b.has_focus_within("form");
         b.div(tw().flex().gap(2.0), |b| {
-            b.div_id(
+            b.div_with_key(
                 "box",
                 tw().h_px(20.0).w_px(if wide { 200.0 } else { 100.0 }),
                 |_| {},
             );
-            b.div_id("form", tw().w_px(160.0).h_px(40.0), |_| {})
+            b.div_with_key("form", tw().w_px(160.0).h_px(40.0), |_| {})
                 .draw(|app, ui| {
                     ui.add(egui::TextEdit::singleline(&mut app.text).hint_text("form"));
                 });
@@ -524,10 +527,10 @@ fn ring_shapes(d: &Driver<App>) -> Vec<RectShape> {
 #[test]
 fn ring_inset_paints_the_ring_inside_the_border_box_and_changes_no_layout() {
     fn plain(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id("cell", cell(), |_| {});
+        b.div_with_key("cell", cell(), |_| {});
     }
     fn inset(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id("cell", inset_ring_cell(), |_| {});
+        b.div_with_key("cell", inset_ring_cell(), |_| {});
     }
     let mut outside = harness(plain);
     let mut inside = harness(inset);

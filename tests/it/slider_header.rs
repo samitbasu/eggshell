@@ -40,14 +40,14 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     app.volume = value;
                     app.changes.push(value);
                 });
-            b.div_id("sm", tw().control_size(size::SM), |b| {
+            b.div_with_key("sm", tw().control_size(size::SM), |b| {
                 b.slider("small", 30.0, 0.0..=100.0)
                     .label("Small")
                     .readout(|v| format!("{v:.1} dB"))
                     .editable(|text| text.trim().trim_end_matches("dB").trim().parse().ok())
                     .on_change(|_: &mut App, _| {});
             });
-            b.div_id("xs", tw().control_size(size::XS), |b| {
+            b.div_with_key("xs", tw().control_size(size::XS), |b| {
                 b.slider("tiny", 30.0, 0.0..=100.0)
                     .label("Tiny")
                     .readout(|v| format!("{v:.0}"))

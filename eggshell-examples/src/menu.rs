@@ -98,18 +98,18 @@ pub const ROW_HEIGHT: f32 = 28.0;
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     b.commands(&commands(), state);
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex().flex_col().justify_between().h_full().p(4.0),
         |s| {
-            s.div_id(Part::Top, tw().flex().gap(2.0), |s| {
+            s.div_with_key(Part::Top, tw().flex().gap(2.0), |s| {
                 actions(s, state);
                 accent(s, state);
                 if let Some(chosen) = &state.chosen {
                     s.text(tw().ml(4.0), format!("Chose {chosen}"));
                 }
             });
-            s.div_id(Part::Bottom, tw().flex(), |s| {
+            s.div_with_key(Part::Bottom, tw().flex(), |s| {
                 s.button(Part::ListButton, "List")
                     .on_click(|state: &mut State| state.list = !state.list);
                 if state.list {
@@ -206,7 +206,7 @@ fn accent(b: &mut Builder<'_, '_, State>, state: &State) {
     b.dropdown_menu(Part::Accent, Face::Empty("Accent".into()))
         .variant(eggshell_ui::theme::variant::OUTLINE)
         .children(move |s| {
-            s.div_id(
+            s.div_with_key(
                 Part::Swatch,
                 tw().size_px(14.0).rounded_full().bg(color),
                 |_| {},
@@ -238,12 +238,12 @@ fn list(b: &mut Builder<'_, '_, State>) {
         .named("Options")
         .on_dismiss(|state: &mut State| state.list = false)
         .children(|s| {
-            s.div_id(Part::Menu, list.min_w_px(160.0), |s| {
+            s.div_with_key(Part::Menu, list.min_w_px(160.0), |s| {
                 s.scroll(Part::Rows, tw().h_px(ROWS as f32 * ROW_HEIGHT).min_h_0())
                     .axis(Axis::Y)
                     .children(|s| {
                         for index in 0..ROWS {
-                            s.div_id(Part::Row(index), row.clone().h_px(ROW_HEIGHT), |s| {
+                            s.div_with_key(Part::Row(index), row.clone().h_px(ROW_HEIGHT), |s| {
                                 s.text(tw(), format!("Option {index}"));
                             })
                             .role(Role::MenuItem)

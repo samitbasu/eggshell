@@ -22,9 +22,9 @@ struct App {
 
 fn items(b: &mut Builder<'_, '_, App>, carried: &mut Option<Item>) {
     *carried = b.dragging::<Item>().map(|drag| *drag.payload);
-    b.div_id("grid", tw().flex().gap(2.0).p(2.0), |b| {
+    b.div_with_key("grid", tw().flex().gap(2.0).p(2.0), |b| {
         for key in 0..3 {
-            b.div_id(
+            b.div_with_key(
                 Item(key),
                 tw().w_px(100.0).h_px(60.0).bg(Color32::from_gray(90)),
                 |_| {},
@@ -45,7 +45,7 @@ fn frame(ui: &mut Ui, app: &mut App, layout: &mut LayoutState) -> PlacedFrame {
     app.watcher
         .build(&ctx, |b: &mut Builder<'_, '_, App>| {
             watched = b.dragging::<Item>().map(|drag| *drag.payload);
-            b.div_id("watcher", tw().h_px(10.0), |_| {});
+            b.div_with_key("watcher", tw().h_px(10.0), |_| {});
         })
         .layout(area)
         .draw(app, ui);

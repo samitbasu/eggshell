@@ -9,8 +9,8 @@ use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::owned::{Enablement, button::Face, choice::Choice, tooltip};
 use eggshell_ui::testing::{Driver, Target, Timeline, record};
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Builder, Look, Progress, TextStyle, Tw, tw};
-use egui::{Key, KeyboardShortcut, Rect, RichText, Shape, Theme, pos2, vec2};
+use eggshell_ui::{Builder, Look, Progress, Span, TextStyle, Tw, Weight, tw};
+use egui::{Key, KeyboardShortcut, Rect, Shape, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support;
@@ -169,8 +169,9 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 .named("Count")
                 .tooltip("Tip for number field")
                 .on_change(|_, _| {});
-            b.span("crumb", tw(), "Settings").tooltip("Tip for a span");
-            b.div_id("tile", tw().w_px(40.0).h_px(20.0), |_| {})
+            b.text_with_key("crumb", tw(), "Settings")
+                .tooltip("Tip for a span");
+            b.div_with_key("tile", tw().w_px(40.0).h_px(20.0), |_| {})
                 .tooltip("Tip for a div")
                 .on_click(|_| {});
         },
@@ -499,10 +500,12 @@ fn rich_view(b: &mut Builder<'_, '_, App>, _: &App) {
             .p(4.0)
             .pt(10.0),
         |b| {
-            b.span("rich", tw(), "Rich")
-                .tooltip(RichText::new("Red mono").color(RED).monospace());
-            b.span("strong", tw(), "Strong")
-                .tooltip(RichText::new("Strong words").strong());
+            b.text_with_key("rich", tw(), "Rich").tooltip_with(|s| {
+                s.spans(tw(), Span::new("Red mono").color(RED).monospace());
+            });
+            b.text_with_key("strong", tw(), "Strong").tooltip_with(|s| {
+                s.spans(tw(), Span::new("Strong words").weight(Weight::Bold));
+            });
             b.button("target", "Target")
                 .on_click(|app: &mut App| app.undone += 1);
             b.button("built", "Built")
@@ -540,7 +543,7 @@ fn tooltip_ink(d: &Driver<App>) -> egui::Color32 {
 }
 
 #[test]
-fn a_rich_text_tooltip_keeps_its_colour_and_font() {
+fn a_spans_tooltip_keeps_its_colour_and_font() {
     let mut d = rich_harness();
     d.hover(Target::suffix("/\"rich\""));
     d.advance(DELAY + GRACE);
@@ -551,18 +554,24 @@ fn a_rich_text_tooltip_keeps_its_colour_and_font() {
 }
 
 #[test]
-fn strong_rich_text_takes_the_tooltip_ink() {
+fn a_bold_span_tooltip_takes_the_tooltip_ink() {
     let mut d = rich_harness();
     d.hover(Target::suffix("/\"strong\""));
     d.advance(DELAY + GRACE);
     let ink = tooltip_ink(&d);
-    assert_ne!(
-        ink,
-        d.ctx().global_style().visuals.strong_text_color(),
-        "precondition: egui's strong colour is not the tooltip's ink"
+    let painted = support::shapes(&d)
+        .into_iter()
+        .find_map(|shape| match shape {
+            Shape::Text(shape) if shape.galley.text() == "Strong words" => Some(shape),
+            _ => None,
+        })
+        .expect("the tooltip's text is painted");
+    assert_eq!(
+        painted.galley.job.sections[0].format.color,
+        egui::Color32::PLACEHOLDER,
+        "the span sets no colour of its own"
     );
-    let galley = galley_of(&d, "Strong words");
-    assert_eq!(galley.job.sections[0].format.color, ink);
+    assert_eq!(painted.fallback_color, ink);
 }
 
 #[test]
@@ -1118,7 +1127,7 @@ mod dismissed {
     fn view(b: &mut Builder<'_, '_, Host>, host: &Host) {
         b.div(tw().flex().gap(4.0).p(4.0).pt(10.0), |b| {
             if !host.gone {
-                b.div_id(Part::Bar, tw().flex(), |s| {
+                b.div_with_key(Part::Bar, tw().flex(), |s| {
                     s.button(Part::Trigger, "Panel")
                         .tooltip(TIP)
                         .on_click(|host: &mut Host| host.open = !host.open);
@@ -1136,7 +1145,7 @@ mod dismissed {
         let trigger = s.id_of(Part::Trigger);
         let dismissed = |host: &mut Host| host.open = false;
         let inside = |s: &mut eggshell_ui::Scope<'_, '_, Host>| {
-            s.div_id(Part::Box, tw().p(2.0).w_px(120.0), |s| {
+            s.div_with_key(Part::Box, tw().p(2.0).w_px(120.0), |s| {
                 s.button(Part::Inside, "Inside").add();
             });
         };
@@ -1518,7 +1527,8 @@ fn notes_view(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
         for (key, note) in [("long", LONG_NOTE), ("short", SHORT_NOTE)] {
             b.div(tw().w_px(80.0), |b| {
-                b.span(key, tw().truncate(), note).tooltip_when_truncated();
+                b.text_with_key(key, tw().truncate(), note)
+                    .tooltip_when_truncated();
             });
         }
     });

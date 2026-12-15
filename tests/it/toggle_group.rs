@@ -234,7 +234,7 @@ fn cards_view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .children(|s| {
                     s.text(tw(), label);
                     if chosen {
-                        s.div_id("check", tw().w_px(8.0).h_px(8.0).bg(CHECK), |_| {});
+                        s.div_with_key("check", tw().w_px(8.0).h_px(8.0).bg(CHECK), |_| {});
                     }
                 })
                 .add();

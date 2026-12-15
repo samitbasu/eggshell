@@ -15,7 +15,7 @@ use core::time::Duration;
 use std::hash::Hash;
 use std::sync::Arc;
 
-use egui::{Context, Id, Key, Painter, Pos2, Rect, Shape, Ui, Vec2, WidgetText, pos2};
+use egui::{Context, Id, Key, Painter, Pos2, Rect, Shape, Ui, Vec2, pos2};
 
 use crate::NodeUi as _;
 use crate::builder::{Builder, Surface};
@@ -34,7 +34,7 @@ use crate::tw::tw;
 /// What a tooltip shows.
 #[derive(Clone)]
 pub(crate) enum Content {
-    Text(WidgetText),
+    Text(String),
     /// Built over `()`: the content takes no input, so it is built the same
     /// for any application, on the page or in a mount.
     Built(Arc<BuildFn>),
@@ -71,7 +71,7 @@ impl Content {
     fn build<A>(&self, b: &mut Builder<'_, '_, A>) {
         let build_built = b.build_built();
         b.on_surface(Surface::Tooltip, |b| match self {
-            Self::Text(text) => b.rich(tw(), text.clone()),
+            Self::Text(text) => b.text(tw(), text.clone()),
             Self::Built(built) => {
                 if let Some(build_built) = build_built {
                     build_built(b, &**built);
@@ -126,7 +126,7 @@ impl Tooltip {
 
     /// The tooltip showing `text`, which says nothing its trigger's
     /// accessible name does not.
-    pub(crate) fn undescribed(text: WidgetText) -> Self {
+    pub(crate) fn undescribed(text: String) -> Self {
         Self {
             description: None,
             content: Content::Text(text),
@@ -135,9 +135,9 @@ impl Tooltip {
     }
 
     /// The tooltip showing `text`.
-    pub(crate) fn text(text: WidgetText) -> Self {
+    pub(crate) fn text(text: String) -> Self {
         Self {
-            description: Some(text.text().to_owned()),
+            description: Some(text.clone()),
             content: Content::Text(text),
             press: Press::Closes,
         }
@@ -145,7 +145,7 @@ impl Tooltip {
 
     /// The reason a control is refused: a tooltip that a press on the
     /// control shows.
-    pub(crate) fn refusal(reason: WidgetText) -> Self {
+    pub(crate) fn refusal(reason: String) -> Self {
         Self {
             press: Press::Shows,
             ..Self::text(reason)
@@ -355,7 +355,7 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
                 .dismiss_on(DismissOn::Never)
                 .shown(if tip.open { Shown::Open } else { Shown::Closed })
                 .children(|s| {
-                    s.div_id("Box", classes, |s| {
+                    s.div_with_key("Box", classes, |s| {
                         content.build(s);
                         if let Some(arrow) = arrow {
                             s.paint(

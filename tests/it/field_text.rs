@@ -25,7 +25,7 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().p(2.0), |s| {
         s.text_field("field", "42")
             .named("Field")
             .classes(tw().w_px(200.0).text(RED).text_right().role(TextSpec {
@@ -100,7 +100,7 @@ struct Digits {
 }
 
 fn digits_view(b: &mut Builder<'_, '_, Digits>, app: &Digits) {
-    b.div_id("Page", tw().flex().flex_col().p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().p(2.0), |s| {
         let classes = tw().w_px(200.0);
         let classes = if app.tabular {
             classes.tabular_nums()

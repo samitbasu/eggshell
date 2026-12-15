@@ -2730,7 +2730,7 @@ mod tests {
         let handed = Cell::new(None);
         let mut headless = Headless::new(vec2(200.0, 200.0));
         let placed = headless.layout(&(), |b, _| {
-            handed.set(Some(b.div_id("card", tw(), |_| {}).id()));
+            handed.set(Some(b.div_with_key("card", tw(), |_| {}).id()));
         });
         assert!(handed.get().is_some(), "precondition: the view ran");
         assert_eq!(handed.get(), placed.at("card").id());
@@ -2744,11 +2744,11 @@ mod tests {
             b.overlay("outer")
                 .anchor(Anchor::Point(egui::pos2(10.0, 10.0)))
                 .children(|s| {
-                    s.div_id("box", tw().w_px(50.0).h_px(50.0), |_| {});
+                    s.div_with_key("box", tw().w_px(50.0).h_px(50.0), |_| {});
                     s.overlay("inner")
                         .anchor(Anchor::Point(egui::pos2(100.0, 100.0)))
                         .children(|s| {
-                            s.div_id("in", tw().w_px(20.0).h_px(20.0), |_| {});
+                            s.div_with_key("in", tw().w_px(20.0).h_px(20.0), |_| {});
                         });
                 });
         });

@@ -343,7 +343,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
         let label = label.into();
         self.items.push(Box::new(move |b, _| {
             let item = b.part(Part::Item, &[], tw().sense_hover());
-            b.div_id(key, item, |b| {
+            b.div_with_key(key, item, |b| {
                 link(Link::new(b, "Link", label, LinkLook::Bar));
             })
             .role(Role::ListItem);
@@ -400,7 +400,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
         // A node shows its role to assistive technology only if it senses.
         let own = tw().sense_hover();
         let root = b.part(Part::Root, &[], own.clone().merge(classes));
-        let node = b.div_id_with(&slot, root, |b| {
+        let node = b.div_in(&slot, root, |b| {
             let menu = Menu {
                 group: TriggerGroup::new(
                     b.id_of(Node::List),
@@ -412,7 +412,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
                 look,
             };
             let list = b.part(Part::List, &[], own);
-            b.div_id(Node::List, list, |b| {
+            b.div_with_key(Node::List, list, |b| {
                 for item in items {
                     item(b, &menu);
                 }
@@ -442,7 +442,7 @@ fn panel_item<'f, A: 'static, K: Key>(
     menu: &Menu,
 ) {
     let item = b.part(Part::Item, &[], tw().sense_hover());
-    b.div_id(key, item, |b| {
+    b.div_with_key(key, item, |b| {
         let slot = b.slot(&Node::Trigger);
         let trigger = slot.id;
         let Resolved {
@@ -478,7 +478,7 @@ fn panel_item<'f, A: 'static, K: Key>(
                 let classes = c.part(Part::Content, &[], tw().sense_hover());
                 // No role, as Radix's; a container still, so that the
                 // trigger's `controls` can name it.
-                c.div_id(Node::Content, classes, |c| body(c))
+                c.div_with_key(Node::Content, classes, |c| body(c))
                     .role(Role::GenericContainer);
             });
         let classes = b.part(Part::Trigger, &keys, own.merge(caller));
@@ -486,10 +486,10 @@ fn panel_item<'f, A: 'static, K: Key>(
             .look
             .chevron
             .at(crate::presence::progress(b.kept(), panel));
-        b.div_id_with(&slot, classes, |b| {
+        b.div_in(&slot, classes, |b| {
             b.text(tw(), label.clone());
             let icon = b.part(Part::TriggerIcon, &[], tw());
-            b.glyph(icon, chevron);
+            b.icon(icon, chevron);
         })
         .role(Role::Button)
         .named(name.unwrap_or(label))
@@ -660,9 +660,9 @@ impl<'s, 'b, 'f, A: 'static, K: Key> Link<'s, 'b, 'f, A, K> {
         }
         .merge(caller);
         let muted = b.look().tokens.muted_foreground;
-        let node = b.div_id_with(&slot, classes, |b| {
+        let node = b.div_in(&slot, classes, |b| {
             if let Some(icon) = icon {
-                b.glyph(tw(), icon);
+                b.icon(tw(), icon);
             }
             match (&description, look) {
                 (Some(description), LinkLook::Panel) => {

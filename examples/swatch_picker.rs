@@ -97,7 +97,7 @@ impl State {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex().items_center().gap(3.0).p(4.0),
         |s| {
@@ -133,14 +133,14 @@ fn picker(s: &mut Scope<'_, '_, State>, current: Choice) {
         .named("Colour")
         .on_dismiss(|state: &mut State| state.open = false)
         .children(|s| {
-            s.div_id(Part::Box, popup.flex_row().gap(2.0).p(2.0), |s| {
+            s.div_with_key(Part::Box, popup.flex_row().gap(2.0).p(2.0), |s| {
                 row(s, 0, |s| swatch(s, Choice::NoColour, current));
-                s.div_id(
+                s.div_with_key(
                     Part::Rule,
                     tw().w_px(1.0).self_stretch().bg(t.border),
                     |_| {},
                 );
-                s.div_id(Part::Grid, tw().flex().flex_col().gap(1.5), |s| {
+                s.div_with_key(Part::Grid, tw().flex().flex_col().gap(1.5), |s| {
                     for (at, colours) in COLOURS.chunks(COLUMNS).enumerate() {
                         row(s, at + 1, |s| {
                             for offset in 0..colours.len() {
@@ -154,7 +154,7 @@ fn picker(s: &mut Scope<'_, '_, State>, current: Choice) {
 }
 
 fn row(s: &mut Scope<'_, '_, State>, at: usize, cells: impl FnOnce(&mut Scope<'_, '_, State>)) {
-    s.div_id(
+    s.div_with_key(
         Part::Row(at),
         tw().flex().gap(1.5).sense_hover().focusable_none(),
         cells,
@@ -171,7 +171,7 @@ fn swatch(s: &mut Scope<'_, '_, State>, choice: Choice, current: Choice) {
     let chosen = choice == current;
     let border = if chosen { t.foreground } else { t.border };
     let cell = s
-        .div_id(
+        .div_with_key(
             Part::Swatch(choice),
             tw().size_px(SWATCH)
                 .rounded_md()

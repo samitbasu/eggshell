@@ -284,7 +284,7 @@ macro_rules! node_table {
     /// fn view(b: &mut Builder<'_, '_, ()>, saving: bool) {
     ///     let spinner = if saving { tw() } else { tw().invisible() };
     ///     b.div(tw().flex().gap(2.0), |b| {
-    ///         b.span("status", spinner, "Saving…");
+    ///         b.text_with_key("status", spinner, "Saving…");
     ///         b.button("save", "Save").add();
     ///     });
     /// }

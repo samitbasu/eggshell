@@ -91,7 +91,7 @@ fn draggable<T: Any + Send + Sync>(
     payload: T,
 ) {
     let t = common::tokens(b.ctx());
-    b.div_id(
+    b.div_with_key(
         key,
         tw().h(8.0)
             .px(3.0)
@@ -109,7 +109,7 @@ fn draggable<T: Any + Send + Sync>(
 
 fn zone(b: &mut B<'_, '_, State>, state: &State, which: Zone, title: &str) {
     let t = common::tokens(b.ctx());
-    let node = b.div_id(
+    let node = b.div_with_key(
         which.key(),
         tw().grow()
             .h(40.0)
@@ -153,7 +153,7 @@ fn zone(b: &mut B<'_, '_, State>, state: &State, which: Zone, title: &str) {
 }
 
 pub fn view(b: &mut B<'_, '_, State>, state: &State) {
-    b.div_id("page", tw().flex().gap(3.0).p(3.0).size_full(), |b| {
+    b.div_with_key("page", tw().flex().gap(3.0).p(3.0).size_full(), |b| {
         b.div(tw().flex().flex_col().gap(1.0).w_px(120.0), |b| {
             for &card in &state.cards {
                 draggable(b, ("card", card), format!("Card {card}"), Card(card));

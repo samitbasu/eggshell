@@ -39,7 +39,7 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(Part::Page, tw().flex().flex_col().p(2.0), |s| {
+    b.div_with_key(Part::Page, tw().flex().flex_col().p(2.0), |s| {
         s.button(Part::Trigger, "Trigger")
             .on_click(|app: &mut App| app.open = true);
         if !app.open {
@@ -61,9 +61,9 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .named("Items")
             .on_dismiss(|app: &mut App| app.open = false)
             .children(|s| {
-                s.div_id(Part::Box, tw().flex().flex_col().gap(1.0), |s| {
+                s.div_with_key(Part::Box, tw().flex().flex_col().gap(1.0), |s| {
                     for index in 0..ITEMS {
-                        s.div_id(
+                        s.div_with_key(
                             Part::Item(index),
                             tw().w_px(110.0)
                                 .h_px(24.0)
@@ -200,9 +200,9 @@ mod on_the_page {
     }
 
     fn view(b: &mut Builder<'_, '_, Group>, group: &Group) {
-        let node = b.div_id("swatches", tw().flex().gap(2.0), |b| {
+        let node = b.div_with_key("swatches", tw().flex().gap(2.0), |b| {
             for name in ["Red", "Green"] {
-                b.div_id(name, tw().sense_click().px(8.0), |b| b.text(tw(), name))
+                b.div_with_key(name, tw().sense_click().px(8.0), |b| b.text(tw(), name))
                     .role(Role::GridCell)
                     .named(name);
             }

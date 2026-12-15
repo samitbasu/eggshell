@@ -64,11 +64,11 @@ const TAIL_PATH: &str = r#"/"page"/"tail""#;
 /// </div>
 /// ```
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
-    b.div_id("page", tw().flex().flex_col().w_px(200.0), |s| {
+    b.div_with_key("page", tw().flex().flex_col().w_px(200.0), |s| {
         s.div(tw().h_px(app.lead), |_| {});
         for i in 0..3 {
-            s.div_id(("sec", i), tw().flex().flex_col(), |s| {
-                s.div_id(("head", i), tw().h_px(HEAD).w_px(200.0), |_| {});
+            s.div_with_key(("sec", i), tw().flex().flex_col(), |s| {
+                s.div_with_key(("head", i), tw().h_px(HEAD).w_px(200.0), |_| {});
                 let chain = s.collapsible(("body", i), Shown::from(app.open[i]));
                 let chain = match app.duration {
                     Some(duration) => chain.transition(duration),
@@ -80,7 +80,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                     chain
                 };
                 chain.children(|s| {
-                    s.div_id(
+                    s.div_with_key(
                         ("fill", i),
                         tw().w_px(200.0).h_px(FILL).bg(FILL_COLOR).sense_click(),
                         |_| {},
@@ -89,7 +89,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                 });
             });
         }
-        s.div_id(
+        s.div_with_key(
             "tail",
             tw().w_px(200.0)
                 .h_px(TAIL)
@@ -435,15 +435,15 @@ mod sidebar {
     /// </div>
     /// ```
     fn view<'f>(b: &mut Builder<'_, 'f, Side>, app: &'f Side) {
-        b.div_id("row", tw().flex(), |s| {
+        b.div_with_key("row", tw().flex(), |s| {
             s.collapsible("side", Shown::from(app.open))
                 .axis(CollapseAxis::Width)
                 .children(|s| {
-                    s.div_id("panel", tw().w_px(WIDTH).h_px(40.0), |s| {
+                    s.div_with_key("panel", tw().w_px(WIDTH).h_px(40.0), |s| {
                         s.text(tw(), "A text that would wrap if it were squeezed");
                     });
                 });
-            s.div_id("main", tw().w_px(50.0).h_px(40.0), |_| {});
+            s.div_with_key("main", tw().w_px(50.0).h_px(40.0), |_| {});
         });
     }
 
@@ -484,9 +484,9 @@ mod scrolling {
         b.scroll("list", tw().w_px(200.0).h_px(150.0))
             .children(|s| {
                 s.collapsible("body", Shown::from(app.open)).children(|s| {
-                    s.div_id("fill", tw().w_px(200.0).h_px(FILL), |_| {});
+                    s.div_with_key("fill", tw().w_px(200.0).h_px(FILL), |_| {});
                 });
-                s.div_id("after", tw().w_px(200.0).h_px(40.0), |_| {});
+                s.div_with_key("after", tw().w_px(200.0).h_px(40.0), |_| {});
             });
     }
 
@@ -570,7 +570,7 @@ mod header {
             .children_with_header(
                 |_, progress| app.progress.set(f32::from(progress)),
                 |s| {
-                    s.div_id("fill", tw().w_px(200.0).h_px(FILL), |_| {});
+                    s.div_with_key("fill", tw().w_px(200.0).h_px(FILL), |_| {});
                 },
             );
     }

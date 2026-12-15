@@ -526,7 +526,7 @@ pub(crate) fn show<'f, A: 'static>(
         tw(),
         tw().flex().flex_col().min_h_0().merge(classes),
     );
-    b.div_id(key, root, |s| {
+    b.div_with_key(key, root, |s| {
         let field = match field {
             Some(field) => field,
             None => search_field(
@@ -543,11 +543,11 @@ pub(crate) fn show<'f, A: 'static>(
                 Filtering::App(Pending::Loading) => {
                     let busy = [SheetKey::Aria(crate::Aria::Busy)];
                     let classes = looks.part(s, (ListPart::Empty, &busy), tw());
-                    s.div_id(Node::Loading, classes, |s| s.text(tw(), "Loading…"));
+                    s.div_with_key(Node::Loading, classes, |s| s.text(tw(), "Loading…"));
                 }
                 Filtering::App(Pending::Settled) | Filtering::Ours => {
                     let classes = looks.part(s, (ListPart::Empty, &[]), tw());
-                    s.div_id(Node::Empty, classes, |s| match empty {
+                    s.div_with_key(Node::Empty, classes, |s| match empty {
                         Some(empty) => empty(s),
                         None => s.text(tw(), "No results found."),
                     });
@@ -700,11 +700,11 @@ fn search_field<A: 'static>(
         .merge(s.part(Part::Input, &[], tw()));
     let ctx = s.ctx().clone();
     let mut field = Id::NULL;
-    s.div_id(Node::Wrapper, wrapper, |s| {
-        s.div_id(Node::Search, classes, |s| {
+    s.div_with_key(Node::Wrapper, wrapper, |s| {
+        s.div_with_key(Node::Search, classes, |s| {
             field = s.id_of(Node::Query);
             input::addon(s, Node::SearchIcon, addon, field, |s| {
-                s.icon("icon", icon, Icon::new(icons::SEARCH));
+                s.icon_with_key("icon", icon, Icon::new(icons::SEARCH));
             });
             let mut chain = s
                 .text_field(Node::Query, query)
@@ -768,7 +768,7 @@ fn palette_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
             &[SheetKey::Attr(CHECKED.0, CHECKED.1)],
             tw(),
         );
-        s.glyph(indicator, Icon::new(icons::CHECK));
+        s.icon(indicator, Icon::new(icons::CHECK));
     }
 }
 
@@ -794,7 +794,7 @@ fn combobox_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
     let check = s.part(ComboboxPart::ItemIndicatorIcon, &[], tw());
     s.div(indicator, |s| {
         if let CommandState::Checked(Mark::On) | CommandState::Chosen(Mark::On) = entry.state {
-            s.glyph(check, Icon::new(icons::CHECK));
+            s.icon(check, Icon::new(icons::CHECK));
         }
     });
 }

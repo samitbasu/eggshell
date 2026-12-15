@@ -4132,7 +4132,7 @@ mod child_rules {
     }
 
     fn menu_with_icons(b: &mut Builder<'_, '_, ()>, _: &()) {
-        b.div_id("Page", tw().p(4.0), |b| {
+        b.div_with_key("Page", tw().p(4.0), |b| {
             b.dropdown_menu("menu", "Actions").items(|m| {
                 m.item("search", "Search")
                     .icon(Icon::new(icons::SEARCH))
@@ -4170,7 +4170,7 @@ mod child_rules {
     }
 
     fn badges(b: &mut Builder<'_, '_, ()>, _: &()) {
-        b.div_id("Page", tw().flex().gap(2.0).p(4.0), |b| {
+        b.div_with_key("Page", tw().flex().gap(2.0).p(4.0), |b| {
             b.badge("plain", "Badge").add();
             b.badge("icon", "Search")
                 .icon(Icon::new(icons::SEARCH))
@@ -4239,7 +4239,7 @@ mod child_rules {
 
     fn invalid_controls(b: &mut Builder<'_, '_, ()>, _: &()) {
         let error = Some("Required");
-        b.div_id(
+        b.div_with_key(
             "Page",
             tw().flex().flex_col().gap(3.0).p(4.0).w_px(260.0),
             |s| {
@@ -4367,7 +4367,7 @@ mod alert {
     /// A row per look: the title alone, with a description, and with an
     /// action.
     fn looks_view(b: &mut Builder<'_, '_, ()>, _: &()) {
-        b.div_id("Page", tw().flex().flex_col().gap(3.0).p(4.0), |b| {
+        b.div_with_key("Page", tw().flex().flex_col().gap(3.0).p(4.0), |b| {
             for (name, look) in LOOKS {
                 b.div(tw().flex().items_start().gap(3.0), |b| {
                     let column = tw().w_px(300.0).shrink_0();
@@ -4444,7 +4444,7 @@ mod alert {
 
     /// The banner across the window, then a cut title beside one that fits.
     fn shapes_view(b: &mut Builder<'_, '_, ()>, _: &()) {
-        b.div_id(
+        b.div_with_key(
             "Page",
             tw().flex().flex_col().gap(4.0).w_full().py(4.0),
             |b| {
@@ -4762,7 +4762,7 @@ mod navigation_menu {
     fn view(b: &mut Builder<'_, '_, Scene>, scene: &Scene) {
         let muted = b.look().tokens.muted_foreground;
         let links = scene.links;
-        b.div_id(
+        b.div_with_key(
             "Page",
             tw().flex().flex_col().gap(3.0).p(4.0).w_full(),
             |b| {

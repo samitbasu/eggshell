@@ -497,7 +497,7 @@ mod with {
                 Terminator::ToggleItem => {
                     let group = toggle_group::Group::new("group", 0u8)
                         .on_change_with(|app: &mut Runs, ctx, _| ran(app, ctx));
-                    b.div_id("target", tw().flex(), |b| {
+                    b.div_with_key("target", tw().flex(), |b| {
                         b.toggle_item(&group, 0, "Zero").add();
                         b.toggle_item(&group, 1, "One").add();
                     });
@@ -561,7 +561,7 @@ mod with {
                     });
                 }
                 Terminator::Node => {
-                    b.div_id("target", tw().size_px(40.0).sense_click(), |_| {})
+                    b.div_with_key("target", tw().size_px(40.0).sense_click(), |_| {})
                         .on_click_with(ran);
                 }
                 Terminator::Disclosure => {
@@ -686,7 +686,7 @@ mod with {
     fn a_node_s_on_response_runs_every_frame() {
         struct Count(u32);
         fn view(b: &mut Builder<'_, '_, Count>, _: &Count) {
-            b.div_id("node", tw().size_px(20.0), |_| {})
+            b.div_with_key("node", tw().size_px(20.0), |_| {})
                 .on_response(|count: &mut Count, _| count.0 += 1);
         }
         let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);

@@ -119,7 +119,7 @@ fn title_bar<A: 'static>(b: &mut B<'_, '_, A>, pane: &Pane, form: Form) {
                     b.text(tw().text(muted).truncate(), pane.subtitle);
                 }
                 Form::Compact => b.text(tw().truncate(), pane.title),
-                Form::Icons => b.glyph(tw().size_px(16.0).shrink_0(), pane_icon),
+                Form::Icons => b.icon(tw().size_px(16.0).shrink_0(), pane_icon),
             }
             b.div(tw().grow(), |_| {});
             match form {
@@ -165,7 +165,7 @@ fn form_for<A: 'static>(b: &mut B<'_, '_, A>, pane: &Pane, room: Vec2) -> Form {
 fn pane<A: 'static>(b: &mut B<'_, '_, A>, index: usize) {
     let t = common::tokens(b.ctx());
     let pane = &PANES[index];
-    b.div_id(
+    b.div_with_key(
         index,
         tw().flex()
             .flex_col()

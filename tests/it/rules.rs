@@ -36,26 +36,26 @@ fn size_of(d: &Driver<()>, name: &str) -> (f32, f32) {
 }
 
 fn descendants_and_children(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "outer",
         tw().descendants(Match::glyph(), |t| t.size_px(20.0)),
         |b| {
-            b.icon("child", tw(), chevron());
-            b.div_id(
+            b.icon_with_key("child", tw(), chevron());
+            b.div_with_key(
                 "inner",
                 tw().children(Match::glyph(), |t| t.size_px(12.0)),
                 |b| {
-                    b.icon("grandchild", tw(), chevron());
+                    b.icon_with_key("grandchild", tw(), chevron());
                 },
             );
         },
     );
-    b.div_id(
+    b.div_with_key(
         "apart",
         tw().children(Match::glyph(), |t| t.size_px(12.0)),
         |b| {
-            b.div_id("between", tw(), |b| {
-                b.icon("deep", tw().size_px(7.0), chevron());
+            b.div_with_key("between", tw(), |b| {
+                b.icon_with_key("deep", tw().size_px(7.0), chevron());
             });
         },
     );
@@ -87,18 +87,18 @@ fn children_do_not_reach_a_grandchild() {
 }
 
 fn own_wins(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "box",
         tw().children(Match::glyph(), |t| t.size_px(20.0).shrink_0()),
         |b| {
-            b.icon("narrow", tw().w_px(5.0), chevron());
+            b.icon_with_key("narrow", tw().w_px(5.0), chevron());
         },
     );
-    b.div_id(
+    b.div_with_key(
         "bang",
         tw().children(Match::glyph(), |t| t.w_px(20.0).important()),
         |b| {
-            b.icon("loud", tw().w_px(5.0).h_px(9.0), chevron());
+            b.icon_with_key("loud", tw().w_px(5.0).h_px(9.0), chevron());
         },
     );
 }
@@ -119,18 +119,18 @@ fn a_nodes_own_classes_win_property_by_property_and_important_flips_it() {
 }
 
 fn facts(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "host",
         tw().children(Match::slot("icon"), |t| t.w_px(11.0))
             .children(Match::slot("icon").attr("side", "start"), |t| t.h_px(13.0))
             .children(Match::aria(Aria::Invalid), |t| t.w_px(17.0))
             .children(!Match::slot("icon"), |t| t.h_px(19.0)),
         |b| {
-            b.icon("plain", tw().slot("icon"), chevron());
-            b.icon("start", tw().slot("icon").attr("side", "start"), chevron());
-            b.icon("end", tw().slot("icon").attr("side", "end"), chevron());
-            b.icon("bad", tw().slot("other").aria(Aria::Invalid), chevron());
-            b.icon("none", tw(), chevron());
+            b.icon_with_key("plain", tw().slot("icon"), chevron());
+            b.icon_with_key("start", tw().slot("icon").attr("side", "start"), chevron());
+            b.icon_with_key("end", tw().slot("icon").attr("side", "end"), chevron());
+            b.icon_with_key("bad", tw().slot("other").aria(Aria::Invalid), chevron());
+            b.icon_with_key("none", tw(), chevron());
         },
     );
 }
@@ -151,15 +151,15 @@ fn a_rule_matches_a_nodes_slot_attributes_aria_state_and_their_negation() {
 }
 
 fn overlay(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "host",
         tw().descendants(Match::glyph(), |t| t.size_px(20.0)),
         |b| {
             b.overlay("popup")
                 .modal(eggshell_ui::overlay::Modal::Center)
                 .children(|s| {
-                    s.icon("inside", tw().size_px(6.0), chevron());
-                    s.icon("bare", tw(), chevron());
+                    s.icon_with_key("inside", tw().size_px(6.0), chevron());
+                    s.icon_with_key("bare", tw(), chevron());
                 });
         },
     );
@@ -181,7 +181,7 @@ struct Held {
 }
 
 fn has(b: &mut Builder<'_, '_, Held>, held: &Held) {
-    b.div_id(
+    b.div_with_key(
         "host",
         tw().flex()
             .pl(1.0)
@@ -193,16 +193,16 @@ fn has(b: &mut Builder<'_, '_, Held>, held: &Held) {
             } else {
                 tw()
             };
-            b.icon("lead", tint.slot("icon").attr("side", "start"), chevron());
+            b.icon_with_key("lead", tint.slot("icon").attr("side", "start"), chevron());
         },
     );
-    b.div_id(
+    b.div_with_key(
         "bare",
         tw().flex()
             .pl(1.0)
             .has(Match::slot("icon").attr("side", "start"), |b| b.pl(10.0)),
         |b| {
-            b.icon("other", tw().slot("icon").attr("side", "end"), chevron());
+            b.icon_with_key("other", tw().slot("icon").attr("side", "end"), chevron());
         },
     );
 }
@@ -252,7 +252,7 @@ fn field() -> Target {
 }
 
 fn focused(b: &mut Builder<'_, '_, Field>, _: &Field) {
-    b.div_id(
+    b.div_with_key(
         "group",
         tw().flex().has(Match::focus_visible(), |b| b.pl(10.0)),
         |b| {
@@ -297,28 +297,28 @@ fn depths(b: &mut Builder<'_, '_, ()>, _: &()) {
             .has(Match::aria(Aria::Checked), |b| b.pl(10.0))
             .has_child(Match::slot("field"), |b| b.pt(5.0))
     };
-    b.div_id("deep", host(), |b| {
+    b.div_with_key("deep", host(), |b| {
         b.div(
             tw().flex().has(Match::slot("nothing"), |b| b.pr(3.0)),
             |b| {
-                b.icon("checked", tw().aria(Aria::Checked), chevron());
+                b.icon_with_key("checked", tw().aria(Aria::Checked), chevron());
             },
         );
     });
-    b.div_id("bare", host(), |b| {
+    b.div_with_key("bare", host(), |b| {
         b.div(tw().flex(), |b| {
-            b.icon("under", tw().aria(Aria::Checked), chevron());
+            b.icon_with_key("under", tw().aria(Aria::Checked), chevron());
         });
     });
-    b.div_id("near", host(), |b| {
+    b.div_with_key("near", host(), |b| {
         b.div(tw().flex().slot("field"), |b| {
-            b.icon("plain", tw(), chevron());
+            b.icon_with_key("plain", tw(), chevron());
         });
     });
-    b.div_id("far", host(), |b| {
+    b.div_with_key("far", host(), |b| {
         b.div(tw().flex(), |b| {
             b.div(tw().flex().slot("field"), |b| {
-                b.icon("nested", tw(), chevron());
+                b.icon_with_key("nested", tw(), chevron());
             });
         });
     });

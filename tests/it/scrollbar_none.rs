@@ -67,7 +67,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 
 fn list(b: &mut Builder<'_, '_, App>, classes: eggshell_ui::Tw) {
     b.scroll("list", classes).children(|s| {
-        s.div_id(
+        s.div_with_key(
             "row",
             tw().w_full().h_px(CONTENT).bg(Color32::LIGHT_BLUE),
             |_| {},

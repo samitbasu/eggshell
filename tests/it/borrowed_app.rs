@@ -11,7 +11,7 @@ struct App<'a> {
 }
 
 fn view<'f>(b: &mut eggshell_ui::Builder<'_, 'f, App<'_>>, app: &'f App<'_>) {
-    b.span("label", tw(), app.label);
+    b.text_with_key("label", tw(), app.label);
 }
 
 #[test]

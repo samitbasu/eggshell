@@ -36,14 +36,14 @@ fn small_buttons(look: &mut Look) {
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.button("outside", "Outside").on_click(|_| {});
-        s.div_id("dense", tw().flex().flex_col().control_size(SM), |s| {
+        s.div_with_key("dense", tw().flex().flex_col().control_size(SM), |s| {
             s.button("inherits", "Inherits").on_click(|_| {});
             s.button("explicit", "Explicit")
                 .size(Size::DEFAULT)
                 .on_click(|_| {});
-            s.div_id("nested", tw().control_size(Size::DEFAULT), |s| {
+            s.div_with_key("nested", tw().control_size(Size::DEFAULT), |s| {
                 s.button("inner", "Inner").on_click(|_| {});
             });
         });
@@ -117,8 +117,8 @@ fn controls(s: &mut Builder<'_, '_, Gallery>, explicit: Option<Size>) {
 }
 
 fn gallery(b: &mut Builder<'_, '_, Gallery>, app: &Gallery) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
-        s.div_id(
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+        s.div_with_key(
             "scope",
             tw().flex().flex_col().gap(2.0).control_size(app.inherited),
             |s| controls(s, app.explicit),
@@ -189,7 +189,7 @@ fn a_control_that_asks_for_a_size_ignores_the_one_its_subtree_inherits() {
 }
 
 fn number_field_and_field(b: &mut Builder<'_, '_, Size>, size: &Size) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().p(2.0).gap(2.0).control_size(*size),
         |s| {

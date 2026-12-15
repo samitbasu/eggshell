@@ -42,7 +42,7 @@ struct Scene {
 
 fn view(b: &mut Builder<'_, '_, ()>, built: &mut Option<f32>) {
     *built = Some(b.look().scroll.width);
-    b.span("probe", tw(), "probe").draw(|_, ui| {
+    b.text_with_key("probe", tw(), "probe").draw(|_, ui| {
         let padding = ui.node_look().scroll.width;
         ui.ctx()
             .data_mut(|data| data.insert_temp(egui::Id::NULL.with("drawn"), padding));
@@ -161,7 +161,7 @@ fn without_base_text_the_root_text_is_the_layout_s_look_text() {
             |ui, layout: &mut LayoutState| {
                 let placed = layout
                     .build(ui.ctx(), |b: &mut Builder<'_, '_, ()>| {
-                        b.span("line", tw(), "Line");
+                        b.text_with_key("line", tw(), "Line");
                     })
                     .layout(ui.max_rect());
                 let height = placed.at("line").rect().height();
@@ -259,7 +259,7 @@ fn medium_reports(layout: LayoutState) -> (usize, bool) {
             |ui, layout: &mut LayoutState| {
                 layout
                     .build(ui.ctx(), |b: &mut Builder<'_, '_, ()>| {
-                        b.span("line", tw(), "Line");
+                        b.text_with_key("line", tw(), "Line");
                     })
                     .layout(ui.max_rect())
                     .draw(&mut (), ui);

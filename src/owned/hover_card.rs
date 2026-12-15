@@ -223,7 +223,7 @@ where
         }
         let placement = placement.unwrap_or_else(|| look.placement());
         let classes = b.part(Part::Trigger, &[], classes);
-        b.div_id(key, classes, |t| {
+        b.div_with_key(key, classes, |t| {
             body(t);
             t.overlay("Card")
                 .hover_anchored(trigger, intent)
@@ -232,7 +232,7 @@ where
                 .placement(placement)
                 .children(|c| {
                     let card = c.part(Part::Content, &[], tw().flex().flex_col());
-                    c.div_id("Box", card, |c| content(c));
+                    c.div_with_key("Box", card, |c| content(c));
                 });
         });
     }

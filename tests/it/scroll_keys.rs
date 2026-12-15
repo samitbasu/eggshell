@@ -100,7 +100,7 @@ fn painted_rows(s: &mut Builder<'_, '_, App>, rows: u32, axis: Axis) {
             Axis::X => tw().w_px(80.0).h_full().shrink_0(),
             _ => tw().h_px(ROW).w_full().shrink_0(),
         };
-        s.div_id(i, size, |_| {})
+        s.div_with_key(i, size, |_| {})
             .draw(move |app: &mut App, _| app.drawn.push(i));
     }
 }
@@ -185,7 +185,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         .children(|s| {
                             s.div(strip(axis), |s| painted_rows(s, 10, axis));
                         });
-                    s.div_id("tail", tw().h_px(400.0), |_| {});
+                    s.div_with_key("tail", tw().h_px(400.0), |_| {});
                 });
             });
         }

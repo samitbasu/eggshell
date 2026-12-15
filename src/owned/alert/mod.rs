@@ -347,13 +347,13 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             own.merge(classes),
         );
         let mut title_id = None;
-        let node = b.div_id(key, root, |b| {
+        let node = b.div_with_key(key, root, |b| {
             if let Some(icon) = icon {
-                b.glyph(tw(), icon);
+                b.icon(tw(), icon);
             }
             if let Some(title) = title {
                 let classes = b.part(Part::Title, &[], line.clone());
-                let title = b.span("title", classes, title);
+                let title = b.text_with_key("title", classes, title);
                 title_id = Some(title.id());
                 if lines == Lines::Truncate {
                     title.tooltip_when_truncated();
@@ -361,14 +361,14 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             }
             if let Some(description) = description {
                 let classes = b.part(Part::Description, &[], line);
-                let description = b.span("description", classes, description);
+                let description = b.text_with_key("description", classes, description);
                 if lines == Lines::Truncate {
                     description.tooltip_when_truncated();
                 }
             }
             if let Some((label, button)) = action {
                 let classes = b.part(Part::Action, &[], tw());
-                b.div_id("action", classes, |b| {
+                b.div_with_key("action", classes, |b| {
                     button(
                         b.button("button", label)
                             .variant(variant::OUTLINE)

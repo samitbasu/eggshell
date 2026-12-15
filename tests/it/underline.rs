@@ -23,7 +23,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         ]
         .into_iter()
         .collect();
-        b.spans("linked", tw(), spans);
+        b.spans_with_key("linked", tw(), spans);
         b.text(tw().underline(), PLAIN);
     });
 }

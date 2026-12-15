@@ -1957,7 +1957,7 @@ impl<A> Walk<'_, A> {
                 content,
                 text.color,
             ),
-            Prim::Text(_) | Prim::Rich(_) | Prim::Spans(_) => {}
+            Prim::Text(_) | Prim::Spans(_) => {}
         }
         None
     }
@@ -2033,7 +2033,6 @@ impl<A> Walk<'_, A> {
                 .as_ref()
                 .map(|_| self.sense_links(id.with("links"), content, inherited))
         };
-        // TODO(#279): report text with links that has no id, which `spans` never adds.
         let hovered = match (&links, response, node.id()) {
             (Some(links), Some(response), Some(node_id)) => self.links(
                 links,
@@ -2512,7 +2511,7 @@ impl<A> Placed<A> {
     /// let mut harness = Harness::new_ui_state(
     ///     |ui, state: &mut State| {
     ///         let view = |b: &mut Builder<'_, '_, ()>| {
-    ///             b.div_id("card", tw(), |b| { b.span("name", tw(), "Mono"); });
+    ///             b.div_with_key("card", tw(), |b| { b.text_with_key("name", tw(), "Mono"); });
     ///         };
     ///         let placed = state.layout.build(ui.ctx(), view).layout(ui.max_rect());
     ///         state.drawn = Some(placed.draw(&mut (), ui));

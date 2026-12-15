@@ -810,13 +810,13 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
         }
         .merge(self.classes.clone());
         let Some(listbox) = &self.listbox else {
-            let handle = b.div_id(row, classes, |s| item(s, row));
+            let handle = b.div_with_key(row, classes, |s| item(s, row));
             return Some((handle.id(), handle.node()));
         };
         let (list, kept, keys) = (listbox.list, listbox.kept.clone(), listbox.keys);
         if listbox.kind(row) == RowKind::Heading {
             let handle = b
-                .div_id(row, classes.sense_click().focusable_none(), |s| {
+                .div_with_key(row, classes.sense_click().focusable_none(), |s| {
                     item(s, row)
                 })
                 .role(Role::Heading);
@@ -839,7 +839,7 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f,
         let enablement = listbox.enablement(row);
         let (role, mark) = listbox.kind(row).announced();
         let handle = b
-            .div_id(row, classes.sense_click().group().focusable_none(), |s| {
+            .div_with_key(row, classes.sense_click().group().focusable_none(), |s| {
                 item(s, row)
             })
             .role(role)

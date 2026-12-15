@@ -100,7 +100,7 @@ fn dollars(cents: u64) -> String {
 pub fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
     let t = common::tokens(b.ctx());
     let total: u64 = app.invoices.iter().map(|invoice| invoice.cents).sum();
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex()
             .flex_col()

@@ -55,7 +55,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     .children(|s| {
                         s.div(tw().flex(), |s| {
                             for i in 0..CARDS {
-                                s.div_id(
+                                s.div_with_key(
                                     i,
                                     tw().flex()
                                         .flex_col()
@@ -77,7 +77,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                             }
                         });
                     });
-                s.div_id("tail", tw().h_px(tail).shrink_0(), |_| {});
+                s.div_with_key("tail", tw().h_px(tail).shrink_0(), |_| {});
             });
         });
 }

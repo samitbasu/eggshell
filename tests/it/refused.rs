@@ -104,7 +104,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         b.text_field("open", "Ok")
             .named("Open")
             .on_change(|_, _| {});
-        b.div_id("blank", tw().w_px(200.0).h_px(40.0), |_| {});
+        b.div_with_key("blank", tw().w_px(200.0).h_px(40.0), |_| {});
         b.dropdown_menu("menu", "More")
             .refused("Nothing to show")
             .items(|m| m.item("one", "One").on_click(|_| {}));

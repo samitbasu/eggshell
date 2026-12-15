@@ -149,7 +149,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         }
         Control::ToggleItem => {
             let tools = group(app);
-            b.div_id("target", tw().flex(), |b| {
+            b.div_with_key("target", tw().flex(), |b| {
                 b.toggle_item(&tools, 0, "Zero").add();
                 ask!(b.toggle_item(&tools, 1, "One")).add();
             });
@@ -248,7 +248,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
 /// The control in a popover that is open from the start, after a button
 /// that would take the popover's focus by default.
 fn in_popover(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("anchor", tw().size_px(10.0), |_| {});
+    b.div_with_key("anchor", tw().size_px(10.0), |_| {});
     let anchor = b.id_of("anchor");
     b.overlay("pop").anchor(Anchor::Node(anchor)).children(|s| {
         s.div(tw().flex().flex_col().gap(4.0).p(4.0), |s| {
@@ -326,7 +326,7 @@ fn a_popover_opens_on_the_control_marked_focus_on_open() {
 #[test]
 fn of_two_controls_marked_focus_on_open_the_first_takes_focus_and_it_is_reported() {
     fn two(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id("anchor", tw().size_px(10.0), |_| {});
+        b.div_with_key("anchor", tw().size_px(10.0), |_| {});
         let anchor = b.id_of("anchor");
         b.overlay("pop").anchor(Anchor::Node(anchor)).children(|s| {
             s.button("first", "First").add();

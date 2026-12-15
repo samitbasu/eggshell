@@ -44,7 +44,7 @@ fn typeset(look: &mut Look) {
 
 fn view<'f>(b: &mut Builder<'_, 'f, ()>, app: &'f ()) {
     let directives = Directives::new().with("probe", |s, _, _| {
-        s.span("probe", tw(), "probe");
+        s.text_with_key("probe", tw(), "probe");
     });
     b.div(tw().w_px(600.0), |b| {
         b.markdown("doc", SOURCE).directives(&directives, app).add();

@@ -140,7 +140,7 @@ fn card(
     (name, description, tags): (&'static str, &str, &[&'static str]),
 ) {
     let t = common::tokens(b.ctx());
-    b.div_id(
+    b.div_with_key(
         Part::Card(name),
         tw().flex()
             .flex_col()
@@ -164,7 +164,7 @@ fn card(
             );
             b.div(tw().flex().flex_wrap().gap(1.0), |b| {
                 for &tag in tags {
-                    b.div_id(Part::Tag(tag), pill(&t, state.selected == Some(tag)), |b| {
+                    b.div_with_key(Part::Tag(tag), pill(&t, state.selected == Some(tag)), |b| {
                         b.text(tw(), tag)
                     })
                     .on_click(move |app: &mut State| app.selected = Some(tag));

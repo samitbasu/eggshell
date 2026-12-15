@@ -269,7 +269,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             let on_press = on_toggle.clone();
             let outset = choice_hit_outset(&look);
             let build_track = move |b: &mut Builder<'_, '_, A>| {
-                b.div_id(Node::Track, classes, |b| {
+                b.div_with_key(Node::Track, classes, |b| {
                     b.paint(tw().w_full().h_full(), move |painter, rect, _| {
                         let t = f32::from(transition::animate(
                             painter.ctx(),

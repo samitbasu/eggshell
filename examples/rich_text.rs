@@ -63,11 +63,11 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                 format!("{:.0} pt", state.width),
             );
         });
-        b.div_id(
+        b.div_with_key(
             Part::Article,
             tw().flex().flex_col().gap(4.0).w_px(state.width),
             |b| {
-                b.spans(
+                b.spans_with_key(
                     Part::Intro,
                     tw(),
                     vec![
@@ -87,7 +87,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                     ],
                 )
                 .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
-                b.spans(
+                b.spans_with_key(
             Part::Wrapping,
             tw(),
             vec![
@@ -100,7 +100,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
         )
         .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
                 let followed = state.followed.as_deref().unwrap_or("nothing yet");
-                b.span(
+                b.text_with_key(
                     Part::Followed,
                     tw().text(muted),
                     format!("Followed: {followed}"),

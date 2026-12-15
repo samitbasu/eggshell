@@ -266,7 +266,7 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
     let target = choice::focus_target(&options, &current, enablement);
     let control_tip = tooltip.clone();
     let group_id = slot.id;
-    let handle = b.div_id_with(&slot, container, |b| {
+    let handle = b.div_in(&slot, container, |b| {
         for (index, option) in options.into_iter().enumerate() {
             let (enablement, tooltip) = option.gated(enablement, refused);
             let Choice {
@@ -306,13 +306,13 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
             };
             match icon {
                 None => {
-                    b.span(index, classes, label)
+                    b.text_with_key(index, classes, label)
                         .open_focus(autofocus.open_focus())
                         .draw(draw);
                 }
                 Some(icon) => {
-                    b.div_id(index, classes, |b| {
-                        b.glyph(icon_classes.clone(), icon);
+                    b.div_with_key(index, classes, |b| {
+                        b.icon(icon_classes.clone(), icon);
                         b.text(tw(), label);
                     })
                     .open_focus(autofocus.open_focus())

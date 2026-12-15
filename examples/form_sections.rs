@@ -49,7 +49,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
         eggshell_ui::theme::ShadcnStyle::Sera => 10.0,
         eggshell_ui::theme::ShadcnStyle::Rhea => 6.0,
     };
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(gap).p(4.0).w_px(420.0),
         |b| {

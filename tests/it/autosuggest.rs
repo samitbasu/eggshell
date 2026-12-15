@@ -38,7 +38,7 @@ fn base_text() -> TextStyle {
 struct Option(usize);
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field("city", app.city.clone())
             .named("City")
             .classes(tw().w_px(160.0))
@@ -57,12 +57,12 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .role(Role::ListBox)
                 .named("Suggestions")
                 .children(|s| {
-                    s.div_id(
+                    s.div_with_key(
                         "Box",
                         tw().flex().flex_col().bg(Color32::WHITE).border(1.0),
                         |s| {
                             for (index, city) in CITIES.into_iter().enumerate() {
-                                s.div_id(Option(index), tw().h_px(24.0).sense_click(), |s| {
+                                s.div_with_key(Option(index), tw().h_px(24.0).sense_click(), |s| {
                                     s.text(tw(), city)
                                 })
                                 .role(Role::ListBoxOption)

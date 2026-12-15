@@ -47,11 +47,11 @@ fn say(entry: &'static str) -> impl FnOnce(&mut App) + 'static {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(2.0).p(2.0).w_full().h_full(),
         |s| {
-            s.div_id("Top", tw().flex().gap(2.0), |s| {
+            s.div_with_key("Top", tw().flex().gap(2.0), |s| {
                 let (grid, size) = (app.grid, app.size);
                 s.dropdown_menu("file", "File")
                     .enablement(if app.disabled {
@@ -93,7 +93,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     });
                 s.button("other", "Other").add();
             });
-            s.div_id(
+            s.div_with_key(
                 "canvas",
                 tw().ml(60.0)
                     .w_px(180.0)
@@ -445,7 +445,7 @@ fn enter_space_and_down_on_the_trigger_open_the_menu_and_focus_its_first_item() 
 fn a_menu_opens_on_the_item_marked_focus_on_open() {
     fn marked(b: &mut Builder<'_, '_, App>, app: &App) {
         let size = app.size;
-        b.div_id("Page", tw().p(2.0), |s| {
+        b.div_with_key("Page", tw().p(2.0), |s| {
             s.dropdown_menu("file", "File").items(|m| {
                 for each in 0..3u8 {
                     let item = m.radio_item(
@@ -627,7 +627,7 @@ mod custom_item {
     const SWATCHES: [&str; 3] = ["Red", "Green", "Blue"];
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id("Page", tw().p(2.0), |s| {
+        b.div_with_key("Page", tw().p(2.0), |s| {
             s.button("trigger", "Colour")
                 .opens_popup()
                 .on_click(|app: &mut App| app.disabled = !app.disabled);
@@ -641,7 +641,7 @@ mod custom_item {
                     .named("Colours")
                     .on_dismiss(|app: &mut App| app.disabled = false)
                     .children(|s| {
-                        s.div_id("Box", tw().flex().gap(1.0).p(1.0), |s| {
+                        s.div_with_key("Box", tw().flex().gap(1.0).p(1.0), |s| {
                             for (index, name) in SWATCHES.into_iter().enumerate() {
                                 s.custom(
                                     ("swatch", index),
@@ -794,7 +794,7 @@ mod trigger {
         fn swatch(b: &mut Builder<'_, '_, App>, _: &App) {
             b.dropdown_menu("dd", Face::Empty("Accent".into()))
                 .children(|s| {
-                    s.div_id("dot", tw().size_px(12.0).bg(Color32::RED), |_| {});
+                    s.div_with_key("dot", tw().size_px(12.0).bg(Color32::RED), |_| {});
                 })
                 .chevron()
                 .items(|m| m.item("x", "X").on_click(say("x")));
@@ -817,7 +817,7 @@ mod trigger {
     #[test]
     fn menu_classes_reach_that_menus_box_alone() {
         fn wide(b: &mut Builder<'_, '_, App>, _: &App) {
-            b.div_id("Top", tw().flex().gap(2.0), |s| {
+            b.div_with_key("Top", tw().flex().gap(2.0), |s| {
                 s.dropdown_menu("wide", "Wide")
                     .menu_classes(tw().min_w_px(300.0))
                     .items(|m| m.item("x", "X").on_click(say("x")));

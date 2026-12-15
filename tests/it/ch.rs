@@ -33,7 +33,7 @@ fn cell(cells: Cells) -> Tw {
 /// </div>
 /// ```
 fn readout(b: &mut Builder<'_, '_, ()>, values: &[String], cells: Cells) {
-    b.div_id(
+    b.div_with_key(
         "row",
         tw().flex()
             .items_center()
@@ -42,13 +42,13 @@ fn readout(b: &mut Builder<'_, '_, ()>, values: &[String], cells: Cells) {
             .role(common::sized(14.0)),
         |b| {
             for (i, value) in values.iter().enumerate() {
-                b.span(
+                b.text_with_key(
                     ("label", i),
                     tw().whitespace_nowrap(),
                     format!("Channel {i}"),
                 );
-                b.span(("value", i), cell(cells), value.clone());
-                b.div_id(("chip", i), tw().w_px(10.0).h_px(10.0), |_| {});
+                b.text_with_key(("value", i), cell(cells), value.clone());
+                b.div_with_key(("chip", i), tw().w_px(10.0).h_px(10.0), |_| {});
             }
         },
     );
@@ -134,15 +134,15 @@ fn one_ch_is_the_advance_of_zero_in_the_resolved_font() {
     let mut headless = headless();
     let placed = headless.layout(&(), |b, ()| {
         b.div(tw().role(common::mono(14.0)), |b| {
-            b.div_id("inherited", tw().w_ch(1.0).h_px(4.0), |_| {});
-            b.div_id("six", tw().w_ch(6.0).h_px(4.0), |_| {});
+            b.div_with_key("inherited", tw().w_ch(1.0).h_px(4.0), |_| {});
+            b.div_with_key("six", tw().w_ch(6.0).h_px(4.0), |_| {});
         });
-        b.div_id(
+        b.div_with_key(
             "own",
             tw().role(common::mono(22.0)).w_ch(1.0).h_px(4.0),
             |_| {},
         );
-        b.div_id(
+        b.div_with_key(
             "own_family",
             tw().font(FontFamily::Monospace).w_ch(1.0).h_px(4.0),
             |_| {},
@@ -169,8 +169,8 @@ fn min_and_max_widths_resolve_in_ch() {
     let mut headless = headless();
     let placed = headless.layout(&(), |b, ()| {
         b.div(tw().role(common::mono(14.0)).flex(), |b| {
-            b.div_id("floor", tw().min_w_ch(5.0).h_px(4.0), |_| {});
-            b.div_id("ceiling", tw().w_px(500.0).max_w_ch(3.0).h_px(4.0), |_| {});
+            b.div_with_key("floor", tw().min_w_ch(5.0).h_px(4.0), |_| {});
+            b.div_with_key("ceiling", tw().w_px(500.0).max_w_ch(3.0).h_px(4.0), |_| {});
         });
     });
     let ch = zero_advance(&headless, 14.0);
@@ -183,19 +183,19 @@ fn a_later_width_class_wins_in_either_direction() {
     let mut headless = headless();
     let placed = headless.layout(&(), |b, ()| {
         b.div(tw().role(common::mono(14.0)), |b| {
-            b.div_id("px_over_ch", tw().w_ch(9.0).w_px(30.0).h_px(4.0), |_| {});
-            b.div_id("ch_over_px", tw().w_px(30.0).w_ch(2.0).h_px(4.0), |_| {});
-            b.div_id(
+            b.div_with_key("px_over_ch", tw().w_ch(9.0).w_px(30.0).h_px(4.0), |_| {});
+            b.div_with_key("ch_over_px", tw().w_px(30.0).w_ch(2.0).h_px(4.0), |_| {});
+            b.div_with_key(
                 "merged_px",
                 tw().w_ch(9.0).merge(tw().w_px(40.0)).h_px(4.0),
                 |_| {},
             );
-            b.div_id(
+            b.div_with_key(
                 "merged_ch",
                 tw().w_px(40.0).merge(tw().w_ch(2.0)).h_px(4.0),
                 |_| {},
             );
-            b.div_id(
+            b.div_with_key(
                 "merge_leaves_width",
                 tw().w_ch(2.0).merge(tw().h_px(4.0)),
                 |_| {},

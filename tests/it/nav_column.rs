@@ -31,9 +31,9 @@ fn base() -> TextStyle {
 /// <div> <button>A</button> <p><button>Inside</button></p> <button>B</button> <button>C</button> </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("column", tw().flex().flex_col().w_px(200.0), |b| {
+    b.div_with_key("column", tw().flex().flex_col().w_px(200.0), |b| {
         for (key, name) in [("a", "A"), ("b", "B"), ("c", "C")] {
-            b.div_id(key, tw().sense_click().h_px(24.0), |b| b.text(tw(), name))
+            b.div_with_key(key, tw().sense_click().h_px(24.0), |b| b.text(tw(), name))
                 .role(Role::Button)
                 .named(name)
                 .nav_item()

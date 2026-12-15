@@ -64,7 +64,7 @@ impl State {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex().flex_col().gap(4.0).w_px(360.0).p(4.0),
         |s| {
@@ -75,9 +75,9 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                         items.item(index, title).children(|s| s.text(tw(), body));
                     }
                 });
-            s.div_id(Part::List, tw().flex().flex_col().gap(1.0), |s| {
+            s.div_with_key(Part::List, tw().flex().flex_col().gap(1.0), |s| {
                 for row in 0..ROWS {
-                    s.div_id(Part::Row(row), tw().px(2.0).py(1.0), |s| {
+                    s.div_with_key(Part::Row(row), tw().px(2.0).py(1.0), |s| {
                         s.text(tw(), format!("Row {}", row + 1));
                     });
                 }

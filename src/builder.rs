@@ -568,18 +568,18 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///
     /// The returned [`NodeHandle`] attaches behaviour to the node.
     #[track_caller]
-    pub fn div_id<K: Key>(
+    pub fn div_with_key<K: Key>(
         &mut self,
         key: K,
         tw: Tw,
         body: impl FnOnce(&mut Scope<'_, 'f, A>),
     ) -> NodeHandle<'_, 'f, A> {
         let slot = self.slot(&key);
-        self.div_id_with(&slot, tw, body)
+        self.div_in(&slot, tw, body)
     }
 
     #[track_caller]
-    pub(crate) fn div_id_with(
+    pub(crate) fn div_in(
         &mut self,
         slot: &Slot,
         tw: Tw,
@@ -1437,7 +1437,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// An identified text leaf, measured and painted by the library.
     #[track_caller]
-    pub fn span<K: Key>(
+    pub fn text_with_key<K: Key>(
         &mut self,
         key: K,
         tw: Tw,
@@ -1452,7 +1452,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// use eggshell_ui::{Builder, Span, Weight, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, Vec<String>>) {
-    ///     b.spans("intro", tw(), vec![
+    ///     b.spans_with_key("intro", tw(), vec![
     ///         Span::new("Read "),
     ///         Span::new("the guide").link("#guide"),
     ///         Span::new(" or "),
@@ -1465,7 +1465,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// }
     /// ```
     #[track_caller]
-    pub fn spans<K: Key>(
+    pub fn spans_with_key<K: Key>(
         &mut self,
         key: K,
         tw: Tw,
@@ -1511,7 +1511,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// An identified icon, measured and painted by the library.
     #[track_caller]
-    pub fn icon<K: Key>(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle<'_, 'f, A> {
+    pub fn icon_with_key<K: Key>(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle<'_, 'f, A> {
         self.identified_leaf(key, tw, NodeKind::Icon, Prim::Icon(icon))
     }
 
@@ -1532,17 +1532,42 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.display(tw, NodeKind::Text, Prim::Text(text.into()));
     }
 
-    /// Anonymous text with egui's formatting: a [`RichText`](egui::RichText)'s
-    /// colour, size, font family, style and decorations, or a laid-out
-    /// [`LayoutJob`](egui::text::LayoutJob) or galley. Plain text is
-    /// [`text`](Self::text). What the text does not set comes from the node's
-    /// text style; egui's `strong` and `weak` colours are the node's colour,
-    /// as egui has no bold.
-    pub fn rich(&mut self, tw: Tw, text: impl Into<egui::WidgetText>) {
-        match text.into() {
-            egui::WidgetText::Text(text) => self.text(tw, text),
-            rich => self.display(tw, NodeKind::Text, Prim::Rich(rich)),
+    /// Anonymous text of styled spans. Its links cannot be followed, as it
+    /// has no key: a link is reported as [`Problem::UnkeyedLink`](crate::Problem::UnkeyedLink),
+    /// and [`spans_with_key`](Self::spans_with_key) is the form for text with links.
+    ///
+    /// ```
+    /// use eggshell_ui::{Builder, Span, Weight, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.spans(tw(), vec![
+    ///         Span::new("It is "),
+    ///         Span::new("short").weight(Weight::Bold),
+    ///         Span::new("."),
+    ///     ]);
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn spans(&mut self, tw: Tw, spans: impl Into<crate::Spans>) {
+        let spans = spans.into();
+        let path = self.anonymous_path(NodeKind::Text);
+        if let Some(href) = spans.iter().find_map(crate::Span::href) {
+            crate::report::report(
+                self.frame.ctx,
+                crate::Problem::UnkeyedLink,
+                Some(Id::NULL.with(&path)),
+                || {
+                    format!(
+                        "{path}: a link to {href:?} in `spans`, which has no key, cannot be \
+                         followed; use `spans_with_key`"
+                    )
+                },
+            );
         }
+        self.leaf_node(
+            tw,
+            Parts::anonymous(NodeKind::Text, path).with_prim(Prim::Spans(spans)),
+        );
     }
 
     /// A key chip: `keys`, a key or a chord, in a small box, as HTML's
@@ -1585,7 +1610,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     }
 
     /// An anonymous icon, one em square unless sized by classes.
-    pub fn glyph(&mut self, tw: Tw, icon: Icon) {
+    pub fn icon(&mut self, tw: Tw, icon: Icon) {
         self.display(tw, NodeKind::Glyph, Prim::Icon(icon));
     }
 
@@ -1687,7 +1712,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 Some(subject),
                 || {
                     format!(
-                        "{}: only identified nodes (div_id, leaf, span, icon) may sense, group or \
+                        "{}: only identified nodes (div_with_key, leaf, text_with_key, icon_with_key) may sense, group or \
                          have hover, active, focus, drag, transition or animate_layout variants; \
                          they are ignored",
                         parts.path
@@ -2105,7 +2130,7 @@ impl<A: 'static> Builder<'_, '_, A> {
 /// # use eggshell_ui::tw;
 /// # struct App { saves: u32 }
 /// # fn demo(b: &mut eggshell_ui::Builder<'_, '_, App>) {
-/// b.span("save", tw(), "Save").on_click(|app| app.saves += 1);
+/// b.text_with_key("save", tw(), "Save").on_click(|app| app.saves += 1);
 /// # }
 /// ```
 ///
@@ -2125,7 +2150,7 @@ pub struct NodeHandle<'b, 'f, A, Kind = AnyNode> {
 /// use eggshell_ui::{AnyNode, Builder, NodeHandle, tw};
 ///
 /// fn card<'b, 'f>(b: &'b mut Builder<'_, 'f, ()>) -> NodeHandle<'b, 'f, (), AnyNode> {
-///     b.div_id("card", tw(), |_| {})
+///     b.div_with_key("card", tw(), |_| {})
 /// }
 /// ```
 #[derive(Clone, Copy, Debug)]
@@ -2138,8 +2163,8 @@ pub struct AnyNode;
 /// use eggshell_ui::{Builder, tw};
 ///
 /// fn row(b: &mut Builder<'_, '_, ()>) {
-///     b.div_id("row", tw(), |b| {
-///         b.div_id("grip", tw().size_px(10.0), |_| {});
+///     b.div_with_key("row", tw(), |b| {
+///         b.div_with_key("grip", tw().size_px(10.0), |_| {});
 ///     })
 ///     .drag_source(1_u32)
 ///     .drag_handle("grip");
@@ -2152,8 +2177,8 @@ pub struct AnyNode;
 /// use eggshell_ui::{Builder, tw};
 ///
 /// fn row(b: &mut Builder<'_, '_, ()>) {
-///     b.div_id("row", tw(), |b| {
-///         b.div_id("grip", tw().size_px(10.0), |_| {});
+///     b.div_with_key("row", tw(), |b| {
+///         b.div_with_key("grip", tw().size_px(10.0), |_| {});
 ///     })
 ///     .drag_handle("grip");
 /// }
@@ -2259,7 +2284,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
                 format!("drag preview of {path}"),
             );
             self.b
-                .div_id_with(&slot, tw().absolute().pointer_events_none(), build);
+                .div_in(&slot, tw().absolute().pointer_events_none(), build);
         }
         self
     }
@@ -2324,7 +2349,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// Shows `text` in a tooltip overlay while the node is hovered, also when
     /// it is disabled, as the owned widgets' `tooltip` does. The node senses
     /// hover if it senses nothing else.
-    pub fn tooltip(self, text: impl Into<egui::WidgetText>) -> Self {
+    pub fn tooltip(self, text: impl Into<String>) -> Self {
         self.tipped(Content::Text(text.into()))
     }
 
@@ -2347,7 +2372,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// }
     ///
     /// fn view(b: &mut Builder<'_, '_, App>) {
-    ///     b.span("label", tw(), "Saves").tooltip_with(save_tip);
+    ///     b.text_with_key("label", tw(), "Saves").tooltip_with(save_tip);
     ///     b.button("save", "Save")
     ///         .tooltip_with(save_tip)
     ///         .on_click(|app: &mut App| app.saves += 1);
@@ -2362,7 +2387,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// struct App { saves: u32 }
     ///
     /// fn view(b: &mut Builder<'_, '_, App>) {
-    ///     b.span("label", tw(), "Saves").tooltip_with(|s| {
+    ///     b.text_with_key("label", tw(), "Saves").tooltip_with(|s| {
     ///         s.button("save", "Save")
     ///             .on_click(|app: &mut App| app.saves += 1);
     ///     });
@@ -2379,7 +2404,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// on the frames its text is drawn cut short, as
     /// [`truncate`](crate::Tw::truncate) and
     /// [`line_clamp`](crate::Tw::line_clamp) cut it. Text that fits shows
-    /// none. The node must be a text node, such as [`span`](Builder::span)
+    /// none. The node must be a text node, such as [`text_with_key`](Builder::text_with_key)
     /// makes; it senses hover if it senses nothing else. Its accessible name
     /// is its whole text already, so the tooltip does not describe it.
     ///
@@ -2390,7 +2415,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///
     /// fn view(b: &mut Builder<'_, '_, ()>) {
     ///     b.div(tw().w_px(80.0), |b| {
-    ///         b.span("note", tw().truncate(), "A note longer than its box")
+    ///         b.text_with_key("note", tw().truncate(), "A note longer than its box")
     ///             .tooltip_when_truncated();
     ///     });
     /// }
@@ -2399,7 +2424,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self.senses_hover_for_tip();
         self.draw(|_, ui| {
             if let Some(text) = crate::draw::elided_text(ui) {
-                let tip = Some(Tooltip::undescribed(egui::WidgetText::from(&*text)));
+                let tip = Some(Tooltip::undescribed(text.to_string()));
                 crate::owned::tipped(ui, ui.node_response(), &tip);
             }
         })
@@ -2638,9 +2663,9 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// struct App { page: usize }
     ///
     /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    ///     b.div_id("pages", tw().flex(), |b| {
+    ///     b.div_with_key("pages", tw().flex(), |b| {
     ///         for (page, label) in ["One", "Two"].into_iter().enumerate() {
-    ///             b.div_id(page, tw().sense_click(), |b| b.text(tw(), label))
+    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), label))
     ///                 .role(Role::Tab)
     ///                 .named(label)
     ///                 .selected(Mark::from(app.page == page))
@@ -2686,9 +2711,9 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// use eggshell_ui::{Builder, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.div_id("tabs", tw().flex(), |b| {
+    ///     b.div_with_key("tabs", tw().flex(), |b| {
     ///         for tab in ["One", "Two"] {
-    ///             b.div_id(tab, tw().sense_click(), |b| b.text(tw(), tab))
+    ///             b.div_with_key(tab, tw().sense_click(), |b| b.text(tw(), tab))
     ///                 .role(egui::Role::Tab)
     ///                 .named(tab);
     ///         }
@@ -2743,9 +2768,9 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// use eggshell_ui::{Builder, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.div_id("site", tw().flex(), |b| {
+    ///     b.div_with_key("site", tw().flex(), |b| {
     ///         for page in ["Docs", "Blog"] {
-    ///             b.div_id(page, tw().sense_click(), |b| b.text(tw(), page))
+    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), page))
     ///                 .role(egui::Role::Link)
     ///                 .named(page)
     ///                 .nav_item();
@@ -2799,7 +2824,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///
     /// fn item<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     ///     let region = b.id_of("details");
-    ///     b.div_id("head", tw().sense_click(), |b| b.text(tw(), "Details"))
+    ///     b.div_with_key("head", tw().sense_click(), |b| b.text(tw(), "Details"))
     ///         .role(egui::Role::Button)
     ///         .expanded(app.open)
     ///         .controls(region)
@@ -2823,7 +2848,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// use eggshell_ui::{Builder, Current, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.div_id("docs", tw().sense_click(), |b| b.text(tw(), "Docs"))
+    ///     b.div_with_key("docs", tw().sense_click(), |b| b.text(tw(), "Docs"))
     ///         .role(egui::Role::Link)
     ///         .named("Docs")
     ///         .current(Current::Page);
@@ -2844,7 +2869,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// use eggshell_ui::{Builder, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.span("intro", tw().sense_click().cursor_pointer(), "Introduction")
+    ///     b.text_with_key("intro", tw().sense_click().cursor_pointer(), "Introduction")
     ///         .link("#/guide/intro")
     ///         .named("Introduction");
     /// }
@@ -3003,7 +3028,7 @@ impl<'f, A: 'static> NodeHandle<'_, 'f, A, DragSource> {
     }
 }
 
-/// TODO(prose): the node [`spans`](Builder::spans) adds.
+/// TODO(prose): the node [`spans_with_key`](Builder::spans_with_key) adds.
 pub struct SpansHandle<'b, 'f, A>(NodeHandle<'b, 'f, A>);
 
 impl<'b, 'f, A: 'static> SpansHandle<'b, 'f, A> {
@@ -3025,7 +3050,7 @@ impl<'b, 'f, A: 'static> SpansHandle<'b, 'f, A> {
 }
 
 /// A [`Builder`] inside a keyed scope: what [`Builder::scope`] and
-/// [`Builder::div_id`] hand to their bodies.
+/// [`Builder::div_with_key`] hand to their bodies.
 ///
 /// It has the whole builder API (it dereferences to [`Builder`]), and a
 /// `&mut Scope` can be passed wherever a `&mut Builder` is wanted. The
@@ -3042,7 +3067,7 @@ impl<'b, 'f, A: 'static> SpansHandle<'b, 'f, A> {
 /// }
 ///
 /// fn labelled(s: &mut Scope<'_, '_, ()>, label: &str) {
-///     s.span(Field::Label, tw(), label);
+///     s.text_with_key(Field::Label, tw(), label);
 /// }
 ///
 /// # fn demo(b: &mut eggshell_ui::Builder<'_, '_, ()>) {
@@ -3090,7 +3115,7 @@ pub struct Scope<'b, 'f, A>(Builder<'b, 'f, A>);
 
 impl<A> Scope<'_, '_, A> {
     /// TODO(prose): whether this scope is the highlighted item of a listbox.
-    pub fn is_active(&self) -> bool {
+    pub fn is_highlighted(&self) -> bool {
         crate::nav::is_highlighted(self.0.kept(), self.0.path)
     }
 }

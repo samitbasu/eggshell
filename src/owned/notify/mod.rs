@@ -368,7 +368,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
             .outside(Outside::PassThrough)
             .children(|s| {
                 let stack = s
-                    .div_id("stack", drawn.stack(), |s| {
+                    .div_with_key("stack", drawn.stack(), |s| {
                         let mut cards =
                             |notice: &Notice<Act>| card(s, notice, &drawn, close, &handlers);
                         if nearest_first {
@@ -452,7 +452,7 @@ fn card<A: 'static, Act: Clone + 'static>(
 ) {
     let id = notice.id;
     let classes = s.part(Part::Toast, &[], tw());
-    let card = s.div_id(id, classes, |s| {
+    let card = s.div_with_key(id, classes, |s| {
         s.text(drawn.sentence(), notice.text.clone());
         for (at, action) in notice.actions.iter().enumerate() {
             let (act, on_action) = (action.act.clone(), handlers.on_action.clone());

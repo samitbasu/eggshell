@@ -209,11 +209,11 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             let validity = validity.clone();
             let outset = choice_hit_outset(&look);
             let build_box = move |b: &mut Builder<'_, '_, A>| {
-                b.div_id(Node::Box, box_classes, |b| {
+                b.div_with_key(Node::Box, box_classes, |b| {
                     let indicator = b.part(Part::Indicator, &keys, tw());
                     b.div(indicator, |b| {
                         if mark == Mark::On {
-                            b.glyph(tw(), check());
+                            b.icon(tw(), check());
                         }
                     });
                 })

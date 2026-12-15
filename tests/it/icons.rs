@@ -24,18 +24,18 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().gap(4.0).p(4.0), |s| {
-        s.div_id("plain", tw().text(RED), |s| {
-            s.glyph(tw().size_px(24.0), Icon::new(icons::CHEVRON_DOWN));
+    b.div_with_key("Page", tw().flex().gap(4.0).p(4.0), |s| {
+        s.div_with_key("plain", tw().text(RED), |s| {
+            s.icon(tw().size_px(24.0), Icon::new(icons::CHEVRON_DOWN));
         });
-        s.div_id("turned", tw().text(RED), |s| {
-            s.glyph(
+        s.div_with_key("turned", tw().text(RED), |s| {
+            s.icon(
                 tw().size_px(24.0),
                 Icon::new(icons::CHEVRON_DOWN).rotated(Angle::degrees(90.0)),
             );
         });
-        s.div_id("mirrored", tw().text(RED), |s| {
-            s.glyph(
+        s.div_with_key("mirrored", tw().text(RED), |s| {
+            s.icon(
                 tw().size_px(24.0),
                 Icon::new(icons::CHEVRON_DOWN).mirrored(Mirror::Vertical),
             );
@@ -92,13 +92,13 @@ fn rotation_turns_the_quad_and_mirroring_flips_its_texture() {
 }
 
 fn sizes(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().gap(4.0).p(4.0), |s| {
+    b.div_with_key("Page", tw().flex().gap(4.0).p(4.0), |s| {
         for side in [12, 24] {
-            s.div_id(side, tw(), |s| {
-                s.glyph(tw().size_px(side as f32), Icon::new(icons::GEAR));
+            s.div_with_key(side, tw(), |s| {
+                s.icon(tw().size_px(side as f32), Icon::new(icons::GEAR));
             });
         }
-        s.div_id("image", tw(), |s| {
+        s.div_with_key("image", tw(), |s| {
             s.image(tw().size_px(40.0), icons::GEAR);
         });
     });
@@ -147,7 +147,7 @@ fn an_svg_image_draws_at_its_size() {
 }
 
 fn controls(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().flex_col().gap(4.0).p(4.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(4.0).p(4.0), |s| {
         s.button("button", "Close")
             .icon(Icon::new(icons::CLOSE))
             .on_click(|_| {});
@@ -178,7 +178,7 @@ fn an_icon_draws_in_a_button_and_a_segmented_cell() {
 }
 
 fn menu(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().p(4.0), |s| {
+    b.div_with_key("Page", tw().p(4.0), |s| {
         s.dropdown_menu("file", "File").items(|m| {
             m.item("open", "Open")
                 .icon(Icon::new(icons::SEARCH))
@@ -289,9 +289,9 @@ fn icons_keep_their_aspect_in_a_narrow_portrait_window() {
 }
 
 fn squashed(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().p(4.0), |s| {
-        s.div_id("wide", tw(), |s| {
-            s.glyph(tw().w_px(40.0).h_px(20.0), Icon::new(icons::GEAR));
+    b.div_with_key("Page", tw().flex().p(4.0), |s| {
+        s.div_with_key("wide", tw(), |s| {
+            s.icon(tw().w_px(40.0).h_px(20.0), Icon::new(icons::GEAR));
         });
     });
 }

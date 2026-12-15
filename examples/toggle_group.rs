@@ -164,7 +164,7 @@ fn lettering_cards(b: &mut Builder<'_, '_, State>, state: &State) {
                         s.text(option.sample(), "Aa");
                         s.text(tw(), option.label());
                         if chosen {
-                            s.glyph(
+                            s.icon(
                                 tw().size_px(16.0).absolute().top_px(8.0).right_px(8.0),
                                 check,
                             );

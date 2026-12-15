@@ -17,13 +17,13 @@ use eggshell_examples::common;
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div(tw().flex().flex_col().items_start().p(4.0), |b| {
-        b.div_id("small", tw(), |b| {
+        b.div_with_key("small", tw(), |b| {
             b.text(tw().text_size(12.0, 16.0), "small")
         });
-        b.div_id("large", tw(), |b| {
+        b.div_with_key("large", tw(), |b| {
             b.text(tw().text_size(20.0, 28.0), "large")
         });
-        b.div_id("tiny", tw().text_size(14.0, 20.0), |b| {
+        b.div_with_key("tiny", tw().text_size(14.0, 20.0), |b| {
             b.text(tw().font_size(10.0), "tiny")
         });
     });
