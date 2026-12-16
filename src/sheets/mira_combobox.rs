@@ -137,7 +137,7 @@ static TRIGGER_1: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(MIRA, 341, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MIRA, 341, "size-3.5")
         .size(3.5)
     from(COMBOBOX, 40, "pointer-events-none")
@@ -153,7 +153,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(MIRA, 297, "bg-popover")
         .bg(k.popover)
     from(MIRA, 297, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MIRA, 297, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(MIRA, 297, "*:data-[slot=input-group]:bg-input/20")
@@ -186,7 +186,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(MIRA, 297, "bg-popover")
         .bg(k.popover)
     from(MIRA, 297, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MIRA, 297, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(MIRA, 297, "*:data-[slot=input-group]:bg-input/20")
@@ -233,7 +233,7 @@ static ITEM_1: Table = rule_table! {
     from(MIRA, 309, "data-highlighted:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MIRA, 309, "data-highlighted:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MIRA, 309, "min-h-7")
         .min_h(7.0)
     from(MIRA, 309, "gap-2")
@@ -294,7 +294,7 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
 
 static LABEL_1: Table = rule_table! {
     from(MIRA, 305, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MIRA, 305, "px-2")
         .px(2.0)
     from(MIRA, 305, "py-1.5")
@@ -305,7 +305,7 @@ static LABEL_1: Table = rule_table! {
 
 static EMPTY_1: Table = rule_table! {
     from(MIRA, 321, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MIRA, 321, "hidden")
         .hidden()
     from(MIRA, 321, "w-full")

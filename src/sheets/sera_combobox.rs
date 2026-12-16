@@ -117,7 +117,7 @@ static TRIGGER_1: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(SERA, 332, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 332, "size-3.5")
         .size(3.5)
     from(COMBOBOX, 40, "pointer-events-none")
@@ -133,7 +133,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 288, "bg-popover")
         .bg(k.popover)
     from(SERA, 288, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(SERA, 288, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(SERA, 288, "*:data-[slot=input-group]:bg-transparent")
@@ -182,7 +182,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 300, "data-highlighted:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(SERA, 300, "data-highlighted:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(SERA, 300, "gap-2.5")
         .gap(2.5)
     from(SERA, 300, "rounded-none")
@@ -257,12 +257,12 @@ static LABEL_1: Table = rule_table! {
     from(SERA, 296, "font-semibold")
         .font_semibold()
     from(SERA, 296, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static EMPTY_1: Table = rule_table! {
     from(SERA, 312, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 312, "hidden")
         .hidden()
     from(SERA, 312, "w-full")

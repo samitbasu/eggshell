@@ -121,7 +121,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 756, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 756, "text-left")
         .text_left()
     from(NOVA, 756, "text-sm")

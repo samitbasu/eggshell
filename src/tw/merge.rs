@@ -773,7 +773,7 @@ mod tests {
             .items_center()
             .size_px(10.0)
             .bg(Color32::RED)
-            .text(Color32::BLUE)
+            .text_color(Color32::BLUE)
             .z(3)
             .hover(|p| p.bg(Color32::GREEN))
             .transition(std::time::Duration::from_millis(80));
@@ -792,7 +792,7 @@ mod tests {
     #[test]
     fn variants_merge_per_state_and_per_property() {
         let merged = tw()
-            .hover(|p| p.bg(Color32::RED).text(Color32::WHITE))
+            .hover(|p| p.bg(Color32::RED).text_color(Color32::WHITE))
             .active(|p| p.bg(Color32::BLUE))
             .merge(
                 tw().hover(|p| p.bg(Color32::GREEN))
@@ -801,7 +801,9 @@ mod tests {
         let hover = merged.variants.get(crate::tw::State::Hover).unwrap();
         assert_eq!(
             *hover,
-            Paint::default().bg(Color32::GREEN).text(Color32::WHITE),
+            Paint::default()
+                .bg(Color32::GREEN)
+                .text_color(Color32::WHITE),
             "background replaced, text kept"
         );
         assert_eq!(
@@ -911,9 +913,9 @@ mod tests {
     #[test]
     fn text_classes_merge_per_property() {
         let merged = tw()
-            .text(Color32::RED)
+            .text_color(Color32::RED)
             .italic()
-            .merge(tw().text(Color32::BLUE).text_center());
+            .merge(tw().text_color(Color32::BLUE).text_center());
         assert_eq!(merged.text.color, Some(Color32::BLUE));
         assert!(merged.text.font_style.is_some());
         assert!(merged.text.align.is_some());

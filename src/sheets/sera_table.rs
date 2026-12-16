@@ -54,7 +54,7 @@ static ROW_2: Table = rule_table! {
 
 static HEAD_1: Table = rule_table! {
     from(SERA, 1287, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 1287, "h-12")
         .h(12.0)
     from(SERA, 1287, "px-3")

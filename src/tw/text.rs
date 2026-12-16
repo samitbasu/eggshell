@@ -154,7 +154,7 @@ macro_rules! text_table {
 
     /// `text-<color>`.
     #[cfg_attr(feature = "inspect", track_caller)]
-    pub fn text(self, color: impl Into<Color32>) -> Self as Text(Color) {
+    pub fn text_color(self, color: impl Into<Color32>) -> Self as TextColor(Color) {
         self.texted(|t| t.color = Some(color.into()))
     }
 
@@ -386,7 +386,7 @@ mod tests {
 
     #[test]
     fn flags_and_values() {
-        assert_eq!(resolved(tw().text(Color32::RED)).color, Color32::RED);
+        assert_eq!(resolved(tw().text_color(Color32::RED)).color, Color32::RED);
         assert_eq!(resolved(tw().italic()).font_style, FontStyle::Italic);
         assert_eq!(
             resolved(tw().italic().not_italic()).font_style,
@@ -467,7 +467,7 @@ mod tests {
     fn text_classes_leave_layout_alone() {
         let classes = tw()
             .role(base().spec)
-            .text(Color32::RED)
+            .text_color(Color32::RED)
             .italic()
             .text_center();
         assert_eq!(*classes.taffy_style(), *tw().taffy_style());

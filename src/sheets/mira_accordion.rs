@@ -42,7 +42,7 @@ static TRIGGER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(MIRA, 12, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
-        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text_color(k.muted_foreground))
     from(MIRA, 12, "gap-6")
         .gap(6.0)
     from(MIRA, 12, "p-2")

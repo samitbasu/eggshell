@@ -121,7 +121,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(MAIA, 757, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 757, "text-left")
         .text_left()
     from(MAIA, 757, "text-sm")

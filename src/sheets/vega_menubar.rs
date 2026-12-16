@@ -66,7 +66,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 807, "bg-popover")
         .bg(k.popover)
     from(VEGA, 807, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(VEGA, 807, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(VEGA, 807, "min-w-36")
@@ -89,7 +89,7 @@ static ITEM_1: Table = rule_table! {
     from(VEGA, 815, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(VEGA, 815, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(VEGA, 815, "gap-2")
         .gap(2.0)
     from(VEGA, 815, "rounded-sm")
@@ -119,24 +119,24 @@ static ITEM_1: Table = rule_table! {
 
 static ITEM_2_LIGHT: Table = rule_table! {
     from(VEGA, 815, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::icon(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text_color(k.destructive).important())
 };
 
 static ITEM_2_DARK: Table = rule_table! {
     from(VEGA, 815, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::icon(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text_color(k.destructive).important())
     from(VEGA, 815, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -157,7 +157,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(VEGA, 819, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(VEGA, 819, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(VEGA, 819, "gap-2")
         .gap(2.0)
     from(VEGA, 819, "rounded-md")
@@ -218,7 +218,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(VEGA, 827, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(VEGA, 827, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(VEGA, 827, "gap-2")
         .gap(2.0)
     from(VEGA, 827, "rounded-md")
@@ -289,7 +289,7 @@ static SEPARATOR_1: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(VEGA, 843, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(VEGA, 843, "text-xs")
         .text_xs()
     from(VEGA, 843, "tracking-widest")
@@ -302,7 +302,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(VEGA, 847, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(VEGA, 847, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(VEGA, 847, "gap-2")
         .gap(2.0)
     from(VEGA, 847, "rounded-sm")
@@ -328,7 +328,7 @@ static SUB_TRIGGER_2: Table = rule_table! {
     from(VEGA, 847, "data-open:bg-accent")
         .bg(k.accent)
     from(VEGA, 847, "data-open:text-accent-foreground")
-        .text(k.accent_foreground)
+        .text_color(k.accent_foreground)
 };
 
 static SUB_TRIGGER_3: Table = rule_table! {
@@ -340,7 +340,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(VEGA, 851, "bg-popover")
         .bg(k.popover)
     from(VEGA, 851, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(VEGA, 851, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(VEGA, 851, "min-w-32")

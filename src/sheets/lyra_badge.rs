@@ -90,7 +90,7 @@ static ROOT_3: Table = rule_table! {
     from(LYRA, 96, "bg-primary")
         .bg(k.primary)
     from(LYRA, 96, "text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
 };
 
 static ROOT_4: Table = rule_table! {
@@ -102,7 +102,7 @@ static ROOT_5: Table = rule_table! {
     from(LYRA, 100, "bg-secondary")
         .bg(k.secondary)
     from(LYRA, 100, "text-secondary-foreground")
-        .text(k.secondary_foreground)
+        .text_color(k.secondary_foreground)
 };
 
 static ROOT_6: Table = rule_table! {
@@ -116,7 +116,7 @@ static ROOT_7_LIGHT: Table = rule_table! {
     from(LYRA, 108, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(LYRA, 108, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
 };
 
 static ROOT_7_DARK: Table = rule_table! {
@@ -125,7 +125,7 @@ static ROOT_7_DARK: Table = rule_table! {
     from(LYRA, 108, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(LYRA, 108, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(LYRA, 108, "dark:focus-visible:ring-destructive/40")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.4)))
     from(LYRA, 108, "dark:bg-destructive/20")
@@ -141,35 +141,35 @@ static ROOT_9: Table = rule_table! {
     from(LYRA, 104, "border-border")
         .border_color(k.border)
     from(LYRA, 104, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static ROOT_10: Table = rule_table! {
     from(LYRA, 104, "[a]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 104, "[a]:hover:text-muted-foreground")
-        .hover(|p| p.text(k.muted_foreground))
+        .hover(|p| p.text_color(k.muted_foreground))
 };
 
 static ROOT_11_LIGHT: Table = rule_table! {
     from(LYRA, 112, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 112, "hover:text-muted-foreground")
-        .hover(|p| p.text(k.muted_foreground))
+        .hover(|p| p.text_color(k.muted_foreground))
 };
 
 static ROOT_11_DARK: Table = rule_table! {
     from(LYRA, 112, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 112, "hover:text-muted-foreground")
-        .hover(|p| p.text(k.muted_foreground))
+        .hover(|p| p.text_color(k.muted_foreground))
     from(LYRA, 112, "dark:hover:bg-muted/50")
         .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
 };
 
 static ROOT_12: Table = rule_table! {
     from(LYRA, 116, "text-primary")
-        .text(k.primary)
+        .text_color(k.primary)
     from(LYRA, 116, "hover:underline")
         .hover(|p| p.underline())
 };

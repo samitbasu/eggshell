@@ -15,7 +15,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 29, "bg-popover")
         .bg(k.popover)
     from(MIRA, 29, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MIRA, 29, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(MIRA, 29, "gap-3")
@@ -74,7 +74,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 45, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MIRA, 45, "text-xs/relaxed")
         .text_xs().leading(Leading::Relaxed)
 };

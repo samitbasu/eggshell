@@ -17,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 644, "bg-popover")
         .bg(k.popover)
     from(LYRA, 644, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 644, "w-64")
         .w(64.0)
     from(LYRA, 644, "rounded-none")

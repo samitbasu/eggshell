@@ -126,7 +126,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 349, "bg-popover")
         .bg(k.popover)
     from(SERA, 349, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(COMMAND, 28, "flex")
         .flex()
     from(COMMAND, 28, "size-full")
@@ -187,9 +187,9 @@ static LIST_1: Table = rule_table! {
 
 static LIST_2: Table = rule_table! {
     from(SERA, 381, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(SERA, 381, "overflow-hidden")
         .overflow_hidden()
     from(SERA, 381, "p-1.5")
@@ -219,9 +219,9 @@ static EMPTY_1: Table = rule_table! {
 
 static GROUP_1: Table = rule_table! {
     from(SERA, 381, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(SERA, 381, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(SERA, 381, "overflow-hidden")
         .overflow_hidden()
     from(SERA, 381, "p-1.5")
@@ -255,7 +255,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 389, "data-selected:bg-muted")
         .highlighted(|p| p.bg(k.muted))
     from(SERA, 389, "data-selected:text-foreground")
-        .highlighted(|p| p.text(k.foreground))
+        .highlighted(|p| p.text_color(k.foreground))
     from(SERA, 389, "relative")
         .relative()
     from(SERA, 389, "flex")
@@ -304,7 +304,7 @@ static ITEM_INDICATOR_2: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(SERA, 397, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 397, "ml-auto")
         .ml_auto()
     from(SERA, 397, "text-xs")

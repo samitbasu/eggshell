@@ -346,7 +346,7 @@ static TEXTAREA_3_DARK: Table = rule_table! {
 
 static ADDON_1: Table = rule_table! {
     from(LYRA, 1373, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 1373, "h-auto")
         .h_auto()
     from(LYRA, 1373, "gap-2")
@@ -577,7 +577,7 @@ static ROOT_1_DARK: Table = rule_table! {
 
 static TEXT_1: Table = rule_table! {
     from(LYRA, 1413, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 1413, "gap-2")
         .gap(2.0)
     from(LYRA, 1413, "text-xs")

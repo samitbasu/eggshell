@@ -33,7 +33,7 @@ static TRIGGER_1: Table = rule_table! {
     from(LYRA, 8, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
-        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text_color(k.muted_foreground))
     from(LYRA, 8, "rounded-none")
         .rounded_px(0.0)
     from(LYRA, 8, "py-2.5")

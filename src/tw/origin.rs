@@ -362,7 +362,7 @@ mod tests {
             .rounded_md()
             .bg(Color32::RED)
             .border_t_color(Color32::BLUE)
-            .text(Color32::GREEN);
+            .text_color(Color32::GREEN);
         for (property, extra) in [
             (Property::RadiusNw, 0),
             (Property::Background, 1),

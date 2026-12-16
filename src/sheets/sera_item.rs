@@ -123,7 +123,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 747, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 747, "text-left")
         .text_left()
     from(SERA, 747, "text-sm")

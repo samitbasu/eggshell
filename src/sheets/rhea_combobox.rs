@@ -122,7 +122,7 @@ static TRIGGER_1: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(RHEA, 282, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(RHEA, 282, "size-4")
         .size(4.0)
     from(COMBOBOX, 40, "pointer-events-none")
@@ -138,7 +138,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 238, "bg-popover")
         .bg(k.popover)
     from(RHEA, 238, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(RHEA, 238, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 238, "*:data-[slot=input-group]:bg-input/50")
@@ -173,7 +173,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 238, "bg-popover")
         .bg(k.popover)
     from(RHEA, 238, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(RHEA, 238, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 238, "*:data-[slot=input-group]:bg-input/50")
@@ -222,7 +222,7 @@ static ITEM_1: Table = rule_table! {
     from(RHEA, 250, "data-highlighted:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(RHEA, 250, "data-highlighted:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(RHEA, 250, "gap-2")
         .gap(2.0)
     from(RHEA, 250, "min-h-7")
@@ -287,7 +287,7 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
 
 static LABEL_1: Table = rule_table! {
     from(RHEA, 246, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(RHEA, 246, "px-2")
         .px(2.0)
     from(RHEA, 246, "py-1.5")
@@ -298,7 +298,7 @@ static LABEL_1: Table = rule_table! {
 
 static EMPTY_1: Table = rule_table! {
     from(RHEA, 262, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(RHEA, 262, "hidden")
         .hidden()
     from(RHEA, 262, "w-full")

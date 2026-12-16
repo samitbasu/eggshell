@@ -137,7 +137,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
 
 static TRIGGER_2: Table = rule_table! {
     from(MAIA, 1005, "data-placeholder:text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static TRIGGER_3_LIGHT: Table = rule_table! {
@@ -179,7 +179,7 @@ static TRIGGER_6: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(MAIA, 1017, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 1017, "size-4")
         .size(4.0)
     from(SELECT, 60, "pointer-events-none")
@@ -190,7 +190,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 1021, "bg-popover")
         .bg(k.popover)
     from(MAIA, 1021, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 1021, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 1021, "min-w-36")
@@ -213,7 +213,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 1033, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MAIA, 1033, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MAIA, 1033, "gap-2.5")
         .gap(2.5)
     from(MAIA, 1033, "rounded-xl")

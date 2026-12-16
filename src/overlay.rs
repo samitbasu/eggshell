@@ -281,6 +281,9 @@ pub enum Dismissed {
     /// [`dismisses`](crate::owned::button::Chain::dismisses) was pressed:
     /// a dialog's ×, or a cancel button with no handler of its own.
     Closed,
+    /// TODO(prose): an item of a command dialog was picked: see
+    /// [`List::on_dismiss_with`](crate::owned::command::List::on_dismiss_with).
+    Picked,
 }
 
 /// What becomes of the press that dismisses an overlay.

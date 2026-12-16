@@ -130,7 +130,7 @@ static ROOT_1: Table = rule_table! {
     from(LUMA, 610, "bg-popover")
         .bg(k.popover)
     from(LUMA, 610, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LUMA, 610, "rounded-4xl")
         .rounded_px(k.radius.xl4())
     from(LUMA, 610, "p-1")
@@ -197,9 +197,9 @@ static LIST_1: Table = rule_table! {
 
 static LIST_2: Table = rule_table! {
     from(LUMA, 642, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(LUMA, 642, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(LUMA, 642, "overflow-hidden")
         .overflow_hidden()
     from(LUMA, 642, "p-1.5")
@@ -225,9 +225,9 @@ static EMPTY_1: Table = rule_table! {
 
 static GROUP_1: Table = rule_table! {
     from(LUMA, 642, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(LUMA, 642, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(LUMA, 642, "overflow-hidden")
         .overflow_hidden()
     from(LUMA, 642, "p-1.5")
@@ -255,7 +255,7 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 650, "data-selected:bg-muted")
         .highlighted(|p| p.bg(k.muted))
     from(LUMA, 650, "data-selected:text-foreground")
-        .highlighted(|p| p.text(k.foreground))
+        .highlighted(|p| p.text_color(k.foreground))
     from(LUMA, 650, "relative")
         .relative()
     from(LUMA, 650, "flex")
@@ -306,7 +306,7 @@ static ITEM_INDICATOR_2: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(LUMA, 658, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LUMA, 658, "ml-auto")
         .ml_auto()
     from(LUMA, 658, "text-xs")

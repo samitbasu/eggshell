@@ -114,7 +114,7 @@ impl TextWidths {
     }
 
     /// The reservation pending, if one is.
-    #[cfg(feature = "inspect")]
+    #[cfg(debug_assertions)]
     pub(crate) fn reserve(&self) -> Option<&Reserve> {
         match &self.min_width {
             Some(MinWidth::Text(reserve)) => Some(reserve),

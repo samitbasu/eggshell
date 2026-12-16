@@ -116,7 +116,7 @@ fn title_bar<A: 'static>(b: &mut B<'_, '_, A>, pane: &Pane, form: Form) {
             match form {
                 Form::Full => {
                     b.text(tw().truncate(), pane.title);
-                    b.text(tw().text(muted).truncate(), pane.subtitle);
+                    b.text(tw().text_color(muted).truncate(), pane.subtitle);
                 }
                 Form::Compact => b.text(tw().truncate(), pane.title),
                 Form::Icons => b.icon(tw().size_px(16.0).shrink_0(), pane_icon),
@@ -171,7 +171,7 @@ fn pane<A: 'static>(b: &mut B<'_, '_, A>, index: usize) {
             .flex_col()
             .h_px(PANE_HEIGHT)
             .bg(t.card)
-            .text(t.card_foreground)
+            .text_color(t.card_foreground)
             .border(1.0)
             .border_color(t.border)
             .rounded_lg(),
@@ -184,7 +184,7 @@ fn pane<A: 'static>(b: &mut B<'_, '_, A>, index: usize) {
                     title_bar(b, &PANES[index], form);
                 },
             );
-            b.text(tw().p(3.0).text(t.muted_foreground), pane.body);
+            b.text(tw().p(3.0).text_color(t.muted_foreground), pane.body);
         },
     );
 }

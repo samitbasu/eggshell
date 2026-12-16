@@ -15,7 +15,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 447, "bg-popover")
         .bg(k.popover)
     from(LYRA, 447, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 447, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 447, "grid")
@@ -81,7 +81,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 463, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 463, "text-xs/relaxed")
         .text_xs().leading(Leading::Relaxed)
 };

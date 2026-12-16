@@ -127,7 +127,7 @@ where
         let caption_id = caption
             .is_some()
             .then(|| crate::key::child_id(slot.id, &Node::Caption));
-        let caption_classes = crate::tw().text(look.caption);
+        let caption_classes = crate::tw().text_color(look.caption);
         let caption_classes = match look.caption_text.clone() {
             Some(spec) => caption_classes.role(spec),
             None => caption_classes,

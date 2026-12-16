@@ -90,34 +90,34 @@ static ROOT_2_DARK: Table = rule_table! {
 
 static ROOT_3: Table = rule_table! {
     from(SERA, 96, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static ROOT_4: Table = rule_table! {
     from(SERA, 96, "[a]:hover:text-foreground/70")
-        .hover(|p| p.text(k.foreground.gamma_multiply(0.7)))
+        .hover(|p| p.text_color(k.foreground.gamma_multiply(0.7)))
 };
 
 static ROOT_5: Table = rule_table! {
     from(SERA, 100, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static ROOT_6: Table = rule_table! {
     from(SERA, 100, "[a]:hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
 };
 
 static ROOT_7_LIGHT: Table = rule_table! {
     from(SERA, 108, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(SERA, 108, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
 };
 
 static ROOT_7_DARK: Table = rule_table! {
     from(SERA, 108, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(SERA, 108, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(SERA, 108, "dark:focus-visible:ring-destructive/40")
@@ -126,29 +126,29 @@ static ROOT_7_DARK: Table = rule_table! {
 
 static ROOT_8: Table = rule_table! {
     from(SERA, 108, "[a]:hover:text-destructive/70")
-        .hover(|p| p.text(k.destructive.gamma_multiply(0.7)))
+        .hover(|p| p.text_color(k.destructive.gamma_multiply(0.7)))
 };
 
 static ROOT_9: Table = rule_table! {
     from(SERA, 104, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static ROOT_10: Table = rule_table! {
     from(SERA, 104, "[a]:hover:text-foreground/70")
-        .hover(|p| p.text(k.foreground.gamma_multiply(0.7)))
+        .hover(|p| p.text_color(k.foreground.gamma_multiply(0.7)))
 };
 
 static ROOT_11: Table = rule_table! {
     from(SERA, 112, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 112, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
 };
 
 static ROOT_12: Table = rule_table! {
     from(SERA, 116, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(SERA, 116, "hover:underline")
         .hover(|p| p.underline())
 };

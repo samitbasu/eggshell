@@ -16,7 +16,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 468, "bg-popover")
         .bg(k.popover)
     from(NOVA, 468, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 468, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(NOVA, 468, "grid")
@@ -96,7 +96,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 488, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 488, "text-sm")
         .text_sm()
 };

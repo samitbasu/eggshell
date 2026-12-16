@@ -21,7 +21,7 @@ static ROOT_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(MAIA, 1340, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
     from(MAIA, 1340, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MAIA, 1340, "focus-visible:ring-ring/50")

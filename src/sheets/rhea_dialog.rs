@@ -14,7 +14,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 720, "bg-popover")
         .bg(k.popover)
     from(RHEA, 720, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(RHEA, 720, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 720, "grid")
@@ -44,7 +44,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 720, "bg-popover")
         .bg(k.popover)
     from(RHEA, 720, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(RHEA, 720, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 720, "grid")
@@ -118,7 +118,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(RHEA, 740, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(RHEA, 740, "text-sm")
         .text_sm()
 };

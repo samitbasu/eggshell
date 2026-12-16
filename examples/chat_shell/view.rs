@@ -82,7 +82,7 @@ fn frame<'f>(b: &mut B<'_, 'f>, app: &'f App, panes: Panes) {
             .size_full()
             .overflow_hidden()
             .bg(k[Tok::Ground])
-            .text(k[Tok::Ink]),
+            .text_color(k[Tok::Ink]),
         |b| {
             if panes.shows(Pane::Sidebar) {
                 b.div_with_key(Part::Sidebar, sidebar_classes(k, app), |s| sidebar(s, app));

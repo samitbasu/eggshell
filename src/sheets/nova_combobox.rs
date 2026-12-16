@@ -135,7 +135,7 @@ static TRIGGER_1: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(NOVA, 341, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 341, "size-4")
         .size(4.0)
     from(COMBOBOX, 40, "pointer-events-none")
@@ -151,7 +151,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 297, "bg-popover")
         .bg(k.popover)
     from(NOVA, 297, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 297, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(NOVA, 297, "*:data-[slot=input-group]:bg-input/30")
@@ -198,7 +198,7 @@ static ITEM_1: Table = rule_table! {
     from(NOVA, 309, "data-highlighted:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(NOVA, 309, "data-highlighted:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(NOVA, 309, "gap-2")
         .gap(2.0)
     from(NOVA, 309, "rounded-md")
@@ -261,7 +261,7 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
 
 static LABEL_1: Table = rule_table! {
     from(NOVA, 305, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 305, "px-2")
         .px(2.0)
     from(NOVA, 305, "py-1.5")
@@ -272,7 +272,7 @@ static LABEL_1: Table = rule_table! {
 
 static EMPTY_1: Table = rule_table! {
     from(NOVA, 321, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 321, "hidden")
         .hidden()
     from(NOVA, 321, "w-full")

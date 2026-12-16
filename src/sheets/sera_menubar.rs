@@ -62,7 +62,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 798, "bg-popover")
         .bg(k.popover)
     from(SERA, 798, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(SERA, 798, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(SERA, 798, "min-w-48")
@@ -85,7 +85,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 806, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(SERA, 806, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(SERA, 806, "gap-2.5")
         .gap(2.5)
     from(SERA, 806, "rounded-none")
@@ -115,24 +115,24 @@ static ITEM_1: Table = rule_table! {
 
 static ITEM_2_LIGHT: Table = rule_table! {
     from(SERA, 806, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(SERA, 806, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(SERA, 806, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(SERA, 806, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::icon(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text_color(k.destructive).important())
 };
 
 static ITEM_2_DARK: Table = rule_table! {
     from(SERA, 806, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(SERA, 806, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(SERA, 806, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(SERA, 806, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::icon(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text_color(k.destructive).important())
     from(SERA, 806, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -153,7 +153,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(SERA, 810, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(SERA, 810, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(SERA, 810, "gap-2.5")
         .gap(2.5)
     from(SERA, 810, "rounded-none")
@@ -220,7 +220,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(SERA, 818, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(SERA, 818, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(SERA, 818, "gap-2.5")
         .gap(2.5)
     from(SERA, 818, "rounded-none")
@@ -282,7 +282,7 @@ static LABEL_1: Table = rule_table! {
     from(SERA, 826, "font-semibold")
         .font_semibold()
     from(SERA, 826, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static LABEL_2: Table = rule_table! {
@@ -309,7 +309,7 @@ static SEPARATOR_1: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(SERA, 834, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 834, "text-xs")
         .text_xs()
     from(SERA, 834, "tracking-widest")
@@ -322,7 +322,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(SERA, 838, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(SERA, 838, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(SERA, 838, "gap-2")
         .gap(2.0)
     from(SERA, 838, "rounded-none")
@@ -354,7 +354,7 @@ static SUB_TRIGGER_2: Table = rule_table! {
     from(SERA, 838, "data-open:bg-accent")
         .bg(k.accent)
     from(SERA, 838, "data-open:text-accent-foreground")
-        .text(k.accent_foreground)
+        .text_color(k.accent_foreground)
 };
 
 static SUB_TRIGGER_3: Table = rule_table! {
@@ -366,7 +366,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(SERA, 842, "bg-popover")
         .bg(k.popover)
     from(SERA, 842, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(SERA, 842, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(SERA, 842, "min-w-32")

@@ -75,7 +75,7 @@ fn button(t: &Tokens) -> Tw {
         .border_color(t.input)
         .active(|p| p.bg(fills.pressed))
         .bg(fills.rest)
-        .text(t.foreground)
+        .text_color(t.foreground)
         .hover(|p| p.bg(fills.hover))
 }
 
@@ -96,10 +96,10 @@ fn toggle(t: &Tokens, selected: bool) -> Tw {
         .rounded()
         .sense_click();
     if selected {
-        look.bg(t.accent).text(t.accent_foreground)
+        look.bg(t.accent).text_color(t.accent_foreground)
     } else {
-        look.text(t.foreground)
-            .hover(|p| p.bg(t.muted).text(t.muted_foreground))
+        look.text_color(t.foreground)
+            .hover(|p| p.bg(t.muted).text_color(t.muted_foreground))
     }
 }
 

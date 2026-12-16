@@ -89,7 +89,7 @@ fn card(b: &mut B<'_, '_>, title: &str, description: &str, body: impl FnOnce(&mu
         |b| {
             b.div(tw().flex().flex_col().gap(1.5), |b| {
                 b.text(tw().role(common::sized(16.0)), title);
-                b.text(tw().text(tokens.muted_foreground), description);
+                b.text(tw().text_color(tokens.muted_foreground), description);
             });
             body(b);
         },
@@ -222,13 +222,13 @@ fn reports(b: &mut B<'_, '_>, state: &State) {
 pub fn view(b: &mut B<'_, '_>, state: &State) {
     let muted = common::tokens(b.ctx()).muted_foreground;
     b.div(tw().flex().flex_col().gap(6.0).p(6.0), |b| {
-        b.text(tw().text(muted), "Account and password");
+        b.text(tw().text_color(muted), "Account and password");
         settings(b, state);
-        b.text(tw().text(muted), "Code");
+        b.text(tw().text_color(muted), "Code");
         code(b, state);
-        b.text(tw().text(muted), "Icons, and a disabled tab");
+        b.text(tw().text_color(muted), "Icons, and a disabled tab");
         appearance(b, state);
-        b.text(tw().text(muted), "Enter or Space selects");
+        b.text(tw().text_color(muted), "Enter or Space selects");
         reports(b, state);
     });
 }

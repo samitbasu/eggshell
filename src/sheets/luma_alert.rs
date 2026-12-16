@@ -49,16 +49,16 @@ static ROOT_2: Table = rule_table! {
     from(LUMA, 514, "bg-card")
         .bg(k.card)
     from(LUMA, 514, "text-card-foreground")
-        .text(k.card_foreground)
+        .text_color(k.card_foreground)
 };
 
 static ROOT_3: Table = rule_table! {
     from(LUMA, 518, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(LUMA, 518, "bg-card")
         .bg(k.card)
     from(LUMA, 518, "*:data-[slot=alert-description]:text-destructive/90")
-        .children(Match::any().with_slot("alert-description"), |t| t.text(k.destructive.gamma_multiply(0.9)))
+        .children(Match::any().with_slot("alert-description"), |t| t.text_color(k.destructive.gamma_multiply(0.9)))
 };
 
 static TITLE_1: Table = rule_table! {
@@ -68,7 +68,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(LUMA, 526, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LUMA, 526, "text-sm")
         .text_sm()
 };

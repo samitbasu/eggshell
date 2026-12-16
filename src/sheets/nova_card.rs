@@ -18,7 +18,7 @@ static ROOT_1: Table = rule_table! {
     from(NOVA, 245, "bg-card")
         .bg(k.card)
     from(NOVA, 245, "text-card-foreground")
-        .text(k.card_foreground)
+        .text_color(k.card_foreground)
     from(NOVA, 245, "gap-4")
         .gap(4.0)
     from(NOVA, 245, "overflow-hidden")

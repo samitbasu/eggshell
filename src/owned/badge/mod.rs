@@ -67,7 +67,6 @@ impl crate::sheet::Part for Part {
 /// `style-sera.css` 92) on the page's `leading-normal` line, which the
 /// importer cannot map yet.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
-    use crate::rule::k;
     use crate::theme::ShadcnStyle;
     sheet.rule(Part::Remove, |t| {
         let side = match style {
@@ -101,14 +100,14 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => {
-            let size = k::text.base.size().scale(0.625);
+            let size = crate::rule::k::text.base.size().scale(0.625);
             t.text_px(&size).leading_px(size.scale(1.5))
         }
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => {
-            let size = k::text.base.size().scale(0.625);
+            let size = crate::rule::k::text.base.size().scale(0.625);
             t.text_px(&size).leading_px(size.scale(1.5))
         }
         #[cfg(feature = "style-rhea")]

@@ -84,7 +84,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(NOVA, 973, "data-checked:bg-primary")
         .bg(k.primary)
     from(NOVA, 973, "data-checked:text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
     from(NOVA, 973, "data-checked:border-primary")
         .border_color(k.primary)
 };
@@ -93,7 +93,7 @@ static ITEM_2_DARK: Table = rule_table! {
     from(NOVA, 973, "data-checked:bg-primary")
         .bg(k.primary)
     from(NOVA, 973, "data-checked:text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
     from(NOVA, 973, "data-checked:border-primary")
         .border_color(k.primary)
     from(NOVA, 973, "dark:data-checked:bg-primary")

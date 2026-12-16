@@ -69,7 +69,7 @@ fn row(k: &Theme) -> Tw {
         .h_px(32.0)
         .px(2.5)
         .rounded_md()
-        .text(k[Tok::InkMid])
+        .text_color(k[Tok::InkMid])
         .role(k[Role::Body].clone())
 }
 
@@ -86,7 +86,7 @@ fn link(b: &mut B<'_, '_>, k: &Theme, link: Link) {
     b.div_with_key(
         Part::Link(link),
         row(k)
-            .hover(|p| p.bg(k[Tok::Hover]).text(k[Tok::Ink]))
+            .hover(|p| p.bg(k[Tok::Hover]).text_color(k[Tok::Ink]))
             .transition(FAST),
         |b| {
             b.paint(
@@ -95,7 +95,10 @@ fn link(b: &mut B<'_, '_>, k: &Theme, link: Link) {
             );
             b.text(tw().grow().truncate(), link.label());
             if let Some(hint) = link.hint() {
-                b.text(tw().role(k[Role::Meta].clone()).text(k[Tok::InkDim]), hint);
+                b.text(
+                    tw().role(k[Role::Meta].clone()).text_color(k[Tok::InkDim]),
+                    hint,
+                );
             }
         },
     );
@@ -123,9 +126,9 @@ fn recent(b: &mut B<'_, '_>, k: &Theme, session: &Session, selected: bool) {
     let key = session.key;
     let look = row(k).sense_click();
     let look = if selected {
-        look.bg(k[Tok::Selected]).text(k[Tok::Ink])
+        look.bg(k[Tok::Selected]).text_color(k[Tok::Ink])
     } else {
-        look.hover(|p| p.bg(k[Tok::Hover]).text(k[Tok::Ink]))
+        look.hover(|p| p.bg(k[Tok::Hover]).text_color(k[Tok::Ink]))
             .transition(FAST)
     };
     b.div_with_key(key, look, |b| {
@@ -174,14 +177,14 @@ fn account(b: &mut B<'_, '_>, k: &Theme) {
                         .shrink_0()
                         .rounded_full()
                         .bg(k[Tok::Accent])
-                        .text(k[Tok::OnAccent])
+                        .text_color(k[Tok::OnAccent])
                         .role(k[Role::Title].clone()),
                     |b| b.text(tw(), "A"),
                 );
                 b.div(tw().flex().flex_col(), |b| {
                     b.text(tw(), "Alex Doe");
                     b.text(
-                        tw().role(k[Role::Meta].clone()).text(k[Tok::InkDim]),
+                        tw().role(k[Role::Meta].clone()).text_color(k[Tok::InkDim]),
                         "Free plan",
                     );
                 });
@@ -218,7 +221,7 @@ pub fn sidebar(s: &mut S<'_, '_>, app: &App) {
     }
     s.text(
         tw().role(k[Role::Meta].clone())
-            .text(k[Tok::InkDim])
+            .text_color(k[Tok::InkDim])
             .px(2.5)
             .pt(4.0)
             .pb(1.0),

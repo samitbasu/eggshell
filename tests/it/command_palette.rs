@@ -662,11 +662,10 @@ fn the_palettes_headings_are_not_options_and_separators_part_the_groups() {
     }
 }
 
-/// A command dialog's `dismiss_on` and `on_dismiss_with`, which runs instead
-/// of `on_close` for a dismissal (#326).
+/// A command dialog's `dismiss_on` and `on_dismiss_with`, which hears a
+/// dismissal and a pick, told which (#326, #701).
 mod dismissal {
     use eggshell_ui::overlay::{DismissOn, Dismissed};
-    use eggshell_ui::owned::command::Open;
     use eggshell_ui::prelude::*;
     use eggshell_ui::{Builder, tw};
     use egui::{Key, Pos2, vec2};
@@ -678,25 +677,22 @@ mod dismissal {
     struct Palette {
         open: bool,
         dismiss_on: DismissOn,
-        closed: Vec<&'static str>,
         whys: Vec<Dismissed>,
     }
 
     fn view(b: &mut Builder<'_, '_, Palette>, app: &Palette) {
         b.div(tw().w_full().h_full(), |_| {});
-        b.command_dialog("palette", Open::from(app.open), |app: &mut Palette| {
-            app.open = false;
-            app.closed.push("on_close");
-        })
-        .named("Palette")
-        .dismiss_on(app.dismiss_on)
-        .on_dismiss_with(|app: &mut Palette, why| {
-            app.open = false;
-            app.whys.push(why);
-        })
-        .items(|items| {
-            items.item("one", "One").on_click(|_: &mut Palette| {});
-        });
+        b.command_dialog("palette")
+            .shown(app.open)
+            .named("Palette")
+            .dismiss_on(app.dismiss_on)
+            .on_dismiss_with(|app: &mut Palette, why| {
+                app.open = false;
+                app.whys.push(why);
+            })
+            .items(|items| {
+                items.item("one", "One").on_click(|_: &mut Palette| {});
+            });
     }
 
     fn opened(dismiss_on: DismissOn) -> Harness<'static, Rig<Palette>> {
@@ -734,24 +730,23 @@ mod dismissal {
     }
 
     #[test]
-    fn escape_is_told_to_on_dismiss_with_and_not_to_on_close() {
+    fn escape_is_told_to_on_dismiss_with() {
         let mut harness = opened(DismissOn::Default);
         harness.key_press(Key::Escape);
         harness.run_steps(6);
         let app = &harness.state().app;
         assert_eq!(app.whys, [Dismissed::Esc]);
-        assert!(app.closed.is_empty());
         assert!(!app.open);
     }
 
     #[test]
-    fn a_pick_still_runs_on_close() {
+    fn a_pick_is_told_to_on_dismiss_with_as_picked() {
         let mut harness = opened(DismissOn::Default);
         harness.key_press(Key::Enter);
         harness.run_steps(20);
         let app = &harness.state().app;
-        assert_eq!(app.closed, ["on_close"]);
-        assert!(app.whys.is_empty());
+        assert_eq!(app.whys, [Dismissed::Picked]);
+        assert!(!app.open);
     }
 
     #[test]

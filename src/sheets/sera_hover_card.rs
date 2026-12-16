@@ -16,7 +16,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 660, "bg-popover")
         .bg(k.popover)
     from(SERA, 660, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(SERA, 660, "w-72")
         .w(72.0)
     from(SERA, 660, "p-4")
