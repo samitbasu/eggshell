@@ -5,7 +5,7 @@ use crate::owned::separator;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SEPARATOR: &str = "registry/bases/radix/ui/separator.tsx";
 
 static ROOT_1: Table = rule_table! {

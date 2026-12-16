@@ -5,7 +5,7 @@
 //! ```text
 //! static ROOT_1: Table = rule_table! {
 //!     from(RHEA, 154, "bg-input/50")
-//!         .bg(k.input.gamma_multiply(0.5))
+//!         .bg(k.input.gamma_multiply(Opacity::new(0.5)))
 //!     from(RHEA, 154, "focus-visible:border-ring")
 //!         .focus(|p| p.border_color(k.ring))
 //! };
@@ -14,9 +14,9 @@
 //! Each setter is found in the tables of `src/tw`, through the macros
 //! `rule_setters` writes from them (`layout_static!` and the rest): a macro
 //! that has no such setter hands it to the next one in the chain below.
-//! `from` is kept in debug builds only, as the recorder's is.
+//! `from` is kept only with the `inspect` feature, as the recorder's is.
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 use crate::Source;
 
 /// A table of setters, each group after the `from` that names its class.
@@ -26,7 +26,7 @@ macro_rules! rule_table {
             settings: crate::rule::Shared::Static(&[$($(
                 crate::rule::table::static_setting!(($f, $l, $c) $n ($($a)*))
             ),+),*]),
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             sources: crate::rule::Shared::Static(&crate::rule::table::sources([$((
                 [$(stringify!($n)),+].len(),
                 crate::Source::Shadcn { file: $f, line: $l, class: $c },
@@ -37,7 +37,7 @@ macro_rules! rule_table {
 
 /// Each group's source, at the index of its first setting: the groups'
 /// lengths summed.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub(crate) const fn sources<const N: usize>(groups: [(usize, Source); N]) -> [(usize, Source); N] {
     let mut sourced = groups;
     let mut rest: &mut [(usize, Source)] = &mut sourced;
@@ -51,7 +51,7 @@ pub(crate) const fn sources<const N: usize>(groups: [(usize, Source); N]) -> [(u
     sourced
 }
 
-/// A nested body, its settings from the dispatcher `$each`. In debug builds
+/// A nested body, its settings from the dispatcher `$each`. With `inspect`
 /// it is sourced from the `from` of the group it is in.
 macro_rules! static_body {
     ($each:ident ($f:expr, $l:expr, $c:expr) $(. $n:ident ($($a:tt)*))*) => {
@@ -59,7 +59,7 @@ macro_rules! static_body {
             settings: crate::rule::Shared::Static(&[$(
                 crate::rule::table::$each!(($f, $l, $c) $n ($($a)*))
             ),*]),
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             sources: crate::rule::Shared::Static(&[(
                 0,
                 crate::Source::Shadcn { file: $f, line: $l, class: $c },
@@ -232,18 +232,19 @@ macro_rules! static_pack {
 }
 
 /// An argument of a kind, as a constant: the token forms the importer
-/// writes (`k.ring`, `k.ring.gamma_multiply(0.5)`, `k.radius.md().min(10.0)`,
-/// `k.text.sm`, and the other ops of `rule::value`), or a literal.
+/// writes (`k.ring`, `k.ring.gamma_multiply(Opacity::new(0.5))`,
+/// `k.radius.md().min(10.0)`, `k.text.sm`, and the other ops of
+/// `rule::value`), or a literal.
 macro_rules! static_value {
     ($kind:tt; @ [$($v:tt)*]) => { $($v)* };
     ($kind:tt; @ [$($v:tt)*] . gamma_multiply($a:expr) $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
-            ColorOp::Alpha($($v)*, crate::rule::F32($a))
+            ColorOp::Alpha($($v)*, crate::rule::F32(crate::Opacity::get($a)))
         )] $($ops)*)
     };
-    ($kind:tt; @ [$($v:tt)*] . lerp_to_gamma(k . $to:ident, $t:expr) $($ops:tt)*) => {
+    ($kind:tt; @ [$($v:tt)*] . towards(k . $to:ident, $t:expr) $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
-            ColorOp::Mix($($v)*, crate::rule::k::$to, crate::rule::F32($t))
+            ColorOp::Mix($($v)*, crate::rule::k::$to, crate::rule::F32(crate::Progress::get($t)))
         )] $($ops)*)
     };
     ($kind:tt; @ [$($v:tt)*] . min($($o:tt)+) $($ops:tt)*) => {
@@ -261,7 +262,7 @@ macro_rules! static_value {
             ColorOp::FadeOver(
                 $($v)*,
                 crate::rule::table::static_value!(Color; $($surface)+),
-                crate::rule::F32($a),
+                crate::rule::F32(crate::Opacity::get($a)),
             )
         )] $($ops)*)
     };

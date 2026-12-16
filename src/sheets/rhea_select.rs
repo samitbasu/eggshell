@@ -8,11 +8,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SELECT: &str = "registry/bases/radix/ui/select.tsx";
 
 static GROUP_1: Table = rule_table! {
@@ -24,13 +24,13 @@ static TRIGGER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(RHEA, 164, "bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(RHEA, 164, "border-transparent")
         .border_color(Color32::TRANSPARENT)
     from(RHEA, 164, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(RHEA, 164, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(RHEA, 164, "gap-1.5")
         .gap(1.5)
     from(RHEA, 164, "rounded-2xl")
@@ -81,7 +81,7 @@ static TRIGGER_2: Table = rule_table! {
 
 static TRIGGER_3_LIGHT: Table = rule_table! {
     from(RHEA, 164, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 164, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(RHEA, 164, "aria-invalid:ring-3")
@@ -90,15 +90,15 @@ static TRIGGER_3_LIGHT: Table = rule_table! {
 
 static TRIGGER_3_DARK: Table = rule_table! {
     from(RHEA, 164, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 164, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(RHEA, 164, "aria-invalid:ring-3")
         .ring(3.0)
     from(RHEA, 164, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(RHEA, 164, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_4: Table = rule_table! {
@@ -131,7 +131,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 180, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 180, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 180, "min-w-36")
         .min_w(36.0)
     from(RHEA, 180, "rounded-2xl")
@@ -154,7 +154,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 180, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 180, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 180, "min-w-36")
         .min_w(36.0)
     from(RHEA, 180, "rounded-2xl")
@@ -170,7 +170,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(SELECT, 80, "overflow-x-hidden")
         .overflow_x_hidden()
     from(RHEA, 180, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static ITEM_1: Table = rule_table! {

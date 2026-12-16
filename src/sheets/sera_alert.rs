@@ -5,13 +5,13 @@ use crate::contract::{Variant};
 use crate::owned::alert;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Match};
+use crate::{Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const ALERT: &str = "registry/bases/radix/ui/alert.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static ROOT_1: Table = rule_table! {
@@ -60,7 +60,7 @@ static ROOT_3: Table = rule_table! {
     from(SERA, 29, "bg-card")
         .bg(k.card)
     from(SERA, 29, "*:data-[slot=alert-description]:text-destructive/90")
-        .children(Match::any().with_slot("alert-description"), |t| t.text_color(k.destructive.gamma_multiply(0.9)))
+        .children(Match::any().with_slot("alert-description"), |t| t.text_color(k.destructive.gamma_multiply(Opacity::new(0.9))))
 };
 
 static TITLE_1: Table = rule_table! {

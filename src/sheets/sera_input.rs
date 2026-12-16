@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT: &str = "registry/bases/radix/ui/input.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static ROOT_1: Table = rule_table! {
@@ -53,7 +53,7 @@ static ROOT_2_DARK: Table = rule_table! {
     from(SERA, 669, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
-        .border_b_color(k.destructive.gamma_multiply(0.5))
+        .border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_3: Table = rule_table! {

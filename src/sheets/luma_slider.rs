@@ -7,9 +7,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
 
 static ROOT_1: Table = rule_table! {
@@ -32,7 +32,7 @@ static ROOT_2: Table = rule_table! {
 
 static TRACK_1: Table = rule_table! {
     from(LUMA, 8, "bg-input/90")
-        .bg(k.input.gamma_multiply(0.9))
+        .bg(k.input.gamma_multiply(Opacity::new(0.9)))
     from(LUMA, 8, "rounded-full")
         .rounded_full()
     from(LUMA, 8, "data-horizontal:h-2")
@@ -62,7 +62,7 @@ static RANGE_1: Table = rule_table! {
 
 static THUMB_1: Table = rule_table! {
     from(LUMA, 16, "ring-black/10")
-        .ring_color(Color32::BLACK.gamma_multiply(0.1))
+        .ring_color(Color32::BLACK.gamma_multiply(Opacity::new(0.1)))
     from(LUMA, 16, "ring-1")
         .ring(1.0)
     from(LUMA, 16, "h-4")
@@ -78,11 +78,11 @@ static THUMB_1: Table = rule_table! {
     from(LUMA, 16, "hover:ring-4")
         .hover(|p| p.ring(4.0))
     from(LUMA, 16, "hover:ring-ring/30")
-        .hover(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .hover(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 16, "focus-visible:ring-4")
         .focus(|p| p.ring(4.0))
     from(LUMA, 16, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     // registry/styles/style-luma.css:16  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()

@@ -4,7 +4,7 @@ use egui::{Color32, CornerRadius, Shadow};
 
 use crate::contract::{Radius, RadiusStep};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 use super::Property;
 use super::merge::Shape;
 use super::{BoxTw, Opacity, Tw};
@@ -110,7 +110,7 @@ impl BoxPaint {
 }
 
 /// The properties `after` paints differently from `before`.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 fn changed_paint(before: &BoxPaint, after: &BoxPaint) -> impl Iterator<Item = Property> {
     [
         (before.background != after.background, Property::Background),
@@ -209,61 +209,61 @@ macro_rules! paint_table {
         }
         methods {
             /// `bg-<color>`.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn bg(self, color: impl Into<Color32>) -> Self as Bg(Color) {
                 self.painted(|p| p.background = Some(color.into()))
             }
 
 
             /// `divide-x-<width>`: hairlines between children laid out in a row.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn divide_x(self, width: f32) -> Self as DivideX(Len) {
                 self.painted(|p| p.divide_x = Some(width))
             }
 
             /// `divide-y-<width>`: hairlines between children laid out in a column.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn divide_y(self, width: f32) -> Self as DivideY(Len) {
                 self.painted(|p| p.divide_y = Some(width))
             }
 
             /// `divide-<color>`: the colour of the dividers.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn divide_color(self, color: impl Into<Color32>) -> Self as DivideColor(Color) {
                 self.painted(|p| p.divide_color = Some(color.into()))
             }
 
 
             /// `rounded-[<r>px]`: corner radius in points, rounded to whole points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn rounded_px(self, points: f32) -> Self as RoundedPx(Len) {
                 self.shaped(|p| p.set_radius(radius(crate::contract::corner(points))))
             }
 
             /// `rounded-tr-[<r>px]`: top-right corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn rounded_tr_px(self, points: f32) -> Self as RoundedTrPx(Len) {
                 self.shaped(|p| *p.radius_ne() = crate::contract::corner(points))
             }
 
             /// `rounded-br-[<r>px]`: bottom-right corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn rounded_br_px(self, points: f32) -> Self as RoundedBrPx(Len) {
                 self.shaped(|p| *p.radius_se() = crate::contract::corner(points))
             }
 
             /// `rounded-tl-[<r>px]`: top-left corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn rounded_tl_px(self, points: f32) -> Self as RoundedTlPx(Len) {
                 self.shaped(|p| *p.radius_nw() = crate::contract::corner(points))
             }
 
             /// `rounded-bl-[<r>px]`: bottom-left corner radius in points, rounded to
             /// whole points; the other corners keep theirs.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn rounded_bl_px(self, points: f32) -> Self as RoundedBlPx(Len) {
                 self.shaped(|p| *p.radius_sw() = crate::contract::corner(points))
             }
@@ -272,13 +272,13 @@ macro_rules! paint_table {
             /// CSS's `outline`, so a container that clips (a scroll container,
             /// `overflow_hidden`) cuts off the ring of a child flush with its edge:
             /// leave at least the ring's width as padding inside one.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn ring(self, width: f32) -> Self as Ring(Len) {
                 self.painted(|p| p.ring_width = Some(width))
             }
 
             /// `ring-<color>`: the colour of the ring.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn ring_color(self, color: impl Into<Color32>) -> Self as RingColor(Color) {
                 self.painted(|p| p.ring_color = Some(color.into()))
             }
@@ -290,19 +290,19 @@ macro_rules! paint_table {
             /// ```html
             /// <div class="ring-2 ring-inset ring-blue-500"></div>
             /// ```
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn ring_inset(self) -> Self as RingInset() {
                 self.painted(|p| p.ring_placement = RingPlacement::Inside)
             }
 
             /// `shadow-*`.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn shadow(self, shadow: Shadow) -> Self as Shadow(Shadow) {
                 self.painted(|p| p.shadow = Some(shadow))
             }
 
             /// `opacity-*`.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn opacity(self, opacity: Opacity) -> Self as Opacity([Opacity]) {
                 self.shaped(|p| p.set_opacity(opacity))
             }
@@ -333,14 +333,14 @@ impl Tw {
         }
     }
 
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn painted(mut self, set: impl FnOnce(&mut BoxPaint)) -> Self {
         let mut after = self.paint;
         set(&mut after);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         let before = self.paint;
         self.paint = self.lengths.keep(self.paint, after, BoxPaint::is_finite);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         {
             let changed: Vec<Property> = changed_paint(&before, &self.paint).collect();
             self.note_all(changed);
@@ -350,7 +350,7 @@ impl Tw {
 
     /// [`painted`](Self::painted) for the properties that merging tracks:
     /// the corner radii and the opacity.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn shaped(mut self, set: impl FnOnce(&mut Shape<'_>)) -> Self {
         self.write_shape(set);
         self
@@ -360,12 +360,12 @@ impl Tw {
 }
 
 impl BoxTw {
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn painted(self, set: impl FnOnce(&mut BoxPaint)) -> Self {
         Self(self.0.painted(set))
     }
 
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn shaped(self, set: impl FnOnce(&mut Shape<'_>)) -> Self {
         Self(self.0.shaped(set))
     }

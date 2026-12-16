@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Weight};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const FIELD: &str = "registry/bases/radix/ui/field.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static ROOT_1: Table = rule_table! {
@@ -87,7 +87,7 @@ static LABEL_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(LUMA, 393, "has-data-checked:bg-input/30")
-        .has(Match::aria(Aria::Checked), |b| b.bg(k.input.gamma_multiply(0.3)))
+        .has(Match::aria(Aria::Checked), |b| b.bg(k.input.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 393, "gap-2")
         .gap(2.0)
     from(LUMA, 393, "leading-snug")
@@ -113,7 +113,7 @@ static LABEL_3: Table = rule_table! {
     from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:border-ring")
         .has(Match::focus_visible(), |b| b.border_color(k.ring))
     from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50")
-        .has(Match::focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(LUMA, 393, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-3")
         .has(Match::focus_visible(), |b| b.ring(3.0))
     from(FIELD, 102, "has-[>[data-slot=field]]:w-full")
@@ -124,7 +124,7 @@ static LABEL_3: Table = rule_table! {
 
 static LABEL_4: Table = rule_table! {
     from(LUMA, 393, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40")
-        .hover(|p| p.bg(k.input.gamma_multiply(0.4)))
+        .hover(|p| p.bg(k.input.gamma_multiply(Opacity::new(0.4))))
 };
 
 static TITLE_1: Table = rule_table! {

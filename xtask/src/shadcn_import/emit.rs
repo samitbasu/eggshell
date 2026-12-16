@@ -113,7 +113,7 @@ fn color(paint: &Paint) -> String {
         },
     };
     match paint.alpha {
-        Some(a) => format!("{base}.gamma_multiply({a})"),
+        Some(a) => format!("{base}.gamma_multiply(Opacity::new({a}))"),
         None => base,
     }
 }
@@ -133,7 +133,7 @@ fn color_mix(utility: &str) -> Option<String> {
     let share = share.parse::<f32>().ok()? / 100.0;
     let token = |name: &str| format!("k.{}", name.replace('-', "_"));
     Some(format!(
-        ".{method}({}.lerp_to_gamma({}, {share}))",
+        ".{method}({}.towards({}, Progress::new({share})))",
         token(from),
         token(to)
     ))
@@ -1349,6 +1349,7 @@ pub fn emit(
         ("Leading::", "Leading"),
         ("Match::", "Match"),
         ("Opacity::", "Opacity"),
+        ("Progress::", "Progress"),
         ("Tracking::", "Tracking"),
         ("Weight::", "Weight"),
     ] {
@@ -1380,7 +1381,7 @@ pub fn emit(
     for (constant, path) in &constants {
         let _ = writeln!(
             rust,
-            "#[cfg(debug_assertions)]\nconst {constant}: &str = {path:?};"
+            "#[cfg(feature = \"inspect\")]\nconst {constant}: &str = {path:?};"
         );
     }
     rust.push_str(&body);
@@ -1498,7 +1499,7 @@ mod tests {
             assert_eq!(one(c, "px-2.5"), ".px(2.5)");
             assert_eq!(
                 one(c, "bg-primary/80"),
-                ".bg(k.primary.gamma_multiply(0.8))"
+                ".bg(k.primary.gamma_multiply(Opacity::new(0.8)))"
             );
             assert_eq!(
                 one(c, "border-transparent"),
@@ -1587,7 +1588,7 @@ mod tests {
         );
         assert_eq!(
             one(&c, "text-destructive/90"),
-            ".text_color(k.destructive.gamma_multiply(0.9))",
+            ".text_color(k.destructive.gamma_multiply(Opacity::new(0.9)))",
             "a colour's alpha is no leading"
         );
         assert!(c.translate("text-xs/6").is_err(), "no `leading-<units>`");
@@ -1668,7 +1669,7 @@ mod tests {
             assert_eq!(invalid.keys, [".aria(Aria::Invalid)"]);
             assert_eq!(
                 one(c, "hover:bg-primary/80"),
-                ".hover(|p| p.bg(k.primary.gamma_multiply(0.8)))"
+                ".hover(|p| p.bg(k.primary.gamma_multiply(Opacity::new(0.8))))"
             );
             assert_eq!(
                 c.translate("disabled:opacity-50").unwrap().keys,
@@ -1687,11 +1688,11 @@ mod tests {
             );
             assert_eq!(
                 one(c, "focus-visible:ring-ring/50"),
-                ".focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))"
+                ".focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))"
             );
             assert_eq!(
                 one(c, "aria-invalid:ring-destructive/20"),
-                ".ring_color(k.destructive.gamma_multiply(0.2))"
+                ".ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))"
             );
             assert_eq!(one(c, "ring-0"), ".ring(0.0)");
         });
@@ -1800,7 +1801,7 @@ mod tests {
                     c,
                     "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
                 ),
-                ".hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))"
+                ".hover(|p| p.bg(k.secondary.towards(k.foreground, Progress::new(0.05))))"
             );
             assert_eq!(one(c, "line-clamp-1"), ".line_clamp(1)");
             assert_eq!(

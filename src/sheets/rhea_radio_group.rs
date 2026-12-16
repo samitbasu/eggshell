@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RADIO_GROUP: &str = "registry/bases/radix/ui/radio-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static ROOT_1: Table = rule_table! {
@@ -27,13 +27,13 @@ static ITEM_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(RHEA, 42, "bg-input/90")
-        .bg(k.input.gamma_multiply(0.9))
+        .bg(k.input.gamma_multiply(Opacity::new(0.9)))
     from(RHEA, 42, "border-transparent")
         .border_color(Color32::TRANSPARENT)
     from(RHEA, 42, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(RHEA, 42, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(RHEA, 42, "flex")
         .flex()
     from(RHEA, 42, "size-4")
@@ -75,7 +75,7 @@ static ITEM_3_LIGHT: Table = rule_table! {
     from(RHEA, 42, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(RHEA, 42, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 42, "aria-invalid:ring-3")
         .ring(3.0)
 };
@@ -84,13 +84,13 @@ static ITEM_3_DARK: Table = rule_table! {
     from(RHEA, 42, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(RHEA, 42, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 42, "aria-invalid:ring-3")
         .ring(3.0)
     from(RHEA, 42, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(RHEA, 42, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ITEM_4: Table = rule_table! {

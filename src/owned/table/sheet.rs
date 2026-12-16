@@ -1,9 +1,9 @@
 //! The parts of a table, how they are drawn without a preset,
 //! and the rules written from [`TableLook`].
 
-use crate::Aria;
 use crate::rule::k;
 use crate::sheet::{Key, Sheet, When, when};
+use crate::{Aria, Opacity};
 use egui::Color32;
 
 /// TODO(prose): the anatomy of a table: shadcn's `table`. A band is a
@@ -140,7 +140,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     sheet.rule_when(
         Part::Row,
         Part::striped_row().not_aria(Aria::Selected),
-        |t| t.bg(k::muted.gamma_multiply(0.3)),
+        |t| t.bg(k::muted.gamma_multiply(Opacity::new(0.3))),
     );
 }
 
@@ -151,6 +151,8 @@ const GROUP_CELL_PADDING: f32 = 8.0;
 /// A table's group rows, which are eggshell's own: shadcn's footer band.
 pub(crate) fn write_group_band(sheet: &mut Sheet) {
     sheet
-        .rule(Part::Group, |t| t.bg(k::muted.gamma_multiply(0.5)))
+        .rule(Part::Group, |t| {
+            t.bg(k::muted.gamma_multiply(Opacity::new(0.5)))
+        })
         .rule(Part::GroupCell, |t| t.text_color(k::muted_foreground));
 }

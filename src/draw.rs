@@ -2595,7 +2595,7 @@ impl<A> Placed<A> {
         drop(timer);
         let area = ui.ctx().content_rect();
         let text_menu = crate::owned::menu::draw_text_menu(ui, (&painting.kept, &text_menu), area);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         crate::inspect::dump_why(ui.ctx(), &painting.nodes);
         if let Some(overflow) = overflow {
             debug::paint(ui.ctx(), &painting.nodes, &overflow);

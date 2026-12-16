@@ -5,10 +5,11 @@ use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static ROOT_1: Table = rule_table! {
@@ -17,7 +18,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 245, "text-card-foreground")
         .text_color(k.card_foreground)
     from(SERA, 245, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(SERA, 245, "gap-8")
         .gap(8.0)
     from(SERA, 245, "overflow-hidden")

@@ -7,14 +7,14 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
     from(MAIA, 539, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 539, "bg-popover")
         .bg(k.popover)
     from(MAIA, 539, "text-popover-foreground")
@@ -37,7 +37,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
 
 static CONTENT_1_DARK: Table = rule_table! {
     from(MAIA, 539, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 539, "bg-popover")
         .bg(k.popover)
     from(MAIA, 539, "text-popover-foreground")
@@ -57,7 +57,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
         .overflow_x_hidden()
     from(MAIA, 539, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static ITEM_1: Table = rule_table! {
@@ -96,7 +96,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(MAIA, 547, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
@@ -107,13 +107,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(MAIA, 547, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
         .children(Match::icon(), |t| t.text_color(k.destructive))
     from(MAIA, 547, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -265,7 +265,7 @@ static LABEL_2: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(MAIA, 567, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(MAIA, 567, "-mx-1")
         .mx(-1.0)
     from(MAIA, 567, "my-1")
@@ -329,7 +329,7 @@ static SUB_TRIGGER_3: Table = rule_table! {
 
 static SUB_CONTENT_1: Table = rule_table! {
     from(MAIA, 579, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 579, "bg-popover")
         .bg(k.popover)
     from(MAIA, 579, "text-popover-foreground")
