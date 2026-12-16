@@ -56,7 +56,7 @@ pub fn window(b: &mut Builder<'_, '_, Gallery>, selected: usize, logo: ImageSour
                 .bg(t.background)
                 .border_r(1.0)
                 .border_color(t.border)
-                .text(t.foreground),
+                .text_color(t.foreground),
             |b| {
                 for (index, (name, _)) in ENTRIES.into_iter().enumerate() {
                     b.toggle(("entry", index), name, index == selected)

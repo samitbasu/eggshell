@@ -46,7 +46,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             .popped(Popped::Out)
             .window(PopOutWindow::new("Pane").frame(Some(WINDOW)))
             .placeholder(|s| {
-                s.text(tw().text(t.muted_foreground), "In its own window");
+                s.text(tw().text_color(t.muted_foreground), "In its own window");
             })
             .children(|s| {
                 s.text(tw().font_medium(), "Native window");

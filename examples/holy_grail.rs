@@ -23,7 +23,7 @@ fn area<A>(b: &mut B<'_, '_, A>, place: Tw, fill: Color32, text: Color32, label:
             .items_center()
             .justify_center()
             .bg(fill)
-            .text(text),
+            .text_color(text),
         |b| b.text(tw(), label),
     );
 }

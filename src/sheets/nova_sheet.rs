@@ -18,7 +18,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 1086, "bg-popover")
         .bg(k.popover)
     from(NOVA, 1086, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 1086, "z-50")
         .z(50)
     from(NOVA, 1086, "flex")
@@ -122,7 +122,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(NOVA, 1102, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(NOVA, 1102, "text-base")
         .text_base()
     from(NOVA, 1102, "font-medium")
@@ -131,7 +131,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 1106, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 1106, "text-sm")
         .text_sm()
 };

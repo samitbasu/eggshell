@@ -59,7 +59,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                         )
                     },
                 );
-                s.text(tw().text(t.muted_foreground), said);
+                s.text(tw().text_color(t.muted_foreground), said);
             }
         });
     });
@@ -96,7 +96,7 @@ fn card(s: &mut Builder<'_, '_, State>, state: &State, at: usize, title: &'stati
         .on_frame(move |state: &mut State, frame| state.frames[at] = Some(frame))
         .placeholder(move |s| {
             s.text(
-                tw().text(t.muted_foreground),
+                tw().text_color(t.muted_foreground),
                 format!("{title} is in its own window"),
             );
         })

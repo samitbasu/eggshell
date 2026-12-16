@@ -25,16 +25,16 @@ fn base_text() -> TextStyle {
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key("Page", tw().flex().gap(4.0).p(4.0), |s| {
-        s.div_with_key("plain", tw().text(RED), |s| {
+        s.div_with_key("plain", tw().text_color(RED), |s| {
             s.icon(tw().size_px(24.0), Icon::new(icons::CHEVRON_DOWN));
         });
-        s.div_with_key("turned", tw().text(RED), |s| {
+        s.div_with_key("turned", tw().text_color(RED), |s| {
             s.icon(
                 tw().size_px(24.0),
                 Icon::new(icons::CHEVRON_DOWN).rotated(Angle::degrees(90.0)),
             );
         });
-        s.div_with_key("mirrored", tw().text(RED), |s| {
+        s.div_with_key("mirrored", tw().text_color(RED), |s| {
             s.icon(
                 tw().size_px(24.0),
                 Icon::new(icons::CHEVRON_DOWN).mirrored(Mirror::Vertical),

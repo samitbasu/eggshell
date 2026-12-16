@@ -104,7 +104,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
         .children(|s| {
             s.div(tw().flex().flex_col().gap(4.0), |s| {
                 s.text(
-                tw().text(t.muted_foreground),
+                tw().text_color(t.muted_foreground),
                 "This is a gallery of images from malmal.io and hellopaint.io. For the sake of the \
                  example the images are tiles of the same sizes.",
             );
@@ -120,7 +120,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                             .min_w_0()
                             .rounded_lg()
                             .bg(tint(id))
-                            .text(Color32::BLACK)
+                            .text_color(Color32::BLACK)
                             .sense_click();
                         let tile = if selected {
                             tile.ring(2.0).ring_color(t.ring)

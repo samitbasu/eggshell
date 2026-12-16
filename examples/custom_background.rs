@@ -66,7 +66,7 @@ fn background_box(b: &mut B<'_, '_, State>, state: &State, paint: Tw, text: Colo
             .justify_center()
             .size_px(state.size)
             .p(5.0)
-            .text(text),
+            .text_color(text),
         |b| b.text(tw().uppercase(), label),
     );
 }
@@ -181,7 +181,7 @@ fn button(
             .justify_center()
             .size_px(state.size)
             .p(5.0)
-            .text(text)
+            .text_color(text)
             .sense_click(),
         |b| b.text(tw().uppercase(), label),
     )

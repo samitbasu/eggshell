@@ -47,7 +47,7 @@ fn sample() -> Spans<Links> {
         .link(EXTERNAL, URL);
     for span in [
         Span::new(" with "),
-        Span::new(BOLD).weight(Weight::Bold),
+        Span::new(BOLD).font_weight(Weight::Bold),
         Span::new(", "),
         Span::new("slanted").font_style(FontStyle::Italic),
         Span::new(" and "),

@@ -15,7 +15,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 25, "bg-popover")
         .bg(k.popover)
     from(VEGA, 25, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(VEGA, 25, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(VEGA, 25, "gap-6")
@@ -74,7 +74,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(VEGA, 41, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(VEGA, 41, "text-sm")
         .text_sm()
 };

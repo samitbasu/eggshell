@@ -25,7 +25,7 @@ static ROOT_1: Table = rule_table! {
 
 static ROOT_2: Table = rule_table! {
     from(LYRA, 607, "data-[invalid=true]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
 };
 
 static ROOT_3: Table = rule_table! {
@@ -172,7 +172,7 @@ static TITLE_2: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 627, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 627, "text-left")
         .text_left()
     from(LYRA, 627, "text-xs/relaxed")

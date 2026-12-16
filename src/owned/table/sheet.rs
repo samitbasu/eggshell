@@ -152,5 +152,5 @@ const GROUP_CELL_PADDING: f32 = 8.0;
 pub(crate) fn write_group_band(sheet: &mut Sheet) {
     sheet
         .rule(Part::Group, |t| t.bg(k::muted.gamma_multiply(0.5)))
-        .rule(Part::GroupCell, |t| t.text(k::muted_foreground));
+        .rule(Part::GroupCell, |t| t.text_color(k::muted_foreground));
 }
