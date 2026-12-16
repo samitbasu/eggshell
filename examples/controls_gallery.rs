@@ -465,7 +465,7 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
     match control {
         Control::Edit => {
             let text = state.single.clone();
-            let field = TextEdit::singleline(&text).hint(label).named(label);
+            let field = TextEdit::singleline(&text).placeholder(label).named(label);
             b.widget(control, fill, field, move |s, ui, w| {
                 observed(
                     s,
@@ -483,7 +483,9 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
         }
         Control::EditMulti => {
             let text = state.multi.clone();
-            let field = TextEdit::multiline(&text, 2).hint(label).named(label);
+            let field = TextEdit::multiline(&text, 2)
+                .placeholder(label)
+                .named(label);
             b.widget(control, fill, field, move |s, ui, w| {
                 observed(
                     s,
@@ -499,7 +501,7 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
         }
         Control::Field => {
             let text = state.field_single.clone();
-            let field = Field::singleline(&text).hint(label);
+            let field = Field::singleline(&text).placeholder(label);
             let measured = field.clone();
             b.custom(control, fill)
                 .measure(move |m| text_field::measure(m, &measured))
@@ -1847,7 +1849,7 @@ fn dialog(b: &mut B<'_, '_>, o: &Overlays) {
                             s,
                             "name",
                             ("Name", Role::TextInput),
-                            (Field::singleline(&name).hint("Your name"), None),
+                            (Field::singleline(&name).placeholder("Your name"), None),
                             |s: &mut State| &mut s.overlays.name,
                         );
                     });
@@ -2255,7 +2257,7 @@ fn forms_section(s: &mut S<'_, '_>, state: &State) {
         row(b, "field, leading icon", |b| {
             b.text_field("field-leading", f.query.clone())
                 .named("Search")
-                .hint("Search")
+                .placeholder("Search")
                 .classes(tw().w_full())
                 .leading(Icon::new(icons::SEARCH))
                 .on_change(|s: &mut State, query| s.forms.query = query);
