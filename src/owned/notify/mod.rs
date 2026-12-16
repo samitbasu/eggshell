@@ -43,8 +43,9 @@ use core::time::Duration;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use crate::Align;
 use crate::contract::{Size, Variant};
-use crate::overlay::{Align, Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
+use crate::overlay::{Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
 use crate::owned::options::Configure as _;
 use crate::theme::{size, variant};
 use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Sides, icons, tw};

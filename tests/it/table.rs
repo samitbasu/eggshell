@@ -2,7 +2,8 @@
 //! columns line up across rows, a band per row for its rule, hover and
 //! selection, and the accessibility tree.
 
-use eggshell_ui::owned::table::{self, Align, Column, Stripes};
+use eggshell_ui::Align;
+use eggshell_ui::owned::table::{self, Column, Stripes};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;

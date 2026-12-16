@@ -9,12 +9,13 @@ use std::sync::Arc;
 use crate::owned::table::{Cells, Column};
 use std::time::Duration;
 
+use crate::Align;
 use crate::owned::options::Configure as _;
 use crate::scroll::Axis;
 use crate::theme::{size, variant};
 use crate::{Builder, Icon, Key, Opacity, Shell, Span, Spans, Track, Tw, child_id, icons, tw};
 use egui::load::{SizeHint, TexturePoll};
-use egui::{Align, Id, ImageSource, TextureOptions};
+use egui::{Id, ImageSource, TextureOptions};
 
 use super::parse::{Block, Construct, Item, List, Table, Task};
 use super::typeset::Viewport;
@@ -69,7 +70,7 @@ impl<A> Links<A> {
         match (heading, &self.on_link) {
             (Some(anchor), _) => self
                 .shell
-                .scroll_into_view(heading_id(self.doc, anchor), Some(Align::Min)),
+                .scroll_into_view(heading_id(self.doc, anchor), Some(Align::Start)),
             (None, Some(on_link)) => on_link(app, href),
             (None, None) => {}
         }

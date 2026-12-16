@@ -23,6 +23,7 @@ use eggshell_ui::prelude::*;
 use std::collections::BTreeMap;
 
 use common::glyphs::{self, Glyph};
+use eggshell_ui::Align;
 use eggshell_ui::contract::{Look, Variant};
 use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
@@ -33,7 +34,7 @@ use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
 use eggshell_ui::owned::separator::Orientation;
 use eggshell_ui::owned::splitter::PaneSize;
-use eggshell_ui::owned::table::{Align, Column};
+use eggshell_ui::owned::table::Column;
 use eggshell_ui::owned::text_field::{self, Field};
 use eggshell_ui::owned::{Mark, toggle_group};
 use eggshell_ui::rule::k;

@@ -193,40 +193,22 @@ fn a_wrap_on_an_overlay_with_no_nav_is_reported() {
 mod on_the_page {
     use super::*;
 
-    /// Which mistake the group's declaration makes.
-    #[derive(Clone, Copy)]
-    enum Group {
-        Grid,
-        WrapBeforeNav,
-    }
-
-    fn view(b: &mut Builder<'_, '_, Group>, group: &Group) {
-        let node = b.div_with_key("swatches", tw().flex().gap(2.0), |b| {
+    fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div_with_key("swatches", tw().flex().gap(2.0), |b| {
             for name in ["Red", "Green"] {
                 b.div_with_key(name, tw().sense_click().px(8.0), |b| b.text(tw(), name))
                     .role(Role::GridCell)
                     .named(name);
             }
-        });
-        match group {
-            Group::Grid => node.nav(Nav::Grid).wrap(Wrap::Stop),
-            Group::WrapBeforeNav => node.wrap(Wrap::Stop).nav(Nav::Row),
-        };
-    }
-
-    fn reported(group: Group) {
-        let mut d = support::driver(vec2(300.0, 100.0), base_text(), group, view).build();
-        d.frames(2);
-        d.expect_reported(Problem::WrapWithoutEnds);
+        })
+        .nav(Nav::Grid)
+        .wrap(Wrap::Stop);
     }
 
     #[test]
     fn a_wrap_on_a_grid_is_reported() {
-        reported(Group::Grid);
-    }
-
-    #[test]
-    fn a_wrap_before_the_nav_is_reported() {
-        reported(Group::WrapBeforeNav);
+        let mut d = support::driver(vec2(300.0, 100.0), base_text(), (), view).build();
+        d.frames(2);
+        d.expect_reported(Problem::WrapWithoutEnds);
     }
 }

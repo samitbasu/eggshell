@@ -442,7 +442,7 @@ fn a_touch_drag_that_starts_on_any_block_scrolls_the_page() {
     let mut swept = 0;
     for block in &blocks {
         d.shell()
-            .scroll_into_view(support::id_of(&d, block), Some(egui::Align::Center));
+            .scroll_into_view(support::id_of(&d, block), Some(eggshell_ui::Align::Center));
         d.frames(4);
         let page = d.rect(Target::suffix("/Page"));
         let rect = d.rect(Target::suffix(block)).intersect(page.shrink(24.0));
@@ -703,7 +703,7 @@ fn a_relative_link_to_a_sibling_page_shows_it_from_its_top() {
     let mut d = driver_sized(vec2(720.0, 360.0));
     d.shell().scroll_into_view(
         support::id_of(&d, &cell("Row(0)", 1)),
-        Some(egui::Align::Max),
+        Some(eggshell_ui::Align::End),
     );
     d.frames(4);
     let page = d.rect(Target::suffix("/Page"));

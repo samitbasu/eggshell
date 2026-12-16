@@ -3,6 +3,7 @@
 
 use std::fmt::Debug;
 use std::hash::Hash;
+use std::marker::PhantomData;
 use std::rc::Rc;
 
 use egui::{Context, Role};
@@ -10,8 +11,8 @@ use egui::{Context, Role};
 use super::Mark;
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, Form, OnResponse, Unset, check, choice_card, choice_hit_outset, choice_label, choice_row,
-    described, flip,
+    Card, CardForm, Form, OnResponse, RowForm, Unset, check, choice_card, choice_hit_outset,
+    choice_label, choice_row, described, flip,
 };
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -49,12 +50,13 @@ enum Node {
 /// }
 /// ```
 #[must_use = "a checkbox is not added until you call `.on_change(..)`"]
-pub struct Chain<'a, 'f, A, T, V = Unset> {
+pub struct Chain<'a, 'f, A, T, V = Unset, F = RowForm> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     label: Option<String>,
     description: Option<String>,
     form: Form,
+    shape: PhantomData<fn() -> F>,
     opts: Options,
     validity: Validity,
     current: T,
@@ -63,7 +65,7 @@ pub struct Chain<'a, 'f, A, T, V = Unset> {
     on_response: OnResponse<A>,
 }
 
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
+impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static, F> Chain<'a, 'f, A, T, Unset, F> {
     pub(super) fn new<K: crate::Key>(
         b: Builder<'a, 'f, A>,
         key: K,
@@ -76,6 +78,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             label,
             description: None,
             form: Form::Row,
+            shape: PhantomData,
             opts: Options::new(),
             current,
             values: Unset,
@@ -87,13 +90,14 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
 
     /// The values the checkbox switches between: `off` when unchecked and
     /// `on` when checked.
-    pub fn values(self, off: T, on: T) -> Chain<'a, 'f, A, T, [T; 2]> {
+    pub fn values(self, off: T, on: T) -> Chain<'a, 'f, A, T, [T; 2], F> {
         Chain {
             b: self.b,
             slot: self.slot,
             label: self.label,
             description: self.description,
             form: self.form,
+            shape: self.shape,
             opts: self.opts,
             current: self.current,
             values: [off, on],
@@ -104,24 +108,12 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     }
 }
 
-impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
+impl<'a, 'f, A: 'static, T, V, F> Chain<'a, 'f, A, T, V, F> {
     /// TODO(prose): marks the checkbox invalid while `error` is `Some`, as
     /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
     /// does: its box's border and ring turn destructive, and so does its field's label.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.validity = Validity::of(error);
-        self
-    }
-
-    /// TODO(prose): draws the checkbox as a choice card: the label holds it, the box after the label and the description, and a click anywhere on the card toggles it.
-    pub fn card(mut self) -> Self {
-        self.form = Form::Card;
-        self
-    }
-
-    /// TODO(prose): the text under a card's label.
-    pub fn description(mut self, text: impl Into<String>) -> Self {
-        self.description = Some(text.into());
         self
     }
 
@@ -132,7 +124,37 @@ impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
     }
 }
 
-impl<'a, 'f, A: 'static> Chain<'a, 'f, A, bool> {
+impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V, RowForm> {
+    /// TODO(prose): draws the checkbox as a choice card: the label holds it, the box after the label and the description, and a click anywhere on the card toggles it.
+    /// It returns the chain as [`CardForm`], which alone takes
+    /// [`description`](Chain::description).
+    pub fn card(self) -> Chain<'a, 'f, A, T, V, CardForm> {
+        Chain {
+            form: Form::Card,
+            shape: PhantomData,
+            b: self.b,
+            slot: self.slot,
+            label: self.label,
+            description: self.description,
+            opts: self.opts,
+            current: self.current,
+            values: self.values,
+            size: self.size,
+            on_response: self.on_response,
+            validity: self.validity,
+        }
+    }
+}
+
+impl<A, T, V> Chain<'_, '_, A, T, V, CardForm> {
+    /// TODO(prose): the text under a card's label.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.description = Some(text.into());
+        self
+    }
+}
+
+impl<'a, 'f, A: 'static, F> Chain<'a, 'f, A, bool, Unset, F> {
     /// Adds the checkbox. `on_change` runs with the new value when the box or
     /// the label is clicked, or the box is activated with Space or Enter.
     #[track_caller]
@@ -148,7 +170,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A, bool> {
     }
 }
 
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 2]> {
+impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static, F> Chain<'a, 'f, A, T, [T; 2], F> {
     /// Adds the checkbox. `on_change` runs with the new value when the box or
     /// the label is clicked, or the box is activated with Space or Enter.
     #[track_caller]
@@ -166,6 +188,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             label,
             description,
             form,
+            shape: _,
             opts,
             current,
             values: [off, on],
@@ -332,15 +355,15 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     }
 }
 
-impl<A, T, V> Configure for Chain<'_, '_, A, T, V> {
+impl<A, T, V, F> Configure for Chain<'_, '_, A, T, V, F> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
-impl<A, T, V> Interactive for Chain<'_, '_, A, T, V> {}
+impl<A, T, V, F> Interactive for Chain<'_, '_, A, T, V, F> {}
 
-impl<A, T, V> Respond for Chain<'_, '_, A, T, V> {
+impl<A, T, V, F> Respond for Chain<'_, '_, A, T, V, F> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
