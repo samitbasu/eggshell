@@ -512,10 +512,7 @@ pub(crate) fn show<'f, A: 'static>(
         error: _,
     } = options;
     let name = shared.name().map(str::to_owned);
-    let classes = match shared.enablement_in(b) {
-        Enablement::Enabled => shared.take_classes(),
-        Enablement::Disabled => shared.take_classes().inert(),
-    };
+    let classes = shared.enablement_in(b).apply(shared.take_classes());
     let picker = b.ctx().clone();
     let listing = Rc::new(Listing::filtered(items, &query, filter.as_ref(), filtering));
     let looks = shape.looks;

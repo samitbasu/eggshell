@@ -611,8 +611,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     said.push(Key::Aria(Aria::HasPopup));
                 }
                 said.extend(expanded);
-                let own = tw().relative().sense_click();
-                let own = if disabled { own.inert() } else { own };
+                let own = enablement.apply(tw().relative().sense_click());
                 let classes = match drawn_as {
                     Some(part) => part(&mut b, &said, own.merge(caller)),
                     None => {
@@ -639,8 +638,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                 if disabled {
                     keys.push(Key::Aria(Aria::Disabled));
                 }
-                let own = tw().relative().sense_click();
-                let own = if disabled { own.inert() } else { own };
+                let own = enablement.apply(tw().relative().sense_click());
                 let classes = b.part(super::toggle::Part::Root, &keys, own.merge(caller));
                 (classes, Some(mark), true)
             }

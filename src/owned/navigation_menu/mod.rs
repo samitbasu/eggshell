@@ -457,13 +457,10 @@ fn panel_item<'f, A: 'static, K: Key>(
         let content = crate::child_id(b.id_of(Node::Panel), &Node::Content);
         let open = crate::hover::is_open(b, menu.group.id, trigger);
         let mut keys: Vec<SheetKey> = crate::owned::expanded_key(open).into_iter().collect();
-        let own = match enablement {
-            Enablement::Enabled => tw().sense_click(),
-            Enablement::Disabled => {
-                keys.push(SheetKey::Aria(crate::Aria::Disabled));
-                tw().sense_click().inert()
-            }
-        };
+        if enablement == Enablement::Disabled {
+            keys.push(SheetKey::Aria(crate::Aria::Disabled));
+        }
+        let own = enablement.apply(tw().sense_click());
         let intent = HoverIntent::new(menu.open_delay, menu.close_delay).group(menu.group);
         let placement = Placement::below()
             .align(menu.look.align)
@@ -647,13 +644,10 @@ impl<'s, 'b, 'f, A: 'static, K: Key> Link<'s, 'b, 'f, A, K> {
             ..
         } = opts.resolve(b, slot.id);
         let mut keys: Vec<SheetKey> = current.map_or_else(Vec::new, |_| ACTIVE.to_vec());
-        let own = match enablement {
-            Enablement::Enabled => tw().sense_click(),
-            Enablement::Disabled => {
-                keys.push(SheetKey::Aria(crate::Aria::Disabled));
-                tw().sense_click().inert()
-            }
-        };
+        if enablement == Enablement::Disabled {
+            keys.push(SheetKey::Aria(crate::Aria::Disabled));
+        }
+        let own = enablement.apply(tw().sense_click());
         let link = b.part(Part::Link, &keys, own);
         let classes = match look {
             LinkLook::Panel => link,

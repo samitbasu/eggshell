@@ -27,7 +27,7 @@ use crate::contract::Size;
 use crate::overlay::Nav;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{
-    Enablement, Mark, OnResponse,
+    Mark, OnResponse,
     choice::{self, Choice, IntoChoice},
     segmented::{self, Cell},
     tabs::Part,
@@ -255,10 +255,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                         let classes = b.part(
                             Part::Trigger,
                             &Part::trigger_keys(size, rows, cell, own),
-                            match own {
-                                Enablement::Enabled => tw().sense_click().text_center(),
-                                Enablement::Disabled => tw().sense_click().text_center().inert(),
-                            },
+                            own.apply(tw().sense_click().text_center()),
                         );
                         let tab = match &option.icon {
                             None => {
