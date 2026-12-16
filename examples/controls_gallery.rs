@@ -40,7 +40,7 @@ use eggshell_ui::rule::k;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::when;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
-use eggshell_ui::widget::{Lines, TextEdit};
+use eggshell_ui::widget::TextEdit;
 use eggshell_ui::{Aria, Builder, Distance, Icon, Progress, TextStyle, Track, Tw, icons, tw};
 use egui::{Color32, Context, Rect, Response, Role, Stroke, StrokeKind, Ui, UiBuilder, vec2};
 
@@ -254,6 +254,8 @@ pub struct State {
     /// What the owned slider, select and number field hold.
     pub owned_slider: f64,
     pub owned_select: usize,
+    /// The select that starts with nothing chosen.
+    pub owned_region: Option<usize>,
     pub owned_number_field: f64,
     /// The tags the labels section's removable chips show.
     pub owned_tags: Vec<&'static str>,
@@ -345,6 +347,7 @@ impl Default for State {
             owned_clicks: 0,
             owned_slider: 40.0,
             owned_select: 0,
+            owned_region: None,
             owned_number_field: 3.0,
             owned_tags: TAGS.to_vec(),
             base: BaseColor::Neutral,
@@ -541,8 +544,15 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
     }
 }
 
-const MULTI: Lines = Lines::Multi { min: 2, max: None };
-const ONE_ROW: Lines = Lines::Multi { min: 1, max: None };
+/// How many lines an egui text edit shows.
+#[derive(Clone, Copy)]
+enum Lines {
+    Single,
+    Multi { min: usize },
+}
+
+const MULTI: Lines = Lines::Multi { min: 2 };
+const ONE_ROW: Lines = Lines::Multi { min: 1 };
 
 /// A text edit as egui sizes it on its own, `width` wide, with `look`'s
 /// input section mapped onto its `Ui` as the library maps it.
@@ -557,7 +567,7 @@ fn natural_edit(
     let mut buffer = text.to_owned();
     let mut edit = match lines {
         Lines::Single => egui::TextEdit::singleline(&mut buffer),
-        Lines::Multi { min, .. } => egui::TextEdit::multiline(&mut buffer).desired_rows(min),
+        Lines::Multi { min } => egui::TextEdit::multiline(&mut buffer).desired_rows(min),
     }
     .desired_width(width);
     if let Some(hint) = hint {
@@ -1036,7 +1046,8 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
     });
 }
 
-/// The slider and select, enabled and disabled, and the number field.
+/// The slider and select, enabled and disabled, a select with nothing chosen
+/// yet, and the number field.
 fn values_section(s: &mut S<'_, '_>, state: &State) {
     rows(s, |b| {
         for enablement in ENABLEMENTS {
@@ -1063,6 +1074,13 @@ fn values_section(s: &mut S<'_, '_>, state: &State) {
                     .on_change(|s: &mut State, region| s.owned_select = region);
             });
         }
+        row(b, "select, placeholder", |b| {
+            b.select("select-placeholder", state.owned_region, REGION_OPTIONS)
+                .placeholder("Pick a region")
+                .named("Region")
+                .classes(tw().w_px(150.0))
+                .on_change(|s: &mut State, region| s.owned_region = region);
+        });
         for enablement in ENABLEMENTS {
             row(b, &named("number", enablement), |b| {
                 b.number_field(
