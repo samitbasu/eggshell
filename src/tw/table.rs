@@ -47,7 +47,7 @@ macro_rules! tw_setters {
     ) => {
         $($(
             #[doc = $kdoc]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $kname(self) -> Self {
                 self.with_layout(|$ks| $kset)
             }
@@ -55,7 +55,7 @@ macro_rules! tw_setters {
 
         $($(
             #[doc = $tdoc]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $tname(self) -> Self {
                 self.texted(|$tt| $tset)
             }
@@ -63,7 +63,7 @@ macro_rules! tw_setters {
 
         $($(
             #[doc = $rdoc]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $rname(self) -> Self {
                 self.shaped(|p| p.round($rpoints))
             }
@@ -71,7 +71,7 @@ macro_rules! tw_setters {
 
         $($(
             #[doc = $cdoc]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $cname(self, color: impl Into<Color32>) -> Self {
                 self.painted(|$cp| { let $cc = Some(color.into()); $cset })
             }
@@ -79,13 +79,13 @@ macro_rules! tw_setters {
 
         $($(
             #[doc = $sdoc]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $sname(self, units: f32) -> Self {
                 self.spaced(|$ss| { let $sv = units; $sset })
             }
 
             #[doc = concat!("[`", stringify!($sname), "`](Self::", stringify!($sname), ") in points.")]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $spx(self, points: f32) -> Self {
                 self.with_layout(|$ss| { let $sv = points; $sset })
             }
@@ -93,31 +93,31 @@ macro_rules! tw_setters {
 
         $($(
             #[doc = concat!("Sets ", $lwhat, " in spacing units.")]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $lname(self, units: f32) -> Self {
                 self.spaced(|$ls| { let $ll = Len::Length(units); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " in points.")]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $lpx(self, points: f32) -> Self {
                 self.with_layout(|$ls| { let $ll = Len::Length(points); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " to the fraction `numerator / denominator` of the parent.")]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $lfrac(self, numerator: f32, denominator: f32) -> Self {
                 self.with_layout(|$ls| { let $ll = Len::fraction(numerator, denominator); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " to 100% of the parent.")]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $lfull(self) -> Self {
                 self.with_layout(|$ls| { let $ll = Len::Fraction(1.0); $lset })
             }
 
             #[doc = concat!("Sets ", $lwhat, " to `auto`.")]
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn $lauto(self) -> Self {
                 self.with_layout(|$ls| { let $ll = Len::Auto; $lset })
             }

@@ -8,16 +8,16 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
 
 static TRIGGER_1: Table = rule_table! {
     from(MAIA, 865, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 865, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 865, "rounded-2xl")
         .rounded_px(k.radius.xl2())
     from(MAIA, 865, "px-4.5")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(MAIA, 865, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 865, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 877, "p-2.5")
         .p(2.5)
     from(MAIA, 877, "pr-3")
@@ -142,7 +142,7 @@ static CONTENT_1: Table = rule_table! {
 
 static LINK_1: Table = rule_table! {
     from(MAIA, 869, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 869, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 869, "flex")
@@ -170,7 +170,7 @@ static LINK_2: Table = rule_table! {
     from(MAIA, 869, "data-[active=true]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 869, "data-[active=true]:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {

@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MENUBAR: &str = "registry/bases/radix/ui/menubar.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static ROOT_1: Table = rule_table! {
@@ -64,7 +64,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 942, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 942, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 942, "min-w-36")
         .min_w(36.0)
     from(RHEA, 942, "rounded-2xl")
@@ -87,7 +87,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 942, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 942, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 942, "min-w-36")
         .min_w(36.0)
     from(RHEA, 942, "rounded-2xl")
@@ -103,7 +103,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(MENUBAR, 79, "overflow-hidden")
         .overflow_hidden()
     from(RHEA, 942, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static ITEM_1: Table = rule_table! {
@@ -144,7 +144,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(RHEA, 950, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(RHEA, 950, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(RHEA, 950, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(RHEA, 950, "data-[variant=destructive]:*:[svg]:text-destructive!")
@@ -155,13 +155,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(RHEA, 950, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(RHEA, 950, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(RHEA, 950, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(RHEA, 950, "data-[variant=destructive]:*:[svg]:text-destructive!")
         .children(Match::icon(), |t| t.text_color(k.destructive).important())
     from(RHEA, 950, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -305,7 +305,7 @@ static LABEL_2: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(RHEA, 974, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(MENUBAR, 205, "-mx-1")
         .mx(-1.0)
     from(MENUBAR, 205, "my-1")
@@ -371,7 +371,7 @@ static SUB_CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 986, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 986, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 986, "min-w-32")
         .min_w(32.0)
     from(RHEA, 986, "rounded-2xl")
@@ -394,7 +394,7 @@ static SUB_CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 986, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 986, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 986, "min-w-32")
         .min_w(32.0)
     from(RHEA, 986, "rounded-2xl")
@@ -410,7 +410,7 @@ static SUB_CONTENT_1_DARK: Table = rule_table! {
     from(MENUBAR, 269, "overflow-hidden")
         .overflow_hidden()
     from(RHEA, 986, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 /// TODO(prose): shadcn's `menubar` in `style-rhea.css`, light.

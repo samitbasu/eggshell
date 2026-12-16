@@ -4,16 +4,16 @@
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Leading};
+use crate::{Leading, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
 
 static CONTENT_1: Table = rule_table! {
     from(MIRA, 669, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 669, "bg-popover")
         .bg(k.popover)
     from(MIRA, 669, "text-popover-foreground")

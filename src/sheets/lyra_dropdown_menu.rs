@@ -7,14 +7,14 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static CONTENT_1: Table = rule_table! {
     from(LYRA, 513, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(LYRA, 513, "bg-popover")
         .bg(k.popover)
     from(LYRA, 513, "text-popover-foreground")
@@ -69,7 +69,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(LYRA, 521, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(LYRA, 521, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(LYRA, 521, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(LYRA, 521, "data-[variant=destructive]:*:[svg]:text-destructive")
@@ -80,13 +80,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(LYRA, 521, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(LYRA, 521, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(LYRA, 521, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(LYRA, 521, "data-[variant=destructive]:*:[svg]:text-destructive")
         .children(Match::icon(), |t| t.text_color(k.destructive))
     from(LYRA, 521, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -300,7 +300,7 @@ static SUB_TRIGGER_3: Table = rule_table! {
 
 static SUB_CONTENT_1: Table = rule_table! {
     from(LYRA, 553, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(LYRA, 553, "bg-popover")
         .bg(k.popover)
     from(LYRA, 553, "text-popover-foreground")

@@ -4,11 +4,11 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Match};
+use crate::{Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static CONTENT_1: Table = rule_table! {
@@ -17,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 25, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(VEGA, 25, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(VEGA, 25, "gap-6")
         .gap(6.0)
     from(VEGA, 25, "rounded-xl")

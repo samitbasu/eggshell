@@ -7,13 +7,13 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static INPUT_1_LIGHT: Table = rule_table! {
@@ -107,7 +107,7 @@ static INPUT_1_DARK: Table = rule_table! {
     from(COMBOBOX, 78, "w-auto")
         .w_auto()
     from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5))))
 };
 
 static TRIGGER_1: Table = rule_table! {
@@ -135,7 +135,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 288, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(SERA, 288, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 288, "*:data-[slot=input-group]:bg-transparent")
         .children(Match::any().with_slot("input-group"), |t| t.bg(Color32::TRANSPARENT))
     from(SERA, 288, "*:data-[slot=input-group]:border-b-input")

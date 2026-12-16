@@ -8,16 +8,16 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static TRIGGER_1: Table = rule_table! {
     from(VEGA, 864, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 864, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 864, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 864, "px-4")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(VEGA, 864, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 864, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(VEGA, 876, "p-2")
         .p(2.0)
     from(VEGA, 876, "pr-2.5")
@@ -138,7 +138,7 @@ static CONTENT_1: Table = rule_table! {
 
 static LINK_1: Table = rule_table! {
     from(VEGA, 868, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 868, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 868, "flex")
@@ -166,7 +166,7 @@ static LINK_2: Table = rule_table! {
     from(VEGA, 868, "data-[active=true]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 868, "data-[active=true]:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {

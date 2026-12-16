@@ -5,10 +5,11 @@ use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static ROOT_1_LIGHT: Table = rule_table! {
@@ -17,7 +18,7 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(RHEA, 439, "text-card-foreground")
         .text_color(k.card_foreground)
     from(RHEA, 439, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 439, "gap-5")
         .gap(5.0)
     from(RHEA, 439, "overflow-hidden")
@@ -44,7 +45,7 @@ static ROOT_1_DARK: Table = rule_table! {
     from(RHEA, 439, "text-card-foreground")
         .text_color(k.card_foreground)
     from(RHEA, 439, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 439, "gap-5")
         .gap(5.0)
     from(RHEA, 439, "overflow-hidden")
@@ -64,7 +65,7 @@ static ROOT_1_DARK: Table = rule_table! {
     from(CARD, 13, "flex-col")
         .flex_col()
     from(RHEA, 439, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static ROOT_2: Table = rule_table! {

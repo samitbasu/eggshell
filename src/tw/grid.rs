@@ -192,43 +192,43 @@ macro_rules! grid_table {
     ($($emit:ident)::+ $(, $mode:tt)*) => { $($emit)::+! { ($($mode),*)
         methods {
         /// `grid-cols-<count>`: `count` columns of `minmax(0, 1fr)`.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_cols(self, count: u16) -> Self as GridCols([u16]) {
             self.with_layout(|s| *s.grid_template_columns() = even(count))
         }
 
         /// `grid-rows-<count>`: `count` rows of `minmax(0, 1fr)`.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_rows(self, count: u16) -> Self as GridRows([u16]) {
             self.with_layout(|s| *s.grid_template_rows() = even(count))
         }
 
         /// An arbitrary column track list, as in `grid-cols-[48px_minmax(0,1fr)_...]`.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_cols_tracks(self, tracks: &[Track]) -> Self as GridColsTracks(Tracks) {
             self.with_layout(|s| *s.grid_template_columns() = template(tracks))
         }
 
         /// An arbitrary row track list.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_rows_tracks(self, tracks: &[Track]) -> Self as GridRowsTracks(Tracks) {
             self.with_layout(|s| *s.grid_template_rows() = template(tracks))
         }
 
         /// `grid-flow-row`: auto-placed items fill rows.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_flow_row(self) -> Self as GridFlowRow() {
             self.with_layout(|s| *s.grid_auto_flow() = taffy::GridAutoFlow::Row)
         }
 
         /// `grid-flow-col`: auto-placed items fill columns.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_flow_col(self) -> Self as GridFlowCol() {
             self.with_layout(|s| *s.grid_auto_flow() = taffy::GridAutoFlow::Column)
         }
 
         /// `grid-flow-dense`: back-fills holes, keeping the flow direction.
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn grid_flow_dense(self) -> Self as GridFlowDense() {
             self.with_layout(|s| {
                 let flow = s.grid_auto_flow();
@@ -244,49 +244,49 @@ macro_rules! grid_table {
         }
 
         #[doc = "Spans `count` columns (`col_span-<count>`)."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn col_span(self, count: u16) -> Self as ColSpan([u16]) {
             self.with_layout(|s| span(s.grid_column(), count))
         }
 
         #[doc = "Spans every column of the explicit grid."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn col_span_full(self) -> Self as ColSpanFull() {
             self.with_layout(|s| full(s.grid_column()))
         }
 
         #[doc = "Starts at grid line `line` (negative counts from the end)."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn col_start(self, line: i16) -> Self as ColStart([i16]) {
             self.with_layout(|s| s.grid_column().start = GridPlacement::from_line_index(line))
         }
 
         #[doc = "Ends at grid line `line` (negative counts from the end)."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn col_end(self, line: i16) -> Self as ColEnd([i16]) {
             self.with_layout(|s| s.grid_column().end = GridPlacement::from_line_index(line))
         }
 
         #[doc = "Spans `count` rows (`row_span-<count>`)."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn row_span(self, count: u16) -> Self as RowSpan([u16]) {
             self.with_layout(|s| span(s.grid_row(), count))
         }
 
         #[doc = "Spans every row of the explicit grid."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn row_span_full(self) -> Self as RowSpanFull() {
             self.with_layout(|s| full(s.grid_row()))
         }
 
         #[doc = "Starts at grid line `line` (negative counts from the end)."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn row_start(self, line: i16) -> Self as RowStart([i16]) {
             self.with_layout(|s| s.grid_row().start = GridPlacement::from_line_index(line))
         }
 
         #[doc = "Ends at grid line `line` (negative counts from the end)."]
-        #[cfg_attr(debug_assertions, track_caller)]
+        #[cfg_attr(feature = "inspect", track_caller)]
         pub fn row_end(self, line: i16) -> Self as RowEnd([i16]) {
             self.with_layout(|s| s.grid_row().end = GridPlacement::from_line_index(line))
         }

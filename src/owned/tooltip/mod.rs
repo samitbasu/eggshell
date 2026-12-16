@@ -346,7 +346,7 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
                 .paint
                 .background
                 .unwrap_or(egui::Color32::TRANSPARENT);
-            let border = Vec2::splat(resolved.taffy_style().border.left.into_raw().value());
+            let border = Vec2::splat(resolved.layout.border.left.into_raw().value());
             OverlayChain::new(b.reborrow(), slot)
                 .band(Band::Tooltip)
                 .anchor(Anchor::Node(trigger))

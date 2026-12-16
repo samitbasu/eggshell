@@ -5,7 +5,7 @@ use crate::owned::skeleton;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
 
 static ROOT_1: Table = rule_table! {

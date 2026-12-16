@@ -17,7 +17,7 @@ use crate::contract::{Colors, Size};
 use crate::finite::clamp;
 use crate::focus::Autofocus;
 use crate::sheet::Key as SheetKey;
-use crate::{Builder, NodeUi as _, Tw, tw};
+use crate::{Builder, NodeUi as _, Opacity, Tw, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]
 enum Node {
@@ -205,7 +205,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
     use egui::Color32;
     let disabled = || when().aria(crate::Aria::Disabled);
     // As `States::still(…, k.background).disabled` fades each colour.
-    let faded = |color: Value<Color32>| color.faded_over(0.5, k::background);
+    let faded = |color: Value<Color32>| color.faded_over(Opacity::new(0.5), k::background);
     sheet.rule_when(Part::Root, disabled(), |t| {
         t.opacity(crate::Opacity::new(1.0))
     });
@@ -224,11 +224,11 @@ fn generated_track(style: crate::theme::ShadcnStyle) -> crate::rule::Value<egui:
     use crate::rule::k;
     match style {
         #[cfg(feature = "style-luma")]
-        crate::theme::ShadcnStyle::Luma => k::input.gamma_multiply(0.9),
+        crate::theme::ShadcnStyle::Luma => k::input.gamma_multiply(Opacity::new(0.9)),
         #[cfg(feature = "style-rhea")]
-        crate::theme::ShadcnStyle::Rhea => k::input.gamma_multiply(0.9),
+        crate::theme::ShadcnStyle::Rhea => k::input.gamma_multiply(Opacity::new(0.9)),
         #[cfg(feature = "style-sera")]
-        crate::theme::ShadcnStyle::Sera => k::input.gamma_multiply(0.5),
+        crate::theme::ShadcnStyle::Sera => k::input.gamma_multiply(Opacity::new(0.5)),
         _ => k::muted,
     }
 }
