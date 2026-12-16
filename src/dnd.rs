@@ -3,7 +3,7 @@
 //! A node that is a **source** ([`NodeHandle::drag_source`]) carries a payload
 //! of any type. A node that is a **target** ([`NodeHandle::drop_target`])
 //! takes the payloads of one type. Files dragged in from the OS are a
-//! payload too, [`Files`], and a target takes them the same way. A source
+//! payload too, [`DraggedFiles`], and a target takes them the same way. A source
 //! with a [`drag_handle`](NodeHandle::drag_handle) lifts only from the
 //! handle, and is still what moves.
 //!
@@ -116,7 +116,7 @@ pub struct Dropped<T> {
 /// Why a drag ended without a drop.
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Cause {
+pub enum DragCancelled {
     /// The user pressed Esc.
     Esc,
     /// The button was released over no target that accepts the payload.
@@ -133,18 +133,18 @@ pub enum DragEnd {
     /// A target took the payload.
     Dropped,
     /// Nothing took it.
-    Cancelled(Cause),
+    Cancelled(DragCancelled),
 }
 
 /// One file of an outside drag: hovering over the window or dropped on it.
 #[derive(Clone, Debug)]
-pub struct File {
+pub struct DraggedFile {
     path: Option<PathBuf>,
     mime: String,
     handle: Option<DroppedFileHandle>,
 }
 
-impl File {
+impl DraggedFile {
     /// The path of the file. Native only for a hovering file; on the web a
     /// dropped file has just its name, and a hovering one has none.
     pub fn path(&self) -> Option<&Path> {
@@ -171,12 +171,12 @@ impl File {
 
 /// The payload of a drag from outside the app: the files being dragged.
 #[derive(Clone, Debug, Default)]
-pub struct Files(Vec<File>);
+pub struct DraggedFiles(Vec<DraggedFile>);
 
-impl std::ops::Deref for Files {
-    type Target = [File];
+impl std::ops::Deref for DraggedFiles {
+    type Target = [DraggedFile];
 
-    fn deref(&self) -> &[File] {
+    fn deref(&self) -> &[DraggedFile] {
         &self.0
     }
 }
@@ -193,7 +193,7 @@ pub struct Dragging<T> {
     /// The source node of an in-app drag; `None` for files from outside.
     pub source: Option<Id>,
     /// The target the payload is over, if any.
-    pub over: Option<Over>,
+    pub over: Option<DragOver>,
 }
 
 impl<T> Dragging<T> {
@@ -213,7 +213,7 @@ impl<T> Dragging<T> {
 
 /// The target a drag is over.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Over {
+pub struct DragOver {
     /// The target node.
     pub target: Id,
     /// The pointer, from the top-left of the target.
@@ -558,7 +558,7 @@ pub(crate) struct Gesture {
 #[derive(Clone, Copy)]
 pub(crate) struct Hovering {
     pass: u64,
-    over: Option<Over>,
+    over: Option<DragOver>,
 }
 
 /// What a layout remembers of the drags it takes part in.
@@ -588,8 +588,8 @@ struct Input {
     press_origin: Option<Pos2>,
     moved: bool,
     focus_lost: bool,
-    hovered: Option<Files>,
-    dropped: Option<Files>,
+    hovered: Option<DraggedFiles>,
+    dropped: Option<DraggedFiles>,
 }
 
 impl Input {
@@ -602,11 +602,11 @@ impl Input {
             moved: i.events.iter().any(|e| matches!(e, Event::PointerMoved(_))),
             focus_lost: crate::window::blurred(&i.events),
             hovered: (!i.raw.hovered_files.is_empty()).then(|| {
-                Files(
+                DraggedFiles(
                     i.raw
                         .hovered_files
                         .iter()
-                        .map(|file| File {
+                        .map(|file| DraggedFile {
                             path: file.path.clone(),
                             mime: file.mime.clone(),
                             handle: None,
@@ -615,11 +615,11 @@ impl Input {
                 )
             }),
             dropped: (!i.raw.dropped_files.is_empty()).then(|| {
-                Files(
+                DraggedFiles(
                     i.raw
                         .dropped_files
                         .iter()
-                        .map(|file| File {
+                        .map(|file| DraggedFile {
                             path: Some(file.path().to_owned()),
                             mime: String::new(),
                             handle: Some(file.clone()),
@@ -946,11 +946,11 @@ pub(crate) fn begin<A>(
             .and_then(|&at| nodes.node(at))
             .is_some_and(PlacedNode::is_drag_source);
         let cause = if input.focus_lost {
-            Some(Cause::WindowBlur)
+            Some(DragCancelled::WindowBlur)
         } else if !DragAndDrop::has_payload_of_type::<Lifted>(ctx) && !input.released {
-            Some(Cause::Esc)
+            Some(DragCancelled::Esc)
         } else if !source_here || held.touched.saturating_add(1) < pass {
-            Some(Cause::SourceGone)
+            Some(DragCancelled::SourceGone)
         } else {
             None
         };
@@ -1015,7 +1015,7 @@ pub(crate) fn begin<A>(
         return (Draw::idle(), Finish { ending });
     }
 
-    let over = found.over.as_ref().map(|hit| Over {
+    let over = found.over.as_ref().map(|hit| DragOver {
         target: hit.target,
         position: hit.position,
         index_hint: hit.index_hint,
@@ -1192,7 +1192,7 @@ impl Finish {
                         }
                         DragEnd::Dropped
                     }
-                    None => DragEnd::Cancelled(Cause::Outside),
+                    None => DragEnd::Cancelled(DragCancelled::Outside),
                 };
                 end_gesture(ctx, kept, &gesture, end, decls, app);
             }
