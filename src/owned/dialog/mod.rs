@@ -46,7 +46,7 @@ use crate::owned::tipped;
 use crate::relation::NamedBy;
 use crate::sheet::Key as SheetKey;
 use crate::theme::{size, variant};
-use crate::{Builder, Icon, NodeUi as _, Scope, Tw, icons, tw};
+use crate::{Builder, Icon, NodeUi as _, Tw, icons, tw};
 use egui::Role;
 
 /// The keys of a dialog's parts, under the overlay's key: tests and
@@ -132,7 +132,7 @@ impl Dialog {
     }
 }
 
-type Body<'c, 'f, A> = Box<dyn for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'c>;
+type Body<'c, 'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'c>;
 type Then<'c, 'f, A> = Box<dyn for<'s> FnOnce(button::Chain<'s, 'f, A>) + 'c>;
 
 /// What the dialog holds besides its header: given to the closure of
@@ -145,7 +145,7 @@ pub struct Content<'c, 'f, A> {
 impl<'c, 'f, A> Content<'c, 'f, A> {
     /// The dialog's body: an ordinary builder body between the header and
     /// the footer. A second call replaces the first.
-    pub fn body(&mut self, body: impl for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'c) {
+    pub fn body(&mut self, body: impl for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'c) {
         self.body = Some(Box::new(body));
     }
 
@@ -440,7 +440,7 @@ fn title_id(overlay: egui::Id) -> egui::Id {
     child_id(header, &Node::Title)
 }
 
-fn header<A>(s: &mut Scope<'_, '_, A>, shape: Shape, dialog: &Dialog) {
+fn header<A>(s: &mut Builder<'_, '_, A>, shape: Shape, dialog: &Dialog) {
     let classes = shape.part(s, Slot::Header, tw());
     let title = shape.part(s, Slot::Title, tw());
     let description = shape.part(s, Slot::Description, tw());
@@ -452,7 +452,7 @@ fn header<A>(s: &mut Scope<'_, '_, A>, shape: Shape, dialog: &Dialog) {
     });
 }
 
-fn buttons<'f, A: 'static>(s: &mut Scope<'_, 'f, A>, shape: Shape, footer: Footer<'_, 'f, A>) {
+fn buttons<'f, A: 'static>(s: &mut Builder<'_, 'f, A>, shape: Shape, footer: Footer<'_, 'f, A>) {
     let Footer {
         leading,
         cancel,
@@ -493,11 +493,11 @@ pub trait PopoverExt<'f, A> {
     /// TODO(prose): builds the overlay's content in the style's popover box
     /// (shadcn's `PopoverContent`). Sets no role: name the overlay by what it
     /// holds.
-    fn popover(self, body: impl FnOnce(&mut Scope<'_, 'f, A>));
+    fn popover(self, body: impl FnOnce(&mut Builder<'_, 'f, A>));
 }
 
 impl<'f, A, M> PopoverExt<'f, A> for OverlayChain<'_, 'f, A, Floating, M> {
-    fn popover(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    fn popover(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         self.children(|s| {
             let classes = s.part(PopoverPart::Content, &[], tw().flex().flex_col());
             s.div_with_key(Node::Box, classes, body);

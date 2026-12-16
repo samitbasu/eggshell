@@ -6,7 +6,7 @@ use eggshell_ui::overlay::{
     Anchor, DismissOn, Dismissed, Focus, Nav, Outside, OverlayChain, Placement,
 };
 use eggshell_ui::testing::{Driver, Target, WindowFocus};
-use eggshell_ui::{Builder, Scope, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, Event, FontFamily, Key, Pos2, Role, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
@@ -176,7 +176,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     .on_click(|app: &mut App| app.page_clicks += 1);
 }
 
-fn popover(s: &mut Scope<'_, '_, App>, app: &App) {
+fn popover(s: &mut Builder<'_, '_, App>, app: &App) {
     let trigger = s.id_of(Part::Trigger);
     let chain = s
         .overlay(Part::Popover)
@@ -235,7 +235,7 @@ fn popover(s: &mut Scope<'_, '_, App>, app: &App) {
     });
 }
 
-fn menu_item(s: &mut Scope<'_, '_, App>, app: &App, index: u8, label: &'static str) {
+fn menu_item(s: &mut Builder<'_, '_, App>, app: &App, index: u8, label: &'static str) {
     let classes = if app.disabled_item == Some(index) {
         item_classes().inert()
     } else {
@@ -247,7 +247,7 @@ fn menu_item(s: &mut Scope<'_, '_, App>, app: &App, index: u8, label: &'static s
         .on_click(move |app: &mut App| app.log.push(format!("{label} chosen")));
 }
 
-fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
+fn menu(s: &mut Builder<'_, '_, App>, app: &App) {
     let trigger = s.id_of(Part::MenuTrigger);
     let chain = s
         .overlay(Part::Menu)
@@ -329,7 +329,7 @@ fn closing<'b, 'f, State, Motion>(
     }
 }
 
-fn list(s: &mut Scope<'_, '_, App>) {
+fn list(s: &mut Builder<'_, '_, App>) {
     let trigger = s.id_of(Part::Other);
     s.overlay(Part::List)
         .anchor(Anchor::Node(trigger))
@@ -361,7 +361,7 @@ fn list(s: &mut Scope<'_, '_, App>) {
         });
 }
 
-fn dialog(s: &mut Scope<'_, '_, App>) {
+fn dialog(s: &mut Builder<'_, '_, App>) {
     s.overlay(Part::Dialog)
         .anchor(Anchor::Point(pos2(200.0, 150.0)))
         .role(Role::Dialog)

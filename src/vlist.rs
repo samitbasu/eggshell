@@ -36,7 +36,7 @@ use egui::{Align, Context, Id, IdSalt, Rect, Role, Vec2, pos2, vec2};
 use nohash_hasher::IntMap;
 use taffy::NodeId;
 
-use crate::builder::{Builder, NodeHandle, Scope, Slot};
+use crate::builder::{Builder, NodeHandle, Slot};
 use crate::collapse::CollapseAxis;
 use crate::dnd::EdgeScroll;
 use crate::draw::NodeUi as _;
@@ -435,7 +435,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     /// Adds the list, whose rows `item` builds, each under its own key. The
     /// returned handle attaches behaviour to the list's scroll container.
     #[track_caller]
-    pub fn items(self, item: impl FnMut(&mut Scope<'_, 'f, A>, R) + 'f) -> NodeHandle<'a, 'f, A> {
+    pub fn items(self, item: impl FnMut(&mut Builder<'_, 'f, A>, R) + 'f) -> NodeHandle<'a, 'f, A> {
         let Self {
             scroll,
             rows,
@@ -771,7 +771,7 @@ impl<'f, A, R: Clone, F> Items<'f, A, R, F> {
     }
 }
 
-impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Scope<'_, 'f, A>, R)> Rows<'f, A>
+impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Builder<'_, 'f, A>, R)> Rows<'f, A>
     for Items<'f, A, R, F>
 {
     fn len(&self) -> usize {

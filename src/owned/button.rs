@@ -12,7 +12,7 @@ use crate::actions::Action;
 use crate::builder::Slot;
 use crate::contract::{Size, Variant};
 use crate::sheet::Key;
-use crate::{Builder, Icon, Scope, tw};
+use crate::{Builder, Icon, tw};
 
 /// TODO(prose): a button's anatomy for the [`Sheet`](crate::sheet::Sheet): its box. shadcn styles
 /// the icons inside it from the box (`[&_svg]:size-4`), so an icon is not a
@@ -195,7 +195,7 @@ enum Closes {
     Overlay,
 }
 
-type Children<'a, 'f, A> = Box<dyn for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a>;
+type Children<'a, 'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a>;
 
 /// The settings of a button or toggle that do not depend on its key or its
 /// face, as a plain value that can be built once and applied to many buttons
@@ -501,7 +501,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     ///         .add();
     /// }
     /// ```
-    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a) -> Self {
+    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a) -> Self {
         self.children = Some(Box::new(body));
         self
     }

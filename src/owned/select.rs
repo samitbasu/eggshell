@@ -24,7 +24,7 @@ use crate::overlay::{
 };
 use crate::overlay_chain::OverlayChain;
 use crate::sheet::{Key as SheetKey, Part as SheetPart, Sheet, when};
-use crate::{Builder, NodeUi as _, Scope, nav, tw};
+use crate::{Builder, NodeUi as _, nav, tw};
 
 /// The parts of a select's list.
 #[derive(Hash, Debug, Clone, Copy)]
@@ -435,7 +435,7 @@ impl<T: Copy + 'static> List<T> {
         self.list.with(("select-scroll-button", end as u8))
     }
 
-    fn show<'f, A: 'static>(&self, s: &mut Scope<'_, 'f, A>, choose: &Choose<A, T>, fit: Fit) {
+    fn show<'f, A: 'static>(&self, s: &mut Builder<'_, 'f, A>, choose: &Choose<A, T>, fit: Fit) {
         let content = s.part(Part::Content, &[], tw().flex().flex_col().min_h_0());
         let group = s.part(Part::Group, &[], tw().flex().flex_col());
         let bars = match fit {
@@ -462,7 +462,7 @@ impl<T: Copy + 'static> List<T> {
     /// list is measured, the top one is built for the room it covers.
     fn ends<'f, A: 'static>(
         &self,
-        s: &mut Scope<'_, 'f, A>,
+        s: &mut Builder<'_, 'f, A>,
         (fit, scroller): (Fit, Option<Id>),
         opening: bool,
         row: Option<Id>,
@@ -498,7 +498,7 @@ impl<T: Copy + 'static> List<T> {
 
     fn scroll_button<'f, A: 'static>(
         &self,
-        s: &mut Scope<'_, 'f, A>,
+        s: &mut Builder<'_, 'f, A>,
         end: End,
         scroller: Option<Id>,
         row: Option<Id>,
@@ -550,7 +550,7 @@ impl<T: Copy + 'static> List<T> {
     /// by.
     fn rows<'f, A: 'static>(
         &self,
-        s: &mut Scope<'_, 'f, A>,
+        s: &mut Builder<'_, 'f, A>,
         choose: &Choose<A, T>,
         (fit, scroller): (Fit, Option<Id>),
     ) -> Option<Id> {

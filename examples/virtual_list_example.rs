@@ -9,7 +9,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -49,7 +49,7 @@ pub fn extra(Item(index): Item) -> f32 {
 /// ```html
 /// <div class="mb-1 px-4 rounded-md border bg-card" style="padding-block: calc(8px + extra / 2)">Item 12</div>
 /// ```
-fn item(s: &mut Scope<'_, '_, State>, item: Item) {
+fn item(s: &mut Builder<'_, '_, State>, item: Item) {
     let t = common::tokens(s.ctx());
     s.div(
         tw().mb(1.0)
