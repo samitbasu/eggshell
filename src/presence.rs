@@ -22,14 +22,15 @@ use crate::roots::Form;
 use crate::transition::{self, Transition};
 use crate::tw::{Easing, Opacity, Progress};
 
-/// Whether an overlay is shown or being closed, as the application's state
-/// says. The overlay is declared either way; the library keeps it on screen
-/// until its exit has run.
+/// Whether something that opens and closes is shown, as the application's
+/// state says: an overlay or a dialog, a collapsible, a disclosure, an
+/// accordion's item. It is declared either way; where it has motion, the
+/// library keeps it on screen until its exit has run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Shown {
-    /// The overlay is open: it enters, or has entered.
+    /// It is open: it enters, or has entered.
     Open,
-    /// The overlay is closed: it exits, or has exited.
+    /// It is closed: it exits, or has exited.
     #[default]
     Closed,
 }

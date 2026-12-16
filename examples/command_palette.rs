@@ -5,7 +5,6 @@
 use eggshell_examples::common;
 
 use eggshell_ui::owned::Mark;
-use eggshell_ui::owned::command::Open;
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, Chord, Command, Commands, tw};
 use egui::{Key, Modifiers};
@@ -137,13 +136,9 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             });
         },
     );
-    b.command_dialog(
-        Part::Palette,
-        Open::from(state.palette),
-        |state: &mut State| {
-            state.palette = false;
-        },
-    )
+    b.command_dialog(Part::Palette)
+        .shown(state.palette)
+        .on_dismiss(|state: &mut State| state.palette = false)
     .placeholder("Type a command or search…")
     .named("Command palette")
     .items(|items| {

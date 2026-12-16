@@ -10,7 +10,7 @@ use std::rc::Rc;
 use eggshell_examples::common;
 use eggshell_ui::Align;
 use eggshell_ui::overlay::Shown;
-use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
+use eggshell_ui::owned::command::{Filtering, Items, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
@@ -632,11 +632,9 @@ fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav
     let tokens = common::tokens(b.ctx());
     let muted = tokens.muted_foreground;
     let nav = nav.clone();
-    b.command_dialog(
-        Part::SearchDialog,
-        Open::from(state.searching()),
-        |state: &mut State| state.search = None,
-    )
+    b.command_dialog(Part::SearchDialog)
+        .shown(state.searching())
+        .on_dismiss(|state: &mut State| state.search = None)
     .placeholder("Search documentation...")
     .named("Search documentation...")
     .commands(dialog_commands(), state)
