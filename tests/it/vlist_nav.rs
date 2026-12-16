@@ -49,7 +49,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                 })
                 .row_classes(tw().hover(|p| p.bg(HIGHLIGHT)))
                 .row_name(|row| format!("row {}", row.0))
-                .on_activate(|app: &mut App, row| app.activated.push(row));
+                .on_click(|app: &mut App, row| app.activated.push(row));
             list.items(move |s, row| {
                 app.built.borrow_mut().insert(row);
                 if s.is_highlighted() {

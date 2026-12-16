@@ -682,7 +682,7 @@ fn pages(items: &mut Items<State>, nav: &Nav, muted: Color32) {
                 items
                     .item(at, page.title)
                     .content(page_row(page.title, muted))
-                    .on_pick(move |state: &mut State| state.navigate(&nav, Route::page(at)));
+                    .on_click(move |state: &mut State| state.navigate(&nav, Route::page(at)));
             }
         });
     }
@@ -705,7 +705,7 @@ fn results(items: &mut Items<State>, nav: &Nav, found: &Found) {
                 items
                     .item((entry.kind, block, entry.anchor), entry.text)
                     .content(one_line(&text))
-                    .on_pick(move |state: &mut State| state.go(&nav, route.clone(), block));
+                    .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
             }
         });
     }

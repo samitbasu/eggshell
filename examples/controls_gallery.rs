@@ -1917,7 +1917,7 @@ fn command_palette(b: &mut B<'_, '_>, o: &Overlays) {
                 items
                     .item(title, title)
                     .keywords(tags.iter().copied())
-                    .on_pick(|_: &mut State| {});
+                    .on_click(|_: &mut State| {});
             }
         });
     });
