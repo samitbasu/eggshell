@@ -362,6 +362,16 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
         &self.b
     }
 
+    pub(crate) fn builder_mut(&mut self) -> &mut Builder<'a, 'f, A> {
+        &mut self.b
+    }
+
+    /// Classes merged over the container's own; the later class wins.
+    pub(crate) fn merge_classes(mut self, classes: Tw) -> Self {
+        self.classes = std::mem::replace(&mut self.classes, crate::tw()).merge(classes);
+        self
+    }
+
     pub(crate) fn with_slot(b: Builder<'a, 'f, A>, slot: Slot, classes: Tw) -> Self {
         Self {
             slot,
