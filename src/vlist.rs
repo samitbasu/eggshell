@@ -46,6 +46,7 @@ use crate::kept::Handle;
 use crate::key::{Key, child_id};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::{Enablement, Mark};
 use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollLook, TabRule};
 use crate::shell::Shell;
@@ -170,11 +171,13 @@ pub enum ListNav {
 /// [`fixed_px`](Self::fixed_px). The last of the two called wins.
 ///
 /// The list is a scroll container: [`focusable`](Self::focusable),
-/// [`role`](Self::role), [`named`](Self::named) and the other options are
-/// [`ScrollChain`]'s, for the list's container. It scrolls vertically.
+/// [`role`](Self::role) and the other scroll options are [`ScrollChain`]'s,
+/// and the shared options of [`Configure`] are for the list's container.
+/// It scrolls vertically.
 #[must_use = "a virtual list is not added until you call `.items(..)`"]
 pub struct ListChain<'a, 'f, A, R: Clone> {
     scroll: ScrollChain<'a, 'f, A>,
+    opts: Options,
     rows: Cow<'f, [R]>,
     heights: Option<RowHeights>,
     overscan: f32,
@@ -191,15 +194,9 @@ pub struct ListChain<'a, 'f, A, R: Clone> {
     kinds: Option<RowKinds<R>>,
 }
 
-impl<'a, 'f, A, R: Clone> ListChain<'a, 'f, A, R> {
-    /// TODO(prose): the chain through `then`, when `condition` holds.
-    pub fn when(self, condition: bool, then: impl FnOnce(Self) -> Self) -> Self {
-        crate::owned::options::when(self, condition, then)
-    }
-
-    /// TODO(prose): the chain through `then` with the value, when there is one.
-    pub fn when_some<U>(self, value: Option<U>, then: impl FnOnce(Self, U) -> Self) -> Self {
-        crate::owned::options::when_some(self, value, then)
+impl<A, R: Clone> Configure for ListChain<'_, '_, A, R> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
     }
 }
 
@@ -252,6 +249,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     pub(crate) fn new(b: Builder<'a, 'f, A>, slot: Slot, classes: Tw, rows: Cow<'f, [R]>) -> Self {
         Self {
             scroll: ScrollChain::with_slot(b, slot, classes),
+            opts: Options::new(),
             rows,
             heights: None,
             overscan: OVERSCAN,
@@ -385,11 +383,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         self.container(|scroll| scroll.role(role))
     }
 
-    /// See [`ScrollChain::named`].
-    pub fn named(self, name: impl Into<String>) -> Self {
-        self.container(|scroll| scroll.named(name))
-    }
-
     /// See [`ScrollChain::scrollbar_look`].
     pub fn scrollbar_look(self, bars: ScrollLook) -> Self {
         self.container(|scroll| scroll.scrollbar_look(bars))
@@ -438,7 +431,8 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     #[track_caller]
     pub fn items(self, item: impl FnMut(&mut Builder<'_, 'f, A>, R) + 'f) -> NodeHandle<'a, 'f, A> {
         let Self {
-            scroll,
+            mut scroll,
+            opts,
             rows,
             heights,
             overscan,
@@ -454,6 +448,18 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             enablement,
             kinds,
         } = self;
+        let trigger = scroll.id();
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(scroll.builder_mut(), trigger);
+        let scroll = scroll.merge_classes(classes);
+        let scroll = match name {
+            Some(name) => scroll.named(name),
+            None => scroll,
+        };
         let listbox = (nav == ListNav::Listbox).then_some(keys);
         let scroll = match listbox {
             Some(Keys::Own) => scroll.focusable(Focusable::Always).role(Role::ListBox),
@@ -508,7 +514,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
                 Items::new(rows, item, (row_classes, row_part), behavior),
             ),
         );
-        b.into_handle(scroll, list)
+        b.into_handle(scroll, list).tip_whole(tooltip)
     }
 }
 

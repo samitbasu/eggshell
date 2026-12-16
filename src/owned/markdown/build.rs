@@ -10,7 +10,7 @@ use crate::owned::table::{Cells, Column};
 use std::time::Duration;
 
 use crate::Align;
-use crate::owned::options::Configure as _;
+use crate::owned::options::{Configure as _, Options, Resolved};
 use crate::scroll::Axis;
 use crate::theme::{size, variant};
 use crate::{Builder, Icon, Key, Opacity, Shell, Span, Spans, Track, Tw, child_id, icons, tw};
@@ -139,16 +139,13 @@ fn anchored<A>(
 pub(super) fn document<'f, A: 'static, K: Key>(
     b: &mut Builder<'_, 'f, A>,
     key: K,
+    opts: Options,
     blocks: &[Block],
     context: &Context<'_, 'f, A>,
 ) {
-    let body = |b: &mut Builder<'_, 'f, A>| {
-        let root = b.part(Part::Root, context.viewport.keys(), tw());
-        b.div_with_key(key, root, |s| {
-            emit(s, blocks, 0..blocks.len(), context, Depth::default());
-        });
-    };
-    b.with_look(|page| context.look.over_page(page), body);
+    root(b, key, opts, context, |s| {
+        emit(s, blocks, 0..blocks.len(), context, Depth::default());
+    });
 }
 
 /// The top-level block `index` of `blocks` alone, spaced from the block
@@ -158,6 +155,7 @@ pub(super) fn document<'f, A: 'static, K: Key>(
 pub(super) fn block<'f, A: 'static, K: Key>(
     b: &mut Builder<'_, 'f, A>,
     key: K,
+    opts: Options,
     blocks: &[Block],
     index: usize,
     context: &Context<'_, 'f, A>,
@@ -165,13 +163,41 @@ pub(super) fn block<'f, A: 'static, K: Key>(
     if index >= blocks.len() {
         return;
     }
-    let body = |b: &mut Builder<'_, 'f, A>| {
-        let root = b.part(Part::Root, context.viewport.keys(), tw());
-        b.div_with_key(key, root, |s| {
-            emit(s, blocks, index..index + 1, context, Depth::default());
-        });
+    root(b, key, opts, context, |s| {
+        emit(s, blocks, index..index + 1, context, Depth::default());
+    });
+}
+
+/// The document's root keyed `key`, with the chain's options, that `body`
+/// fills in the document's look.
+#[track_caller]
+fn root<'f, A: 'static, K: Key>(
+    b: &mut Builder<'_, 'f, A>,
+    key: K,
+    opts: Options,
+    context: &Context<'_, 'f, A>,
+    body: impl FnOnce(&mut Builder<'_, 'f, A>),
+) {
+    let build = |b: &mut Builder<'_, 'f, A>| {
+        let slot = b.slot(&key);
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(b, slot.id);
+        // A node shows its name to assistive technology only if it senses.
+        let own = match name {
+            Some(_) => tw().sense_hover(),
+            None => tw(),
+        };
+        let root = b.part(Part::Root, context.viewport.keys(), own.merge(classes));
+        let node = b.div_in(&slot, root, body).tip_whole(tooltip);
+        if let Some(name) = name {
+            node.named(name);
+        }
     };
-    b.with_look(|page| context.look.over_page(page), body);
+    b.with_look(|page| context.look.over_page(page), build);
 }
 
 /// How many lists the blocks are inside, and how many of those are
