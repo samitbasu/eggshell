@@ -588,7 +588,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let path = self.identify(slot);
         let parts = Parts {
             id: Some(slot.id),
-            ..Parts::anonymous(NodeKind::DivId, path)
+            ..Parts::anonymous(NodeKind::KeyedDiv, path)
         };
         let mark = self.st.names.push(&slot.label);
         let node = self.container(tw, parts, slot.id, |b| body(&mut Scope(b)));
@@ -1081,7 +1081,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let parts = |collapse| Parts {
             id: Some(slot.id),
             collapse,
-            ..Parts::anonymous(NodeKind::DivId, path.clone())
+            ..Parts::anonymous(NodeKind::KeyedDiv, path.clone())
         };
         let node = match step {
             Step::Closed { exited } => {
@@ -1443,7 +1443,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         tw: Tw,
         text: impl Into<String>,
     ) -> NodeHandle<'_, 'f, A> {
-        self.identified_leaf(key, tw, NodeKind::Span, Prim::Text(text.into()))
+        self.identified_leaf(key, tw, NodeKind::KeyedText, Prim::Text(text.into()))
     }
 
     /// An identified text leaf of styled spans, which may hold links
@@ -1473,7 +1473,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         spans: impl Into<crate::Spans<L>>,
     ) -> SpansHandle<'_, 'f, A> {
         let spans = spans.into().into_links();
-        SpansHandle(self.identified_leaf(key, tw, NodeKind::Span, Prim::Spans(spans)))
+        SpansHandle(self.identified_leaf(key, tw, NodeKind::KeyedText, Prim::Spans(spans)))
     }
 
     #[track_caller]
@@ -1508,13 +1508,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// Text in `slot`, laid out and drawn as [`text`](Self::text) is.
     #[track_caller]
     pub(crate) fn text_in(&mut self, slot: &Slot, tw: Tw, text: impl Into<String>) {
-        self.identified_leaf_with(slot, tw, NodeKind::Text, Prim::Text(text.into()));
+        self.identified_leaf_with(slot, tw, NodeKind::KeyedText, Prim::Text(text.into()));
     }
 
     /// An identified icon, measured and painted by the library.
     #[track_caller]
     pub fn icon_with_key<K: Key>(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle<'_, 'f, A> {
-        self.identified_leaf(key, tw, NodeKind::Icon, Prim::Icon(icon))
+        self.identified_leaf(key, tw, NodeKind::KeyedIcon, Prim::Icon(icon))
     }
 
     /// Text under `key`, which a group it titles can be named by
@@ -1526,7 +1526,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         tw: Tw,
         text: impl Into<String>,
     ) -> NodeHandle<'_, 'f, A> {
-        self.identified_leaf(key, tw, NodeKind::Text, Prim::Text(text.into()))
+        self.identified_leaf(key, tw, NodeKind::KeyedText, Prim::Text(text.into()))
     }
 
     /// Anonymous text.
@@ -1604,7 +1604,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// An anonymous icon, one em square unless sized by classes.
     pub fn icon(&mut self, tw: Tw, icon: Icon) {
-        self.display(tw, NodeKind::Glyph, Prim::Icon(icon));
+        self.display(tw, NodeKind::Icon, Prim::Icon(icon));
     }
 
     /// An anonymous image. Its size is its texture's when egui knows it, and

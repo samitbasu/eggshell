@@ -4107,7 +4107,7 @@ mod child_rules {
         );
         h.run_steps(12);
         let header = support::rect_of(&h, "/Page/Accordion/0/Header");
-        let icon = support::rect_of(&h, "/Page/Accordion/0/Header/<glyph>");
+        let icon = support::rect_of(&h, "/Page/Accordion/0/Header/<icon>");
         assert_eq!(icon.size(), Vec2::splat(16.0), "size-4");
         assert!(
             header.max.x - icon.max.x <= 1.0,
@@ -4185,7 +4185,7 @@ mod child_rules {
         let plain = support::rect_of(&h, r#"/"Page"/"plain""#);
         let plain_text = support::rect_of(&h, r#"/"Page"/"plain"/<text>"#);
         let badge = support::rect_of(&h, r#"/"Page"/"icon""#);
-        let icon = support::rect_of(&h, r#"/"Page"/"icon"/<glyph>"#);
+        let icon = support::rect_of(&h, r#"/"Page"/"icon"/<icon>"#);
         assert_eq!(icon.size(), Vec2::splat(12.0), "size-3");
         assert_eq!(plain_text.min.x - plain.min.x, 9.0, "px-2 and the border");
         assert_eq!(icon.min.x - badge.min.x, 7.0, "pl-1.5 and the border");
@@ -4403,7 +4403,7 @@ mod alert {
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         let path = |look: &str, form: &str| format!(r#"/"Page"/("{look}", "{form}")"#);
         let alert = support::rect_of(&h, &path("destructive", "action"));
-        let icon = support::rect_of(&h, &format!("{}/<glyph>", path("destructive", "action")));
+        let icon = support::rect_of(&h, &format!("{}/<icon>", path("destructive", "action")));
         let button = support::rect_of(
             &h,
             &format!("{}/\"action\"/\"button\"", path("destructive", "action")),
@@ -4431,7 +4431,7 @@ mod alert {
             nodes
                 .iter()
                 .all(|(path, _)| !path.starts_with(r#"/"Page"/("default""#)
-                    || !path.ends_with("<glyph>")),
+                    || !path.ends_with("<icon>")),
             "the default look has no icon"
         );
         let bottom = nodes
