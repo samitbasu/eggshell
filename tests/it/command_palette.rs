@@ -695,7 +695,7 @@ mod dismissal {
             app.whys.push(why);
         })
         .items(|items| {
-            items.item("one", "One").on_pick(|_: &mut Palette| {});
+            items.item("one", "One").on_click(|_: &mut Palette| {});
         });
     }
 

@@ -495,7 +495,7 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         let n = name();
         b.labeled(n, n, |b| {
             b.command_list("command-list").named(n).items(|items| {
-                items.item("alpha", "Alpha").on_pick(|_| {});
+                items.item("alpha", "Alpha").on_click(|_| {});
             });
         });
         let n = name();

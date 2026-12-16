@@ -52,7 +52,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     .items_center()
                     .hover(move |p| p.bg(accent)),
             )
-            .on_activate(|state: &mut State, row| state.picked = Some(row))
+            .on_click(|state: &mut State, row| state.picked = Some(row))
             .items(|s, row| {
                 let marker = if s.is_highlighted() { "> " } else { "  " };
                 s.text(tw(), format!("{marker}Row {}", row.0));
