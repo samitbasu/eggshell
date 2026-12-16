@@ -1,6 +1,7 @@
 //! The middle pane: title bar, conversation and composer.
 
 use eggshell_ui::owned::segmented::Cell;
+use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Focusable;
 use eggshell_ui::vlist::RowHeight;
@@ -165,8 +166,7 @@ const COMPOSER_MIN_ROWS: usize = 3;
 const COMPOSER_MAX_ROWS: usize = 8;
 
 fn field(b: &mut B<'_, '_>, app: &App) {
-    b.text_field(Part::Field, &app.draft)
-        .multiline(COMPOSER_MIN_ROWS)
+    b.text_field_with(Part::Field, Field::multiline(&app.draft, COMPOSER_MIN_ROWS))
         .max_rows(COMPOSER_MAX_ROWS)
         .placeholder("Reply…")
         .bare()
