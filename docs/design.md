@@ -227,7 +227,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     pub fn slider(&mut self, key: K, value: f64, range: RangeInclusive<f64>) -> slider::Chain;            // .on_change(f)
     pub fn select<T>(&mut self, key: K, current: T, options: impl IntoIterator<Item: IntoChoice<T>>) -> select::Chain; // .on_change(f) | .on_change_with(f)
     pub fn number_field(&mut self, key: K, value: f64, range: RangeInclusive<f64>) -> number_field::Chain;          // .on_change(f)
-    pub fn text_field(&mut self, key: K, text: impl Into<String>) -> TextFieldChain;                    // .on_change(|app, String|); .when_submitted(f), .when_blurred(|app, Blur|)
+    pub fn text_field(&mut self, key: K, text: impl Into<String>) -> text_field::Chain;                 // .on_change(|app, String|); .when_submitted(f), .when_blurred(|app, Blur|)
 
     // ---- anonymous display content (no key)
     pub fn text(&mut self, tw: Tw, text: impl Into<String>);
@@ -366,6 +366,7 @@ Conventions:
       ui.data_mut(|d| { let o = d.get_temp_mut_or_default::<bool>(open_id); *o = !*o; });
   });
   ```
+- **Chain types are named for how they are read.** A module with one chain calls it `Chain`, read with its module: `button::Chain`, `select::Chain`, `text_field::Chain`, `form::Chain`. A module with several chains, or a chain of the library's own (not a widget's under `owned`), names each `XChain`: `badge::Chain` beside `ChipChain`; `ItemChain`, `SectionChain`, `ComboboxChain`, `FolderChain`/`FileChain`; `MountChain`, `CollapsibleChain`, `OverlayChain`, `PopOutChain`, `ScrollChain`, `ListChain`.
 
 State rules (D11):
 
