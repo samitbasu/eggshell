@@ -265,7 +265,7 @@ fn losing_window_focus_cancels() {
     assert!(
         d.app()
             .status
-            .contains(&format!("{:?}", DragEnd::Cancelled(Cause::FocusLost))),
+            .contains(&format!("{:?}", DragEnd::Cancelled(Cause::WindowBlur))),
         "{}",
         d.app().status
     );
