@@ -405,11 +405,14 @@ struct Centred {
 }
 
 fn centred(b: &mut Builder<'_, '_, Centred>, app: &Centred) {
-    let field = if app.multi {
-        TextEdit::multiline(&app.text, 1)
+    if app.multi {
+        centred_field(b, app, TextEdit::multiline(&app.text, 1));
     } else {
-        TextEdit::singleline(&app.text)
-    };
+        centred_field(b, app, TextEdit::singleline(&app.text));
+    }
+}
+
+fn centred_field<L: 'static>(b: &mut Builder<'_, '_, Centred>, app: &Centred, field: TextEdit<L>) {
     let field = if app.bare { field.bare() } else { field };
     b.widget(
         "field",

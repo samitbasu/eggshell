@@ -126,7 +126,9 @@ impl<T> Choice<T> {
 ///   passed as it is;
 /// - `(T, impl Into<String>)`: the value and its label;
 /// - `(T, Icon, impl Into<String>)`: the value, an icon and its label;
-/// - [`Choice<T>`], for a tooltip or a disabled option.
+/// - [`Choice<T>`], for a tooltip or a disabled option;
+/// - each of the first four as an option of `Option<T>`, its value wrapped in
+///   `Some`, for a select that starts with nothing chosen.
 pub trait IntoChoice<T> {
     /// The option.
     fn into_choice(self) -> Choice<T>;
@@ -153,6 +155,30 @@ impl<T, S: Into<String>> IntoChoice<T> for (T, S) {
 impl<T, S: Into<String>> IntoChoice<T> for (T, Icon, S) {
     fn into_choice(self) -> Choice<T> {
         Choice::new(self.0, self.2).icon(self.1)
+    }
+}
+
+impl<T: Copy + Display> IntoChoice<Option<T>> for T {
+    fn into_choice(self) -> Choice<Option<T>> {
+        Choice::new(Some(self), self.to_string())
+    }
+}
+
+impl<T: Copy + Display> IntoChoice<Option<T>> for &T {
+    fn into_choice(self) -> Choice<Option<T>> {
+        Choice::new(Some(*self), self.to_string())
+    }
+}
+
+impl<T, S: Into<String>> IntoChoice<Option<T>> for (T, S) {
+    fn into_choice(self) -> Choice<Option<T>> {
+        Choice::new(Some(self.0), self.1)
+    }
+}
+
+impl<T, S: Into<String>> IntoChoice<Option<T>> for (T, Icon, S) {
+    fn into_choice(self) -> Choice<Option<T>> {
+        Choice::new(Some(self.0), self.2).icon(self.1)
     }
 }
 
