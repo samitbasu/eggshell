@@ -1,8 +1,8 @@
 //! The owned toggle: a button that shows whether it is on.
 
-use super::options::{self, Configure, Interactive, Respond};
 use super::toggle_group::Member;
-use super::{OnResponse, Unset, button, button::Face, flip};
+use super::two_valued::{Control, Toggle, TwoValued};
+use super::{Mark, Unset, button, button::Face};
 use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, When};
@@ -75,17 +75,19 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
 
 /// A member of a [`toggle_group::Group`](super::toggle_group::Group) whose
 /// value is a `V`: a toggle with the group's options, finished with
-/// [`add`](Chain::add). Start one with [`Builder::toggle_item`].
+/// [`add`](super::two_valued::TwoValued::add). Start one with [`Builder::toggle_item`].
 pub type ItemChain<'a, 'f, A, V> = Chain<'a, 'f, A, (), Member<A, V>>;
 
 /// A toggle button drawn from the sheet's rules for its [`Part`],
 /// with an icon, a label or both. Start one with [`Builder::toggle`] and
-/// finish it with [`on_change`](Self::on_change).
+/// finish it with [`on_change`](super::two_valued::TwoValued::on_change).
 ///
 /// It shows `current` and is pressed when that is its `on` value: `true` for a
-/// `bool`, or the second of [`values`](Self::values). A click passes the other
+/// `bool`, or the second of [`values`](super::two_valued::TwoValued::values). A click passes the other
 /// value to `on_change`. Its other options are those of a
-/// [`button::Chain`], with [`Configure`], [`Interactive`] and [`Respond`].
+/// [`button::Chain`], with [`Configure`](super::options::Configure),
+/// [`Interactive`](super::options::Interactive) and
+/// [`Respond`](super::options::Respond).
 ///
 /// ```
 /// # use eggshell_ui::Builder;
@@ -101,131 +103,60 @@ pub type ItemChain<'a, 'f, A, V> = Chain<'a, 'f, A, (), Member<A, V>>;
 ///         .on_change(|app, italic| app.italic = italic);
 /// }
 /// ```
-#[must_use = "a toggle is not added until you call `.on_change(..)`"]
-pub struct Chain<'a, 'f, A, T, V = Unset> {
-    button: button::Chain<'a, 'f, A>,
-    current: T,
-    values: V,
-}
-
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
-    pub(super) fn new<K: crate::Key>(
-        b: Builder<'a, 'f, A>,
-        key: K,
-        face: Face,
-        current: T,
-    ) -> Self {
-        Self {
-            button: button::Chain::new(b, key, face),
-            current,
-            values: Unset,
-        }
-    }
-
-    /// The values the toggle switches between: `off` when released and `on`
-    /// when pressed.
-    pub fn values(self, off: T, on: T) -> Chain<'a, 'f, A, T, [T; 2]> {
-        Chain {
-            button: self.button,
-            current: self.current,
-            values: [off, on],
-        }
-    }
-}
+pub type Chain<'a, 'f, A, T, V = Unset> = TwoValued<button::Chain<'a, 'f, A>, T, V>;
 
 impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
     /// Applies shared `options`: what they set overrides what the chain has
     /// so far, and what is set after them overrides them.
     pub fn with_options(mut self, options: button::Options) -> Self {
-        self.button = self.button.with_options(options);
+        self.control = self.control.with_options(options);
         self
     }
 
     /// Puts `icon` before the label.
     pub fn icon(mut self, icon: Icon) -> Self {
-        self.button = self.button.icon(icon);
+        self.control = self.control.icon(icon);
         self
     }
 
     /// Draws the toggle as the off and on looks of the look's toggle variant
     /// `variant`.
     pub fn variant(mut self, variant: Variant) -> Self {
-        self.button = self.button.variant(variant);
+        self.control = self.control.variant(variant);
         self
     }
 
     /// Draws the toggle at the look's size `size`.
     pub fn size(mut self, size: Size) -> Self {
-        self.button = self.button.size(size);
+        self.control = self.control.size(size);
         self
     }
 
     /// Builds `body`'s nodes inside the toggle after its face; see
     /// [`button::Chain::children`].
     pub fn children(mut self, body: impl for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a) -> Self {
-        self.button = self.button.children(body);
+        self.control = self.control.children(body);
         self
     }
 }
 
-impl<A, T, V> Configure for Chain<'_, '_, A, T, V> {
-    fn options(&mut self) -> &mut options::Options {
-        self.button.options()
-    }
-}
-
-impl<A, T, V> Interactive for Chain<'_, '_, A, T, V> {}
-
-impl<A, T, V> Respond for Chain<'_, '_, A, T, V> {
+impl<'a, 'f, A: 'static> Control for button::Chain<'a, 'f, A> {
     type App = A;
 
-    fn responses(&mut self) -> &mut OnResponse<A> {
-        self.button.responses()
-    }
-}
-
-impl<'a, 'f, A: 'static> Chain<'a, 'f, A, bool> {
-    /// Adds the toggle. `on_change` runs with the new value when it is
-    /// clicked or activated with Space or Enter.
     #[track_caller]
-    pub fn on_change(self, on_change: impl Fn(&mut A, bool) + 'static) {
-        self.values(false, true).on_change(on_change);
-    }
-
-    /// Like [`on_change`](Self::on_change), with a handler that also gets
-    /// the egui context, for an effect the context performs.
-    #[track_caller]
-    pub fn on_change_with(self, on_change: impl Fn(&mut A, &egui::Context, bool) + 'static) {
-        self.values(false, true).on_change_with(on_change);
-    }
-}
-
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 2]> {
-    /// Adds the toggle. `on_change` runs with the new value when it is
-    /// clicked or activated with Space or Enter.
-    #[track_caller]
-    pub fn on_change(self, on_change: impl Fn(&mut A, T) + 'static) {
-        self.on_change_with(move |app, _, value| on_change(app, value));
-    }
-
-    /// Like [`on_change`](Self::on_change), with a handler that also gets
-    /// the egui context, for an effect the context performs.
-    #[track_caller]
-    pub fn on_change_with(self, on_change: impl Fn(&mut A, &egui::Context, T) + 'static) {
-        let (mark, toggled) = flip(self.values, self.current);
-        self.button
-            .marked(mark)
-            .on_click_with(move |app, ctx| on_change(app, ctx, toggled));
+    fn finish(self, mark: Mark, on_toggle: Toggle<A>) {
+        self.marked(mark)
+            .on_click_with(move |app, ctx| on_toggle(app, ctx));
     }
 }
 
 impl<'a, 'f, A: 'static> Chain<'a, 'f, A, ()> {
     /// Makes the toggle a member of a toggle group, finished with
-    /// [`add`](Chain::add).
+    /// [`add`](super::two_valued::TwoValued::add).
     pub(super) fn member<V>(self, member: Member<A, V>) -> ItemChain<'a, 'f, A, V> {
-        Chain {
-            button: self
-                .button
+        TwoValued {
+            control: self
+                .control
                 .role(member.role)
                 .in_virtual_group(member.group.clone()),
             current: (),
@@ -246,7 +177,7 @@ impl<'a, 'f, A: 'static, V: Clone + 'static> ItemChain<'a, 'f, A, V> {
             on_change,
             ..
         } = self.values;
-        self.button.marked(mark).on_click_with(move |app, ctx| {
+        self.control.marked(mark).on_click_with(move |app, ctx| {
             if let (Some(next), Some(on_change)) = (&next, &on_change) {
                 on_change(app, ctx, next.clone());
             }
@@ -256,7 +187,7 @@ impl<'a, 'f, A: 'static, V: Clone + 'static> ItemChain<'a, 'f, A, V> {
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     /// A toggle button showing `face` and `current`: a `bool`, or with
-    /// [`values`](Chain::values) any two-valued type. Assistive
+    /// [`values`](super::two_valued::TwoValued::values) any two-valued type. Assistive
     /// technology sees a `Role::Button`, toggled on or off.
     pub fn toggle<K: crate::Key, T: Copy + PartialEq + 'static>(
         &mut self,
@@ -264,7 +195,10 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
         face: impl Into<Face>,
         current: T,
     ) -> Chain<'_, 'f, A, T> {
-        Chain::new(self.reborrow(), key, face.into(), current)
+        TwoValued::new(
+            button::Chain::new(self.reborrow(), key, face.into()),
+            current,
+        )
     }
 
     /// A member of `group` whose value is `value`, showing `face`, on when
