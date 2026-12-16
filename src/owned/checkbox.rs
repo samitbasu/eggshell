@@ -7,7 +7,7 @@ use std::hash::Hash;
 use egui::Role;
 
 use super::two_valued::{Checkable, Control, Settled, Toggle, TwoValued, place};
-use super::{Mark, RowForm, Unset, check, choice_hit_outset, choice_row, described};
+use super::{BoolValues, Mark, RowForm, check, choice_hit_outset, choice_row, described};
 use crate::{Builder, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]
@@ -43,7 +43,8 @@ enum Node {
 ///         .on_change(|app, news| app.news = news);
 /// }
 /// ```
-pub type Chain<'a, 'f, A, T, V = Unset, F = RowForm> = TwoValued<Checkable<'a, 'f, A, (), F>, T, V>;
+pub type Chain<'a, 'f, A, T, V = BoolValues, F = RowForm> =
+    TwoValued<Checkable<'a, 'f, A, (), F>, T, V>;
 
 impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, (), F> {
     type App = A;
@@ -170,7 +171,7 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     }
 
     /// A checkbox without a label.
-    pub fn checkbox_unlabelled<K: crate::Key, T: Copy + PartialEq + 'static>(
+    pub fn checkbox_unlabeled<K: crate::Key, T: Copy + PartialEq + 'static>(
         &mut self,
         key: K,
         current: T,

@@ -41,7 +41,7 @@ fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
     for (theme, base, colour) in every_combination() {
         let t = tokens(theme, base, colour);
         for (pair, lowest, at) in &mut worst {
-            let (_, surface) = pair.colours(&t);
+            let (_, surface) = pair.colors(&t);
             assert_eq!(
                 surface.a(),
                 255,
@@ -59,7 +59,7 @@ fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
                 m.theme == theme
                     && m.pair == *pair
                     && m.base.is_none_or(|b| b == base)
-                    && m.colour.is_none_or(|c| c == colour)
+                    && m.color.is_none_or(|c| c == colour)
             });
             match listed {
                 Some(i) => {

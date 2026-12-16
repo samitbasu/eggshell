@@ -382,7 +382,7 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.checkbox_unlabelled("checkbox", false)
+            b.checkbox_unlabeled("checkbox", false)
                 .named(n)
                 .on_change(|_, _| {});
         });
@@ -393,7 +393,7 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.switch_unlabelled("switch", false)
+            b.switch_unlabeled("switch", false)
                 .named(n)
                 .on_change(|_, _| {});
         });

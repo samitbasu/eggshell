@@ -142,7 +142,7 @@ pub fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
                     |row, invoice| {
                         let id = invoice.id;
                         row.cell(|b| {
-                            b.checkbox_unlabelled(Part::Pick, app.selected == Some(id))
+                            b.checkbox_unlabeled(Part::Pick, app.selected == Some(id))
                                 .named(format!("Select {id}"))
                                 .on_change(move |app: &mut Invoices, on| {
                                     app.selected = on.then_some(id);

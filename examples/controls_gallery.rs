@@ -2264,7 +2264,7 @@ fn forms_section(s: &mut S<'_, '_>, state: &State) {
                             });
                         });
                         b.labeled("mute", "Mute", |b| {
-                            b.switch_unlabelled("mute", f.mute)
+                            b.switch_unlabeled("mute", f.mute)
                                 .named("Mute")
                                 .on_change(|s: &mut State, on| s.forms.mute = on);
                         });

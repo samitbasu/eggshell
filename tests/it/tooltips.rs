@@ -129,11 +129,11 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 .tooltip("Cannot save")
                 .enablement(Enablement::Disabled)
                 .add();
-            b.checkbox_unlabelled("check", false)
+            b.checkbox_unlabeled("check", false)
                 .named("Check")
                 .tooltip("Tip for check")
                 .on_change(|_, _| {});
-            b.switch_unlabelled("switch", false)
+            b.switch_unlabeled("switch", false)
                 .named("Switch")
                 .tooltip("Tip for switch")
                 .on_change(|_, _| {});

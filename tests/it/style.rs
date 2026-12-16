@@ -240,7 +240,7 @@ fn switches(b: &mut Builder<'_, '_, App>, app: &App) {
             ("wide", Some(vec2(64.0, 64.0 * 18.4 / 32.0))),
             ("tall", Some(vec2(36.0 * 32.0 / 18.4, 36.0))),
         ] {
-            let switch = b.switch_unlabelled(key, app.on).named(key);
+            let switch = b.switch_unlabeled(key, app.on).named(key);
             let switch = match track {
                 Some(track) => switch.track(track),
                 None => switch,

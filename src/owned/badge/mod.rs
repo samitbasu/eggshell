@@ -25,6 +25,7 @@ mod chip;
 mod look;
 
 use crate::contract::{BoxLook, Variant};
+use crate::owned::NoHandler;
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, Tw, tw};
 
@@ -118,7 +119,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
 /// The attribute of a chip that can be clicked: shadcn's badge as a link.
 const LINK: (&str, &str) = ("link", "true");
 
-pub use chip::{ChipChain, Handler, Unset};
+pub use chip::{ChipChain, Handler};
 pub use look::Look;
 
 /// TODO(prose): adds [`badge`](Self::badge) and [`chip`](Self::chip) to the
@@ -137,7 +138,7 @@ pub trait Ext<'b, 'f, A> {
         &'s mut self,
         key: K,
         label: impl Into<String>,
-    ) -> ChipChain<'s, 'b, 'f, A, K, Unset, Unset>;
+    ) -> ChipChain<'s, 'b, 'f, A, K, NoHandler, NoHandler>;
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
@@ -156,7 +157,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
         &'s mut self,
         key: K,
         label: impl Into<String>,
-    ) -> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
+    ) -> ChipChain<'s, 'b, 'f, A, K, NoHandler, NoHandler> {
         ChipChain::new(self, key, label.into())
     }
 }

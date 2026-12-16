@@ -80,7 +80,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.switch("frozen", "Locked", true)
             .enablement(Enablement::Disabled)
             .on_change(|app: &mut App, value| app.on = value);
-        b.switch_unlabelled("bare", false)
+        b.switch_unlabeled("bare", false)
             .named("Bare switch")
             .on_change(|_: &mut App, _| {});
         b.segmented("seg", app.segment, SEGMENTS)

@@ -3,14 +3,11 @@
 use std::rc::Rc;
 
 use crate::contract::{BoxLook, Variant};
-use crate::owned::Enablement;
+use crate::owned::{Enablement, NoHandler};
 use crate::{Builder, Icon, Key, NodeUi as _, Tw, icons, tw};
 use egui::{Context, Modifiers, Role};
 
 use super::{Face, Look, Options};
-
-/// TODO(prose): a chip handler not yet given.
-pub struct Unset;
 
 /// TODO(prose): a chip handler given with [`on_click`](ChipChain::on_click)
 /// or [`on_remove`](ChipChain::on_remove).
@@ -82,7 +79,7 @@ struct Parts<'s, 'b, 'f, A, K> {
     name: Option<String>,
 }
 
-impl<'s, 'b, 'f, A: 'static, K: Key> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
+impl<'s, 'b, 'f, A: 'static, K: Key> ChipChain<'s, 'b, 'f, A, K, NoHandler, NoHandler> {
     pub(super) fn new(b: &'s mut Builder<'b, 'f, A>, key: K, label: String) -> Self {
         Self {
             parts: Parts {
@@ -94,8 +91,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
                 },
                 name: None,
             },
-            click: Unset,
-            remove: Unset,
+            click: NoHandler,
+            remove: NoHandler,
         }
     }
 }
@@ -129,7 +126,7 @@ impl<A: 'static, K: Key, C, R> ChipChain<'_, '_, '_, A, K, C, R> {
     }
 }
 
-impl<'s, 'b, 'f, A: 'static, K: Key, R> ChipChain<'s, 'b, 'f, A, K, Unset, R> {
+impl<'s, 'b, 'f, A: 'static, K: Key, R> ChipChain<'s, 'b, 'f, A, K, NoHandler, R> {
     /// TODO(prose): makes the chip a button: `on_click` runs when it is
     /// clicked or activated with Space or Enter.
     pub fn on_click(
@@ -153,7 +150,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, R> ChipChain<'s, 'b, 'f, A, K, Unset, R> {
     }
 }
 
-impl<'s, 'b, 'f, A: 'static, K: Key, C> ChipChain<'s, 'b, 'f, A, K, C, Unset> {
+impl<'s, 'b, 'f, A: 'static, K: Key, C> ChipChain<'s, 'b, 'f, A, K, C, NoHandler> {
     /// TODO(prose): ends the chip in a ×: `on_remove` runs when the × is
     /// clicked, or Backspace or Delete is pressed while the chip has focus.
     pub fn on_remove(
@@ -177,7 +174,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, C> ChipChain<'s, 'b, 'f, A, K, C, Unset> {
     }
 }
 
-impl<A: 'static, K: Key> ChipChain<'_, '_, '_, A, K, Handler<A>, Unset> {
+impl<A: 'static, K: Key> ChipChain<'_, '_, '_, A, K, Handler<A>, NoHandler> {
     /// TODO(prose): adds the chip.
     #[track_caller]
     pub fn add(self) {
@@ -185,7 +182,7 @@ impl<A: 'static, K: Key> ChipChain<'_, '_, '_, A, K, Handler<A>, Unset> {
     }
 }
 
-impl<A: 'static, K: Key> ChipChain<'_, '_, '_, A, K, Unset, Handler<A>> {
+impl<A: 'static, K: Key> ChipChain<'_, '_, '_, A, K, NoHandler, Handler<A>> {
     /// TODO(prose): adds the chip.
     #[track_caller]
     pub fn add(self) {
