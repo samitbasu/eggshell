@@ -165,6 +165,7 @@ pub(crate) struct Ambient {
     pub(crate) viewport: Option<egui::ViewportId>,
     /// Whether a rule goes between the rows built straight inside here: a
     /// form section's box sets it for its rows.
+    #[cfg_attr(not(feature = "form"), allow(dead_code))]
     pub(crate) dividers: Dividers,
 }
 
