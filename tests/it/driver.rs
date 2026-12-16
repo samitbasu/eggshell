@@ -6,9 +6,10 @@ use eggshell_ui::prelude::*;
 use std::sync::Arc;
 use std::time::Duration;
 
+use eggshell_ui::WindowFocus;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::splitter::PaneSize;
-use eggshell_ui::testing::{After, Animation, Driver, Focused, Reports, Target, WindowFocus};
+use eggshell_ui::testing::{After, Animation, Driver, Focused, Reports, Target};
 use eggshell_ui::{Builder, Look, Problem, tw};
 use egui::{Key, Role, vec2};
 

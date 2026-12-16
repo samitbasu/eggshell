@@ -188,7 +188,7 @@ mod window_input;
 #[cfg(feature = "driver")]
 pub use driver::{
     After, Animation, Driver, DriverBuilder, Focused, Painted, PaintedText, Path, Press, Reports,
-    Settled, Stage, Target, TextFinding, Unsettled, WindowFocus,
+    Settled, Stage, Target, TextFinding, Unsettled,
 };
 
 use std::collections::HashMap;

@@ -6,7 +6,7 @@
 use eggshell_ui::overlay::{Anchor, Placement};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::window::{MinSize, Popped, Window, WindowFrame};
+use eggshell_ui::window::{MinSize, PopOutFrame, PopOutWindow, Popped};
 use eggshell_ui::{
     Builder, Chord, Command, Commands, DebugOverlay, TextSpec, TextStyle, Weight, tw,
 };
@@ -27,12 +27,12 @@ const PLACEHOLDER: &str = "/Placeholder(\"pane\")";
 const LIST: &str = "/\"pane\"/\"list\"";
 const ACT: &str = "/\"pane\"/\"act\"";
 const OPENS_AT_POSITION: Pos2 = Pos2::new(200.0, 80.0);
-const OPENS_AT: WindowFrame = WindowFrame {
+const OPENS_AT: PopOutFrame = PopOutFrame {
     position: Some(OPENS_AT_POSITION),
     size: Vec2::new(220.0, 160.0),
 };
 /// A frame that gives only a size: the platform, or the page, places it.
-const SIZED: WindowFrame = WindowFrame {
+const SIZED: PopOutFrame = PopOutFrame {
     position: None,
     size: Vec2::new(260.0, 190.0),
 };
@@ -52,10 +52,10 @@ fn base() -> TextStyle {
 struct App {
     title: &'static str,
     popped: Popped,
-    frame: Option<WindowFrame>,
+    frame: Option<PopOutFrame>,
     min_size: MinSize,
     closes: u32,
-    frames: Vec<WindowFrame>,
+    frames: Vec<PopOutFrame>,
     acts: u32,
     helps: u32,
     menu: bool,
@@ -156,8 +156,8 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     });
 }
 
-fn window(app: &App) -> Window {
-    let window = Window::new(app.title)
+fn window(app: &App) -> PopOutWindow {
+    let window = PopOutWindow::new(app.title)
         .frame(app.frame)
         .min_size(app.min_size);
     if app.closure_title {
@@ -313,7 +313,7 @@ fn a_window_drawn_where_it_was_not_laid_out_is_laid_out_there_one_frame_later() 
 fn min_size_content_is_the_subtrees_min_content_size() {
     let mut h = harness(App {
         min_size: MinSize::Content,
-        frame: Some(WindowFrame {
+        frame: Some(PopOutFrame {
             position: OPENS_AT.position,
             size: vec2(10.0, 10.0),
         }),
@@ -630,7 +630,7 @@ mod native {
         h.frames(4);
         assert_eq!(
             h.app().frames,
-            vec![WindowFrame {
+            vec![PopOutFrame {
                 position: Some(pos2(260.0, 120.0)),
                 size: OPENS_AT.size,
             }]
@@ -728,7 +728,7 @@ mod native {
         let saved = *h.app().frames.last().expect("the resize was reported");
         assert_eq!(
             saved,
-            WindowFrame {
+            PopOutFrame {
                 position: None,
                 size: vec2(300.0, 220.0),
             }

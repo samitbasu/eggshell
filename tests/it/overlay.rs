@@ -3,7 +3,9 @@
 //! blocker, and what a painted node does to the pointer (#102).
 
 use eggshell_ui::Problem;
-use eggshell_ui::overlay::{Anchor, Anchored, Band, Boundary, Flip, MatchWidth, Placement, Side};
+use eggshell_ui::overlay::{
+    Anchor, AnchorVisibility, Band, Boundary, Flip, MatchWidth, Placement, Side,
+};
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::testing::{Headless, assert_reported};
 use eggshell_ui::{Builder, LayoutState, Placed, TextSpec, TextStyle, Weight, tw};
@@ -56,7 +58,7 @@ mod layout {
         s.div_with_key("panel", tw().w_px(size.x).h_px(size.y), |_| {});
     }
 
-    fn below(placed: &Placed<()>, key: &'static str) -> (Rect, Side, Anchored) {
+    fn below(placed: &Placed<()>, key: &'static str) -> (Rect, Side, AnchorVisibility) {
         let overlay = placed.expect_overlay(key);
         (
             overlay.rect(),
@@ -80,7 +82,7 @@ mod layout {
             Rect::from_min_size(pos2(100.0, 80.0), vec2(120.0, 60.0))
         );
         assert_eq!(side, Side::Bottom);
-        assert_eq!(anchored, Anchored::Attached);
+        assert_eq!(anchored, AnchorVisibility::Attached);
         assert_eq!(placed.expect_overlay("pop").stack_index(), 0);
         assert_eq!(placed.at("pop").at("panel").rect(), rect);
     }
@@ -227,12 +229,15 @@ mod layout {
             "precondition: the trigger lies below the pane that clips it"
         );
         let overlay = hidden.expect_overlay("pop");
-        assert_eq!(overlay.anchored(), Anchored::Detached);
+        assert_eq!(overlay.anchored(), AnchorVisibility::Detached);
         assert_eq!(hidden.overlays().len(), 1, "it stays open");
         assert_eq!(overlay.stack_index(), 0);
 
         let visible = anchored_to_pane_trigger(10.0);
-        assert_eq!(visible.expect_overlay("pop").anchored(), Anchored::Attached);
+        assert_eq!(
+            visible.expect_overlay("pop").anchored(),
+            AnchorVisibility::Attached
+        );
         let straddling = anchored_to_pane_trigger(40.0);
         let (pane, trigger) = (
             straddling.at("pane").rect(),
@@ -244,7 +249,7 @@ mod layout {
         );
         assert_eq!(
             straddling.expect_overlay("pop").anchored(),
-            Anchored::Attached,
+            AnchorVisibility::Attached,
             "a partly visible anchor keeps the overlay"
         );
     }
@@ -306,11 +311,14 @@ mod layout {
     #[test]
     fn a_nested_overlay_is_hidden_with_its_parent() {
         let placed = anchored_with_child();
-        assert_eq!(placed.expect_overlay("pop").anchored(), Anchored::Detached);
+        assert_eq!(
+            placed.expect_overlay("pop").anchored(),
+            AnchorVisibility::Detached
+        );
         let child = placed
             .overlay_with(placed.at("pop").at("child").id().expect("identified"))
             .expect("open");
-        assert_eq!(child.anchored(), Anchored::Detached);
+        assert_eq!(child.anchored(), AnchorVisibility::Detached);
     }
 
     fn anchored_with_child() -> Placed<()> {
@@ -405,7 +413,10 @@ mod layout {
             report.message
         );
         assert_eq!((report.at.file(), report.at.line()), (file!(), line));
-        assert_eq!(placed.expect_overlay("pop").anchored(), Anchored::Detached);
+        assert_eq!(
+            placed.expect_overlay("pop").anchored(),
+            AnchorVisibility::Detached
+        );
     }
 
     #[test]
@@ -439,7 +450,7 @@ struct Seen {
     layer: LayerId,
     stack: usize,
     rect: Rect,
-    anchored: Anchored,
+    anchored: AnchorVisibility,
 }
 
 struct World<A> {
@@ -732,7 +743,7 @@ mod stacking {
         harness.state_mut().app.open = vec![Pane::A];
         harness.run_steps(4);
         let seen = harness.state().seen[0].clone();
-        assert_eq!(seen.anchored, Anchored::Detached, "precondition");
+        assert_eq!(seen.anchored, AnchorVisibility::Detached, "precondition");
         assert!(
             !harness
                 .ctx
