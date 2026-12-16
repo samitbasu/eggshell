@@ -384,7 +384,7 @@ State whose meaning spans several nodes (an open popup closed from its rows, the
 | Class kind | Examples | Writes to | Consumed by |
 |---|---|---|---|
 | Layout | `flex`, `p(3.0)`, `w(86.0)`, `absolute`, `inset(0.0)`, `grid_cols_tracks` | `taffy::Style` | taffy |
-| Box paint | `bg(c)`, `border_color(c)`, `rounded_2xl`, `ring(w, c)`, `shadow(s)`, `opacity(x)` | `BoxPaint` | library draw |
+| Box paint | `bg(c)`, `border_color(c)`, `rounded_2xl`, `ring(w)`, `ring_color(c)`, `shadow(s)`, `opacity(x)` | `BoxPaint` | library draw |
 | Text (inherited) | `role(spec)`, `text(c)`, `italic`, `truncate`, `text_center`, `tracking(x)`, `uppercase` | `TextStyle` | measure (size, family) and draw (color) |
 | Stacking and behaviour | `z(n)`, `overflow_hidden`, `inert` | node flags | library draw |
 
