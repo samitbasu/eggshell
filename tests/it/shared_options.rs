@@ -289,7 +289,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
             });
         }
         Control::Combobox => {
-            let options = CHOICES.map(|(value, label)| (value, label.to_owned()));
+            let options = CHOICES;
             shared(b.combobox("target", Some(1u8), options), app).on_change(|_, _| {});
         }
         Control::Autosuggest => {
@@ -834,7 +834,7 @@ mod parts {
     }
 
     fn fruit(b: &mut Builder<'_, '_, Picks>, app: &Picks) {
-        let options = CHOICES.map(|(value, label)| (value, label.to_owned()));
+        let options = CHOICES;
         b.combobox("fruit", None, options)
             .named("Fruit")
             .tooltip("Tip")

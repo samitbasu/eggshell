@@ -116,16 +116,12 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         |s| {
             s.button(Part::Opener, "Search… (Ctrl+K)")
                 .on_click(|state: &mut State| state.palette = true);
-            s.combobox(
-                Part::Framework,
-                state.framework,
-                FRAMEWORKS.map(|(value, label)| (value, label.to_owned())),
-            )
-            .placeholder("Select framework…")
-            .named("Framework")
-            .classes(tw().w_px(200.0))
-            .on_clear(|state: &mut State| state.framework = None)
-            .on_change(|state: &mut State, value| state.framework = Some(value));
+            s.combobox(Part::Framework, state.framework, FRAMEWORKS)
+                .placeholder("Select framework…")
+                .named("Framework")
+                .classes(tw().w_px(200.0))
+                .on_clear(|state: &mut State| state.framework = None)
+                .on_change(|state: &mut State, value| state.framework = Some(value));
             s.autosuggest(Part::City, &state.city, CITIES.map(str::to_owned))
                 .placeholder("City")
                 .named("City")
