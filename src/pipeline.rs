@@ -25,7 +25,7 @@ use crate::key::{ReadablePath, Seen, layout_root, root_id};
 use crate::layout_tree::LayoutTree;
 use crate::measure::{Content, Measure, measure_content};
 use crate::nodes::Nodes;
-use crate::overlay::{Anchor, AnchorLookup, Anchored, Focus, MatchWidth, place};
+use crate::overlay::{Anchor, AnchorLookup, AnchorVisibility, Focus, MatchWidth, place};
 use crate::owned::splitter::Side;
 use crate::prim::Prim;
 use crate::region::{self, RegionDecl};
@@ -1166,9 +1166,9 @@ impl<'f, A> Built<'f, A> {
                     });
                     if let Some(rect) = laid_over {
                         let seen = if anchor.intersects(window) {
-                            Anchored::Attached
+                            AnchorVisibility::Attached
                         } else {
-                            Anchored::Detached
+                            AnchorVisibility::Detached
                         };
                         (
                             anchor_decl,
@@ -1257,7 +1257,7 @@ impl<'f, A> Built<'f, A> {
                     (
                         Anchor::Screen,
                         screen,
-                        Anchored::Attached,
+                        AnchorVisibility::Attached,
                         AnchorLookup::Found,
                         screen,
                         Form::Modal(modal),
@@ -1288,7 +1288,7 @@ impl<'f, A> Built<'f, A> {
             let declared_in = roots
                 .get(parent)
                 .and_then(PlacedRoot::overlay)
-                .map_or(Anchored::Attached, |parent| parent.anchored);
+                .map_or(AnchorVisibility::Attached, |parent| parent.anchored);
             roots.push(PlacedRoot {
                 first,
                 parent: Some(parent),
@@ -1628,11 +1628,11 @@ fn resolve_anchor(
     by_id: &ById,
     roots: &[PlacedRoot],
     pointer: impl FnOnce() -> egui::Pos2,
-) -> (Rect, Anchored, AnchorLookup) {
+) -> (Rect, AnchorVisibility, AnchorLookup) {
     let point = |at: egui::Pos2| {
         (
             Rect::from_min_max(at, at),
-            Anchored::Attached,
+            AnchorVisibility::Attached,
             AnchorLookup::Found,
         )
     };
@@ -1642,7 +1642,7 @@ fn resolve_anchor(
                 .get(&id)
                 .and_then(|&index| Some((index, nodes.node(index)?)))
             else {
-                return (area, Anchored::Detached, AnchorLookup::Missing);
+                return (area, AnchorVisibility::Detached, AnchorLookup::Missing);
             };
             let root = root_of(roots, index).and_then(|root| roots.get(root));
             let seen = root.map_or(Rect::NOTHING, |root| {
@@ -1650,19 +1650,19 @@ fn resolve_anchor(
             });
             let under_hidden = root
                 .and_then(PlacedRoot::overlay)
-                .is_some_and(|overlay| overlay.anchored == Anchored::Detached);
+                .is_some_and(|overlay| overlay.anchored == AnchorVisibility::Detached);
             let sees = seen.min.x <= seen.max.x && seen.min.y <= seen.max.y;
             let anchored = if sees && !under_hidden {
-                Anchored::Attached
+                AnchorVisibility::Attached
             } else {
-                Anchored::Detached
+                AnchorVisibility::Detached
             };
             (node.rect(), anchored, AnchorLookup::Found)
         }
         Anchor::Point(at) => point(at),
-        Anchor::Rect(rect) => (rect, Anchored::Attached, AnchorLookup::Found),
+        Anchor::Rect(rect) => (rect, AnchorVisibility::Attached, AnchorLookup::Found),
         Anchor::Pointer => point(pointer()),
-        Anchor::Screen => (area, Anchored::Attached, AnchorLookup::Found),
+        Anchor::Screen => (area, AnchorVisibility::Attached, AnchorLookup::Found),
     }
 }
 

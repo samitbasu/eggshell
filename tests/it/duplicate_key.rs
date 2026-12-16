@@ -42,12 +42,15 @@ fn a_duplicate_div_id_names_the_second_call() {
 
 #[test]
 fn a_duplicate_pop_out_names_the_call_that_finishes_it_and_its_path() {
-    use eggshell_ui::window::{Popped, Window};
+    use eggshell_ui::window::{PopOutWindow, Popped};
     for popped in [Popped::In, Popped::Out] {
         let mut line = 0;
         let report = report_of(|b| {
             b.pop_out("pane").children(|_| {});
-            let again = b.pop_out("pane").popped(popped).window(Window::new("Pane"));
+            let again = b
+                .pop_out("pane")
+                .popped(popped)
+                .window(PopOutWindow::new("Pane"));
             line = line!() + 1;
             again.children(|_| {});
         });

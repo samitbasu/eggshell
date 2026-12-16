@@ -1,4 +1,4 @@
-//! Layout classes: everything that writes a [`taffy::Style`].
+//! Layout classes: everything that writes a taffy [`Style`](crate::layout::Style).
 
 use taffy::Style;
 use taffy::style::{

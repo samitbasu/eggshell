@@ -29,7 +29,7 @@ pub enum Popped {
 
 /// TODO(prose): a window's outer position and inner size, in points.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct WindowFrame {
+pub struct PopOutFrame {
     /// TODO(prose): the outer top-left corner, on the screen; `None` where it
     /// is not known (Wayland) or left to the platform.
     pub position: Option<Pos2>,
@@ -51,14 +51,14 @@ type ViewportFn = Arc<dyn Fn(ViewportBuilder) -> ViewportBuilder + Send + Sync>;
 
 /// TODO(prose): the window a pop-out is shown in while it is popped out.
 #[derive(Clone)]
-pub struct Window {
+pub struct PopOutWindow {
     pub(crate) title: String,
-    pub(crate) frame: Option<WindowFrame>,
+    pub(crate) frame: Option<PopOutFrame>,
     pub(crate) min_size: MinSize,
     pub(crate) viewport: Option<ViewportFn>,
 }
 
-impl Window {
+impl PopOutWindow {
     /// TODO(prose): a window titled `title`.
     pub fn new(title: impl Into<String>) -> Self {
         Self {
@@ -71,7 +71,7 @@ impl Window {
 
     /// TODO(prose): where the window opens, and how large.
     #[must_use]
-    pub fn frame(mut self, frame: Option<WindowFrame>) -> Self {
+    pub fn frame(mut self, frame: Option<PopOutFrame>) -> Self {
         self.frame = frame;
         self
     }
@@ -85,7 +85,7 @@ impl Window {
 
     /// TODO(prose): changes the window's [`ViewportBuilder`] before it opens.
     /// The size the subtree is laid out at is [`frame`](Self::frame)'s, not
-    /// an inner size set here, and the title is always [`Window::new`]'s.
+    /// an inner size set here, and the title is always [`PopOutWindow::new`]'s.
     #[must_use]
     pub fn viewport(
         mut self,
@@ -96,9 +96,9 @@ impl Window {
     }
 }
 
-impl fmt::Debug for Window {
+impl fmt::Debug for PopOutWindow {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Window")
+        f.debug_struct("PopOutWindow")
             .field("title", &self.title)
             .field("frame", &self.frame)
             .field("min_size", &self.min_size)
@@ -108,7 +108,7 @@ impl fmt::Debug for Window {
 }
 
 pub(crate) type CloseFn<A> = Box<dyn FnOnce(&mut A)>;
-pub(crate) type FrameFn<A> = Box<dyn FnOnce(&mut A, WindowFrame)>;
+pub(crate) type FrameFn<A> = Box<dyn FnOnce(&mut A, PopOutFrame)>;
 
 /// What the application runs when its window is closed or moved.
 pub(crate) struct Hooks<A> {
@@ -144,7 +144,7 @@ impl<A> Default for Hooks<A> {
 #[derive(Debug)]
 pub(crate) struct WindowDecl {
     pub(crate) id: Id,
-    pub(crate) window: Window,
+    pub(crate) window: PopOutWindow,
 }
 
 impl WindowDecl {
@@ -169,7 +169,7 @@ pub(crate) enum Presentation {
 pub(crate) struct PlacedWindow {
     pub(crate) id: Id,
     pub(crate) viewport: ViewportId,
-    pub(crate) window: Window,
+    pub(crate) window: PopOutWindow,
     pub(crate) presentation: Presentation,
     /// Where the subtree was laid out: the window's content as it was last
     /// seen, in the window's own coordinates when it is native.
@@ -191,7 +191,7 @@ pub(crate) struct Seen {
     /// subtree out at.
     pub(crate) content: Option<egui::Rect>,
     /// The frame last told to the application.
-    pub(crate) reported: Option<WindowFrame>,
+    pub(crate) reported: Option<PopOutFrame>,
     /// What the native window was opened with, given to egui unchanged for
     /// as long as it stays open.
     pub(crate) opened: Option<ViewportBuilder>,
@@ -277,7 +277,7 @@ type PlaceholderFn<'p, 'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'p>;
 /// [`children`](Self::children) builds its subtree and ends it.
 ///
 /// ```
-/// use eggshell_ui::window::{Popped, Window};
+/// use eggshell_ui::window::{Popped, PopOutWindow};
 /// use eggshell_ui::{Builder, tw};
 ///
 /// struct App { popped: Popped }
@@ -285,7 +285,7 @@ type PlaceholderFn<'p, 'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'p>;
 /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 ///     b.pop_out("pane")
 ///         .popped(app.popped)
-///         .window(Window::new("Pane"))
+///         .window(PopOutWindow::new("Pane"))
 ///         .on_close(|app: &mut App| app.popped = Popped::In)
 ///         .placeholder(|s| s.text(tw(), "Shown in its own window"))
 ///         .children(|s| s.text(tw().p(2.0), "Hello"));
@@ -297,7 +297,7 @@ pub struct PopOutChain<'b, 'f, A> {
     slot: Slot,
     classes: Tw,
     popped: Popped,
-    window: Window,
+    window: PopOutWindow,
     hooks: Hooks<A>,
     placeholder: Option<PlaceholderFn<'b, 'f, A>>,
 }
@@ -321,7 +321,7 @@ impl<'b, 'f, A: 'static> PopOutChain<'b, 'f, A> {
             slot,
             classes: tw(),
             popped: Popped::In,
-            window: Window::new(String::new()),
+            window: PopOutWindow::new(String::new()),
             hooks: Hooks::default(),
             placeholder: None,
         }
@@ -341,7 +341,7 @@ impl<'b, 'f, A: 'static> PopOutChain<'b, 'f, A> {
     }
 
     /// TODO(prose): the window the subtree is shown in while popped out.
-    pub fn window(mut self, window: Window) -> Self {
+    pub fn window(mut self, window: PopOutWindow) -> Self {
         self.window = window;
         self
     }
@@ -353,7 +353,7 @@ impl<'b, 'f, A: 'static> PopOutChain<'b, 'f, A> {
     }
 
     /// TODO(prose): runs with the window's frame when it is moved or resized.
-    pub fn on_frame(mut self, then: impl FnOnce(&mut A, WindowFrame) + 'static) -> Self {
+    pub fn on_frame(mut self, then: impl FnOnce(&mut A, PopOutFrame) + 'static) -> Self {
         self.hooks.on_frame = Some(Box::new(then));
         self
     }
@@ -526,7 +526,7 @@ pub(crate) fn report<A>(
         }
         let seen = kept.windows.entry(window.id).or_default();
         let before = seen.reported.or(window.window.frame);
-        let frame = WindowFrame {
+        let frame = PopOutFrame {
             position: shown
                 .outer
                 .map(|outer| outer.min)

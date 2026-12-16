@@ -5,9 +5,10 @@ use core::time::Duration;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
 
+use eggshell_ui::WindowFocus;
 use eggshell_ui::overlay::Modal;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeDismissed, NoticeId, ScreenAnchor};
-use eggshell_ui::testing::{Driver, Target, WindowFocus};
+use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Distance, TextStyle, tw};
 use egui::accesskit::{Live, Role};
