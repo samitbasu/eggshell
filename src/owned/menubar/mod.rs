@@ -115,7 +115,7 @@ impl From<menu::Part> for Part {
 /// destructive one; naming it says so.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     sheet.rule(Part::Trigger, |t| {
-        let t = t.focus(|p| p.ring(k::focus.width, k::focus.color));
+        let t = t.focus(|p| p.ring(k::focus.width).ring_color(k::focus.color));
         match style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => t,

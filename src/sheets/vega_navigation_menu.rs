@@ -16,8 +16,8 @@ const VEGA: &str = "registry/styles/style-vega.css";
 static TRIGGER_1: Table = rule_table! {
     from(VEGA, 864, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
-    from(VEGA, 864, "focus-visible:ring-ring/50 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 864, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 864, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 864, "px-4")
@@ -30,6 +30,8 @@ static TRIGGER_1: Table = rule_table! {
         .font_medium()
     from(VEGA, 864, "transition-all")
         .transition(Duration::from_millis(150))
+    from(VEGA, 864, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(NAVIGATION_MENU, 62, "inline-flex")
         .flex()
     from(NAVIGATION_MENU, 62, "h-9")
@@ -106,14 +108,16 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text(k.popover_foreground)
-    from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(VEGA, 876, "p-2")
         .p(2.0)
     from(VEGA, 876, "pr-2.5")
         .pr(2.5)
     from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:rounded-md")
         .rounded_px(k.radius.md())
+    from(VEGA, 876, "group-data-[viewport=false]/navigation-menu:ring-1")
+        .ring(1.0)
     from(NAVIGATION_MENU, 98, "top-0")
         .top(0.0)
     from(NAVIGATION_MENU, 98, "left-0")
@@ -133,8 +137,8 @@ static CONTENT_1: Table = rule_table! {
 };
 
 static LINK_1: Table = rule_table! {
-    from(VEGA, 868, "focus-visible:ring-ring/50 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 868, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 868, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 868, "flex")
@@ -152,6 +156,8 @@ static LINK_1: Table = rule_table! {
     from(VEGA, 868, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-vega.css:868  outline-none: nothing to do
+    from(VEGA, 868, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(VEGA, 868, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
 };

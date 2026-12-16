@@ -13,8 +13,8 @@ const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
-    from(MAIA, 539, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 539, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 539, "bg-popover")
         .bg(k.popover)
     from(MAIA, 539, "text-popover-foreground")
@@ -27,6 +27,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .p(1.0)
     from(MAIA, 539, "shadow-2xl")
         .shadow(k.shadow_2xl)
+    from(MAIA, 539, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
@@ -34,8 +36,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
 };
 
 static CONTENT_1_DARK: Table = rule_table! {
-    from(MAIA, 539, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MAIA, 539, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 539, "bg-popover")
         .bg(k.popover)
     from(MAIA, 539, "text-popover-foreground")
@@ -48,10 +50,14 @@ static CONTENT_1_DARK: Table = rule_table! {
         .p(1.0)
     from(MAIA, 539, "shadow-2xl")
         .shadow(k.shadow_2xl)
+    from(MAIA, 539, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
         .overflow_x_hidden()
+    from(MAIA, 539, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 static ITEM_1: Table = rule_table! {
@@ -322,8 +328,8 @@ static SUB_TRIGGER_3: Table = rule_table! {
 };
 
 static SUB_CONTENT_1: Table = rule_table! {
-    from(MAIA, 579, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 579, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 579, "bg-popover")
         .bg(k.popover)
     from(MAIA, 579, "text-popover-foreground")
@@ -336,6 +342,8 @@ static SUB_CONTENT_1: Table = rule_table! {
         .p(1.0)
     from(MAIA, 579, "shadow-2xl")
         .shadow(k.shadow_2xl)
+    from(MAIA, 579, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 262, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 262, "overflow-hidden")

@@ -130,7 +130,7 @@ fn a_focused_nodes_ring_is_painted_over_its_next_siblings_fill() {
                     .h_px(30.0)
                     .bg(FILL)
                     .sense_click()
-                    .focus(|p| p.ring(WIDTH, RING)),
+                    .focus(|p| p.ring(WIDTH).ring_color(RING)),
                 |_| {},
             );
             b.div_with_key("next", tw().w_px(60.0).h_px(30.0).bg(NEXT), |_| {});
@@ -168,7 +168,11 @@ fn a_ring_in_a_scroll_container_stays_clipped_by_it() {
             s.div(tw().h_px(30.0), |_| {});
             s.div_with_key(
                 "row",
-                tw().w_px(100.0).h_px(30.0).bg(FILL).ring(WIDTH, RING),
+                tw().w_px(100.0)
+                    .h_px(30.0)
+                    .bg(FILL)
+                    .ring(WIDTH)
+                    .ring_color(RING),
                 |_| {},
             );
             s.div(tw().h_px(100.0), |_| {});
@@ -207,7 +211,11 @@ fn sheet_view(b: &mut Builder<'_, '_, Sheet>, app: &Sheet) {
         .children(|s| {
             s.div_with_key(
                 "box",
-                tw().w_px(200.0).h_full().bg(FILL).ring(WIDTH, RING),
+                tw().w_px(200.0)
+                    .h_full()
+                    .bg(FILL)
+                    .ring(WIDTH)
+                    .ring_color(RING),
                 |s| {
                     s.div(tw().w_full().h_full().bg(NEXT), |_| {});
                 },
@@ -262,7 +270,11 @@ fn a_page_ring_stays_under_an_open_overlay() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.div_with_key(
             "ringed",
-            tw().w_px(100.0).h_px(60.0).bg(NEXT).ring(WIDTH, RING),
+            tw().w_px(100.0)
+                .h_px(60.0)
+                .bg(NEXT)
+                .ring(WIDTH)
+                .ring_color(RING),
             |_| {},
         );
         b.overlay("pop")
@@ -298,7 +310,8 @@ fn drag_view(b: &mut Builder<'_, '_, ()>, _: &()) {
                 tw().w_px(60.0)
                     .h_px(20.0)
                     .bg(PREVIEW)
-                    .ring(2.0, RING)
+                    .ring(2.0)
+                    .ring_color(RING)
                     .ring_inset(),
                 |b| {
                     b.div(tw().w_full().h_full().bg(NEXT), |_| {});

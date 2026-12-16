@@ -12,8 +12,8 @@ const CARD: &str = "registry/bases/radix/ui/card.tsx";
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static ROOT_1: Table = rule_table! {
-    from(MAIA, 245, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MAIA, 245, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(MAIA, 245, "bg-card")
         .bg(k.card)
     from(MAIA, 245, "text-card-foreground")
@@ -28,6 +28,8 @@ static ROOT_1: Table = rule_table! {
         .py(6.0)
     from(MAIA, 245, "text-sm")
         .text_sm()
+    from(MAIA, 245, "ring-1")
+        .ring(1.0)
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")

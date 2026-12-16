@@ -16,8 +16,8 @@ const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
 static TRIGGER_1: Table = rule_table! {
     from(MAIA, 865, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
-    from(MAIA, 865, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 865, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(MAIA, 865, "rounded-2xl")
         .rounded_px(k.radius.xl2())
     from(MAIA, 865, "px-4.5")
@@ -30,6 +30,8 @@ static TRIGGER_1: Table = rule_table! {
         .font_medium()
     from(MAIA, 865, "transition-all")
         .transition(Duration::from_millis(150))
+    from(MAIA, 865, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
     from(NAVIGATION_MENU, 62, "inline-flex")
         .flex()
     from(NAVIGATION_MENU, 62, "h-9")
@@ -106,8 +108,8 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text(k.popover_foreground)
-    from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:ring-foreground/5 group-data-[viewport=false]/navigation-menu:ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 877, "p-2.5")
         .p(2.5)
     from(MAIA, 877, "pr-3")
@@ -116,6 +118,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(k.radius.xl2())
     from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:shadow-2xl")
         .shadow(k.shadow_2xl)
+    from(MAIA, 877, "group-data-[viewport=false]/navigation-menu:ring-1")
+        .ring(1.0)
     from(MAIA, 877, "z-50")
         .z(50)
     from(NAVIGATION_MENU, 98, "top-0")
@@ -137,8 +141,8 @@ static CONTENT_1: Table = rule_table! {
 };
 
 static LINK_1: Table = rule_table! {
-    from(MAIA, 869, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 869, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(MAIA, 869, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 869, "flex")
@@ -156,6 +160,8 @@ static LINK_1: Table = rule_table! {
     from(MAIA, 869, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-maia.css:869  outline-none: nothing to do
+    from(MAIA, 869, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
     from(MAIA, 869, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
 };

@@ -13,8 +13,8 @@ const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static CONTENT_1: Table = rule_table! {
-    from(LYRA, 513, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 513, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 513, "bg-popover")
         .bg(k.popover)
     from(LYRA, 513, "text-popover-foreground")
@@ -25,6 +25,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(0.0)
     from(LYRA, 513, "shadow-md")
         .shadow(k.shadow_md)
+    from(LYRA, 513, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
@@ -297,8 +299,8 @@ static SUB_TRIGGER_3: Table = rule_table! {
 };
 
 static SUB_CONTENT_1: Table = rule_table! {
-    from(LYRA, 553, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 553, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 553, "bg-popover")
         .bg(k.popover)
     from(LYRA, 553, "text-popover-foreground")
@@ -309,6 +311,8 @@ static SUB_CONTENT_1: Table = rule_table! {
         .rounded_px(0.0)
     from(LYRA, 553, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(LYRA, 553, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 262, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 262, "overflow-hidden")

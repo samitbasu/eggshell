@@ -15,8 +15,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .bg(k.popover)
     from(LUMA, 720, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(LUMA, 720, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(LUMA, 720, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 720, "grid")
         .grid()
     from(LUMA, 720, "gap-6")
@@ -29,6 +29,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .text_sm()
     from(LUMA, 720, "shadow-xl")
         .shadow(k.shadow_xl)
+    from(LUMA, 720, "ring-1")
+        .ring(1.0)
     from(LUMA, 720, "sm:max-w-md")
         .max_w_px(448.0)
     from(DIALOG, 61, "z-50")
@@ -43,8 +45,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .bg(k.popover)
     from(LUMA, 720, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(LUMA, 720, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LUMA, 720, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 720, "grid")
         .grid()
     from(LUMA, 720, "gap-6")
@@ -57,6 +59,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .text_sm()
     from(LUMA, 720, "shadow-xl")
         .shadow(k.shadow_xl)
+    from(LUMA, 720, "ring-1")
+        .ring(1.0)
     from(LUMA, 720, "sm:max-w-md")
         .max_w_px(448.0)
     from(DIALOG, 61, "z-50")
@@ -64,6 +68,8 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(DIALOG, 61, "w-full")
         .w_full()
     // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
+    from(LUMA, 720, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 static CLOSE_1: Table = rule_table! {

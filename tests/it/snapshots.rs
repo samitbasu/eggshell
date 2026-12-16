@@ -379,7 +379,8 @@ fn chrome_stacked_by_z() {
                             .rounded_lg()
                             .text(Color32::WHITE)
                             .p(2.0)
-                            .ring(2.0, Color32::BLACK),
+                            .ring(2.0)
+                            .ring_color(Color32::BLACK),
                         |b| b.text(tw(), "z-20"),
                     );
                     b.div(

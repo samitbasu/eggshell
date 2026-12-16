@@ -135,7 +135,10 @@ fn a_nested_layouts_ring_is_not_covered_by_a_later_outer_sibling() {
                                 let ctx = ui.ctx().clone();
                                 inner
                                     .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
-                                        b.div(tw().w_full().h_full().ring(4.0, RING), |_| {});
+                                        b.div(
+                                            tw().w_full().h_full().ring(4.0).ring_color(RING),
+                                            |_| {},
+                                        );
                                     })
                                     .layout(ui.max_rect())
                                     .draw(app, ui);

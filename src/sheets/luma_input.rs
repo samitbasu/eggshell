@@ -23,8 +23,8 @@ static ROOT_1: Table = rule_table! {
         .border_color(Color32::TRANSPARENT)
     from(LUMA, 154, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(LUMA, 154, "focus-visible:ring-ring/30 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+    from(LUMA, 154, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(LUMA, 154, "h-9")
         .h(9.0)
     from(LUMA, 154, "rounded-3xl")
@@ -37,6 +37,8 @@ static ROOT_1: Table = rule_table! {
         .py(1.0)
     from(LUMA, 154, "text-base")
         .text_base()
+    from(LUMA, 154, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(LUMA, 154, "md:text-sm")
         .text_sm()
     from(INPUT, 10, "w-full")
@@ -47,17 +49,23 @@ static ROOT_1: Table = rule_table! {
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
-    from(LUMA, 154, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(LUMA, 154, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(LUMA, 154, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(LUMA, 154, "aria-invalid:ring-3")
+        .ring(3.0)
 };
 
 static ROOT_2_DARK: Table = rule_table! {
-    from(LUMA, 154, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(LUMA, 154, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(LUMA, 154, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(LUMA, 154, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(LUMA, 154, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(LUMA, 154, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };

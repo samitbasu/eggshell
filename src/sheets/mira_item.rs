@@ -39,8 +39,10 @@ static ROOT_1: Table = rule_table! {
     // registry/bases/radix/ui/item.tsx:37  outline-none: nothing to do
     from(ITEM, 37, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(ITEM, 37, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(ITEM, 37, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
+    from(ITEM, 37, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
 };
 
 static ROOT_2: Table = rule_table! {

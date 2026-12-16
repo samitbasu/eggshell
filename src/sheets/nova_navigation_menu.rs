@@ -16,8 +16,8 @@ const NOVA: &str = "registry/styles/style-nova.css";
 static TRIGGER_1: Table = rule_table! {
     from(NOVA, 864, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
-    from(NOVA, 864, "focus-visible:ring-ring/50 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 864, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(NOVA, 864, "rounded-lg")
         .rounded_px(k.radius.lg())
     from(NOVA, 864, "px-2.5")
@@ -30,6 +30,8 @@ static TRIGGER_1: Table = rule_table! {
         .font_medium()
     from(NOVA, 864, "transition-all")
         .transition(Duration::from_millis(150))
+    from(NOVA, 864, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(NAVIGATION_MENU, 62, "inline-flex")
         .flex()
     from(NAVIGATION_MENU, 62, "h-9")
@@ -106,12 +108,14 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text(k.popover_foreground)
-    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(NOVA, 876, "p-1")
         .p(1.0)
     from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:rounded-lg")
         .rounded_px(k.radius.lg())
+    from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-1")
+        .ring(1.0)
     from(NAVIGATION_MENU, 98, "top-0")
         .top(0.0)
     from(NAVIGATION_MENU, 98, "left-0")
@@ -131,8 +135,8 @@ static CONTENT_1: Table = rule_table! {
 };
 
 static LINK_1: Table = rule_table! {
-    from(NOVA, 868, "focus-visible:ring-ring/50 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(NOVA, 868, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(NOVA, 868, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(NOVA, 868, "flex")
@@ -150,6 +154,8 @@ static LINK_1: Table = rule_table! {
     from(NOVA, 868, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-nova.css:868  outline-none: nothing to do
+    from(NOVA, 868, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(NOVA, 868, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
 };

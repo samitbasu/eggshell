@@ -210,7 +210,7 @@ fn mode(b: &mut B<'_, '_>, app: &App) {
                     .px(2.5)
                     .py(1.0)
                     .rounded_lg()
-                    .focus(|p| p.ring(2.0, k[Tok::Accent]));
+                    .focus(|p| p.ring(2.0).ring_color(k[Tok::Accent]));
                 match cell {
                     Cell::Pressed => look.bg(k[Tok::Line]).text(k[Tok::Ink]),
                     Cell::Released => look.text(k[Tok::InkMid]).hover(|p| p.bg(k[Tok::Hover])),

@@ -13,8 +13,8 @@ const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
 const NOVA: &str = "registry/styles/style-nova.css";
 
 static CONTENT_1: Table = rule_table! {
-    from(NOVA, 538, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 538, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(NOVA, 538, "bg-popover")
         .bg(k.popover)
     from(NOVA, 538, "text-popover-foreground")
@@ -27,6 +27,8 @@ static CONTENT_1: Table = rule_table! {
         .p(1.0)
     from(NOVA, 538, "shadow-md")
         .shadow(k.shadow_md)
+    from(NOVA, 538, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
@@ -303,8 +305,8 @@ static SUB_TRIGGER_3: Table = rule_table! {
 };
 
 static SUB_CONTENT_1: Table = rule_table! {
-    from(NOVA, 578, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(NOVA, 578, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(NOVA, 578, "bg-popover")
         .bg(k.popover)
     from(NOVA, 578, "text-popover-foreground")
@@ -317,6 +319,8 @@ static SUB_CONTENT_1: Table = rule_table! {
         .p(1.0)
     from(NOVA, 578, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(NOVA, 578, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 262, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 262, "overflow-hidden")

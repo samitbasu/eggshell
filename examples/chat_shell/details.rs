@@ -89,7 +89,8 @@ fn section<'f>(
                     .border_color(line)
                     .rounded_lg()
                     .bg(ground)
-                    .divide_y(1.0, line)
+                    .divide_y(1.0)
+                    .divide_color(line)
                     .overflow_hidden(),
                 rows,
             );

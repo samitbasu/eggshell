@@ -12,8 +12,8 @@ const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static CONTENT_1: Table = rule_table! {
-    from(LYRA, 644, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 644, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 644, "bg-popover")
         .bg(k.popover)
     from(LYRA, 644, "text-popover-foreground")
@@ -28,6 +28,8 @@ static CONTENT_1: Table = rule_table! {
         .text_xs().leading(Leading::Relaxed)
     from(LYRA, 644, "shadow-md")
         .shadow(k.shadow_md)
+    from(LYRA, 644, "ring-1")
+        .ring(1.0)
     from(HOVER_CARD, 34, "z-50")
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do

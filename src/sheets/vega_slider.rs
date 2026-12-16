@@ -68,7 +68,7 @@ static THUMB_1: Table = rule_table! {
     from(VEGA, 1241, "border-primary")
         .border_color(k.primary)
     from(VEGA, 1241, "ring-ring/50")
-        .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
+        .ring_color(k.ring.gamma_multiply(0.5))
     from(VEGA, 1241, "size-4")
         .size(4.0)
     from(VEGA, 1241, "rounded-full")
@@ -80,9 +80,9 @@ static THUMB_1: Table = rule_table! {
     from(VEGA, 1241, "shadow-sm")
         .shadow(k.shadow_sm)
     from(VEGA, 1241, "hover:ring-4")
-        .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+        .hover(|p| p.ring(4.0))
     from(VEGA, 1241, "focus-visible:ring-4")
-        .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring(4.0))
     // registry/styles/style-vega.css:1241  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()

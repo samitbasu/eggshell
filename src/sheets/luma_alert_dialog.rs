@@ -16,8 +16,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .bg(k.popover)
     from(LUMA, 489, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(LUMA, 489, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(LUMA, 489, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 489, "gap-6")
         .gap(6.0)
     from(LUMA, 489, "rounded-4xl")
@@ -26,6 +26,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .p(6.0)
     from(LUMA, 489, "shadow-xl")
         .shadow(k.shadow_xl)
+    from(LUMA, 489, "ring-1")
+        .ring(1.0)
     from(LUMA, 489, "data-[size=default]:max-w-xs")
         .max_w_px(320.0)
     from(LUMA, 489, "data-[size=default]:sm:max-w-md")
@@ -44,8 +46,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .bg(k.popover)
     from(LUMA, 489, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(LUMA, 489, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LUMA, 489, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 489, "gap-6")
         .gap(6.0)
     from(LUMA, 489, "rounded-4xl")
@@ -54,6 +56,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .p(6.0)
     from(LUMA, 489, "shadow-xl")
         .shadow(k.shadow_xl)
+    from(LUMA, 489, "ring-1")
+        .ring(1.0)
     from(LUMA, 489, "data-[size=default]:max-w-xs")
         .max_w_px(320.0)
     from(LUMA, 489, "data-[size=default]:sm:max-w-md")
@@ -65,6 +69,8 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(ALERT_DIALOG, 58, "w-full")
         .w_full()
     // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
+    from(LUMA, 489, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 static HEADER_1: Table = rule_table! {

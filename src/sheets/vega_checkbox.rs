@@ -20,8 +20,8 @@ static ROOT_1_LIGHT: Table = rule_table! {
         .border_color(k.input)
     from(VEGA, 284, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(VEGA, 284, "focus-visible:ring-ring/50 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 284, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 284, "flex")
         .flex()
     from(VEGA, 284, "size-4")
@@ -36,6 +36,8 @@ static ROOT_1_LIGHT: Table = rule_table! {
         .border(1.0)
     from(VEGA, 284, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 284, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(CHECKBOX, 17, "relative")
         .relative()
     from(CHECKBOX, 17, "shrink-0")
@@ -50,8 +52,8 @@ static ROOT_1_DARK: Table = rule_table! {
         .border_color(k.input)
     from(VEGA, 284, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(VEGA, 284, "focus-visible:ring-ring/50 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 284, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 284, "flex")
         .flex()
     from(VEGA, 284, "size-4")
@@ -66,6 +68,8 @@ static ROOT_1_DARK: Table = rule_table! {
         .border(1.0)
     from(VEGA, 284, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 284, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(CHECKBOX, 17, "relative")
         .relative()
     from(CHECKBOX, 17, "shrink-0")
@@ -103,17 +107,23 @@ static ROOT_3: Table = rule_table! {
 static ROOT_4_LIGHT: Table = rule_table! {
     from(VEGA, 284, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(VEGA, 284, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(VEGA, 284, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(VEGA, 284, "aria-invalid:ring-3")
+        .ring(3.0)
 };
 
 static ROOT_4_DARK: Table = rule_table! {
     from(VEGA, 284, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(VEGA, 284, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(VEGA, 284, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(VEGA, 284, "aria-invalid:ring-3")
+        .ring(3.0)
     from(VEGA, 284, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
+    from(VEGA, 284, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
 };
 
 static ROOT_5: Table = rule_table! {
@@ -125,7 +135,7 @@ static ROOT_5: Table = rule_table! {
 
 static ROOT_6: Table = rule_table! {
     from(VEGA, 284, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring(0.0))
 };
 
 static ROOT_7: Table = rule_table! {

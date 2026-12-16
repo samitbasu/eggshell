@@ -807,7 +807,7 @@ fn group_label(tokens: &eggshell_ui::theme::Tokens) -> Tw {
         .font_medium()
         .text(color)
         .hover(|p| p.no_underline())
-        .focus(|p| p.ring(2.0, tokens.ring))
+        .focus(|p| p.ring(2.0).ring_color(tokens.ring))
         .descendants(
             eggshell_ui::Match::any().with_slot("accordion-trigger-icon"),
             |t| t.text(color),
@@ -824,7 +824,7 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
         .text_sm()
         .sense_click()
         .cursor_pointer()
-        .focus(|p| p.ring(2.0, tokens.ring));
+        .focus(|p| p.ring(2.0).ring_color(tokens.ring));
     let shown = state.route.page == index;
     let look = if shown {
         look.bg(tokens.primary)
@@ -930,7 +930,7 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     .rounded_px(1.0)
                     .sense_click()
                     .cursor_pointer()
-                    .focus(|p| p.ring(2.0, tokens.ring.gamma_multiply(0.5)));
+                    .focus(|p| p.ring(2.0).ring_color(tokens.ring.gamma_multiply(0.5)));
                 if heading.level == Level::H3 {
                     look = look.pl(4.0);
                 }
@@ -952,7 +952,7 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     .m_px(-1.0)
                     .p_px(1.0)
                     .rounded_px(2.0)
-                    .focus_within(|p| p.ring(2.0, Color32::WHITE));
+                    .focus_within(|p| p.ring(2.0).ring_color(Color32::WHITE));
                 b.div_with_key(Part::HeadingFocus(at), halo, |b| {
                     let entry = b
                         .text_with_key(Part::Heading(at), look, heading.text.clone())

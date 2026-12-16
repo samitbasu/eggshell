@@ -70,7 +70,7 @@ static THUMB_1: Table = rule_table! {
     from(MAIA, 1242, "border-primary")
         .border_color(k.primary)
     from(MAIA, 1242, "ring-ring/50")
-        .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
+        .ring_color(k.ring.gamma_multiply(0.5))
     from(MAIA, 1242, "size-4")
         .size(4.0)
     from(MAIA, 1242, "rounded-4xl")
@@ -84,9 +84,9 @@ static THUMB_1: Table = rule_table! {
     from(MAIA, 1242, "transition-colors")
         .transition(Duration::from_millis(150))
     from(MAIA, 1242, "hover:ring-4")
-        .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+        .hover(|p| p.ring(4.0))
     from(MAIA, 1242, "focus-visible:ring-4")
-        .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring(4.0))
     // registry/styles/style-maia.css:1242  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()
