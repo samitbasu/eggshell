@@ -27,7 +27,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::{Builder, Key, Problem, Scope};
+use crate::{Builder, Key, Problem};
 use egui::cache::{ComputerMut, FrameCache};
 
 pub use eggshell_highlight::{Class, Highlights};
@@ -292,7 +292,7 @@ pub struct Directive<'a> {
     pub body: &'a str,
 }
 
-type Mount<A> = Box<dyn for<'x, 'f> Fn(&mut Scope<'x, 'f, A>, &'f A, &Directive<'_>)>;
+type Mount<A> = Box<dyn for<'x, 'f> Fn(&mut Builder<'x, 'f, A>, &'f A, &Directive<'_>)>;
 
 /// TODO(prose)
 ///
@@ -321,7 +321,7 @@ impl<A> Directives<A> {
     pub fn with(
         mut self,
         name: impl Into<String>,
-        mount: impl for<'x, 'f> Fn(&mut Scope<'x, 'f, A>, &'f A, &Directive<'_>) + 'static,
+        mount: impl for<'x, 'f> Fn(&mut Builder<'x, 'f, A>, &'f A, &Directive<'_>) + 'static,
     ) -> Self {
         self.mounts.insert(name.into(), Box::new(mount));
         self

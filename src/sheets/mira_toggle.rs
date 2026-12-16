@@ -37,7 +37,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 1341, "transition-all")
         .transition(Duration::from_millis(150))
     from(MIRA, 1341, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(TOGGLE, 9, "inline-flex")
         .flex()
     from(TOGGLE, 9, "items-center")
@@ -50,9 +50,9 @@ static ROOT_1: Table = rule_table! {
     from(TOGGLE, 9, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(TOGGLE, 9, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(TOGGLE, 9, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ROOT_2: Table = rule_table! {
@@ -114,7 +114,7 @@ static ROOT_7: Table = rule_table! {
     from(MIRA, 1361, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(MIRA, 1361, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_8: Table = rule_table! {

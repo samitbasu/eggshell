@@ -6,7 +6,7 @@ use eggshell_ui::Problem;
 use eggshell_ui::overlay::{Anchor, Anchored, Band, Boundary, Flip, MatchWidth, Placement, Side};
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::testing::{Headless, assert_reported};
-use eggshell_ui::{Builder, LayoutState, Placed, Scope, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, LayoutState, Placed, TextSpec, TextStyle, Weight, tw};
 use eggshell_ui::{Distance, Sides};
 use egui::{
     Area, Color32, Event, FontFamily, Id, LayerId, Modifiers, Order, PointerButton, Pos2, Rect,
@@ -52,7 +52,7 @@ mod layout {
         );
     }
 
-    fn panel(s: &mut Scope<'_, '_, ()>, size: Vec2) {
+    fn panel(s: &mut Builder<'_, '_, ()>, size: Vec2) {
         s.div_with_key("panel", tw().w_px(size.x).h_px(size.y), |_| {});
     }
 
@@ -146,7 +146,7 @@ mod layout {
         assert_eq!(widths, [100.0, 200.0]);
     }
 
-    fn tall_list(s: &mut Scope<'_, '_, ()>) {
+    fn tall_list(s: &mut Builder<'_, '_, ()>) {
         s.scroll("list", tw().w_px(150.0).h_px(400.0).min_h_0())
             .axis(Axis::Y)
             .children(|s| {

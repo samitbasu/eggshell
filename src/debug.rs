@@ -22,15 +22,15 @@ use crate::prim::Prim;
 /// Whether frames are drawn with the layout debug overlay.
 ///
 /// The mode lives in the [`egui::Context`], so one key binding anywhere in
-/// the application (see [`Debug::toggle_on`]) governs every
+/// the application (see [`DebugOverlay::toggle_on`]) governs every
 /// [`Placed::draw`](crate::Placed::draw) of the frame. [`Off`](Self::Off) costs
 /// one context read per build, layout and draw.
 ///
 /// With [`Outlines`](Self::Outlines), [`Placed::draw`](crate::Placed::draw)
 /// outlines the border box of every node, anonymous ones and overlay roots
 /// included, with a hairline of one physical pixel on the topmost layer. A
-/// node whose content did not fit is outlined in [`Debug::OVERFLOW`], every
-/// other in [`Debug::OUTLINE`]. The innermost node under the pointer is
+/// node whose content did not fit is outlined in [`DebugOverlay::OVERFLOW`], every
+/// other in [`DebugOverlay::OUTLINE`]. The innermost node under the pointer is
 /// labelled with its readable path and rect.
 ///
 /// [`Outlines`](Self::Outlines) also draws a readout, once per frame however
@@ -62,7 +62,7 @@ use crate::prim::Prim;
 /// did not when an in-flow child extends past its padding box on an axis it
 /// does not clip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Debug {
+pub enum DebugOverlay {
     /// No overlay.
     #[default]
     Off,
@@ -70,7 +70,7 @@ pub enum Debug {
     Outlines,
 }
 
-impl Debug {
+impl DebugOverlay {
     /// The outline of a node whose content fit.
     pub const OUTLINE: Color32 = Color32::from_rgb(0x6c, 0x8e, 0xbf);
 
@@ -230,13 +230,15 @@ impl Timer {
     }
 
     fn timing(ctx: &Context, phase: Phase, page: ViewportId, window: Option<(Id, &str)>) -> Self {
-        Self((Debug::of(ctx) == Debug::Outlines).then(|| Timing {
-            ctx: ctx.clone(),
-            phase,
-            page,
-            window: window.map(|(id, title)| (id, title.to_owned())),
-            started: web_time::Instant::now(),
-        }))
+        Self(
+            (DebugOverlay::of(ctx) == DebugOverlay::Outlines).then(|| Timing {
+                ctx: ctx.clone(),
+                phase,
+                page,
+                window: window.map(|(id, title)| (id, title.to_owned())),
+                started: web_time::Instant::now(),
+            }),
+        )
     }
 }
 
@@ -575,9 +577,9 @@ pub(crate) fn paint(ctx: &Context, nodes: &Nodes, overflows: &[bool]) {
     let overflows_at = |index: usize| overflows.get(index).copied().unwrap_or(false);
     for (index, node) in shown(nodes) {
         let color = if overflows_at(index) {
-            Debug::OVERFLOW
+            DebugOverlay::OVERFLOW
         } else {
-            Debug::OUTLINE
+            DebugOverlay::OUTLINE
         };
         painter.add(Shape::rect_stroke(
             grid.rect(node.rect()),
@@ -593,7 +595,7 @@ pub(crate) fn paint(ctx: &Context, nodes: &Nodes, overflows: &[bool]) {
         painter.add(Shape::rect_stroke(
             grid.rect(viewport),
             0.0,
-            Stroke::new(width, Debug::VIEWPORT),
+            Stroke::new(width, DebugOverlay::VIEWPORT),
             StrokeKind::Inside,
         ));
     }
@@ -649,7 +651,7 @@ fn pinned_pane(ctx: &Context, nodes: &Nodes, painter: &Painter, width: f32) -> O
     painter.add(Shape::rect_stroke(
         grid.rect(node.rect()),
         0.0,
-        Stroke::new(width * 3.0, Debug::PINNED),
+        Stroke::new(width * 3.0, DebugOverlay::PINNED),
         StrokeKind::Inside,
     ));
     let table = crate::inspect::table(node);
@@ -722,11 +724,11 @@ mod tests {
     #[test]
     fn nothing_is_timed_while_the_overlay_is_off() {
         let ctx = Context::default();
-        assert_eq!(Debug::of(&ctx), Debug::Off);
+        assert_eq!(DebugOverlay::of(&ctx), DebugOverlay::Off);
         drop(Timer::start(&ctx, Phase::Draw));
         time_a_window(&ctx);
         assert!(spent(&ctx).is_none());
-        Debug::set(&ctx, Debug::Outlines);
+        DebugOverlay::set(&ctx, DebugOverlay::Outlines);
         time_a_window(&ctx);
         let windows = spent(&ctx).map(|spent| spent.windows.len());
         assert_eq!(windows, Some(1), "precondition: timed while it's on");

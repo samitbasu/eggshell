@@ -17,11 +17,11 @@ use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::owned::toggle_group::{Group, Multiple};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::variant;
-use eggshell_ui::{Builder, Key, NodeUi as _, Scope, Tw, tw};
+use eggshell_ui::{Builder, Key, NodeUi as _, Tw, tw};
 use egui::{Color32, Role, WidgetInfo};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
-type S<'b, 'f> = Scope<'b, 'f, State>;
+type S<'b, 'f> = Builder<'b, 'f, State>;
 
 const FIELD_WIDTH: f32 = 240.0;
 

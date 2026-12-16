@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
     from(LUMA, 72, "font-medium")
         .font_medium()
     from(LUMA, 72, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(BUTTON, 7, "inline-flex")
         .flex()
     from(BUTTON, 7, "shrink-0")
@@ -52,9 +52,9 @@ static ROOT_1: Table = rule_table! {
     from(BUTTON, 7, "select-none")
         .select_none()
     from(BUTTON, 7, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(BUTTON, 7, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
@@ -246,7 +246,7 @@ static ROOT_17: Table = rule_table! {
     from(LUMA, 100, "has-data-[icon=inline-start]:pl-2")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
     from(LUMA, 100, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_18: Table = rule_table! {
@@ -284,7 +284,7 @@ static ROOT_21: Table = rule_table! {
     from(LUMA, 116, "size-6")
         .size(6.0)
     from(LUMA, 116, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_22: Table = rule_table! {

@@ -172,7 +172,7 @@ b.div_with_key("canvas", tw().sense_hover()
         .drag_accepts(|p| p.border_dashed(ring))   // a compatible drag is in progress
         .drag_over(|p| p.bg(accent)),              // ...and it is over this target
     |b| ..)
-    .drop_target::<Item>(|app, drop: Drop<Item>| {
+    .drop_target::<Item>(|app, drop: Dropped<Item>| {
         app.place(drop.payload, drop.position)    // position: content coords, node-local
     });
 
@@ -188,7 +188,7 @@ fn insertion_index(rects: &[Rect], pos: Pos2) -> usize;
 enum DragEnd { Dropped, Cancelled(Cause) }        // Cause: Esc | Outside | FocusLost | SourceGone
 ```
 
-`Drop<T>` carries `payload`, `position` (node-local), `index_hint: Option<usize>` for lists via the shared resolver.
+`Dropped<T>` carries `payload`, `position` (node-local), `index_hint: Option<usize>` for lists via the shared resolver.
 
 ## Issues to file
 

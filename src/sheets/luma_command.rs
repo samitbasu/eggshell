@@ -268,11 +268,11 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 650, "select-none")
         .select_none()
     from(LUMA, 650, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(COMMAND, 162, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(COMMAND, 162, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ITEM_2: Table = rule_table! {

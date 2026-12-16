@@ -105,10 +105,10 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => (0.5, 4.0),
         };
-        t.has_child(Match::glyph(), |b| {
+        t.has_child(Match::icon(), |b| {
             b.grid_cols_tracks(&[Track::auto(), Track::fr(1.0)])
         })
-        .children(Match::glyph(), |t| t.row_span(2).size(icon).mt(nudge))
+        .children(Match::icon(), |t| t.row_span(2).size(icon).mt(nudge))
     });
     sheet.rule(Part::Action, |t| match style {
         #[cfg(feature = "style-vega")]

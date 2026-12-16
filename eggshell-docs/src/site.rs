@@ -14,8 +14,7 @@ use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
 use eggshell_ui::{
-    Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Scope, Shell, Tw,
-    icons, tw,
+    Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Shell, Tw, icons, tw,
 };
 use egui::{Align, Color32, Id, Key, Modifiers, PointerButton, Shadow};
 
@@ -721,7 +720,7 @@ fn shown(entry: &search::Entry, query: &str) -> String {
 }
 
 /// A page's row: an arrow, and its title.
-fn page_row(title: &str, muted: Color32) -> impl Fn(&mut Scope<'_, '_, State>) + 'static {
+fn page_row(title: &str, muted: Color32) -> impl Fn(&mut Builder<'_, '_, State>) + 'static {
     let text = one_line(title);
     move |s| {
         s.icon(
@@ -733,7 +732,7 @@ fn page_row(title: &str, muted: Color32) -> impl Fn(&mut Scope<'_, '_, State>) +
 }
 
 /// A row's text, cut to one line: shadcn's `line-clamp-1`.
-fn one_line(text: &str) -> impl Fn(&mut Scope<'_, '_, State>) + 'static {
+fn one_line(text: &str) -> impl Fn(&mut Builder<'_, '_, State>) + 'static {
     let text = text.to_owned();
     move |s| {
         s.div(tw().grow().min_w_0(), |s| {

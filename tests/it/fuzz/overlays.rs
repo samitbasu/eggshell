@@ -18,7 +18,7 @@ use eggshell_ui::owned::{Enablement, Mark};
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::testing::{PlacedFrame, Points, leaves_bounds};
-use eggshell_ui::{Builder, LayoutState, Scope, Shell, TextStyle, tw};
+use eggshell_ui::{Builder, LayoutState, Shell, TextStyle, tw};
 use egui::{Color32, Event, Id, Key, LayerId, Modifiers, PointerButton, Pos2, Rect, Role, vec2};
 use egui_kittest::Harness;
 use proptest::prelude::*;
@@ -60,7 +60,7 @@ struct App {
 }
 
 fn popover<'f>(
-    s: &mut Scope<'_, 'f, App>,
+    s: &mut Builder<'_, 'f, App>,
     key: &'static str,
     anchor: &'static str,
     open: fn(&mut App) -> &mut bool,
@@ -200,7 +200,7 @@ fn dialog(b: &mut Builder<'_, '_, App>, app: &App) {
         });
 }
 
-fn confirm(s: &mut Scope<'_, '_, App>, app: &App) {
+fn confirm(s: &mut Builder<'_, '_, App>, app: &App) {
     s.overlay("confirm-overlay")
         .modal(Modal::Center)
         .shown(app.confirm)

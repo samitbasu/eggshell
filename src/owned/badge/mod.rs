@@ -87,7 +87,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => 3.0,
         };
-        t.children(crate::Match::glyph(), |glyph| glyph.size(side))
+        t.children(crate::Match::icon(), |glyph| glyph.size(side))
     });
     sheet.rule(Part::Root, |t| match style {
         #[cfg(feature = "style-vega")]

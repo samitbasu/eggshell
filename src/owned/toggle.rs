@@ -7,7 +7,7 @@ use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, When};
 use crate::theme::size;
-use crate::{Aria, Builder, Icon, Match, Scope};
+use crate::{Aria, Builder, Icon, Match};
 
 /// TODO(prose): a toggle's anatomy for the [`Sheet`]:
 /// its box, which carries its variant, its size, and `aria-pressed` while it
@@ -44,7 +44,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         t.h(k::control_units.offset(-3.0))
             .min_w(k::control_units.offset(-3.0))
             .rounded_px(k::radius_control_small)
-            .descendants(Match::glyph(), |g| g.size(3.0))
+            .descendants(Match::icon(), |g| g.size(3.0))
     };
     let square = |t: RuleTw| t.min_w(k::control_units).px(0.0);
     sheet.rule_when(Part::Root, When::always().size(size::XS), |t| {
@@ -57,7 +57,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             t.h(k::control_units)
                 .rounded_px(k::radius_control)
                 .gap(k::control_gap)
-                .descendants(Match::glyph(), |g| g.size(k::icon_size)),
+                .descendants(Match::icon(), |g| g.size(k::icon_size)),
         )
     });
     sheet.rule_when(Part::Root, When::always().size(size::ICON_SM), |t| {
@@ -65,7 +65,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             t.h(k::control_units.offset(-1.0))
                 .rounded_px(k::radius_control_small)
                 .gap(k::control_gap.min(1.5))
-                .descendants(Match::glyph(), |g| g.size(k::icon_size)),
+                .descendants(Match::icon(), |g| g.size(k::icon_size)),
         )
     });
     sheet.rule_when(Part::Root, When::always().size(size::ICON_XS), |t| {
@@ -162,7 +162,7 @@ impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
 
     /// Builds `body`'s nodes inside the toggle after its face; see
     /// [`button::Chain::children`].
-    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a) -> Self {
+    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a) -> Self {
         self.button = self.button.children(body);
         self
     }

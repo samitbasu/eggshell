@@ -102,7 +102,7 @@
 //!   like of one [`LayoutState`], reached from a context or a draw closure.
 //! - **Testing** ([`testing`]): headless layout queries, and continuity
 //!   checks of recorded frames.
-//! - **The debug overlay** ([`Debug`](enum@Debug)): node outlines and frame timing.
+//! - **The debug overlay** ([`DebugOverlay`](enum@DebugOverlay)): node outlines and frame timing.
 //! - **The web**: the library and the examples build for
 //!   `wasm32-unknown-unknown`.
 //! - **Fonts and weights** ([`Weight`], [`Faces`]): the `font_*` weight
@@ -449,17 +449,15 @@ pub mod window;
 ))]
 mod window_shot;
 
-pub use builder::{
-    AnyNode, Builder, Clickable, Current, DragSource, NodeHandle, Scope, SpansHandle,
-};
+pub use builder::{AnyNode, Builder, Clickable, Current, DragSource, NodeHandle, SpansHandle};
 pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};
 pub use collapse::{CollapseAxis, CollapsibleChain, Flight};
 pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand};
 pub use contract::{Look, Tone, WindowFocus};
-pub use debug::Debug;
+pub use debug::DebugOverlay;
 pub use dnd::{
-    Cause, DragEnd, DragImage, Dragging, Drop, EdgeBand, EdgeScroll, File, Files, Over,
+    Cause, DragEnd, DragImage, Dragging, Dropped, EdgeBand, EdgeScroll, File, Files, Over,
     ScrollSpeed, insertion_index,
 };
 pub use draw::NodeUi;

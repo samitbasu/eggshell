@@ -13,7 +13,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::{Builder, Scope, Tw, tw};
+use eggshell_ui::{Builder, Tw, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -144,7 +144,7 @@ fn bubble(t: &eggshell_ui::theme::Tokens, mine: bool) -> Tw {
 ///   </div>
 /// </div>
 /// ```
-fn message<'f>(state: &'f State) -> impl FnMut(&mut Scope<'_, 'f, State>, MessageId) + 'f {
+fn message<'f>(state: &'f State) -> impl FnMut(&mut Builder<'_, 'f, State>, MessageId) + 'f {
     move |s, MessageId(index)| {
         let t = common::tokens(s.ctx());
         let message = &state.messages[index as usize];

@@ -2,7 +2,7 @@
 
 use core::time::Duration;
 
-use eggshell_ui::{Builder, Scope, Tw, tw};
+use eggshell_ui::{Builder, Tw, tw};
 
 use super::common;
 use super::icons::{self, Glyph};
@@ -11,7 +11,7 @@ use super::theme::{Role, Theme, Tok};
 use super::view::Part;
 
 type B<'b, 'f> = Builder<'b, 'f, App>;
-type S<'b, 'f> = Scope<'b, 'f, App>;
+type S<'b, 'f> = Builder<'b, 'f, App>;
 
 const FAST: Duration = Duration::from_millis(100);
 
