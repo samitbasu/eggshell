@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use crate::owned::options::{Configure as _, Options as Shared, Respond as _};
 use crate::owned::{Enablement, Mark, OnResponse, input, menu};
+use crate::rule::RuleTw;
 use crate::sheet::Key as SheetKey;
 use crate::vlist::{ListNav, RowKind};
 use crate::{Builder, Command, CommandState, Commands, Icon, Key, Shell, Tw, child_id, icons, tw};
@@ -470,9 +471,9 @@ pub(crate) fn list_offset() -> crate::overlay::Distance {
 }
 
 /// The classes of a command dialog's box, as `popover` draws.
-fn dialog_box(popover: &Popover) -> Tw {
+fn dialog_box(t: RuleTw, popover: &Popover) -> RuleTw {
     let rest = popover.colors;
-    tw().flex()
+    t.flex()
         .flex_col()
         .w_px(512.0)
         .max_w_full()
@@ -728,8 +729,14 @@ fn search_field<A: 'static>(
 }
 
 /// A heading's classes, inset by `padding_x`, in `role`, as `rows` draw.
-fn heading_from(padding_x: f32, role: crate::TextSpec, rows: &Rows, place: Place) -> Tw {
-    let classes = tw()
+fn heading_from(
+    t: RuleTw,
+    padding_x: f32,
+    role: crate::TextSpec,
+    rows: &Rows,
+    place: Place,
+) -> RuleTw {
+    let classes = t
         .px_px(padding_x)
         .py(1.5)
         .role(role)
@@ -807,9 +814,9 @@ pub(crate) fn write_exceptions(look: &mut crate::Look) {
     let role = look.role(&Some(look.menu.shortcut_text.clone())).clone();
     let shadcn = look.tokens.shadcn_style;
     look.sheet
-        .rule_under(Part::Dialog, move |_, _| dialog_box(&popover))
-        .rule_under(Part::GroupHeading, move |_, _| {
-            heading_from(padding_x, role.clone(), &rows, Place::First)
+        .rule_under(Part::Dialog, |t| dialog_box(t, &popover))
+        .rule_under(Part::GroupHeading, |t| {
+            heading_from(t, padding_x, role, &rows, Place::First)
         })
         .rule(Part::Shortcut, |t| {
             crate::owned::menu::shortcut_text(t, shadcn)
