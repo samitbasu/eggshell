@@ -947,3 +947,47 @@ fn the_style_selects_trigger_and_options_are_named_and_its_list_holds_nothing_el
     );
     assert_eq!(options, expected);
 }
+
+#[derive(Default)]
+struct Unset {
+    region: Option<usize>,
+}
+
+fn unset_view(b: &mut Builder<'_, '_, Unset>, app: &Unset) {
+    b.div_with_key("Page", tw().flex().p(2.0), |s| {
+        s.select("region", app.region, CONTINENTS)
+            .placeholder("Pick a continent")
+            .named("Region")
+            .classes(tw().w_px(160.0))
+            .on_change(|app: &mut Unset, value| app.region = value);
+    });
+}
+
+#[test]
+fn a_select_with_nothing_chosen_shows_its_placeholder_until_an_option_is_chosen() {
+    let mut d = support::driver(SCREEN, base_text(), Unset::default(), unset_view).build();
+    d.frames(4);
+    let trigger = |d: &Driver<Unset>| {
+        let node = d.harness().get_by_role_and_label(Role::ComboBox, "Region");
+        let data = node.accesskit_node().data().clone();
+        (
+            data.value().map(str::to_owned),
+            data.placeholder().map(str::to_owned),
+        )
+    };
+    assert_eq!(
+        trigger(&d),
+        (Some(String::new()), Some("Pick a continent".to_owned()))
+    );
+    let at = d.rect(Target::suffix(r#"/"Page"/"region""#));
+    let muted = d.shell().look().tokens.muted_foreground;
+    assert_eq!(support::text_color(&d, at, "Pick a continent"), muted);
+    d.click(Target::suffix(r#"/"Page"/"region""#)).frames(5);
+    d.click(Target::suffix(
+        r#"/"Page"/("region", List)/Box/Group/Option(2)"#,
+    ))
+    .frames(5);
+    assert_eq!(d.app().region, Some(2));
+    assert_eq!(trigger(&d).0.as_deref(), Some("Asia Pacific"));
+    assert_ne!(support::text_color(&d, at, "Asia Pacific"), muted);
+}
