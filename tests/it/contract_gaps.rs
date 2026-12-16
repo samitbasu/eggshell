@@ -357,7 +357,7 @@ fn icon_cells(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 #[test]
-fn an_icon_cell_has_the_looks_icon_gap_label_and_the_cells_text_colour() {
+fn an_icon_cell_has_the_looks_icon_gap_label_and_the_cells_text_color() {
     for (theme, shadcn) in COMBINATIONS {
         let d = harness_with(
             theme,
@@ -412,7 +412,7 @@ fn an_icon_cell_has_the_looks_icon_gap_label_and_the_cells_text_colour() {
 }
 
 #[test]
-fn an_icon_follows_the_hover_colour_and_clicking_the_cell_chooses_it() {
+fn an_icon_follows_the_hover_color_and_clicking_the_cell_chooses_it() {
     let mut d = sections_with(
         Theme::Light,
         ShadcnStyle::Vega,
@@ -742,7 +742,7 @@ fn icon_buttons(b: &mut Builder<'_, '_, App>, app: &App) {
             .size(size::ICON)
             .variant(eggshell_ui::theme::variant::GHOST)
             .on_click(|app: &mut App| app.clicks += 1);
-        b.button("labelled", "Add")
+        b.button("labeled", "Add")
             .icon(app.icon())
             .on_click(|app: &mut App| app.clicks += 10);
         b.toggle("toggle", (app.icon(), "Pin"), app.on)
@@ -783,10 +783,10 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
         let (hovered, _) = icon_in(&d, button);
         assert_eq!(hovered, ghost.hover_text, "tinted per state");
 
-        let labelled = d.rect(Target::suffix("/\"labelled\""));
-        let (_, glyph) = icon_in(&d, labelled);
+        let labeled = d.rect(Target::suffix("/\"labeled\""));
+        let (_, glyph) = icon_in(&d, labeled);
         assert_eq!(glyph.size(), vec2(glyph_side, glyph_side));
-        let text = text_box(&d, labelled, "Add");
+        let text = text_box(&d, labeled, "Add");
         let gap = if shadcn == ShadcnStyle::Mira {
             4.0
         } else {
@@ -832,7 +832,7 @@ fn an_icon_faces_name_is_what_assistive_technology_reads() {
     let d = harness(Theme::Light, icon_buttons);
     assert_eq!(read_name(&d, "/\"icon\""), "Search", "an icon button");
     assert_eq!(read_name(&d, "/\"toggle\""), "Pin", "an icon toggle");
-    assert_eq!(read_name(&d, "/\"labelled\""), "Add", "a text face");
+    assert_eq!(read_name(&d, "/\"labeled\""), "Add", "a text face");
 }
 
 fn icon_dropdown(b: &mut Builder<'_, '_, App>, app: &App) {
@@ -1182,7 +1182,7 @@ fn rule_along(d: &Harn, field: Rect, bottom: bool) -> Option<Color32> {
 /// focus-visible:border-b-ring` (`style-sera.css` 669), a rule under the
 /// text that takes the ring colour with focus, and none over it.
 #[test]
-fn a_sera_field_is_an_underline_that_takes_the_ring_colour_with_focus() {
+fn a_sera_field_is_an_underline_that_takes_the_ring_color_with_focus() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness_with(theme, ShadcnStyle::Sera, |_| {}, underlined_field);
         let tokens = d.app().look.tokens.clone();
@@ -1299,7 +1299,7 @@ fn unselected(theme: Theme, shadcn: ShadcnStyle, edit: impl FnOnce(&mut Look)) -
 /// Selected text in a field keeps the field's text colour (#596), not the
 /// focus border's, which egui would paint it in.
 #[test]
-fn selected_field_text_keeps_the_fields_colour() {
+fn selected_field_text_keeps_the_fields_color() {
     let own = unselected(Theme::Light, ShadcnStyle::Vega, told_apart);
     let (d, field) = selected_field(Theme::Light, ShadcnStyle::Vega, told_apart);
     let selected = text_color(&d, field, NAME);

@@ -2139,7 +2139,7 @@ mod tests {
     }
 
     #[test]
-    fn a_style_names_the_fonts_and_colour_its_preset_pairs_it_with() {
+    fn a_style_names_the_fonts_and_color_its_preset_pairs_it_with() {
         assert_eq!(
             pairing(&style("vega", "Vega")),
             "Designed for the `inter` font (shadcn's `radix-vega` preset)."
@@ -2153,7 +2153,7 @@ mod tests {
         assert_eq!(
             pairing(&sera),
             "Designed for the `noto-sans` font with `playfair-display` headings and \
-             the `taupe` base colour (shadcn's `radix-sera` preset)."
+             the `taupe` base color (shadcn's `radix-sera` preset)."
         );
     }
 

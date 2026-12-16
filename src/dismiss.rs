@@ -1108,11 +1108,11 @@ mod tests {
 
     #[test]
     fn a_cancel_button_answers_esc_in_place_of_the_dismissal() {
-        let cancelled = Layer {
+        let canceled = Layer {
             cancel: Some(BUTTON),
             ..modal(0.0)
         };
-        let found = dismissals(&[cancelled], &ESC);
+        let found = dismissals(&[canceled], &ESC);
         assert_eq!(
             found,
             vec![Dismissal {
@@ -1121,7 +1121,7 @@ mod tests {
             }]
         );
         assert_eq!(
-            closed(&[cancelled], &press(PAGE)),
+            closed(&[canceled], &press(PAGE)),
             vec![0],
             "the scrim is still a dismissal"
         );
@@ -1139,12 +1139,12 @@ mod tests {
 
     #[test]
     fn esc_goes_to_the_topmost_overlay_even_when_a_lower_one_has_a_cancel_button() {
-        let cancelled = Layer {
+        let canceled = Layer {
             cancel: Some(BUTTON),
             ..modal(0.0)
         };
         let select = nested(popover(150.0), 0);
-        let found = dismissals(&[cancelled, select], &ESC);
+        let found = dismissals(&[canceled, select], &ESC);
         assert_eq!(
             found,
             vec![Dismissal {

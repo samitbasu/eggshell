@@ -104,8 +104,8 @@ impl ContrastPair {
             Self::ToneOnBackground(tone) => (t.tones().get(tone).tone, t.background),
             Self::ToneOnCard(tone) => (t.tones().get(tone).tone, t.card),
             Self::ToneForegroundOnTone(tone) => {
-                let colours = t.tones().get(tone);
-                (colours.foreground, colours.tone)
+                let colors = t.tones().get(tone);
+                (colors.foreground, colors.tone)
             }
         }
     }

@@ -644,7 +644,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn token_names_are_the_colour_fields_of_tokens_only() {
+    fn token_names_are_the_color_fields_of_tokens_only() {
         let source = "pub struct Paint {\n    pub fill: Color32,\n}\n\
                       pub struct Tokens {\n    pub primary_foreground: Color32,\n    \
                       pub radius: u8,\n}\n";

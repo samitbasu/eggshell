@@ -1678,7 +1678,7 @@ mod tests {
     }
 
     #[test]
-    fn a_rings_width_and_colour_are_each_their_own_call() {
+    fn a_rings_width_and_color_are_each_their_own_call() {
         with(|c| {
             assert_eq!(one(c, "focus-visible:ring-3"), ".focus(|p| p.ring(3.0))");
             assert_eq!(

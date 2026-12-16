@@ -544,7 +544,7 @@ fn tooltip_ink(d: &Driver<App>) -> egui::Color32 {
 }
 
 #[test]
-fn a_spans_tooltip_keeps_its_colour_and_font() {
+fn a_spans_tooltip_keeps_its_color_and_font() {
     let mut d = rich_harness();
     d.hover(Target::suffix("/\"rich\""));
     d.advance(DELAY + GRACE);

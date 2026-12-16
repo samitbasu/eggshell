@@ -146,7 +146,7 @@ fn each_token_lands_where_egui_reads_it() {
         egui::Color32::from_rgb(shade, 255 - shade, shade / 2)
     };
     let t = &mut look.tokens;
-    for colour in [
+    for color in [
         &mut t.background,
         &mut t.foreground,
         &mut t.popover,
@@ -161,7 +161,7 @@ fn each_token_lands_where_egui_reads_it() {
         &mut t.input,
         &mut t.ring,
     ] {
-        *colour = next();
+        *color = next();
     }
     t.radius = eggshell_ui::contract::Radius::new(9.0);
     t.control_units = 10.25;

@@ -271,7 +271,7 @@ fn a_field_may_have_both_icons() {
 }
 
 #[test]
-fn the_icons_are_drawn_in_the_looks_icon_colour() {
+fn the_icons_are_drawn_in_the_looks_icon_color() {
     let d = driver(Size::DEFAULT);
     let boxed = d.rect(Target::suffix(SEARCH));
     let icon = d.shell().look().tokens.muted_foreground;

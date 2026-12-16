@@ -863,7 +863,7 @@ mod tests {
     }
 
     #[test]
-    fn ring_inset_survives_a_later_ring_and_a_later_ring_wins_its_colour() {
+    fn ring_inset_survives_a_later_ring_and_a_later_ring_wins_its_color() {
         let merged = tw()
             .ring(1.0)
             .ring_color(Color32::RED)
@@ -882,13 +882,13 @@ mod tests {
     }
 
     #[test]
-    fn a_later_ring_colour_keeps_the_width_and_a_later_width_the_colour() {
+    fn a_later_ring_color_keeps_the_width_and_a_later_width_the_color() {
         let width = |classes: &Tw| classes.paint.ring_width;
         let color = |classes: &Tw| classes.paint.ring_color;
         let base = || tw().ring(3.0).ring_color(Color32::RED);
-        let recoloured = base().merge(tw().ring_color(Color32::BLUE));
+        let recolored = base().merge(tw().ring_color(Color32::BLUE));
         assert_eq!(
-            (width(&recoloured), color(&recoloured)),
+            (width(&recolored), color(&recolored)),
             (Some(3.0), Some(Color32::BLUE))
         );
         let widened = base().merge(tw().ring(4.0));

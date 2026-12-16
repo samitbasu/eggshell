@@ -100,7 +100,7 @@ const KEYWORD_LIGHT: Color32 = Color32::from_rgb(0xcf, 0x22, 0x2e);
 const KEYWORD_DARK: Color32 = Color32::from_rgb(0xff, 0x7b, 0x72);
 
 #[test]
-fn a_fence_the_highlights_hold_is_coloured_by_class() {
+fn a_fence_the_highlights_hold_is_colored_by_class() {
     let d = driver();
     let painted = d.painted();
     let code = painted.expect(shown());
@@ -116,7 +116,7 @@ fn a_fence_the_highlights_hold_is_coloured_by_class() {
 }
 
 #[test]
-fn a_fence_they_do_not_hold_is_one_colour() {
+fn a_fence_they_do_not_hold_is_one_color() {
     let d = driver();
     let painted = d.painted();
     let code = painted.expect("no highlights for this one");
@@ -129,7 +129,7 @@ fn a_fence_they_do_not_hold_is_one_colour() {
 }
 
 #[test]
-fn the_dark_theme_colours_from_its_own_palette() {
+fn the_dark_theme_colors_from_its_own_palette() {
     let mut d = driver();
     assert_eq!(color_at(&d.painted().expect(shown()), 0), KEYWORD_LIGHT);
     d.set_theme(Theme::Dark);

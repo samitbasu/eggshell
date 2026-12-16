@@ -432,7 +432,7 @@ The shadcn preset crate fills these from the shadcn tokens, as it does for the c
 
 `OpenMenu(i)`, `OpenSubmenu(item)`, `HoverItem(i)`, `ClickItem(i)`, `PressOutside(pos)`, `ReleaseOutside`, `Esc`, `Tab`, `ShiftTab`, `ArrowDown`, `ArrowUp`, `Home`, `End`, `ScrollAnchorContainer(delta)`, `ResizeWindow(w, h)`, `OpenModal`, `DragFromOverlay(to)`, `Idle(n)`.
 
-Invariants checked after every action: every overlay rect is inside the bounds that can hold it; the stack has no child above a missing parent and no child below its parent; no press reaches the page when a modal is open; after Esc the number of open overlays dropped by exactly one (or a drag was cancelled); focus is inside the topmost `Focus::Enter` overlay or is none or has returned to its trigger; `Timeline::assert_continuous` over the session.
+Invariants checked after every action: every overlay rect is inside the bounds that can hold it; the stack has no child above a missing parent and no child below its parent; no press reaches the page when a modal is open; after Esc the number of open overlays dropped by exactly one (or a drag was canceled); focus is inside the topmost `Focus::Enter` overlay or is none or has returned to its trigger; `Timeline::assert_continuous` over the session.
 
 **Test plan from #1** is kept: placement (pure), submenu above parent, Esc and outside click dismiss and inside does not, modal blocks the base, autosuggest keeps the field's focus and applies a click.
 

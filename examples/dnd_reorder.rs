@@ -4,7 +4,7 @@
 //! Alt+Down move the focused row without a pointer.
 //!
 //! The order in `State` does not change until the drop: the view previews it
-//! from where the drag is over the list, so cancelling needs no undo.
+//! from where the drag is over the list, so canceling needs no undo.
 
 use eggshell_examples::common;
 

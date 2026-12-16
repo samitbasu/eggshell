@@ -70,7 +70,7 @@ mod tests {
     use crate::theme::ShadcnStyle;
 
     #[test]
-    fn each_theme_has_its_own_colours_and_plain_text_keeps_its_own() {
+    fn each_theme_has_its_own_colors_and_plain_text_keeps_its_own() {
         let light = SyntaxColors::of(&Tokens::light(ShadcnStyle::first_enabled()));
         let dark = SyntaxColors::of(&Tokens::dark(ShadcnStyle::first_enabled()));
         assert_eq!(light.color(Class::Keyword), rgb(0xcf222e));
