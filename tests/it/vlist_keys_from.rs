@@ -1,11 +1,11 @@
-//! A virtual list whose keys come from a search field (`ListChain::keys_from`),
+//! A virtual list whose keys come from a search field (`ListChain::keys_from`, on a listbox),
 //! through the real path: the field keeps the focus and types, its arrows
 //! move the list's highlight, Enter activates it, and the field announces
 //! the list and the highlighted row.
 
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::prelude::*;
-use eggshell_ui::vlist::RowKind;
+use eggshell_ui::vlist::{RowHeight, RowKind};
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::accesskit::Role as AccessRole;
 use egui::{Color32, FontFamily, Key, Role, vec2};
@@ -62,9 +62,10 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         let disabled = app.disabled.clone();
         let headings = app.headings.clone();
         s.virtual_list("results", tw().h_px(200.0), matching(&app.query))
+            .listbox()
             .keys_from(field)
             .highlight_first()
-            .fixed_px(20.0)
+            .row_height(RowHeight::fixed_px(20.0))
             .named("Results")
             .row_name(|row: Row| format!("Row {}", row.0))
             .row_enablement(move |row: Row| Enablement::from(!disabled.contains(&row.0)))
@@ -310,9 +311,10 @@ fn modal(b: &mut Builder<'_, '_, Modal>, app: &Modal) {
                         .on_change(|app: &mut Modal, query| app.query = query);
                     let field = s.id_of("query");
                     s.virtual_list("results", tw().max_h_px(200.0), matching(&app.query))
+                        .listbox()
                         .keys_from(field)
                         .highlight_first()
-                        .fixed_px(20.0)
+                        .row_height(RowHeight::fixed_px(20.0))
                         .named("Results")
                         .row_name(|row: Row| format!("Row {}", row.0))
                         .on_click(|app: &mut Modal, row: Row| app.picked.push(row.0))

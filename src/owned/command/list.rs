@@ -9,7 +9,7 @@ use crate::owned::options::{Configure as _, Options as Shared, Respond as _};
 use crate::owned::{Enablement, Mark, OnResponse, input, menu};
 use crate::rule::RuleTw;
 use crate::sheet::Key as SheetKey;
-use crate::vlist::{ListNav, RowKind};
+use crate::vlist::{RowHeight, RowKind};
 use crate::{Builder, Command, CommandState, Commands, Icon, Key, Shell, Tw, child_id, icons, tw};
 use egui::{Color32, Context, Id, Role};
 
@@ -563,9 +563,9 @@ pub(crate) fn show<'f, A: 'static>(
         );
         let mut list = s
             .virtual_list(Node::Results, list_classes, rows)
-            .nav(ListNav::Listbox)
+            .listbox()
             .keys_from(field)
-            .estimate_px(row_height);
+            .row_height(RowHeight::estimate_px(row_height));
         if shape.first == First::Highlighted {
             list = list.highlight_first();
         }
