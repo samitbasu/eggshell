@@ -292,7 +292,7 @@ fn text_inheritance_continues_into_a_region() {
             family: FontFamily::Monospace,
             weight: Weight::Normal,
         };
-        b.div(tw().text(Color32::RED).role(role), |b| {
+        b.div(tw().text_color(Color32::RED).role(role), |b| {
             b.region("host", tw().w_px(100.0).h_px(50.0), |b, _| {
                 b.text_with_key("label", tw(), "hello");
             });

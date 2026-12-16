@@ -3,7 +3,7 @@
 //! A [`Tw`] holds fully resolved values: points, [`egui::Color32`] and
 //! [`TextSpec`](crate::TextSpec). Theming is the application's concern.
 //!
-//! Layout classes write a [`taffy::Style`]. TODO(prose): one spacing unit is
+//! Layout classes write a taffy [`Style`](crate::layout::Style). TODO(prose): one spacing unit is
 //! the theme's [`Spacing`](crate::contract::Spacing), 4 points by default, so
 //! `.p(1.5)` is `p-1.5` is 6 points; the build turns units into points. Methods suffixed `_px` take points
 //! directly, `_frac(n, d)` is the fraction `n/d`, `_full` is 100%, and `_auto`

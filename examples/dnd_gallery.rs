@@ -137,7 +137,7 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
         .border(1.0)
         .border_color(t.input)
         .bg(t.muted)
-        .text(t.foreground);
+        .text_color(t.foreground);
     // With a chip, the lifted face stays in its slot and is dimmed there. The
     // live image is the face itself, so it keeps its look at rest.
     let face = match state.image {
@@ -163,7 +163,8 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
                                 }),
                             }
                             b.text(
-                                tw().role(common::sized(12.0)).text(t.muted_foreground),
+                                tw().role(common::sized(12.0))
+                                    .text_color(t.muted_foreground),
                                 format!("{:+.2}", channel(key, now, 1.0)),
                             );
                         });
@@ -195,7 +196,7 @@ fn grip(b: &mut B<'_, '_, State>, label: &str) {
             .w_px(24.0)
             .h_px(24.0)
             .rounded_sm()
-            .text(t.muted_foreground)
+            .text_color(t.muted_foreground)
             .hover(|p| p.bg(t.border)),
         |b| {
             b.icon_with_key("glyph", tw().w_px(16.0).h_px(16.0), icon);
@@ -360,13 +361,13 @@ pub fn toolbar(b: &mut B<'_, '_, State>, state: &State) {
             .size_full()
             .border_b(1.0)
             .border_color(t.border)
-            .text(t.foreground),
+            .text_color(t.foreground),
         |b| {
-            b.text(tw().text(t.muted_foreground), "Columns");
+            b.text(tw().text_color(t.muted_foreground), "Columns");
             b.segmented("columns", state.cols, [(1, "1"), (2, "2"), (3, "3")])
                 .tooltip_with(|s| shortcut(s, "Columns", &["1", "2", "3"]))
                 .on_change(|state: &mut State, cols| state.cols = cols);
-            b.text(tw().text(t.muted_foreground), "Drag image");
+            b.text(tw().text_color(t.muted_foreground), "Drag image");
             b.segmented(
                 "image",
                 state.image,
@@ -381,7 +382,7 @@ pub fn toolbar(b: &mut B<'_, '_, State>, state: &State) {
             )
             .tooltip_with(|s| shortcut(s, "Drag a panel from anywhere, or by its grip", &["H"]))
             .on_change(|state: &mut State, lift| state.lift = lift);
-            b.text(tw().text(t.muted_foreground), state.status.clone());
+            b.text(tw().text_color(t.muted_foreground), state.status.clone());
         },
     );
 }

@@ -23,16 +23,16 @@ use crate::theme::Tokens;
 /// document's look is derived. The defaults are shadcn's.
 ///
 /// ```
-/// use eggshell_ui::owned::markdown::{Measure, Typeset};
+/// use eggshell_ui::owned::markdown::{LineLength, Typeset};
 ///
 /// let reading = Typeset {
 ///     size: 18.0,
 ///     leading: 1.9,
 ///     flow: 2.0,
-///     measure: Measure::Ch70,
+///     line_length: LineLength::Ch70,
 ///     ..Typeset::default()
 /// };
-/// assert_eq!(reading.measure_width(), 33.0 * 18.0);
+/// assert_eq!(reading.line_width(), 33.0 * 18.0);
 /// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct Typeset {
@@ -49,7 +49,7 @@ pub struct Typeset {
     /// TODO(prose): the space between blocks, in `em` of the body size.
     pub flow: f32,
     /// TODO(prose): the line length.
-    pub measure: Measure,
+    pub line_length: LineLength,
     /// TODO(prose): larger text on a narrow screen; `None` keeps `size`
     /// at every width.
     pub narrow: Option<Narrow>,
@@ -86,7 +86,7 @@ impl Default for Typeset {
             size: 15.0,
             leading: 1.75,
             flow: 1.25,
-            measure: Measure::Ch80,
+            line_length: LineLength::Ch80,
             narrow: Some(Narrow::SHADCN),
         }
     }
@@ -95,7 +95,7 @@ impl Default for Typeset {
 /// TODO(prose): shadcn's line lengths. Each is a width in `em` of the body
 /// size, as shadcn's builder sets it, not a count of characters measured.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Measure {
+pub enum LineLength {
     /// TODO(prose)
     Ch60,
     /// TODO(prose)
@@ -107,7 +107,7 @@ pub enum Measure {
     Ch90,
 }
 
-impl Measure {
+impl LineLength {
     /// The width, in `em` of the body size.
     pub fn ems(self) -> f32 {
         match self {
@@ -237,8 +237,8 @@ const HEADINGS: [Heading; 6] = [
 impl Typeset {
     /// TODO(prose): the width of the line, in points, for the layout around
     /// the document to cap it at: typeset leaves the width to the layout.
-    pub fn measure_width(&self) -> f32 {
-        self.measure.ems() * self.size
+    pub fn line_width(&self) -> f32 {
+        self.line_length.ems() * self.size
     }
 
     /// TODO(prose): the Markdown widget's look in `style`: its parts' rules
@@ -297,7 +297,7 @@ impl Typeset {
         sheet.replace_when(Part::Root, on, |t| t.flex().flex_col());
         let text = body.clone();
         sheet.replace_when(Part::Paragraph, on, move |t| {
-            t.role(text.clone()).text(k::foreground)
+            t.role(text.clone()).text_color(k::foreground)
         });
         self.write_headings(sheet, viewport);
         // `blockquote { border-inline-start: 2px; padding-inline-start: 1em }`
@@ -308,7 +308,7 @@ impl Typeset {
                 .border_l(2.0)
                 .border_color(k::border)
                 .pl(padding)
-                .text(k::foreground)
+                .text_color(k::foreground)
         });
         // `pre { padding: 0.75em 1em }`, in `em` of the code.
         let (x, y) = (em(CODE), 0.75 * em(CODE));
@@ -328,7 +328,7 @@ impl Typeset {
         let indent = em(1.5);
         sheet.replace_when(Part::ListMarker, on, move |t| {
             t.role(body.clone())
-                .text(k::muted_foreground)
+                .text_color(k::muted_foreground)
                 .w(indent)
                 .shrink_0()
                 .text_right()
@@ -342,7 +342,9 @@ impl Typeset {
                 .border_color(k::border)
                 .rounded_px(k::part_radius.lg())
         });
-        sheet.replace_when(Part::UnsupportedLabel, on, |t| t.text(k::muted_foreground));
+        sheet.replace_when(Part::UnsupportedLabel, on, |t| {
+            t.text_color(k::muted_foreground)
+        });
         // shadcn's code block: `[data-slot=code-block]>&:absolute top-3 end-3`,
         // `*:[button]:bg-background ring-1 ring-foreground/10`, `opacity-0
         // group-hover/code-block:opacity-100`.
@@ -377,7 +379,7 @@ impl Typeset {
                 .items_center()
                 .px_px(base)
                 .role(text.clone())
-                .text(k::foreground)
+                .text_color(k::foreground)
                 .tabular_nums()
         };
         sheet.replace_when(table::Part::Cell, ours, |t| cell(t).py_px(0.75 * base));
@@ -405,9 +407,9 @@ impl Typeset {
             sheet.rule_when(Part::Heading, on.attr("level", level.attr()), move |t| {
                 let t = t.role(text.clone()).tracking(tracking);
                 match minor {
-                    Minor::No => t.text(k::foreground),
-                    Minor::Muted => t.text(k::muted_foreground),
-                    Minor::Small => t.text(k::muted_foreground).uppercase(),
+                    Minor::No => t.text_color(k::foreground),
+                    Minor::Muted => t.text_color(k::muted_foreground),
+                    Minor::Small => t.text_color(k::muted_foreground).uppercase(),
                 }
             });
         }

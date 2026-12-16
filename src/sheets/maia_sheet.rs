@@ -18,7 +18,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 1087, "bg-popover")
         .bg(k.popover)
     from(MAIA, 1087, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 1087, "z-50")
         .z(50)
     from(MAIA, 1087, "flex")
@@ -120,7 +120,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(MAIA, 1103, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(MAIA, 1103, "text-base")
         .text_base()
     from(MAIA, 1103, "font-medium")
@@ -129,7 +129,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(MAIA, 1107, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 1107, "text-sm")
         .text_sm()
 };

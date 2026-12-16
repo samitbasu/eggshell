@@ -14,7 +14,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 902, "bg-popover")
         .bg(k.popover)
     from(LYRA, 902, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 902, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 902, "flex")

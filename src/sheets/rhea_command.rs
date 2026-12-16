@@ -122,7 +122,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 610, "bg-popover")
         .bg(k.popover)
     from(RHEA, 610, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(RHEA, 610, "rounded-3xl")
         .rounded_px(k.radius.xl3())
     from(RHEA, 610, "p-1")
@@ -189,9 +189,9 @@ static LIST_1: Table = rule_table! {
 
 static LIST_2: Table = rule_table! {
     from(RHEA, 642, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(RHEA, 642, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(RHEA, 642, "overflow-hidden")
         .overflow_hidden()
     from(RHEA, 642, "p-1")
@@ -217,9 +217,9 @@ static EMPTY_1: Table = rule_table! {
 
 static GROUP_1: Table = rule_table! {
     from(RHEA, 642, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(RHEA, 642, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(RHEA, 642, "overflow-hidden")
         .overflow_hidden()
     from(RHEA, 642, "p-1")
@@ -247,7 +247,7 @@ static ITEM_1: Table = rule_table! {
     from(RHEA, 650, "data-selected:bg-muted")
         .highlighted(|p| p.bg(k.muted))
     from(RHEA, 650, "data-selected:text-foreground")
-        .highlighted(|p| p.text(k.foreground))
+        .highlighted(|p| p.text_color(k.foreground))
     from(RHEA, 650, "relative")
         .relative()
     from(RHEA, 650, "flex")
@@ -298,7 +298,7 @@ static ITEM_INDICATOR_2: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(RHEA, 658, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(RHEA, 658, "ml-auto")
         .ml_auto()
     from(RHEA, 658, "text-xs")

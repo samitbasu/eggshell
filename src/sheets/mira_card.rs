@@ -18,7 +18,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 245, "bg-card")
         .bg(k.card)
     from(MIRA, 245, "text-card-foreground")
-        .text(k.card_foreground)
+        .text_color(k.card_foreground)
     from(MIRA, 245, "gap-4")
         .gap(4.0)
     from(MIRA, 245, "overflow-hidden")

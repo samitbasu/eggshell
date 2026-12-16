@@ -54,7 +54,7 @@ static ROW_2: Table = rule_table! {
 
 static HEAD_1: Table = rule_table! {
     from(NOVA, 1296, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(NOVA, 1296, "h-10")
         .h(10.0)
     from(NOVA, 1296, "px-2")
