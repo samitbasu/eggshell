@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::toggle;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -24,14 +24,14 @@ static ROOT_1: Table = rule_table! {
         .hover(|p| p.text(k.foreground))
     from(LYRA, 1314, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(LYRA, 1314, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 1314, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(LYRA, 1314, "gap-1")
         .gap(1.0)
     from(LYRA, 1314, "rounded-none")
         .rounded_px(0.0)
     from(LYRA, 1314, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 1314, "font-medium")
         .font_medium()
     from(LYRA, 1314, "transition-all")
@@ -49,6 +49,8 @@ static ROOT_1: Table = rule_table! {
     // registry/bases/radix/ui/toggle.tsx:9  outline-none: nothing to do
     from(TOGGLE, 9, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
+    from(TOGGLE, 9, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
     from(TOGGLE, 9, "[&_svg]:pointer-events-none")
         .descendants(Match::icon(), |t| t.pointer_events_none())
     from(TOGGLE, 9, "[&_svg]:shrink-0")
@@ -129,25 +131,25 @@ static ROOT_8: Table = rule_table! {
 /// TODO(prose): shadcn's `toggle` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use toggle::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_8);
 }
 
 /// TODO(prose): shadcn's `toggle` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use toggle::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_8);
 }

@@ -4,7 +4,7 @@
 use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
@@ -12,8 +12,8 @@ const CARD: &str = "registry/bases/radix/ui/card.tsx";
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static ROOT_1: Table = rule_table! {
-    from(MAIA, 245, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MAIA, 245, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(MAIA, 245, "bg-card")
         .bg(k.card)
     from(MAIA, 245, "text-card-foreground")
@@ -27,7 +27,9 @@ static ROOT_1: Table = rule_table! {
     from(MAIA, 245, "py-6")
         .py(6.0)
     from(MAIA, 245, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
+    from(MAIA, 245, "ring-1")
+        .ring(1.0)
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")
@@ -44,8 +46,8 @@ static ROOT_2: Table = rule_table! {
 /// TODO(prose): shadcn's `card` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-maia.css:245  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-maia.css:245  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-maia.css:245  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
@@ -54,8 +56,8 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-maia.css:245  *:[img:first-child]:rounded-t-xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-maia.css:245  *:[img:last-child]:rounded-b-xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-maia.css:245  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)

@@ -179,7 +179,7 @@ fn swatch(s: &mut Builder<'_, '_, State>, choice: Choice, current: Choice) {
                 .border(if chosen { 2.0 } else { 1.0 })
                 .border_color(border)
                 .sense_click()
-                .focus(|p| p.ring(2.0, t.ring)),
+                .focus(|p| p.ring(2.0).ring_color(t.ring)),
             |s| {
                 if choice == Choice::NoColour {
                     s.paint(tw().size_full(), no_colour(t.destructive));

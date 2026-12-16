@@ -4,7 +4,7 @@
 use egui::Color32;
 use crate::owned::checkbox;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -23,8 +23,8 @@ static ROOT_1: Table = rule_table! {
         .bg(Color32::TRANSPARENT)
     from(SERA, 275, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(SERA, 275, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 275, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(SERA, 275, "flex")
         .flex()
     from(SERA, 275, "size-4.5")
@@ -37,6 +37,8 @@ static ROOT_1: Table = rule_table! {
         .rounded_px(0.0)
     from(SERA, 275, "border")
         .border(1.0)
+    from(SERA, 275, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(CHECKBOX, 17, "relative")
         .relative()
     from(CHECKBOX, 17, "shrink-0")
@@ -72,17 +74,23 @@ static ROOT_3: Table = rule_table! {
 static ROOT_4_LIGHT: Table = rule_table! {
     from(SERA, 275, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(SERA, 275, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
-        .ring(2.0, k.destructive.gamma_multiply(0.2))
+    from(SERA, 275, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(SERA, 275, "aria-invalid:ring-2")
+        .ring(2.0)
 };
 
 static ROOT_4_DARK: Table = rule_table! {
     from(SERA, 275, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(SERA, 275, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
-        .ring(2.0, k.destructive.gamma_multiply(0.4))
+    from(SERA, 275, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(SERA, 275, "aria-invalid:ring-2")
+        .ring(2.0)
     from(SERA, 275, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
+    from(SERA, 275, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
 };
 
 static ROOT_5: Table = rule_table! {
@@ -94,7 +102,7 @@ static ROOT_5: Table = rule_table! {
 
 static ROOT_6: Table = rule_table! {
     from(SERA, 275, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(0.0))
 };
 
 static ROOT_7: Table = rule_table! {
@@ -117,15 +125,15 @@ static INDICATOR_1: Table = rule_table! {
 /// TODO(prose): shadcn's `checkbox` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use checkbox::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Checked), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_4_LIGHT);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().attr("card", "true"), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ROOT_8);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Checked), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, when().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_4_LIGHT);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().attr("card", "true"), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ROOT_8);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
     // unmapped: registry/bases/radix/ui/checkbox.tsx:17  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/checkbox.tsx:17  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/checkbox.tsx:17  after:absolute (variant `after:`)
@@ -140,15 +148,15 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `checkbox` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use checkbox::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Checked), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_4_DARK);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().attr("card", "true"), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ROOT_8);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Checked), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, when().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_4_DARK);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().attr("card", "true"), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ROOT_8);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
     // unmapped: registry/bases/radix/ui/checkbox.tsx:17  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/checkbox.tsx:17  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/checkbox.tsx:17  after:absolute (variant `after:`)

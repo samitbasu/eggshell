@@ -6,7 +6,7 @@ use egui::Shadow;
 use crate::contract::{Size};
 use crate::owned::input;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -27,8 +27,8 @@ static INPUT_1_LIGHT: Table = rule_table! {
         .border_color(k.input)
     from(VEGA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(VEGA, 678, "focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 678, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 678, "h-9")
         .h(9.0)
     from(VEGA, 678, "rounded-md")
@@ -42,11 +42,13 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(VEGA, 678, "py-1")
         .py(1.0)
     from(VEGA, 678, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(VEGA, 678, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 678, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(VEGA, 678, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -61,7 +63,9 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(VEGA, 1442, "shadow-none")
         .shadow(Shadow::NONE)
     from(VEGA, 1442, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
+    from(VEGA, 1442, "focus-visible:ring-0")
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 121, "flex-1")
         .flex_1()
 };
@@ -73,8 +77,8 @@ static INPUT_1_DARK: Table = rule_table! {
         .border_color(k.input)
     from(VEGA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(VEGA, 678, "focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 678, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 678, "h-9")
         .h(9.0)
     from(VEGA, 678, "rounded-md")
@@ -88,11 +92,13 @@ static INPUT_1_DARK: Table = rule_table! {
     from(VEGA, 678, "py-1")
         .py(1.0)
     from(VEGA, 678, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(VEGA, 678, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 678, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(VEGA, 678, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -107,7 +113,9 @@ static INPUT_1_DARK: Table = rule_table! {
     from(VEGA, 1442, "shadow-none")
         .shadow(Shadow::NONE)
     from(VEGA, 1442, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
+    from(VEGA, 1442, "focus-visible:ring-0")
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 121, "flex-1")
         .flex_1()
     from(VEGA, 678, "dark:bg-input/30")
@@ -117,17 +125,27 @@ static INPUT_1_DARK: Table = rule_table! {
 };
 
 static INPUT_2_LIGHT: Table = rule_table! {
-    from(VEGA, 678, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0")
-        .ring(0.0, k.destructive.gamma_multiply(0.2))
+    from(VEGA, 678, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(VEGA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(VEGA, 678, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(VEGA, 1442, "aria-invalid:ring-0")
+        .ring(0.0)
 };
 
 static INPUT_2_DARK: Table = rule_table! {
-    from(VEGA, 678, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0 dark:aria-invalid:ring-destructive/40")
-        .ring(0.0, k.destructive.gamma_multiply(0.4))
+    from(VEGA, 678, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(VEGA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(VEGA, 678, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(VEGA, 1442, "aria-invalid:ring-0")
+        .ring(0.0)
+    from(VEGA, 678, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(VEGA, 678, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
@@ -156,8 +174,8 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
         .border_color(k.input)
     from(VEGA, 1338, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(VEGA, 1338, "focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 1338, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 1338, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 1338, "border")
@@ -169,11 +187,13 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
     from(VEGA, 1338, "py-2")
         .py(2.0)
     from(VEGA, 1338, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(VEGA, 1338, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 1338, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(VEGA, 1338, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(TEXTAREA, 9, "flex")
         .flex()
     from(TEXTAREA, 9, "min-h-16")
@@ -192,7 +212,9 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
     from(VEGA, 1446, "shadow-none")
         .shadow(Shadow::NONE)
     from(VEGA, 1446, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
+    from(VEGA, 1446, "focus-visible:ring-0")
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 134, "flex-1")
         .flex_1()
 };
@@ -204,8 +226,8 @@ static TEXTAREA_1_DARK: Table = rule_table! {
         .border_color(k.input)
     from(VEGA, 1338, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(VEGA, 1338, "focus-visible:ring-ring/50 focus-visible:ring-3 focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
+    from(VEGA, 1338, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(VEGA, 1338, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 1338, "border")
@@ -217,11 +239,13 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(VEGA, 1338, "py-2")
         .py(2.0)
     from(VEGA, 1338, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(VEGA, 1338, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 1338, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(VEGA, 1338, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(TEXTAREA, 9, "flex")
         .flex()
     from(TEXTAREA, 9, "min-h-16")
@@ -240,7 +264,9 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(VEGA, 1446, "shadow-none")
         .shadow(Shadow::NONE)
     from(VEGA, 1446, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
+    from(VEGA, 1446, "focus-visible:ring-0")
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 134, "flex-1")
         .flex_1()
     from(VEGA, 1338, "dark:bg-input/30")
@@ -250,17 +276,27 @@ static TEXTAREA_1_DARK: Table = rule_table! {
 };
 
 static TEXTAREA_2_LIGHT: Table = rule_table! {
-    from(VEGA, 1338, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0")
-        .ring(0.0, k.destructive.gamma_multiply(0.2))
+    from(VEGA, 1338, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(VEGA, 1338, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(VEGA, 1338, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(VEGA, 1446, "aria-invalid:ring-0")
+        .ring(0.0)
 };
 
 static TEXTAREA_2_DARK: Table = rule_table! {
-    from(VEGA, 1338, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 aria-invalid:ring-0 dark:aria-invalid:ring-destructive/40")
-        .ring(0.0, k.destructive.gamma_multiply(0.4))
+    from(VEGA, 1338, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(VEGA, 1338, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(VEGA, 1338, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(VEGA, 1446, "aria-invalid:ring-0")
+        .ring(0.0)
+    from(VEGA, 1338, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(VEGA, 1338, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
@@ -280,7 +316,7 @@ static ADDON_1: Table = rule_table! {
     from(VEGA, 1402, "py-1.5")
         .py(1.5)
     from(VEGA, 1402, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 1402, "font-medium")
         .font_medium()
     from(VEGA, 1402, "[&>svg:not([class*='size-'])]:size-4")
@@ -336,7 +372,7 @@ static BUTTON_1: Table = rule_table! {
     from(VEGA, 1422, "gap-2")
         .gap(2.0)
     from(VEGA, 1422, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT_GROUP, 67, "flex")
         .flex()
     from(INPUT_GROUP, 67, "items-center")
@@ -383,12 +419,12 @@ static ROOT_1_LIGHT: Table = rule_table! {
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_color(k.ring))
-    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-3")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-3")
-        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-    from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-3")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+    from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
     from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(VEGA, 1398, "h-9")
@@ -399,6 +435,12 @@ static ROOT_1_LIGHT: Table = rule_table! {
         .border(1.0)
     from(VEGA, 1398, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-3")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0))
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-3")
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring(3.0))
+    from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-3")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0))
     from(VEGA, 1398, "has-[>[data-align=block-end]]:h-auto")
         .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
     from(VEGA, 1398, "has-[>[data-align=block-end]]:flex-col")
@@ -429,12 +471,12 @@ static ROOT_1_DARK: Table = rule_table! {
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_color(k.ring))
-    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-3")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-3")
-        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-    from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-3 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+    from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
     from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(VEGA, 1398, "h-9")
@@ -445,6 +487,12 @@ static ROOT_1_DARK: Table = rule_table! {
         .border(1.0)
     from(VEGA, 1398, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-3")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0))
+    from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-3")
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring(3.0))
+    from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-3")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0))
     from(VEGA, 1398, "has-[>[data-align=block-end]]:h-auto")
         .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
     from(VEGA, 1398, "has-[>[data-align=block-end]]:flex-col")
@@ -466,6 +514,8 @@ static ROOT_1_DARK: Table = rule_table! {
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(VEGA, 1398, "dark:bg-input/30")
         .bg(k.input.gamma_multiply(0.3))
+    from(VEGA, 1398, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
 };
 
 static TEXT_1: Table = rule_table! {
@@ -474,7 +524,7 @@ static TEXT_1: Table = rule_table! {
     from(VEGA, 1438, "gap-2")
         .gap(2.0)
     from(VEGA, 1438, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 1438, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(INPUT_GROUP, 106, "flex")
@@ -488,26 +538,26 @@ static TEXT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `input-group` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::GroupPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
-    s.set_static(Input, When::always().aria(Aria::Invalid), Replace::Keep, &INPUT_2_LIGHT);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_3);
-    s.set_static(Input, When::always().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
-    s.set_static(Input, When::always().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
-    s.set_static(Textarea, When::always(), Replace::Below, &TEXTAREA_1_LIGHT);
-    s.set_static(Textarea, When::always().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_LIGHT);
-    s.set_static(Textarea, When::always().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3);
-    s.set_static(Addon, When::always(), Replace::Below, &ADDON_1);
-    s.set_static(Addon, When::always().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
-    s.set_static(Addon, When::always().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
-    s.set_static(Addon, When::always().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
-    s.set_static(Addon, When::always().attr("align", "block-start"), Replace::Keep, &ADDON_5);
-    s.set_static(Addon, When::always().attr("align", "block-end"), Replace::Keep, &ADDON_6);
-    s.set_static(Button, When::always(), Replace::Below, &BUTTON_1);
-    s.set_static(Button, When::always().size(Size("xs")), Replace::Keep, &BUTTON_2);
-    s.set_static(Button, When::always().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
-    s.set_static(Button, When::always().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_LIGHT);
-    s.set_static(Text, When::always(), Replace::Below, &TEXT_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Input, when().aria(Aria::Invalid), Replace::Keep, &INPUT_2_LIGHT);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_3);
+    s.set_static(Input, when().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
+    s.set_static(Input, when().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
+    s.set_static(Textarea, when(), Replace::Below, &TEXTAREA_1_LIGHT);
+    s.set_static(Textarea, when().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_LIGHT);
+    s.set_static(Textarea, when().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3);
+    s.set_static(Addon, when(), Replace::Below, &ADDON_1);
+    s.set_static(Addon, when().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
+    s.set_static(Addon, when().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
+    s.set_static(Addon, when().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
+    s.set_static(Addon, when().attr("align", "block-start"), Replace::Keep, &ADDON_5);
+    s.set_static(Addon, when().attr("align", "block-end"), Replace::Keep, &ADDON_6);
+    s.set_static(Button, when(), Replace::Below, &BUTTON_1);
+    s.set_static(Button, when().size(Size("xs")), Replace::Keep, &BUTTON_2);
+    s.set_static(Button, when().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
+    s.set_static(Button, when().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
+    s.set_static(Text, when(), Replace::Below, &TEXT_1);
     // unmapped: registry/bases/radix/ui/input-group.tsx:134  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:26  cursor-text (no `Tw` method for `cursor-text`)
@@ -550,26 +600,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input-group` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::GroupPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
-    s.set_static(Input, When::always().aria(Aria::Invalid), Replace::Keep, &INPUT_2_DARK);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_3);
-    s.set_static(Input, When::always().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
-    s.set_static(Input, When::always().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
-    s.set_static(Textarea, When::always(), Replace::Below, &TEXTAREA_1_DARK);
-    s.set_static(Textarea, When::always().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_DARK);
-    s.set_static(Textarea, When::always().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3);
-    s.set_static(Addon, When::always(), Replace::Below, &ADDON_1);
-    s.set_static(Addon, When::always().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
-    s.set_static(Addon, When::always().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
-    s.set_static(Addon, When::always().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
-    s.set_static(Addon, When::always().attr("align", "block-start"), Replace::Keep, &ADDON_5);
-    s.set_static(Addon, When::always().attr("align", "block-end"), Replace::Keep, &ADDON_6);
-    s.set_static(Button, When::always(), Replace::Below, &BUTTON_1);
-    s.set_static(Button, When::always().size(Size("xs")), Replace::Keep, &BUTTON_2);
-    s.set_static(Button, When::always().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
-    s.set_static(Button, When::always().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_DARK);
-    s.set_static(Text, When::always(), Replace::Below, &TEXT_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Input, when().aria(Aria::Invalid), Replace::Keep, &INPUT_2_DARK);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_3);
+    s.set_static(Input, when().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
+    s.set_static(Input, when().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
+    s.set_static(Textarea, when(), Replace::Below, &TEXTAREA_1_DARK);
+    s.set_static(Textarea, when().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_DARK);
+    s.set_static(Textarea, when().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3);
+    s.set_static(Addon, when(), Replace::Below, &ADDON_1);
+    s.set_static(Addon, when().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
+    s.set_static(Addon, when().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
+    s.set_static(Addon, when().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
+    s.set_static(Addon, when().attr("align", "block-start"), Replace::Keep, &ADDON_5);
+    s.set_static(Addon, when().attr("align", "block-end"), Replace::Keep, &ADDON_6);
+    s.set_static(Button, when(), Replace::Below, &BUTTON_1);
+    s.set_static(Button, when().size(Size("xs")), Replace::Keep, &BUTTON_2);
+    s.set_static(Button, when().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
+    s.set_static(Button, when().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);
+    s.set_static(Text, when(), Replace::Below, &TEXT_1);
     // unmapped: registry/bases/radix/ui/input-group.tsx:134  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:26  cursor-text (no `Tw` method for `cursor-text`)

@@ -123,7 +123,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                             .text(Color32::BLACK)
                             .sense_click();
                         let tile = if selected {
-                            tile.ring(2.0, t.ring)
+                            tile.ring(2.0).ring_color(t.ring)
                         } else {
                             tile
                         };

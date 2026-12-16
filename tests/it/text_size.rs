@@ -1,4 +1,4 @@
-//! `Tw::text_size` and `Tw::font_size` through the real path: the text is
+//! `Tw::text_px` and `Tw::leading_px` through the real path: the text is
 //! painted at its size, and its node is one line of its line height tall.
 
 use std::sync::Arc;
@@ -18,13 +18,13 @@ use eggshell_examples::common;
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div(tw().flex().flex_col().items_start().p(4.0), |b| {
         b.div_with_key("small", tw(), |b| {
-            b.text(tw().text_size(12.0, 16.0), "small")
+            b.text(tw().text_px(12.0).leading_px(16.0), "small")
         });
         b.div_with_key("large", tw(), |b| {
-            b.text(tw().text_size(20.0, 28.0), "large")
+            b.text(tw().text_px(20.0).leading_px(28.0), "large")
         });
-        b.div_with_key("tiny", tw().text_size(14.0, 20.0), |b| {
-            b.text(tw().font_size(10.0), "tiny")
+        b.div_with_key("tiny", tw().text_px(14.0).leading_px(20.0), |b| {
+            b.text(tw().text_px(10.0), "tiny")
         });
     });
 }
@@ -71,7 +71,7 @@ fn text_is_painted_at_its_size_in_a_line_of_its_height() {
 }
 
 #[test]
-fn font_size_sets_the_size_and_keeps_the_inherited_line_height() {
+fn text_px_sets_the_size_and_keeps_the_inherited_line_height() {
     let d = driver();
     assert_eq!(painted_size(&d, "tiny"), 10.0);
     let rect = d.rect(Target::suffix("\"tiny\""));

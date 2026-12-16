@@ -29,7 +29,7 @@ use crate::owned::menu::{self, MenuLink};
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped;
 use crate::rule::k;
-use crate::sheet::{Sheet, When};
+use crate::sheet::{Sheet, when};
 use crate::theme::ShadcnStyle;
 use crate::{Builder, Key, NodeUi as _, tw};
 
@@ -115,7 +115,7 @@ impl From<menu::Part> for Part {
 /// destructive one; naming it says so.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     sheet.rule(Part::Trigger, |t| {
-        let t = t.focus(|p| p.ring(k::focus.width, k::focus.color));
+        let t = t.focus(|p| p.ring(k::focus.width).ring_color(k::focus.color));
         match style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => t,
@@ -138,7 +138,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     sheet.rule(Part::Shortcut, |t| {
         crate::owned::menu::shortcut_text(t, style)
     });
-    sheet.rule_when(Part::Item, When::always().variant(Variant::DEFAULT), |t| t);
+    sheet.rule_when(Part::Item, when().variant(Variant::DEFAULT), |t| t);
 }
 
 /// Where a bar's menu opens: shadcn's `MenubarContent` defaults,

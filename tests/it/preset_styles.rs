@@ -187,7 +187,7 @@ fn nova_values_are_style_nova_css() {
         let page = eggshell_ui::TextStyle::new(look.tokens.text_role(), egui::Color32::BLACK);
         let small = button(&look, Variant::DEFAULT, eggshell_ui::theme::size::SM)
             .text_classes()
-            .over(&page)
+            .over(&page, &look.tokens.text)
             .spec;
         assert_eq!(
             (small.size, small.line_height),
@@ -746,7 +746,11 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
         };
         for (part, classes, want) in [("input", input, field), ("button", button, want)] {
             assert_eq!(
-                classes.text_classes().over(&page).spec.size,
+                classes
+                    .text_classes()
+                    .over(&page, &look.tokens.text)
+                    .spec
+                    .size,
                 want,
                 "{shadcn:?} {part}: control_text {:?}",
                 preset.tokens.control_text

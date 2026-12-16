@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::contract::{Size};
 use crate::owned::select;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -30,8 +30,8 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
         .bg(k.input.gamma_multiply(0.2))
     from(MIRA, 1004, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(MIRA, 1004, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(MIRA, 1004, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(MIRA, 1004, "gap-1.5")
         .gap(1.5)
     from(MIRA, 1004, "rounded-md")
@@ -43,9 +43,11 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(MIRA, 1004, "py-1.5")
         .py(1.5)
     from(MIRA, 1004, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 1004, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 1004, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(MIRA, 1004, "*:data-[slot=select-value]:flex")
         .children(Match::any().with_slot("select-value"), |t| t.flex())
     from(MIRA, 1004, "*:data-[slot=select-value]:gap-1.5")
@@ -84,8 +86,8 @@ static TRIGGER_1_DARK: Table = rule_table! {
         .bg(k.input.gamma_multiply(0.2))
     from(MIRA, 1004, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(MIRA, 1004, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(MIRA, 1004, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(MIRA, 1004, "gap-1.5")
         .gap(1.5)
     from(MIRA, 1004, "rounded-md")
@@ -97,9 +99,11 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(MIRA, 1004, "py-1.5")
         .py(1.5)
     from(MIRA, 1004, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 1004, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MIRA, 1004, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(MIRA, 1004, "*:data-[slot=select-value]:flex")
         .children(Match::any().with_slot("select-value"), |t| t.flex())
     from(MIRA, 1004, "*:data-[slot=select-value]:gap-1.5")
@@ -139,17 +143,23 @@ static TRIGGER_2: Table = rule_table! {
 };
 
 static TRIGGER_3_LIGHT: Table = rule_table! {
-    from(MIRA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
-        .ring(2.0, k.destructive.gamma_multiply(0.2))
+    from(MIRA, 1004, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(MIRA, 1004, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(MIRA, 1004, "aria-invalid:ring-2")
+        .ring(2.0)
 };
 
 static TRIGGER_3_DARK: Table = rule_table! {
-    from(MIRA, 1004, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
-        .ring(2.0, k.destructive.gamma_multiply(0.4))
+    from(MIRA, 1004, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(MIRA, 1004, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(MIRA, 1004, "aria-invalid:ring-2")
+        .ring(2.0)
+    from(MIRA, 1004, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(MIRA, 1004, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
@@ -183,14 +193,16 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(MIRA, 1020, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(MIRA, 1020, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MIRA, 1020, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(MIRA, 1020, "min-w-32")
         .min_w(32.0)
     from(MIRA, 1020, "rounded-lg")
         .rounded_px(k.radius.lg())
     from(MIRA, 1020, "shadow-md")
         .shadow(k.shadow_md)
+    from(MIRA, 1020, "ring-1")
+        .ring(1.0)
     from(SELECT, 80, "relative")
         .relative()
     from(SELECT, 80, "z-50")
@@ -215,7 +227,7 @@ static ITEM_1: Table = rule_table! {
     from(MIRA, 1032, "py-1")
         .py(1.0)
     from(MIRA, 1032, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 1032, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(SELECT, 127, "relative")
@@ -299,21 +311,21 @@ static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
 /// TODO(prose): shadcn's `select` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_LIGHT);
-    s.set_static(Trigger, When::always().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_LIGHT);
-    s.set_static(Trigger, When::always().size(Size("default")), Replace::Keep, &TRIGGER_4);
-    s.set_static(Trigger, When::always().size(Size("sm")), Replace::Keep, &TRIGGER_5);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
-    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_LIGHT);
+    s.set_static(Trigger, when().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_LIGHT);
+    s.set_static(Trigger, when().size(Size("default")), Replace::Keep, &TRIGGER_4);
+    s.set_static(Trigger, when().size(Size("sm")), Replace::Keep, &TRIGGER_5);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, when(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, when(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -339,21 +351,21 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `select` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_DARK);
-    s.set_static(Trigger, When::always().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_DARK);
-    s.set_static(Trigger, When::always().size(Size("default")), Replace::Keep, &TRIGGER_4);
-    s.set_static(Trigger, When::always().size(Size("sm")), Replace::Keep, &TRIGGER_5);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
-    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_DARK);
+    s.set_static(Trigger, when().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_DARK);
+    s.set_static(Trigger, when().size(Size("default")), Replace::Keep, &TRIGGER_4);
+    s.set_static(Trigger, when().size(Size("sm")), Replace::Keep, &TRIGGER_5);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, when(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, when(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)

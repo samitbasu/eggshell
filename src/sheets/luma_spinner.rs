@@ -3,7 +3,7 @@
 
 use crate::owned::spinner;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const SPINNER: &str = "registry/bases/radix/ui/spinner.tsx";
@@ -16,13 +16,13 @@ static ROOT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `spinner` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use spinner::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/spinner.tsx:16  animate-spin (no `Tw` method for `animate-spin`)
 }
 
 /// TODO(prose): shadcn's `spinner` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use spinner::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/spinner.tsx:16  animate-spin (no `Tw` method for `animate-spin`)
 }

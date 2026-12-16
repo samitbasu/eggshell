@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
@@ -15,8 +15,8 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(VEGA, 468, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(VEGA, 468, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(VEGA, 468, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(VEGA, 468, "grid")
         .grid()
     from(VEGA, 468, "gap-6")
@@ -26,7 +26,9 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 468, "p-6")
         .p(6.0)
     from(VEGA, 468, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
+    from(VEGA, 468, "ring-1")
+        .ring(1.0)
     from(VEGA, 468, "sm:max-w-md")
         .max_w_px(448.0)
     from(DIALOG, 61, "z-50")
@@ -80,18 +82,18 @@ static DESCRIPTION_1: Table = rule_table! {
     from(VEGA, 488, "text-muted-foreground")
         .text(k.muted_foreground)
     from(VEGA, 488, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -113,12 +115,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

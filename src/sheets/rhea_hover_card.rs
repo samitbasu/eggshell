@@ -3,7 +3,7 @@
 
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
@@ -11,8 +11,8 @@ const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
-    from(RHEA, 1438, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 1438, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 1438, "bg-popover")
         .bg(k.popover)
     from(RHEA, 1438, "text-popover-foreground")
@@ -24,17 +24,19 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 1438, "p-4")
         .p(4.0)
     from(RHEA, 1438, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1438, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 1438, "ring-1")
+        .ring(1.0)
     from(HOVER_CARD, 34, "z-50")
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
 };
 
 static CONTENT_1_DARK: Table = rule_table! {
-    from(RHEA, 1438, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 1438, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 1438, "bg-popover")
         .bg(k.popover)
     from(RHEA, 1438, "text-popover-foreground")
@@ -46,18 +48,22 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 1438, "p-4")
         .p(4.0)
     from(RHEA, 1438, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1438, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 1438, "ring-1")
+        .ring(1.0)
     from(HOVER_CARD, 34, "z-50")
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
+    from(RHEA, 1438, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 /// TODO(prose): shadcn's `hover-card` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-rhea.css:1438  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-rhea.css:1438  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -75,7 +81,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-rhea.css:1438  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-rhea.css:1438  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

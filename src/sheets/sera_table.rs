@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::owned::table;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Tracking};
 
 #[cfg(debug_assertions)]
@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-sera.css:1263  caption-bottom: nothing to do
     from(SERA, 1263, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static FOOTER_1: Table = rule_table! {
@@ -64,7 +64,7 @@ static HEAD_1: Table = rule_table! {
     from(SERA, 1287, "align-middle")
         .flex().items_center()
     from(SERA, 1287, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1287, "font-medium")
         .font_medium()
     from(SERA, 1287, "uppercase")
@@ -102,13 +102,13 @@ static FOOTER_CELL_1: Table = rule_table! {
 /// TODO(prose): shadcn's `table` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
-    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
-    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
-    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
-    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, when(), Replace::Below, &ROW_1);
+    s.set_static(Row, when().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, when(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, when(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, when(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-sera.css:1267  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-sera.css:1271  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-sera.css:1275  [&>tr]:last:border-b-0 (variant `[&>tr]:`)
@@ -117,13 +117,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `table` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
-    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
-    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
-    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
-    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, when(), Replace::Below, &ROW_1);
+    s.set_static(Row, when().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, when(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, when(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, when(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-sera.css:1267  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-sera.css:1271  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-sera.css:1275  [&>tr]:last:border-b-0 (variant `[&>tr]:`)

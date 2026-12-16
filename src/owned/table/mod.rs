@@ -245,7 +245,7 @@ impl<A, S> Configure for Chain<'_, '_, A, S> {
 impl<'a, 'f, A, S> Chain<'a, 'f, A, S> {
     /// TODO(prose): every part of the table says the attribute `name` is
     /// `value`, for rules that style one kind of table:
-    /// `When::always().attr(name, value)`.
+    /// `when().attr(name, value)`.
     pub fn attr(mut self, name: &'static str, value: &'static str) -> Self {
         self.attrs.push(SheetKey::Attr(name, value));
         self

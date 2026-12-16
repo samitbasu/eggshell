@@ -273,7 +273,7 @@ fn text_edit_case(text: &str, hint: Option<&'static str>, lines: Lines) -> Case<
         Lines::Multi { min, .. } => TextEdit::multiline(text, min),
     };
     let widget = match hint {
-        Some(hint) => widget.hint(hint),
+        Some(hint) => widget.placeholder(hint),
         None => widget,
     };
     let text = text.to_owned();
@@ -337,7 +337,7 @@ fn bare_case(text: &str, lines: Lines) -> Case<TextEdit> {
     };
     let text = text.to_owned();
     Case {
-        widget: widget.hint("Reply").bare(),
+        widget: widget.placeholder("Reply").bare(),
         add: Box::new(move |ui, width| {
             ui.spacing_mut().interact_size.y = 0.0;
             let role_line = ui.style().override_font_id.as_ref().map_or(0.0, |f| f.size) * 1.25;

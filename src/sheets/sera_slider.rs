@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::owned::slider;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -66,10 +66,14 @@ static THUMB_1: Table = rule_table! {
         .bg(k.primary)
     from(SERA, 1232, "transition-colors")
         .transition(Duration::from_millis(150))
-    from(SERA, 1232, "hover:ring-2 hover:ring-ring/30")
-        .hover(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
-    from(SERA, 1232, "focus-visible:ring-2 focus-visible:ring-ring/30")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 1232, "hover:ring-2")
+        .hover(|p| p.ring(2.0))
+    from(SERA, 1232, "hover:ring-ring/30")
+        .hover(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+    from(SERA, 1232, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
+    from(SERA, 1232, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     // registry/styles/style-sera.css:1232  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()
@@ -82,11 +86,11 @@ static THUMB_1: Table = rule_table! {
 /// TODO(prose): shadcn's `slider` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
-    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
-    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, when(), Replace::Below, &TRACK_1);
+    s.set_static(Range, when(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-sera.css:1232  border-none (no `Tw` method for `border-none`)
 }
@@ -94,11 +98,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `slider` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
-    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
-    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, when(), Replace::Below, &TRACK_1);
+    s.set_static(Range, when(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-sera.css:1232  border-none (no `Tw` method for `border-none`)
 }

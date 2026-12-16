@@ -4,7 +4,7 @@
 use egui::Color32;
 use crate::owned::radio;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -32,8 +32,8 @@ static ITEM_1: Table = rule_table! {
         .bg(Color32::TRANSPARENT)
     from(SERA, 964, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(SERA, 964, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 964, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(SERA, 964, "flex")
         .flex()
     from(SERA, 964, "size-4.5")
@@ -42,6 +42,8 @@ static ITEM_1: Table = rule_table! {
         .rounded_full()
     from(SERA, 964, "border")
         .border(1.0)
+    from(SERA, 964, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(RADIO_GROUP, 28, "relative")
         .relative()
     from(RADIO_GROUP, 28, "aspect-square")
@@ -66,22 +68,28 @@ static ITEM_3: Table = rule_table! {
 static ITEM_4_LIGHT: Table = rule_table! {
     from(SERA, 964, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
-        .ring(2.0, k.destructive.gamma_multiply(0.2))
+    from(SERA, 964, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(SERA, 964, "aria-invalid:ring-2")
+        .ring(2.0)
 };
 
 static ITEM_4_DARK: Table = rule_table! {
     from(SERA, 964, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
-        .ring(2.0, k.destructive.gamma_multiply(0.4))
+    from(SERA, 964, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(SERA, 964, "aria-invalid:ring-2")
+        .ring(2.0)
+    from(SERA, 964, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(SERA, 964, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
 
 static ITEM_5: Table = rule_table! {
     from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(0.0))
 };
 
 static ITEM_6: Table = rule_table! {
@@ -124,17 +132,17 @@ static INDICATOR_ICON_1: Table = rule_table! {
 /// TODO(prose): shadcn's `radio-group` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2);
-    s.set_static(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_4_LIGHT);
-    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_5);
-    s.set_static(Item, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
-    s.set_static(Item, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
-    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Checked), Replace::Keep, &ITEM_2);
+    s.set_static(Item, when().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Invalid), Replace::Keep, &ITEM_4_LIGHT);
+    s.set_static(Item, when().attr("card", "true"), Replace::Keep, &ITEM_5);
+    s.set_static(Item, when().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
+    s.set_static(Item, when().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, when(), Replace::Below, &INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)
@@ -149,17 +157,17 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `radio-group` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2);
-    s.set_static(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_4_DARK);
-    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_5);
-    s.set_static(Item, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
-    s.set_static(Item, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
-    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Checked), Replace::Keep, &ITEM_2);
+    s.set_static(Item, when().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Invalid), Replace::Keep, &ITEM_4_DARK);
+    s.set_static(Item, when().attr("card", "true"), Replace::Keep, &ITEM_5);
+    s.set_static(Item, when().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
+    s.set_static(Item, when().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, when(), Replace::Below, &INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)

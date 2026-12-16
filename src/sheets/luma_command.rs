@@ -4,7 +4,7 @@
 use egui::Color32;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
@@ -25,10 +25,10 @@ static INPUT_GROUP_1_LIGHT: Table = rule_table! {
         .border_color(Color32::TRANSPARENT)
     from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-    from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot=input-group-control]:focus-visible]:ring-3")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.3)))
-    from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-3")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.3)))
+    from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
     from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(LUMA, 299, "h-9")
@@ -41,6 +41,10 @@ static INPUT_GROUP_1_LIGHT: Table = rule_table! {
         .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl3()))
     from(LUMA, 299, "has-data-[align=block-start]:rounded-3xl")
         .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl3()))
+    from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-3")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0))
+    from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-3")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0))
     from(LUMA, 299, "has-[>[data-align=block-end]]:h-auto")
         .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
     from(LUMA, 299, "has-[>[data-align=block-end]]:flex-col")
@@ -75,10 +79,10 @@ static INPUT_GROUP_1_DARK: Table = rule_table! {
         .border_color(Color32::TRANSPARENT)
     from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-    from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 has-[[data-slot=input-group-control]:focus-visible]:ring-3")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.3)))
-    from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-3 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.3)))
+    from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
     from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(LUMA, 299, "h-9")
@@ -91,6 +95,10 @@ static INPUT_GROUP_1_DARK: Table = rule_table! {
         .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl3()))
     from(LUMA, 299, "has-data-[align=block-start]:rounded-3xl")
         .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl3()))
+    from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-3")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0))
+    from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-3")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0))
     from(LUMA, 299, "has-[>[data-align=block-end]]:h-auto")
         .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
     from(LUMA, 299, "has-[>[data-align=block-end]]:flex-col")
@@ -114,6 +122,8 @@ static INPUT_GROUP_1_DARK: Table = rule_table! {
         .bg(k.input.gamma_multiply(0.5))
     from(LUMA, 622, "h-9")
         .h(9.0)
+    from(LUMA, 299, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
 };
 
 static ROOT_1: Table = rule_table! {
@@ -157,7 +167,7 @@ static INPUT_1: Table = rule_table! {
     from(LUMA, 630, "w-full")
         .w_full()
     from(LUMA, 630, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
 };
 
@@ -199,7 +209,7 @@ static LIST_2: Table = rule_table! {
     from(LUMA, 642, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(LUMA, 642, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(LUMA, 642, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -210,7 +220,7 @@ static EMPTY_1: Table = rule_table! {
     from(LUMA, 638, "text-center")
         .text_center()
     from(LUMA, 638, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static GROUP_1: Table = rule_table! {
@@ -227,7 +237,7 @@ static GROUP_1: Table = rule_table! {
     from(LUMA, 642, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(LUMA, 642, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(LUMA, 642, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -261,7 +271,7 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 650, "py-2")
         .py(2.0)
     from(LUMA, 650, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 650, "font-medium")
         .font_medium()
     // registry/styles/style-luma.css:650  outline-hidden: nothing to do
@@ -300,7 +310,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(LUMA, 658, "ml-auto")
         .ml_auto()
     from(LUMA, 658, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LUMA, 658, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -308,23 +318,23 @@ static SHORTCUT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `command` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
-    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_LIGHT);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
-    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
-    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(InputGroup, when(), Replace::Below, &INPUT_GROUP_1_LIGHT);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, when(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, when(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, when(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, when().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)
@@ -348,23 +358,23 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `command` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
-    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_DARK);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
-    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
-    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(InputGroup, when(), Replace::Below, &INPUT_GROUP_1_DARK);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, when(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, when(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, when(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, when().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)

@@ -195,7 +195,8 @@ fn ring_is_outside_the_box_and_shadow_is_under_it() {
             tw().w_px(100.0)
                 .h_px(50.0)
                 .bg(Color32::RED)
-                .ring(2.0, Color32::GREEN)
+                .ring(2.0)
+                .ring_color(Color32::GREEN)
                 .shadow(shadow),
             |_| {},
         );
@@ -260,7 +261,8 @@ fn dividers_are_drawn_between_adjacent_children_only() {
             tw().flex()
                 .w_px(300.0)
                 .h_px(40.0)
-                .divide_x(2.0, Color32::GRAY),
+                .divide_x(2.0)
+                .divide_color(Color32::GRAY),
             |b| {
                 for _ in 0..3 {
                     b.div(tw().w_px(100.0), |_| {});
@@ -292,7 +294,8 @@ fn divide_y_separates_a_column() {
             tw().flex()
                 .flex_col()
                 .w_px(100.0)
-                .divide_y(1.0, Color32::GRAY),
+                .divide_y(1.0)
+                .divide_color(Color32::GRAY),
             |b| {
                 b.div(tw().h_px(20.0), |_| {});
                 b.div(tw().h_px(20.0), |_| {});

@@ -29,7 +29,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             s.div_with_key("sized", tw().control_size(app.size), |s| {
                 s.text_field("search", app.text.clone())
                     .named("Search")
-                    .hint("Search")
+                    .placeholder("Search")
                     .leading(Icon::new(icons::SEARCH))
                     .on_change(|app: &mut App, text| app.text = text);
                 s.text_field("clear", "x")

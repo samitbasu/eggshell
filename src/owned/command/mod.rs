@@ -559,7 +559,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                     false => tw().grow().min_w_0(),
                 });
             if let Some(placeholder) = placeholder {
-                field = field.hint(placeholder);
+                field = field.placeholder(placeholder);
             }
             if let Some(name) = name.clone() {
                 field = field.named(name);
@@ -783,7 +783,7 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
         *field_options = std::mem::take(field_options).merge(options.shared.clone());
         options.shared.take_classes();
         if let Some(placeholder) = options.placeholder.take() {
-            field = field.hint(placeholder);
+            field = field.placeholder(placeholder);
         }
         let on_response = std::mem::take(&mut options.on_response);
         let reopened = ctx.clone();

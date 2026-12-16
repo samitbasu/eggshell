@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::owned::table;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match};
 
 #[cfg(debug_assertions)]
@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-vega.css:1272  caption-bottom: nothing to do
     from(VEGA, 1272, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static FOOTER_1: Table = rule_table! {
@@ -96,13 +96,13 @@ static FOOTER_CELL_1: Table = rule_table! {
 /// TODO(prose): shadcn's `table` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
-    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
-    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
-    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
-    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, when(), Replace::Below, &ROW_1);
+    s.set_static(Row, when().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, when(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, when(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, when(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-vega.css:1276  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-vega.css:1280  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-vega.css:1284  [&>tr]:last:border-b-0 (variant `[&>tr]:`)
@@ -111,13 +111,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `table` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Row, When::always(), Replace::Below, &ROW_1);
-    s.set_static(Row, When::always().aria(Aria::Selected), Replace::Keep, &ROW_2);
-    s.set_static(Head, When::always(), Replace::Below, &HEAD_1);
-    s.set_static(Cell, When::always(), Replace::Below, &CELL_1);
-    s.set_static(FooterCell, When::always(), Replace::Below, &FOOTER_CELL_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Row, when(), Replace::Below, &ROW_1);
+    s.set_static(Row, when().aria(Aria::Selected), Replace::Keep, &ROW_2);
+    s.set_static(Head, when(), Replace::Below, &HEAD_1);
+    s.set_static(Cell, when(), Replace::Below, &CELL_1);
+    s.set_static(FooterCell, when(), Replace::Below, &FOOTER_CELL_1);
     // unmapped: registry/styles/style-vega.css:1276  [&_tr]:border-b (variant `[&_tr]:`)
     // unmapped: registry/styles/style-vega.css:1280  [&_tr:last-child]:border-0 (variant `[&_tr:last-child]:`)
     // unmapped: registry/styles/style-vega.css:1284  [&>tr]:last:border-b-0 (variant `[&>tr]:`)

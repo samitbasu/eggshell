@@ -16,7 +16,7 @@ use super::syntax::SyntaxColors;
 use super::{Level, Part};
 use crate::owned::table;
 use crate::sheet::Key as SheetKey;
-use crate::sheet::{Sheet, When};
+use crate::sheet::{Sheet, When, when};
 use crate::theme::Tokens;
 
 /// TODO(prose): shadcn/typeset's parameters, from which the rest of a
@@ -291,7 +291,7 @@ impl Typeset {
     /// The parts' rules for a viewport: each replaces the ones before it for
     /// the nodes that viewport's key picks out.
     fn write_set(&self, sheet: &mut Sheet, viewport: Viewport) {
-        let on = viewport.when(When::always());
+        let on = viewport.when(when());
         let body = self.text(1.0, self.leading, &self.body, Weight::Normal);
         let em = |ratio: f32| self.em(ratio);
         sheet.replace_when(Part::Root, on, |t| t.flex().flex_col());
@@ -351,7 +351,8 @@ impl Typeset {
                 .top(3.0)
                 .right(3.0)
                 .bg(k::background)
-                .ring(1.0, k::foreground.gamma_multiply(0.1))
+                .ring(1.0)
+                .ring_color(k::foreground.gamma_multiply(0.1))
                 .opacity(Opacity::TRANSPARENT)
                 .group_hover(|p| p.opacity(Opacity::OPAQUE))
                 .focus(|p| p.opacity(Opacity::OPAQUE))
@@ -365,7 +366,7 @@ impl Typeset {
     /// padding-inline-start: 0 }` and `table { line-height: 1.5 }`.
     fn write_tables(&self, sheet: &mut Sheet, viewport: Viewport) {
         let base = self.size;
-        let ours = viewport.when(When::always()).attr(TABLE.0, TABLE.1);
+        let ours = viewport.when(when()).attr(TABLE.0, TABLE.1);
         let ruled = |t: RuleTw| t.border_b(1.0).border_b_color(k::border);
         sheet.replace_when(table::Part::Root, ours, |t| t.grid().w_full());
         sheet.replace_when(table::Part::Header, ours, ruled);
@@ -391,7 +392,7 @@ impl Typeset {
 
     /// Each heading's row of typeset.css, under its level's key.
     fn write_headings(&self, sheet: &mut Sheet, viewport: Viewport) {
-        let on = viewport.when(When::always());
+        let on = viewport.when(when());
         let family = self.heading.as_ref().unwrap_or(&self.body);
         sheet.replace_when(Part::Heading, on, |t| t);
         for (level, h) in Level::ALL.into_iter().zip(HEADINGS) {
@@ -501,10 +502,11 @@ mod tests {
             Typeset::default().text(1.0, 1.0, &FontFamily::Proportional, Weight::Normal),
             Color32::PLACEHOLDER,
         );
+        let tokens = Tokens::light(crate::theme::ShadcnStyle::Vega);
         sheet
-            .resolve(part, keys, &Tokens::light(crate::theme::ShadcnStyle::Vega))
+            .resolve(part, keys, &tokens)
             .text_classes()
-            .over(&page)
+            .over(&page, &tokens.text)
     }
 
     fn heading(typeset: &Typeset, level: Level) -> TextStyle {

@@ -150,7 +150,8 @@ fn nan_lengths(b: &mut Builder<'_, '_, App>, _: &App) {
                 .w_px(f32::NAN)
                 .h_px(f32::INFINITY)
                 .p(f32::NAN)
-                .ring(f32::NAN, Color32::RED)
+                .ring(f32::NAN)
+                .ring_color(Color32::RED)
                 .bg(Color32::RED),
             |b| b.text(tw(), "inside"),
         );

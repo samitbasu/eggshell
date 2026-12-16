@@ -47,7 +47,7 @@ pub(crate) use origin::{Origins, trace, tracing};
 #[cfg(debug_assertions)]
 pub use origin::{Step, Why};
 pub(crate) use paint::paint_table;
-pub use paint::{BoxPaint, Divide, Ring, RingPlacement, Sides};
+pub use paint::{BoxPaint, Ring, RingPlacement, Sides};
 pub(crate) use rules::facts_table;
 pub use rules::{Aria, Match};
 pub(crate) use rules::{Link, Observed, Ruled, Rules};
@@ -352,11 +352,11 @@ mod tests {
             assert_eq!(classes.ch, width.ch);
             assert_eq!(classes.lengths, Lengths::Rejected);
         }
-        let ringed = tw().ring(2.0, Color32::RED);
-        let unringed = ringed.clone().ring(f32::NAN, Color32::BLUE);
+        let ringed = tw().ring(2.0).ring_color(Color32::RED);
+        let unringed = ringed.clone().ring(f32::NAN);
         assert_eq!(unringed.paint, ringed.paint);
         assert_eq!(unringed.lengths, Lengths::Rejected);
-        let divided = tw().divide_x(f32::INFINITY, Color32::RED);
+        let divided = tw().divide_x(f32::INFINITY);
         assert_eq!(divided.paint, tw().paint);
         let hovered = tw().hover(|p| p.bg(Color32::RED).translate(f32::NAN, 0.0));
         assert_eq!(hovered.variants, tw().hover(|p| p).variants);
