@@ -245,7 +245,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
             shared(b.custom("target", tw().sense_click()), app).ui(|_, _| {});
         }
         Control::Number => {
-            shared(b.number("target", 4.0, 0.0..=10.0), app)
+            shared(b.number_readout("target", 4.0, 0.0..=10.0), app)
                 .editable(|text| text.parse().ok())
                 .on_change(|_, _| {});
         }

@@ -76,7 +76,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Levels>, levels: &'f Levels) {
                 .on_change(|app: &mut Levels, v| app.gain = v);
             s.div(tw().flex().items_center().justify_between(), |s| {
                 s.text(tw(), "Trim");
-                s.number("trim", levels.trim, -12.0..=12.0)
+                s.number_readout("trim", levels.trim, -12.0..=12.0)
                     .format(|v| format!("{v:+.1} dB"))
                     .editable(|text| text.trim().trim_end_matches("dB").trim().parse().ok())
                     .step(Step::new(0.5))
@@ -85,7 +85,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Levels>, levels: &'f Levels) {
             });
             s.div(tw().flex().items_center().justify_between(), |s| {
                 s.text(tw(), "Trim, refused");
-                s.number("trim_refused", levels.trim, -12.0..=12.0)
+                s.number_readout("trim_refused", levels.trim, -12.0..=12.0)
                     .format(|v| format!("{v:+.1} dB"))
                     .editable(|text| text.trim().trim_end_matches("dB").trim().parse().ok())
                     .step(Step::new(0.5))

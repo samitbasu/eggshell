@@ -4250,7 +4250,7 @@ mod child_rules {
                     .on_change(|_, _| {});
                 s.text_field("search", "")
                     .named("Search")
-                    .hint("Search")
+                    .placeholder("Search")
                     .leading(Icon::new(icons::SEARCH))
                     .invalid(error)
                     .on_change(|_, _| {});

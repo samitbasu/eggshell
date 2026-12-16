@@ -393,7 +393,7 @@ fn a_text_field_under_the_preset_is_h9_with_px_2_5() {
         b.widget(
             "field",
             tw().w_px(200.0),
-            TextEdit::singleline("").hint("Name").named("Name"),
+            TextEdit::singleline("").placeholder("Name").named("Name"),
             |_, ui, field| {
                 field.show(ui, &mut String::new());
             },
