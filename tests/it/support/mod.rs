@@ -229,10 +229,7 @@ const BAR_HEIGHT: f32 = 44.0;
 /// The look a rig's layout builds with unless it `prepare`s its own: shadcn's
 /// default, light and dark.
 pub fn shadcn() -> Themed<Arc<eggshell_ui::Look>> {
-    eggshell_ui::theme::Shadcn::themed(
-        eggshell_ui::theme::ShadcnStyle::Vega,
-        eggshell_ui::theme::Palette::new(),
-    )
+    eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).themed()
 }
 
 /// [`shadcn`] with `edit` made to each half.

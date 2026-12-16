@@ -16,8 +16,7 @@ use eggshell_ui::{Builder, LayoutState, Problem};
 use egui::{Color32, Context, Theme};
 
 fn tokens(theme: Theme, base: BaseColor, colour: ThemeColor) -> Tokens {
-    Tokens::for_theme(theme, ShadcnStyle::Vega)
-        .with_palette(Palette::new().base(base).theme_color(colour))
+    Shadcn::new(ShadcnStyle::Vega).palette(Palette::new().base(base).theme_color(colour)).tokens(theme)
 }
 
 fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
@@ -117,9 +116,9 @@ fn borders_and_inputs_against_the_page_are_reported() {
 
 /// A context whose layout is given `preset`'s look, then given it again as
 /// a new look.
-fn applied(preset: &Shadcn) -> Context {
+fn applied(preset: &Tokens) -> Context {
     let ctx = Context::default();
-    let given = || Themed::both(Arc::new(preset.build()));
+    let given = || Themed::both(Arc::new(eggshell_ui::Look::new(preset)));
     let shared = eggshell_ui::SharedLook::new(given());
     let mut layout = LayoutState::new(&shared);
     for _ in 0..2 {
@@ -133,28 +132,29 @@ fn applied(preset: &Shadcn) -> Context {
 }
 
 /// Light tokens whose primary button label is grey on grey.
-fn low_contrast() -> Shadcn {
-    let mut preset = Shadcn::light(ShadcnStyle::Vega);
-    preset.tokens.primary = Color32::from_rgb(0x33, 0x33, 0x33);
-    preset.tokens.primary_foreground = Color32::from_rgb(0x55, 0x55, 0x55);
+fn low_contrast() -> Tokens {
+    let mut preset = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
+    preset.primary = Color32::from_rgb(0x33, 0x33, 0x33);
+    preset.primary_foreground = Color32::from_rgb(0x55, 0x55, 0x55);
     preset
 }
 
 #[test]
 fn the_default_themes_and_every_palette_warn_of_nothing() {
     for (theme, base, colour) in every_combination() {
-        let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
-            .palette(Palette::new().base(base).theme_color(colour));
+        let preset = Shadcn::new(ShadcnStyle::Vega)
+            .palette(Palette::new().base(base).theme_color(colour)).tokens(theme);
         assert_no_reports(&applied(&preset));
     }
-    assert_no_reports(&applied(&Shadcn::light(ShadcnStyle::Vega)));
-    assert_no_reports(&applied(&Shadcn::dark(ShadcnStyle::Vega)));
+    for theme in [egui::Theme::Light, egui::Theme::Dark] {
+        assert_no_reports(&applied(&Shadcn::new(ShadcnStyle::Vega).tokens(theme)));
+    }
 }
 
 #[test]
 fn a_low_contrast_token_set_is_reported_once_in_a_debug_build() {
     let preset = low_contrast();
-    let ratio = ContrastPair::PrimaryForegroundOnPrimary.ratio(&preset.tokens);
+    let ratio = ContrastPair::PrimaryForegroundOnPrimary.ratio(&preset);
     assert!(ratio < ContrastRatio::AA_TEXT, "precondition: {ratio}");
     let ctx = applied(&preset);
     if cfg!(debug_assertions) {
@@ -168,7 +168,7 @@ fn a_low_contrast_token_set_is_reported_once_in_a_debug_build() {
             report.message,
             format!("primary-foreground on primary is {ratio} in Light (AA text needs 4.50:1)")
         );
-        assert_eq!(preset.tokens.primary, Color32::from_rgb(0x33, 0x33, 0x33));
+        assert_eq!(preset.primary, Color32::from_rgb(0x33, 0x33, 0x33));
     } else {
         assert_no_reports(&ctx);
     }
@@ -176,6 +176,12 @@ fn a_low_contrast_token_set_is_reported_once_in_a_debug_build() {
 
 #[test]
 fn an_accepted_pair_is_not_reported() {
-    let preset = low_contrast().accept_contrast(ContrastPair::PrimaryForegroundOnPrimary);
+    let pair = ContrastPair::PrimaryForegroundOnPrimary;
+    for theme in [Theme::Light, Theme::Dark] {
+        let accepted = Shadcn::new(ShadcnStyle::Vega).accept_contrast(pair).tokens(theme);
+        assert_eq!(accepted.accepted_contrast, [pair], "{theme:?}");
+    }
+    let mut preset = low_contrast();
+    preset.accepted_contrast.push(pair);
     assert_no_reports(&applied(&preset));
 }

@@ -19,7 +19,7 @@ struct App {
 }
 
 fn base() -> TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -210,10 +210,10 @@ fn every_track_is_the_generated_fill() {
         for &shadcn in ShadcnStyle::ALL {
             for base in BaseColor::ALL {
                 for colour in ThemeColor::ALL {
-                    let preset = Shadcn::for_theme(theme, shadcn)
-                        .palette(Palette::new().base(base).theme_color(colour));
-                    let look = preset.build();
-                    let tokens = &preset.tokens;
+                    let preset = Shadcn::new(shadcn)
+                        .palette(Palette::new().base(base).theme_color(colour)).tokens(theme);
+                    let look = eggshell_ui::Look::new(&preset);
+                    let tokens = &preset;
                     let at = format!("{theme:?} {} {base:?} {colour:?}", shadcn.name());
                     let filled = |classes: eggshell_ui::Tw| classes.paint_classes().background;
                     assert_eq!(
@@ -332,7 +332,7 @@ fn a_sections_frame_is_shadcns_small_card() {
     );
     assert_eq!(
         drawn.fill,
-        Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).card,
+        Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light).card,
         "bg-card"
     );
     let (first, second) = (rect_of(&harness, GAIN), rect_of(&harness, RATE));

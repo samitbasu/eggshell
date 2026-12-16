@@ -6,7 +6,7 @@ use eggshell_ui::owned::number::Step;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::{Shadcn, Tokens, size};
+use eggshell_ui::theme::{Shadcn, size};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Key, Theme, vec2};
 use std::time::Duration;
@@ -76,7 +76,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -126,8 +126,8 @@ fn the_label_and_the_readout_share_a_row_above_the_track() {
 #[test]
 fn the_readout_shows_the_value_as_the_format_writes_it_in_the_looks_colours() {
     let d = harness();
-    let slider = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-        .build()
+    let slider = Shadcn::new(ShadcnStyle::Vega)
+        .build(Theme::Light)
         .slider;
     let readout = d.rect(Target::suffix(READOUT));
     assert_eq!(

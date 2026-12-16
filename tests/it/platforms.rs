@@ -4,8 +4,9 @@
 //! groups, the form's text style row and the open combobox.
 
 use eggshell_ui::Builder;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::Target;
-use eggshell_ui::theme::{ShadcnStyle, Tokens};
+use eggshell_ui::theme::ShadcnStyle;
 use egui::accesskit::Role;
 use egui::{Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -17,7 +18,7 @@ use crate::support::{self, platforms};
 mod form_sections_example;
 
 fn base() -> eggshell_ui::TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     eggshell_ui::TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 

@@ -33,11 +33,8 @@ pub enum Part {
     /// every track:
     ///
     /// ```
-    /// # let mut look = eggshell_ui::theme::Shadcn::for_theme(
-    /// #     egui::Theme::Light,
-    /// #     eggshell_ui::theme::ShadcnStyle::Vega,
-    /// # )
-    /// # .build();
+    /// # let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+    /// #     .build(egui::Theme::Light);
     /// use eggshell_ui::owned::tabs::Part;
     /// use eggshell_ui::rule::k;
     ///

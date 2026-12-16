@@ -3,11 +3,11 @@
 //! events and the accessibility check the support harness switches on.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use std::fmt;
 
 use eggshell_ui::owned::{Enablement, choice::Choice};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Icon, TextStyle, tw};
 use egui::{Key, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -120,7 +120,7 @@ fn forms(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(view: support::View<App>) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

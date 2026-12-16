@@ -387,10 +387,7 @@ struct Rig {
 }
 
 fn rig_harness() -> Harness<'static, Rig> {
-    let tokens = eggshell_ui::theme::Tokens::for_theme(
-        egui::Theme::Light,
-        eggshell_ui::theme::ShadcnStyle::Vega,
-    );
+    let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(egui::Theme::Light);
     let base = TextStyle::new(tokens.text_role(), tokens.foreground);
     let look = eggshell_ui::SharedLook::new(crate::support::shadcn());
     let rig = Rig {

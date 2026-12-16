@@ -6,8 +6,8 @@
 //!
 //! [`Shadcn`] is a preset: a [`ShadcnStyle`] (which of shadcn's styles, such as
 //! [`Vega`](ShadcnStyle::Vega) or [`Lyra`](ShadcnStyle::Lyra)), a
-//! [`Palette`] (shadcn's base and theme colours) and an egui theme (light or dark),
-//! chosen independently. TODO(prose): a layout given a preset's style gives
+//! [`Palette`] (shadcn's base and theme colours) and the rest of its settings,
+//! from which it builds both egui themes, light and dark. TODO(prose): a layout given a preset's style gives
 //! egui its look; nothing here changes egui's style on its own.
 //!
 //! The crate only fills the contract. `eggshell` defines what its widgets
@@ -26,14 +26,11 @@
 //! use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor};
 //! use eggshell_ui::{LayoutState, SharedLook};
 //!
-//! let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+//! let look = SharedLook::new(Shadcn::new(ShadcnStyle::Vega));
 //! let _page = LayoutState::new(&look);
 //! let _bar = LayoutState::named("bar", &look);
-//! look.set(Shadcn::themed(
-//!     ShadcnStyle::Lyra,
-//!     Palette::new().theme_color(ThemeColor::Blue),
-//! ));
-//! let background = Shadcn::light(ShadcnStyle::Vega).tokens.background;
+//! look.set(Shadcn::new(ShadcnStyle::Lyra).palette(Palette::new().theme_color(ThemeColor::Blue)));
+//! let background = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light).background;
 //! # let _ = background;
 //! ```
 //!

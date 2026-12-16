@@ -2,12 +2,12 @@
 //! look, and an App rule that restyles it.
 
 use eggshell_ui::Look;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::command::ComboboxPart;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::Shape;
 use egui::{Color32, FontFamily, Rect, vec2};
@@ -77,7 +77,7 @@ fn drawn_in(d: &Driver<App>, fill: Color32) -> usize {
 
 #[test]
 fn without_a_preset_the_highlighted_option_takes_the_accent_token() {
-    let look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     let accent = look.tokens.accent;
     assert_ne!(
         accent, look.selection.focused.fill,
@@ -90,7 +90,7 @@ fn without_a_preset_the_highlighted_option_takes_the_accent_token() {
 #[test]
 fn the_highlighted_option_takes_shadcns_accent() {
     let d = opened(None);
-    let t = Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega);
+    let t = Shadcn::new(ShadcnStyle::Vega).tokens(d.ctx().theme());
     let list = content(&d);
     let filled: Vec<Color32> = support::shapes(&d)
         .into_iter()
@@ -108,7 +108,7 @@ fn the_highlighted_option_takes_shadcns_accent() {
 
 #[test]
 fn an_app_rule_changes_an_option() {
-    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     look.sheet
         .as_app()
         .rule(ComboboxPart::Item, |t| t.bg(Color32::RED));

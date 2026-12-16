@@ -36,7 +36,7 @@ impl Look {
     /// use eggshell_ui::Look;
     ///
     /// let mut egui = egui::Style::default();
-    /// let look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    /// let look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
     /// look.egui_style(egui::Theme::Light, &mut egui);
     /// assert_eq!(egui.visuals.panel_fill, look.tokens.background);
     /// ```

@@ -815,9 +815,9 @@ mod accents {
             assert_ne!(k[Tok::Success], k[Tok::Danger], "precondition");
             assert_eq!(
                 d.shell().look().tokens.primary,
-                eggshell_ui::theme::Shadcn::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega)
+                eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
                     .palette(eggshell_ui::theme::Palette::new().theme_color(ThemeColor::Blue))
-                    .tokens
+                    .tokens(theme)
                     .primary,
                 "the example's accent is blue"
             );

@@ -1109,7 +1109,7 @@ pub struct TableLook {
 /// ```
 /// use eggshell_ui::{Look, Tone};
 ///
-/// let look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+/// let look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
 /// for tone in Tone::ALL {
 ///     let colours = look.tones.get(tone);
 ///     assert_ne!(colours.tone, colours.foreground);

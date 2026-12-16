@@ -2,9 +2,9 @@
 //! once, and not again while it stays.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::Driver;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Theme, vec2};
 use egui_kittest::kittest::Queryable as _;
@@ -44,7 +44,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -113,7 +113,7 @@ fn without_the_option_an_appearing_field_leaves_focus_alone() {
                 .on_change(|_: &mut App, _| {});
         }
     }
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

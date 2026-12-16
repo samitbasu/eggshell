@@ -2,6 +2,7 @@
 //! build, layout, draw and the judgement of the frame's input.
 
 use eggshell_ui::overlay::{Anchor, Nav, Placement};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::owned::{Enablement, Mark};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
@@ -976,7 +977,7 @@ mod look {
     use eggshell_ui::theme::Tokens;
 
     fn tokens(d: &Driver<App>) -> Tokens {
-        Tokens::for_theme(d.ctx().theme(), eggshell_ui::theme::ShadcnStyle::Vega)
+        Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(d.ctx().theme())
     }
 
     fn glyph_in(d: &Driver<App>, row: &str) -> Option<egui::Rect> {

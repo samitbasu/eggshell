@@ -156,7 +156,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
     /// ```
     /// use eggshell_ui::owned::{form::CardPart, separator};
     ///
-    /// let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    /// let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
     /// look.sheet.as_app().rule(CardPart::Root, |t| t.py(2.0).gap(0.0));
     /// look.sheet.as_app().rule(separator::Part::Root, |t| t.my(-1.0));
     /// ```

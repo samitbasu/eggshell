@@ -142,7 +142,7 @@ fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
     for theme in [Theme::Light, Theme::Dark] {
         looks.push((
             format!("{theme:?}"),
-            Shadcn::for_theme(theme, ShadcnStyle::Vega).build(),
+            Shadcn::new(ShadcnStyle::Vega).build(theme),
         ));
     }
     for (which, look) in looks {
@@ -189,7 +189,7 @@ fn a_disabled_colour_is_half_way_to_the_surface_it_sits_on() {
 /// shows.
 #[test]
 fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
-    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     let c = |n: u8| Color32::from_rgb(n, n, n);
     let mut input = look.input.clone();
     input.sizes = eggshell_ui::contract::Keyed::new(
@@ -249,7 +249,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
 #[test]
 fn the_input_frame_is_drawn_from_the_sheets_rule() {
     use eggshell_ui::owned::input;
-    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     look.sheet.as_app().rule(input::Part::Root, |t| {
         t.bg(Color32::from_rgb(1, 2, 3))
             .border_color(Color32::from_rgb(4, 5, 6))
@@ -299,7 +299,7 @@ fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
     );
     for &shadcn in ShadcnStyle::ALL {
         for theme in [Theme::Light, Theme::Dark] {
-            let look = Shadcn::for_theme(theme, shadcn).build();
+            let look = Shadcn::new(shadcn).build(theme);
             let what = format!("{shadcn:?} {theme:?}");
             for on in [false, true] {
                 let at = |variant: Variant| {

@@ -2522,7 +2522,7 @@ impl<A> Placed<A> {
     ///         state.drawn = Some(placed.draw(&mut (), ui));
     ///     },
     ///     State {
-    ///         layout: LayoutState::new(&eggshell_ui::SharedLook::new(eggshell_ui::theme::Shadcn::themed(eggshell_ui::theme::ShadcnStyle::Vega, eggshell_ui::theme::Palette::new()))),
+    ///         layout: LayoutState::new(&eggshell_ui::SharedLook::new(eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega))),
     ///         drawn: None,
     ///     },
     /// );
@@ -3251,7 +3251,7 @@ pub trait NodeUi {
     ///
     /// let ctx = egui::Context::default();
     /// ctx.run_ui(Default::default(), |ui| {
-    ///     let derived = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    ///     let derived = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
     ///     assert_eq!(ui.node_look().text, derived.text);
     /// })
     /// .drop_without_applying_deltas();

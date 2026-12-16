@@ -1,8 +1,8 @@
 //! The separator: shadcn's `separator`, a line in the `border` token.
 
 use eggshell_ui::owned::separator::Orientation;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::Headless;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, NodeKind, tw};
 use egui::{Rect, vec2};
 
@@ -30,7 +30,7 @@ fn a_horizontal_separator_is_a_full_width_point_in_the_border_token() {
     assert_eq!(rect.size(), vec2(200.0, 1.0), "h-px w-full");
     assert_eq!(
         fill,
-        Some(Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega).border),
+        Some(Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(egui::Theme::Light).border),
         "bg-border"
     );
 }

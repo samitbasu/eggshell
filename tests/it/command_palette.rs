@@ -595,10 +595,7 @@ fn the_palettes_current_command_is_muted() {
         .harness()
         .get_by_role_and_label(Role::ListBoxOption, &label)
         .rect();
-    let tokens = eggshell_ui::theme::Tokens::for_theme(
-        egui::Theme::Light,
-        eggshell_ui::theme::ShadcnStyle::Vega,
-    );
+    let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(egui::Theme::Light);
     assert_eq!(support::box_at(&d, row).fill, tokens.muted, "bg-muted");
 }
 

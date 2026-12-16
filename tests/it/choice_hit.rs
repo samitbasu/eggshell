@@ -5,7 +5,7 @@
 
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Pos2, Rect, Theme, pos2, vec2};
 
@@ -75,7 +75,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = crate::support::driver(
         vec2(360.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -86,7 +86,7 @@ fn driver() -> Driver<App> {
     d.ctx().set_theme(Theme::Light);
     d.set_look(&eggshell_ui::SharedLook::new(
         eggshell_ui::contract::Themed::both(std::sync::Arc::new(
-            Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build(),
+            Shadcn::new(ShadcnStyle::Vega).build(Theme::Light),
         )),
     ));
     d.frames(6);

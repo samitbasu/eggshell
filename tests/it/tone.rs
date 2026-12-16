@@ -7,7 +7,7 @@ use egui::Color32;
 
 #[test]
 fn each_tone_finds_its_own_entry() {
-    let mut look = Shadcn::light(ShadcnStyle::Vega).build();
+    let mut look = Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     for (index, tone) in Tone::ALL.into_iter().enumerate() {
         let marker = ToneColors {
             tone: Color32::from_rgb(index as u8 + 1, 0, 0),

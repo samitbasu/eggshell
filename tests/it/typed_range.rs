@@ -3,8 +3,8 @@
 //! from where the value is, and the step's lattice stays the track's.
 
 use eggshell_ui::owned::number::{Step, ValueRange};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Event, Key, Theme, vec2};
 use egui_kittest::Harness;
@@ -51,7 +51,7 @@ const THUMB: &str = r#"/"gain"/Box/Track/Thumb"#;
 const TRACK: &str = r#"/"gain"/Box/Track"#;
 
 fn harness_with(app: App) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut harness = support::harness(
         vec2(400.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

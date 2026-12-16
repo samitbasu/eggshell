@@ -894,11 +894,11 @@ fn the_drag_chip_wears_the_tooltip_look_in_both_themes() {
             fills[0]
         );
         let (primary_in_light, primary_in_dark) = (
-            eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-                .tokens
+            eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega)
+                .tokens(egui::Theme::Light)
                 .primary,
-            eggshell_ui::theme::Shadcn::dark(ShadcnStyle::Vega)
-                .tokens
+            eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega)
+                .tokens(egui::Theme::Dark)
                 .primary,
         );
         assert_ne!(

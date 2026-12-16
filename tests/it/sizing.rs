@@ -197,7 +197,7 @@ fn context(tweak: &Tweak) -> Tweaked {
     let ctx = Context::default();
     let preset = tweak.preset.map(|(theme, shadcn)| {
         ctx.set_theme(theme);
-        let look = Shadcn::for_theme(theme, shadcn).build();
+        let look = Shadcn::new(shadcn).build(theme);
         ctx.style_mut_of(theme, |egui| look.egui_style(theme, egui));
         for font in &look.fonts {
             ctx.add_font(font.clone());
@@ -207,7 +207,7 @@ fn context(tweak: &Tweak) -> Tweaked {
     ctx.global_style_mut(tweak.apply);
     ctx.run_ui(egui::RawInput::default(), |_| {})
         .drop_without_applying_deltas();
-    let look = preset.unwrap_or_else(|| Shadcn::light(ShadcnStyle::Vega).build());
+    let look = preset.unwrap_or_else(|| Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light));
     Tweaked {
         ctx,
         look: std::sync::Arc::new(look),

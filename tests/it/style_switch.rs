@@ -3,7 +3,7 @@
 //! every example still fits under both.
 
 use eggshell_ui::contract::{Look, Size};
-use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor, Tokens};
+use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor};
 use eggshell_ui::widget::TextEdit;
 use eggshell_ui::{Builder, LayoutState, Placed, tw};
 use egui::{Context, Rect, Theme, pos2};
@@ -100,12 +100,12 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
         let ctx = context(theme, ShadcnStyle::Vega);
         let vega = place(&ctx, controls);
         let vega_look = common::look(&ctx).get(theme).clone();
-        let vega_tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let vega_tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
 
         common::set_style(&ctx, ShadcnStyle::Lyra);
         let lyra = place(&ctx, controls);
         let lyra_look = common::look(&ctx).get(theme).clone();
-        let lyra_tokens = Tokens::for_theme(theme, ShadcnStyle::Lyra);
+        let lyra_tokens = Shadcn::new(ShadcnStyle::Lyra).tokens(theme);
 
         assert_ne!(
             vega_tokens.control_height(),
@@ -155,11 +155,11 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
 
 #[test]
 fn style_and_theme_colour_are_chosen_independently() {
-    let neutral = |style| Shadcn::light(style).build();
+    let neutral = |style| Shadcn::new(style).build(egui::Theme::Light);
     let blue = |style| {
-        Shadcn::light(style)
+        Shadcn::new(style)
             .palette(Palette::new().theme_color(ThemeColor::Blue))
-            .build()
+            .build(egui::Theme::Light)
     };
     let primary = |look: &Look| {
         *crate::support::button::classes(look, eggshell_ui::theme::variant::PRIMARY, Size::DEFAULT)

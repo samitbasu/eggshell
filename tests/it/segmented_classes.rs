@@ -4,12 +4,12 @@
 //! subtree gives them (`Builder::control_size`, `Builder::enablement`).
 
 use eggshell_ui::contract::{Look, Size};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::owned::{
     segmented::{self, Cell},
     tabs,
 };
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Icon, TextStyle, tw};
 use egui::{Theme, vec2};
 use egui_kittest::Harness;
@@ -40,7 +40,7 @@ struct App {
 
 fn edit(look: &mut Look, ambient: Ambient) {
     if ambient == Ambient::Inert {
-        *look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+        *look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     }
     look.sheet.as_app();
 }
@@ -95,7 +95,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(ambient: Ambient, rows: segmented::Rows) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut harness = support::harness(
         vec2(500.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

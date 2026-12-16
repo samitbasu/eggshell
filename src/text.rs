@@ -845,7 +845,7 @@ pub(crate) mod tests {
 
     /// The look a test node is built with: egui's default, derived.
     pub(crate) fn look() -> std::sync::Arc<crate::Look> {
-        std::sync::Arc::new(crate::theme::Shadcn::light(crate::theme::ShadcnStyle::Vega).build())
+        std::sync::Arc::new(crate::theme::Shadcn::new(crate::theme::ShadcnStyle::Vega).build(egui::Theme::Light))
     }
 
     #[test]

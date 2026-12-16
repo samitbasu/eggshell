@@ -7,7 +7,7 @@ use eggshell_ui::owned::table::{self, Column, Stripes};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::{Shadcn, Tokens};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, Look, TextStyle, Track, tw};
 use egui::accesskit::Action;
 use egui::epaint::Shape;
@@ -135,7 +135,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(selection: Selection) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         WINDOW,
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -344,7 +344,7 @@ mod text {
     #[test]
     fn a_rule_on_a_body_row_colours_the_text_of_its_cells() {
         const INK: Color32 = Color32::from_rgb(200, 30, 30);
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -402,7 +402,7 @@ mod stripe {
     }
 
     fn striped_fills(stripes: Stripes) -> [bool; 5] {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -438,7 +438,7 @@ mod stripe {
     }
 
     fn striped_selectable() -> Driver<App> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -565,7 +565,7 @@ mod selection {
 
     #[test]
     fn an_app_rule_on_the_selected_row_part_fills_the_selected_row() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -827,7 +827,7 @@ mod misuse {
 
     #[test]
     fn a_row_drops_cells_past_the_columns_and_leaves_missing_ones_blank() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -868,9 +868,9 @@ mod preset {
 
     #[test]
     fn shadcn_draws_its_table() {
-        let preset = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega);
-        let t = &preset.tokens;
-        let look = preset.build();
+        let preset = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
+        let t = &preset;
+        let look = eggshell_ui::Look::new(&preset);
         assert_eq!(header_height(&look), 40.0);
         assert_eq!(cell_padding(&look), 8.0);
         let stripe = support::part_at(
@@ -895,7 +895,7 @@ mod example {
     type Example = Driver<table_example::Invoices>;
 
     fn example() -> Example {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(760.0, 520.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1046,7 +1046,7 @@ mod spacing {
     }
 
     fn harness(edit: fn(&mut Look)) -> Driver<fn(&mut Look)> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut text = tokens.text_role();
         text.line_height = LINE;
         let mut d = support::driver(
@@ -1181,7 +1181,7 @@ mod groups {
     }
 
     fn harness_of(app: App) -> Driver<App> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1417,7 +1417,7 @@ mod groups {
         }
 
         fn harness_with(app: App, view: support::View<App>) -> Driver<App> {
-            let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+            let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
             let mut d = support::driver(
                 WINDOW,
                 TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1556,7 +1556,7 @@ mod groups {
         }
 
         fn harness() -> Driver<App> {
-            let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+            let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
             let mut d = support::prepared_driver(
                 WINDOW,
                 TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1641,7 +1641,7 @@ mod groups {
 #[test]
 fn the_table_is_shadcns_with_its_bands_ruled() {
     let mut d = harness(Selection::On);
-    let t = Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega);
+    let t = Shadcn::new(ShadcnStyle::Vega).tokens(d.ctx().theme());
     let head = d.rect(Target::suffix(&cell("Header", 0)));
     assert_eq!(head.height(), 40.0, "h-10");
     let header = d.rect(Target::suffix(&band("Header")));
@@ -1719,7 +1719,7 @@ mod auto_layout {
     }
 
     fn driver() -> Driver<()> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(640.0, 400.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -12,7 +12,7 @@ use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::button;
 use eggshell_ui::sheet::{Key as Keyed, when};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, Tokens, variant};
+use eggshell_ui::theme::{Shadcn, variant};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Color32, Key, Role, Theme, vec2};
@@ -74,7 +74,7 @@ fn path(name: Variant, enablement: Enablement) -> String {
 }
 
 fn harness(theme: Theme) -> Driver<App> {
-    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
     let mut d = support::driver(
         vec2(500.0, 760.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -88,7 +88,7 @@ fn harness(theme: Theme) -> Driver<App> {
 }
 
 fn vega(theme: Theme) -> Look {
-    Shadcn::for_theme(theme, ShadcnStyle::Vega).build()
+    Shadcn::new(ShadcnStyle::Vega).build(theme)
 }
 
 fn move_away(d: &mut Driver<App>) {
@@ -188,7 +188,7 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
         .resolve(button::Part::Root, &outline, &dark_look.tokens);
     assert_eq!(
         dark.paint_classes().background,
-        Some(Tokens::dark(ShadcnStyle::Vega).input.gamma_multiply(0.3)),
+        Some(Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Dark).input.gamma_multiply(0.3)),
         "dark:bg-input/30"
     );
     assert_eq!(vega(Theme::Light).tokens.checkbox_radius, 4);
@@ -217,7 +217,7 @@ fn disabled_is_shadcns_half_opacity_with_no_focus_ring() {
 fn the_focus_ring_is_shadcns_three_pixels_at_half_ring() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         support::drive_past_bar(&mut d);
         d.press(Key::Tab).frames(11);
         let node = path(variant::PRIMARY, Enablement::Enabled);
@@ -269,7 +269,7 @@ fn destructive_has_its_own_focus_ring() {
     let ring = ring_at(&d, d.rect(Target::suffix(&node))).expect("a focus ring");
     assert_eq!(
         ring.stroke.color,
-        Tokens::light(ShadcnStyle::Vega)
+        Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light)
             .destructive
             .gamma_multiply(0.2)
     );
@@ -278,7 +278,7 @@ fn destructive_has_its_own_focus_ring() {
 #[test]
 fn sizes_are_what_the_classes_imply() {
     let mut d = harness(Theme::Light);
-    let tokens = Tokens::light(ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
     let font = eggshell_ui::TextSpec {
         size: 14.0,
         line_height: 20.0,
@@ -331,7 +331,7 @@ fn checkbox_box_and_glyph_are_shadcns() {
     // style-vega.css `.cn-checkbox`, `.cn-checkbox-indicator`.
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let t = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let node = "/(\"check\", Enabled)/Box";
         let rect = d.rect(Target::suffix(node));
         let shape = box_at(&d, rect);
@@ -734,7 +734,7 @@ mod toggle_chain {
     }
 
     fn harness() -> Driver<App> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(300.0, 200.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),

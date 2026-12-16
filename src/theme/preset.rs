@@ -14,55 +14,61 @@ use crate::theme::ShadcnStyle;
 use crate::theme::variant;
 use crate::theme::{ContrastPair, FontSet, Palette, Tokens};
 
-/// The shadcn/ui preset: [`Tokens`] for one egui theme.
+/// The shadcn/ui preset: the settings its light and dark halves are both
+/// built from, so the two cannot drift apart.
+///
+/// ```
+/// use eggshell_ui::{LayoutState, SharedLook};
+/// use eggshell_ui::refine::Refinements;
+/// use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor};
+///
+/// let look: SharedLook = Shadcn::new(ShadcnStyle::Vega)
+///     .palette(Palette::new().theme_color(ThemeColor::Blue))
+///     .refinements(Refinements::eggshell())
+///     .into();
+/// let _layout = LayoutState::new(&look);
+/// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shadcn {
-    /// The values; override any of them before applying. `tokens.shadcn_style` is
-    /// the [`ShadcnStyle`] they belong to.
-    pub tokens: Tokens,
+    style: ShadcnStyle,
+    palette: Palette,
+    refinements: crate::refine::Refinements,
+    font: Option<FontSet>,
+    accepted_contrast: Vec<ContrastPair>,
 }
 
 impl Shadcn {
-    /// TODO(prose): the egui theme whose style a [`LayoutState`](crate::LayoutState) of this preset gives egui: the tokens'.
-    pub fn theme(&self) -> Theme {
-        self.tokens.theme
-    }
-
-    /// The light preset in `style`, for egui's light theme.
-    pub fn light(style: ShadcnStyle) -> Self {
-        Self::for_theme(Theme::Light, style)
-    }
-
-    /// The dark preset in `style`, for egui's dark theme.
-    pub fn dark(style: ShadcnStyle) -> Self {
-        Self::for_theme(Theme::Dark, style)
-    }
-
-    /// The preset in `style` that goes with `theme`.
-    pub fn for_theme(theme: Theme, style: ShadcnStyle) -> Self {
+    /// The preset in `style`, in the neutral palette, with shadcn's look
+    /// unrefined and, with the `fonts` feature, Geist.
+    pub fn new(style: ShadcnStyle) -> Self {
         Self {
-            tokens: Tokens::for_theme(theme, style),
+            style,
+            palette: Palette::new(),
+            refinements: crate::refine::Refinements::NONE,
+            font: FontSet::bundled(),
+            accepted_contrast: Vec::new(),
         }
     }
 
-    /// This preset with the sizes of `style`.
-    #[must_use]
-    pub fn with_style(mut self, style: ShadcnStyle) -> Self {
-        self.tokens = self.tokens.in_style(style);
-        self
-    }
-
-    /// TODO(prose): this preset in `palette`'s colours.
+    /// This preset in `palette`'s colours.
     #[must_use]
     pub fn palette(mut self, palette: Palette) -> Self {
-        self.tokens = self.tokens.with_palette(palette);
+        self.palette = palette;
         self
     }
 
     /// This preset drawing `refinements` over the shadcn look.
     #[must_use]
     pub fn refinements(mut self, refinements: crate::refine::Refinements) -> Self {
-        self.tokens.refinements = refinements;
+        self.refinements = refinements;
+        self
+    }
+
+    /// This preset drawing its text in `font`, or with `None` in egui's
+    /// fonts as the application has set them.
+    #[must_use]
+    pub fn fonts(mut self, font: Option<FontSet>) -> Self {
+        self.font = font;
         self
     }
 
@@ -70,35 +76,35 @@ impl Shadcn {
     /// a [`LayoutState`](crate::LayoutState) given it does not warn about it.
     #[must_use]
     pub fn accept_contrast(mut self, pair: ContrastPair) -> Self {
-        if !self.tokens.accepted_contrast.contains(&pair) {
-            self.tokens.accepted_contrast.push(pair);
+        if !self.accepted_contrast.contains(&pair) {
+            self.accepted_contrast.push(pair);
         }
         self
     }
 
-    /// TODO(prose): this preset in `style` with `palette`, light and dark, as a layout's style.
-    ///
-    /// ```
-    /// use eggshell_ui::LayoutState;
-    /// use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
-    ///
-    /// let look = Shadcn::themed(ShadcnStyle::Vega, Palette::new());
-    /// let _layout = LayoutState::new(&eggshell_ui::SharedLook::new(look));
-    /// ```
-    pub fn themed(
-        style: ShadcnStyle,
-        palette: Palette,
-    ) -> crate::contract::Themed<std::sync::Arc<contract::Look>> {
-        let half = |preset: Self| std::sync::Arc::new(preset.palette(palette).build());
-        crate::contract::Themed {
-            light: half(Self::light(style)),
-            dark: half(Self::dark(style)),
-        }
+    /// The tokens of the half for `theme`: the values its look is built
+    /// from, to change before [`Look::new`](crate::Look::new) where the
+    /// settings cannot say it.
+    pub fn tokens(&self, theme: Theme) -> Tokens {
+        let mut tokens = Tokens::for_theme(theme, self.style).with_palette(self.palette);
+        tokens.refinements = self.refinements.clone();
+        tokens.font = self.font.clone();
+        tokens.accepted_contrast = self.accepted_contrast.clone();
+        tokens
     }
 
-    /// This preset as a [`Look`](crate::Look), in the tokens' theme.
-    pub fn build(&self) -> contract::Look {
-        contract::Look::new(&self.tokens)
+    /// The half for `theme` as a [`Look`](crate::Look): for a single-theme
+    /// application or a test.
+    pub fn build(&self, theme: Theme) -> contract::Look {
+        contract::Look::new(&self.tokens(theme))
+    }
+
+    /// Both halves, light and dark, as a layout's look.
+    pub fn themed(&self) -> contract::Themed<std::sync::Arc<contract::Look>> {
+        contract::Themed {
+            light: std::sync::Arc::new(self.build(Theme::Light)),
+            dark: std::sync::Arc::new(self.build(Theme::Dark)),
+        }
     }
 
     /// A box's colours at rest and under the pointer, with the focused
@@ -112,14 +118,6 @@ impl Shadcn {
             },
             ..States::new(rest, hover, t.background)
         }
-    }
-
-    /// This preset drawing its text in `font`, or with `None` in egui's
-    /// fonts as the application has set them.
-    #[must_use]
-    pub fn fonts(mut self, font: Option<FontSet>) -> Self {
-        self.tokens.font = font;
-        self
     }
 
     /// TODO(prose): the look of a notification, shadcn's Sonner over sonner's
@@ -217,9 +215,9 @@ impl Shadcn {
     /// ```
     /// use eggshell_ui::theme::{Shadcn, variant};
     ///
-    /// let shadcn = Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega);
+    /// let shadcn = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let badge = shadcn
-    ///     .build()
+    ///     .build(egui::Theme::Light)
     ///     .badge;
     /// assert_eq!(badge.variants.default_key(), variant::PRIMARY);
     /// ```
@@ -306,5 +304,17 @@ impl Shadcn {
         card.radius = t.radius_lg();
         card.transition = Duration::from_millis(100);
         card
+    }
+}
+
+impl From<Shadcn> for contract::Themed<std::sync::Arc<contract::Look>> {
+    fn from(shadcn: Shadcn) -> Self {
+        shadcn.themed()
+    }
+}
+
+impl From<Shadcn> for crate::SharedLook {
+    fn from(shadcn: Shadcn) -> Self {
+        Self::new(shadcn.themed())
     }
 }

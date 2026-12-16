@@ -2,10 +2,10 @@
 //! shadcn's open look, and a container's `has-aria-expanded` rule sees it.
 
 use eggshell_ui::contract::Variant;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Aria, Builder, Match, TextStyle, tw};
 use egui::{Color32, Theme, vec2};
 
@@ -45,7 +45,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn harness() -> Driver<()> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -69,7 +69,7 @@ fn row_tint(d: &Driver<()>, row: &str) -> Option<Color32> {
 #[test]
 fn an_open_dropdowns_trigger_takes_the_open_look() {
     let mut d = harness();
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let trigger = r#"/"menu_row"/"menu""#;
     assert_ne!(fill(&d, trigger), tokens.muted, "precondition: closed");
     d.click(Target::suffix(trigger)).frames(6);
@@ -107,7 +107,7 @@ fn a_container_sees_its_open_trigger() {
 #[test]
 fn an_open_submenus_item_takes_the_accent() {
     let mut d = harness();
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     d.click(Target::suffix(r#"/"menu_row"/"menu""#)).frames(6);
     let item = r#"/("menu", Menu)/Box/"more""#;
     d.click(Target::suffix(item)).frames(6);

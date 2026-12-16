@@ -4,11 +4,11 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::owned::{Enablement, button::Face, choice::Choice, tooltip};
 use eggshell_ui::testing::{Driver, Target, Timeline, record};
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Look, Progress, Span, TextStyle, Tw, Weight, tw};
 use egui::{Key, KeyboardShortcut, Rect, Shape, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -68,7 +68,7 @@ fn harness_of(view: support::View<App>) -> Driver<App> {
 }
 
 fn harness_with_look(view: support::View<App>, edit: fn(&mut Look)) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -436,14 +436,14 @@ fn a_tooltip_opening_swapping_and_closing_never_teleports() {
 #[test]
 fn the_shadcn_tooltip_is_inverted_with_an_arrow() {
     for theme in [Theme::Light, Theme::Dark] {
-        let preset = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega);
-        let look = preset.build();
+        let preset = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(theme);
+        let look = eggshell_ui::Look::new(&preset);
         let content = support::part(&look, tooltip::Part::Content);
         assert_eq!(
             content.paint_classes().background,
-            Some(preset.tokens.foreground)
+            Some(preset.foreground)
         );
-        assert_eq!(support::ink(&look, &content), preset.tokens.background);
+        assert_eq!(support::ink(&look, &content), preset.background);
         assert_eq!(look.tooltip.arrow.map(|arrow| arrow.size), Some(10.0));
         assert_eq!(
             look.motion.tooltip.entry,
@@ -1167,7 +1167,7 @@ mod dismissed {
     }
 
     pub(super) fn driver(opens: Opens) -> Driver<Host> {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(400.0, 400.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -1622,7 +1622,7 @@ fn the_tooltip_is_shadcns_after_a_section_change_and_reaches_its_kbd_chip() {
         "precondition: the delay is the one set after the preset"
     );
     let wait = DELAY + GRACE;
-    let t = Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega);
+    let t = Shadcn::new(ShadcnStyle::Vega).tokens(d.ctx().theme());
     d.hover(Target::suffix("/\"plain\""));
     d.advance(wait);
     let tip = tip_box(&d).expect("shown");

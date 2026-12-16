@@ -8,11 +8,11 @@ use eggshell_ui::Tw;
 use eggshell_ui::contract::{Look, Size, TextScale, TextSize, TextStep, Variant};
 use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
-use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
+use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, variant};
 use egui::{Color32, Theme, vec2};
 
 fn look_of(theme: Theme, shadcn: ShadcnStyle) -> Look {
-    Shadcn::for_theme(theme, shadcn).build()
+    Shadcn::new(shadcn).build(theme)
 }
 
 /// The classes `look`'s sheet gives a button of `variant` and `size`.
@@ -69,7 +69,7 @@ fn field_of(look: &Look, size: Size) -> (f32, egui::Vec2, u8) {
 #[test]
 fn vega_is_the_default_and_the_tokens_of_before() {
     assert_eq!(ShadcnStyle::Vega, ShadcnStyle::Vega);
-    let t = Tokens::light(ShadcnStyle::Vega);
+    let t = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
     assert_eq!(t.shadcn_style, ShadcnStyle::Vega);
     assert_eq!((t.radius.lg(), t.control_height()), (10.0, 36.0));
     assert_eq!(t.control_text, TextStep::Sm, "text-sm");
@@ -84,7 +84,7 @@ fn vega_is_the_default_and_the_tokens_of_before() {
 #[test]
 fn lyra_values_are_style_lyra_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Lyra);
+        let t = Shadcn::new(ShadcnStyle::Lyra).tokens(theme);
         assert_eq!(t.radius_md(), 0, "rounded-none");
         assert_eq!(t.radius_sm(), 0);
         assert_eq!(t.part_corners, PartCorners::Square);
@@ -128,7 +128,7 @@ fn lyra_values_are_style_lyra_css() {
 #[test]
 fn nova_values_are_style_nova_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Nova);
+        let t = Shadcn::new(ShadcnStyle::Nova).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
         assert_eq!(t.radius_control(), 10, "rounded-lg, style-nova.css:150");
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
@@ -200,7 +200,7 @@ fn nova_values_are_style_nova_css() {
 #[test]
 fn maia_values_are_style_maia_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Maia);
+        let t = Shadcn::new(ShadcnStyle::Maia).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
         assert_eq!(t.radius_control(), 26, "rounded-4xl, style-maia.css:150");
         assert_eq!(
@@ -272,7 +272,7 @@ fn maia_values_are_style_maia_css() {
 #[test]
 fn mira_values_are_style_mira_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Mira);
+        let t = Shadcn::new(ShadcnStyle::Mira).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
         assert_eq!(t.radius_control(), 8, "rounded-md, style-mira.css:150");
         assert_eq!(t.radius_control_small(), 8, "style-mira.css:182");
@@ -341,7 +341,7 @@ fn mira_values_are_style_mira_css() {
 #[test]
 fn luma_values_are_style_luma_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Luma);
+        let t = Shadcn::new(ShadcnStyle::Luma).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
         assert_eq!(t.radius_control(), 26, "rounded-4xl, style-luma.css:72");
         assert_eq!(
@@ -410,7 +410,7 @@ fn luma_values_are_style_luma_css() {
 #[test]
 fn sera_values_are_style_sera_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Sera);
+        let t = Shadcn::new(ShadcnStyle::Sera).tokens(theme);
         assert_eq!(t.radius_lg(), 0, "rounded-none throughout");
         assert_eq!(t.part_corners, PartCorners::Square);
         assert_eq!(
@@ -502,7 +502,7 @@ fn sera_values_are_style_sera_css() {
 #[test]
 fn rhea_values_are_style_rhea_css() {
     for theme in [Theme::Light, Theme::Dark] {
-        let t = Tokens::for_theme(theme, ShadcnStyle::Rhea);
+        let t = Shadcn::new(ShadcnStyle::Rhea).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
         assert_eq!(t.radius_control(), 18, "rounded-2xl, style-rhea.css:72");
         assert_eq!(
@@ -573,7 +573,7 @@ fn rhea_values_are_style_rhea_css() {
 
 #[test]
 fn both_styles_tint_the_destructive_button() {
-    let t = Tokens::light(ShadcnStyle::Vega);
+    let t = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
     for &style in ShadcnStyle::ALL {
         let classes = button(
             &look_of(Theme::Light, style),
@@ -610,8 +610,8 @@ fn every_style_names_the_same_variants_and_sizes() {
 fn style_light_dark_and_theme_colour_vary_independently() {
     for &style in ShadcnStyle::ALL {
         let sizes = |theme, color| {
-            let preset = Shadcn::for_theme(theme, style).palette(Palette::new().theme_color(color));
-            let s = preset.build();
+            let preset = Shadcn::new(style).palette(Palette::new().theme_color(color)).tokens(theme);
+            let s = eggshell_ui::Look::new(&preset);
             (
                 box_of(&s, Size::DEFAULT),
                 field_of(&s, Size::DEFAULT).0,
@@ -632,30 +632,20 @@ fn style_light_dark_and_theme_colour_vary_independently() {
 }
 
 #[test]
-fn vega_with_a_style_applied_is_the_plain_preset() {
-    for theme in [Theme::Light, Theme::Dark] {
-        assert_eq!(
-            Shadcn::for_theme(theme, ShadcnStyle::Vega),
-            Shadcn::for_theme(theme, ShadcnStyle::Vega)
-        );
-    }
-}
-
-#[test]
 fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
     for theme in [Theme::Light, Theme::Dark] {
-        let neutral = Shadcn::for_theme(theme, ShadcnStyle::Vega);
+        let neutral = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         for color in ThemeColor::ALL {
-            let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
-                .palette(Palette::new().theme_color(color));
+            let preset = Shadcn::new(ShadcnStyle::Vega)
+                .palette(Palette::new().theme_color(color)).tokens(theme);
             assert_eq!(
-                preset.tokens.ring, neutral.tokens.ring,
+                preset.ring, neutral.ring,
                 "{theme:?} {color:?}: the registry's coloured themes leave `ring` to the base colour"
             );
-            let ring = preset.build().tokens.focus().color;
+            let ring = eggshell_ui::Look::new(&preset).tokens.focus().color;
             assert_eq!(
                 ring,
-                neutral.build().tokens.focus().color,
+                eggshell_ui::Look::new(&neutral).tokens.focus().color,
                 "{theme:?} {color:?}"
             );
         }
@@ -696,16 +686,16 @@ fn a_disabled_sliders_track_is_its_generated_track_faded() {
 #[test]
 fn each_themed_half_is_the_preset_s_look_with_its_fonts() {
     for &style in ShadcnStyle::ALL {
-        let pair = Shadcn::themed(style, Palette::new());
+        let pair = Shadcn::new(style).themed();
         for (theme, half) in [(Theme::Light, &pair.light), (Theme::Dark, &pair.dark)] {
-            let preset = Shadcn::for_theme(theme, style).palette(Palette::new());
-            let core = preset.build();
+            let preset = Shadcn::new(style).palette(Palette::new()).tokens(theme);
+            let core = eggshell_ui::Look::new(&preset);
             let at = format!("{theme:?} {style:?}");
             assert_eq!(half.tokens, core.tokens, "{at}");
             assert_eq!(half.text, core.text, "{at}");
             assert_eq!(half.menu, core.menu, "{at}");
             let fonts = &half.fonts;
-            assert!(preset.tokens.font.is_some(), "precondition: {at} has fonts");
+            assert!(preset.font.is_some(), "precondition: {at} has fonts");
             assert!(!fonts.is_empty(), "{at}");
             assert!(fonts.iter().all(|font| !font.families.is_empty()), "{at}");
         }
@@ -722,14 +712,14 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
         lg: at(19.0, 27.0),
     };
     for &shadcn in ShadcnStyle::ALL {
-        let mut preset = Shadcn::light(shadcn);
-        preset.tokens.text = distinct;
-        let look = preset.build();
-        let want = preset.tokens.control_text_size().size;
+        let mut preset = Shadcn::new(shadcn).tokens(egui::Theme::Light);
+        preset.text = distinct;
+        let look = eggshell_ui::Look::new(&preset);
+        let want = preset.control_text_size().size;
         let page = eggshell_ui::TextStyle::new(
             eggshell_ui::TextSpec {
                 size: 99.0,
-                ..preset.tokens.text_role()
+                ..preset.text_role()
             },
             egui::Color32::BLACK,
         );
@@ -753,7 +743,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
                     .size,
                 want,
                 "{shadcn:?} {part}: control_text {:?}",
-                preset.tokens.control_text
+                preset.control_text
             );
         }
     }

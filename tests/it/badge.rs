@@ -2,9 +2,10 @@
 //! shadcn preset the rig applies.
 
 use eggshell_ui::contract::Variant;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Animation, Driver, Target};
-use eggshell_ui::theme::{Tokens, size, variant};
+use eggshell_ui::theme::{size, variant};
 use eggshell_ui::{Builder, Problem, TextStyle, tw};
 use egui::{Key, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -19,7 +20,7 @@ struct App {
 }
 
 fn base() -> TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -191,7 +192,7 @@ fn ghost_and_link_badges_draw_their_generated_variants() {
         });
     }
     let d = harness(view, App::default());
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let link = d.rect(Target::suffix("/\"link\""));
     assert_eq!(
         support::text_color(&d, link, "Link"),
