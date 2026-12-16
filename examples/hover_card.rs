@@ -56,9 +56,13 @@ fn profile(b: &mut Builder<'_, '_, State>, handle: &str, bio: &str, joined: &str
             );
             b.text(tw().role(common::sized(14.0)), bio.to_owned());
             b.div(tw().flex().items_center().pt(2.0).gap(2.0), |b| {
-                b.icon(tw().size_px(16.0).text_color(t.muted_foreground), calendar());
+                b.icon(
+                    tw().size_px(16.0).text_color(t.muted_foreground),
+                    calendar(),
+                );
                 b.text(
-                    tw().text_color(t.muted_foreground).role(common::sized(12.0)),
+                    tw().text_color(t.muted_foreground)
+                        .role(common::sized(12.0)),
                     format!("Joined {joined}"),
                 );
             });
@@ -113,7 +117,9 @@ fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             b.hover_card("link")
                 .trigger(tw().flex(), |t2| {
                     t2.text(
-                        tw().text_color(t.primary).underline().role(common::sized(14.0)),
+                        tw().text_color(t.primary)
+                            .underline()
+                            .role(common::sized(14.0)),
                         "@nextjs",
                     )
                 })
@@ -159,7 +165,10 @@ fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             .content(|c| {
                 c.div(tw().flex().flex_col().gap(3.0), |c| {
                     c.text(tw().font_semibold(), "@eggshell");
-                    c.text(tw().text_color(muted), format!("{} followers", state.follows));
+                    c.text(
+                        tw().text_color(muted),
+                        format!("{} followers", state.follows),
+                    );
                     c.button("follow", "Follow")
                         .tooltip("Follow @eggshell")
                         .on_click(|state: &mut State| state.follows += 1);

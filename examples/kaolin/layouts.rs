@@ -88,7 +88,10 @@ pub fn hello_world<A>(b: &mut B<'_, '_, A>) {
             .justify_center()
             .bg(greys.stage),
         |b| {
-            b.text(tw().role(sized(48.0)).text_color(greys.ink), "Hello, World!");
+            b.text(
+                tw().role(sized(48.0)).text_color(greys.ink),
+                "Hello, World!",
+            );
         },
     );
 }
@@ -227,7 +230,10 @@ pub fn styling<A>(b: &mut B<'_, '_, A>) {
             .border(2.0)
             .border_color(Color32::BLACK),
         |b| {
-            b.text(tw().role(mono(24.0)).text_color(Color32::WHITE), "Styled text");
+            b.text(
+                tw().role(mono(24.0)).text_color(Color32::WHITE),
+                "Styled text",
+            );
         },
     );
 }

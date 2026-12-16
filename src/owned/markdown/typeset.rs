@@ -342,7 +342,9 @@ impl Typeset {
                 .border_color(k::border)
                 .rounded_px(k::part_radius.lg())
         });
-        sheet.replace_when(Part::UnsupportedLabel, on, |t| t.text_color(k::muted_foreground));
+        sheet.replace_when(Part::UnsupportedLabel, on, |t| {
+            t.text_color(k::muted_foreground)
+        });
         // shadcn's code block: `[data-slot=code-block]>&:absolute top-3 end-3`,
         // `*:[button]:bg-background ring-1 ring-foreground/10`, `opacity-0
         // group-hover/code-block:opacity-100`.

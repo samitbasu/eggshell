@@ -687,7 +687,8 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
                 let toggle = eggshell_ui::owned::toggle::Part::Root;
                 let armed = when().variant(ARMED);
                 look.sheet.as_app().rule_when(toggle, armed, |t| {
-                    t.bg(Color32::from_rgb(40, 40, 40)).text_color(Color32::GRAY)
+                    t.bg(Color32::from_rgb(40, 40, 40))
+                        .text_color(Color32::GRAY)
                 });
                 look.sheet
                     .rule_when(toggle, armed.aria(Aria::Pressed), |t| {

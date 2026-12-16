@@ -143,7 +143,11 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             }
         }
         if let Some(error) = &state.error {
-            s.text_with_key(Part::Error, tw().text_color(t.destructive), error.to_string());
+            s.text_with_key(
+                Part::Error,
+                tw().text_color(t.destructive),
+                error.to_string(),
+            );
         }
     });
 }

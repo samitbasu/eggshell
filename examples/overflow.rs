@@ -88,7 +88,11 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
     let t = common::tokens(b.ctx());
     let count = state.count;
     b.div(
-        tw().flex().flex_col().gap(4.0).p(4.0).text_color(t.foreground),
+        tw().flex()
+            .flex_col()
+            .gap(4.0)
+            .p(4.0)
+            .text_color(t.foreground),
         |b| {
             b.text(
                 tw().role(common::sized(16.0)),

@@ -215,7 +215,10 @@ fn today_card<A>(b: &mut B<'_, '_, A>, class: ShadowClass) {
 /// ```
 fn shadow_column<A>(b: &mut B<'_, '_, A>, class: ShadowClass) {
     b.div(tw().flex().flex_col().items_center().gap(10.0), move |b| {
-        b.text(tw().role(MONO).text_color(specimen().foreground), class.class);
+        b.text(
+            tw().role(MONO).text_color(specimen().foreground),
+            class.class,
+        );
         reference_card(b, class);
         today_card(b, class);
         b.div(tw().flex().flex_col().items_center(), |b| {

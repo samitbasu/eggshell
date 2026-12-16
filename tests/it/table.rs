@@ -353,7 +353,9 @@ mod text {
         )
         .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
             |look| {
-                look.sheet.as_app().rule(table::Part::Row, |b| b.text_color(INK));
+                look.sheet
+                    .as_app()
+                    .rule(table::Part::Row, |b| b.text_color(INK));
             },
         )))
         .build();

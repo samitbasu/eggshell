@@ -801,7 +801,9 @@ mod tests {
         let hover = merged.variants.get(crate::tw::State::Hover).unwrap();
         assert_eq!(
             *hover,
-            Paint::default().bg(Color32::GREEN).text_color(Color32::WHITE),
+            Paint::default()
+                .bg(Color32::GREEN)
+                .text_color(Color32::WHITE),
             "background replaced, text kept"
         );
         assert_eq!(

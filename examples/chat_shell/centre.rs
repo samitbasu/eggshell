@@ -213,7 +213,9 @@ fn mode(b: &mut B<'_, '_>, app: &App) {
                     .focus(|p| p.ring(2.0).ring_color(k[Tok::Accent]));
                 match cell {
                     Cell::Pressed => look.bg(k[Tok::Line]).text_color(k[Tok::Ink]),
-                    Cell::Released => look.text_color(k[Tok::InkMid]).hover(|p| p.bg(k[Tok::Hover])),
+                    Cell::Released => look
+                        .text_color(k[Tok::InkMid])
+                        .hover(|p| p.bg(k[Tok::Hover])),
                 }
             },
         )

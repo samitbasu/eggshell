@@ -74,7 +74,10 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
     let muted = || tw().text_color(t.muted_foreground);
     b.div_with_key(
         Part::Frame,
-        tw().flex().size_full().bg(t.background).text_color(t.foreground),
+        tw().flex()
+            .size_full()
+            .bg(t.background)
+            .text_color(t.foreground),
         |b| {
             b.div_with_key(
                 Part::Sidebar,

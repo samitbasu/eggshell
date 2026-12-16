@@ -95,7 +95,10 @@ fn link(b: &mut B<'_, '_>, k: &Theme, link: Link) {
             );
             b.text(tw().grow().truncate(), link.label());
             if let Some(hint) = link.hint() {
-                b.text(tw().role(k[Role::Meta].clone()).text_color(k[Tok::InkDim]), hint);
+                b.text(
+                    tw().role(k[Role::Meta].clone()).text_color(k[Tok::InkDim]),
+                    hint,
+                );
             }
         },
     );

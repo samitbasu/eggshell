@@ -159,7 +159,8 @@ fn card(
                 }
             });
             b.text(
-                tw().role(common::sized(12.0)).text_color(t.muted_foreground),
+                tw().role(common::sized(12.0))
+                    .text_color(t.muted_foreground),
                 "Crates used:",
             );
             b.div(tw().flex().flex_wrap().gap(1.0), |b| {

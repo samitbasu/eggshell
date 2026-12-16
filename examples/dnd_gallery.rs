@@ -163,7 +163,8 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
                                 }),
                             }
                             b.text(
-                                tw().role(common::sized(12.0)).text_color(t.muted_foreground),
+                                tw().role(common::sized(12.0))
+                                    .text_color(t.muted_foreground),
                                 format!("{:+.2}", channel(key, now, 1.0)),
                             );
                         });

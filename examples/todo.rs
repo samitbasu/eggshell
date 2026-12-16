@@ -197,7 +197,10 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
             .p(4.0),
         |b| {
             if state.items.is_empty() {
-                b.text(tw().py(2.0).text_color(muted).text_center(), "Nothing to do");
+                b.text(
+                    tw().py(2.0).text_color(muted).text_center(),
+                    "Nothing to do",
+                );
             }
             for (index, item) in state.items.iter().enumerate() {
                 row(b, item, Position::of(index, state.items.len()));

@@ -721,13 +721,16 @@ fn text_styles(placed: &Placed<()>) -> Vec<TextStyle> {
 fn text_classes_inherit_down_and_override_field_by_field() {
     let placed = place(|b| {
         b.text(tw(), "outside");
-        b.div(tw().text_color(Color32::RED).italic().role(sized(30.0)), |b| {
-            b.text(tw(), "inherits all");
-            b.div(tw().text_color(Color32::GREEN), |b| {
-                b.text(tw(), "green, still italic and large");
-                b.text(tw().not_italic().role(sized(10.0)), "overrides");
-            });
-        });
+        b.div(
+            tw().text_color(Color32::RED).italic().role(sized(30.0)),
+            |b| {
+                b.text(tw(), "inherits all");
+                b.div(tw().text_color(Color32::GREEN), |b| {
+                    b.text(tw(), "green, still italic and large");
+                    b.text(tw().not_italic().role(sized(10.0)), "overrides");
+                });
+            },
+        );
         b.text(tw(), "after");
     });
     let styles = text_styles(&placed);

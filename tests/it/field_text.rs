@@ -28,12 +28,17 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key("Page", tw().flex().flex_col().p(2.0), |s| {
         s.text_field("field", "42")
             .named("Field")
-            .classes(tw().w_px(200.0).text_color(RED).text_right().role(TextSpec {
-                size: 18.0,
-                line_height: 24.0,
-                family: FontFamily::Proportional,
-                weight: Weight::Normal,
-            }))
+            .classes(
+                tw().w_px(200.0)
+                    .text_color(RED)
+                    .text_right()
+                    .role(TextSpec {
+                        size: 18.0,
+                        line_height: 24.0,
+                        family: FontFamily::Proportional,
+                        weight: Weight::Normal,
+                    }),
+            )
             .on_change(|_, _| {});
     });
 }

@@ -85,7 +85,10 @@ fn person<'f>(state: &'f State) -> impl FnMut(&mut Builder<'_, 'f, State>, Perso
             );
             s.div(tw().flex().flex_col(), |s| {
                 s.text(tw(), login);
-                s.text(tw().text_color(t.muted_foreground), format!("github.com/{login}"));
+                s.text(
+                    tw().text_color(t.muted_foreground),
+                    format!("github.com/{login}"),
+                );
             });
         });
     }
