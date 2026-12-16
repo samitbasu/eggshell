@@ -13,10 +13,10 @@ use eggshell_examples::common;
 
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::button::Face;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::owned::toggle_group::{Group, Multiple};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, Key, NodeUi as _, Tw, tw};
 use egui::{Color32, Role, WidgetInfo};
 
@@ -457,7 +457,7 @@ fn save(s: &mut S<'_, '_>, state: &State) {
     let muted = common::tokens(s.ctx()).muted_foreground;
     s.div(tw().flex().items_center().gap(3.0), |b| {
         b.button(Footer::Save, "Save")
-            .variant(variant::PRIMARY)
+            .variant(variant::DEFAULT)
             .enablement(state.can_save())
             .on_click(|state: &mut State| state.saves += 1);
         let note = match (state.saves, state.can_save()) {

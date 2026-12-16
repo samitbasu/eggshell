@@ -9,6 +9,17 @@ use crate::sheet::{Sheet, when};
 use crate::theme::size;
 use crate::{Aria, Builder, Icon, Match};
 
+/// shadcn's toggle variants, by shadcn's names. A toggle that names none is
+/// [`DEFAULT`](variant::DEFAULT).
+pub mod variant {
+    use crate::contract::Variant;
+
+    /// `default`: no fill until it is on or under the pointer.
+    pub const DEFAULT: Variant = Variant::DEFAULT;
+    /// `outline`: bordered.
+    pub const OUTLINE: Variant = Variant("outline");
+}
+
 /// TODO(prose): a toggle's anatomy for the [`Sheet`]:
 /// its box, which carries its variant, its size, and `aria-pressed` while it
 /// is on. A member of a toggle group is a toggle too.

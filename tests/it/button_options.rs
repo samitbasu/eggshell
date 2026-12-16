@@ -3,8 +3,9 @@
 
 use eggshell_ui::contract::Size;
 use eggshell_ui::owned::button;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::{size, variant};
+use eggshell_ui::theme::size;
 use eggshell_ui::{Builder, LayoutState, tw};
 use egui::epaint::ClippedShape;
 use egui::{RawInput, Rect, pos2};

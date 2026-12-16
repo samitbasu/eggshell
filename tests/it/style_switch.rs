@@ -162,8 +162,12 @@ fn style_and_theme_colour_are_chosen_independently() {
             .build()
     };
     let primary = |look: &Look| {
-        *crate::support::button::classes(look, eggshell_ui::theme::variant::PRIMARY, Size::DEFAULT)
-            .paint_classes()
+        *crate::support::button::classes(
+            look,
+            eggshell_ui::owned::button::variant::DEFAULT,
+            Size::DEFAULT,
+        )
+        .paint_classes()
     };
     for &style in ShadcnStyle::ALL {
         assert_ne!(

@@ -6,9 +6,10 @@
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Look, Size, TextScale, TextSize, TextStep, Variant};
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
-use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
+use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens};
 use egui::{Color32, Theme, vec2};
 
 fn look_of(theme: Theme, shadcn: ShadcnStyle) -> Look {

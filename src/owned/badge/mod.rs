@@ -29,6 +29,25 @@ use crate::owned::options::{Configure, Options, Resolved};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, Tw, tw};
 
+/// shadcn's badge variants, by shadcn's names. A badge that names none is
+/// [`DEFAULT`](variant::DEFAULT).
+pub mod variant {
+    use crate::contract::Variant;
+
+    /// `default`: filled with the primary colour.
+    pub const DEFAULT: Variant = Variant::DEFAULT;
+    /// `secondary`: filled with the secondary colour.
+    pub const SECONDARY: Variant = Variant("secondary");
+    /// `destructive`: in the destructive colour.
+    pub const DESTRUCTIVE: Variant = Variant("destructive");
+    /// `outline`: bordered, on the background.
+    pub const OUTLINE: Variant = Variant("outline");
+    /// `ghost`: no fill until the pointer is over it.
+    pub const GHOST: Variant = Variant("ghost");
+    /// `link`: primary-coloured text, underlined under the pointer.
+    pub const LINK: Variant = Variant("link");
+}
+
 /// TODO(prose): a badge's anatomy for the style's sheet: shadcn's `badge`.
 /// A chip is a badge too, one that can be clicked or removed.
 ///

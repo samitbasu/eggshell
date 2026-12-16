@@ -65,17 +65,13 @@ const COMPONENTS: [&str; 35] = [
 ];
 
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
-/// their shadcn variants and sizes: shadcn's `default` button is eggshell's
-/// `primary`, and a button that names no variant is `secondary`.
+/// their shadcn variants and sizes where it names them differently.
 const WIDGETS: [emit::Widget; 34] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
         checked_in: true,
-        variants: &[
-            ("default", &["primary"]),
-            ("secondary", &["secondary", "default"]),
-        ],
+        variants: &[],
         sizes: &[],
         facts: &[],
         parts: None,
@@ -551,7 +547,7 @@ const WIDGETS: [emit::Widget; 34] = [
             feature: "badge",
         },
         checked_in: true,
-        variants: &[("default", &["primary"])],
+        variants: &[],
         sizes: &[],
         facts: &[],
         parts: None,

@@ -933,7 +933,8 @@ fn pressed(response: &egui::Response) -> bool {
 /// own rules, with `keys` for every rule.
 fn end_button<A>(s: &mut Builder<'_, '_, A>, part: ComboboxPart, keys: &[SheetKey]) -> Tw {
     use crate::contract::Size;
-    use crate::theme::{size, variant};
+    use crate::owned::button::variant;
+    use crate::theme::size;
     let button = [
         &[
             SheetKey::Variant(variant::GHOST),

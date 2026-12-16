@@ -118,7 +118,7 @@ pub(crate) fn write_collapsible_exceptions(sheet: &mut crate::sheet::Sheet) {
 fn button_keys(enablement: Enablement) -> Vec<crate::sheet::Key> {
     use crate::sheet::Key;
     let mut keys = vec![
-        Key::Variant(crate::theme::variant::GHOST),
+        Key::Variant(crate::owned::button::variant::GHOST),
         Key::Size(crate::theme::size::ICON_XS),
     ];
     if enablement == Enablement::Disabled {

@@ -10,9 +10,10 @@ use crate::owned::table::{Cells, Column};
 use std::time::Duration;
 
 use crate::Align;
+use crate::owned::button::variant;
 use crate::owned::options::Configure as _;
 use crate::scroll::Axis;
-use crate::theme::{size, variant};
+use crate::theme::size;
 use crate::{Builder, Icon, Key, Opacity, Shell, Span, Spans, Track, Tw, child_id, icons, tw};
 use egui::load::{SizeHint, TexturePoll};
 use egui::{Id, ImageSource, TextureOptions};

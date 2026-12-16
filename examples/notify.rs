@@ -16,9 +16,9 @@ use core::time::Duration;
 use eggshell_ui::prelude::*;
 
 use eggshell_ui::overlay::{Modal, Shown};
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, tw};
 
 #[derive(Clone, Copy)]

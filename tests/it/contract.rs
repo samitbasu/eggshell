@@ -62,7 +62,7 @@ fn a_replaced_default_entry_is_what_unknown_keys_get() {
 fn disabled_colours(look: &Look) -> Vec<(String, eggshell_ui::contract::Colors)> {
     let mut all = Vec::new();
     // shadcn fades a disabled toggle with `opacity-50`, off or on.
-    let outline = eggshell_ui::theme::variant::OUTLINE;
+    let outline = eggshell_ui::owned::toggle::variant::OUTLINE;
     for (name, variant, on) in [
         ("toggle off", Variant::DEFAULT, false),
         ("toggle on", Variant::DEFAULT, true),
@@ -271,7 +271,7 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
 /// Rhea), while the default variant stays borderless.
 #[test]
 fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
-    use eggshell_ui::theme::variant::OUTLINE;
+    use eggshell_ui::owned::toggle::variant::OUTLINE;
     #[cfg(feature = "style-maia")]
     assert!(
         ShadcnStyle::ALL.contains(&ShadcnStyle::Maia),

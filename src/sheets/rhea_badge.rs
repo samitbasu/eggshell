@@ -179,8 +179,8 @@ pub(crate) fn light(s: &mut Sheet) {
     use badge::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
     s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, when().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")).attr("link", "true"), Replace::Keep, &ROOT_4);
     s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
     s.set_static(Root, when().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
     s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_7_LIGHT);
@@ -197,8 +197,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     use badge::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
     s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, when().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")).attr("link", "true"), Replace::Keep, &ROOT_4);
     s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
     s.set_static(Root, when().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
     s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_7_DARK);

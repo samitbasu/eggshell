@@ -93,8 +93,8 @@ pub enum Key {
 /// use eggshell_ui::sheet::when;
 ///
 /// let invalid_small = when().size(Size("sm")).aria(Aria::Invalid);
-/// let primary = when().variant(Variant("primary"));
-/// assert_ne!(invalid_small, primary);
+/// let outline = when().variant(Variant("outline"));
+/// assert_ne!(invalid_small, outline);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct When {
