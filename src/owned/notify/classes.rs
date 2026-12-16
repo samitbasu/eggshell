@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use crate::rule::RuleTw;
 use crate::{Tw, tw};
 
 use super::Look;
@@ -23,28 +24,28 @@ impl Classes {
             .sense_hover()
     }
 
-    pub(super) fn card(&self) -> Tw {
-        let look = &self.look;
-        let card = tw()
-            .relative()
-            .flex()
-            .items_center()
-            .gap_px(look.gap)
-            .w_px(look.width)
-            .p_px(look.padding)
-            .border(look.border_width)
-            .border_color(look.border)
-            .bg(look.fill)
-            .text(look.text)
-            .rounded_px(f32::from(look.radius))
-            .role(look.role.clone());
-        match look.shadow {
-            Some(shadow) => card.shadow(shadow),
-            None => card,
-        }
-    }
-
     pub(super) fn sentence(&self) -> Tw {
         tw().flex_1().min_w_0()
+    }
+}
+
+/// A notice's card, from `look`.
+pub(super) fn card(t: RuleTw, look: &Look) -> RuleTw {
+    let card = t
+        .relative()
+        .flex()
+        .items_center()
+        .gap_px(look.gap)
+        .w_px(look.width)
+        .p_px(look.padding)
+        .border(look.border_width)
+        .border_color(look.border)
+        .bg(look.fill)
+        .text(look.text)
+        .rounded_px(f32::from(look.radius))
+        .role(look.role.clone());
+    match look.shadow {
+        Some(shadow) => card.shadow(shadow),
+        None => card,
     }
 }
