@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, FontStyle, Span, Spans, Weight, tw};
+use eggshell_ui::{Builder, FontStyle, Links, Span, Spans, Weight, tw};
 use egui::accesskit::Role as AccessRole;
 use egui::epaint::Shape;
 use egui::{
@@ -40,12 +40,11 @@ struct App {
     followed: Vec<String>,
 }
 
-fn sample() -> Spans {
-    Spans::from(vec![
-        Span::new("Read "),
-        Span::new(LINK).link(HREF),
-        Span::new(" or "),
-        Span::new(EXTERNAL).link(URL),
+fn sample() -> Spans<Links> {
+    let mut spans = Spans::from("Read ").link(LINK, HREF);
+    spans.push(" or ");
+    let mut spans = spans.link(EXTERNAL, URL);
+    for span in [
         Span::new(" with "),
         Span::new(BOLD).weight(Weight::Bold),
         Span::new(", "),
@@ -53,7 +52,10 @@ fn sample() -> Spans {
         Span::new(" and "),
         Span::new(CODE).code(),
         Span::new(" spans."),
-    ])
+    ] {
+        spans.push(span);
+    }
+    spans
 }
 
 fn sample_text() -> String {
@@ -569,15 +571,9 @@ fn skip_ink_driver() -> Driver<App> {
         App::default(),
         |b: &mut Builder<'_, '_, App>, _: &App| {
             b.div(tw().p(4.0), |b| {
-                b.spans_with_key(
-                    "para",
-                    tw(),
-                    vec![
-                        Span::new(DESCENDING).link(HREF),
-                        Span::new(" and "),
-                        Span::new(LEVEL).link(URL),
-                    ],
-                );
+                let mut para = Spans::new().link(DESCENDING, HREF);
+                para.push(" and ");
+                b.spans_with_key("para", tw(), para.link(LEVEL, URL));
             });
         },
     )
@@ -622,32 +618,4 @@ fn an_underline_under_letters_without_descenders_is_unbroken() {
         pieces[0].min - link.min.x < 1.0 && link.max.x - pieces[0].max < 1.0,
         "{link:?} {pieces:?}"
     );
-}
-
-#[test]
-fn plain_spans_without_links_report_nothing() {
-    let mut headless = eggshell_ui::testing::Headless::new(vec2(400.0, 100.0));
-    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-        b.spans(
-            tw(),
-            vec![Span::new("It is "), Span::new(BOLD).weight(Weight::Bold)],
-        );
-    });
-    eggshell_ui::testing::assert_no_reports(headless.ctx());
-}
-
-#[test]
-fn a_link_in_plain_spans_is_reported_as_unkeyed() {
-    let mut headless = eggshell_ui::testing::Headless::new(vec2(400.0, 100.0));
-    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-        b.spans(tw(), vec![Span::new("Read "), Span::new(LINK).link(HREF)]);
-    });
-    let report =
-        eggshell_ui::testing::assert_reported(headless.ctx(), eggshell_ui::Problem::UnkeyedLink);
-    assert!(
-        report.message.contains("spans_with_key"),
-        "{}",
-        report.message
-    );
-    assert!(report.message.contains(HREF), "{}", report.message);
 }

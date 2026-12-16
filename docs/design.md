@@ -214,7 +214,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     // ---- identified leaves
     pub fn custom(&mut self, key: K, tw: Tw) -> custom::Chain;  // [.measure(f)] [.named(n)] [.tooltip(t)] [.on_response(f)] .ui(|app, ui| …)
     pub fn text_with_key(&mut self, key: K, tw: Tw, text: impl Into<String>) -> NodeHandle;  // library measures/paints the text
-    pub fn spans_with_key(&mut self, key: K, tw: Tw, spans: impl Into<Spans>) -> SpansHandle; // styled text; .on_link(f)
+    pub fn spans_with_key(&mut self, key: K, tw: Tw, spans: impl Into<Spans<L>>) -> SpansHandle; // styled text, links allowed (Spans::link); .on_link(f)
     pub fn icon_with_key(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle;              // library measures/paints the icon
 
     // ---- owned widgets: each returns a #[must_use] builder; options, then the terminator
@@ -231,7 +231,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     // ---- anonymous display content (no key)
     pub fn text(&mut self, tw: Tw, text: impl Into<String>);
-    pub fn spans(&mut self, tw: Tw, spans: impl Into<Spans>);  // a link here cannot be followed (Problem::UnkeyedLink)
+    pub fn spans(&mut self, tw: Tw, spans: impl Into<Spans>);  // Spans<NoLinks> only: links need spans_with_key
     pub fn icon(&mut self, tw: Tw, icon: Icon);
     pub fn image(&mut self, tw: Tw, src: egui::ImageSource<'static>);
     pub fn rule(&mut self, tw: Tw);   // sugar: an empty, anonymous box. Orientation and color come from `tw`

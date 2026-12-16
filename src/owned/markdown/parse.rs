@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
 use crate::owned::table::Align;
-use crate::{FontStyle, Span, Spans, Weight};
+use crate::{FontStyle, Links, Span, Spans, Weight};
 use pulldown_cmark::{Alignment, CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
 /// A document's blocks, and what of its events did not nest as Markdown
@@ -57,7 +57,7 @@ impl Malformed {
 /// A block of a Markdown document.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Block {
-    Paragraph(Spans),
+    Paragraph(Spans<Links>),
     Heading(Heading),
     List(List),
     Quote(Vec<Block>),
@@ -83,8 +83,8 @@ pub(crate) enum Block {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Table {
     pub align: Vec<Align>,
-    pub header: Vec<Spans>,
-    pub rows: Vec<Vec<Spans>>,
+    pub header: Vec<Spans<Links>>,
+    pub rows: Vec<Vec<Spans<Links>>>,
 }
 
 /// TODO(prose)
@@ -94,7 +94,7 @@ pub struct Heading {
     pub level: Level,
     /// TODO(prose)
     pub anchor: String,
-    pub(crate) spans: Spans,
+    pub(crate) spans: Spans<Links>,
 }
 
 impl Heading {
@@ -182,7 +182,7 @@ enum Container {
     List(List),
     Item(Item),
     /// A table, and the cells of the row being read.
-    Table(Table, Vec<Spans>),
+    Table(Table, Vec<Spans<Links>>),
 }
 
 /// The text-bearing block open while its inline events arrive.
@@ -229,6 +229,7 @@ impl Marks {
     }
 }
 
+#[derive(Default)]
 struct Walk {
     blocks: Vec<Block>,
     malformed: Vec<Malformed>,
@@ -238,7 +239,7 @@ struct Walk {
     marks: Marks,
     /// Text of one style, not yet a span.
     run: (Marks, String),
-    spans: Spans,
+    spans: Spans<Links>,
     anchors: Anchors,
 }
 
@@ -248,21 +249,6 @@ struct Walk {
 struct Anchors {
     issued: HashSet<String>,
     next: HashMap<String, usize>,
-}
-
-impl Default for Walk {
-    fn default() -> Self {
-        Self {
-            blocks: Vec::new(),
-            malformed: Vec::new(),
-            containers: Vec::new(),
-            leaf: None,
-            marks: Marks::default(),
-            run: (Marks::default(), String::new()),
-            spans: Spans::new(),
-            anchors: Anchors::default(),
-        }
-    }
 }
 
 impl Walk {
@@ -632,7 +618,7 @@ mod tests {
     }
 
     fn paragraph(spans: Vec<Span>) -> Block {
-        Block::Paragraph(Spans::from(spans))
+        Block::Paragraph(Spans::from(spans).into_links())
     }
 
     fn text(text: &str) -> Block {
@@ -643,7 +629,7 @@ mod tests {
         Block::Heading(Heading {
             level,
             anchor: anchor.to_owned(),
-            spans: Spans::from(vec![Span::new(text)]),
+            spans: Spans::from(vec![Span::new(text)]).into_links(),
         })
     }
 
@@ -719,7 +705,8 @@ mod tests {
                 Block::Heading(Heading {
                     level: Level::H3,
                     anchor: "setup".to_owned(),
-                    spans: Spans::from(vec![Span::new("Set up "), Span::new("cargo").code()]),
+                    spans: Spans::from(vec![Span::new("Set up "), Span::new("cargo").code()])
+                        .into_links(),
                 }),
                 heading(Level::H6, "deep", "Deep"),
             ]
@@ -858,8 +845,11 @@ mod tests {
         );
     }
 
-    fn cells(texts: &[&str]) -> Vec<Spans> {
-        texts.iter().map(|text| Spans::from(*text)).collect()
+    fn cells(texts: &[&str]) -> Vec<Spans<Links>> {
+        texts
+            .iter()
+            .map(|text| Spans::from(*text).into_links())
+            .collect()
     }
 
     #[test]
@@ -884,14 +874,17 @@ mod tests {
         };
         assert_eq!(
             table.rows,
-            vec![vec![Spans::from(vec![
-                Span::new("em").font_style(FontStyle::Italic),
-                Span::new(" "),
-                Span::new("code").code(),
-                Span::new(" "),
-                Span::new("to").link("#a"),
-                Span::new(" alt"),
-            ])]]
+            vec![vec![
+                Spans::from(vec![
+                    Span::new("em").font_style(FontStyle::Italic),
+                    Span::new(" "),
+                    Span::new("code").code(),
+                    Span::new(" "),
+                    Span::new("to").link("#a"),
+                    Span::new(" alt"),
+                ])
+                .into_links()
+            ]]
         );
     }
 
@@ -961,8 +954,10 @@ mod tests {
         assert_eq!(
             parsed.blocks,
             [
-                Block::Paragraph(Span::new("kept").into()),
-                Block::Quote(vec![Block::Paragraph(Span::new("open").into())]),
+                Block::Paragraph(Spans::from(Span::new("kept")).into_links()),
+                Block::Quote(vec![Block::Paragraph(
+                    Spans::from(Span::new("open")).into_links(),
+                )]),
             ]
         );
         assert_eq!(

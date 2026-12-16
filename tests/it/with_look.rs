@@ -7,7 +7,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Builder, NodeUi as _, Span, Spans, TextStyle, Track, tw};
+use eggshell_ui::{Builder, Links, NodeUi as _, Span, Spans, TextStyle, Track, tw};
 use egui::{Color32, Theme, Vec2, vec2};
 
 use crate::support::{self, rest_for_tooltip};
@@ -26,15 +26,15 @@ fn table(b: &mut Builder<'_, '_, ()>, key: &'static str) {
         .add();
 }
 
-fn spans() -> Spans {
+fn spans() -> Spans<Links> {
     [
         Span::new("call "),
         Span::new("run()").code(),
         Span::new(" or "),
-        Span::new("read the guide").link("guide"),
     ]
     .into_iter()
-    .collect()
+    .collect::<Spans>()
+    .link("read the guide", "guide")
 }
 
 /// Notes the table rule width a draw closure's node is drawn with.

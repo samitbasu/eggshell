@@ -3,7 +3,7 @@
 //! leading pushes halfway to the next line.
 
 use eggshell_ui::testing::Driver;
-use eggshell_ui::{Builder, Span, Spans, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, Spans, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::Shape;
 use egui::{Color32, FontFamily, Pos2, Rect, vec2};
 
@@ -16,13 +16,8 @@ const PLAIN: &str = "underlined words";
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div(tw().flex().flex_col().items_start().p(4.0), |b| {
-        let spans: Spans = [
-            Span::new("see "),
-            Span::new("the guide").link("guide"),
-            Span::new(" here"),
-        ]
-        .into_iter()
-        .collect();
+        let mut spans = Spans::from("see ").link("the guide", "guide");
+        spans.push(" here");
         b.spans_with_key("linked", tw(), spans);
         b.text(tw().underline(), PLAIN);
     });

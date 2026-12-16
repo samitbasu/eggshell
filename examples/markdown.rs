@@ -7,7 +7,7 @@ use eggshell_ui::prelude::*;
 use std::sync::Arc;
 
 use eggshell_ui::owned::markdown::{Directive, Directives, Typeset, heading_id};
-use eggshell_ui::{Builder, Scope, Shell, Span, tw};
+use eggshell_ui::{Builder, Scope, Shell, Spans, tw};
 use egui::load::{ImageLoadResult, ImageLoader, ImagePoll, LoadError, SizeHint};
 use egui::{Align, Color32, ColorImage, Context, Id, Rect};
 
@@ -249,7 +249,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             |b| {
                 if !state.trail.is_empty() {
                     let back = landing.clone();
-                    b.spans_with_key(Part::Back, tw(), Span::new("Back").link("back"))
+                    b.spans_with_key(Part::Back, tw(), Spans::new().link("Back", "back"))
                         .on_link(move |state: &mut State, _| back.back(state));
                 }
                 b.markdown(Part::Doc, state.page.source())

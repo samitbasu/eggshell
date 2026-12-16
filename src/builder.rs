@@ -1446,32 +1446,33 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.identified_leaf(key, tw, NodeKind::Span, Prim::Text(text.into()))
     }
 
-    /// TODO(prose)
+    /// An identified text leaf of styled spans, which may hold links
+    /// ([`Spans::link`](crate::Spans::link)); its key lets them be followed.
     ///
     /// ```
-    /// use eggshell_ui::{Builder, Span, Weight, tw};
+    /// use eggshell_ui::{Builder, Span, Spans, Weight, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, Vec<String>>) {
-    ///     b.spans_with_key("intro", tw(), vec![
-    ///         Span::new("Read "),
-    ///         Span::new("the guide").link("#guide"),
-    ///         Span::new(" or "),
-    ///         Span::new("the source").link("https://github.com/samitbasu/eggshell"),
-    ///         Span::new(", it is "),
+    ///     let mut intro = Spans::from("Read ").link("the guide", "#guide");
+    ///     intro.push(" or ");
+    ///     let intro = intro.link("the source", "https://github.com/samitbasu/eggshell");
+    ///     b.spans_with_key("intro", tw(), intro)
+    ///         .on_link(|followed, href| followed.push(href.to_owned()));
+    ///     b.spans_with_key("plain", tw(), vec![
+    ///         Span::new("It is "),
     ///         Span::new("short").weight(Weight::Bold),
-    ///         Span::new("."),
-    ///     ])
-    ///     .on_link(|followed, href| followed.push(href.to_owned()));
+    ///     ]);
     /// }
     /// ```
     #[track_caller]
-    pub fn spans_with_key<K: Key>(
+    pub fn spans_with_key<K: Key, L>(
         &mut self,
         key: K,
         tw: Tw,
-        spans: impl Into<crate::Spans>,
+        spans: impl Into<crate::Spans<L>>,
     ) -> SpansHandle<'_, 'f, A> {
-        SpansHandle(self.identified_leaf(key, tw, NodeKind::Span, Prim::Spans(spans.into())))
+        let spans = spans.into().into_links();
+        SpansHandle(self.identified_leaf(key, tw, NodeKind::Span, Prim::Spans(spans)))
     }
 
     #[track_caller]
@@ -1532,9 +1533,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.display(tw, NodeKind::Text, Prim::Text(text.into()));
     }
 
-    /// Anonymous text of styled spans. Its links cannot be followed, as it
-    /// has no key: a link is reported as [`Problem::UnkeyedLink`](crate::Problem::UnkeyedLink),
-    /// and [`spans_with_key`](Self::spans_with_key) is the form for text with links.
+    /// Anonymous text of styled spans. It has no key to follow a link by, so
+    /// it takes only spans without links; [`spans_with_key`](Self::spans_with_key)
+    /// takes spans with them.
     ///
     /// ```
     /// use eggshell_ui::{Builder, Span, Weight, tw};
@@ -1547,27 +1548,18 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///     ]);
     /// }
     /// ```
-    #[track_caller]
+    ///
+    /// Spans with a link do not compile here:
+    ///
+    /// ```compile_fail
+    /// use eggshell_ui::{Builder, Spans, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.spans(tw(), Spans::from("Read ").link("the guide", "#guide"));
+    /// }
+    /// ```
     pub fn spans(&mut self, tw: Tw, spans: impl Into<crate::Spans>) {
-        let spans = spans.into();
-        let path = self.anonymous_path(NodeKind::Text);
-        if let Some(href) = spans.iter().find_map(crate::Span::href) {
-            crate::report::report(
-                self.frame.ctx,
-                crate::Problem::UnkeyedLink,
-                Some(Id::NULL.with(&path)),
-                || {
-                    format!(
-                        "{path}: a link to {href:?} in `spans`, which has no key, cannot be \
-                         followed; use `spans_with_key`"
-                    )
-                },
-            );
-        }
-        self.leaf_node(
-            tw,
-            Parts::anonymous(NodeKind::Text, path).with_prim(Prim::Spans(spans)),
-        );
+        self.display(tw, NodeKind::Text, Prim::Spans(spans.into().into_links()));
     }
 
     /// A key chip: `keys`, a key or a chord, in a small box, as HTML's

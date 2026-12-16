@@ -4,7 +4,7 @@
 use eggshell_examples::common;
 
 use eggshell_ui::prelude::*;
-use eggshell_ui::{Builder, FontStyle, Span, Weight, tw};
+use eggshell_ui::{Builder, FontStyle, Span, Spans, Weight, tw};
 
 pub struct State {
     pub followed: Option<String>,
@@ -67,38 +67,34 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             Part::Article,
             tw().flex().flex_col().gap(4.0).w_px(state.width),
             |b| {
-                b.spans_with_key(
-                    Part::Intro,
-                    tw(),
-                    vec![
-                        Span::new("Spans of "),
-                        Span::new("bold").weight(Weight::Bold),
-                        Span::new(", "),
-                        Span::new("medium").weight(Weight::Medium),
-                        Span::new(", "),
-                        Span::new("italic").font_style(FontStyle::Italic),
-                        Span::new(" and "),
-                        Span::new("inline_code()").code(),
-                        Span::new(" text, with an "),
-                        Span::new("internal link").link("#links"),
-                        Span::new(" and an "),
-                        Span::new("external one").link("https://github.com/samitbasu/eggshell"),
-                        Span::new("."),
-                    ],
-                )
-                .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
-                b.spans_with_key(
-            Part::Wrapping,
-            tw(),
-            vec![
-                Span::new("A longer paragraph wraps as one node: its spans flow across rows, and "),
-                Span::new("a_long_function_name(with, arguments)").code(),
-                Span::new(" keeps its tint on every row it reaches, while "),
-                Span::new("a link that wraps").link("#wrapped"),
-                Span::new(" stays one link."),
-            ],
-        )
-        .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
+                let mut intro = Spans::from(vec![
+                    Span::new("Spans of "),
+                    Span::new("bold").weight(Weight::Bold),
+                    Span::new(", "),
+                    Span::new("medium").weight(Weight::Medium),
+                    Span::new(", "),
+                    Span::new("italic").font_style(FontStyle::Italic),
+                    Span::new(" and "),
+                    Span::new("inline_code()").code(),
+                    Span::new(" text, with an "),
+                ])
+                .link("internal link", "#links");
+                intro.push(" and an ");
+                let mut intro = intro.link("external one", "https://github.com/samitbasu/eggshell");
+                intro.push(".");
+                b.spans_with_key(Part::Intro, tw(), intro)
+                    .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
+                let mut wrapping = Spans::from(vec![
+                    Span::new(
+                        "A longer paragraph wraps as one node: its spans flow across rows, and ",
+                    ),
+                    Span::new("a_long_function_name(with, arguments)").code(),
+                    Span::new(" keeps its tint on every row it reaches, while "),
+                ])
+                .link("a link that wraps", "#wrapped");
+                wrapping.push(" stays one link.");
+                b.spans_with_key(Part::Wrapping, tw(), wrapping)
+                    .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
                 let followed = state.followed.as_deref().unwrap_or("nothing yet");
                 b.text_with_key(
                     Part::Followed,

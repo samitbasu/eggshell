@@ -1996,7 +1996,7 @@ impl<A> Walk<'_, A> {
             }
         }
         let id = self.text_id(index, node);
-        let links = marks.and_then(spans::Links::of);
+        let links = marks.and_then(spans::DrawnLinks::of);
         let response = if text.select.selects(inherited.interactive) {
             let own = if links.is_some() {
                 Sense::CLICK
@@ -2086,7 +2086,7 @@ impl<A> Walk<'_, A> {
     /// the pointer.
     fn links(
         &mut self,
-        links: &spans::Links<'_>,
+        links: &spans::DrawnLinks<'_>,
         (galley, runs, anchor): (&Galley, &[spans::Run], Pos2),
         (response, text, node): (&Response, Id, Id),
         (focus, size): (&crate::contract::LinkFocus, f32),

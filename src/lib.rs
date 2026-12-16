@@ -474,7 +474,7 @@ pub use report::{Problem, Report};
 pub use roots::OverlayRef;
 pub use shell::{Shell, ShellExt};
 pub use sizing::Width;
-pub use spans::{Span, Spans};
+pub use spans::{Links, NoLinks, Span, Spans};
 pub use text::{
     Face, Faces, FontStyle, Leading, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec,
     TextStyle, Tracking, Weight, WhiteSpace,

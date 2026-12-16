@@ -128,7 +128,7 @@ pub(crate) type PaintFn = Box<dyn Fn(&Painter, Rect, Color32)>;
 /// What a node displays, when it displays anything.
 pub(crate) enum Prim {
     Text(String),
-    Spans(crate::spans::Spans),
+    Spans(crate::spans::Spans<crate::spans::Links>),
     Icon(Icon),
     Image(ImageSource<'static>),
     Paint(PaintFn),

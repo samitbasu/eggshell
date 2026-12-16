@@ -47,9 +47,6 @@ pub enum Problem {
     FocusOnOpenTwice,
     /// TODO(prose): a call that needs an identified node, on an anonymous one.
     NeedsIdentity,
-    /// A link in text that has no key, as [`Builder::spans`](crate::Builder::spans)
-    /// adds: it is drawn as a link but cannot be followed.
-    UnkeyedLink,
     /// TODO(prose): a keyboard pattern only an overlay has, on a group on the page.
     NavNeedsOverlay,
     /// A [`Wrap`](crate::overlay::Wrap) given to a [`Nav`](crate::overlay::Nav)

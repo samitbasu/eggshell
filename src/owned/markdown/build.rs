@@ -114,7 +114,11 @@ enum Node {
 
 /// A heading's `spans` as one link to `href` that shows it only under the
 /// pointer, with the `#` after them.
-fn anchored<A>(spans: &Spans, href: &str, context: &Context<'_, '_, A>) -> Spans {
+fn anchored<A>(
+    spans: &Spans<crate::Links>,
+    href: &str,
+    context: &Context<'_, '_, A>,
+) -> Spans<crate::Links> {
     let anchor = &context.look.rich.anchor;
     let look = LinkLook::Quiet {
         underline_offset: anchor.underline_offset,
@@ -128,7 +132,8 @@ fn anchored<A>(spans: &Spans, href: &str, context: &Context<'_, '_, A>) -> Spans
         .cloned()
         .chain(std::iter::once(marker))
         .map(|span| span.link_in(href, look))
-        .collect()
+        .collect::<Spans>()
+        .into_links()
 }
 
 #[track_caller]
@@ -288,7 +293,7 @@ fn paragraph<'f, A: 'static>(
     s: &mut Builder<'_, 'f, A>,
     key: impl Key,
     at: Tw,
-    spans: &Spans,
+    spans: &Spans<crate::Links>,
     context: &Context<'_, 'f, A>,
 ) {
     let node = s.spans_with_key(key, at, spans.clone());
@@ -312,7 +317,7 @@ fn table<'f, A: 'static>(
         .align
         .iter()
         .map(|align| Column::new(Track::auto()).align(*align));
-    let row = |cells: &mut Cells<'_, 'f, A>, row: &[Spans]| {
+    let row = |cells: &mut Cells<'_, 'f, A>, row: &[Spans<crate::Links>]| {
         for column in 0..width {
             let spans = row.get(column);
             cells.cell(|b| {
@@ -323,7 +328,7 @@ fn table<'f, A: 'static>(
             });
         }
     };
-    let rows: Vec<(usize, &Vec<Spans>)> = table.rows.iter().enumerate().collect();
+    let rows: Vec<(usize, &Vec<Spans<crate::Links>>)> = table.rows.iter().enumerate().collect();
     s.div_with_key(key, at, |s| {
         s.table(Node::Table)
             .attr(super::typeset::TABLE.0, super::typeset::TABLE.1)

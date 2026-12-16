@@ -1,8 +1,13 @@
 //! Rich inline text: one wrapping text node made of styled spans.
+//!
+//! A link is added to the collection with [`Spans::link`], which records it
+//! in the type (`Spans<NoLinks>` becomes `Spans<Links>`), so that spans with
+//! links go only to a keyed node, whose key lets a link be followed.
 
 use egui::Stroke;
 use egui::epaint::text::{ByteIndex, LayoutJob, LayoutSection};
 use egui::{Color32, FontFamily, FontId, Galley, Pos2, Rangef, Rect, TextFormat, pos2};
+use std::marker::PhantomData;
 use std::ops::Range;
 
 use crate::contract::RichTextLook;
@@ -131,9 +136,10 @@ impl Span {
         }
     }
 
-    /// TODO(prose)
+    /// A link to `href`. Public code adds a link through [`Spans::link`],
+    /// which records it in the type.
     #[must_use]
-    pub fn link(self, href: impl Into<String>) -> Self {
+    pub(crate) fn link(self, href: impl Into<String>) -> Self {
         Self {
             link: Some(href.into()),
             ..self
@@ -200,51 +206,126 @@ impl<S: Into<String>> From<S> for Span {
 
 /// TODO(prose)
 ///
-/// Empty spans are dropped.
+/// Empty spans are dropped. A link is added with [`link`](Spans::link),
+/// which turns `Spans<NoLinks>` into `Spans<Links>`: only
+/// [`Builder::spans_with_key`](crate::Builder::spans_with_key), whose key
+/// lets a link be followed, takes spans with links.
 ///
 /// ```
 /// use eggshell_ui::{Span, Spans};
 ///
-/// let spans = Spans::from(vec![Span::new("see "), Span::new("the docs").link("#docs")]);
+/// let spans = Spans::from("see ").link("the docs", "#docs");
 /// assert_eq!(spans.text(), "see the docs");
 /// ```
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Spans(Vec<Span>);
+pub struct Spans<L = NoLinks> {
+    spans: Vec<Span>,
+    links: PhantomData<fn() -> L>,
+}
+
+/// The state of [`Spans`] with no link, which the plain
+/// [`Builder::spans`](crate::Builder::spans) takes. [`Spans::link`] leaves it
+/// for [`Links`].
+#[derive(Debug)]
+pub enum NoLinks {}
+
+/// The state of [`Spans`] that may hold links, which only
+/// [`Builder::spans_with_key`](crate::Builder::spans_with_key) takes.
+#[derive(Debug)]
+pub enum Links {}
 
 impl Spans {
     /// TODO(prose)
     pub fn new() -> Self {
         Self::default()
     }
+}
 
+impl<L> Default for Spans<L> {
+    fn default() -> Self {
+        Self {
+            spans: Vec::new(),
+            links: PhantomData,
+        }
+    }
+}
+
+impl<L> Clone for Spans<L> {
+    fn clone(&self) -> Self {
+        Self {
+            spans: self.spans.clone(),
+            links: PhantomData,
+        }
+    }
+}
+
+impl<L> std::fmt::Debug for Spans<L> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("Spans").field(&self.spans).finish()
+    }
+}
+
+impl<L> PartialEq for Spans<L> {
+    fn eq(&self, other: &Self) -> bool {
+        self.spans == other.spans
+    }
+}
+
+impl<L> Spans<L> {
     /// TODO(prose)
     pub fn push(&mut self, span: impl Into<Span>) {
         let span = span.into();
         if !span.text.is_empty() {
-            self.0.push(span);
+            self.spans.push(span);
         }
+    }
+
+    /// `self` with `span` added as a link to `href`.
+    ///
+    /// ```
+    /// use eggshell_ui::{Links, Span, Spans, Weight};
+    ///
+    /// let spans: Spans<Links> = Spans::from("Read ")
+    ///     .link(Span::new("the guide").weight(Weight::Bold), "#guide")
+    ///     .link("the source", "https://github.com/samitbasu/eggshell");
+    /// assert_eq!(spans.iter().filter(|span| span.href().is_some()).count(), 2);
+    /// ```
+    #[must_use]
+    pub fn link(self, span: impl Into<Span>, href: impl Into<String>) -> Spans<Links> {
+        let mut spans = self.into_links();
+        spans.push(span.into().link(href));
+        spans
     }
 
     /// TODO(prose)
     pub fn len(&self) -> usize {
-        self.0.len()
+        self.spans.len()
     }
 
     /// TODO(prose)
     pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.spans.is_empty()
     }
 
     /// TODO(prose)
     pub fn iter(&self) -> impl Iterator<Item = &Span> {
-        self.0.iter()
+        self.spans.iter()
     }
 
     /// TODO(prose)
     pub fn text(&self) -> String {
-        self.0.iter().map(|span| span.text.as_str()).collect()
+        self.spans.iter().map(|span| span.text.as_str()).collect()
     }
 
+    /// The same spans, in the state that may hold links.
+    pub(crate) fn into_links(self) -> Spans<Links> {
+        Spans {
+            spans: self.spans,
+            links: PhantomData,
+        }
+    }
+}
+
+impl<L> Spans<L> {
     /// One section per span over `style` in `rich`'s looks, and what each
     /// one marks. Inline code takes the tint's padding as layout space on
     /// both sides.
@@ -255,9 +336,9 @@ impl Spans {
         rich: &RichTextLook,
     ) -> (LayoutJob, Vec<Mark>) {
         let mut job = LayoutJob::default();
-        let mut marks = Vec::with_capacity(self.0.len());
+        let mut marks = Vec::with_capacity(self.spans.len());
         let mut pad_after = 0.0;
-        for span in &self.0 {
+        for span in &self.spans {
             let pad = match span.font {
                 SpanFont::Code => rich.code.padding_x,
                 SpanFont::Text | SpanFont::Monospace => 0.0,
@@ -569,7 +650,7 @@ pub(crate) fn code_tints(
 
 /// The links of a drawn galley: each a stretch of consecutive spans with
 /// one href, as one `<a>` may hold several styled spans.
-pub(crate) struct Links<'m> {
+pub(crate) struct DrawnLinks<'m> {
     marks: &'m [Mark],
     links: Vec<Link<'m>>,
 }
@@ -581,7 +662,7 @@ pub(crate) struct Link<'m> {
     pub href: &'m str,
 }
 
-impl<'m> Links<'m> {
+impl<'m> DrawnLinks<'m> {
     /// The links of `marks`, or none if no span is a link.
     pub(crate) fn of(marks: &'m [Mark]) -> Option<Self> {
         let mut links: Vec<Link<'m>> = Vec::new();
