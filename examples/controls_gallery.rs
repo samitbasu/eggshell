@@ -41,7 +41,7 @@ use eggshell_ui::rule::k;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::When;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
-use eggshell_ui::widget::{Lines, TextEdit};
+use eggshell_ui::widget::TextEdit;
 use eggshell_ui::{Aria, Builder, Distance, Icon, Progress, TextStyle, Track, Tw, icons, tw};
 use egui::{Color32, Context, Rect, Response, Role, Stroke, StrokeKind, Ui, UiBuilder, vec2};
 
@@ -540,8 +540,15 @@ fn leaf(b: &mut B<'_, '_>, state: &State, control: Control) {
     }
 }
 
-const MULTI: Lines = Lines::Multi { min: 2, max: None };
-const ONE_ROW: Lines = Lines::Multi { min: 1, max: None };
+/// How many lines an egui text edit shows.
+#[derive(Clone, Copy)]
+enum Lines {
+    Single,
+    Multi { min: usize },
+}
+
+const MULTI: Lines = Lines::Multi { min: 2 };
+const ONE_ROW: Lines = Lines::Multi { min: 1 };
 
 /// A text edit as egui sizes it on its own, `width` wide, with `look`'s
 /// input section mapped onto its `Ui` as the library maps it.
@@ -556,7 +563,7 @@ fn natural_edit(
     let mut buffer = text.to_owned();
     let mut edit = match lines {
         Lines::Single => egui::TextEdit::singleline(&mut buffer),
-        Lines::Multi { min, .. } => egui::TextEdit::multiline(&mut buffer).desired_rows(min),
+        Lines::Multi { min } => egui::TextEdit::multiline(&mut buffer).desired_rows(min),
     }
     .desired_width(width);
     if let Some(hint) = hint {

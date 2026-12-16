@@ -729,15 +729,16 @@ pub fn choice<S, K, T>(
 /// ```html
 /// <input class="w-full" placeholder="Your name" aria-invalid="true">
 /// ```
-pub fn text_box<S, K>(
+pub fn text_box<S, K, L>(
     b: &mut Builder<'_, '_, S>,
     key: K,
     (name, role): (&'static str, Role),
-    (field, error): (Field, Option<&str>),
+    (field, error): (Field<L>, Option<&str>),
     lens: fn(&mut S) -> &mut String,
 ) where
     S: 'static,
     K: eggshell_ui::Key,
+    L: 'static,
 {
     b.text_field_with(key, field.role(role))
         .named(name)

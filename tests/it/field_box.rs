@@ -554,11 +554,10 @@ fn icons_on_a_multi_line_field_are_reported() {
         let mut headless = Headless::new(vec2(300.0, 200.0));
         headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
             let field = b.text_field("notes", "").leading(Icon::new(icons::SEARCH));
-            let field = match lines {
-                Some(rows) => field.multiline(rows),
-                None => field,
-            };
-            field.on_change(|_, _| {});
+            match lines {
+                Some(rows) => field.multiline(rows).on_change(|_, _| {}),
+                None => field.on_change(|_, _| {}),
+            }
         });
         headless
     };

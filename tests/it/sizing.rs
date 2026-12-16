@@ -4,8 +4,8 @@
 //! width that makes text wrap.
 
 use eggshell_ui::theme::{Shadcn, ShadcnStyle};
-use eggshell_ui::widget::{Lines, Stock, TextEdit};
-use eggshell_ui::{TextSpec, TextStyle, Weight, Width};
+use eggshell_ui::widget::{MultiLine, SingleLine, Stock, TextEdit};
+use eggshell_ui::{Look, TextSpec, TextStyle, Weight, Width};
 use egui::{
     Color32, Context, FontFamily, Rect, Response, Style, Theme, Ui, UiBuilder, Vec2, pos2, vec2,
 };
@@ -267,11 +267,60 @@ const TEXTS: [&str; 5] = [
     "supercalifragilisticexpialidocious-and-unbreakable",
 ];
 
-fn text_edit_case(text: &str, hint: Option<&'static str>, lines: Lines) -> Case<TextEdit> {
-    let widget = match lines {
-        Lines::Single => TextEdit::singleline(text),
-        Lines::Multi { min, .. } => TextEdit::multiline(text, min),
-    };
+/// How many lines a case's field shows.
+#[derive(Clone, Copy)]
+enum Lines {
+    Single,
+    Multi { min: usize },
+}
+
+/// A text edit in either of its states.
+#[derive(Clone)]
+enum Edit {
+    Single(TextEdit<SingleLine>),
+    Multi(TextEdit<MultiLine>),
+}
+
+impl Edit {
+    fn new(text: &str, lines: Lines) -> Self {
+        match lines {
+            Lines::Single => Self::Single(TextEdit::singleline(text)),
+            Lines::Multi { min } => Self::Multi(TextEdit::multiline(text, min)),
+        }
+    }
+
+    fn hint(self, hint: &str) -> Self {
+        match self {
+            Self::Single(edit) => Self::Single(edit.hint(hint)),
+            Self::Multi(edit) => Self::Multi(edit.hint(hint)),
+        }
+    }
+
+    fn bare(self) -> Self {
+        match self {
+            Self::Single(edit) => Self::Single(edit.bare()),
+            Self::Multi(edit) => Self::Multi(edit.bare()),
+        }
+    }
+}
+
+impl Stock for Edit {
+    fn size(
+        &self,
+        ctx: &Context,
+        text: &TextStyle,
+        look: &std::sync::Arc<Look>,
+        width: Option<Width>,
+    ) -> Vec2 {
+        match self {
+            Self::Single(edit) => edit.size(ctx, text, look, width),
+            Self::Multi(edit) => edit.size(ctx, text, look, width),
+        }
+    }
+}
+
+fn text_edit_case(text: &str, hint: Option<&'static str>, lines: Lines) -> Case<Edit> {
+    let widget = Edit::new(text, lines);
     let widget = match hint {
         Some(hint) => widget.hint(hint),
         None => widget,
@@ -283,9 +332,7 @@ fn text_edit_case(text: &str, hint: Option<&'static str>, lines: Lines) -> Case<
             let mut buffer = text.clone();
             let mut edit = match lines {
                 Lines::Single => egui::TextEdit::singleline(&mut buffer),
-                Lines::Multi { min, .. } => {
-                    egui::TextEdit::multiline(&mut buffer).desired_rows(min)
-                }
+                Lines::Multi { min } => egui::TextEdit::multiline(&mut buffer).desired_rows(min),
             };
             if let Some(width) = width {
                 edit = edit.desired_width(width);
@@ -330,11 +377,8 @@ fn a_masked_one_line_field_is_the_size_of_a_shown_one() {
     );
 }
 
-fn bare_case(text: &str, lines: Lines) -> Case<TextEdit> {
-    let widget = match lines {
-        Lines::Single => TextEdit::singleline(text),
-        Lines::Multi { min, .. } => TextEdit::multiline(text, min),
-    };
+fn bare_case(text: &str, lines: Lines) -> Case<Edit> {
+    let widget = Edit::new(text, lines);
     let text = text.to_owned();
     Case {
         widget: widget.hint("Reply").bare(),
@@ -346,9 +390,7 @@ fn bare_case(text: &str, lines: Lines) -> Case<TextEdit> {
                 Lines::Single => {
                     egui::TextEdit::singleline(&mut buffer).min_size(vec2(0.0, role_line))
                 }
-                Lines::Multi { min, .. } => {
-                    egui::TextEdit::multiline(&mut buffer).desired_rows(min)
-                }
+                Lines::Multi { min } => egui::TextEdit::multiline(&mut buffer).desired_rows(min),
             };
             if let Some(width) = width {
                 edit = edit.desired_width(width);
@@ -363,8 +405,8 @@ fn bare_text_edits_have_no_margin() {
     let mut wrapped = false;
     for lines in [
         Lines::Single,
-        Lines::Multi { min: 1, max: None },
-        Lines::Multi { min: 3, max: None },
+        Lines::Multi { min: 1 },
+        Lines::Multi { min: 3 },
     ] {
         wrapped |= agrees(|text| bare_case(text, lines), &TEXTS);
     }
@@ -384,10 +426,7 @@ fn bare_text_edits_have_no_margin() {
 #[test]
 fn multi_line_text_edit() {
     let mut wrapped = false;
-    for lines in [
-        Lines::Multi { min: 1, max: None },
-        Lines::Multi { min: 3, max: None },
-    ] {
+    for lines in [Lines::Multi { min: 1 }, Lines::Multi { min: 3 }] {
         for hint in [
             None,
             Some("Type here"),
