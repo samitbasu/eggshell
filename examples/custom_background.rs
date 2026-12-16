@@ -185,6 +185,7 @@ fn button(
             .sense_click(),
         |b| b.text(tw().uppercase(), label),
     )
+    .clickable()
     .on_click(act);
 }
 

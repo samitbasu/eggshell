@@ -64,6 +64,7 @@ fn rows(
                         .bg(Color32::from_gray(shade)),
                     |_| {},
                 )
+                .clickable()
                 .on_click(|app: &mut App| app.taps += 1);
             }
         });

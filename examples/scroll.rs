@@ -109,6 +109,7 @@ fn vertical(b: &mut B<'_, '_>) {
                     s.div_with_key(Part::Row(n), item(&t).sense_click(), |s| {
                         s.text(tw(), format!("Row {n}"));
                     })
+                    .clickable()
                     .on_click(move |app: &mut State| app.clicked = Some(n));
                 }
             });

@@ -120,6 +120,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             tw().h_px(HEADER).w_px(200.0).sense_click(),
             |_| {},
         )
+        .clickable()
         .on_click(|app: &mut App| app.header_clicks += 1);
         if !app.present {
             return;
@@ -149,15 +150,17 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         tw().w_px(80.0).h_full().shrink_0()
                     };
                     let mut row = size.bg(color(i));
-                    if kind != Rows::Painted {
-                        row = row.sense_click();
-                    }
                     if kind == Rows::Animated {
                         row = row.animate_layout(Duration::from_millis(200));
                     }
                     let node = s
                         .div_with_key(i, row, |_| {})
-                        .draw(move |app: &mut App, _| app.drawn.push(i))
+                        .draw(move |app: &mut App, _| app.drawn.push(i));
+                    if kind == Rows::Painted {
+                        continue;
+                    }
+                    let node = node
+                        .clickable()
                         .on_click(move |app: &mut App| app.clicked.push(i));
                     if kind == Rows::Sources {
                         node.drag_source(i);

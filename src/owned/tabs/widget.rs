@@ -293,7 +293,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                         });
                         let value = option.value;
                         let on_change = Rc::clone(&on_change);
-                        tab.on_click_with(move |app: &mut A, ctx| on_change(app, ctx, value));
+                        tab.clickable()
+                            .on_click_with(move |app: &mut A, ctx| on_change(app, ctx, value));
                     }
                 })
                 .role(Role::TabList)

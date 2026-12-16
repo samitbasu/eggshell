@@ -612,7 +612,7 @@ impl<T: Copy + 'static> List<T> {
             if enablement == Enablement::Enabled {
                 let (choose, close) = (Rc::clone(choose), ctx.clone());
                 let trigger = self.trigger;
-                row.on_click(move |app| {
+                row.clickable().on_click(move |app| {
                     choose(app, &close, value);
                     Listing::Closed.store(&close, trigger);
                 });

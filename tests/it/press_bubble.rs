@@ -103,6 +103,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             b.text(tw(), "name");
         },
     )
+    .clickable()
     .on_click(|app: &mut App| app.clicks += 1);
 }
 
@@ -215,6 +216,7 @@ fn sheet(b: &mut Builder<'_, '_, Sheet>, _: &Sheet) {
                     .role(egui::Role::Button)
                     .named("Open")
                     .tooltip("Open it")
+                    .clickable()
                     .on_click(|app: &mut Sheet| app.clicks += 1);
                 });
             },

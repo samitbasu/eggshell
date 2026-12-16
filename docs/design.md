@@ -253,8 +253,11 @@ pub fn fill(_: &Measure) -> Size<f32>;            // leaves sized entirely by cl
 /// What div_with_key, text_with_key and icon_with_key return; every method may be called any number of times, handlers run in call order
 impl NodeHandle<'_, '_, A> {
     pub fn draw(self, f: impl FnOnce(&mut A, &mut Ui) + 'static) -> Self;           // the node's own Ui at draw time
-    pub fn on_click(self, f: impl FnOnce(&mut A) + 'static) -> Self;
+    pub fn clickable(self) -> NodeHandle<'_, '_, A, Clickable>;               // senses clicks; only a Clickable handle takes on_click (#685)
     pub fn on_response(self, f: impl Fn(&mut A, &Response) + 'static) -> Self;
+}
+impl NodeHandle<'_, '_, A, Clickable> {
+    pub fn on_click(self, f: impl FnOnce(&mut A) + 'static) -> Self;
 }
 ```
 

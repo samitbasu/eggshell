@@ -107,6 +107,7 @@ fn entry(b: &mut B<'_, '_, State>, state: &State, route: Route, label: &str) {
             .transition(core::time::Duration::from_millis(100))
     };
     b.text_with_key(route, look.sense_click(), label)
+        .clickable()
         .on_click(move |state| state.route = route);
 }
 
@@ -124,6 +125,7 @@ fn pill(b: &mut B<'_, '_, State>, state: &State, name: &'static str) {
         look.bg(PILL).hover(|p| p.bg(PILL_HOVER))
     };
     b.text_with_key(route, look.sense_click(), name)
+        .clickable()
         .on_click(move |state| state.route = route);
 }
 

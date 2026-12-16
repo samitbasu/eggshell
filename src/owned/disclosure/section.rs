@@ -338,7 +338,9 @@ impl<'f, A: 'static> Header<'_, 'f, A> {
         };
         match (enablement, toggle) {
             (Enablement::Enabled, Toggle::Free) => {
-                handle.on_click_with(move |app: &mut A, ctx| on_change(app, ctx, toggled(current)));
+                handle
+                    .clickable()
+                    .on_click_with(move |app: &mut A, ctx| on_change(app, ctx, toggled(current)));
             }
             (Enablement::Enabled, Toggle::Pinned) => {
                 handle.draw(|_, ui| {
