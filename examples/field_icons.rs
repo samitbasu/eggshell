@@ -31,7 +31,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 s.div_with_key(name, tw().control_size(size), |s| {
                     s.text_field("search", state.query.clone())
                         .named("Search")
-                        .hint("Search")
+                        .placeholder("Search")
                         .leading(Icon::new(icons::SEARCH))
                         .on_change(|state: &mut State, query| state.query = query);
                 });

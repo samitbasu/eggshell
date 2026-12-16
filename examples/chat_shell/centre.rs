@@ -167,7 +167,7 @@ fn field(b: &mut B<'_, '_>, app: &App) {
     b.text_field(Part::Field, &app.draft)
         .multiline(COMPOSER_MIN_ROWS)
         .max_rows(COMPOSER_MAX_ROWS)
-        .hint("Reply…")
+        .placeholder("Reply…")
         .bare()
         .classes(tw().w_full().px(1.0))
         .on_response(|app: &mut App, response| {

@@ -305,7 +305,7 @@ fn swatch(b: &mut B<'_, '_>, state: &State, swatch: Swatch) {
 fn profile(s: &mut S<'_, '_>, state: &State) {
     section(s, "Profile", |b| {
         row(b, "Name", |b| {
-            let one = Field::singleline(&state.name).hint("Your name");
+            let one = Field::singleline(&state.name).placeholder("Your name");
             common::text_box(
                 b,
                 Profile::Name,
@@ -315,7 +315,7 @@ fn profile(s: &mut S<'_, '_>, state: &State) {
             );
         });
         row(b, "Email", |b| {
-            let one = Field::singleline(&state.email).hint("you@example.com");
+            let one = Field::singleline(&state.email).placeholder("you@example.com");
             common::text_box(
                 b,
                 Profile::Email,
@@ -327,7 +327,7 @@ fn profile(s: &mut S<'_, '_>, state: &State) {
         row(b, "Bio", |b| {
             let many = Field::multiline(&state.bio, 3)
                 .max_rows(6)
-                .hint("A few words about you");
+                .placeholder("A few words about you");
             common::text_box(
                 b,
                 Profile::Bio,

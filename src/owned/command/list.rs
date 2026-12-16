@@ -711,7 +711,7 @@ fn search_field<A: 'static>(
                 .role(Role::ComboBox)
                 .classes(input);
             if let Some(placeholder) = placeholder {
-                chain = chain.hint(placeholder);
+                chain = chain.placeholder(placeholder);
             }
             let options = chain.options();
             *options = std::mem::take(options).merge(shared);

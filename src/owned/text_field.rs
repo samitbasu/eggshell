@@ -1,4 +1,4 @@
-//! A text field: single- or multi-line, with hint text, and a multi-line one
+//! A text field: single- or multi-line, with placeholder text, and a multi-line one
 //! that grows with its content up to a cap.
 //!
 //! This is [`widget::TextEdit`](crate::widget::TextEdit) under the
@@ -182,8 +182,8 @@ pub struct TextFieldChain<'a, 'f, A> {
 
 impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
     /// Greyed text shown while the field is empty.
-    pub fn hint(mut self, hint: impl Into<String>) -> Self {
-        self.field = self.field.hint(hint);
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.field = self.field.placeholder(placeholder);
         self
     }
 

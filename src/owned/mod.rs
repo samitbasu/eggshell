@@ -112,6 +112,7 @@ pub mod navigation_menu;
 pub mod notify;
 pub mod number;
 pub mod number_field;
+pub mod number_readout;
 pub mod options;
 pub mod progress;
 pub mod radio;
