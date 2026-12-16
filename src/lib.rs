@@ -462,9 +462,6 @@ pub mod window;
 mod window_shot;
 
 pub use align::Align;
-/// The taffy eggshell lays out with, re-exported so that its types match
-/// eggshell's without a `taffy` dependency at the same version.
-pub use taffy;
 pub use builder::{
     AnyNode, Builder, Clickable, Current, DragSource, NavGroup, NodeHandle, SpansHandle,
 };
@@ -493,6 +490,9 @@ pub use roots::OverlayRef;
 pub use shell::{Shell, ShellExt};
 pub use sizing::Width;
 pub use spans::{Links, NoLinks, Span, Spans};
+/// The taffy eggshell lays out with, re-exported so that its types match
+/// eggshell's without a `taffy` dependency at the same version.
+pub use taffy;
 pub use text::{
     Face, Faces, FontStyle, Leading, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec,
     TextStyle, Tracking, Weight, WhiteSpace,
