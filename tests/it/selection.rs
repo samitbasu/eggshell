@@ -1,8 +1,9 @@
 //! Selectable text (issue #39) through the real path: pointer drags and
 //! `Event::Copy` dispatched by kittest into egui's label selection.
 
+use eggshell_ui::WindowFocus;
 use eggshell_ui::contract::{Highlight, Selection};
-use eggshell_ui::testing::{Driver, Target, WindowFocus};
+use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Color32, Event, OutputCommand, Pos2, Rect, pos2, vec2};
 

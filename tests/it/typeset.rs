@@ -188,11 +188,7 @@ fn a_directive_keeps_the_pages_text_and_sits_a_flow_below_a_heading() {
 
 #[test]
 fn the_measure_is_its_width_in_ems_of_the_base() {
-    assert_near(
-        Typeset::default().measure_width(),
-        37.0 * BASE,
-        "80 is 37em",
-    );
+    assert_near(Typeset::default().line_width(), 37.0 * BASE, "80 is 37em");
 }
 
 /// A typeset table, inline code and a link, and a table outside the
