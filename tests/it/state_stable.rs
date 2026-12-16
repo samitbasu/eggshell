@@ -61,7 +61,7 @@ fn harness(theme: Theme) -> Driver<App> {
 fn nodes(d: &Driver<App>) -> Vec<(String, Rect)> {
     support::nodes(d)
         .iter()
-        .filter(|(path, _)| !path.ends_with("/<paint>") && !path.ends_with("/<glyph>"))
+        .filter(|(path, _)| !path.ends_with("/<paint>") && !path.ends_with("/<icon>"))
         .cloned()
         .collect()
 }
