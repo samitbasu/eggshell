@@ -40,7 +40,7 @@ use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{Enablement, Mark, OnResponse, hooked};
 use crate::roving::{self, TreeLink};
 use crate::sheet::Key as SheetKey;
-use crate::{Builder, Icon, Key, NodeUi as _, Scope, Tw, tw};
+use crate::{Builder, Icon, Key, NodeUi as _, Tw, tw};
 
 use super::{ChangeFn, OnChange, Unset, toggled, turned};
 
@@ -521,7 +521,7 @@ fn build_row<'f, A: 'static, K: Key>(
     key: K,
     classes: Tw,
     (row, place, branch): (RowChain<A>, Place, Branch<A>),
-    face: impl FnOnce(&mut Scope<'_, 'f, A>),
+    face: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
     let RowChain {
         name: shown_name,

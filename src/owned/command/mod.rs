@@ -14,7 +14,7 @@ use crate::owned::{Enablement, Mark, OnResponse, tip_describes, tipped_whole};
 
 use crate::pipeline::DismissFn;
 use crate::sheet::Key as SheetKey;
-use crate::{Aria, Builder, CommandState, Commands, Icon, Key, Scope, Tw, icons, tw};
+use crate::{Aria, Builder, CommandState, Commands, Icon, Key, Tw, icons, tw};
 use egui::{Context, Id, Role};
 
 pub use filter::{Candidate, Score, word_prefix};
@@ -44,7 +44,7 @@ pub enum Pending {
 
 type Filter = Rc<dyn Fn(&str, Candidate<'_>) -> Option<Score>>;
 type Heard<A> = Rc<dyn Fn(&mut A, &str)>;
-type Empty<'f, A> = Box<dyn FnOnce(&mut Scope<'_, 'f, A>) + 'f>;
+type Empty<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'f>;
 type Typed<A> = Rc<dyn Fn(&mut A, &Context, String)>;
 type Cleared<A> = Rc<dyn Fn(&mut A)>;
 
@@ -117,7 +117,7 @@ enum Shape<A> {
     },
 }
 
-type Footer<'f, A> = Box<dyn FnOnce(&mut Scope<'_, 'f, A>) + 'f>;
+type Footer<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'f>;
 
 /// TODO(prose): a command list, started with [`Ext::command_list`] or [`Ext::command_dialog`] and finished with [`items`](Self::items).
 ///
@@ -240,7 +240,7 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
     }
 
     /// TODO(prose): what shows when nothing matches.
-    pub fn empty(mut self, body: impl FnOnce(&mut Scope<'_, 'f, A>) + 'f) -> Self {
+    pub fn empty(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) + 'f) -> Self {
         self.options.empty = Some(Box::new(body));
         self
     }
@@ -269,7 +269,7 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
 
     /// A bar under a command dialog's list, as shadcn's docs search shows
     /// the key that picks. An inline list ignores it.
-    pub fn footer(mut self, body: impl FnOnce(&mut Scope<'_, 'f, A>) + 'f) -> Self {
+    pub fn footer(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) + 'f) -> Self {
         self.footer = Some(Box::new(body));
         self
     }
@@ -479,7 +479,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
     }
 
     /// TODO(prose): what shows when nothing matches.
-    pub fn empty(mut self, body: impl FnOnce(&mut Scope<'_, 'f, A>) + 'f) -> Self {
+    pub fn empty(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) + 'f) -> Self {
         self.options.empty = Some(Box::new(body));
         self
     }

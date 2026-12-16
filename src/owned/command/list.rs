@@ -10,9 +10,7 @@ use crate::owned::{Enablement, Mark, OnResponse, input, menu};
 use crate::rule::RuleTw;
 use crate::sheet::Key as SheetKey;
 use crate::vlist::{ListNav, RowKind};
-use crate::{
-    Builder, Command, CommandState, Commands, Icon, Key, Scope, Shell, Tw, child_id, icons, tw,
-};
+use crate::{Builder, Command, CommandState, Commands, Icon, Key, Shell, Tw, child_id, icons, tw};
 use egui::{Color32, Context, Id, Role};
 
 use crate::owned::looks::{Popover, menu_part};
@@ -23,7 +21,7 @@ use super::{Filter, Filtering, Options, Pending, filter};
 
 type Pick<A> = Rc<dyn Fn(&mut A, &Context)>;
 type After<A> = Rc<dyn Fn(&mut A)>;
-type Content<A> = Rc<dyn Fn(&mut Scope<'_, '_, A>)>;
+type Content<A> = Rc<dyn Fn(&mut Builder<'_, '_, A>)>;
 
 /// The key of a row: the item's group and its own key, the same from frame
 /// to frame while the query narrows the rows.
@@ -155,7 +153,7 @@ impl<A> ItemChain<'_, A> {
     /// shows its children: an icon, text cut to a line. The label is still
     /// what the row is named and found by. The shortcut and the check
     /// follow it.
-    pub fn content(mut self, body: impl Fn(&mut Scope<'_, '_, A>) + 'static) -> Self {
+    pub fn content(mut self, body: impl Fn(&mut Builder<'_, '_, A>) + 'static) -> Self {
         if let Some(entry) = self.entry() {
             entry.content = Some(Rc::new(body));
         }
@@ -675,7 +673,7 @@ pub(crate) fn show<'f, A: 'static>(
 }
 
 fn search_field<A: 'static>(
-    s: &mut Scope<'_, '_, A>,
+    s: &mut Builder<'_, '_, A>,
     (list, query): (Id, &str),
     placeholder: Option<String>,
     (shared, on_response): (Shared, OnResponse<A>),
@@ -752,7 +750,7 @@ fn heading_from(
 
 /// A palette's group heading, with a `CommandSeparator` before every group
 /// but the first.
-fn palette_heading<A: 'static>(s: &mut Scope<'_, '_, A>, place: Place, heading: &str) {
+fn palette_heading<A: 'static>(s: &mut Builder<'_, '_, A>, place: Place, heading: &str) {
     if place == Place::After {
         let separator = s.part(Part::Separator, &[], tw());
         s.div(separator, |_| {});
@@ -763,7 +761,7 @@ fn palette_heading<A: 'static>(s: &mut Scope<'_, '_, A>, place: Place, heading: 
 
 /// A palette's command, in a row that is its `Part::Item`: its
 /// label, its shortcut and its check.
-fn palette_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
+fn palette_item<A: 'static>(s: &mut Builder<'_, '_, A>, entry: &Entry<A>) {
     label(s, entry);
     if let Some(shortcut) = &entry.shortcut {
         let classes = s.part(Part::Shortcut, &[], tw());
@@ -780,7 +778,7 @@ fn palette_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
 }
 
 /// The item's label, or what it shows in its place.
-fn label<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
+fn label<A: 'static>(s: &mut Builder<'_, '_, A>, entry: &Entry<A>) {
     match &entry.content {
         Some(content) => content(s),
         None => s.div(tw().grow().min_w_0(), |s| s.text(tw(), entry.label.clone())),
@@ -792,7 +790,7 @@ const CHECKED: (&str, &str) = ("checked", "true");
 
 /// A combobox's option, in a row that is its `ComboboxPart::Item`: its
 /// label, its shortcut and the room for its check, shadcn's item indicator.
-fn combobox_item<A: 'static>(s: &mut Scope<'_, '_, A>, entry: &Entry<A>) {
+fn combobox_item<A: 'static>(s: &mut Builder<'_, '_, A>, entry: &Entry<A>) {
     label(s, entry);
     if let Some(shortcut) = &entry.shortcut {
         s.text(tw().ml_auto(), shortcut.clone());

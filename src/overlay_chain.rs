@@ -4,7 +4,7 @@ use core::time::Duration;
 
 use egui::{Id, Role};
 
-use crate::builder::{Builder, Scope, Slot};
+use crate::builder::{Builder, Slot};
 use crate::overlay::{
     Anchor, Band, Behavior, DismissOn, Dismissed, Fit, Focus, HoverIntent, ItemAligned, MatchWidth,
     Modal, Nav, Outside, Placement, PointerOpen, ReturnsTo, Showing, Wrap,
@@ -542,7 +542,7 @@ impl<'f, A, State, M> OverlayChain<'_, 'f, A, State, M> {
     fn declare(
         self,
         (presentation, showing): (Presentation, Showing),
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
         let Self {
             b,
@@ -578,14 +578,14 @@ impl<'f, A, M> OverlayChain<'_, 'f, A, Floating, M> {
     ///
     /// Declare the overlay every frame it is open. It closes when a frame
     /// does not declare it; the library holds no open state of its own.
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         self.floating(Showing::Drawn, body);
     }
 
     /// [`children`](Self::children), told what the last layout found of the
     /// overlay's room, for content that scrolls only when it is cut short.
     /// Until the overlay has been laid out once it is measured and not shown.
-    pub(crate) fn children_fitted(self, body: impl FnOnce(&mut Scope<'_, 'f, A>, Fit)) {
+    pub(crate) fn children_fitted(self, body: impl FnOnce(&mut Builder<'_, 'f, A>, Fit)) {
         let fit = self
             .b
             .kept()
@@ -597,7 +597,7 @@ impl<'f, A, M> OverlayChain<'_, 'f, A, Floating, M> {
         self.floating(showing, move |s| body(s, fit));
     }
 
-    fn floating(self, showing: Showing, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    fn floating(self, showing: Showing, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let Floating {
             anchor,
             placement,
@@ -629,7 +629,7 @@ impl<'f, A, M> OverlayChain<'_, 'f, A, Modally, M> {
     /// Declare the overlay every frame it is open, as for a floating one. A
     /// modal opened from inside another is above it, and the lower one takes
     /// no input until it closes.
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let Modally { modal } = self.state;
         self.declare((Presentation::Modal(modal), Showing::Drawn), body);
     }

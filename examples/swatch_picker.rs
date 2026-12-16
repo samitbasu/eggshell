@@ -13,7 +13,7 @@
 use eggshell_examples::common;
 
 use eggshell_ui::overlay::{Anchor, Distance, Nav, Placement};
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 use egui::{Color32, Role};
 
 /// The grid's columns.
@@ -121,7 +121,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 ///   </div>
 /// </div>
 /// ```
-fn picker(s: &mut Scope<'_, '_, State>, current: Choice) {
+fn picker(s: &mut Builder<'_, '_, State>, current: Choice) {
     let anchor = s.id_of(Part::Trigger);
     let t = common::tokens(s.ctx());
     let popup = common::popup_box(s);
@@ -153,7 +153,7 @@ fn picker(s: &mut Scope<'_, '_, State>, current: Choice) {
         });
 }
 
-fn row(s: &mut Scope<'_, '_, State>, at: usize, cells: impl FnOnce(&mut Scope<'_, '_, State>)) {
+fn row(s: &mut Builder<'_, '_, State>, at: usize, cells: impl FnOnce(&mut Builder<'_, '_, State>)) {
     s.div_with_key(
         Part::Row(at),
         tw().flex().gap(1.5).sense_hover().focusable_none(),
@@ -165,7 +165,7 @@ fn row(s: &mut Scope<'_, '_, State>, at: usize, cells: impl FnOnce(&mut Scope<'_
 /// ```html
 /// <div role="gridcell" class="size-6 rounded-md border focus-visible:ring-2"></div>
 /// ```
-fn swatch(s: &mut Scope<'_, '_, State>, choice: Choice, current: Choice) {
+fn swatch(s: &mut Builder<'_, '_, State>, choice: Choice, current: Choice) {
     let t = common::tokens(s.ctx());
     let fill = choice.colour().unwrap_or(t.background);
     let chosen = choice == current;

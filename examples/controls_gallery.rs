@@ -41,13 +41,11 @@ use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::When;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
 use eggshell_ui::widget::{Lines, TextEdit};
-use eggshell_ui::{
-    Aria, Builder, Distance, Icon, Progress, Scope, TextStyle, Track, Tw, icons, tw,
-};
+use eggshell_ui::{Aria, Builder, Distance, Icon, Progress, TextStyle, Track, Tw, icons, tw};
 use egui::{Color32, Context, Rect, Response, Role, Stroke, StrokeKind, Ui, UiBuilder, vec2};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
-type S<'b, 'f> = Scope<'b, 'f, State>;
+type S<'b, 'f> = Builder<'b, 'f, State>;
 
 const COMPUTED: Color32 = Color32::from_rgb(0x2a, 0x6f, 0xdb);
 const DRAWN: Color32 = Color32::from_rgb(0xe0, 0x8a, 0x00);

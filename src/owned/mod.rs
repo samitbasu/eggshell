@@ -887,11 +887,11 @@ fn choice_card<A: 'static, K: crate::Key>(
 /// under `scroller`, as tall as they want, which the box shrinks to its
 /// room: shadcn's `max-h-(--available-height) overflow-y-auto`.
 pub(crate) fn fitted_box<'f, A: 'static>(
-    s: &mut crate::builder::Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     fit: crate::overlay::Fit,
     keys: (impl crate::Key, impl crate::Key + Copy),
     classes: Tw,
-    rows: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>),
+    rows: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
     fitted_box_with(s, fit, keys, (classes, tw()), |s, _| rows(s), |_, _| {});
 }
@@ -900,12 +900,12 @@ pub(crate) fn fitted_box<'f, A: 'static>(
 /// `ends` built in the box after it. `rows` and `ends` are given the scroll
 /// container's id when there is one.
 pub(crate) fn fitted_box_with<'f, A: 'static>(
-    s: &mut crate::builder::Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     fit: crate::overlay::Fit,
     (key, scroller): (impl crate::Key, impl crate::Key + Copy),
     (classes, viewport): (Tw, Tw),
-    rows: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>, Option<egui::Id>),
-    ends: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>, Option<egui::Id>),
+    rows: impl FnOnce(&mut Builder<'_, 'f, A>, Option<egui::Id>),
+    ends: impl FnOnce(&mut Builder<'_, 'f, A>, Option<egui::Id>),
 ) {
     use crate::overlay::Fit;
     use crate::scroll::{Axis, Focusable};
