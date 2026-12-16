@@ -41,7 +41,7 @@ pub(super) fn card(t: RuleTw, look: &Look) -> RuleTw {
         .border(look.border_width)
         .border_color(look.border)
         .bg(look.fill)
-        .text(look.text)
+        .text_color(look.text)
         .rounded_px(f32::from(look.radius))
         .role(look.role.clone());
     match look.shadow {

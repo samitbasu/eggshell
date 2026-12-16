@@ -179,9 +179,9 @@ fn lettering_cards(b: &mut Builder<'_, '_, State>, state: &State) {
 pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
     let muted = common::tokens(b.ctx()).muted_foreground;
     b.div(tw().flex().flex_col().gap(3.0).p(4.0), |b| {
-        b.text(tw().text(muted), "Tools");
+        b.text(tw().text_color(muted), "Tools");
         tool_cluster(b, state);
-        b.text(tw().text(muted), "Lettering");
+        b.text(tw().text_color(muted), "Lettering");
         lettering_cards(b, state);
     });
 }

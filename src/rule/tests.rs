@@ -739,7 +739,7 @@ fn a_traced_data_rule_notes_the_tokens_each_setting_was_written_with() {
                 .w_frac(1.0, 2.0)
                 .hover(|p| {
                     p.bg(k::secondary.lerp_to_gamma(k::foreground, 0.05))
-                        .text(Color32::RED)
+                        .text_color(Color32::RED)
                 })
         })
     };

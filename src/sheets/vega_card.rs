@@ -17,7 +17,7 @@ static ROOT_1: Table = rule_table! {
     from(VEGA, 241, "bg-card")
         .bg(k.card)
     from(VEGA, 241, "text-card-foreground")
-        .text(k.card_foreground)
+        .text_color(k.card_foreground)
     from(VEGA, 241, "gap-6")
         .gap(6.0)
     from(VEGA, 241, "overflow-hidden")

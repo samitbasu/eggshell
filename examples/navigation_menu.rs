@@ -126,7 +126,7 @@ fn view(b: &mut Builder<'_, '_, State>, state: &State) {
         }
         b.text(tw().font_semibold(), format!("{:?}", state.page));
         b.text(
-            tw().text(muted),
+            tw().text_color(muted),
             "The page the menu's links lead to. The current one is marked in the menu.",
         );
         b.button(

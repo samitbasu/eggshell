@@ -297,7 +297,7 @@ impl Typeset {
         sheet.replace_when(Part::Root, on, |t| t.flex().flex_col());
         let text = body.clone();
         sheet.replace_when(Part::Paragraph, on, move |t| {
-            t.role(text.clone()).text(k::foreground)
+            t.role(text.clone()).text_color(k::foreground)
         });
         self.write_headings(sheet, viewport);
         // `blockquote { border-inline-start: 2px; padding-inline-start: 1em }`
@@ -308,7 +308,7 @@ impl Typeset {
                 .border_l(2.0)
                 .border_color(k::border)
                 .pl(padding)
-                .text(k::foreground)
+                .text_color(k::foreground)
         });
         // `pre { padding: 0.75em 1em }`, in `em` of the code.
         let (x, y) = (em(CODE), 0.75 * em(CODE));
@@ -328,7 +328,7 @@ impl Typeset {
         let indent = em(1.5);
         sheet.replace_when(Part::ListMarker, on, move |t| {
             t.role(body.clone())
-                .text(k::muted_foreground)
+                .text_color(k::muted_foreground)
                 .w(indent)
                 .shrink_0()
                 .text_right()
@@ -342,7 +342,9 @@ impl Typeset {
                 .border_color(k::border)
                 .rounded_px(k::part_radius.lg())
         });
-        sheet.replace_when(Part::UnsupportedLabel, on, |t| t.text(k::muted_foreground));
+        sheet.replace_when(Part::UnsupportedLabel, on, |t| {
+            t.text_color(k::muted_foreground)
+        });
         // shadcn's code block: `[data-slot=code-block]>&:absolute top-3 end-3`,
         // `*:[button]:bg-background ring-1 ring-foreground/10`, `opacity-0
         // group-hover/code-block:opacity-100`.
@@ -377,7 +379,7 @@ impl Typeset {
                 .items_center()
                 .px_px(base)
                 .role(text.clone())
-                .text(k::foreground)
+                .text_color(k::foreground)
                 .tabular_nums()
         };
         sheet.replace_when(table::Part::Cell, ours, |t| cell(t).py_px(0.75 * base));
@@ -405,9 +407,9 @@ impl Typeset {
             sheet.rule_when(Part::Heading, on.attr("level", level.attr()), move |t| {
                 let t = t.role(text.clone()).tracking(tracking);
                 match minor {
-                    Minor::No => t.text(k::foreground),
-                    Minor::Muted => t.text(k::muted_foreground),
-                    Minor::Small => t.text(k::muted_foreground).uppercase(),
+                    Minor::No => t.text_color(k::foreground),
+                    Minor::Muted => t.text_color(k::muted_foreground),
+                    Minor::Small => t.text_color(k::muted_foreground).uppercase(),
                 }
             });
         }

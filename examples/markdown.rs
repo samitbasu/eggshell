@@ -219,7 +219,7 @@ fn example(s: &mut Builder<'_, '_, State>, _: &State, directive: &Directive<'_>)
             let muted = common::tokens(s.ctx()).muted_foreground;
             s.text_with_key(
                 "missing",
-                tw().text(muted),
+                tw().text_color(muted),
                 format!("No example named {name:?}"),
             );
         }
@@ -260,7 +260,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 let followed = state.followed.last().map_or("nothing yet", String::as_str);
                 b.text_with_key(
                     Part::Followed,
-                    tw().text(muted),
+                    tw().text_color(muted),
                     format!("Followed: {followed}; counted {}", state.count),
                 );
             },

@@ -19,7 +19,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 1061, "bg-popover")
         .bg(k.popover)
     from(LYRA, 1061, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 1061, "z-50")
         .z(50)
     from(LYRA, 1061, "flex")
@@ -121,7 +121,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(LYRA, 1077, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(LYRA, 1077, "text-sm")
         .text_sm()
     from(LYRA, 1077, "font-medium")
@@ -130,7 +130,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 1081, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 1081, "text-xs/relaxed")
         .text_xs().leading(Leading::Relaxed)
 };

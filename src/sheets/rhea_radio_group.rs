@@ -59,14 +59,14 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(RHEA, 42, "data-checked:bg-primary")
         .bg(k.primary)
     from(RHEA, 42, "data-checked:text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
 };
 
 static ITEM_2_DARK: Table = rule_table! {
     from(RHEA, 42, "data-checked:bg-primary")
         .bg(k.primary)
     from(RHEA, 42, "data-checked:text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
     from(RHEA, 42, "dark:data-checked:bg-primary")
         .bg(k.primary)
 };

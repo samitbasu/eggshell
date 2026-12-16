@@ -552,7 +552,7 @@ fn text_is_painted_in_the_resolved_style() {
     let shapes = shapes(&mut (), 1.0, |b| {
         b.div(
             tw().w_px(400.0)
-                .text(Color32::RED)
+                .text_color(Color32::RED)
                 .italic()
                 .underline()
                 .uppercase()
@@ -675,7 +675,7 @@ fn icons_are_tinted_with_the_text_colour() {
     )))
     .mirrored(eggshell_ui::Mirror::Horizontal);
     let shapes = shapes(&mut (), 1.0, move |b| {
-        b.div(tw().text(Color32::RED), |b| {
+        b.div(tw().text_color(Color32::RED), |b| {
             b.icon(tw().size_px(16.0), icon);
         });
     });
@@ -763,7 +763,7 @@ fn the_nodes_text_style_reaches_egui_widgets_in_its_ui() {
                 family: family.clone(),
                 weight: Weight::Normal,
             })
-            .text(Color32::RED),
+            .text_color(Color32::RED),
             |_| {},
         )
         .draw(|_, ui| {

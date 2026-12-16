@@ -120,7 +120,7 @@ fn pill(t: &Tokens, selected: bool) -> Tw {
         .rounded_full()
         .border(1.0)
         .border_color(t.border)
-        .text(t.foreground)
+        .text_color(t.foreground)
         .sense_click()
         .hover(|p| p.bg(t.accent));
     if selected { pill.bg(t.accent) } else { pill }
@@ -152,14 +152,15 @@ fn card(
             .bg(t.card),
         |b| {
             b.text(tw().role(common::sized(16.0)), name);
-            b.text(tw().text(t.muted_foreground), description);
+            b.text(tw().text_color(t.muted_foreground), description);
             b.div(tw().flex().flex_wrap().gap_x(4.0), |b| {
                 for link in LINKS {
-                    b.text(tw().text(t.muted_foreground).underline(), link);
+                    b.text(tw().text_color(t.muted_foreground).underline(), link);
                 }
             });
             b.text(
-                tw().role(common::sized(12.0)).text(t.muted_foreground),
+                tw().role(common::sized(12.0))
+                    .text_color(t.muted_foreground),
                 "Crates used:",
             );
             b.div(tw().flex().flex_wrap().gap(1.0), |b| {
@@ -190,7 +191,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                 .w_full()
                 .max_w_px(1000.0)
                 .mx_auto()
-                .text(t.foreground),
+                .text_color(t.foreground),
             |s| {
                 for entry in CRATES {
                     card(s, state, entry);

@@ -156,7 +156,7 @@ fn specimen() -> Tokens {
 fn card_text<A>(b: &mut B<'_, '_, A>, label: &'static str) {
     b.text(
         tw().role(SMALL)
-            .text(specimen().muted_foreground)
+            .text_color(specimen().muted_foreground)
             .text_center(),
         label,
     );
@@ -215,14 +215,17 @@ fn today_card<A>(b: &mut B<'_, '_, A>, class: ShadowClass) {
 /// ```
 fn shadow_column<A>(b: &mut B<'_, '_, A>, class: ShadowClass) {
     b.div(tw().flex().flex_col().items_center().gap(10.0), move |b| {
-        b.text(tw().role(MONO).text(specimen().foreground), class.class);
+        b.text(
+            tw().role(MONO).text_color(specimen().foreground),
+            class.class,
+        );
         reference_card(b, class);
         today_card(b, class);
         b.div(tw().flex().flex_col().items_center(), |b| {
             for layer in class.layers {
                 b.text(
                     tw().role(MONO)
-                        .text(specimen().muted_foreground)
+                        .text_color(specimen().muted_foreground)
                         .whitespace_nowrap(),
                     layer.css(),
                 );
@@ -251,14 +254,14 @@ pub fn shadows<A>(b: &mut B<'_, '_, A>) {
             .p(8.0)
             .size_full()
             .bg(t.muted)
-            .text(t.foreground),
+            .text_color(t.foreground),
         |b| {
             b.text(
                 tw().role(HEADING),
                 "Negative-spread shadows (#12): CSS reference above, eggshell today below",
             );
             b.text(
-                tw().role(SMALL).text(t.muted_foreground),
+                tw().role(SMALL).text_color(t.muted_foreground),
                 "Each layer is box-shadow: 0 <y> <blur> <spread> rgb(0 0 0 / <alpha>); the reference stacks them, eggshell keeps the first with spread 0.",
             );
             b.div(

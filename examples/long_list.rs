@@ -118,7 +118,7 @@ fn tag(t: &Tokens) -> Tw {
         .rounded_full()
         .border(1.0)
         .border_color(t.border)
-        .text(t.muted_foreground)
+        .text_color(t.muted_foreground)
 }
 
 /// ```html
@@ -131,7 +131,7 @@ fn tag(t: &Tokens) -> Tw {
 fn row(s: &mut B<'_, '_>, t: &Tokens, state: &State, row: Row) {
     match row {
         Row::Day(day) => s.text(
-            tw().px(4.0).pt(4.0).pb(1.0).text(t.muted_foreground),
+            tw().px(4.0).pt(4.0).pb(1.0).text_color(t.muted_foreground),
             date(day),
         ),
         Row::Note(index) => {
@@ -167,7 +167,7 @@ fn jumps(b: &mut B<'_, '_>, state: &State) {
     let rows = &state.rows;
     b.div(tw().flex().gap(2.0).items_center(), |b| {
         b.text(
-            tw().text(t.muted_foreground),
+            tw().text_color(t.muted_foreground),
             format!("{} rows", rows.len()),
         );
         for (part, label, row) in [

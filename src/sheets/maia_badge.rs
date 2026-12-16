@@ -90,7 +90,7 @@ static ROOT_3: Table = rule_table! {
     from(MAIA, 100, "bg-primary")
         .bg(k.primary)
     from(MAIA, 100, "text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
 };
 
 static ROOT_4: Table = rule_table! {
@@ -102,7 +102,7 @@ static ROOT_5: Table = rule_table! {
     from(MAIA, 104, "bg-secondary")
         .bg(k.secondary)
     from(MAIA, 104, "text-secondary-foreground")
-        .text(k.secondary_foreground)
+        .text_color(k.secondary_foreground)
 };
 
 static ROOT_6: Table = rule_table! {
@@ -116,7 +116,7 @@ static ROOT_7_LIGHT: Table = rule_table! {
     from(MAIA, 112, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(MAIA, 112, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
 };
 
 static ROOT_7_DARK: Table = rule_table! {
@@ -125,7 +125,7 @@ static ROOT_7_DARK: Table = rule_table! {
     from(MAIA, 112, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(MAIA, 112, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(MAIA, 112, "dark:focus-visible:ring-destructive/40")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.4)))
     from(MAIA, 112, "dark:bg-destructive/20")
@@ -141,7 +141,7 @@ static ROOT_9: Table = rule_table! {
     from(MAIA, 108, "border-border")
         .border_color(k.border)
     from(MAIA, 108, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(MAIA, 108, "bg-input/30")
         .bg(k.input.gamma_multiply(0.3))
 };
@@ -150,28 +150,28 @@ static ROOT_10: Table = rule_table! {
     from(MAIA, 108, "[a]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 108, "[a]:hover:text-muted-foreground")
-        .hover(|p| p.text(k.muted_foreground))
+        .hover(|p| p.text_color(k.muted_foreground))
 };
 
 static ROOT_11_LIGHT: Table = rule_table! {
     from(MAIA, 116, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 116, "hover:text-muted-foreground")
-        .hover(|p| p.text(k.muted_foreground))
+        .hover(|p| p.text_color(k.muted_foreground))
 };
 
 static ROOT_11_DARK: Table = rule_table! {
     from(MAIA, 116, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MAIA, 116, "hover:text-muted-foreground")
-        .hover(|p| p.text(k.muted_foreground))
+        .hover(|p| p.text_color(k.muted_foreground))
     from(MAIA, 116, "dark:hover:bg-muted/50")
         .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
 };
 
 static ROOT_12: Table = rule_table! {
     from(MAIA, 120, "text-primary")
-        .text(k.primary)
+        .text_color(k.primary)
     from(MAIA, 120, "hover:underline")
         .hover(|p| p.underline())
 };

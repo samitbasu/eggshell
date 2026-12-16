@@ -16,7 +16,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 669, "bg-popover")
         .bg(k.popover)
     from(NOVA, 669, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 669, "w-64")
         .w(64.0)
     from(NOVA, 669, "rounded-lg")
