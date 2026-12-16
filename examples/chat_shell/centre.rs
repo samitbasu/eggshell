@@ -3,6 +3,7 @@
 use eggshell_ui::owned::segmented::Cell;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Focusable;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, Opacity, Tw, tw};
 use egui::{Key, WidgetInfo};
 
@@ -131,7 +132,7 @@ fn conversation<'f>(b: &mut B<'_, 'f>, app: &'f App) {
         tw().grow().min_h_0(),
         app.conversation.ids(),
     )
-    .estimate_px(96.0)
+    .row_height(RowHeight::estimate_px(96.0))
     .start_at_end()
     .focusable(Focusable::Always)
     .role(egui::Role::Log)

@@ -9,6 +9,7 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
@@ -68,7 +69,7 @@ fn item(s: &mut Builder<'_, '_, State>, item: Item) {
 /// ```
 pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
     b.virtual_list(Part::List, tw().size_full().p(2.0), &state.items)
-        .estimate_px(70.0)
+        .row_height(RowHeight::estimate_px(70.0))
         .items(item);
 }
 

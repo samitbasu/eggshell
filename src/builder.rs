@@ -772,12 +772,14 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///
     /// ```
     /// # use eggshell_ui::{Builder, tw};
+    /// use eggshell_ui::vlist::RowHeight;
+    ///
     /// #[derive(Clone, Copy, Debug, Hash)]
     /// struct Line(u32);
     ///
     /// fn log<'f>(b: &mut Builder<'_, 'f, ()>, lines: &'f [Line]) {
     ///     b.virtual_list("log", tw().h_px(200.0), lines)
-    ///         .fixed_px(20.0)
+    ///         .row_height(RowHeight::fixed_px(20.0))
     ///         .items(|s, line| s.text(tw(), format!("line {}", line.0)));
     /// }
     /// ```

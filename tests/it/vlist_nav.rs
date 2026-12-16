@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::vlist::ListNav;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Color32, Key, Pos2, Rect, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -40,23 +40,24 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         |s| {
             let list = s
                 .virtual_list("list", tw().w_px(220.0).h_px(VIEWPORT), &app.rows)
-                .fixed_px(HEIGHT)
+                .row_height(RowHeight::fixed_px(HEIGHT))
                 .named("Rows")
-                .nav(if app.listbox {
-                    ListNav::Listbox
-                } else {
-                    ListNav::None
-                })
-                .row_classes(tw().hover(|p| p.bg(HIGHLIGHT)))
-                .row_name(|row| format!("row {}", row.0))
-                .on_click(|app: &mut App, row| app.activated.push(row));
-            list.items(move |s, row| {
+                .row_classes(tw().hover(|p| p.bg(HIGHLIGHT)));
+            let item = move |s: &mut Builder<'_, '_, App>, row: Row| {
                 app.built.borrow_mut().insert(row);
                 if s.is_highlighted() {
                     app.active_seen.borrow_mut().insert(row);
                 }
                 s.text(tw(), format!("row {}", row.0));
-            });
+            };
+            if app.listbox {
+                list.listbox()
+                    .row_name(|row| format!("row {}", row.0))
+                    .on_click(|app: &mut App, row| app.activated.push(row))
+                    .items(item);
+            } else {
+                list.items(item);
+            }
             s.button("after", "After")
                 .on_click(|app: &mut App| app.after += 1);
         },
