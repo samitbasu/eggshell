@@ -1,5 +1,6 @@
 //! The chain `Builder::overlay` starts.
 
+use core::marker::PhantomData;
 use core::time::Duration;
 
 use egui::{Id, Role};
@@ -84,6 +85,69 @@ pub struct Static;
 #[derive(Clone, Copy, Debug)]
 pub struct Animated;
 
+/// TODO(prose): an overlay chain not given [`nav`](OverlayChain::nav).
+///
+/// ```
+/// use eggshell_ui::overlay::{OverlayChain, Static, Unnavigated, Unplaced};
+/// use eggshell_ui::Builder;
+///
+/// fn start<'b, 'f>(
+///     b: &'b mut Builder<'_, 'f, ()>,
+/// ) -> OverlayChain<'b, 'f, (), Unplaced, Static, Unnavigated> {
+///     b.overlay("popover")
+/// }
+/// ```
+#[derive(Debug)]
+pub enum Unnavigated {}
+
+/// An overlay chain given [`nav`](OverlayChain::nav), which alone takes
+/// [`wrap`](OverlayChain::wrap). A chain takes one `nav`.
+///
+/// ```
+/// use eggshell_ui::overlay::{Anchor, Nav, Wrap};
+/// use eggshell_ui::Builder;
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.overlay("menu")
+///         .anchor(Anchor::Screen)
+///         .nav(Nav::Menu)
+///         .wrap(Wrap::Stop)
+///         .children(|_| {});
+/// }
+/// ```
+///
+/// A wrap before the nav does not compile:
+///
+/// ```compile_fail
+/// use eggshell_ui::overlay::{Anchor, Nav, Wrap};
+/// use eggshell_ui::Builder;
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.overlay("menu")
+///         .anchor(Anchor::Screen)
+///         .wrap(Wrap::Stop)
+///         .nav(Nav::Menu)
+///         .children(|_| {});
+/// }
+/// ```
+///
+/// Nor does a second nav:
+///
+/// ```compile_fail
+/// use eggshell_ui::overlay::{Anchor, Nav};
+/// use eggshell_ui::Builder;
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.overlay("menu")
+///         .anchor(Anchor::Screen)
+///         .nav(Nav::Menu)
+///         .nav(Nav::Listbox)
+///         .children(|_| {});
+/// }
+/// ```
+#[derive(Debug)]
+pub enum Navigated {}
+
 /// An overlay being declared: [`Builder::overlay`] starts it, and
 /// [`children`](OverlayChain::children) builds its content and ends it.
 ///
@@ -113,7 +177,7 @@ pub struct Animated;
 /// anchored cannot be written. Likewise `shown` turns a [`Static`] chain into
 /// an [`Animated`] one, the only kind with motion setters.
 #[must_use = "an overlay is declared by `children`"]
-pub struct OverlayChain<'b, 'f, A, State, Motion = Static> {
+pub struct OverlayChain<'b, 'f, A, State, Motion = Static, Keys = Unnavigated> {
     b: Builder<'b, 'f, A>,
     slot: Slot,
     band: Band,
@@ -124,9 +188,10 @@ pub struct OverlayChain<'b, 'f, A, State, Motion = Static> {
     declared_at: &'static std::panic::Location<'static>,
     state: State,
     motion: Motion,
+    keys: PhantomData<fn() -> Keys>,
 }
 
-impl<'b, 'f, A, State, Motion> OverlayChain<'b, 'f, A, State, Motion> {
+impl<'b, 'f, A, State, Motion, K> OverlayChain<'b, 'f, A, State, Motion, K> {
     /// TODO(prose): the chain through `then`, when `condition` holds.
     pub fn when(self, condition: bool, then: impl FnOnce(Self) -> Self) -> Self {
         crate::owned::options::when(self, condition, then)
@@ -176,13 +241,14 @@ impl<'b, 'f, A> OverlayChain<'b, 'f, A, Unplaced> {
             presence: Presence::default(),
             state: Unplaced,
             motion: Static,
+            keys: PhantomData,
         }
     }
 }
 
-impl<'b, 'f, A, M> OverlayChain<'b, 'f, A, Unplaced, M> {
+impl<'b, 'f, A, M, K> OverlayChain<'b, 'f, A, Unplaced, M, K> {
     /// What the overlay is placed against.
-    pub fn anchor(self, anchor: Anchor) -> OverlayChain<'b, 'f, A, Floating, M> {
+    pub fn anchor(self, anchor: Anchor) -> OverlayChain<'b, 'f, A, Floating, M, K> {
         self.with_state(Floating {
             anchor,
             placement: Placement::default(),
@@ -197,20 +263,20 @@ impl<'b, 'f, A, M> OverlayChain<'b, 'f, A, Unplaced, M> {
     /// the box, [`Modal::Edge`] docks it to a side of the screen. Focus is
     /// trapped in the modal (and in what is above it) while it is open, and
     /// a press on the scrim or Esc dismisses it, as [`DismissOn`] says.
-    pub fn modal(self, modal: Modal) -> OverlayChain<'b, 'f, A, Modally, M> {
+    pub fn modal(self, modal: Modal) -> OverlayChain<'b, 'f, A, Modally, M, K> {
         self.with_state(Modally { modal })
     }
 }
 
-impl<'b, 'f, A, State, M> OverlayChain<'b, 'f, A, State, M> {
-    fn with_state<To>(self, state: To) -> OverlayChain<'b, 'f, A, To, M> {
+impl<'b, 'f, A, State, M, K> OverlayChain<'b, 'f, A, State, M, K> {
+    fn with_state<To>(self, state: To) -> OverlayChain<'b, 'f, A, To, M, K> {
         self.with(|_, motion| (state, motion))
     }
 
-    fn with<To, N>(
+    fn with<To, N, L>(
         self,
         change: impl FnOnce(State, M) -> (To, N),
-    ) -> OverlayChain<'b, 'f, A, To, N> {
+    ) -> OverlayChain<'b, 'f, A, To, N, L> {
         let Self {
             b,
             slot,
@@ -222,6 +288,7 @@ impl<'b, 'f, A, State, M> OverlayChain<'b, 'f, A, State, M> {
             declared_at,
             state,
             motion,
+            keys: _,
         } = self;
         let (state, motion) = change(state, motion);
         OverlayChain {
@@ -235,11 +302,12 @@ impl<'b, 'f, A, State, M> OverlayChain<'b, 'f, A, State, M> {
             declared_at,
             state,
             motion,
+            keys: PhantomData,
         }
     }
 }
 
-impl<A, State, M> OverlayChain<'_, '_, A, State, M> {
+impl<A, State, M, K> OverlayChain<'_, '_, A, State, M, K> {
     /// The layer family: how the overlay stacks against other layers.
     /// [`Band::Popup`] unless set.
     pub fn band(mut self, band: Band) -> Self {
@@ -311,18 +379,41 @@ impl<A, State, M> OverlayChain<'_, '_, A, State, M> {
         self
     }
 
-    /// The keyboard pattern of the overlay's items. [`Nav::None`] unless set.
-    pub fn nav(mut self, nav: Nav) -> Self {
-        self.behavior.nav = nav;
-        self.behavior.wrap = Wrap::default();
-        self
+    /// Runs `then` when the library dismisses the overlay (see
+    /// [`DismissOn`]): close it. The library never changes the application's
+    /// state itself, and an overlay no handler closes stays open.
+    ///
+    /// Replaces a handler [`on_dismiss_with`](Self::on_dismiss_with) set.
+    pub fn on_dismiss(self, then: impl FnOnce(&mut A) + 'static) -> Self {
+        self.on_dismiss_with(move |app, _| then(app))
     }
 
+    /// TODO(prose): as [`on_dismiss`](Self::on_dismiss), and told why the
+    /// library dismissed the overlay: an application that reverts edits on
+    /// Esc and keeps them on a press outside. Replaces a handler `on_dismiss`
+    /// set.
+    pub fn on_dismiss_with(mut self, then: impl FnOnce(&mut A, Dismissed) + 'static) -> Self {
+        self.on_dismiss = Some(Box::new(then));
+        self
+    }
+}
+
+impl<'b, 'f, A, State, M> OverlayChain<'b, 'f, A, State, M, Unnavigated> {
+    /// The keyboard pattern of the overlay's items. [`Nav::None`] unless set.
+    /// It returns the chain as [`Navigated`], which takes
+    /// [`wrap`](OverlayChain::wrap).
+    pub fn nav(mut self, nav: Nav) -> OverlayChain<'b, 'f, A, State, M, Navigated> {
+        self.behavior.nav = nav;
+        self.with(|state, motion| (state, motion))
+    }
+}
+
+impl<A, State, M> OverlayChain<'_, '_, A, State, M, Navigated> {
     /// What the arrow keys do at the first or last item of the
-    /// [`nav`](Self::nav). [`Wrap::Around`] unless set; give it after `nav`.
-    /// On a [`Nav`] with no ends, [`Grid`](Nav::Grid) or
-    /// [`None`](Nav::None), it is reported as
-    /// [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and does nothing.
+    /// [`nav`](OverlayChain::nav). [`Wrap::Around`] unless set. On a [`Nav`]
+    /// with no ends, [`Grid`](Nav::Grid) or [`None`](Nav::None), it is
+    /// reported as [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and
+    /// does nothing.
     ///
     /// ```
     /// use eggshell_ui::overlay::{Anchor, Nav, Wrap};
@@ -353,27 +444,9 @@ impl<A, State, M> OverlayChain<'_, '_, A, State, M> {
         }
         self
     }
-
-    /// Runs `then` when the library dismisses the overlay (see
-    /// [`DismissOn`]): close it. The library never changes the application's
-    /// state itself, and an overlay no handler closes stays open.
-    ///
-    /// Replaces a handler [`on_dismiss_with`](Self::on_dismiss_with) set.
-    pub fn on_dismiss(self, then: impl FnOnce(&mut A) + 'static) -> Self {
-        self.on_dismiss_with(move |app, _| then(app))
-    }
-
-    /// TODO(prose): as [`on_dismiss`](Self::on_dismiss), and told why the
-    /// library dismissed the overlay: an application that reverts edits on
-    /// Esc and keeps them on a press outside. Replaces a handler `on_dismiss`
-    /// set.
-    pub fn on_dismiss_with(mut self, then: impl FnOnce(&mut A, Dismissed) + 'static) -> Self {
-        self.on_dismiss = Some(Box::new(then));
-        self
-    }
 }
 
-impl<'b, 'f, A> OverlayChain<'b, 'f, A, Unplaced, Static> {
+impl<'b, 'f, A, K> OverlayChain<'b, 'f, A, Unplaced, Static, K> {
     /// TODO(prose): anchors the overlay to the identified node `trigger` and
     /// lets hover intent open and close it, as a hover card: it supplies
     /// both [`anchor`](Self::anchor) and [`shown`](Self::shown). Declare it
@@ -428,7 +501,7 @@ impl<'b, 'f, A> OverlayChain<'b, 'f, A, Unplaced, Static> {
         mut self,
         trigger: Id,
         intent: HoverIntent,
-    ) -> OverlayChain<'b, 'f, A, Floating, Animated> {
+    ) -> OverlayChain<'b, 'f, A, Floating, Animated, K> {
         self.band = Band::Popup;
         self.behavior.focus = Focus::None;
         self.behavior.outside = Some(Outside::PassThrough);
@@ -441,7 +514,7 @@ impl<'b, 'f, A> OverlayChain<'b, 'f, A, Unplaced, Static> {
     }
 }
 
-impl<'b, 'f, A, State> OverlayChain<'b, 'f, A, State, Static> {
+impl<'b, 'f, A, State, K> OverlayChain<'b, 'f, A, State, Static, K> {
     /// Declares the overlay every frame, whether it is shown or not, and
     /// lets the library keep it on screen while it leaves. Without
     /// `shown` the overlay is open exactly in the frames that declare it,
@@ -451,13 +524,13 @@ impl<'b, 'f, A, State> OverlayChain<'b, 'f, A, State, Static> {
     /// exits it is built as usual, takes no input, still blocks the page, and
     /// is not dismissed again. Reopening mid-exit reverses from where the
     /// box is.
-    pub fn shown(mut self, shown: impl Into<Shown>) -> OverlayChain<'b, 'f, A, State, Animated> {
+    pub fn shown(mut self, shown: impl Into<Shown>) -> OverlayChain<'b, 'f, A, State, Animated, K> {
         self.presence.shown = Some(shown.into());
         self.with(|state, Static| (state, Animated))
     }
 }
 
-impl<A, State> OverlayChain<'_, '_, A, State, Animated> {
+impl<A, State, K> OverlayChain<'_, '_, A, State, Animated, K> {
     /// How long the overlay takes to enter and to leave. The look's
     /// [`motion`](crate::contract::Look::motion) for the kind of overlay
     /// unless set.
@@ -514,7 +587,7 @@ impl<A, State> OverlayChain<'_, '_, A, State, Animated> {
     }
 }
 
-impl<A, M> OverlayChain<'_, '_, A, Floating, M> {
+impl<A, M, K> OverlayChain<'_, '_, A, Floating, M, K> {
     /// Which side of the anchor the overlay goes on, and how it flips and
     /// shifts to stay on screen. [`Placement::below`] unless set.
     pub fn placement(mut self, placement: Placement) -> Self {
@@ -538,7 +611,7 @@ impl<A, M> OverlayChain<'_, '_, A, Floating, M> {
     }
 }
 
-impl<'f, A, State, M> OverlayChain<'_, 'f, A, State, M> {
+impl<'f, A, State, M, K> OverlayChain<'_, 'f, A, State, M, K> {
     fn declare(
         self,
         (presentation, showing): (Presentation, Showing),
@@ -555,6 +628,7 @@ impl<'f, A, State, M> OverlayChain<'_, 'f, A, State, M> {
             declared_at,
             state: _,
             motion: _,
+            keys: _,
         } = self;
         let motion = presence.resolve(b.look(), &presentation, (band, behavior.nav));
         let decl = OverlayDecl {
@@ -571,7 +645,7 @@ impl<'f, A, State, M> OverlayChain<'_, 'f, A, State, M> {
     }
 }
 
-impl<'f, A, M> OverlayChain<'_, 'f, A, Floating, M> {
+impl<'f, A, M, K> OverlayChain<'_, 'f, A, Floating, M, K> {
     /// Builds the overlay's content: an ordinary builder body that takes the
     /// text style in effect here, like the content of a scroll container.
     /// Overlays declared in the body are nested in this one.
@@ -614,14 +688,14 @@ impl<'f, A, M> OverlayChain<'_, 'f, A, Floating, M> {
     }
 }
 
-impl<A, M> OverlayChain<'_, '_, A, Modally, M> {
+impl<A, M, K> OverlayChain<'_, '_, A, Modally, M, K> {
     /// How the modal is presented: centred, or docked to which side.
     pub fn presentation(&self) -> Modal {
         self.state.modal
     }
 }
 
-impl<'f, A, M> OverlayChain<'_, 'f, A, Modally, M> {
+impl<'f, A, M, K> OverlayChain<'_, 'f, A, Modally, M, K> {
     /// Builds the modal's content: the dialog box or the sheet, a child of
     /// the screen-sized root. Size it with the box's own classes; nothing
     /// places it but the [`Modal`] the chain was given.
