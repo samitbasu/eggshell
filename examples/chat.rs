@@ -13,6 +13,7 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, Tw, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
@@ -183,7 +184,7 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
                 .border_color(t.border),
             &state.ids,
         )
-        .estimate_px(64.0)
+        .row_height(RowHeight::estimate_px(64.0))
         .start_at_end()
         .items(message(state));
     });

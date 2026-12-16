@@ -241,7 +241,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     pub fn scroll(&mut self, key: K, tw: Tw, axis: Axis, body: impl FnOnce(&mut Builder<'_, 'f, A>));
     pub fn region(&mut self, key: K, tw: Tw, body: impl FnOnce(&mut Builder<'_, 'f, A>, Vec2) + 'f);
     pub fn virtual_list<R: Key + Copy>(&mut self, key: K, tw: Tw, rows: &'f [R]) -> ListChain<'_, 'f, A, R>;
-                   // .estimate_px(h) | .fixed_px(h), .overscan_px(d), then .items(|b, row| …): each row scoped under its own key
+                   // .row_height(RowHeight::estimate_px(h) | RowHeight::fixed_px(h)), .overscan_px(d), then .items(|b, row| …): each row scoped under its own key
     pub fn overlay(&mut self, key: K, band: Band, anchor: Anchor, place: Placement,
                    on_dismiss: impl FnOnce(&mut A) + 'static, body: impl FnOnce(&mut Builder<'_, 'f, A>));
     pub fn max_content_width(&mut self, f: impl FnOnce(&mut Builder<'_, 'f, A>)) -> Width;
@@ -586,21 +586,21 @@ For long lists whose rows differ in height (History: date headers, revision rows
 
 ```rust
 b.virtual_list(key, tw, &rows)            // rows: &'f [R], R: Key + Copy; each row is its own key
-    .estimate_px(44.0)                    // rows differ in height: the height of a row not yet measured
+    .row_height(RowHeight::estimate_px(44.0))                    // rows differ in height: the height of a row not yet measured
     .overscan_px(600.0)                   // optional: rows this far past the viewport are built too
     .items(|b, row| …);                   // builds one row, under the row's key; FnMut + 'f
 
-b.virtual_list(key, tw, &lines).fixed_px(20.0).items(|b, line| …);   // all rows one height
+b.virtual_list(key, tw, &lines).row_height(RowHeight::fixed_px(20.0)).items(|b, line| …);   // all rows one height
 ```
 
-`estimate_px` and `fixed_px` set one setting; the last call wins. With neither, a row counts as one line of the list's text until it is measured. Lengths are bare points, as `Tw`'s `_px` classes are.
+`row_height` takes one choice, `RowHeight::estimate_px(h)` or `RowHeight::fixed_px(h)` (#694). With neither, a row counts as one line of the list's text until it is measured. Lengths are bare points, as `Tw`'s `_px` classes are.
 
 ```rust
 #[derive(Clone, Copy, Hash, Debug)] enum HistRow { Day(&'static str), Current(RevKey), Rev(RevKey) }
 
 fn history<'f>(b: &mut Builder<'_, 'f, App>, rows: &'f [HistRow]) {
     b.virtual_list("list", tw().flex_1().min_h_0(), rows)
-        .estimate_px(44.0)
+        .row_height(RowHeight::estimate_px(44.0))
         .items(|b, row| match row {
             HistRow::Day(d)       => b.text(tw().pt(3.0).px(3.0).pb(1.0).role(k[Meta]), d),
             HistRow::Current(key) => current_card(b, k, rev(key)),     // keys inside a row are unique within the row
@@ -617,7 +617,7 @@ Mechanism (library-owned, per list):
 4. **Correction.** After layout, store the real heights of built rows. If rows above the first visible row changed height, adjust the scroll offset by the difference so visible content does not move (scroll anchoring), and request a repaint.
 5. **Pinned rows.** A row that holds keyboard focus or owns an open popup is always built, even outside the range, because egui drops focus from widgets that are not drawn in a frame.
 6. **Scroll to a row.** `Shell::scroll_to_row(list_id, key, align)` uses the running-total offset (possibly an estimate), then corrects once after measuring.
-7. **Uniform rows.** `fixed_px(h)` skips the cache: the offsets are `i × h` and the range is arithmetic.
+7. **Uniform rows.** `RowHeight::fixed_px(h)` skips the cache: the offsets are `i × h` and the range is arithmetic.
 
 Rows are ordinary built content scoped under their row key (D4, D5), so egui state for a row survives scrolling away and back.
 

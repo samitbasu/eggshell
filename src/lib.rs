@@ -62,6 +62,16 @@
 //! In an eframe app the frame's body is that one line, inside a
 //! `CentralPanel`; the examples (`cargo xtask example`) all run this way.
 //!
+//! The example draws in Vega, shadcn's default style. Each of shadcn's styles
+//! ([`ShadcnStyle`](theme::ShadcnStyle)) is its own cargo feature, and
+//! `style-vega` is on by default. To ship another style without Vega, depend
+//! on the crate with `default-features = false` and name the features you
+//! keep, among them at least one `style-*`:
+//!
+//! ```toml
+//! eggshell-ui = { version = "0.1", default-features = false, features = ["style-lyra", "fonts"] }
+//! ```
+//!
 //! # What's in v0.1
 //!
 //! - **Layout** in Tailwind's vocabulary ([`Tw`], [`tw`]): flexbox and grid
@@ -461,8 +471,8 @@ pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand}
 pub use contract::{Look, Tone, WindowFocus};
 pub use debug::DebugOverlay;
 pub use dnd::{
-    Cause, DragEnd, DragImage, Dragging, Dropped, EdgeBand, EdgeScroll, File, Files, Over,
-    ScrollSpeed, insertion_index,
+    DragCancelled, DragEnd, DragImage, DragOver, DraggedFile, DraggedFiles, Dragging, Dropped,
+    EdgeBand, EdgeScroll, ScrollSpeed, insertion_index,
 };
 pub use draw::NodeUi;
 pub use key::{Key, child_id};

@@ -14,6 +14,7 @@ use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{
     Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Shell, Tw, icons, tw,
 };
@@ -863,7 +864,7 @@ fn page<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns
         &loaded.rows,
     )
     .named(loaded.page.title)
-    .estimate_px(48.0)
+    .row_height(RowHeight::estimate_px(48.0))
     .items(move |s, block| {
         let mut row = tw().flex().flex_row().justify_center().w_full().px(padding);
         if block == 0 {

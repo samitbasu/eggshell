@@ -127,11 +127,21 @@ so lavapipe is needed there too.
 
 ## Styles
 
-Each of shadcn's styles is its own cargo feature, and none is on by default:
-an application names the ones it ships, and compiles only those.
+Each of shadcn's styles is its own cargo feature, and an application compiles
+only the ones it enables. `style-vega`, shadcn's default style, is on by
+default, so `cargo add eggshell-ui` builds and draws in Vega. Add others
+beside it:
 
 ```toml
-eggshell-ui = { version = "0.1", features = ["style-vega"] }
+eggshell-ui = { version = "0.1", features = ["style-nova"] }
+```
+
+or, to ship another style without Vega, turn the default features off and
+name the ones you keep (`clipboard`, `fonts` and the default widgets among
+them):
+
+```toml
+eggshell-ui = { version = "0.1", default-features = false, features = ["style-lyra", "fonts"] }
 ```
 
 The features are `style-vega`, `style-nova`, `style-maia`, `style-lyra`,
