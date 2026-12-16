@@ -1890,7 +1890,7 @@ fn paint_reach(paint: &BoxPaint) -> f32 {
         f32::from(offset) + f32::from(shadow.blur) + f32::from(shadow.spread)
     });
     let ring = match paint.ring_placement {
-        RingPlacement::Outside => paint.ring.map_or(0.0, |ring| ring.width),
+        RingPlacement::Outside => paint.ring_width.unwrap_or(0.0),
         RingPlacement::Inside => 0.0,
     };
     OFFSETS + shadow.max(ring)

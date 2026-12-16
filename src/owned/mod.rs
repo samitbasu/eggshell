@@ -145,7 +145,7 @@ use egui::{Context, Id, Response, Role, Ui, WidgetInfo};
 
 /// What `look` draws a text field of `size` with.
 pub(crate) fn input_frame(look: &Look, size: Size) -> Frame {
-    let keys = input_keys(look.input.sizes.key_for(size), false);
+    let keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     let classes = look.sheet.resolve(input::Part::Root, &keys, &look.tokens);
     Frame::of(&classes, &look.tokens)
 }
@@ -678,7 +678,7 @@ impl Paint {
                 let ring = self.focus.unwrap_or(focus);
                 let (rest, focused) = (states.rest, states.focused);
                 let halo = |p: crate::tw::Paint| match self.hover_ring {
-                    Some(ring) => p.ring(ring.width, ring.color),
+                    Some(ring) => p.ring(ring.width).ring_color(ring.color),
                     None => p,
                 };
                 let classes = painted(base, rest)
@@ -712,7 +712,7 @@ impl Paint {
                         } else {
                             p.text(focused.text)
                         };
-                        p.ring(ring.width, ring.color)
+                        p.ring(ring.width).ring_color(ring.color)
                     })
                     .transition(transition);
                 shadow(classes, 1.0)
@@ -749,7 +749,7 @@ pub(crate) fn text_field_classes<A: 'static>(
     aria: Option<crate::Aria>,
 ) -> Tw {
     let look = b.look().clone();
-    let mut keys = input_keys(look.input.sizes.key_for(size), false);
+    let mut keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     keys.extend(aria.map(crate::sheet::Key::Aria));
     let root = b.resolved_part(input::Part::Root, &keys);
     let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
@@ -766,13 +766,20 @@ pub(crate) fn text_field_classes<A: 'static>(
         Some(aria) => leaf.aria(aria),
         None => leaf,
     };
-    let leaf = match root.paint.ring {
-        Some(ring) => leaf.ring(ring.width, ring.color),
+    let leaf = match root.paint.ring_width {
+        Some(width) => leaf.ring(width),
+        None => leaf,
+    };
+    let leaf = match root.paint.ring_color {
+        Some(color) => leaf.ring_color(color),
         None => leaf,
     };
     match root.variant_ring(crate::tw::State::Focus) {
-        Some(ring) => leaf.focus_within(|p| p.ring(ring.width, ring.color)),
-        None => leaf,
+        (None, None) => leaf,
+        (width, color) => leaf.focus_within(|p| {
+            let p = width.map_or(p, |width| p.ring(width));
+            color.map_or(p, |color| p.ring_color(color))
+        }),
     }
 }
 
@@ -817,10 +824,7 @@ fn choice_row<A>(
         line_height: text.size,
         ..text.clone()
     });
-    let own = match enablement {
-        Enablement::Enabled => own,
-        Enablement::Disabled => own.inert(),
-    };
+    let own = enablement.apply(own);
     let mut keys = field::Part::keys(enablement);
     keys.extend(validity.field_key(enablement));
     b.part(field::Part::Root, &keys, own)

@@ -16,8 +16,8 @@ const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
 static TRIGGER_1: Table = rule_table! {
     from(LYRA, 839, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
-    from(LYRA, 839, "focus-visible:ring-ring/50 focus-visible:ring-1")
-        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 839, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(LYRA, 839, "rounded-none")
         .rounded_px(0.0)
     from(LYRA, 839, "px-2.5")
@@ -30,6 +30,8 @@ static TRIGGER_1: Table = rule_table! {
         .font_medium()
     from(LYRA, 839, "transition-all")
         .transition(Duration::from_millis(150))
+    from(LYRA, 839, "focus-visible:ring-1")
+        .focus(|p| p.ring(1.0))
     from(NAVIGATION_MENU, 62, "inline-flex")
         .flex()
     from(NAVIGATION_MENU, 62, "h-9")
@@ -106,12 +108,14 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text(k.popover_foreground)
-    from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 851, "p-1")
         .p(1.0)
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:rounded-none")
         .rounded_px(0.0)
+    from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:ring-1")
+        .ring(1.0)
     from(NAVIGATION_MENU, 98, "top-0")
         .top(0.0)
     from(NAVIGATION_MENU, 98, "left-0")
@@ -131,8 +135,8 @@ static CONTENT_1: Table = rule_table! {
 };
 
 static LINK_1: Table = rule_table! {
-    from(LYRA, 843, "focus-visible:ring-ring/50 focus-visible:ring-1")
-        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 843, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(LYRA, 843, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 843, "flex")
@@ -150,6 +154,8 @@ static LINK_1: Table = rule_table! {
     from(LYRA, 843, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-lyra.css:843  outline-none: nothing to do
+    from(LYRA, 843, "focus-visible:ring-1")
+        .focus(|p| p.ring(1.0))
     from(LYRA, 843, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
 };

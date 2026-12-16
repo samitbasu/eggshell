@@ -34,7 +34,7 @@ impl<T: Copy> Sides<T> {
     }
 }
 
-/// A ring drawn outside the border box; it does not affect layout.
+/// A ring as it is drawn outside the border box; it does not affect layout.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ring {
     /// Width in points.
@@ -62,15 +62,6 @@ impl RingPlacement {
     }
 }
 
-/// Hairlines drawn between consecutive in-flow children.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Divide {
-    /// Width in points.
-    pub width: f32,
-    /// Colour.
-    pub color: Color32,
-}
-
 /// Everything painted for a node's box.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BoxPaint {
@@ -80,29 +71,41 @@ pub struct BoxPaint {
     pub border_colors: Sides<Option<Color32>>,
     /// Corner radii.
     pub radius: CornerRadius,
-    /// Ring outside the border box.
-    pub ring: Option<Ring>,
+    /// Width of the ring outside the border box, in points.
+    pub ring_width: Option<f32>,
+    /// Colour of the ring; the text's colour when unset, as CSS's
+    /// `currentColor`.
+    pub ring_color: Option<Color32>,
     /// Which side of the border box the ring is on.
     pub ring_placement: RingPlacement,
     /// Drop shadow.
     pub shadow: Option<Shadow>,
     /// Opacity of the node and its subtree.
     pub opacity: Opacity,
-    /// Dividers between children laid out in a row.
-    pub divide_x: Option<Divide>,
-    /// Dividers between children laid out in a column.
-    pub divide_y: Option<Divide>,
+    /// Width of the dividers between children laid out in a row, in points.
+    pub divide_x: Option<f32>,
+    /// Width of the dividers between children laid out in a column, in points.
+    pub divide_y: Option<f32>,
+    /// Colour of the dividers; the text's colour when unset, as CSS's
+    /// `currentColor`.
+    pub divide_color: Option<Color32>,
 }
 
 impl BoxPaint {
     fn is_finite(&self) -> bool {
-        let ring = self.ring.map(|ring| ring.width);
-        let dividers = [self.divide_x, self.divide_y].map(|divide| divide.map(|d| d.width));
-        [ring]
+        [self.ring_width, self.divide_x, self.divide_y]
             .into_iter()
-            .chain(dividers)
             .flatten()
             .all(f32::is_finite)
+    }
+
+    /// The ring as it is drawn, in `current`, the text's colour, if no
+    /// colour is set: none if no width is.
+    pub fn ring(&self, current: Color32) -> Option<Ring> {
+        self.ring_width.map(|width| Ring {
+            width,
+            color: self.ring_color.unwrap_or(current),
+        })
     }
 }
 
@@ -128,12 +131,18 @@ fn changed_paint(before: &BoxPaint, after: &BoxPaint) -> impl Iterator<Item = Pr
             Property::BorderColorLeft,
         ),
         (
-            before.ring != after.ring || before.ring_placement != after.ring_placement,
+            before.ring_width != after.ring_width
+                || before.ring_color != after.ring_color
+                || before.ring_placement != after.ring_placement,
             Property::Ring,
         ),
         (before.shadow != after.shadow, Property::Shadow),
         (before.divide_x != after.divide_x, Property::DivideX),
         (before.divide_y != after.divide_y, Property::DivideY),
+        (
+            before.divide_color != after.divide_color,
+            Property::DivideColor,
+        ),
     ]
     .into_iter()
     .filter_map(|(changed, property)| changed.then_some(property))
@@ -208,16 +217,20 @@ macro_rules! paint_table {
 
             /// `divide-x-<width>`: hairlines between children laid out in a row.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn divide_x(self, width: f32, color: impl Into<Color32>) -> Self as DivideX(Len, Color) {
-                let color = color.into();
-                self.painted(|p| p.divide_x = Some(Divide { width, color }))
+            pub fn divide_x(self, width: f32) -> Self as DivideX(Len) {
+                self.painted(|p| p.divide_x = Some(width))
             }
 
             /// `divide-y-<width>`: hairlines between children laid out in a column.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn divide_y(self, width: f32, color: impl Into<Color32>) -> Self as DivideY(Len, Color) {
-                let color = color.into();
-                self.painted(|p| p.divide_y = Some(Divide { width, color }))
+            pub fn divide_y(self, width: f32) -> Self as DivideY(Len) {
+                self.painted(|p| p.divide_y = Some(width))
+            }
+
+            /// `divide-<color>`: the colour of the dividers.
+            #[cfg_attr(debug_assertions, track_caller)]
+            pub fn divide_color(self, color: impl Into<Color32>) -> Self as DivideColor(Color) {
+                self.painted(|p| p.divide_color = Some(color.into()))
             }
 
 
@@ -260,9 +273,14 @@ macro_rules! paint_table {
             /// `overflow_hidden`) cuts off the ring of a child flush with its edge:
             /// leave at least the ring's width as padding inside one.
             #[cfg_attr(debug_assertions, track_caller)]
-            pub fn ring(self, width: f32, color: impl Into<Color32>) -> Self as Ring(Len, Color) {
-                let color = color.into();
-                self.painted(|p| p.ring = Some(Ring { width, color }))
+            pub fn ring(self, width: f32) -> Self as Ring(Len) {
+                self.painted(|p| p.ring_width = Some(width))
+            }
+
+            /// `ring-<color>`: the colour of the ring.
+            #[cfg_attr(debug_assertions, track_caller)]
+            pub fn ring_color(self, color: impl Into<Color32>) -> Self as RingColor(Color) {
+                self.painted(|p| p.ring_color = Some(color.into()))
             }
 
             /// `ring-inset`: the ring is drawn inside the border box, over the
@@ -370,7 +388,8 @@ mod tests {
             .bg(Color32::RED)
             .border_color(Color32::BLUE)
             .rounded_lg()
-            .ring(2.0, Color32::GREEN)
+            .ring(2.0)
+            .ring_color(Color32::GREEN)
             .opacity(Opacity::new(0.5));
         assert_eq!(*classes.taffy_style(), *tw().taffy_style());
     }
@@ -491,13 +510,13 @@ mod tests {
 
     #[test]
     fn ring_inset_sets_the_placement_and_nothing_else() {
-        let plain = paint(tw().ring(2.0, Color32::RED));
-        let inset = paint(tw().ring(2.0, Color32::RED).ring_inset());
+        let plain = paint(tw().ring(2.0).ring_color(Color32::RED));
+        let inset = paint(tw().ring(2.0).ring_color(Color32::RED).ring_inset());
         assert_eq!(plain.ring_placement, RingPlacement::Outside);
         assert_eq!(inset.ring_placement, RingPlacement::Inside);
-        assert_eq!(inset.ring, plain.ring);
+        assert_eq!(inset.ring(Color32::BLACK), plain.ring(Color32::BLACK));
         assert_eq!(
-            paint(tw().ring_inset().ring(2.0, Color32::RED)).ring_placement,
+            paint(tw().ring_inset().ring(2.0)).ring_placement,
             RingPlacement::Inside,
             "in either order"
         );
@@ -506,28 +525,27 @@ mod tests {
     #[test]
     fn ring_inset_changes_no_layout() {
         assert_eq!(
-            format!(
-                "{:?}",
-                tw().w_px(10.0).ring(2.0, Color32::RED).taffy_style()
-            ),
-            format!(
-                "{:?}",
-                tw().w_px(10.0)
-                    .ring(2.0, Color32::RED)
-                    .ring_inset()
-                    .taffy_style()
-            ),
+            format!("{:?}", tw().w_px(10.0).ring(2.0).taffy_style()),
+            format!("{:?}", tw().w_px(10.0).ring(2.0).ring_inset().taffy_style()),
         );
     }
 
     #[test]
     fn ring_shadow_opacity_dividers() {
+        let ring = |width, color| Some(Ring { width, color });
         assert_eq!(
-            paint(tw().ring(2.0, Color32::RED)).ring,
-            Some(Ring {
-                width: 2.0,
-                color: Color32::RED
-            })
+            paint(tw().ring(2.0).ring_color(Color32::RED)).ring(Color32::BLACK),
+            ring(2.0, Color32::RED)
+        );
+        assert_eq!(
+            paint(tw().ring(2.0)).ring(Color32::BLACK),
+            ring(2.0, Color32::BLACK),
+            "a ring with no colour is the text's"
+        );
+        assert_eq!(
+            paint(tw().ring_color(Color32::RED)).ring(Color32::BLACK),
+            None,
+            "a colour alone draws no ring"
         );
         let shadow = Shadow {
             offset: [0, 2],
@@ -541,19 +559,10 @@ mod tests {
             Opacity::new(0.5)
         );
         assert_eq!(paint(tw()).opacity, Opacity::OPAQUE);
+        let divided = paint(tw().divide_x(1.0).divide_y(2.0).divide_color(Color32::GRAY));
         assert_eq!(
-            paint(tw().divide_x(1.0, Color32::GRAY)).divide_x,
-            Some(Divide {
-                width: 1.0,
-                color: Color32::GRAY
-            })
-        );
-        assert_eq!(
-            paint(tw().divide_y(2.0, Color32::GRAY)).divide_y,
-            Some(Divide {
-                width: 2.0,
-                color: Color32::GRAY
-            })
+            (divided.divide_x, divided.divide_y, divided.divide_color),
+            (Some(1.0), Some(2.0), Some(Color32::GRAY))
         );
     }
 }

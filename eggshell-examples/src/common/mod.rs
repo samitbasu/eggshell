@@ -685,7 +685,7 @@ pub fn menu_item(t: &Tokens, cell: Cell) -> Tw {
         .px(2.0)
         .py(1.0)
         .rounded_px(f32::from(t.radius_md()))
-        .focus(|p| p.ring(t.ring_width, ring(t)));
+        .focus(|p| p.ring(t.ring_width).ring_color(ring(t)));
     match cell {
         Cell::Pressed => look.bg(t.accent).text(t.accent_foreground),
         Cell::Released => look.hover(|p| p.bg(t.accent_50())),

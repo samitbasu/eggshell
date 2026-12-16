@@ -67,7 +67,7 @@ fn cell() -> eggshell_ui::Tw {
         .h_px(30.0)
         .bg(PLAIN)
         .sense_click()
-        .focus(|p| p.ring(2.0, RING))
+        .focus(|p| p.ring(2.0).ring_color(RING))
 }
 
 /// ```html
@@ -509,7 +509,7 @@ fn inset_ring_cell() -> eggshell_ui::Tw {
         .h_px(30.0)
         .bg(PLAIN)
         .sense_click()
-        .focus(|p| p.ring(2.0, RING).ring_inset())
+        .focus(|p| p.ring(2.0).ring_color(RING).ring_inset())
 }
 
 fn ring_shapes(d: &Driver<App>) -> Vec<RectShape> {

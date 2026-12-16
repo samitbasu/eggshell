@@ -119,7 +119,9 @@ where
                 .p_px(look.padding),
         };
         let frame = match selected {
-            Selected::Yes => frame.ring(page.tokens.focus().width, look.selected_ring),
+            Selected::Yes => frame
+                .ring(page.tokens.focus().width)
+                .ring_color(look.selected_ring),
             Selected::No => frame,
         };
         let caption_id = caption

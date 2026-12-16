@@ -384,7 +384,7 @@ State whose meaning spans several nodes (an open popup closed from its rows, the
 | Class kind | Examples | Writes to | Consumed by |
 |---|---|---|---|
 | Layout | `flex`, `p(3.0)`, `w(86.0)`, `absolute`, `inset(0.0)`, `grid_cols_tracks` | `taffy::Style` | taffy |
-| Box paint | `bg(c)`, `border_color(c)`, `rounded_2xl`, `ring(w, c)`, `shadow(s)`, `opacity(x)` | `BoxPaint` | library draw |
+| Box paint | `bg(c)`, `border_color(c)`, `rounded_2xl`, `ring(w)`, `ring_color(c)`, `shadow(s)`, `opacity(x)` | `BoxPaint` | library draw |
 | Text (inherited) | `role(spec)`, `text(c)`, `italic`, `truncate`, `text_center`, `tracking(x)`, `uppercase` | `TextStyle` | measure (size, family) and draw (color) |
 | Stacking and behaviour | `z(n)`, `overflow_hidden`, `inert` | node flags | library draw |
 
@@ -429,7 +429,7 @@ pub fn tw() -> Tw { /* Display::Block (D15) */ }
 - Border width (layout): `border border_t border_r border_b border_l border_x border_y`
 - Box sizing: `box_border box_content`
 - Grid: `grid_cols(n)` (= `repeat(n, minmax(0,1fr))`), `grid_cols_tracks(&[Track])`, `grid_rows(n)`, `col_span col_span_full col_start col_end row_span row_start row_end grid_flow_row grid_flow_col grid_flow_dense` ⚠ (taffy's grid template types changed across versions)
-- Box paint: `bg(c) border_color(c) border_t_color(c)… divide_x(w, c) divide_y(w, c) rounded_none rounded_sm rounded rounded_md rounded_lg rounded_xl rounded_2xl rounded_3xl rounded_full rounded_px(r) ring(w, c) shadow(Shadow) opacity(x)`
+- Box paint: `bg(c) border_color(c) border_t_color(c)… divide_x(w) divide_y(w) divide_color(c) rounded_none rounded_sm rounded rounded_md rounded_lg rounded_xl rounded_2xl rounded_3xl rounded_full rounded_px(r) ring(w) ring_color(c) shadow(Shadow) opacity(x)`
 - Text: `role(TextSpec) text(c) font(family) italic underline truncate whitespace_nowrap text_left text_center text_right tracking(x) uppercase capitalize`
 - Behaviour: `inert` (subtree non-interactive), `pointer_events_none` (the subtree's boxes register no hit-test widget, so the pointer reaches what lies beneath, D24a), `sense_*`, `group`
 - Variants (paint only): `hover active group_hover transition` (§7.5)

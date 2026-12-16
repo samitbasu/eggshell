@@ -432,10 +432,8 @@ impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
             });
         }
         let icons = leading.is_some() || trailing.is_some();
-        let mut control_keys = crate::owned::input::keys(
-            look.input.sizes.key_for(size),
-            enablement == Enablement::Disabled,
-        );
+        let mut control_keys =
+            crate::owned::input::keys(look.input.sizes.key_for(size), enablement);
         for (icon, side) in [(&leading, INLINE_START), (&trailing, INLINE_END)] {
             if icon.is_some() {
                 control_keys.push(SheetKey::Attr("addon", side));

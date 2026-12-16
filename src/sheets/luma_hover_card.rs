@@ -11,8 +11,8 @@ const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
 const LUMA: &str = "registry/styles/style-luma.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
-    from(LUMA, 1438, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(LUMA, 1438, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 1438, "bg-popover")
         .bg(k.popover)
     from(LUMA, 1438, "text-popover-foreground")
@@ -27,14 +27,16 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .text_sm()
     from(LUMA, 1438, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(LUMA, 1438, "ring-1")
+        .ring(1.0)
     from(HOVER_CARD, 34, "z-50")
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
 };
 
 static CONTENT_1_DARK: Table = rule_table! {
-    from(LUMA, 1438, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LUMA, 1438, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 1438, "bg-popover")
         .bg(k.popover)
     from(LUMA, 1438, "text-popover-foreground")
@@ -49,9 +51,13 @@ static CONTENT_1_DARK: Table = rule_table! {
         .text_sm()
     from(LUMA, 1438, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(LUMA, 1438, "ring-1")
+        .ring(1.0)
     from(HOVER_CARD, 34, "z-50")
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
+    from(LUMA, 1438, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 /// TODO(prose): shadcn's `hover-card` in `style-luma.css`, light.

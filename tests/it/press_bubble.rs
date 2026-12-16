@@ -89,13 +89,17 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 Leaf::Image => b.image(fill, source()),
                 Leaf::Rule => b.rule(fill),
                 Leaf::RuleWithBackground => b.rule(fill.bg(Color32::GRAY)),
-                Leaf::RingedRule => b.rule(fill.ring(1.0, Color32::GRAY)),
+                Leaf::RingedRule => b.rule(fill.ring(1.0).ring_color(Color32::GRAY)),
                 Leaf::RingedRoundedRule => b.rule(
                     fill.rounded_lg()
-                        .ring(1.0, Color32::GRAY)
+                        .ring(1.0)
+                        .ring_color(Color32::GRAY)
                         .bg(Color32::BLACK),
                 ),
-                Leaf::RingedImage => b.image(fill.rounded_lg().ring(1.0, Color32::GRAY), source()),
+                Leaf::RingedImage => b.image(
+                    fill.rounded_lg().ring(1.0).ring_color(Color32::GRAY),
+                    source(),
+                ),
                 Leaf::Paint => b.paint(fill, |_, _, _| {}),
                 Leaf::PaintedDiv => b.div(fill.bg(Color32::GRAY), |_| {}),
                 Leaf::BorderedDiv => b.div(fill.border(1.0).border_color(Color32::GRAY), |_| {}),
@@ -185,7 +189,8 @@ fn sheet(b: &mut Builder<'_, '_, Sheet>, _: &Sheet) {
     b.div(tw().absolute().inset(0.0).flex(), |b| {
         b.div(
             tw().bg(Color32::DARK_GRAY)
-                .ring(1.0, Color32::GRAY)
+                .ring(1.0)
+                .ring_color(Color32::GRAY)
                 .shadow(shadow)
                 .rounded_xl()
                 .p(2.0),
@@ -206,7 +211,8 @@ fn sheet(b: &mut Builder<'_, '_, Sheet>, _: &Sheet) {
                                 tw().w_full()
                                     .h(28.0)
                                     .rounded_lg()
-                                    .ring(1.0, Color32::GRAY)
+                                    .ring(1.0)
+                                    .ring_color(Color32::GRAY)
                                     .bg(Color32::BLACK),
                             );
                             b.text(tw(), "name");

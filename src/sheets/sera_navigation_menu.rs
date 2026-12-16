@@ -16,8 +16,8 @@ const SERA: &str = "registry/styles/style-sera.css";
 static TRIGGER_1: Table = rule_table! {
     from(SERA, 855, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
-    from(SERA, 855, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 855, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(SERA, 855, "rounded-none")
         .rounded_px(0.0)
     from(SERA, 855, "px-4.5")
@@ -30,6 +30,8 @@ static TRIGGER_1: Table = rule_table! {
         .font_medium()
     from(SERA, 855, "transition-all")
         .transition(Duration::from_millis(150))
+    from(SERA, 855, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(NAVIGATION_MENU, 62, "inline-flex")
         .flex()
     from(NAVIGATION_MENU, 62, "h-9")
@@ -106,8 +108,8 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text(k.popover_foreground)
-    from(SERA, 867, "group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(SERA, 867, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(SERA, 867, "p-2.5")
         .p(2.5)
     from(SERA, 867, "pr-3")
@@ -116,6 +118,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(0.0)
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:shadow-md")
         .shadow(k.shadow_md)
+    from(SERA, 867, "group-data-[viewport=false]/navigation-menu:ring-1")
+        .ring(1.0)
     from(NAVIGATION_MENU, 98, "top-0")
         .top(0.0)
     from(NAVIGATION_MENU, 98, "left-0")
@@ -135,8 +139,8 @@ static CONTENT_1: Table = rule_table! {
 };
 
 static LINK_1: Table = rule_table! {
-    from(SERA, 859, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 859, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(SERA, 859, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(SERA, 859, "flex")
@@ -154,6 +158,8 @@ static LINK_1: Table = rule_table! {
     from(SERA, 859, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-sera.css:859  outline-none: nothing to do
+    from(SERA, 859, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(SERA, 859, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
 };

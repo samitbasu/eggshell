@@ -60,7 +60,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                                     "ctl",
                                     tw().h_px(40.0)
                                         .bg(IDLE)
-                                        .hover(|p| p.ring(2.0, HOVER_RING))
+                                        .hover(|p| p.ring(2.0).ring_color(HOVER_RING))
                                         .active(|p| p.bg(PRESSED)),
                                     |_| {},
                                 )

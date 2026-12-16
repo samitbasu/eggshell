@@ -26,8 +26,10 @@ static HANDLE_1: Table = rule_table! {
 };
 
 static HANDLE_2: Table = rule_table! {
-    from(RESIZABLE, 37, "focus-visible:ring-1 focus-visible:ring-ring")
-        .ring(1.0, k.ring)
+    from(RESIZABLE, 37, "focus-visible:ring-1")
+        .ring(1.0)
+    from(RESIZABLE, 37, "focus-visible:ring-ring")
+        .ring_color(k.ring)
     // registry/bases/radix/ui/resizable.tsx:37  focus-visible:outline-hidden: nothing to do
 };
 

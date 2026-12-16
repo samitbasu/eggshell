@@ -13,8 +13,8 @@ const CARD: &str = "registry/bases/radix/ui/card.tsx";
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static ROOT_1: Table = rule_table! {
-    from(LYRA, 233, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 233, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 233, "bg-card")
         .bg(k.card)
     from(LYRA, 233, "text-card-foreground")
@@ -29,6 +29,8 @@ static ROOT_1: Table = rule_table! {
         .py(4.0)
     from(LYRA, 233, "text-xs/relaxed")
         .text_xs().leading(Leading::Relaxed)
+    from(LYRA, 233, "ring-1")
+        .ring(1.0)
     from(LYRA, 233, "has-data-[slot=card-footer]:pb-0")
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
     from(CARD, 13, "flex")

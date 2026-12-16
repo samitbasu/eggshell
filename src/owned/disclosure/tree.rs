@@ -105,7 +105,9 @@ impl crate::sheet::Part for FileTreePart {
 pub(crate) fn write_tree_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::rule::k;
     for row in [FileTreePart::Folder, FileTreePart::File] {
-        sheet.rule(row, |t| t.focus(|p| p.ring(k::focus.width, k::focus.color)));
+        sheet.rule(row, |t| {
+            t.focus(|p| p.ring(k::focus.width).ring_color(k::focus.color))
+        });
     }
 }
 
@@ -539,10 +541,7 @@ fn build_row<'f, A: 'static, K: Key>(
         autofocus,
         ..
     } = opts.resolve(b, slot.id);
-    let sense = match enablement {
-        Enablement::Enabled => tw().sense_click(),
-        Enablement::Disabled => tw().sense_click().inert(),
-    };
+    let sense = enablement.apply(tw().sense_click());
     let handle = b
         .div_in(&slot, sense.merge(classes).merge(own), face)
         .role(Role::TreeItem)
