@@ -136,6 +136,7 @@ fn controls(b: &mut B<'_, '_, State>, state: &State) {
                 common::menu_item(&t, cell).sense_click(),
                 demo.title,
             )
+            .clickable()
             .on_click(move |state| (state.demo, state.choice) = (index, 0));
         }
     });

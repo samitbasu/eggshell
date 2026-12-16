@@ -44,6 +44,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.div_with_key("second", mode(tw()), |b| b.text(tw(), SECOND))
             .draw(|_, _| {});
         b.text_with_key("row", mode(tw().sense_click()), "Clickable row")
+            .clickable()
             .on_click(|app| {
                 app.row_clicks += 1;
             });

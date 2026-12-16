@@ -167,6 +167,7 @@ fn card(
                     b.div_with_key(Part::Tag(tag), pill(&t, state.selected == Some(tag)), |b| {
                         b.text(tw(), tag)
                     })
+                    .clickable()
                     .on_click(move |app: &mut State| app.selected = Some(tag));
                 }
             });

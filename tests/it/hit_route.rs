@@ -58,6 +58,7 @@ fn badge(b: &mut Builder<'_, '_, App>, _: &App) {
             b.div_with_key("badge", tw().w_px(30.0).h_px(20.0).bg(Color32::RED), |_| {});
         },
     )
+    .clickable()
     .on_click(|app: &mut App| app.clicks += 1);
 }
 
@@ -176,6 +177,7 @@ fn rows(b: &mut Builder<'_, '_, App>, app: &App) {
                     }
                     let node = s
                         .div_with_key(i, row, |_| {})
+                        .clickable()
                         .on_click(move |app: &mut App| app.row_clicks.push(i));
                     if drags {
                         node.drag_source(i);
@@ -250,6 +252,7 @@ fn card(b: &mut Builder<'_, '_, App>, app: &App) {
                 .on_change(|app: &mut App, value| app.text = value);
         },
     )
+    .clickable()
     .on_click(|app: &mut App| app.clicks += 1);
 }
 
@@ -450,6 +453,7 @@ fn focusable_card(b: &mut Builder<'_, '_, App>, _: &App) {
                 b.div_with_key("badge", tw().w_px(40.0).h_px(40.0).bg(Color32::RED), |_| {});
             },
         )
+        .clickable()
         .on_click(|app: &mut App| app.clicks += 1);
     });
 }
@@ -506,6 +510,7 @@ fn anonymous_badge(b: &mut Builder<'_, '_, App>, app: &App) {
         b.div_with_key("card", tw().w_px(100.0).p(16.0).sense_click(), |b| {
             b.div(tw().w_px(40.0).h_px(40.0).bg(Color32::RED), |_| {});
         })
+        .clickable()
         .on_click(|app: &mut App| app.clicks += 1);
     });
 }

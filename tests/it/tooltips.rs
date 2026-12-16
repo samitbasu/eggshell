@@ -173,6 +173,7 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 .tooltip("Tip for a span");
             b.div_with_key("tile", tw().w_px(40.0).h_px(20.0), |_| {})
                 .tooltip("Tip for a div")
+                .clickable()
                 .on_click(|_| {});
         },
     );
