@@ -165,7 +165,10 @@ impl Readout {
                     .tabular_nums(),
             )
             .children(|s| {
-                let keys = crate::owned::input::keys(look.input.sizes.key_for(size), false);
+                let keys = crate::owned::input::keys(
+                    look.input.sizes.key_for(size),
+                    crate::owned::Enablement::Enabled,
+                );
                 let leaf = s.part(
                     crate::owned::input::GroupPart::Input,
                     &keys,

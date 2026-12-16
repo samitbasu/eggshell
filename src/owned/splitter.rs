@@ -10,7 +10,7 @@ use egui::{CursorIcon, Key, Modifiers, Pos2, Role, Ui};
 use taffy::FlexDirection;
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
-use super::{Enablement, OnResponse, number, tipped};
+use super::{OnResponse, number, tipped};
 use crate::builder::Slot;
 use crate::draw::pane_rect;
 use crate::plane::Axis;
@@ -502,11 +502,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         if b.ctx().memory(|memory| memory.has_focus(slot.id)) {
             keys.push(SheetKey::Attr(FOCUS_VISIBLE.0, FOCUS_VISIBLE.1));
         }
-        let own = tw().sense_click_drag();
-        let own = match enablement {
-            Enablement::Enabled => own,
-            Enablement::Disabled => own.inert(),
-        };
+        let own = enablement.apply(tw().sense_click_drag());
         let classes = b.part(Part::Area, &keys, own.merge(caller));
         let band = b.part(Part::Band, &keys, tw());
         let line = b.part(Part::Handle, &keys, tw());
