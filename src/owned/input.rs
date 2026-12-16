@@ -224,8 +224,8 @@ impl Frame {
     pub(crate) fn of(classes: &Tw, tokens: &Tokens) -> Self {
         use crate::builder::length_px;
         use crate::tw::State;
-        let width = classes.taffy_style().border.left.into_raw();
-        let layout = classes.taffy_style_at(tokens.spacing);
+        let width = classes.layout.border.left.into_raw();
+        let layout = classes.layout_at(tokens.spacing);
         let rest = classes.paint.border_colors;
         let over = |state: Sides<Option<Color32>>| Sides {
             top: state.top.or(rest.top),

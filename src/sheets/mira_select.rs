@@ -9,11 +9,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Leading, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SELECT: &str = "registry/bases/radix/ui/select.tsx";
 
 static GROUP_1: Table = rule_table! {

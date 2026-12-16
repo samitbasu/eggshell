@@ -386,11 +386,12 @@ mod hover;
 pub mod icons;
 mod ink;
 mod input_trace;
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 mod inspect;
 mod intent;
 mod kept;
 mod key;
+pub mod layout;
 mod layout_tree;
 mod long_press;
 mod measure;
@@ -489,6 +490,9 @@ pub use roots::OverlayRef;
 pub use shell::{Shell, ShellExt};
 pub use sizing::Width;
 pub use spans::{Links, NoLinks, Span, Spans};
+/// The taffy eggshell lays out with, re-exported so that its types match
+/// eggshell's without a `taffy` dependency at the same version.
+pub use taffy;
 pub use text::{
     Face, Faces, FontStyle, Leading, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec,
     TextStyle, Tracking, Weight, WhiteSpace,
@@ -499,5 +503,5 @@ pub use tw::{
     Angle, Aria, BoxPaint, BoxState, Easing, Match, Mirror, Opacity, Origin, Paint, Progress,
     Reserve, Ring, RingPlacement, Sides, Source, Track, Tw, tw,
 };
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub use tw::{Property, Step, Why};

@@ -8,9 +8,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static TRIGGER_1: Table = rule_table! {

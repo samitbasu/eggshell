@@ -47,7 +47,7 @@ use crate::Align;
 use crate::contract::{Size, Variant};
 use crate::overlay::{Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
 use crate::owned::button;
-use crate::owned::options::Configure as _;
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::theme::size;
 use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Sides, icons, tw};
 use egui::accesskit::Live;
@@ -246,7 +246,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             inset: None,
             lifetime: Lifetime::UntilDismissed,
             close: CloseButton::Hidden,
-            name: "Notifications".to_owned(),
+            opts: Options::new(),
             on_action: None,
             on_dismiss: None,
         }
@@ -267,9 +267,15 @@ pub struct Notifications<'s, 'b, 'f, A, K, Act> {
     inset: Option<Distance>,
     lifetime: Lifetime,
     close: CloseButton,
-    name: String,
+    opts: Options,
     on_action: Option<OnAction<A, Act>>,
     on_dismiss: Option<OnDismiss<A>>,
+}
+
+impl<A, K, Act> Configure for Notifications<'_, '_, '_, A, K, Act> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
+    }
 }
 
 impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
@@ -296,14 +302,6 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
     pub fn closable(self) -> Self {
         Self {
             close: CloseButton::Shown,
-            ..self
-        }
-    }
-
-    /// TODO(prose): the stack's accessible name; "Notifications" unless set.
-    pub fn named(self, name: impl Into<String>) -> Self {
-        Self {
-            name: name.into(),
             ..self
         }
     }
@@ -341,7 +339,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
             inset,
             lifetime,
             close,
-            name,
+            opts,
             on_action,
             on_dismiss,
         } = self;
@@ -373,8 +371,15 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
             .dismiss_on(DismissOn::Never)
             .outside(Outside::PassThrough)
             .children(|s| {
+                let slot = s.slot(&"stack");
+                let Resolved {
+                    name,
+                    classes,
+                    tooltip,
+                    ..
+                } = opts.resolve(s, slot.id);
                 let stack = s
-                    .div_with_key("stack", drawn.stack(), |s| {
+                    .div_in(&slot, drawn.stack().merge(classes), |s| {
                         let mut cards =
                             |notice: &Notice<Act>| card(s, notice, &drawn, close, &handlers);
                         if nearest_first {
@@ -384,8 +389,9 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
                         }
                     })
                     .role(Role::Status)
-                    .named(name)
-                    .live(Live::Polite);
+                    .named(name.unwrap_or_else(|| "Notifications".to_owned()))
+                    .live(Live::Polite)
+                    .tip_whole(tooltip);
                 if let Lifetime::Dwell(length) = lifetime {
                     let on_dismiss = handlers.on_dismiss.clone();
                     stack.draw(move |app, ui| {

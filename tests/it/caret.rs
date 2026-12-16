@@ -4,6 +4,7 @@
 
 use std::time::Duration;
 
+use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
@@ -45,9 +46,8 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             .named("center")
             .classes(tw().w_px(200.0).text_center())
             .on_change(|_, _| {});
-        s.text_field("notes", NOTES)
+        s.text_field_with("notes", Field::multiline(NOTES, 3))
             .named("notes")
-            .multiline(3)
             .classes(tw().w_px(200.0))
             .on_change(|_, _| {});
         s.text_field("secret", "hunter2")

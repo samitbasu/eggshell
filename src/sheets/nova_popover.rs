@@ -6,9 +6,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NOVA: &str = "registry/styles/style-nova.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
 
 static CONTENT_1: Table = rule_table! {

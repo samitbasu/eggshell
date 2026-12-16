@@ -7,9 +7,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Leading, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static ROOT_1: Table = rule_table! {
