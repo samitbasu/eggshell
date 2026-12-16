@@ -1529,7 +1529,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///         .on_link(|followed, href| followed.push(href.to_owned()));
     ///     b.spans_with_key("plain", tw(), vec![
     ///         Span::new("It is "),
-    ///         Span::new("short").weight(Weight::Bold),
+    ///         Span::new("short").font_weight(Weight::Bold),
     ///     ]);
     /// }
     /// ```
@@ -1612,7 +1612,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// fn view(b: &mut Builder<'_, '_, ()>) {
     ///     b.spans(tw(), vec![
     ///         Span::new("It is "),
-    ///         Span::new("short").weight(Weight::Bold),
+    ///         Span::new("short").font_weight(Weight::Bold),
     ///         Span::new("."),
     ///     ]);
     /// }
@@ -1660,7 +1660,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             .border_color(colors.border)
             .rounded_px(f32::from(kbd.radius))
             .bg(colors.fill)
-            .text(colors.text)
+            .text_color(colors.text)
             .whitespace_nowrap()
             .slot("kbd");
         let classes = match kbd.text.clone() {

@@ -74,7 +74,7 @@ fn column(b: &B<'_, '_>) -> Tw {
         .border_b(40.0)
         .border_color(t.border)
         .bg(t.muted)
-        .text(t.foreground)
+        .text_color(t.foreground)
 }
 
 /// ```html
@@ -88,7 +88,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
     let t = common::tokens(b.ctx());
     let count = state.count;
     b.div(
-        tw().flex().flex_col().gap(4.0).p(4.0).text(t.foreground),
+        tw().flex().flex_col().gap(4.0).p(4.0).text_color(t.foreground),
         |b| {
             b.text(
                 tw().role(common::sized(16.0)),
@@ -100,7 +100,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                     .named("Count")
                     .classes(tw().w_px(240.0))
                     .on_change(|app: &mut State, value| app.count = value.round() as usize);
-                b.text(tw().text(t.muted_foreground), count.to_string());
+                b.text(tw().text_color(t.muted_foreground), count.to_string());
             });
             b.div(tw().flex().items_center().gap(4.0), |b| {
                 for overflow in Overflow::ALL {

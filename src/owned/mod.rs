@@ -570,7 +570,7 @@ fn painted(classes: Tw, colors: Colors) -> Tw {
         .select_none()
         .bg(colors.fill)
         .border_color(colors.border)
-        .text(colors.text)
+        .text_color(colors.text)
 }
 
 impl BoxLook {
@@ -695,14 +695,14 @@ impl Paint {
                         halo(
                             p.bg(states.hover.fill)
                                 .border_color(states.hover.border)
-                                .text(states.hover.text),
+                                .text_color(states.hover.text),
                         )
                     })
                     .active(|p| {
                         halo(
                             p.bg(states.pressed.fill)
                                 .border_color(states.pressed.border)
-                                .text(states.pressed.text),
+                                .text_color(states.pressed.text),
                         )
                     })
                     .focus(|p| {
@@ -719,7 +719,7 @@ impl Paint {
                         let p = if focused.text == rest.text {
                             p
                         } else {
-                            p.text(focused.text)
+                            p.text_color(focused.text)
                         };
                         p.ring(ring.width).ring_color(ring.color)
                     })

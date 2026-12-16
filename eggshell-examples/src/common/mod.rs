@@ -567,7 +567,7 @@ impl ThemeBar {
                                 .px(3.0)
                                 .border_b(1.0)
                                 .border_color(t.border)
-                                .text(t.foreground),
+                                .text_color(t.foreground),
                             |b| {
                                 b.div(tw().flex().items_center().gap(3.0), |b| {
                                     style_select(b, "style");
@@ -618,7 +618,7 @@ pub fn with_panel<'f, A>(
                 .bg(t.card)
                 .border_r(1.0)
                 .border_color(t.border)
-                .text(t.foreground),
+                .text_color(t.foreground),
             controls,
         );
         b.div(tw().grow().min_w_0().h_full(), demo);
@@ -637,7 +637,7 @@ pub fn captioned<'f, A>(
 ) {
     let muted = tokens(b.ctx()).muted_foreground;
     b.div(tw().flex().flex_col().gap(1.0), |b| {
-        b.text(tw().text(muted), caption);
+        b.text(tw().text_color(muted), caption);
         control(b);
     });
 }
@@ -663,7 +663,7 @@ pub fn slider_row<S: 'static>(
     let muted = tokens(b.ctx()).muted_foreground;
     b.div(tw().flex().flex_col().gap(1.0), |b| {
         b.div(tw().flex().justify_between(), |b| {
-            b.text(tw().text(muted), caption);
+            b.text(tw().text_color(muted), caption);
             b.text(tw(), format!("{value:.0}"));
         });
         let bounds = f64::from(*range.start())..=f64::from(*range.end());
@@ -687,7 +687,7 @@ pub fn menu_item(t: &Tokens, cell: Cell) -> Tw {
         .rounded_px(f32::from(t.radius_md()))
         .focus(|p| p.ring(t.ring_width).ring_color(ring(t)));
     match cell {
-        Cell::Pressed => look.bg(t.accent).text(t.accent_foreground),
+        Cell::Pressed => look.bg(t.accent).text_color(t.accent_foreground),
         Cell::Released => look.hover(|p| p.bg(t.accent_50())),
     }
 }
@@ -765,7 +765,7 @@ pub fn popup_box<S>(b: &Builder<'_, '_, S>) -> Tw {
         .border_color(k.border)
         .rounded_px(menu_radius(b, menu::Part::Content, &[]))
         .p_px(k.points(k.popup_padding))
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
         .shadow(k.shadow_md)
 }
 
@@ -782,7 +782,7 @@ pub fn popup_item<S>(b: &Builder<'_, '_, S>) -> Tw {
             &[SheetKey::Variant(Variant::DEFAULT)],
         ))
         .sense_click()
-        .hover(move |p| p.bg(fill).text(text))
+        .hover(move |p| p.bg(fill).text_color(text))
 }
 
 /// Prints eggshell's `eggshell::input` trace (debug level) and every crate's

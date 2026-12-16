@@ -74,7 +74,7 @@ fn assistant(b: &mut B<'_, '_>, k: &Theme, blocks: &[Block]) {
                             .py(0.5)
                             .rounded()
                             .bg(k[Tok::Surface])
-                            .text(k[Tok::InkMid])
+                            .text_color(k[Tok::InkMid])
                             .role(k[Role::Code].clone()),
                         |b| b.text(tw(), text.clone()),
                     ),
@@ -212,8 +212,8 @@ fn mode(b: &mut B<'_, '_>, app: &App) {
                     .rounded_lg()
                     .focus(|p| p.ring(2.0).ring_color(k[Tok::Accent]));
                 match cell {
-                    Cell::Pressed => look.bg(k[Tok::Line]).text(k[Tok::Ink]),
-                    Cell::Released => look.text(k[Tok::InkMid]).hover(|p| p.bg(k[Tok::Hover])),
+                    Cell::Pressed => look.bg(k[Tok::Line]).text_color(k[Tok::Ink]),
+                    Cell::Released => look.text_color(k[Tok::InkMid]).hover(|p| p.bg(k[Tok::Hover])),
                 }
             },
         )

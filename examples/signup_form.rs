@@ -195,7 +195,7 @@ fn error_line(b: &mut B<'_, '_>, error: Option<&'static str>) {
     let role = common::sized(13.0);
     b.div(tw().min_h_px(role.line_height), |b| {
         if let Some(error) = error {
-            b.text(tw().text(t.destructive).role(role), error);
+            b.text(tw().text_color(t.destructive).role(role), error);
         }
     });
 }
@@ -302,7 +302,7 @@ fn check(
 fn form(s: &mut S<'_, '_>, state: &State) {
     let muted = common::tokens(s.ctx()).muted_foreground;
     s.text(
-        tw().text(muted),
+        tw().text_color(muted),
         "This is an example signup form. Try signing up with invalid data to see the \
          validation errors. Errors show up after editing a field or after trying to submit.",
     );
@@ -429,7 +429,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                 .gap(3.0)
                 .w_full()
                 .max_w_px(480.0)
-                .text(t.foreground);
+                .text_color(t.foreground);
             b.div(column, |b| match state.progress {
                 Progress::Submitted => b.scope(Screen::Thanks, |s| thanks(s, state)),
                 Progress::Editing | Progress::Rejected => b.scope(Screen::Form, |s| form(s, state)),

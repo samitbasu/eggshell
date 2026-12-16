@@ -88,7 +88,7 @@ pub fn hello_world<A>(b: &mut B<'_, '_, A>) {
             .justify_center()
             .bg(greys.stage),
         |b| {
-            b.text(tw().role(sized(48.0)).text(greys.ink), "Hello, World!");
+            b.text(tw().role(sized(48.0)).text_color(greys.ink), "Hello, World!");
         },
     );
 }
@@ -188,7 +188,7 @@ pub fn sized_child<A>(b: &mut B<'_, '_, A>, classes: Tw, content: &'static str) 
             classes
                 .min_h_px(16.0)
                 .bg(Color32::DARK_BLUE)
-                .text(Color32::WHITE),
+                .text_color(Color32::WHITE),
             |b| {
                 if !content.is_empty() {
                     b.text(tw(), content)
@@ -227,7 +227,7 @@ pub fn styling<A>(b: &mut B<'_, '_, A>) {
             .border(2.0)
             .border_color(Color32::BLACK),
         |b| {
-            b.text(tw().role(mono(24.0)).text(Color32::WHITE), "Styled text");
+            b.text(tw().role(mono(24.0)).text_color(Color32::WHITE), "Styled text");
         },
     );
 }
@@ -246,7 +246,7 @@ pub fn responsive<A>(b: &mut B<'_, '_, A>) {
             tw().w_full()
                 .h_px(60.0)
                 .bg(Color32::DARK_BLUE)
-                .text(Color32::WHITE),
+                .text_color(Color32::WHITE),
             |b| b.text(tw(), "Header"),
         );
         b.div(tw().w_full().flex_1().bg(panel), |b| {
@@ -256,7 +256,7 @@ pub fn responsive<A>(b: &mut B<'_, '_, A>) {
             tw().w_full()
                 .h_px(40.0)
                 .bg(Color32::DARK_GRAY)
-                .text(Color32::WHITE),
+                .text_color(Color32::WHITE),
             |b| b.text(tw(), "Footer"),
         );
     });
@@ -354,7 +354,7 @@ pub fn embedded_layout<A>(b: &mut B<'_, '_, A>, logo: ImageSource<'static>) {
             .items_center()
             .justify_center()
             .bg(Color32::BLACK)
-            .text(Color32::WHITE),
+            .text_color(Color32::WHITE),
         |b| {
             b.div(tw().flex().flex_row().gap(1.0), |b| {
                 b.text(tw().role(mono(10.0)), "Hello, World!");

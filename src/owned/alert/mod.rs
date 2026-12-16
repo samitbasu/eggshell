@@ -132,10 +132,10 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     write_sera_bar(sheet, style);
     for (tone, color) in TONES {
         sheet.rule_when(Part::Root, when().variant(tone), |t| {
-            t.text(&color)
+            t.text_color(&color)
                 .bg(k::card)
                 .children(Match::any().with_slot(Part::Description.slot()), |t| {
-                    t.text(color.gamma_multiply(0.9))
+                    t.text_color(color.gamma_multiply(0.9))
                 })
         });
     }

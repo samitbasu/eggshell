@@ -93,20 +93,20 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                         .on_click(|state: &mut State| state.sheet = Shown::Open);
                     if let Some(saved) = &state.saved {
                         s.text(
-                            tw().text(t.muted_foreground),
+                            tw().text_color(t.muted_foreground),
                             format!("Saved {saved}, {}", ROLES[state.role]),
                         );
                     }
                     if state.deleted > 0 {
                         s.text(
-                            tw().text(t.muted_foreground),
+                            tw().text_color(t.muted_foreground),
                             format!("Deleted {} time(s)", state.deleted),
                         );
                     }
                 });
                 for row in 0..ROWS {
                     s.text(
-                        tw().text(t.muted_foreground),
+                        tw().text_color(t.muted_foreground),
                         format!("Row {row}: the wheel scrolls this page, until a modal is open."),
                     );
                 }

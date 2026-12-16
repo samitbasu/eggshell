@@ -124,7 +124,7 @@ fn color_mix(utility: &str) -> Option<String> {
     let (property, rest) = utility.split_once("-[color-mix(in_oklch,")?;
     let method = match property {
         "bg" => "bg",
-        "text" => "text",
+        "text" => "text_color",
         "border" => "border_color",
         _ => return None,
     };
@@ -564,7 +564,7 @@ impl Classifier<'_> {
                 let c = color(&paint);
                 match paint.property {
                     "fill" => Ok(Leaf::Call(format!(".bg({c})"))),
-                    "text" => Ok(Leaf::Call(format!(".text({c})"))),
+                    "text" => Ok(Leaf::Call(format!(".text_color({c})"))),
                     "border" => Ok(Leaf::Call(format!(".border_color({c})"))),
                     side if side.starts_with("border-") => Ok(Leaf::Call(format!(
                         ".{}_color({c})",
@@ -1520,7 +1520,7 @@ mod tests {
             assert_eq!(one(c, "border"), ".border(1.0)");
             assert_eq!(
                 one(c, "text-blue-500"),
-                ".text(Color32::from_rgb(43, 127, 255))",
+                ".text_color(Color32::from_rgb(43, 127, 255))",
                 "a palette colour, as Chrome draws it"
             );
             assert_eq!(one(c, "font-mono"), ".font(FontFamily::Monospace)");
@@ -1587,7 +1587,7 @@ mod tests {
         );
         assert_eq!(
             one(&c, "text-destructive/90"),
-            ".text(k.destructive.gamma_multiply(0.9))",
+            ".text_color(k.destructive.gamma_multiply(0.9))",
             "a colour's alpha is no leading"
         );
         assert!(c.translate("text-xs/6").is_err(), "no `leading-<units>`");
@@ -1779,11 +1779,11 @@ mod tests {
             );
             assert_eq!(
                 one(c, "[&_svg:not([class*='text-'])]:text-muted"),
-                ".descendants(Match::icon(), |t| t.text(k.muted))"
+                ".descendants(Match::icon(), |t| t.text_color(k.muted))"
             );
             assert_eq!(
                 one(c, "**:data-[variant=destructive]:text-muted"),
-                ".descendants(Match::any().attr(\"variant\", \"destructive\"), |t| t.text(k.muted))"
+                ".descendants(Match::any().attr(\"variant\", \"destructive\"), |t| t.text_color(k.muted))"
             );
             assert_eq!(
                 one(c, "has-[>svg]:pl-2"),

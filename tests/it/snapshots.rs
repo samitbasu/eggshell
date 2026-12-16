@@ -377,7 +377,7 @@ fn chrome_stacked_by_z() {
                             .z(20)
                             .bg(Color32::DARK_BLUE)
                             .rounded_lg()
-                            .text(Color32::WHITE)
+                            .text_color(Color32::WHITE)
                             .p(2.0)
                             .ring(2.0)
                             .ring_color(Color32::BLACK),
@@ -1767,7 +1767,7 @@ fn toggle_variants(b: &mut Builder<'_, '_, ()>, _: &()) {
             .p(4.0)
             .size_full()
             .bg(t.background)
-            .text(t.foreground),
+            .text_color(t.foreground),
         |b| {
             for kind in [Variant::DEFAULT, variant::OUTLINE] {
                 b.div(tw().flex().gap(2.0), |b| {
@@ -3361,7 +3361,7 @@ mod tooltip_candidates {
                 t.bg(fill)
                     .border(1.0)
                     .border_color(border)
-                    .text(text)
+                    .text_color(text)
                     .shadow(shadow)
             });
         let mut tooltip = look.tooltip.clone();
@@ -4808,7 +4808,7 @@ mod navigation_menu {
                 }
                 b.text(tw().font_semibold(), "Installation");
                 b.text(
-                    tw().text(muted),
+                    tw().text_color(muted),
                     "The page under the menu: Docs is the current page in the row.",
                 );
             },

@@ -18,7 +18,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 233, "bg-card")
         .bg(k.card)
     from(LYRA, 233, "text-card-foreground")
-        .text(k.card_foreground)
+        .text_color(k.card_foreground)
     from(LYRA, 233, "gap-4")
         .gap(4.0)
     from(LYRA, 233, "overflow-hidden")

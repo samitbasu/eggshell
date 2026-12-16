@@ -24,7 +24,7 @@ struct App {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div(tw().flex().flex_col().gap(4.0).p(4.0).text(INK), |b| {
+    b.div(tw().flex().flex_col().gap(4.0).p(4.0).text_color(INK), |b| {
         b.number("gain", app.gain, -380.0..=380.0)
             .format(|value| format!("{value:.1} dB"))
             .editable(|text| text.trim_end_matches("dB").trim().parse().ok())

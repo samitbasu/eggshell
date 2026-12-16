@@ -238,7 +238,7 @@ static TEXTAREA_3: Table = rule_table! {
 
 static ADDON_1: Table = rule_table! {
     from(SERA, 1389, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 1389, "**:data-[slot=kbd]:bg-muted-foreground/10")
         .descendants(Match::any().with_slot("kbd"), |t| t.bg(k.muted_foreground.gamma_multiply(0.1)))
     from(SERA, 1389, "h-auto")
@@ -436,7 +436,7 @@ static ROOT_1_DARK: Table = rule_table! {
 
 static TEXT_1: Table = rule_table! {
     from(SERA, 1425, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 1425, "gap-2")
         .gap(2.0)
     from(SERA, 1425, "text-sm")

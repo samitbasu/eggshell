@@ -476,7 +476,7 @@ fn dialog_box(t: RuleTw, popover: &Popover) -> RuleTw {
         .border(popover.border_width)
         .border_color(rest.border)
         .bg(rest.fill)
-        .text(rest.text)
+        .text_color(rest.text)
         .rounded_px(f32::from(popover.radius) + 2.0)
         .overflow_hidden()
         .shadow(popover.shadow)
@@ -730,7 +730,7 @@ fn heading_from(t: RuleTw, padding_x: f32, role: crate::TextSpec, rows: &Rows) -
         .py(1.5)
         .role(role)
         .font_weight(rows.heading_weight)
-        .text(rows.muted)
+        .text_color(rows.muted)
 }
 
 /// A palette's group heading, with a `CommandSeparator` before every group

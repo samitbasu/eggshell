@@ -48,7 +48,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     s.text_with_key(at, tw(), message.clone());
                 }
                 if state.sent.is_empty() {
-                    s.text_with_key("none", tw().text(t.muted_foreground), "No messages yet.");
+                    s.text_with_key("none", tw().text_color(t.muted_foreground), "No messages yet.");
                 }
             },
         );

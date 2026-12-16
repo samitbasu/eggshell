@@ -107,7 +107,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:bg-popover")
         .bg(k.popover)
     from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(NOVA, 876, "p-1")

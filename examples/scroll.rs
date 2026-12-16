@@ -69,7 +69,7 @@ fn pane(b: &mut B<'_, '_>, title: &str, body: impl FnOnce(&mut B<'_, '_>)) {
             .min_w_0()
             .min_h_0(),
         |b| {
-            b.text(tw().text(t.muted_foreground), title);
+            b.text(tw().text_color(t.muted_foreground), title);
             b.div(
                 tw().flex()
                     .flex_col()
@@ -92,7 +92,7 @@ fn item(t: &Tokens) -> Tw {
         .py(2.0)
         .rounded_md()
         .bg(t.muted)
-        .text(t.foreground)
+        .text_color(t.foreground)
 }
 
 /// ```html
@@ -202,7 +202,7 @@ fn custom_bar(b: &mut B<'_, '_>) {
 fn nested(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
     let note = |b: &mut B<'_, '_>, text: String| {
-        b.text(tw().text(t.muted_foreground).py(2.0), text);
+        b.text(tw().text_color(t.muted_foreground).py(2.0), text);
     };
     b.scroll(Part::Nested, tw().grow().min_h_0().p(4.0))
         .children(|s| {
@@ -269,7 +269,7 @@ fn jumps(b: &mut B<'_, '_>) {
     let shell = b.shell();
     let (to_top, to_row, down) = (shell.clone(), shell.clone(), shell);
     b.div(tw().flex().gap(2.0).items_center(), |b| {
-        b.text(tw().text(t.muted_foreground), "Vertical pane:");
+        b.text(tw().text_color(t.muted_foreground), "Vertical pane:");
         b.button(Part::Top, "Top")
             .on_response(move |_, response| {
                 if response.clicked() {
@@ -309,11 +309,11 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             .gap(3.0)
             .size_full()
             .p(4.0)
-            .text(t.foreground),
+            .text_color(t.foreground),
         |b| {
             jumps(b);
             b.text(
-                tw().text(t.muted_foreground),
+                tw().text_color(t.muted_foreground),
                 match state.clicked {
                     Some(n) => format!("Clicked row {n}"),
                     None => "Click a row".to_owned(),

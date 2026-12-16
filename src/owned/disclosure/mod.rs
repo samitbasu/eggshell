@@ -104,7 +104,7 @@ pub(crate) fn write_collapsible_exceptions(sheet: &mut crate::sheet::Sheet) {
     sheet.rule(CollapsiblePart::Trigger, |t| {
         t.hover(|paint| paint.bg(k::accent))
             .descendants(crate::Match::icon(), |glyph| {
-                glyph.size_px(16.0).text(k::muted_foreground)
+                glyph.size_px(16.0).text_color(k::muted_foreground)
             })
     });
     sheet.rule(accordion::Part::Trigger, |t| {

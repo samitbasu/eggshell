@@ -74,7 +74,7 @@ fn section<'f>(
                 .py(0.0)
                 .pb(2.0)
                 .role(k[Role::Meta].clone())
-                .text(k[Tok::InkDim])
+                .text_color(k[Tok::InkDim])
                 .uppercase()
                 .hover(|paint| paint.no_underline()),
         )
@@ -113,7 +113,7 @@ fn row(b: &mut B<'_, '_>, k: &Theme, label: &'static str, value: impl FnOnce(&mu
             .py(2.0)
             .role(k[Role::Small].clone()),
         |b| {
-            b.text(tw().text(k[Tok::InkMid]), label);
+            b.text(tw().text_color(k[Tok::InkMid]), label);
             value(b);
         },
     );
@@ -140,7 +140,7 @@ fn context(b: &mut B<'_, '_>, app: &App) {
             .role(k[Role::Small].clone()),
         |b| {
             b.div(tw().flex().items_center().justify_between(), |b| {
-                b.text(tw().text(k[Tok::InkMid]), "Context window");
+                b.text(tw().text_color(k[Tok::InkMid]), "Context window");
                 b.text(tw(), format!("{:.0}%", used * 100.0));
             });
             b.div_with_key(
@@ -182,8 +182,8 @@ pub fn details<'f>(s: &mut S<'_, 'f>, app: &'f App) {
         for (file, added, removed) in CHANGES {
             row(b, k, file, |b| {
                 b.div(tw().flex().gap(1.5), |b| {
-                    b.text(tw().text(k[Tok::Success]), added);
-                    b.text(tw().text(k[Tok::Danger]), removed);
+                    b.text(tw().text_color(k[Tok::Success]), added);
+                    b.text(tw().text_color(k[Tok::Danger]), removed);
                 });
             });
         }
@@ -191,7 +191,7 @@ pub fn details<'f>(s: &mut S<'_, 'f>, app: &'f App) {
     section(s, k, app, "Background tasks", |b| {
         for (name, state) in TASKS {
             row(b, k, name, |b| {
-                b.text(tw().text(state.color(k)), state.label());
+                b.text(tw().text_color(state.color(k)), state.label());
             });
         }
     });

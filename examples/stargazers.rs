@@ -80,12 +80,12 @@ fn person<'f>(state: &'f State) -> impl FnMut(&mut Builder<'_, 'f, State>, Perso
                     .shrink_0()
                     .rounded_full()
                     .bg(t.primary)
-                    .text(t.primary_foreground),
+                    .text_color(t.primary_foreground),
                 |s| s.text(tw(), initial.map(String::from).unwrap_or_default()),
             );
             s.div(tw().flex().flex_col(), |s| {
                 s.text(tw(), login);
-                s.text(tw().text(t.muted_foreground), format!("github.com/{login}"));
+                s.text(tw().text_color(t.muted_foreground), format!("github.com/{login}"));
             });
         });
     }
@@ -101,7 +101,7 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
     let t = common::tokens(b.ctx());
     b.div(tw().flex().flex_col().gap(2.0).size_full().p(4.0), |b| {
         b.text(
-            tw().text(t.muted_foreground),
+            tw().text_color(t.muted_foreground),
             format!("{} people starred the repository", state.people.len()),
         );
         b.virtual_list(

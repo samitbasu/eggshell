@@ -95,8 +95,8 @@ fn action(t: &Tokens) -> Tw {
     tw().px(2.0)
         .py(0.5)
         .rounded()
-        .text(t.muted_foreground)
-        .hover(|p| p.bg(common::ring(t)).text(t.foreground))
+        .text_color(t.muted_foreground)
+        .hover(|p| p.bg(common::ring(t)).text_color(t.foreground))
         .active(|p| p.bg(t.ring))
         .transition(FAST)
 }
@@ -197,7 +197,7 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
             .p(4.0),
         |b| {
             if state.items.is_empty() {
-                b.text(tw().py(2.0).text(muted).text_center(), "Nothing to do");
+                b.text(tw().py(2.0).text_color(muted).text_center(), "Nothing to do");
             }
             for (index, item) in state.items.iter().enumerate() {
                 row(b, item, Position::of(index, state.items.len()));

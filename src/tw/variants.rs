@@ -270,7 +270,7 @@ macro_rules! state_paint_table {
     }
 
     /// `text-<color>`. Descendants that inherit their text colour follow it.
-    pub fn text(mut self, color: impl Into<Color32>) -> Self as Text(Color) {
+    pub fn text_color(mut self, color: impl Into<Color32>) -> Self as TextColor(Color) {
         self.text = Some(color.into());
         self
     }
@@ -1301,10 +1301,10 @@ mod tests {
     fn hover_calls_accumulate() {
         let classes = tw()
             .hover(|p| p.bg(Color32::RED))
-            .hover(|p| p.text(Color32::WHITE));
+            .hover(|p| p.text_color(Color32::WHITE));
         assert_eq!(
             classes.variants.get(State::Hover),
-            Some(&Paint::default().bg(Color32::RED).text(Color32::WHITE))
+            Some(&Paint::default().bg(Color32::RED).text_color(Color32::WHITE))
         );
     }
 

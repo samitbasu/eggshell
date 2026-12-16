@@ -204,7 +204,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
             t.bg(c(10))
                 .border(3.0)
                 .border_color(c(20))
-                .text(c(30))
+                .text_color(c(30))
                 .rounded_px(7.0)
                 .h_px(41.0)
                 .px_px(9.0)

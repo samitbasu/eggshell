@@ -419,7 +419,7 @@ fn an_icon_follows_the_hover_colour_and_clicking_the_cell_chooses_it() {
         |look| {
             look.sheet
                 .rule_when(tabs::Part::Trigger, when().not_aria(Aria::Selected), |t| {
-                    t.hover(|p| p.text(Color32::from_rgb(200, 30, 30)))
+                    t.hover(|p| p.text_color(Color32::from_rgb(200, 30, 30)))
                 });
         },
         icon_cells,
@@ -687,14 +687,14 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
                 let toggle = eggshell_ui::owned::toggle::Part::Root;
                 let armed = when().variant(ARMED);
                 look.sheet.as_app().rule_when(toggle, armed, |t| {
-                    t.bg(Color32::from_rgb(40, 40, 40)).text(Color32::GRAY)
+                    t.bg(Color32::from_rgb(40, 40, 40)).text_color(Color32::GRAY)
                 });
                 look.sheet
                     .rule_when(toggle, armed.aria(Aria::Pressed), |t| {
                         let green = Color32::from_rgb(10, 120, 60);
                         t.bg(green)
-                            .text(Color32::WHITE)
-                            .hover(|p| p.bg(green).text(Color32::WHITE))
+                            .text_color(Color32::WHITE)
+                            .hover(|p| p.bg(green).text_color(Color32::WHITE))
                     });
             },
             toggles,
@@ -1284,7 +1284,7 @@ fn told_apart(look: &mut Look) {
         .rule(eggshell_ui::owned::input::Part::Root, |t| {
             t.border(2.0)
                 .border_color(Color32::from_rgb(20, 20, 20))
-                .text(Color32::from_rgb(30, 30, 30))
+                .text_color(Color32::from_rgb(30, 30, 30))
                 .focus(|p| p.border_color(FOCUS_BORDER))
         });
 }

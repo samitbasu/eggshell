@@ -194,7 +194,7 @@ fn row<'f>(b: &mut B<'_, 'f>, label: &str, control: impl FnOnce(&mut B<'_, 'f>))
                 .h_px(t.control_height())
                 .w_px(112.0)
                 .shrink_0(),
-            |b| b.text(tw().text(t.muted_foreground), label),
+            |b| b.text(tw().text_color(t.muted_foreground), label),
         );
         b.div(tw().grow().min_w_0(), control);
     });
@@ -466,7 +466,7 @@ fn save(s: &mut S<'_, '_>, state: &State) {
             (1, true) => "Saved once.".to_owned(),
             (times, true) => format!("Saved {times} times."),
         };
-        b.text(tw().text(muted), note);
+        b.text(tw().text_color(muted), note);
     });
 }
 
@@ -490,7 +490,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                     .gap(5.0)
                     .w_full()
                     .max_w_px(560.0)
-                    .text(t.foreground),
+                    .text_color(t.foreground),
                 |b| {
                     b.scope(Section::Profile, |s| profile(s, state));
                     b.scope(Section::Notifications, |s| notifications(s, state));

@@ -60,7 +60,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             let picked = state.picked.map_or("Nothing picked".to_owned(), |row| {
                 format!("Picked row {}", row.0)
             });
-            s.text_with_key("picked", tw().text(t.muted_foreground), picked);
+            s.text_with_key("picked", tw().text_color(t.muted_foreground), picked);
         },
     );
 }

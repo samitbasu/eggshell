@@ -135,7 +135,7 @@ static ROOT_1: Table = rule_table! {
     from(MAIA, 358, "bg-popover")
         .bg(k.popover)
     from(MAIA, 358, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 358, "rounded-4xl")
         .rounded_px(k.radius.xl4())
     from(MAIA, 358, "p-1")
@@ -202,9 +202,9 @@ static LIST_1: Table = rule_table! {
 
 static LIST_2: Table = rule_table! {
     from(MAIA, 390, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(MAIA, 390, "overflow-hidden")
         .overflow_hidden()
     from(MAIA, 390, "p-1")
@@ -230,9 +230,9 @@ static EMPTY_1: Table = rule_table! {
 
 static GROUP_1: Table = rule_table! {
     from(MAIA, 390, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(MAIA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(MAIA, 390, "overflow-hidden")
         .overflow_hidden()
     from(MAIA, 390, "p-1")
@@ -260,7 +260,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 398, "data-selected:bg-muted")
         .highlighted(|p| p.bg(k.muted))
     from(MAIA, 398, "data-selected:text-foreground")
-        .highlighted(|p| p.text(k.foreground))
+        .highlighted(|p| p.text_color(k.foreground))
     from(MAIA, 398, "relative")
         .relative()
     from(MAIA, 398, "flex")
@@ -309,7 +309,7 @@ static ITEM_INDICATOR_2: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(MAIA, 406, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 406, "ml-auto")
         .ml_auto()
     from(MAIA, 406, "text-xs")

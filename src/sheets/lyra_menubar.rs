@@ -62,7 +62,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 782, "bg-popover")
         .bg(k.popover)
     from(LYRA, 782, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 782, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 782, "min-w-36")
@@ -83,7 +83,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 790, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(LYRA, 790, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(LYRA, 790, "gap-2")
         .gap(2.0)
     from(LYRA, 790, "rounded-none")
@@ -113,24 +113,24 @@ static ITEM_1: Table = rule_table! {
 
 static ITEM_2_LIGHT: Table = rule_table! {
     from(LYRA, 790, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(LYRA, 790, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(LYRA, 790, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(LYRA, 790, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::icon(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text_color(k.destructive).important())
 };
 
 static ITEM_2_DARK: Table = rule_table! {
     from(LYRA, 790, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(LYRA, 790, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(LYRA, 790, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(LYRA, 790, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::icon(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text_color(k.destructive).important())
     from(LYRA, 790, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -151,7 +151,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(LYRA, 794, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(LYRA, 794, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(LYRA, 794, "gap-2")
         .gap(2.0)
     from(LYRA, 794, "rounded-none")
@@ -212,7 +212,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(LYRA, 802, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(LYRA, 802, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(LYRA, 802, "gap-2")
         .gap(2.0)
     from(LYRA, 802, "rounded-none")
@@ -281,7 +281,7 @@ static SEPARATOR_1: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(LYRA, 818, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 818, "text-xs")
         .text_xs()
     from(LYRA, 818, "tracking-widest")
@@ -294,7 +294,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(LYRA, 822, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(LYRA, 822, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(LYRA, 822, "gap-2")
         .gap(2.0)
     from(LYRA, 822, "rounded-none")
@@ -320,7 +320,7 @@ static SUB_TRIGGER_2: Table = rule_table! {
     from(LYRA, 822, "data-open:bg-accent")
         .bg(k.accent)
     from(LYRA, 822, "data-open:text-accent-foreground")
-        .text(k.accent_foreground)
+        .text_color(k.accent_foreground)
 };
 
 static SUB_TRIGGER_3: Table = rule_table! {
@@ -332,7 +332,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(LYRA, 826, "bg-popover")
         .bg(k.popover)
     from(LYRA, 826, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 826, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 826, "min-w-32")

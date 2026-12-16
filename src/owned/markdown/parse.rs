@@ -214,7 +214,7 @@ impl Marks {
     fn span(&self, text: String) -> Span {
         let mut span = Span::new(text);
         if self.strong > 0 {
-            span = span.weight(Weight::Bold);
+            span = span.font_weight(Weight::Bold);
         }
         if self.emphasis > 0 {
             span = span.font_style(FontStyle::Italic);
@@ -645,10 +645,10 @@ mod tests {
                 Span::new("Plain "),
                 Span::new("em").font_style(FontStyle::Italic),
                 Span::new(" "),
-                Span::new("strong").weight(Weight::Bold),
+                Span::new("strong").font_weight(Weight::Bold),
                 Span::new(" "),
                 Span::new("both")
-                    .weight(Weight::Bold)
+                    .font_weight(Weight::Bold)
                     .font_style(FontStyle::Italic),
                 Span::new(" "),
                 Span::new("code").code(),

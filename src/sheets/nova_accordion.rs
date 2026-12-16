@@ -33,7 +33,7 @@ static TRIGGER_1: Table = rule_table! {
     from(NOVA, 8, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
-        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.text_color(k.muted_foreground))
     from(NOVA, 8, "rounded-lg")
         .rounded_px(k.radius.lg())
     from(NOVA, 8, "py-2.5")

@@ -19,7 +19,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 1086, "bg-popover")
         .bg(k.popover)
     from(MIRA, 1086, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MIRA, 1086, "z-50")
         .z(50)
     from(MIRA, 1086, "flex")
@@ -121,7 +121,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(MIRA, 1102, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(MIRA, 1102, "text-sm")
         .text_sm()
     from(MIRA, 1102, "font-medium")
@@ -130,7 +130,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 1106, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MIRA, 1106, "text-xs/relaxed")
         .text_xs().leading(Leading::Relaxed)
 };

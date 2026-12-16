@@ -151,7 +151,7 @@ fn message<'f>(state: &'f State) -> impl FnMut(&mut Builder<'_, 'f, State>, Mess
         s.div(tw().flex().flex_col(), |s| {
             s.div(bubble(&t, message.from.is_none()), |s| {
                 if let Some(from) = message.from {
-                    s.text(tw().text(t.muted_foreground), from);
+                    s.text(tw().text_color(t.muted_foreground), from);
                 }
                 s.text(tw(), message.text.as_str());
             });
