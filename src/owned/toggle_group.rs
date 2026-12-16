@@ -264,7 +264,6 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
 }
 
 impl<A, T: Copy + PartialEq + 'static, K: Kind, H: Handling> Group<A, T, K, H> {
-
     /// Names the group for assistive technology, as a label beside it
     /// would: each member is then read with the group's name first
     /// ("Tools, Pan"), as the options of a named segmented control or radio
