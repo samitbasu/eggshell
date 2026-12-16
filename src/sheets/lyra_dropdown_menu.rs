@@ -47,7 +47,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 521, "text-xs")
         .text_step(k.text.xs)
     from(LYRA, 521, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 79, "relative")
         .relative()
     from(DROPDOWN_MENU, 79, "flex")
@@ -58,9 +58,9 @@ static ITEM_1: Table = rule_table! {
     from(DROPDOWN_MENU, 79, "select-none")
         .select_none()
     from(DROPDOWN_MENU, 79, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(DROPDOWN_MENU, 79, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ITEM_2_LIGHT: Table = rule_table! {
@@ -71,7 +71,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(LYRA, 521, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text(k.destructive))
     from(LYRA, 521, "data-[variant=destructive]:*:[svg]:text-destructive")
-        .children(Match::glyph(), |t| t.text(k.destructive))
+        .children(Match::icon(), |t| t.text(k.destructive))
 };
 
 static ITEM_2_DARK: Table = rule_table! {
@@ -82,7 +82,7 @@ static ITEM_2_DARK: Table = rule_table! {
     from(LYRA, 521, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text(k.destructive))
     from(LYRA, 521, "data-[variant=destructive]:*:[svg]:text-destructive")
-        .children(Match::glyph(), |t| t.text(k.destructive))
+        .children(Match::icon(), |t| t.text(k.destructive))
     from(LYRA, 521, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -117,7 +117,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(LYRA, 525, "text-xs")
         .text_step(k.text.xs)
     from(LYRA, 525, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 101, "relative")
         .relative()
     from(DROPDOWN_MENU, 101, "flex")
@@ -128,9 +128,9 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(DROPDOWN_MENU, 101, "select-none")
         .select_none()
     from(DROPDOWN_MENU, 101, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(DROPDOWN_MENU, 101, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static CHECKBOX_ITEM_2: Table = rule_table! {
@@ -190,7 +190,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(LYRA, 529, "text-xs")
         .text_step(k.text.xs)
     from(LYRA, 529, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 150, "relative")
         .relative()
     from(DROPDOWN_MENU, 150, "flex")
@@ -201,9 +201,9 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(DROPDOWN_MENU, 150, "select-none")
         .select_none()
     from(DROPDOWN_MENU, 150, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(DROPDOWN_MENU, 150, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static RADIO_ITEM_2: Table = rule_table! {
@@ -270,7 +270,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(LYRA, 549, "text-xs")
         .text_step(k.text.xs)
     from(LYRA, 549, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 236, "flex")
         .flex()
     from(DROPDOWN_MENU, 236, "items-center")
@@ -279,9 +279,9 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(DROPDOWN_MENU, 236, "select-none")
         .select_none()
     from(DROPDOWN_MENU, 236, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(DROPDOWN_MENU, 236, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static SUB_TRIGGER_2: Table = rule_table! {

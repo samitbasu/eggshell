@@ -103,7 +103,7 @@ fn icons_in_containers(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.icon_with_key("alone", alone, chevron());
         b.div_with_key(
             "container",
-            tw().descendants(Match::glyph(), |t| t.size_px(12.0)),
+            tw().descendants(Match::icon(), |t| t.size_px(12.0)),
             |b| {
                 let from_sheet = b.part(Chip::Icon, &[], tw());
                 b.icon_with_key("from-sheet", from_sheet, chevron());

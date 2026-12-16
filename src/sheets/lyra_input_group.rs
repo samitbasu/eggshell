@@ -322,7 +322,7 @@ static ADDON_1: Table = rule_table! {
     from(LYRA, 1373, "font-medium")
         .font_medium()
     from(LYRA, 1373, "[&>svg:not([class*='size-'])]:size-4")
-        .children(Match::glyph(), |t| t.size(4.0))
+        .children(Match::icon(), |t| t.size(4.0))
     from(INPUT_GROUP, 26, "flex")
         .flex()
     from(INPUT_GROUP, 26, "items-center")
@@ -393,7 +393,7 @@ static BUTTON_2: Table = rule_table! {
     from(LYRA, 1397, "px-1.5")
         .px(1.5)
     from(LYRA, 1397, "[&>svg:not([class*='size-'])]:size-3.5")
-        .children(Match::glyph(), |t| t.size(3.5))
+        .children(Match::icon(), |t| t.size(3.5))
 };
 
 static BUTTON_3: Table = rule_table! {
@@ -409,7 +409,7 @@ static BUTTON_4: Table = rule_table! {
     from(LYRA, 1401, "p-0")
         .p(0.0)
     from(LYRA, 1401, "has-[>svg]:p-0")
-        .has_child(Match::glyph(), |b| b.p(0.0))
+        .has_child(Match::icon(), |b| b.p(0.0))
 };
 
 static BUTTON_5: Table = rule_table! {
@@ -418,7 +418,7 @@ static BUTTON_5: Table = rule_table! {
     from(LYRA, 1409, "p-0")
         .p(0.0)
     from(LYRA, 1409, "has-[>svg]:p-0")
-        .has_child(Match::glyph(), |b| b.p(0.0))
+        .has_child(Match::icon(), |b| b.p(0.0))
 };
 
 static ROOT_1_LIGHT: Table = rule_table! {
@@ -533,13 +533,13 @@ static TEXT_1: Table = rule_table! {
     from(LYRA, 1413, "text-xs")
         .text_step(k.text.xs)
     from(LYRA, 1413, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(INPUT_GROUP, 106, "flex")
         .flex()
     from(INPUT_GROUP, 106, "items-center")
         .items_center()
     from(INPUT_GROUP, 106, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
 };
 
 /// TODO(prose): shadcn's `input-group` in `style-lyra.css`, light.

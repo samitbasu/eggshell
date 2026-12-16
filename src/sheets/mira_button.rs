@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 150, "font-medium")
         .font_medium()
     from(MIRA, 150, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(BUTTON, 7, "inline-flex")
         .flex()
     from(BUTTON, 7, "shrink-0")
@@ -52,9 +52,9 @@ static ROOT_1: Table = rule_table! {
     from(BUTTON, 7, "select-none")
         .select_none()
     from(BUTTON, 7, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(BUTTON, 7, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
@@ -227,7 +227,7 @@ static ROOT_16: Table = rule_table! {
     from(MIRA, 186, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(MIRA, 186, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
 };
 
 static ROOT_17: Table = rule_table! {
@@ -246,7 +246,7 @@ static ROOT_17: Table = rule_table! {
     from(MIRA, 178, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(MIRA, 178, "[&_svg:not([class*='size-'])]:size-2.5")
-        .descendants(Match::glyph(), |t| t.size(2.5))
+        .descendants(Match::icon(), |t| t.size(2.5))
 };
 
 static ROOT_18: Table = rule_table! {
@@ -263,7 +263,7 @@ static ROOT_18: Table = rule_table! {
     from(MIRA, 182, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(MIRA, 182, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_19: Table = rule_table! {
@@ -280,14 +280,14 @@ static ROOT_19: Table = rule_table! {
     from(MIRA, 190, "has-data-[icon=inline-start]:pl-2")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
     from(MIRA, 190, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
 };
 
 static ROOT_20: Table = rule_table! {
     from(MIRA, 202, "size-7")
         .size(7.0)
     from(MIRA, 202, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
 };
 
 static ROOT_21: Table = rule_table! {
@@ -296,21 +296,21 @@ static ROOT_21: Table = rule_table! {
     from(MIRA, 194, "rounded-sm")
         .rounded_px(k.radius.sm())
     from(MIRA, 194, "[&_svg:not([class*='size-'])]:size-2.5")
-        .descendants(Match::glyph(), |t| t.size(2.5))
+        .descendants(Match::icon(), |t| t.size(2.5))
 };
 
 static ROOT_22: Table = rule_table! {
     from(MIRA, 198, "size-6")
         .size(6.0)
     from(MIRA, 198, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_23: Table = rule_table! {
     from(MIRA, 206, "size-8")
         .size(8.0)
     from(MIRA, 206, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
 };
 
 /// TODO(prose): shadcn's `button` in `style-mira.css`, light.

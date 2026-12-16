@@ -7,7 +7,9 @@ use eggshell_ui::overlay::{Anchor, Placement};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::window::{MinSize, Popped, Window, WindowFrame};
-use eggshell_ui::{Builder, Chord, Command, Commands, Debug, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{
+    Builder, Chord, Command, Commands, DebugOverlay, TextSpec, TextStyle, Weight, tw,
+};
 use egui::{Color32, FontFamily, Key, Modifiers, Pos2, Vec2, vec2};
 use egui_kittest::kittest::Queryable as _;
 
@@ -190,7 +192,7 @@ fn offset(h: &H) -> Vec2 {
 /// The rows of the debug overlay's timing readout under the page's, one
 /// per native window.
 fn window_rows(h: &mut H) -> Vec<String> {
-    Debug::set(h.ctx(), Debug::Outlines);
+    DebugOverlay::set(h.ctx(), DebugOverlay::Outlines);
     h.frames(2);
     let readout = support::shapes(h)
         .into_iter()
