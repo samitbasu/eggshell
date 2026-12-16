@@ -85,7 +85,7 @@ static ROOT_2_LIGHT: Table = rule_table! {
     from(LYRA, 263, "data-checked:bg-primary")
         .bg(k.primary)
     from(LYRA, 263, "data-checked:text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
     from(LYRA, 263, "data-checked:border-primary")
         .border_color(k.primary)
 };
@@ -94,7 +94,7 @@ static ROOT_2_DARK: Table = rule_table! {
     from(LYRA, 263, "data-checked:bg-primary")
         .bg(k.primary)
     from(LYRA, 263, "data-checked:text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
     from(LYRA, 263, "data-checked:border-primary")
         .border_color(k.primary)
     from(LYRA, 263, "dark:data-checked:bg-primary")

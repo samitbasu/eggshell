@@ -148,7 +148,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 337, "bg-popover")
         .bg(k.popover)
     from(LYRA, 337, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 337, "rounded-none")
         .rounded_px(0.0)
     from(COMMAND, 28, "flex")
@@ -213,9 +213,9 @@ static LIST_1: Table = rule_table! {
 
 static LIST_2: Table = rule_table! {
     from(LYRA, 369, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(LYRA, 369, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(LYRA, 369, "overflow-hidden")
         .overflow_hidden()
     from(LYRA, 369, "**:[[cmdk-group-heading]]:px-2")
@@ -237,9 +237,9 @@ static EMPTY_1: Table = rule_table! {
 
 static GROUP_1: Table = rule_table! {
     from(LYRA, 369, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(LYRA, 369, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(LYRA, 369, "overflow-hidden")
         .overflow_hidden()
     from(LYRA, 369, "**:[[cmdk-group-heading]]:px-2")
@@ -263,7 +263,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 377, "data-selected:bg-muted")
         .highlighted(|p| p.bg(k.muted))
     from(LYRA, 377, "data-selected:text-foreground")
-        .highlighted(|p| p.text(k.foreground))
+        .highlighted(|p| p.text_color(k.foreground))
     from(LYRA, 377, "relative")
         .relative()
     from(LYRA, 377, "flex")
@@ -312,7 +312,7 @@ static ITEM_INDICATOR_2: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(LYRA, 385, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LYRA, 385, "ml-auto")
         .ml_auto()
     from(LYRA, 385, "text-xs")

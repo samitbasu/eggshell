@@ -764,7 +764,7 @@ mod app_rules {
             .rule(radio::Part::IndicatorIcon, |t| t.size_px(12.0))
             .rule_when(switch::Part::Root, checked, |t| t.bg(RED))
             .rule_when(switch::Part::Thumb, checked, |t| t.bg(BLUE))
-            .rule(field::Part::Label, |t| t.text(GREEN));
+            .rule(field::Part::Label, |t| t.text_color(GREEN));
         look
     }
 

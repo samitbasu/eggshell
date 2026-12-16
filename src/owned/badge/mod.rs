@@ -26,6 +26,7 @@ mod look;
 
 use crate::contract::{BoxLook, Variant};
 use crate::owned::NoHandler;
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, Tw, tw};
 
@@ -146,10 +147,8 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
         Chain {
             b: self,
             key,
-            face: Face {
-                label: text.into(),
-                options: Options::new(),
-            },
+            opts: Options::new(),
+            face: Face::new(text.into()),
         }
     }
 
@@ -165,33 +164,26 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
 /// What a badge and a chip both show and are drawn with.
 struct Face {
     label: String,
-    options: Options,
-}
-
-struct Options {
     variant: Option<Variant>,
     icon: Option<Icon>,
-    classes: Tw,
-}
-
-impl Options {
-    fn new() -> Self {
-        Self {
-            variant: None,
-            icon: None,
-            classes: tw(),
-        }
-    }
 }
 
 impl Face {
+    fn new(label: String) -> Self {
+        Self {
+            label,
+            variant: None,
+            icon: None,
+        }
+    }
+
     /// The look of the face's variant, else the look's default.
     fn look(&self, look: &Look) -> BoxLook {
         *look.variants.get(self.variant(look))
     }
 
     fn variant(&self, look: &Look) -> Variant {
-        self.options.variant.unwrap_or(look.variants.default_key())
+        self.variant.unwrap_or(look.variants.default_key())
     }
 
     /// The variant the look draws for the badge's: a variant its sheet
@@ -214,16 +206,9 @@ impl Face {
         look.variants.default_key()
     }
 
-    /// The badge's classes: the look's sheet, then `call_site` and the
-    /// caller's over them.
+    /// The badge's classes: the look's sheet, then `classes` over them.
     #[track_caller]
-    fn part<A>(
-        &mut self,
-        b: &mut Builder<'_, '_, A>,
-        look: &Look,
-        root: Root,
-        call_site: Tw,
-    ) -> Tw {
+    fn part<A>(&self, b: &mut Builder<'_, '_, A>, look: &Look, root: Root, classes: Tw) -> Tw {
         let drawn = self.drawn(b.ctx(), &b.look().sheet, look);
         let mut keys = vec![SheetKey::Variant(drawn)];
         let stop = match root {
@@ -233,13 +218,12 @@ impl Face {
             }
             Root::Static => tw(),
         };
-        let caller = std::mem::replace(&mut self.options.classes, tw());
-        b.part(Part::Root, &keys, stop.merge(call_site).merge(caller))
+        b.part(Part::Root, &keys, stop.merge(classes))
     }
 
     /// Builds the icon and the label.
     fn content<A>(self, b: &mut Builder<'_, '_, A>) {
-        if let Some(icon) = self.options.icon {
+        if let Some(icon) = self.icon {
             b.icon(tw().shrink_0().attr("icon", "inline-start"), icon);
         }
         b.text(tw(), self.label);
@@ -257,36 +241,52 @@ impl Face {
 pub struct Chain<'s, 'b, 'f, A, K> {
     b: &'s mut Builder<'b, 'f, A>,
     key: K,
+    opts: Options,
     face: Face,
+}
+
+impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
+    }
 }
 
 impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     /// TODO(prose): draws the badge as the style's variant `variant`.
     pub fn variant(mut self, variant: Variant) -> Self {
-        self.face.options.variant = Some(variant);
+        self.face.variant = Some(variant);
         self
     }
 
     /// TODO(prose): puts `icon` before the text, in the text's colour.
     pub fn icon(mut self, icon: Icon) -> Self {
-        self.face.options.icon = Some(icon);
-        self
-    }
-
-    /// TODO(prose): classes merged over the styled ones; the later class
-    /// wins ([`Tw::merge`]).
-    pub fn classes(mut self, classes: Tw) -> Self {
-        let options = &mut self.face.options;
-        options.classes = std::mem::replace(&mut options.classes, tw()).merge(classes);
+        self.face.icon = Some(icon);
         self
     }
 
     /// TODO(prose): adds the badge.
     #[track_caller]
     pub fn add(self) {
-        let Self { b, key, mut face } = self;
+        let Self { b, key, opts, face } = self;
+        let slot = b.slot(&key);
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(b, slot.id);
         let badge = b.look().badge.clone();
-        let classes = face.part(b, &badge, Root::Static, tw());
-        b.div_with_key(key, classes, |s| face.content(s));
+        // A node shows its name to assistive technology only if it senses.
+        let own = match name {
+            Some(_) => tw().sense_hover(),
+            None => tw(),
+        };
+        let classes = face.part(b, &badge, Root::Static, own.merge(classes));
+        let node = b
+            .div_in(&slot, classes, |s| face.content(s))
+            .tip_whole(tooltip);
+        if let Some(name) = name {
+            node.named(name);
+        }
     }
 }

@@ -51,9 +51,11 @@ enum Control {
     CommandList,
     Combobox,
     Autosuggest,
+    Chip,
+    RemovableChip,
 }
 
-const ALL: [Control; 21] = [
+const ALL: [Control; 23] = [
     Control::Button,
     Control::Toggle,
     Control::Checkbox,
@@ -75,6 +77,8 @@ const ALL: [Control; 21] = [
     Control::CommandList,
     Control::Combobox,
     Control::Autosuggest,
+    Control::Chip,
+    Control::RemovableChip,
 ];
 
 impl Control {
@@ -94,6 +98,7 @@ impl Control {
             Self::Tabs => r#""target"/List/Tab(1)"#,
             Self::CommandList => "/Search/Query",
             Self::Combobox | Self::Autosuggest => "Field)",
+            Self::RemovableChip => r#""target"/"remove""#,
             _ => r#""target""#,
         }
     }
@@ -102,6 +107,7 @@ impl Control {
     fn label(self) -> &'static str {
         match self {
             Self::Number => "Edit Target",
+            Self::RemovableChip => "Remove Target",
             _ => "Target",
         }
     }
@@ -289,6 +295,10 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         Control::Autosuggest => {
             shared(b.autosuggest("target", "Text", ["Texts".to_owned()]), app).on_change(|_, _| {});
         }
+        Control::Chip => shared(b.chip("target", "Rust"), app).on_click(|_| {}).add(),
+        Control::RemovableChip => shared(b.chip("target", "Rust"), app)
+            .on_remove(|_| {})
+            .add(),
     }
 }
 
@@ -893,23 +903,39 @@ mod parts {
 }
 
 /// The chains that take no input of their own, which have only
-/// `Configure`'s options: a table, an accordion's column and a dialog.
+/// `Configure`'s options: a table, an accordion's column, a dialog and the
+/// display widgets.
 mod configure_only {
     use super::*;
     use eggshell_ui::overlay::Modal;
     use eggshell_ui::owned::dialog::Dialog;
+    use eggshell_ui::owned::separator::Orientation;
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     enum Chain {
         Table,
         Accordion,
         Dialog,
+        Badge,
+        Spinner,
+        Alert,
+        FormSection,
+        Separator,
     }
 
     /// Taller than a dialog's header and body.
     const BOX: (f32, f32) = (173.0, 141.0);
 
-    const CHAINS: [Chain; 3] = [Chain::Table, Chain::Accordion, Chain::Dialog];
+    const CHAINS: [Chain; 8] = [
+        Chain::Table,
+        Chain::Accordion,
+        Chain::Dialog,
+        Chain::Badge,
+        Chain::Spinner,
+        Chain::Alert,
+        Chain::FormSection,
+        Chain::Separator,
+    ];
 
     impl Chain {
         /// The role assistive technology reads the named chain as.
@@ -918,6 +944,10 @@ mod configure_only {
                 Self::Table => Role::Table,
                 Self::Accordion => Role::Group,
                 Self::Dialog => Role::Dialog,
+                Self::Badge => Role::GenericContainer,
+                Self::Spinner | Self::Alert => Role::Status,
+                Self::FormSection => Role::Group,
+                Self::Separator => Role::Splitter,
             }
         }
     }
@@ -968,6 +998,23 @@ mod configure_only {
                             d.body(|s| s.text(tw(), "Body"));
                         });
                 }
+                Chain::Badge => configured(b.badge("target", "New"), app.naming).add(),
+                Chain::Spinner => configured(b.spinner("target"), app.naming).add(),
+                Chain::Alert => configured(b.alert("target"), app.naming)
+                    .title("Saved")
+                    .add(),
+                Chain::FormSection => {
+                    configured(b.form_section("target"), app.naming)
+                        .title("Account")
+                        .children(|b| b.labeled_text("name", "Name", "Ada"));
+                }
+                Chain::Separator => {
+                    configured(
+                        b.separator_with_key("target", Orientation::Horizontal),
+                        app.naming,
+                    )
+                    .add();
+                }
             }
         });
     }
@@ -1006,6 +1053,33 @@ mod configure_only {
             d.harness()
                 .query_by_role_and_label(Role::Dialog, "Title")
                 .is_some()
+        );
+    }
+
+    #[test]
+    fn an_unnamed_display_widget_keeps_its_own_name_or_none() {
+        let d = driver(Chain::Spinner, Naming::Unnamed);
+        assert!(
+            d.harness()
+                .query_by_role_and_label(Role::Status, "Loading")
+                .is_some()
+        );
+        let d = driver(Chain::Alert, Naming::Unnamed);
+        assert!(
+            d.harness()
+                .query_by_role_and_label(Role::Status, "Saved")
+                .is_some()
+        );
+        let d = driver(Chain::FormSection, Naming::Unnamed);
+        assert!(
+            d.harness()
+                .query_by_role_and_label(Role::Group, "Account")
+                .is_some()
+        );
+        let d = driver(Chain::Separator, Naming::Unnamed);
+        assert!(
+            d.harness().query_by_role(Role::Splitter).is_none(),
+            "an unnamed separator is decorative"
         );
     }
 

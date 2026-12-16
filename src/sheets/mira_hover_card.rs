@@ -17,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 669, "bg-popover")
         .bg(k.popover)
     from(MIRA, 669, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MIRA, 669, "w-72")
         .w(72.0)
     from(MIRA, 669, "rounded-lg")

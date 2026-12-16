@@ -139,7 +139,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
 
 static TRIGGER_2: Table = rule_table! {
     from(MIRA, 1004, "data-placeholder:text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static TRIGGER_3_LIGHT: Table = rule_table! {
@@ -181,7 +181,7 @@ static TRIGGER_6: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(MIRA, 1016, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MIRA, 1016, "size-3.5")
         .size(3.5)
     from(SELECT, 60, "pointer-events-none")
@@ -192,7 +192,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 1020, "bg-popover")
         .bg(k.popover)
     from(MIRA, 1020, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MIRA, 1020, "ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(MIRA, 1020, "min-w-32")
@@ -215,7 +215,7 @@ static ITEM_1: Table = rule_table! {
     from(MIRA, 1032, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MIRA, 1032, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MIRA, 1032, "min-h-7")
         .min_h(7.0)
     from(MIRA, 1032, "gap-2")

@@ -76,7 +76,7 @@ static TRIGGER_1: Table = rule_table! {
 
 static TRIGGER_2: Table = rule_table! {
     from(LUMA, 164, "data-placeholder:text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static TRIGGER_3_LIGHT: Table = rule_table! {
@@ -118,7 +118,7 @@ static TRIGGER_6: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(LUMA, 176, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(LUMA, 176, "size-4")
         .size(4.0)
     from(SELECT, 60, "pointer-events-none")
@@ -129,7 +129,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(LUMA, 180, "bg-popover")
         .bg(k.popover)
     from(LUMA, 180, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LUMA, 180, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 180, "min-w-36")
@@ -152,7 +152,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(LUMA, 180, "bg-popover")
         .bg(k.popover)
     from(LUMA, 180, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LUMA, 180, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 180, "min-w-36")
@@ -177,7 +177,7 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 192, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(LUMA, 192, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(LUMA, 192, "gap-2.5")
         .gap(2.5)
     from(LUMA, 192, "rounded-2xl")

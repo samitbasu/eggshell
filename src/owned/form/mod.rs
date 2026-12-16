@@ -29,6 +29,7 @@
 use crate::builder::Dividers;
 use crate::contract::Size;
 use crate::owned::field;
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::relation::NamedBy;
 use crate::sheet::{Key as SheetKey, Part};
 use crate::{Builder, Key, tw};
@@ -116,6 +117,13 @@ pub struct SectionChain<'s, 'b, 'f, A, K> {
     title: Option<String>,
     size: Size,
     rules: Dividers,
+    opts: Options,
+}
+
+impl<A, K> Configure for SectionChain<'_, '_, '_, A, K> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
+    }
 }
 
 /// Writes the form section's recorded exceptions over the card's generated
@@ -165,7 +173,15 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             title,
             size,
             rules,
+            opts,
         } = self;
+        let slot = b.slot(&key);
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(b, slot.id);
         let frame = b.part(
             CardPart::Root,
             &[SheetKey::Size(size)],
@@ -177,7 +193,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             tw(),
         );
         let mut legend_id = None;
-        let section = b.div_with_key(key, tw().flex().flex_col().sense_hover(), |b| {
+        let own = tw().flex().flex_col().sense_hover();
+        let section = b.div_in(&slot, own.merge(classes), |b| {
             if let Some(title) = title {
                 legend_id = Some(b.keyed_text(LEGEND, legend, title).id());
             }
@@ -186,10 +203,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
                 rows(b);
             });
         });
-        let section = section.role(Role::Group);
-        if let Some(legend) = legend_id {
-            section.named_by(NamedBy::Text(legend));
-        }
+        let section = section.role(Role::Group).tip_whole(tooltip);
+        section.named_else_by(name, legend_id.map(NamedBy::Text));
     }
 }
 
@@ -201,6 +216,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             title: None,
             size: crate::theme::size::SM,
             rules: Dividers::None,
+            opts: Options::new(),
         }
     }
 

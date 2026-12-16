@@ -79,7 +79,7 @@ static CHEVRON_1: Table = rule_table! {
     from(FILE_TREE, 185, "shrink-0")
         .shrink_0()
     from(FILE_TREE, 185, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(FILE_TREE, 185, "transition-transform")
         .transition_transform(Duration::from_millis(150))
 };
@@ -109,11 +109,11 @@ static FOLDER_ICON_1: Table = rule_table! {
     from(FILE_TREE, 198, "size-4")
         .size(4.0)
     from(FILE_TREE, 198, "text-blue-500")
-        .text(Color32::from_rgb(43, 127, 255))
+        .text_color(Color32::from_rgb(43, 127, 255))
     from(FILE_TREE, 200, "size-4")
         .size(4.0)
     from(FILE_TREE, 200, "text-blue-500")
-        .text(Color32::from_rgb(43, 127, 255))
+        .text_color(Color32::from_rgb(43, 127, 255))
 };
 
 static GROUP_1: Table = rule_table! {
@@ -164,7 +164,7 @@ static FILE_ICON_1: Table = rule_table! {
     from(FILE_TREE, 276, "size-4")
         .size(4.0)
     from(FILE_TREE, 276, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 /// TODO(prose): AI Elements' `file-tree`, light.

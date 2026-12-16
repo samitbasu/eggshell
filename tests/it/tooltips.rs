@@ -502,10 +502,10 @@ fn rich_view(b: &mut Builder<'_, '_, App>, _: &App) {
             .pt(10.0),
         |b| {
             b.text_with_key("rich", tw(), "Rich").tooltip_with(|s| {
-                s.spans(tw(), Span::new("Red mono").color(RED).monospace());
+                s.spans(tw(), Span::new("Red mono").text_color(RED).monospace());
             });
             b.text_with_key("strong", tw(), "Strong").tooltip_with(|s| {
-                s.spans(tw(), Span::new("Strong words").weight(Weight::Bold));
+                s.spans(tw(), Span::new("Strong words").font_weight(Weight::Bold));
             });
             b.button("target", "Target")
                 .on_click(|app: &mut App| app.undone += 1);
