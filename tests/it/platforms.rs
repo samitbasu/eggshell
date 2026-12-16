@@ -354,7 +354,7 @@ fn a_combobox_in_a_row_names_its_open_list_by_the_rows_label() {
     use eggshell_ui::prelude::*;
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.form_section("form").children(|b| {
-            b.labeled("Fruit", |b| {
+            b.labeled("fruit", "Fruit", |b| {
                 b.combobox(
                     "fruit",
                     None,

@@ -45,13 +45,13 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .title("Audio")
                 .divided()
                 .children(|b| {
-                    b.labeled("Gain", |b| {
+                    b.labeled("gain", "Gain", |b| {
                         b.button("reset", format!("Reset {:.0}", app.gain))
                             .on_click(|app: &mut App| app.gain = 0.0);
                     });
-                    b.labeled_text("Sample rate", "48 kHz");
+                    b.labeled_text("sample-rate", "Sample rate", "48 kHz");
                 });
-            b.labeled_text("Outside", "value");
+            b.labeled_text("outside", "Outside", "value");
         },
     );
 }
@@ -65,9 +65,9 @@ fn harness() -> Harness<'static, Rig<App>> {
 }
 
 const BOX: &str = r#"/"Page"/"audio"/"Box""#;
-const GAIN: &str = r#"/"Page"/"audio"/"Box"/("eggshell-labeled", 0)"#;
-const RATE: &str = r#"/"Page"/"audio"/"Box"/("eggshell-labeled", 1)"#;
-const OUTSIDE: &str = r#"/"Page"/("eggshell-labeled", 0)"#;
+const GAIN: &str = r#"/"Page"/"audio"/"Box"/"gain""#;
+const RATE: &str = r#"/"Page"/"audio"/"Box"/"sample-rate""#;
+const OUTSIDE: &str = r#"/"Page"/"outside""#;
 
 /// A row is shadcn's item, `px-4` inside its 1 pt border, in a section or
 /// outside one.
@@ -124,6 +124,47 @@ fn the_section_is_a_group_named_by_its_title_and_each_row_a_group_with_no_name()
         [(Role::Label, Some("Gain".to_owned()))],
         "the row's label names its control"
     );
+}
+
+/// A section whose first row is shown only some of the time.
+fn conditional_view(b: &mut Builder<'_, '_, bool>, first: &bool) {
+    b.div_with_key("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
+        b.form_section("rows").divided().children(|b| {
+            if *first {
+                b.labeled("first", "First", |b| b.button("go", "Go").add());
+            }
+            b.labeled("second", "Second", |b| b.button("go", "Go").add());
+        });
+    });
+}
+
+#[test]
+fn a_row_keeps_focus_when_a_row_before_it_appears_or_goes() {
+    const SECOND: &str = r#"/"Page"/"rows"/"Box"/"second"/"Value"/"go""#;
+    let mut harness = support::harness(vec2(420.0, 300.0), base(), true, conditional_view);
+    harness.state_mut().companion = support::Companion::Alone;
+    harness.run_steps(4);
+    harness
+        .get_by_role_and_label(Role::Button, "Second")
+        .focus();
+    harness.run_steps(2);
+    assert_eq!(support::focused_path(&harness).as_deref(), Some(SECOND));
+    for first in [false, true] {
+        harness.state_mut().app = first;
+        harness.run_steps(4);
+        assert_eq!(
+            harness
+                .query_by_role_and_label(Role::Button, "First")
+                .is_some(),
+            first,
+            "the first row is shown only when asked for"
+        );
+        assert_eq!(
+            support::focused_path(&harness).as_deref(),
+            Some(SECOND),
+            "focus stays on the second row with the first row shown: {first}"
+        );
+    }
 }
 
 #[test]
@@ -310,8 +351,8 @@ fn a_section_at_the_default_size_is_spaced_as_the_default_card() {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
         b.div_with_key("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
             b.form_section("audio").size(Size::DEFAULT).children(|b| {
-                b.labeled_text("Gain", "0 dB");
-                b.labeled_text("Sample rate", "48 kHz");
+                b.labeled_text("gain", "Gain", "0 dB");
+                b.labeled_text("sample-rate", "Sample rate", "48 kHz");
             });
         });
     }
@@ -432,8 +473,8 @@ mod tighter {
     fn view(b: &mut Builder<'_, '_, App>, _: &App) {
         b.div_with_key("Page", tw().flex().flex_col().p(4.0).w_px(360.0), |b| {
             b.form_section("audio").divided().children(|b| {
-                b.labeled_text("Gain", "0 dB");
-                b.labeled_text("Sample rate", "48 kHz");
+                b.labeled_text("gain", "Gain", "0 dB");
+                b.labeled_text("sample-rate", "Sample rate", "48 kHz");
             });
         });
     }

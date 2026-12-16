@@ -163,6 +163,10 @@ pub(crate) struct Ambient {
     /// The native window the nodes are drawn in, if not the frame's own
     /// viewport: the build runs in the page's pass.
     pub(crate) viewport: Option<egui::ViewportId>,
+    /// Whether a rule goes between the rows built straight inside here: a
+    /// form section's box sets it for its rows.
+    #[cfg_attr(not(feature = "form"), allow(dead_code))]
+    pub(crate) dividers: Dividers,
 }
 
 impl Ambient {
@@ -173,6 +177,7 @@ impl Ambient {
         Self {
             rules: crate::tw::Rules::NONE,
             part: None,
+            dividers: Dividers::None,
             ..*self
         }
     }
@@ -185,7 +190,16 @@ impl Ambient {
         rules: crate::tw::Rules::NONE,
         part: None,
         viewport: None,
+        dividers: Dividers::None,
     };
+}
+
+/// Whether a rule goes between rows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(feature = "form"), allow(dead_code))]
+pub(crate) enum Dividers {
+    None,
+    Between,
 }
 
 /// What a node is drawn on, for the stock pieces whose look depends on it.
@@ -1914,6 +1928,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 .then_some(classes.layout.flex_direction),
             rules: self.ambient.rules.within(classes, &mut self.st.links),
             part: classes.facts().said_slot().or(self.ambient.part),
+            dividers: Dividers::None,
             ..self.ambient
         }
     }
@@ -1926,6 +1941,16 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     pub(crate) fn flex(&self) -> Option<taffy::FlexDirection> {
         self.ambient.flex
+    }
+
+    #[cfg(feature = "form")]
+    pub(crate) fn dividers(&self) -> Dividers {
+        self.ambient.dividers
+    }
+
+    #[cfg(feature = "form")]
+    pub(crate) fn set_dividers(&mut self, rules: Dividers) {
+        self.ambient.dividers = rules;
     }
 
     /// Declares that a size changes this frame by a gesture that moves it
