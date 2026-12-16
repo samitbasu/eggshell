@@ -2237,6 +2237,74 @@ pub struct DragSource;
 #[derive(Debug)]
 pub enum Clickable {}
 
+/// The state of a [`NodeHandle`] on a group of items that the arrow keys
+/// move focus through, which alone takes [`wrap`](NodeHandle::wrap),
+/// [`tab_stops`](NodeHandle::tab_stops) and
+/// [`selection_follows_focus`](NodeHandle::selection_follows_focus).
+/// [`nav`](NodeHandle::nav) puts a handle in it, once.
+///
+/// ```
+/// use eggshell_ui::overlay::{Nav, TabStops, Wrap};
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.div_with_key("tabs", tw().flex(), |_| {})
+///         .nav(Nav::Row)
+///         .wrap(Wrap::Stop)
+///         .tab_stops(TabStops::Every)
+///         .selection_follows_focus();
+/// }
+/// ```
+///
+/// The options of a group do not compile on a node that is none:
+///
+/// ```compile_fail
+/// use eggshell_ui::overlay::TabStops;
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.div_with_key("tabs", tw().flex(), |_| {})
+///         .tab_stops(TabStops::Every);
+/// }
+/// ```
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.div_with_key("tabs", tw().flex(), |_| {})
+///         .selection_follows_focus();
+/// }
+/// ```
+///
+/// Nor before the `nav` that makes it one:
+///
+/// ```compile_fail
+/// use eggshell_ui::overlay::{Nav, Wrap};
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.div_with_key("tabs", tw().flex(), |_| {})
+///         .wrap(Wrap::Stop)
+///         .nav(Nav::Row);
+/// }
+/// ```
+///
+/// And a group takes one `nav`:
+///
+/// ```compile_fail
+/// use eggshell_ui::overlay::Nav;
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.div_with_key("tabs", tw().flex(), |_| {})
+///         .nav(Nav::Row)
+///         .nav(Nav::Column);
+/// }
+/// ```
+#[derive(Debug)]
+pub enum NavGroup {}
+
 impl<'b, 'f, A, K> NodeHandle<'b, 'f, A, K> {
     pub(crate) fn node(&self) -> NodeId {
         self.node
@@ -2248,6 +2316,21 @@ impl<'b, 'f, A, K> NodeHandle<'b, 'f, A, K> {
 
     pub(crate) fn id(&self) -> Id {
         self.id
+    }
+
+    fn into_kind<To>(self) -> NodeHandle<'b, 'f, A, To> {
+        let Self {
+            b,
+            node,
+            id,
+            kind: _,
+        } = self;
+        NodeHandle {
+            b,
+            node,
+            id,
+            kind: PhantomData,
+        }
     }
 }
 
@@ -2291,18 +2374,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
                 });
             }
         });
-        let Self {
-            b,
-            node,
-            id,
-            kind: _,
-        } = self;
-        NodeHandle {
-            b,
-            node,
-            id,
-            kind: PhantomData,
-        }
+        self.into_kind()
     }
 
     /// How the node looks while it is dragged. [`DragImage::Live`] unless
@@ -2703,151 +2775,10 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         })
     }
 
-    /// TODO(prose): makes the node a group of items the arrow keys move focus through as `nav` says, one Tab stop (the focused item, else the [`selected`](Self::selected) one, else the first enabled); a `Listbox` or `Submenu` nav is reported as [`NavNeedsOverlay`](crate::Problem::NavNeedsOverlay).
-    ///
-    /// ```
-    /// use eggshell_ui::overlay::Nav;
-    /// use eggshell_ui::owned::Mark;
-    /// use eggshell_ui::{Builder, tw};
-    /// use egui::Role;
-    ///
-    /// struct App { page: usize }
-    ///
-    /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    ///     b.div_with_key("pages", tw().flex(), |b| {
-    ///         for (page, label) in ["One", "Two"].into_iter().enumerate() {
-    ///             b.div_with_key(page, tw(), |b| b.text(tw(), label))
-    ///                 .role(Role::Tab)
-    ///                 .named(label)
-    ///                 .selected(Mark::from(app.page == page))
-    ///                 .clickable()
-    ///                 .on_click(move |app: &mut App| app.page = page);
-    ///         }
-    ///     })
-    ///     .role(Role::TabList)
-    ///     .named("Pages")
-    ///     .nav(Nav::Row)
-    ///     .selection_follows_focus();
-    /// }
-    /// ```
-    #[track_caller]
-    pub fn nav(mut self, nav: crate::overlay::Nav) -> Self {
-        if matches!(
-            nav,
-            crate::overlay::Nav::Listbox | crate::overlay::Nav::Submenu
-        ) {
-            let path = self.path();
-            crate::report::report_at(
-                self.b.frame.ctx,
-                crate::Problem::NavNeedsOverlay,
-                Some(self.id),
-                std::panic::Location::caller(),
-                || format!("{path}: nav({nav:?}) is an overlay's; the node is no group"),
-            );
-        }
-        let group = nav.on_page().then(|| crate::roving::Group::new(nav));
-        self.edit(|context| context.group = group);
-        self
-    }
-
-    /// What the arrow keys do at the first or last item of this
-    /// [`nav`](Self::nav) group. [`Wrap::Around`](crate::overlay::Wrap::Around)
-    /// unless set, [`Wrap::Stop`](crate::overlay::Wrap::Stop) for a
-    /// [`Nav::Tree`](crate::overlay::Nav::Tree); give it after `nav`. On a node with no group, or with a
-    /// [`Nav`](crate::overlay::Nav) that has no ends (a grid), it is reported
-    /// as [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and does
-    /// nothing.
-    ///
-    /// ```
-    /// use eggshell_ui::overlay::{Nav, Wrap};
-    /// use eggshell_ui::{Builder, tw};
-    ///
-    /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.div_with_key("tabs", tw().flex(), |b| {
-    ///         for tab in ["One", "Two"] {
-    ///             b.div_with_key(tab, tw().sense_click(), |b| b.text(tw(), tab))
-    ///                 .role(egui::Role::Tab)
-    ///                 .named(tab);
-    ///         }
-    ///     })
-    ///     .role(egui::Role::TabList)
-    ///     .nav(Nav::Row)
-    ///     .wrap(Wrap::Stop);
-    /// }
-    /// ```
-    #[track_caller]
-    pub fn wrap(mut self, wrap: crate::overlay::Wrap) -> Self {
-        let refused = self
-            .edit(|context| match context.group.as_mut() {
-                Some(group) if group.nav.has_ends() => {
-                    group.wrap = wrap;
-                    None
-                }
-                group => Some(group.map(|group| group.nav)),
-            })
-            .flatten();
-        if let Some(nav) = refused {
-            let path = self.path();
-            crate::report::report_at(
-                self.b.frame.ctx,
-                crate::Problem::WrapWithoutEnds,
-                Some(self.id),
-                std::panic::Location::caller(),
-                || match nav {
-                    Some(nav) => {
-                        format!("{path}: wrap({wrap:?}) on nav({nav:?}), which has no ends")
-                    }
-                    None => format!("{path}: wrap({wrap:?}) on a node with no nav group"),
-                },
-            );
-        }
-        self
-    }
-
     /// TODO(prose): makes the node an item of the [`nav`](Self::nav) group it is in whatever its role: a button that is one of an accordion's headers among the buttons in its content.
     pub fn nav_item(mut self) -> Self {
         self.edit(|context| {
             context.description.get_or_insert_default().member = crate::scroll::Member::Marked;
-        });
-        self
-    }
-
-    /// How many Tab stops this [`nav`](Self::nav) group is: one, as
-    /// [`nav`](Self::nav) says, unless set. Give it after `nav`.
-    ///
-    /// ```
-    /// use eggshell_ui::overlay::{Nav, TabStops, Wrap};
-    /// use eggshell_ui::{Builder, tw};
-    ///
-    /// fn view(b: &mut Builder<'_, '_, ()>) {
-    ///     b.div_with_key("site", tw().flex(), |b| {
-    ///         for page in ["Docs", "Blog"] {
-    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), page))
-    ///                 .role(egui::Role::Link)
-    ///                 .named(page)
-    ///                 .nav_item();
-    ///         }
-    ///     })
-    ///     .nav(Nav::Row)
-    ///     .wrap(Wrap::Stop)
-    ///     .tab_stops(TabStops::Every);
-    /// }
-    /// ```
-    pub fn tab_stops(mut self, stops: crate::overlay::TabStops) -> Self {
-        self.edit(|context| {
-            if let Some(group) = context.group.as_mut() {
-                group.stops = stops;
-            }
-        });
-        self
-    }
-
-    /// TODO(prose): an arrow key that moves focus to an item of this [`nav`](Self::nav) group also activates it, as a click would.
-    pub fn selection_follows_focus(mut self) -> Self {
-        self.edit(|context| {
-            if let Some(group) = context.group.as_mut() {
-                group.follows = crate::roving::Follows::Selection;
-            }
         });
         self
     }
@@ -2961,18 +2892,152 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self.edit(|context| {
             context.interaction.sensing = context.interaction.sensing.or(Sensing::Click);
         });
-        let Self {
-            b,
-            node,
-            id,
-            kind: _,
-        } = self;
-        NodeHandle {
-            b,
-            node,
-            id,
-            kind: PhantomData,
+        self.into_kind()
+    }
+}
+
+impl<'b, 'f, A: 'static> NodeHandle<'b, 'f, A, AnyNode> {
+    /// TODO(prose): makes the node a group of items the arrow keys move focus through as `nav` says, one Tab stop (the focused item, else the [`selected`](Self::selected) one, else the first enabled); a `Listbox` or `Submenu` nav is reported as [`NavNeedsOverlay`](crate::Problem::NavNeedsOverlay).
+    ///
+    /// ```
+    /// use eggshell_ui::overlay::Nav;
+    /// use eggshell_ui::owned::Mark;
+    /// use eggshell_ui::{Builder, tw};
+    /// use egui::Role;
+    ///
+    /// struct App { page: usize }
+    ///
+    /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+    ///     b.div_with_key("pages", tw().flex(), |b| {
+    ///         for (page, label) in ["One", "Two"].into_iter().enumerate() {
+    ///             b.div_with_key(page, tw(), |b| b.text(tw(), label))
+    ///                 .role(Role::Tab)
+    ///                 .named(label)
+    ///                 .selected(Mark::from(app.page == page))
+    ///                 .clickable()
+    ///                 .on_click(move |app: &mut App| app.page = page);
+    ///         }
+    ///     })
+    ///     .role(Role::TabList)
+    ///     .named("Pages")
+    ///     .nav(Nav::Row)
+    ///     .selection_follows_focus();
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn nav(mut self, nav: crate::overlay::Nav) -> NodeHandle<'b, 'f, A, NavGroup> {
+        if matches!(
+            nav,
+            crate::overlay::Nav::Listbox | crate::overlay::Nav::Submenu
+        ) {
+            let path = self.path();
+            crate::report::report_at(
+                self.b.frame.ctx,
+                crate::Problem::NavNeedsOverlay,
+                Some(self.id),
+                std::panic::Location::caller(),
+                || format!("{path}: nav({nav:?}) is an overlay's; the node is no group"),
+            );
         }
+        let group = nav.on_page().then(|| crate::roving::Group::new(nav));
+        self.edit(|context| context.group = group);
+        self.into_kind()
+    }
+}
+
+impl<'f, A: 'static> NodeHandle<'_, 'f, A, NavGroup> {
+    /// What the arrow keys do at the first or last item of this
+    /// [`nav`](NodeHandle::nav) group. [`Wrap::Around`](crate::overlay::Wrap::Around)
+    /// unless set, [`Wrap::Stop`](crate::overlay::Wrap::Stop) for a
+    /// [`Nav::Tree`](crate::overlay::Nav::Tree). With a
+    /// [`Nav`](crate::overlay::Nav) that has no ends (a grid) or that makes no
+    /// group on the page, it is reported as
+    /// [`WrapWithoutEnds`](crate::Problem::WrapWithoutEnds) and does nothing.
+    ///
+    /// ```
+    /// use eggshell_ui::overlay::{Nav, Wrap};
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.div_with_key("tabs", tw().flex(), |b| {
+    ///         for tab in ["One", "Two"] {
+    ///             b.div_with_key(tab, tw().sense_click(), |b| b.text(tw(), tab))
+    ///                 .role(egui::Role::Tab)
+    ///                 .named(tab);
+    ///         }
+    ///     })
+    ///     .role(egui::Role::TabList)
+    ///     .nav(Nav::Row)
+    ///     .wrap(Wrap::Stop);
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn wrap(mut self, wrap: crate::overlay::Wrap) -> Self {
+        let refused = self
+            .edit(|context| match context.group.as_mut() {
+                Some(group) if group.nav.has_ends() => {
+                    group.wrap = wrap;
+                    None
+                }
+                group => Some(group.map(|group| group.nav)),
+            })
+            .flatten();
+        if let Some(nav) = refused {
+            let path = self.path();
+            crate::report::report_at(
+                self.b.frame.ctx,
+                crate::Problem::WrapWithoutEnds,
+                Some(self.id),
+                std::panic::Location::caller(),
+                || match nav {
+                    Some(nav) => {
+                        format!("{path}: wrap({wrap:?}) on nav({nav:?}), which has no ends")
+                    }
+                    None => format!("{path}: wrap({wrap:?}) on a node with no nav group"),
+                },
+            );
+        }
+        self
+    }
+
+    /// How many Tab stops this [`nav`](NodeHandle::nav) group is: one, as
+    /// [`nav`](NodeHandle::nav) says, unless set.
+    ///
+    /// ```
+    /// use eggshell_ui::overlay::{Nav, TabStops, Wrap};
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.div_with_key("site", tw().flex(), |b| {
+    ///         for page in ["Docs", "Blog"] {
+    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), page))
+    ///                 .role(egui::Role::Link)
+    ///                 .named(page)
+    ///                 .nav_item();
+    ///         }
+    ///     })
+    ///     .nav(Nav::Row)
+    ///     .wrap(Wrap::Stop)
+    ///     .tab_stops(TabStops::Every);
+    /// }
+    /// ```
+    pub fn tab_stops(mut self, stops: crate::overlay::TabStops) -> Self {
+        self.edit(|context| {
+            if let Some(group) = context.group.as_mut() {
+                group.stops = stops;
+            }
+        });
+        self
+    }
+
+    /// TODO(prose): an arrow key that moves focus to an item of this [`nav`](NodeHandle::nav) group also activates it, as a click would.
+    pub fn selection_follows_focus(mut self) -> Self {
+        self.edit(|context| {
+            if let Some(group) = context.group.as_mut() {
+                group.follows = crate::roving::Follows::Selection;
+            }
+        });
+        self
     }
 }
 

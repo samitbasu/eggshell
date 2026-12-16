@@ -78,7 +78,9 @@ use core::time::Duration;
 use crate::tw::Sides;
 use egui::{Id, Order, Pos2, Rect, Vec2, pos2, vec2};
 
-pub use crate::overlay_chain::{Animated, Floating, Modally, OverlayChain, Static, Unplaced};
+pub use crate::overlay_chain::{
+    Animated, Floating, Modally, Navigated, OverlayChain, Static, Unnavigated, Unplaced,
+};
 pub use crate::presence::{Entrance, Shown};
 
 /// A signed length in points: a gap, a shift or a margin.
