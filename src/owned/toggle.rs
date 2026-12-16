@@ -176,7 +176,7 @@ impl<'a, 'f, A: 'static, V: Clone + 'static> ItemChain<'a, 'f, A, V> {
             ..
         } = self.values;
         self.control.marked(mark).on_click_with(move |app, ctx| {
-            if let (Some(next), Some(on_change)) = (&next, &on_change) {
+            if let Some(next) = &next {
                 on_change(app, ctx, next.clone());
             }
         });

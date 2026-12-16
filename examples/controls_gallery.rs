@@ -29,7 +29,6 @@ use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
 use eggshell_ui::owned::accordion::Single;
 use eggshell_ui::owned::choice::Choice;
-use eggshell_ui::owned::command::Open;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
 use eggshell_ui::owned::separator::Orientation;
@@ -1928,23 +1927,21 @@ fn sheet(b: &mut B<'_, '_>, o: &Overlays) {
 }
 
 fn command_palette(b: &mut B<'_, '_>, o: &Overlays) {
-    b.command_dialog(
-        "command-palette-content",
-        Open::from(o.palette),
-        |s: &mut State| s.overlays.palette = false,
-    )
-    .placeholder("Type a command or search…")
-    .named("Command palette")
-    .items(|items| {
-        items.group("Pages", |items| {
-            for (title, tags) in PAGES {
-                items
-                    .item(title, title)
-                    .keywords(tags.iter().copied())
-                    .on_click(|_: &mut State| {});
-            }
+    b.command_dialog("command-palette-content")
+        .shown(o.palette)
+        .on_dismiss(|s: &mut State| s.overlays.palette = false)
+        .placeholder("Type a command or search…")
+        .named("Command palette")
+        .items(|items| {
+            items.group("Pages", |items| {
+                for (title, tags) in PAGES {
+                    items
+                        .item(title, title)
+                        .keywords(tags.iter().copied())
+                        .on_click(|_: &mut State| {});
+                }
+            });
         });
-    });
 }
 
 fn notifications(b: &mut B<'_, '_>, o: &Overlays) {
