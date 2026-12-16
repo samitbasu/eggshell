@@ -4,6 +4,7 @@
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
 #[cfg(feature = "inspect")]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
@@ -12,7 +13,7 @@ const SERA: &str = "registry/styles/style-sera.css";
 
 static CONTENT_1: Table = rule_table! {
     from(SERA, 660, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 660, "bg-popover")
         .bg(k.popover)
     from(SERA, 660, "text-popover-foreground")

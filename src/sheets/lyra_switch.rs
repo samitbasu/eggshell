@@ -23,7 +23,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 1226, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(LYRA, 1226, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(LYRA, 1226, "shrink-0")
         .shrink_0()
     from(LYRA, 1226, "rounded-full")
@@ -59,12 +59,12 @@ static ROOT_3_DARK: Table = rule_table! {
     from(LYRA, 1226, "data-unchecked:bg-input")
         .bg(k.input)
     from(LYRA, 1226, "dark:data-unchecked:bg-input/80")
-        .bg(k.input.gamma_multiply(0.8))
+        .bg(k.input.gamma_multiply(Opacity::new(0.8)))
 };
 
 static ROOT_4_LIGHT: Table = rule_table! {
     from(LYRA, 1226, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(LYRA, 1226, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(LYRA, 1226, "aria-invalid:ring-1")
@@ -73,15 +73,15 @@ static ROOT_4_LIGHT: Table = rule_table! {
 
 static ROOT_4_DARK: Table = rule_table! {
     from(LYRA, 1226, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(LYRA, 1226, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(LYRA, 1226, "aria-invalid:ring-1")
         .ring(1.0)
     from(LYRA, 1226, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(LYRA, 1226, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_5: Table = rule_table! {

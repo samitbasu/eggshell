@@ -209,23 +209,6 @@ impl TextEdit<SingleLine> {
         self.enter = enter;
         self
     }
-
-    /// This field, wrapping its text over at least `min` rows.
-    pub(crate) fn into_multiline(self, min: usize) -> TextEdit<MultiLine> {
-        TextEdit {
-            text: self.text,
-            placeholder: self.placeholder,
-            lines: Lines::Multi { min, max: None },
-            masked: self.masked,
-            framing: self.framing,
-            name: self.name,
-            role: self.role,
-            size: self.size,
-            enter: Enter::Submit,
-            aria: self.aria,
-            mode: PhantomData,
-        }
-    }
 }
 
 impl TextEdit<MultiLine> {

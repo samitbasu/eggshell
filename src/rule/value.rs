@@ -8,6 +8,7 @@ use egui::{Color32, Shadow};
 
 use crate::contract::{RadiusStep, TextSize};
 use crate::theme::Tokens;
+use crate::{Opacity, Progress};
 
 /// An `f32` compared and hashed by its bits.
 #[derive(Clone, Copy, Debug)]
@@ -104,8 +105,8 @@ pub trait Kind: Copy + std::fmt::Debug + 'static {
 
 /// What a rule's setter is given: a literal, a token of the look the rule
 /// is resolved in, such as [`k::primary`], or an op over values, such as
-/// `k::ring.gamma_multiply(0.5)`. A literal converts into one, so a setter
-/// takes `2.0` or `Color32::RED` as well.
+/// `k::ring.gamma_multiply(Opacity::new(0.5))`. A literal converts into one, so
+/// a setter takes `2.0` or `Color32::RED` as well.
 #[derive(Debug)]
 pub struct Value<T: Kind>(pub(crate) Spec<T>);
 
@@ -350,8 +351,9 @@ macro_rules! colour_tokens {
             }
         }
 
-        /// The tokens, to write rules with: `k::ring.gamma_multiply(0.3)`,
-        /// `k::radius.md()`, `k::text.sm`.
+        /// The tokens, to write rules with:
+        /// `k::ring.gamma_multiply(Opacity::new(0.3))`, `k::radius.md()`,
+        /// `k::text.sm`.
         #[allow(non_upper_case_globals, reason = "named as the fields of `Tokens` are")]
         pub mod k {
             use super::*;
@@ -615,23 +617,25 @@ impl Kind for Color32 {
 
 impl Value<Color32> {
     /// `color/<n>`, named as [`Color32::gamma_multiply`] is.
-    pub fn gamma_multiply(&self, alpha: f32) -> Self {
-        Self::op(ColorOp::Alpha(self.clone(), F32(alpha)))
+    pub fn gamma_multiply(&self, alpha: Opacity) -> Self {
+        Self::op(ColorOp::Alpha(self.clone(), F32(alpha.into())))
     }
 
-    /// Mixed `t` of the way towards `to`, as [`Color32::lerp_to_gamma`].
-    pub fn lerp_to_gamma(&self, to: impl Into<Self>, t: f32) -> Self {
-        Self::op(ColorOp::Mix(self.clone(), to.into(), F32(t)))
+    /// Mixed `progress` of the way towards `to`, as
+    /// [`Colors::towards`](crate::contract::Colors::towards) mixes each of its
+    /// colours.
+    pub fn towards(&self, to: impl Into<Self>, progress: Progress) -> Self {
+        Self::op(ColorOp::Mix(self.clone(), to.into(), F32(progress.into())))
     }
 
     /// At `opacity` over the opaque `surface`, as an opaque colour, as
     /// [`Colors::faded_over`](crate::contract::Colors::faded_over) fades each
     /// of its colours.
-    pub fn faded_over(&self, opacity: f32, surface: impl Into<Self>) -> Self {
+    pub fn faded_over(&self, opacity: Opacity, surface: impl Into<Self>) -> Self {
         Self::op(ColorOp::FadeOver(
             self.clone(),
             surface.into(),
-            F32(opacity),
+            F32(opacity.into()),
         ))
     }
 }

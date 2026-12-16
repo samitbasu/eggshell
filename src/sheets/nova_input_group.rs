@@ -30,7 +30,7 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(NOVA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 678, "h-8")
         .h(8.0)
     from(NOVA, 678, "rounded-lg")
@@ -80,7 +80,7 @@ static INPUT_1_DARK: Table = rule_table! {
     from(NOVA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 678, "h-8")
         .h(8.0)
     from(NOVA, 678, "rounded-lg")
@@ -121,14 +121,14 @@ static INPUT_1_DARK: Table = rule_table! {
     from(INPUT_GROUP, 121, "flex-1")
         .flex_1()
     from(NOVA, 678, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(NOVA, 1442, "dark:bg-transparent")
         .bg(Color32::TRANSPARENT)
 };
 
 static INPUT_2_LIGHT: Table = rule_table! {
     from(NOVA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 678, "aria-invalid:ring-3")
@@ -139,7 +139,7 @@ static INPUT_2_LIGHT: Table = rule_table! {
 
 static INPUT_2_DARK: Table = rule_table! {
     from(NOVA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 678, "aria-invalid:ring-3")
@@ -147,14 +147,14 @@ static INPUT_2_DARK: Table = rule_table! {
     from(NOVA, 1442, "aria-invalid:ring-0")
         .ring(0.0)
     from(NOVA, 678, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(NOVA, 678, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INPUT_3_LIGHT: Table = rule_table! {
     from(NOVA, 678, "disabled:bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(INPUT, 10, "disabled:pointer-events-none")
         .pointer_events_none()
     from(INPUT, 10, "disabled:opacity-50")
@@ -165,7 +165,7 @@ static INPUT_3_LIGHT: Table = rule_table! {
 
 static INPUT_3_DARK: Table = rule_table! {
     from(NOVA, 678, "disabled:bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(INPUT, 10, "disabled:pointer-events-none")
         .pointer_events_none()
     from(INPUT, 10, "disabled:opacity-50")
@@ -173,7 +173,7 @@ static INPUT_3_DARK: Table = rule_table! {
     from(NOVA, 1442, "disabled:bg-transparent")
         .bg(Color32::TRANSPARENT)
     from(NOVA, 678, "dark:disabled:bg-input/80")
-        .bg(k.input.gamma_multiply(0.8))
+        .bg(k.input.gamma_multiply(Opacity::new(0.8)))
     from(NOVA, 1442, "dark:disabled:bg-transparent")
         .bg(Color32::TRANSPARENT)
 };
@@ -196,7 +196,7 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
     from(NOVA, 1338, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 1338, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1338, "rounded-lg")
         .rounded_px(k.radius.lg())
     from(NOVA, 1338, "border")
@@ -248,7 +248,7 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(NOVA, 1338, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 1338, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1338, "rounded-lg")
         .rounded_px(k.radius.lg())
     from(NOVA, 1338, "border")
@@ -291,14 +291,14 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(INPUT_GROUP, 134, "flex-1")
         .flex_1()
     from(NOVA, 1338, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(NOVA, 1446, "dark:bg-transparent")
         .bg(Color32::TRANSPARENT)
 };
 
 static TEXTAREA_2_LIGHT: Table = rule_table! {
     from(NOVA, 1338, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 1338, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 1338, "aria-invalid:ring-3")
@@ -309,7 +309,7 @@ static TEXTAREA_2_LIGHT: Table = rule_table! {
 
 static TEXTAREA_2_DARK: Table = rule_table! {
     from(NOVA, 1338, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 1338, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 1338, "aria-invalid:ring-3")
@@ -317,14 +317,14 @@ static TEXTAREA_2_DARK: Table = rule_table! {
     from(NOVA, 1446, "aria-invalid:ring-0")
         .ring(0.0)
     from(NOVA, 1338, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(NOVA, 1338, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TEXTAREA_3_LIGHT: Table = rule_table! {
     from(NOVA, 1338, "disabled:bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(TEXTAREA, 9, "disabled:opacity-50")
         .opacity(Opacity::new(0.5))
     from(NOVA, 1446, "disabled:bg-transparent")
@@ -333,13 +333,13 @@ static TEXTAREA_3_LIGHT: Table = rule_table! {
 
 static TEXTAREA_3_DARK: Table = rule_table! {
     from(NOVA, 1338, "disabled:bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(TEXTAREA, 9, "disabled:opacity-50")
         .opacity(Opacity::new(0.5))
     from(NOVA, 1446, "disabled:bg-transparent")
         .bg(Color32::TRANSPARENT)
     from(NOVA, 1338, "dark:disabled:bg-input/80")
-        .bg(k.input.gamma_multiply(0.8))
+        .bg(k.input.gamma_multiply(Opacity::new(0.8)))
     from(NOVA, 1446, "dark:disabled:bg-transparent")
         .bg(Color32::TRANSPARENT)
 };
@@ -458,15 +458,15 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(NOVA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_color(k.ring))
     from(NOVA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(NOVA, 1398, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(NOVA, 1398, "has-disabled:bg-input/50")
-        .has(Match::aria(Aria::Disabled), |b| b.bg(k.input.gamma_multiply(0.5)))
+        .has(Match::aria(Aria::Disabled), |b| b.bg(k.input.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1398, "h-8")
         .h(8.0)
     from(NOVA, 1398, "rounded-lg")
@@ -514,15 +514,15 @@ static ROOT_1_DARK: Table = rule_table! {
     from(NOVA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_color(k.ring))
     from(NOVA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(NOVA, 1398, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(NOVA, 1398, "has-disabled:bg-input/50")
-        .has(Match::aria(Aria::Disabled), |b| b.bg(k.input.gamma_multiply(0.5)))
+        .has(Match::aria(Aria::Disabled), |b| b.bg(k.input.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 1398, "h-8")
         .h(8.0)
     from(NOVA, 1398, "rounded-lg")
@@ -559,11 +559,11 @@ static ROOT_1_DARK: Table = rule_table! {
         .items_center()
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(NOVA, 1398, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(NOVA, 1398, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
     from(NOVA, 1398, "dark:has-disabled:bg-input/80")
-        .has(Match::aria(Aria::Disabled), |b| b.bg(k.input.gamma_multiply(0.8)))
+        .has(Match::aria(Aria::Disabled), |b| b.bg(k.input.gamma_multiply(Opacity::new(0.8))))
 };
 
 static TEXT_1: Table = rule_table! {

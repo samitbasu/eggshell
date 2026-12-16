@@ -19,13 +19,13 @@ static ROOT_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(MAIA, 679, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 679, "border-input")
         .border_color(k.input)
     from(MAIA, 679, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MAIA, 679, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 679, "h-9")
         .h(9.0)
     from(MAIA, 679, "rounded-4xl")
@@ -53,7 +53,7 @@ static ROOT_1: Table = rule_table! {
 
 static ROOT_2_LIGHT: Table = rule_table! {
     from(MAIA, 679, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MAIA, 679, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MAIA, 679, "aria-invalid:ring-[3px]")
@@ -62,15 +62,15 @@ static ROOT_2_LIGHT: Table = rule_table! {
 
 static ROOT_2_DARK: Table = rule_table! {
     from(MAIA, 679, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MAIA, 679, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MAIA, 679, "aria-invalid:ring-[3px]")
         .ring(3.0)
     from(MAIA, 679, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(MAIA, 679, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_3: Table = rule_table! {

@@ -29,7 +29,7 @@ static TRIGGER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(VEGA, 8, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 8, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")

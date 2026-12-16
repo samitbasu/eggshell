@@ -24,7 +24,7 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(NOVA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 678, "h-8")
         .h(8.0)
     from(NOVA, 678, "rounded-lg")
@@ -60,7 +60,7 @@ static ROOT_1_DARK: Table = rule_table! {
     from(NOVA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 678, "h-8")
         .h(8.0)
     from(NOVA, 678, "rounded-lg")
@@ -87,12 +87,12 @@ static ROOT_1_DARK: Table = rule_table! {
         .min_w_0()
     // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     from(NOVA, 678, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
     from(NOVA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 678, "aria-invalid:ring-3")
@@ -101,20 +101,20 @@ static ROOT_2_LIGHT: Table = rule_table! {
 
 static ROOT_2_DARK: Table = rule_table! {
     from(NOVA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 678, "aria-invalid:ring-3")
         .ring(3.0)
     from(NOVA, 678, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(NOVA, 678, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_3_LIGHT: Table = rule_table! {
     from(NOVA, 678, "disabled:bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(INPUT, 10, "disabled:pointer-events-none")
         .pointer_events_none()
     from(INPUT, 10, "disabled:opacity-50")
@@ -123,13 +123,13 @@ static ROOT_3_LIGHT: Table = rule_table! {
 
 static ROOT_3_DARK: Table = rule_table! {
     from(NOVA, 678, "disabled:bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(INPUT, 10, "disabled:pointer-events-none")
         .pointer_events_none()
     from(INPUT, 10, "disabled:opacity-50")
         .opacity(Opacity::new(0.5))
     from(NOVA, 678, "dark:disabled:bg-input/80")
-        .bg(k.input.gamma_multiply(0.8))
+        .bg(k.input.gamma_multiply(Opacity::new(0.8)))
 };
 
 /// TODO(prose): shadcn's `input` in `style-nova.css`, light.

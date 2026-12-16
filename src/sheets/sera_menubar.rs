@@ -64,7 +64,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 798, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(SERA, 798, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 798, "min-w-48")
         .min_w(48.0)
     from(SERA, 798, "rounded-none")
@@ -117,7 +117,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(SERA, 806, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(SERA, 806, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(SERA, 806, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(SERA, 806, "data-[variant=destructive]:*:[svg]:text-destructive!")
@@ -128,13 +128,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(SERA, 806, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(SERA, 806, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(SERA, 806, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(SERA, 806, "data-[variant=destructive]:*:[svg]:text-destructive!")
         .children(Match::icon(), |t| t.text_color(k.destructive).important())
     from(SERA, 806, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -292,7 +292,7 @@ static LABEL_2: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(SERA, 830, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(SERA, 830, "-mx-1.5")
         .mx(-1.5)
     from(SERA, 830, "my-1.5")
@@ -368,7 +368,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(SERA, 842, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(SERA, 842, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 842, "min-w-32")
         .min_w(32.0)
     from(SERA, 842, "rounded-none")

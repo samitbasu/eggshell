@@ -68,7 +68,7 @@ static THUMB_1: Table = rule_table! {
     from(VEGA, 1241, "border-primary")
         .border_color(k.primary)
     from(VEGA, 1241, "ring-ring/50")
-        .ring_color(k.ring.gamma_multiply(0.5))
+        .ring_color(k.ring.gamma_multiply(Opacity::new(0.5)))
     from(VEGA, 1241, "size-4")
         .size(4.0)
     from(VEGA, 1241, "rounded-full")

@@ -4,6 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
 #[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
@@ -16,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 928, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MAIA, 928, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 928, "flex")
         .flex()
     from(MAIA, 928, "flex-col")

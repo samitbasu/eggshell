@@ -33,7 +33,7 @@ static ROOT_2: Table = rule_table! {
 
 static TRACK_1: Table = rule_table! {
     from(SERA, 1224, "bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(SERA, 1224, "data-horizontal:h-0.5")
         .h(0.5)
     from(SERA, 1224, "data-horizontal:w-full")
@@ -69,11 +69,11 @@ static THUMB_1: Table = rule_table! {
     from(SERA, 1232, "hover:ring-2")
         .hover(|p| p.ring(2.0))
     from(SERA, 1232, "hover:ring-ring/30")
-        .hover(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .hover(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(SERA, 1232, "focus-visible:ring-2")
         .focus(|p| p.ring(2.0))
     from(SERA, 1232, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     // registry/styles/style-sera.css:1232  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()

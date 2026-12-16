@@ -5,7 +5,7 @@
 //! ```text
 //! static ROOT_1: Table = rule_table! {
 //!     from(RHEA, 154, "bg-input/50")
-//!         .bg(k.input.gamma_multiply(0.5))
+//!         .bg(k.input.gamma_multiply(Opacity::new(0.5)))
 //!     from(RHEA, 154, "focus-visible:border-ring")
 //!         .focus(|p| p.border_color(k.ring))
 //! };
@@ -232,18 +232,19 @@ macro_rules! static_pack {
 }
 
 /// An argument of a kind, as a constant: the token forms the importer
-/// writes (`k.ring`, `k.ring.gamma_multiply(0.5)`, `k.radius.md().min(10.0)`,
-/// `k.text.sm`, and the other ops of `rule::value`), or a literal.
+/// writes (`k.ring`, `k.ring.gamma_multiply(Opacity::new(0.5))`,
+/// `k.radius.md().min(10.0)`, `k.text.sm`, and the other ops of
+/// `rule::value`), or a literal.
 macro_rules! static_value {
     ($kind:tt; @ [$($v:tt)*]) => { $($v)* };
     ($kind:tt; @ [$($v:tt)*] . gamma_multiply($a:expr) $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
-            ColorOp::Alpha($($v)*, crate::rule::F32($a))
+            ColorOp::Alpha($($v)*, crate::rule::F32(crate::Opacity::get($a)))
         )] $($ops)*)
     };
-    ($kind:tt; @ [$($v:tt)*] . lerp_to_gamma(k . $to:ident, $t:expr) $($ops:tt)*) => {
+    ($kind:tt; @ [$($v:tt)*] . towards(k . $to:ident, $t:expr) $($ops:tt)*) => {
         crate::rule::table::static_value!($kind; @ [crate::rule::table::static_op!(
-            ColorOp::Mix($($v)*, crate::rule::k::$to, crate::rule::F32($t))
+            ColorOp::Mix($($v)*, crate::rule::k::$to, crate::rule::F32(crate::Progress::get($t)))
         )] $($ops)*)
     };
     ($kind:tt; @ [$($v:tt)*] . min($($o:tt)+) $($ops:tt)*) => {
@@ -261,7 +262,7 @@ macro_rules! static_value {
             ColorOp::FadeOver(
                 $($v)*,
                 crate::rule::table::static_value!(Color; $($surface)+),
-                crate::rule::F32($a),
+                crate::rule::F32(crate::Opacity::get($a)),
             )
         )] $($ops)*)
     };

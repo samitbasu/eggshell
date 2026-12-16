@@ -4,6 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
 #[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
@@ -16,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 927, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MIRA, 927, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 927, "flex")
         .flex()
     from(MIRA, 927, "flex-col")

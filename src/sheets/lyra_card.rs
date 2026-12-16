@@ -5,7 +5,7 @@ use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Leading, Match};
+use crate::{Leading, Match, Opacity};
 
 #[cfg(feature = "inspect")]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
@@ -14,7 +14,7 @@ const LYRA: &str = "registry/styles/style-lyra.css";
 
 static ROOT_1: Table = rule_table! {
     from(LYRA, 233, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(LYRA, 233, "bg-card")
         .bg(k.card)
     from(LYRA, 233, "text-card-foreground")

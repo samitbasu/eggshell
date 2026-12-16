@@ -23,7 +23,7 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(LYRA, 263, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(LYRA, 263, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(LYRA, 263, "flex")
         .flex()
     from(LYRA, 263, "size-4")
@@ -55,7 +55,7 @@ static ROOT_1_DARK: Table = rule_table! {
     from(LYRA, 263, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(LYRA, 263, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(LYRA, 263, "flex")
         .flex()
     from(LYRA, 263, "size-4")
@@ -78,7 +78,7 @@ static ROOT_1_DARK: Table = rule_table! {
         .shrink_0()
     // registry/bases/radix/ui/checkbox.tsx:17  outline-none: nothing to do
     from(LYRA, 263, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
@@ -110,7 +110,7 @@ static ROOT_4_LIGHT: Table = rule_table! {
     from(LYRA, 263, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(LYRA, 263, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(LYRA, 263, "aria-invalid:ring-1")
         .ring(1.0)
 };
@@ -119,13 +119,13 @@ static ROOT_4_DARK: Table = rule_table! {
     from(LYRA, 263, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(LYRA, 263, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(LYRA, 263, "aria-invalid:ring-1")
         .ring(1.0)
     from(LYRA, 263, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
     from(LYRA, 263, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
 };
 
 static ROOT_5: Table = rule_table! {

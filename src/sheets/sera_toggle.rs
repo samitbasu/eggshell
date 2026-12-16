@@ -25,7 +25,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 1330, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(SERA, 1330, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(SERA, 1330, "gap-1.5")
         .gap(1.5)
     from(SERA, 1330, "rounded-none")

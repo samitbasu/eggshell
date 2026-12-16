@@ -53,7 +53,7 @@ static ROOT_2_DARK: Table = rule_table! {
     from(SERA, 669, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
-        .border_b_color(k.destructive.gamma_multiply(0.5))
+        .border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_3: Table = rule_table! {

@@ -5,7 +5,7 @@ use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Match};
+use crate::{Match, Opacity};
 
 #[cfg(feature = "inspect")]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
@@ -14,7 +14,7 @@ const NOVA: &str = "registry/styles/style-nova.css";
 
 static ROOT_1: Table = rule_table! {
     from(NOVA, 245, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(NOVA, 245, "bg-card")
         .bg(k.card)
     from(NOVA, 245, "text-card-foreground")

@@ -25,7 +25,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 1323, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(RHEA, 1323, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(RHEA, 1323, "gap-1")
         .gap(1.0)
     from(RHEA, 1323, "rounded-2xl")
