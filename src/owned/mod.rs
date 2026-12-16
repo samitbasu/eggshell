@@ -708,8 +708,8 @@ pub(crate) fn text_field_classes<A: 'static>(
     let leaf = match (own_text, root.text.size, root.text.line_height) {
         (None, Some(size), Some(line_height)) => {
             let scale = &look.tokens.text;
-            leaf.text_px(size.at(scale))
-                .leading_px(line_height.at(scale))
+            let size = size.at(scale);
+            leaf.text_px(size).leading_px(line_height.at(size, scale))
         }
         _ => leaf,
     };

@@ -107,25 +107,28 @@ impl FontSize {
     }
 }
 
-/// A node's own line height: in points, or a step's of the theme's text
-/// scale.
+/// A node's own line height: in points, as a multiple of whatever size the
+/// text ends up, as CSS's unitless `line-height`, or a step's of the
+/// theme's text scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum LineHeight {
     Points(f32),
+    Ratio(f32),
     Step(TextStep),
 }
 
 impl LineHeight {
-    pub(crate) fn at(self, scale: &TextScale) -> f32 {
+    pub(crate) fn at(self, size: f32, scale: &TextScale) -> f32 {
         match self {
             Self::Points(points) => points,
+            Self::Ratio(ratio) => ratio * size,
             Self::Step(step) => scale.step(step).line_height,
         }
     }
 
     pub(crate) fn is_finite(self) -> bool {
         match self {
-            Self::Points(points) => points.is_finite(),
+            Self::Points(v) | Self::Ratio(v) => v.is_finite(),
             Self::Step(_) => true,
         }
     }
@@ -665,7 +668,7 @@ impl TextClasses {
                 line_height: self
                     .leading
                     .map(|leading| leading * size)
-                    .or(self.line_height.map(|line| line.at(scale)))
+                    .or(self.line_height.map(|line| line.at(size, scale)))
                     .unwrap_or(inherited.spec.line_height),
                 family: self
                     .family

@@ -130,18 +130,20 @@ macro_rules! text_table {
         self.texted(|t| t.size = Some(FontSize::Points(size)))
     }
 
-    /// The line height in points, as Tailwind's arbitrary
-    /// leading-[20px]. A later step of the scale, as text_sm, sets its own.
+    /// The line height in points, as an arbitrary Tailwind leading in
+    /// pixels. A later step of the scale, as text_sm, sets its own.
     pub fn leading_px(self, height: f32) -> Self as LeadingPx(Len) {
         self.texted(|t| t.line_height = Some(LineHeight::Points(height)))
     }
 
-    /// The line height as a multiple of the size, as Tailwind's leading
-    /// classes: leading(Leading::Relaxed) is leading-relaxed, and wins over
-    /// the line height of any text size, whatever the order.
+    /// The line height as a multiple of the size, as the slash of Tailwind's
+    /// text-xs/relaxed: text_xs().leading(Leading::Relaxed). Unlike the
+    /// leading_* classes, which win whatever the order, a later size with
+    /// its own line height (a step, a role, leading_px) replaces it, and a
+    /// size alone (text_px) keeps the multiple.
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn leading(self, leading: Leading) -> Self as Leading([Leading]) {
-        self.texted(|t| t.leading = Some(leading.ratio()))
+        self.texted(|t| t.line_height = Some(LineHeight::Ratio(leading.ratio())))
     }
 
     /// `font-normal`, `font-medium`, `font-semibold` or `font-bold`.
@@ -332,8 +334,17 @@ mod tests {
             got.spec.line_height, 16.25,
             "a size alone keeps the multiple"
         );
+        let merged = tw()
+            .text_xs()
+            .leading(Leading::Relaxed)
+            .merge(tw().text_px(21.0).leading_px(28.0));
+        assert_eq!(
+            resolved(merged).spec.line_height,
+            28.0,
+            "a later size with its line height replaces it"
+        );
         let got = resolved(tw().leading_none().text_xs().leading(Leading::Loose));
-        assert_eq!(got.spec.line_height, 24.0, "the later leading wins");
+        assert_eq!(got.spec.line_height, 12.0, "`leading-*` still wins");
     }
 
     #[test]
