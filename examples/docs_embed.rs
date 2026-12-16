@@ -12,7 +12,7 @@ use eggshell_ui::owned::markdown::{Directive, Directives, Typeset};
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ThemeColor;
-use eggshell_ui::{Builder, Chord, Command, Commands, Scope, tw};
+use eggshell_ui::{Builder, Chord, Command, Commands, tw};
 use egui::{Key, Modifiers};
 
 const LOREM: &str = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod \
@@ -204,14 +204,19 @@ fn captioned(name: &str) -> bool {
     matches!(name, "counter" | "menu")
 }
 
-fn example<'f>(s: &mut Scope<'_, 'f, State>, state: &'f State, directive: &Directive<'_>) {
+fn example<'f>(s: &mut Builder<'_, 'f, State>, state: &'f State, directive: &Directive<'_>) {
     let name = directive.arg;
     let caption = captioned(name).then(|| format!("Example: {name}"));
     mount(s, state, name, caption);
 }
 
 /// Mounts the example NAME, captioned by `caption` if there is one.
-fn mount<'f>(s: &mut Scope<'_, 'f, State>, state: &'f State, name: &str, caption: Option<String>) {
+fn mount<'f>(
+    s: &mut Builder<'_, 'f, State>,
+    state: &'f State,
+    name: &str,
+    caption: Option<String>,
+) {
     fn add<'f, A: 'static, S: 'static, L, V>(
         chain: eggshell_ui::MountChain<'_, 'f, A, S, L, V>,
         caption: Option<String>,

@@ -47,7 +47,7 @@ use crate::contract::{Size, Variant};
 use crate::overlay::{Align, Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
 use crate::owned::options::Configure as _;
 use crate::theme::{size, variant};
-use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Scope, Sides, icons, tw};
+use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Sides, icons, tw};
 use egui::accesskit::Live;
 use egui::{Context, Id, Modifiers, Role};
 
@@ -448,7 +448,7 @@ fn tick(
 }
 
 fn card<A: 'static, Act: Clone + 'static>(
-    s: &mut Scope<'_, '_, A>,
+    s: &mut Builder<'_, '_, A>,
     notice: &Notice<Act>,
     drawn: &Classes,
     close: CloseButton,

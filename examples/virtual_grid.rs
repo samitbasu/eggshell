@@ -12,7 +12,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -77,7 +77,7 @@ fn header(b: &mut B<'_, '_>) {
 ///   <div class="flex justify-center"><button>Cell 1 1</button></div> …
 /// </div>
 /// ```
-fn row(s: &mut Scope<'_, '_, State>, Row(index): Row) {
+fn row(s: &mut Builder<'_, '_, State>, Row(index): Row) {
     s.div(
         tw().grid()
             .grid_cols(2)

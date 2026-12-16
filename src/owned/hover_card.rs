@@ -42,7 +42,7 @@ use core::time::Duration;
 use crate::contract::BoxLook;
 use crate::overlay::{Align, Distance, HoverIntent, Placement};
 
-use crate::{Builder, Key, Scope, Tw, tw};
+use crate::{Builder, Key, Tw, tw};
 
 /// TODO(prose): the anatomy of a hover card for the style's sheet: shadcn's
 /// `hover-card`.
@@ -172,7 +172,7 @@ impl<'s, 'b, 'f, A, K: Key + Clone> HoverCard<'s, 'b, 'f, A, K> {
     /// it, opens the card; it replaces their tooltips.
     pub fn trigger<T>(self, classes: Tw, body: T) -> Trigger<'s, 'b, 'f, A, K, T>
     where
-        T: FnOnce(&mut Scope<'_, 'f, A>),
+        T: FnOnce(&mut Builder<'_, 'f, A>),
     {
         Trigger {
             card: self,
@@ -193,12 +193,13 @@ pub struct Trigger<'s, 'b, 'f, A, K, T> {
 impl<'f, A, K, T> Trigger<'_, '_, 'f, A, K, T>
 where
     K: Key + Clone,
-    T: FnOnce(&mut Scope<'_, 'f, A>),
+    T: FnOnce(&mut Builder<'_, 'f, A>),
 {
     /// TODO(prose): adds the card, whose box `content` fills. The content is
     /// built while the card is shown, and may borrow the application data
     /// and take input. While assistive technology is on it is also built
-    /// where nothing shows it, for its text, which describes the trigger.
+    /// where nothing shows it, for its text, which describes the trigger,
+    /// so it may run twice in a frame: that is why it is `Fn`.
     pub fn content(self, content: impl Fn(&mut Builder<'_, 'f, A>)) {
         let Self {
             card,

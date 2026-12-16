@@ -10,7 +10,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -41,7 +41,7 @@ impl Default for State {
 /// ```html
 /// <div class="flex items-center gap-2 py-1"><button>Hello</button> <span>id: …, index: 12</span></div>
 /// ```
-fn row(s: &mut Scope<'_, '_, State>, Row(index): Row) {
+fn row(s: &mut Builder<'_, '_, State>, Row(index): Row) {
     let id = s.id_of(Part::Hello);
     s.div(tw().flex().items_center().gap(2.0).py(1.0), |s| {
         s.button(Part::Hello, "Hello").add();

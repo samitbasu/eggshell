@@ -449,7 +449,7 @@ pub mod window;
 ))]
 mod window_shot;
 
-pub use builder::{AnyNode, Builder, Current, DragSource, NodeHandle, Scope, SpansHandle};
+pub use builder::{AnyNode, Builder, Current, DragSource, NodeHandle, SpansHandle};
 pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};
 pub use collapse::{CollapseAxis, CollapsibleChain, Flight};

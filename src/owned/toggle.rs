@@ -7,7 +7,7 @@ use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, When};
 use crate::theme::size;
-use crate::{Aria, Builder, Icon, Match, Scope};
+use crate::{Aria, Builder, Icon, Match};
 
 /// TODO(prose): a toggle's anatomy for the [`Sheet`]:
 /// its box, which carries its variant, its size, and `aria-pressed` while it
@@ -162,7 +162,7 @@ impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
 
     /// Builds `body`'s nodes inside the toggle after its face; see
     /// [`button::Chain::children`].
-    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a) -> Self {
+    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a) -> Self {
         self.button = self.button.children(body);
         self
     }

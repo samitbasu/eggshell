@@ -5,7 +5,7 @@ use eggshell_ui::contract::Size;
 use eggshell_ui::owned::button;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
-use eggshell_ui::{Builder, LayoutState, Scope, tw};
+use eggshell_ui::{Builder, LayoutState, tw};
 use egui::epaint::ClippedShape;
 use egui::{RawInput, Rect, pos2};
 
@@ -199,7 +199,7 @@ fn a_toggle_takes_options_too() {
     same(&shared, &inline, "shared options match inline settings");
 }
 
-fn labelled<'a, 'f>(s: &'a mut Scope<'_, 'f, App>, key: Part) -> button::Chain<'a, 'f, App> {
+fn labelled<'a, 'f>(s: &'a mut Builder<'_, 'f, App>, key: Part) -> button::Chain<'a, 'f, App> {
     s.button(key, "Go").size(Size::DEFAULT).tooltip("Goes")
 }
 
@@ -210,7 +210,7 @@ fn a_helper_returns_a_chain_for_its_caller_to_finish() {
             labelled(s, Part::Save).on_click(|app| app.clicks += 1);
         });
         let make =
-            |s: &mut Scope<'_, '_, App>| labelled(s, Part::Send).variant(variant::GHOST).add();
+            |s: &mut Builder<'_, '_, App>| labelled(s, Part::Send).variant(variant::GHOST).add();
         b.scope("again", make);
     });
     assert!(!shapes.is_empty());

@@ -1141,10 +1141,10 @@ mod dismissed {
         });
     }
 
-    fn overlay(s: &mut eggshell_ui::Scope<'_, '_, Host>, opens: Opens) {
+    fn overlay(s: &mut eggshell_ui::Builder<'_, '_, Host>, opens: Opens) {
         let trigger = s.id_of(Part::Trigger);
         let dismissed = |host: &mut Host| host.open = false;
-        let inside = |s: &mut eggshell_ui::Scope<'_, '_, Host>| {
+        let inside = |s: &mut eggshell_ui::Builder<'_, '_, Host>| {
             s.div_with_key(Part::Box, tw().p(2.0).w_px(120.0), |s| {
                 s.button(Part::Inside, "Inside").add();
             });

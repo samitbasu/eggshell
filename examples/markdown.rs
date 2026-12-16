@@ -7,7 +7,7 @@ use eggshell_ui::prelude::*;
 use std::sync::Arc;
 
 use eggshell_ui::owned::markdown::{Directive, Directives, Typeset, heading_id};
-use eggshell_ui::{Builder, Scope, Shell, Spans, tw};
+use eggshell_ui::{Builder, Shell, Spans, tw};
 use egui::load::{ImageLoadResult, ImageLoader, ImagePoll, LoadError, SizeHint};
 use egui::{Align, Color32, ColorImage, Context, Id, Rect};
 
@@ -205,7 +205,7 @@ pub fn directives() -> Directives<State> {
     Directives::new().with("eggshell-example", example)
 }
 
-fn example(s: &mut Scope<'_, '_, State>, _: &State, directive: &Directive<'_>) {
+fn example(s: &mut Builder<'_, '_, State>, _: &State, directive: &Directive<'_>) {
     match directive.arg {
         "counter" => {
             s.div(tw().flex().flex_row().items_center().gap(3.0), |b| {

@@ -4,7 +4,7 @@ use std::rc::Rc;
 use crate::overlay::{Nav, Shown};
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{OnResponse, button::Face, tipped_whole};
-use crate::{Builder, Key, Scope, Tw, tw};
+use crate::{Builder, Key, Tw, tw};
 use egui::{Context, Role};
 
 use crate::owned::disclosure::SectionExt;
@@ -327,7 +327,7 @@ impl<'f, A: 'static, T: Value> ItemChain<'_, '_, 'f, A, T> {
 
     /// TODO(prose): builds the item; `body` builds its content.
     #[track_caller]
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         self.section.children(body);
     }
 }

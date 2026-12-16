@@ -2,7 +2,7 @@
 
 use eggshell_ui::overlay::Shown;
 use eggshell_ui::prelude::*;
-use eggshell_ui::{Builder, Scope, Tw, tw};
+use eggshell_ui::{Builder, Tw, tw};
 use egui::Color32;
 
 use super::state::{App, MODELS, Pane};
@@ -10,7 +10,7 @@ use super::theme::{Role, Theme, Tok};
 use super::view::Part;
 
 type B<'b, 'f> = Builder<'b, 'f, App>;
-type S<'b, 'f> = Scope<'b, 'f, App>;
+type S<'b, 'f> = Builder<'b, 'f, App>;
 
 const CHANGES: [(&str, &str, &str); 3] = [
     ("src/lexer.rs", "+24", "-8"),

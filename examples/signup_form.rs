@@ -15,11 +15,11 @@ use eggshell_examples::common;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::variant;
-use eggshell_ui::{Builder, Scope, Tw, tw};
+use eggshell_ui::{Builder, Tw, tw};
 use egui::Role;
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
-type S<'b, 'f> = Scope<'b, 'f, State>;
+type S<'b, 'f> = Builder<'b, 'f, State>;
 
 /// The fields of the form, in order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

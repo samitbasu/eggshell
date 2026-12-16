@@ -20,7 +20,7 @@ use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::theme::variant;
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 use egui::Role;
 
 #[derive(Clone, Copy, Debug, Hash)]
@@ -63,9 +63,9 @@ pub struct State {
 /// <div class="flex flex-col gap-2"> <label class="text-sm font-medium">label</label> … </div>
 /// ```
 fn field<'f>(
-    s: &mut Scope<'_, 'f, State>,
+    s: &mut Builder<'_, 'f, State>,
     label: &'static str,
-    control: impl FnOnce(&mut Scope<'_, 'f, State>),
+    control: impl FnOnce(&mut Builder<'_, 'f, State>),
 ) {
     s.div_with_key(Part::Group(label), tw().flex().flex_col().gap(2.0), |s| {
         s.text(tw().role(common::sized(14.0)).font_medium(), label);
@@ -170,7 +170,7 @@ fn dialog(b: &mut Builder<'_, '_, State>, state: &State) {
         );
 }
 
-fn role_menu(s: &mut Scope<'_, '_, State>, state: &State) {
+fn role_menu(s: &mut Builder<'_, '_, State>, state: &State) {
     let anchor = s.id_of(Part::RoleButton);
     let menu = common::popup_box(s);
     let item = common::popup_item(s);
@@ -209,7 +209,7 @@ fn role_menu(s: &mut Scope<'_, '_, State>, state: &State) {
         });
 }
 
-fn confirm(s: &mut Scope<'_, '_, State>, state: &State) {
+fn confirm(s: &mut Builder<'_, '_, State>, state: &State) {
     s.overlay(Part::Confirm)
         .modal(Modal::Center)
         .shown(state.confirm)

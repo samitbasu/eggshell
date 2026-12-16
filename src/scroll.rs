@@ -181,7 +181,7 @@ use std::time::Duration;
 use egui::{Align, Context, Id, Pos2, Rect, Role, Vec2, Vec2b};
 
 use crate::Opacity;
-use crate::builder::{Builder, NodeHandle, Scope, Slot};
+use crate::builder::{Builder, NodeHandle, Slot};
 pub use crate::contract::{BarReveal, EdgeFade, ScrollLook};
 use crate::dnd::EdgeScroll;
 use crate::finite::clamp_vec2;
@@ -434,7 +434,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
     /// Builds `body` as the content and adds the container. The returned
     /// handle attaches behaviour to the container's node.
     #[track_caller]
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) -> NodeHandle<'a, 'f, A> {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) -> NodeHandle<'a, 'f, A> {
         self.children_with(body).0
     }
 
@@ -442,7 +442,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
     #[track_caller]
     pub(crate) fn children_with<R>(
         self,
-        body: impl FnOnce(&mut Scope<'_, 'f, A>) -> R,
+        body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R,
     ) -> (NodeHandle<'a, 'f, A>, R) {
         let Self {
             b,
