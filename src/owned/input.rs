@@ -165,7 +165,7 @@ pub(crate) fn addon<'f, A: 'static, K: crate::Key>(
     key: K,
     classes: Tw,
     field: egui::Id,
-    body: impl FnOnce(&mut crate::builder::Scope<'_, 'f, A>),
+    body: impl FnOnce(&mut crate::Builder<'_, 'f, A>),
 ) {
     use crate::NodeUi as _;
     let classes = classes.sense_click().focusable_none();

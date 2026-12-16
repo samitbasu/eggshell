@@ -6,7 +6,7 @@
 use eggshell_examples::common;
 
 use eggshell_ui::window::{MinSize, Popped, Window, WindowFrame};
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 
 /// The cards' titles.
 pub const CARDS: [&str; 4] = ["Revenue", "Latency", "Errors", "Queue"];
@@ -71,7 +71,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 ///   <div class="flex-1 overflow-y-auto"> rows </div>
 /// </div>
 /// ```
-fn card(s: &mut Scope<'_, '_, State>, state: &State, at: usize, title: &'static str) {
+fn card(s: &mut Builder<'_, '_, State>, state: &State, at: usize, title: &'static str) {
     let t = common::tokens(s.ctx());
     let popped = state.popped[at];
     s.pop_out(Part::Card(at))

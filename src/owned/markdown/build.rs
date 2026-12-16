@@ -12,9 +12,7 @@ use std::time::Duration;
 use crate::owned::options::Configure as _;
 use crate::scroll::Axis;
 use crate::theme::{size, variant};
-use crate::{
-    Builder, Icon, Key, Opacity, Scope, Shell, Span, Spans, Track, Tw, child_id, icons, tw,
-};
+use crate::{Builder, Icon, Key, Opacity, Shell, Span, Spans, Track, Tw, child_id, icons, tw};
 use egui::load::{SizeHint, TexturePoll};
 use egui::{Align, Id, ImageSource, TextureOptions};
 
@@ -204,7 +202,7 @@ impl Depth {
 
 /// Emits `blocks[range]`, the first spaced from the block before it.
 fn emit<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     blocks: &[Block],
     range: Range<usize>,
     context: &Context<'_, 'f, A>,
@@ -306,7 +304,7 @@ fn paragraph<'f, A: 'static>(
 /// A GFM table through `b.table`: a content-sized column per alignment, and
 /// every row padded or cut to that many cells, whose text wraps.
 fn table<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     key: Node,
     at: Tw,
     table: &Table,
@@ -347,7 +345,7 @@ fn table<'f, A: 'static>(
 }
 
 fn list<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     key: Node,
     at: Tw,
     list: &List,
@@ -471,7 +469,7 @@ impl Shape {
 }
 
 fn code<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     key: Node,
     at: Tw,
     info: &str,
@@ -523,7 +521,7 @@ fn highlighted<A>(context: &Context<'_, '_, A>, info: &str, text: &str, shown: &
 
 /// Text whose lines keep to their rows, in `frame`, which scrolls sideways
 /// when a line is longer than it is wide.
-fn unwrapped<'f, A: 'static>(s: &mut Scope<'_, 'f, A>, frame: Tw, text: Tw, spans: Spans) {
+fn unwrapped<'f, A: 'static>(s: &mut Builder<'_, 'f, A>, frame: Tw, text: Tw, spans: Spans) {
     // A scroller's content is laid out apart from the tree around it, so
     // the scroller cannot take its height from it: an unseen copy of the
     // text, no wider than nothing, gives the block its height, and the
@@ -548,7 +546,7 @@ const COPIED_FOR: Duration = Duration::from_secs(2);
 /// shadcn's code block copy button: a ghost icon button that copies the
 /// block's text, then shows a check for a while.
 fn copy_button<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     place: Tw,
     text: &str,
     ctx: &egui::Context,
@@ -585,7 +583,7 @@ fn copy_button<'f, A: 'static>(
 }
 
 fn image<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     key: Node,
     at: Tw,
     uri: &str,
@@ -626,7 +624,7 @@ fn image<'f, A: 'static>(
 }
 
 fn unsupported<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     key: Node,
     at: Tw,
     label: &str,

@@ -10,7 +10,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -66,7 +66,7 @@ impl Default for State {
 ///   <div class="flex flex-col"><span>karito</span> <span class="text-muted-foreground">github.com/karito</span></div>
 /// </div>
 /// ```
-fn person<'f>(state: &'f State) -> impl FnMut(&mut Scope<'_, 'f, State>, Person) + 'f {
+fn person<'f>(state: &'f State) -> impl FnMut(&mut Builder<'_, 'f, State>, Person) + 'f {
     move |s, Person(index)| {
         let t = common::tokens(s.ctx());
         let login = state.logins[index as usize].as_str();

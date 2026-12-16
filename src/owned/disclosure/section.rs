@@ -7,7 +7,7 @@ use crate::focus::Autofocus;
 use crate::overlay::Shown;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{Enablement, OnResponse, Tip, button::Face, hooked};
-use crate::{Builder, Key, NodeUi as _, Progress, Scope, Tw, child_id, tw};
+use crate::{Builder, Key, NodeUi as _, Progress, Tw, child_id, tw};
 use egui::{Context, Role};
 
 use crate::sheet::Key as SheetKey;
@@ -197,7 +197,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
     /// TODO(prose): builds the section; `body` builds the content, which is
     /// not built while the section is closed and not moving.
     #[track_caller]
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let Self {
             b,
             key,
@@ -282,7 +282,7 @@ struct Header<'a, 'f, A> {
 }
 
 impl<'f, A: 'static> Header<'_, 'f, A> {
-    fn build(self, b: &mut Scope<'_, 'f, A>, open: Progress, region: egui::Id) {
+    fn build(self, b: &mut Builder<'_, 'f, A>, open: Progress, region: egui::Id) {
         let Self {
             look,
             face,

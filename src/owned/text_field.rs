@@ -8,7 +8,6 @@
 use egui::{Response, Ui};
 use taffy::Size;
 
-use crate::builder::Scope;
 use crate::builder::Slot;
 use crate::contract::Size as ControlSize;
 pub use crate::focus::Select;
@@ -478,7 +477,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
         if field.is_single_line() && (icons || disabled_frame) {
             let size_key = SheetKey::Size(look.input.sizes.key_for(size));
             let field_id = slot.id;
-            let put = |s: &mut Scope<'_, '_, A>, (addon_key, part), side, icon| {
+            let put = |s: &mut Builder<'_, '_, A>, (addon_key, part), side, icon| {
                 let mut keys = vec![size_key, SheetKey::Attr("align", side)];
                 if enablement == Enablement::Disabled {
                     keys.push(SheetKey::Aria(crate::Aria::Disabled));
