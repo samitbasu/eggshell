@@ -5,9 +5,9 @@ use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static CONTENT_1: Table = rule_table! {

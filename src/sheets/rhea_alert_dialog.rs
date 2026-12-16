@@ -6,9 +6,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Match};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {

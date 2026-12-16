@@ -6,11 +6,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Leading};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LYRA: &str = "registry/styles/style-lyra.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SHEET: &str = "registry/bases/radix/ui/sheet.tsx";
 
 static CONTENT_1: Table = rule_table! {

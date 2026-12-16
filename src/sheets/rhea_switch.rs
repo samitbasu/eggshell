@@ -10,11 +10,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SWITCH: &str = "registry/bases/radix/ui/switch.tsx";
 
 static ROOT_1: Table = rule_table! {

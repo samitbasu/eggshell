@@ -5,7 +5,7 @@ use crate::owned::notify;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static TOAST_1: Table = rule_table! {

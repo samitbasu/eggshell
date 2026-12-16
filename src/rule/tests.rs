@@ -106,7 +106,7 @@ impl Sample for TextSpec {
     }
 }
 
-/// `debug` without the Rust locations a debug build's origins hold: the
+/// `debug` without the Rust locations `inspect`'s origins hold: the
 /// setters called here and the ones `apply` calls are on different lines.
 fn without_locations(debug: String) -> String {
     let mut out = String::with_capacity(debug.len());
@@ -474,7 +474,7 @@ fn where_a_rule_was_written_is_not_part_of_it() {
             .p(2.0)
             .descendants(Match::icon(), |t| t.size(4.0))
     });
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     assert_ne!(one.body.sources, other.body.sources, "precondition");
     assert_eq!(one, other);
     assert_eq!(one.content_hash(), other.content_hash());
@@ -586,7 +586,7 @@ fn a_static_table_resolves_as_its_recorded_rule_does() {
     );
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[test]
 fn a_static_tables_classes_are_from_their_shadcn_class_nested_ones_too() {
     use crate::tw::Property;
@@ -612,7 +612,7 @@ fn a_static_tables_classes_are_from_their_shadcn_class_nested_ones_too() {
     );
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[test]
 fn a_value_describes_itself_by_its_tokens() {
     use crate::contract::TextSize;
@@ -700,7 +700,7 @@ fn a_value_describes_itself_by_its_tokens() {
     assert_eq!(len(k::text.sm.size().scale(2.0)), "text.sm size * 2");
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[test]
 fn a_static_value_describes_itself_as_a_recorded_one() {
     let traced = |rule: Rule| {
@@ -725,7 +725,7 @@ fn a_static_value_describes_itself_as_a_recorded_one() {
     );
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[test]
 fn a_traced_data_rule_notes_the_tokens_each_setting_was_written_with() {
     use crate::tw::Property;

@@ -10,11 +10,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Weight};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const ITEM: &str = "registry/bases/radix/ui/item.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static ROOT_1: Table = rule_table! {

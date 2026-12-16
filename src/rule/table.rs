@@ -14,9 +14,9 @@
 //! Each setter is found in the tables of `src/tw`, through the macros
 //! `rule_setters` writes from them (`layout_static!` and the rest): a macro
 //! that has no such setter hands it to the next one in the chain below.
-//! `from` is kept in debug builds only, as the recorder's is.
+//! `from` is kept only with the `inspect` feature, as the recorder's is.
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 use crate::Source;
 
 /// A table of setters, each group after the `from` that names its class.
@@ -26,7 +26,7 @@ macro_rules! rule_table {
             settings: crate::rule::Shared::Static(&[$($(
                 crate::rule::table::static_setting!(($f, $l, $c) $n ($($a)*))
             ),+),*]),
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             sources: crate::rule::Shared::Static(&crate::rule::table::sources([$((
                 [$(stringify!($n)),+].len(),
                 crate::Source::Shadcn { file: $f, line: $l, class: $c },
@@ -37,7 +37,7 @@ macro_rules! rule_table {
 
 /// Each group's source, at the index of its first setting: the groups'
 /// lengths summed.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub(crate) const fn sources<const N: usize>(groups: [(usize, Source); N]) -> [(usize, Source); N] {
     let mut sourced = groups;
     let mut rest: &mut [(usize, Source)] = &mut sourced;
@@ -51,7 +51,7 @@ pub(crate) const fn sources<const N: usize>(groups: [(usize, Source); N]) -> [(u
     sourced
 }
 
-/// A nested body, its settings from the dispatcher `$each`. In debug builds
+/// A nested body, its settings from the dispatcher `$each`. With `inspect`
 /// it is sourced from the `from` of the group it is in.
 macro_rules! static_body {
     ($each:ident ($f:expr, $l:expr, $c:expr) $(. $n:ident ($($a:tt)*))*) => {
@@ -59,7 +59,7 @@ macro_rules! static_body {
             settings: crate::rule::Shared::Static(&[$(
                 crate::rule::table::$each!(($f, $l, $c) $n ($($a)*))
             ),*]),
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             sources: crate::rule::Shared::Static(&[(
                 0,
                 crate::Source::Shadcn { file: $f, line: $l, class: $c },

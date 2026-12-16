@@ -5,9 +5,9 @@ use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
 
 static CONTENT_1: Table = rule_table! {

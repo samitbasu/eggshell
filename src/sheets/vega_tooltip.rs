@@ -6,9 +6,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Match};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const TOOLTIP: &str = "registry/bases/radix/ui/tooltip.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static CONTENT_1: Table = rule_table! {

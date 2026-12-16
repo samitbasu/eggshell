@@ -253,7 +253,7 @@ macro_rules! layout_table {
             /// ```html
             /// <span class="w-[6ch] font-mono text-right">-12.5</span>
             /// ```
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn w_ch(self, n: f32) -> Self as WCh(Len) {
                 self.with_layout(|s| {
                     *s.width() = Dimension::AUTO;
@@ -262,7 +262,7 @@ macro_rules! layout_table {
             }
 
             /// `min-w-[<n>ch]`: the minimum width in `ch`. See [`w_ch`](Self::w_ch).
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn min_w_ch(self, n: f32) -> Self as MinWCh(Len) {
                 self.with_layout(|s| {
                     *s.min_width() = LengthPercentageAuto::AUTO;
@@ -276,7 +276,7 @@ macro_rules! layout_table {
             /// grows the node, and is reported in debug builds as
             /// [`OutgrewReserve`](crate::Problem::OutgrewReserve). The templates are
             /// never shown or announced.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn min_w_text(self, reserve: Reserve) -> Self as MinWText({Reserve}) {
                 self.with_layout(|s| {
                     *s.min_width() = LengthPercentageAuto::AUTO;
@@ -285,7 +285,7 @@ macro_rules! layout_table {
             }
 
             /// `max-w-[<n>ch]`: the maximum width in `ch`. See [`w_ch`](Self::w_ch).
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn max_w_ch(self, n: f32) -> Self as MaxWCh(Len) {
                 self.with_layout(|s| {
                     *s.max_width() = LengthPercentageAuto::AUTO;
@@ -295,7 +295,7 @@ macro_rules! layout_table {
 
 
             /// `gap-<units>`: spacing between children on both axes.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn gap(self, units: f32) -> Self as Gap(Len) {
                 self.spaced(|s| {
                     *s.gap_width() = space(units);
@@ -304,7 +304,7 @@ macro_rules! layout_table {
             }
 
             /// [`gap`](Self::gap) in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn gap_px(self, points: f32) -> Self as GapPx(Len) {
                 self.with_layout(|s| {
                     *s.gap_width() = LengthPercentage::length(points);
@@ -313,49 +313,49 @@ macro_rules! layout_table {
             }
 
             /// [`gap_x`](Self::gap_x) in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn gap_x_px(self, points: f32) -> Self as GapXPx(Len) {
                 self.with_layout(|s| *s.gap_width() = LengthPercentage::length(points))
             }
 
             /// [`gap_y`](Self::gap_y) in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn gap_y_px(self, points: f32) -> Self as GapYPx(Len) {
                 self.with_layout(|s| *s.gap_height() = LengthPercentage::length(points))
             }
 
             /// `gap-x-<units>`: spacing between columns.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn gap_x(self, units: f32) -> Self as GapX(Len) {
                 self.spaced(|s| *s.gap_width() = space(units))
             }
 
             /// `gap-y-<units>`: spacing between rows.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn gap_y(self, units: f32) -> Self as GapY(Len) {
                 self.spaced(|s| *s.gap_height() = space(units))
             }
 
             /// `grow-<factor>`.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn grow_by(self, factor: f32) -> Self as GrowBy(Len) {
                 self.with_layout(|s| *s.flex_grow() = factor)
             }
 
             /// `aspect-[<ratio>]`: width divided by height.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn aspect(self, ratio: f32) -> Self as Aspect(Len) {
                 self.with_layout(|s| *s.aspect_ratio() = Some(ratio))
             }
 
             /// `border-<width>`: border width in points on every side.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border(self, points: f32) -> Self as Border(Len) {
                 self.with_layout(|s| s.set_border(taffy::Rect::length(points)))
             }
 
             /// `border-x-<width>`: left and right border widths in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border_x(self, points: f32) -> Self as BorderX(Len) {
                 self.with_layout(|s| {
                     *s.border_left() = LengthPercentage::length(points);
@@ -364,7 +364,7 @@ macro_rules! layout_table {
             }
 
             /// `border-y-<width>`: top and bottom border widths in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border_y(self, points: f32) -> Self as BorderY(Len) {
                 self.with_layout(|s| {
                     *s.border_top() = LengthPercentage::length(points);
@@ -373,55 +373,55 @@ macro_rules! layout_table {
             }
 
             /// `border-t-<width>`: top border width in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border_t(self, points: f32) -> Self as BorderT(Len) {
                 self.with_layout(|s| *s.border_top() = LengthPercentage::length(points))
             }
 
             /// `border-r-<width>`: right border width in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border_r(self, points: f32) -> Self as BorderR(Len) {
                 self.with_layout(|s| *s.border_right() = LengthPercentage::length(points))
             }
 
             /// `border-b-<width>`: bottom border width in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border_b(self, points: f32) -> Self as BorderB(Len) {
                 self.with_layout(|s| *s.border_bottom() = LengthPercentage::length(points))
             }
 
             /// `border-l-<width>`: left border width in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn border_l(self, points: f32) -> Self as BorderL(Len) {
                 self.with_layout(|s| *s.border_left() = LengthPercentage::length(points))
             }
 
             /// `basis-<units>`: flex basis in spacing units.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn basis(self, units: f32) -> Self as Basis(Len) {
                 self.spaced(|s| *s.flex_basis() = Len::Length(units).to())
             }
 
             /// `basis-px`: flex basis in points.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn basis_px(self, points: f32) -> Self as BasisPx(Len) {
                 self.with_layout(|s| *s.flex_basis() = Len::Length(points).to())
             }
 
             /// `basis-1/2`: flex basis as a fraction of the container.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn basis_frac(self, numerator: f32, denominator: f32) -> Self as BasisFrac(Len, Len) {
                 self.with_layout(|s| *s.flex_basis() = Len::fraction(numerator, denominator).to())
             }
 
             /// `basis-full`.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn basis_full(self) -> Self as BasisFull() {
                 self.with_layout(|s| *s.flex_basis() = Len::Fraction(1.0).to())
             }
 
             /// `basis-auto`.
-            #[cfg_attr(debug_assertions, track_caller)]
+            #[cfg_attr(feature = "inspect", track_caller)]
             pub fn basis_auto(self) -> Self as BasisAuto() {
                 self.with_layout(|s| *s.flex_basis() = Dimension::AUTO)
             }
