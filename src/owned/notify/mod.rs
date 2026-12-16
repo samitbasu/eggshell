@@ -516,8 +516,5 @@ fn focus_was_inside(ui: &egui::Ui) -> bool {
 /// Writes the notice's recorded exception, from sonner's own stylesheet,
 /// which the generated look does not carry: its card, from `notify`.
 pub(crate) fn write_exceptions(notify: &Look, sheet: &mut crate::sheet::Sheet) {
-    let notify = std::sync::Arc::new(notify.clone());
-    sheet.rule_under(Part::Toast, move |_, _| {
-        classes::Classes::new(notify.clone()).card()
-    });
+    sheet.rule_under(Part::Toast, |t| classes::card(t, notify));
 }
