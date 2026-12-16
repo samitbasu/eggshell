@@ -289,10 +289,10 @@ impl Edit {
         }
     }
 
-    fn hint(self, hint: &str) -> Self {
+    fn placeholder(self, placeholder: &str) -> Self {
         match self {
-            Self::Single(edit) => Self::Single(edit.hint(hint)),
-            Self::Multi(edit) => Self::Multi(edit.hint(hint)),
+            Self::Single(edit) => Self::Single(edit.placeholder(placeholder)),
+            Self::Multi(edit) => Self::Multi(edit.placeholder(placeholder)),
         }
     }
 
@@ -322,7 +322,7 @@ impl Stock for Edit {
 fn text_edit_case(text: &str, hint: Option<&'static str>, lines: Lines) -> Case<Edit> {
     let widget = Edit::new(text, lines);
     let widget = match hint {
-        Some(hint) => widget.hint(hint),
+        Some(hint) => widget.placeholder(hint),
         None => widget,
     };
     let text = text.to_owned();
@@ -381,7 +381,7 @@ fn bare_case(text: &str, lines: Lines) -> Case<Edit> {
     let widget = Edit::new(text, lines);
     let text = text.to_owned();
     Case {
-        widget: widget.hint("Reply").bare(),
+        widget: widget.placeholder("Reply").bare(),
         add: Box::new(move |ui, width| {
             ui.spacing_mut().interact_size.y = 0.0;
             let role_line = ui.style().override_font_id.as_ref().map_or(0.0, |f| f.size) * 1.25;

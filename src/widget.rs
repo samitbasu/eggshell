@@ -1,6 +1,6 @@
 //! The text edit: `egui::TextEdit` as a leaf, with a size the library computes.
 //!
-//! [`TextEdit`] holds the content that decides its size (the text, a hint, the
+//! [`TextEdit`] holds the content that decides its size (the text, a placeholder, the
 //! row count) and has a pure `size` from that content, the egui
 //! [`Style`](egui::Style) and the text galley: it never runs the widget.
 //! `show` places the real egui widget in exactly the leaf's content rect.
@@ -157,7 +157,7 @@ enum Framing {
     Inset,
 }
 
-/// `egui::TextEdit`, single- or multi-line, with optional hint text.
+/// `egui::TextEdit`, single- or multi-line, with optional placeholder text.
 ///
 /// Holds the text as it is when the frame is built: the height of a
 /// multi-line field follows its content. [`singleline`](Self::singleline)
@@ -167,7 +167,7 @@ enum Framing {
 #[derive(Debug)]
 pub struct TextEdit<L = SingleLine> {
     text: String,
-    hint: Option<String>,
+    placeholder: Option<String>,
     lines: Lines,
     /// Whether a one-line field hides what is typed.
     masked: bool,
@@ -185,7 +185,7 @@ impl<L> Clone for TextEdit<L> {
     fn clone(&self) -> Self {
         Self {
             text: self.text.clone(),
-            hint: self.hint.clone(),
+            placeholder: self.placeholder.clone(),
             name: self.name.clone(),
             mode: PhantomData,
             ..*self
@@ -214,7 +214,7 @@ impl TextEdit<SingleLine> {
     pub(crate) fn into_multiline(self, min: usize) -> TextEdit<MultiLine> {
         TextEdit {
             text: self.text,
-            hint: self.hint,
+            placeholder: self.placeholder,
             lines: Lines::Multi { min, max: None },
             masked: self.masked,
             framing: self.framing,
@@ -251,7 +251,7 @@ impl<L> TextEdit<L> {
     fn new(text: String, lines: Lines) -> Self {
         Self {
             text,
-            hint: None,
+            placeholder: None,
             lines,
             masked: false,
             framing: Framing::Framed,
@@ -331,8 +331,8 @@ impl<L> TextEdit<L> {
     }
 
     /// Greyed text shown while the field is empty.
-    pub fn hint(mut self, hint: impl Into<String>) -> Self {
-        self.hint = Some(hint.into());
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = Some(placeholder.into());
         self
     }
 
@@ -409,8 +409,8 @@ impl<L> TextEdit<L> {
         if node_text.numerals == Numerals::Tabular {
             edit = edit.layouter(&mut tabular);
         }
-        if let Some(hint) = &self.hint {
-            edit = edit.hint_text(hint.as_str());
+        if let Some(placeholder) = &self.placeholder {
+            edit = edit.hint_text(placeholder.as_str());
         }
         if crate::long_press::takes_pointer(ui.ctx(), id) {
             ui.memory_mut(|memory| memory.request_focus(id));
@@ -523,14 +523,14 @@ impl<L> TextEdit<L> {
         let min_inner_height = self.rows() as f32 * line;
         let min_size = vec2(allocate, (min_inner_height + margin.y).at_least(floor));
 
-        let inner = match (&self.hint, text.is_empty()) {
-            (Some(hint), true) => {
+        let inner = match (&self.placeholder, text.is_empty()) {
+            (Some(placeholder), true) => {
                 let wrap = match self.lines {
                     Lines::Single => TextWrapMode::Truncate,
                     Lines::Multi { .. } => TextWrapMode::Wrap,
                 };
-                let hint = RichText::new(hint.as_str());
-                sizer.galley(hint.into(), wrap, inner_width).size()
+                let placeholder = RichText::new(placeholder.as_str());
+                sizer.galley(placeholder.into(), wrap, inner_width).size()
             }
             _ => {
                 let galley = text_edit_galley(sizer, text, self.lines, inner_width, line);

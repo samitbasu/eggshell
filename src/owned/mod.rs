@@ -112,6 +112,7 @@ pub mod navigation_menu;
 pub mod notify;
 pub mod number;
 pub mod number_field;
+pub mod number_readout;
 pub mod options;
 pub mod progress;
 pub mod radio;
@@ -754,7 +755,11 @@ pub(crate) fn text_field_classes<A: 'static>(
     let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
     let own_text = look.input.sizes.get(look.input.sizes.key_for(size)).text;
     let leaf = match (own_text, root.text.size, root.text.line_height) {
-        (None, Some(size), Some(line_height)) => leaf.text_size(size, line_height.at(size)),
+        (None, Some(size), Some(line_height)) => {
+            let scale = &look.tokens.text;
+            let size = size.at(scale);
+            leaf.text_px(size).leading_px(line_height.at(size, scale))
+        }
         _ => leaf,
     };
     let leaf = match aria {

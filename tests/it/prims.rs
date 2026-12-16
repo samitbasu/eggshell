@@ -56,7 +56,7 @@ fn controls(b: &mut Builder<'_, '_, App>, app: &App) {
             "name",
             tw().w_px(220.0),
             TextEdit::singleline(&app.one_line)
-                .hint("Name")
+                .placeholder("Name")
                 .named("Name"),
             |app, ui, field| {
                 let response = field.show(ui, &mut app.one_line);
@@ -68,7 +68,7 @@ fn controls(b: &mut Builder<'_, '_, App>, app: &App) {
             tw().w_px(220.0),
             TextEdit::multiline(&app.notes, 2)
                 .max_rows(4)
-                .hint("Notes")
+                .placeholder("Notes")
                 .named("Notes"),
             |app, ui, field| {
                 let response = field.show(ui, &mut app.notes);
@@ -99,18 +99,19 @@ fn measured_size_equals_the_size_used() {
     for (name, measured) in [
         (
             "name",
-            TextEdit::singleline("")
-                .hint("Name")
-                .size(&ctx, &text, &look, Some(Width::new(220.0))),
-        ),
-        (
-            "notes",
-            TextEdit::multiline("", 2).max_rows(4).hint("Notes").size(
+            TextEdit::singleline("").placeholder("Name").size(
                 &ctx,
                 &text,
                 &look,
                 Some(Width::new(220.0)),
             ),
+        ),
+        (
+            "notes",
+            TextEdit::multiline("", 2)
+                .max_rows(4)
+                .placeholder("Notes")
+                .size(&ctx, &text, &look, Some(Width::new(220.0))),
         ),
     ] {
         let path = format!("/{name:?}");

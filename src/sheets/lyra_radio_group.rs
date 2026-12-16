@@ -3,7 +3,7 @@
 
 use crate::owned::radio;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -162,17 +162,17 @@ static INDICATOR_ICON_1: Table = rule_table! {
 /// TODO(prose): shadcn's `radio-group` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1_LIGHT);
-    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2_LIGHT);
-    s.set_static(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_4_LIGHT);
-    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_5);
-    s.set_static(Item, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
-    s.set_static(Item, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
-    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1_LIGHT);
+    s.set_static(Item, when().aria(Aria::Checked), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, when().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Invalid), Replace::Keep, &ITEM_4_LIGHT);
+    s.set_static(Item, when().attr("card", "true"), Replace::Keep, &ITEM_5);
+    s.set_static(Item, when().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
+    s.set_static(Item, when().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, when(), Replace::Below, &INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)
@@ -187,17 +187,17 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `radio-group` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1_DARK);
-    s.set_static(Item, When::always().aria(Aria::Checked), Replace::Keep, &ITEM_2_DARK);
-    s.set_static(Item, When::always().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Invalid), Replace::Keep, &ITEM_4_DARK);
-    s.set_static(Item, When::always().attr("card", "true"), Replace::Keep, &ITEM_5);
-    s.set_static(Item, When::always().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
-    s.set_static(Item, When::always().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
-    s.set_static(IndicatorIcon, When::always(), Replace::Below, &INDICATOR_ICON_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1_DARK);
+    s.set_static(Item, when().aria(Aria::Checked), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, when().aria(Aria::Invalid).aria(Aria::Checked), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Invalid), Replace::Keep, &ITEM_4_DARK);
+    s.set_static(Item, when().attr("card", "true"), Replace::Keep, &ITEM_5);
+    s.set_static(Item, when().attr("card", "true").not_aria(Aria::Checked), Replace::Keep, &ITEM_6);
+    s.set_static(Item, when().attr("card", "true").aria(Aria::Checked), Replace::Keep, &ITEM_7);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_8);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorIcon, when(), Replace::Below, &INDICATOR_ICON_1);
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/radio-group.tsx:28  after:absolute (variant `after:`)

@@ -4,8 +4,6 @@
 pub(crate) mod field;
 pub(crate) mod readout;
 
-pub use readout::Chain;
-
 use std::ops::RangeInclusive;
 use std::rc::Rc;
 

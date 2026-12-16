@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Tracking};
 
 #[cfg(debug_assertions)]
@@ -27,7 +27,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 1077, "flex-col")
         .flex_col()
     from(SERA, 1077, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 1077, "shadow-md")
         .shadow(k.shadow_md)
     from(SERA, 1077, "ease-in-out")
@@ -125,7 +125,7 @@ static TITLE_1: Table = rule_table! {
     from(SERA, 1093, "text-foreground")
         .text(k.foreground)
     from(SERA, 1093, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(SERA, 1093, "font-semibold")
         .font_semibold()
     from(SERA, 1093, "uppercase")
@@ -138,7 +138,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 1097, "text-muted-foreground")
         .text(k.muted_foreground)
     from(SERA, 1097, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 1097, "leading-relaxed")
         .leading_relaxed()
     from(SERA, 1097, "mt-0.5")
@@ -148,16 +148,16 @@ static DESCRIPTION_1: Table = rule_table! {
 /// TODO(prose): shadcn's `sheet` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Content, When::always().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
-    s.set_static(Content, When::always().attr("side", "left"), Replace::Keep, &CONTENT_3);
-    s.set_static(Content, When::always().attr("side", "right"), Replace::Keep, &CONTENT_4);
-    s.set_static(Content, When::always().attr("side", "top"), Replace::Keep, &CONTENT_5);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
+    s.set_static(Content, when().attr("side", "left"), Replace::Keep, &CONTENT_3);
+    s.set_static(Content, when().attr("side", "right"), Replace::Keep, &CONTENT_4);
+    s.set_static(Content, when().attr("side", "top"), Replace::Keep, &CONTENT_5);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-closed:slide-out-to-bottom-10 (no `Tw` method for `slide-out-to-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-open:slide-in-from-bottom-10 (no `Tw` method for `slide-in-from-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=left]:data-closed:slide-out-to-left-10 (no `Tw` method for `slide-out-to-left-10`)
@@ -179,16 +179,16 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `sheet` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Content, When::always().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
-    s.set_static(Content, When::always().attr("side", "left"), Replace::Keep, &CONTENT_3);
-    s.set_static(Content, When::always().attr("side", "right"), Replace::Keep, &CONTENT_4);
-    s.set_static(Content, When::always().attr("side", "top"), Replace::Keep, &CONTENT_5);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when().attr("side", "bottom"), Replace::Keep, &CONTENT_2);
+    s.set_static(Content, when().attr("side", "left"), Replace::Keep, &CONTENT_3);
+    s.set_static(Content, when().attr("side", "right"), Replace::Keep, &CONTENT_4);
+    s.set_static(Content, when().attr("side", "top"), Replace::Keep, &CONTENT_5);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-closed:slide-out-to-bottom-10 (no `Tw` method for `slide-out-to-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=bottom]:data-open:slide-in-from-bottom-10 (no `Tw` method for `slide-in-from-bottom-10`)
     // unmapped: registry/bases/radix/ui/sheet.tsx:65  data-[side=left]:data-closed:slide-out-to-left-10 (no `Tw` method for `slide-out-to-left-10`)

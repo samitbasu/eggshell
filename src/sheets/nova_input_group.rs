@@ -8,7 +8,7 @@ use egui::Shadow;
 use crate::contract::{Size};
 use crate::owned::input;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -44,11 +44,11 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(NOVA, 678, "py-1")
         .py(1.0)
     from(NOVA, 678, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 678, "transition-colors")
         .transition(Duration::from_millis(150))
     from(NOVA, 678, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -90,11 +90,11 @@ static INPUT_1_DARK: Table = rule_table! {
     from(NOVA, 678, "py-1")
         .py(1.0)
     from(NOVA, 678, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 678, "transition-colors")
         .transition(Duration::from_millis(150))
     from(NOVA, 678, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -190,11 +190,11 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
     from(NOVA, 1338, "py-2")
         .py(2.0)
     from(NOVA, 1338, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 1338, "transition-colors")
         .transition(Duration::from_millis(150))
     from(NOVA, 1338, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(TEXTAREA, 9, "flex")
         .flex()
     from(TEXTAREA, 9, "min-h-16")
@@ -238,11 +238,11 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(NOVA, 1338, "py-2")
         .py(2.0)
     from(NOVA, 1338, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 1338, "transition-colors")
         .transition(Duration::from_millis(150))
     from(NOVA, 1338, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(TEXTAREA, 9, "flex")
         .flex()
     from(TEXTAREA, 9, "min-h-16")
@@ -318,7 +318,7 @@ static ADDON_1: Table = rule_table! {
     from(NOVA, 1402, "py-1.5")
         .py(1.5)
     from(NOVA, 1402, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 1402, "font-medium")
         .font_medium()
     from(NOVA, 1402, "[&>svg:not([class*='size-'])]:size-4")
@@ -374,7 +374,7 @@ static BUTTON_1: Table = rule_table! {
     from(NOVA, 1422, "gap-2")
         .gap(2.0)
     from(NOVA, 1422, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT_GROUP, 67, "flex")
         .flex()
     from(INPUT_GROUP, 67, "items-center")
@@ -522,7 +522,7 @@ static TEXT_1: Table = rule_table! {
     from(NOVA, 1438, "gap-2")
         .gap(2.0)
     from(NOVA, 1438, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 1438, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(INPUT_GROUP, 106, "flex")
@@ -536,26 +536,26 @@ static TEXT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `input-group` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::GroupPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
-    s.set_static(Input, When::always().aria(Aria::Invalid), Replace::Keep, &INPUT_2_LIGHT);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_3_LIGHT);
-    s.set_static(Input, When::always().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
-    s.set_static(Input, When::always().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
-    s.set_static(Textarea, When::always(), Replace::Below, &TEXTAREA_1_LIGHT);
-    s.set_static(Textarea, When::always().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_LIGHT);
-    s.set_static(Textarea, When::always().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3_LIGHT);
-    s.set_static(Addon, When::always(), Replace::Below, &ADDON_1);
-    s.set_static(Addon, When::always().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
-    s.set_static(Addon, When::always().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
-    s.set_static(Addon, When::always().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
-    s.set_static(Addon, When::always().attr("align", "block-start"), Replace::Keep, &ADDON_5);
-    s.set_static(Addon, When::always().attr("align", "block-end"), Replace::Keep, &ADDON_6);
-    s.set_static(Button, When::always(), Replace::Below, &BUTTON_1);
-    s.set_static(Button, When::always().size(Size("xs")), Replace::Keep, &BUTTON_2);
-    s.set_static(Button, When::always().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
-    s.set_static(Button, When::always().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_LIGHT);
-    s.set_static(Text, When::always(), Replace::Below, &TEXT_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Input, when().aria(Aria::Invalid), Replace::Keep, &INPUT_2_LIGHT);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_3_LIGHT);
+    s.set_static(Input, when().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
+    s.set_static(Input, when().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
+    s.set_static(Textarea, when(), Replace::Below, &TEXTAREA_1_LIGHT);
+    s.set_static(Textarea, when().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_LIGHT);
+    s.set_static(Textarea, when().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3_LIGHT);
+    s.set_static(Addon, when(), Replace::Below, &ADDON_1);
+    s.set_static(Addon, when().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
+    s.set_static(Addon, when().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
+    s.set_static(Addon, when().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
+    s.set_static(Addon, when().attr("align", "block-start"), Replace::Keep, &ADDON_5);
+    s.set_static(Addon, when().attr("align", "block-end"), Replace::Keep, &ADDON_6);
+    s.set_static(Button, when(), Replace::Below, &BUTTON_1);
+    s.set_static(Button, when().size(Size("xs")), Replace::Keep, &BUTTON_2);
+    s.set_static(Button, when().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
+    s.set_static(Button, when().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
+    s.set_static(Text, when(), Replace::Below, &TEXT_1);
     // unmapped: registry/bases/radix/ui/input-group.tsx:134  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:26  cursor-text (no `Tw` method for `cursor-text`)
@@ -595,26 +595,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input-group` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::GroupPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
-    s.set_static(Input, When::always().aria(Aria::Invalid), Replace::Keep, &INPUT_2_DARK);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_3_DARK);
-    s.set_static(Input, When::always().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
-    s.set_static(Input, When::always().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
-    s.set_static(Textarea, When::always(), Replace::Below, &TEXTAREA_1_DARK);
-    s.set_static(Textarea, When::always().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_DARK);
-    s.set_static(Textarea, When::always().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3_DARK);
-    s.set_static(Addon, When::always(), Replace::Below, &ADDON_1);
-    s.set_static(Addon, When::always().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
-    s.set_static(Addon, When::always().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
-    s.set_static(Addon, When::always().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
-    s.set_static(Addon, When::always().attr("align", "block-start"), Replace::Keep, &ADDON_5);
-    s.set_static(Addon, When::always().attr("align", "block-end"), Replace::Keep, &ADDON_6);
-    s.set_static(Button, When::always(), Replace::Below, &BUTTON_1);
-    s.set_static(Button, When::always().size(Size("xs")), Replace::Keep, &BUTTON_2);
-    s.set_static(Button, When::always().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
-    s.set_static(Button, When::always().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_DARK);
-    s.set_static(Text, When::always(), Replace::Below, &TEXT_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Input, when().aria(Aria::Invalid), Replace::Keep, &INPUT_2_DARK);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_3_DARK);
+    s.set_static(Input, when().attr("addon", "inline-end"), Replace::Keep, &INPUT_4);
+    s.set_static(Input, when().attr("addon", "inline-start"), Replace::Keep, &INPUT_5);
+    s.set_static(Textarea, when(), Replace::Below, &TEXTAREA_1_DARK);
+    s.set_static(Textarea, when().aria(Aria::Invalid), Replace::Keep, &TEXTAREA_2_DARK);
+    s.set_static(Textarea, when().aria(Aria::Disabled), Replace::Keep, &TEXTAREA_3_DARK);
+    s.set_static(Addon, when(), Replace::Below, &ADDON_1);
+    s.set_static(Addon, when().aria(Aria::Disabled), Replace::Keep, &ADDON_2);
+    s.set_static(Addon, when().attr("align", "inline-start"), Replace::Keep, &ADDON_3);
+    s.set_static(Addon, when().attr("align", "inline-end"), Replace::Keep, &ADDON_4);
+    s.set_static(Addon, when().attr("align", "block-start"), Replace::Keep, &ADDON_5);
+    s.set_static(Addon, when().attr("align", "block-end"), Replace::Keep, &ADDON_6);
+    s.set_static(Button, when(), Replace::Below, &BUTTON_1);
+    s.set_static(Button, when().size(Size("xs")), Replace::Keep, &BUTTON_2);
+    s.set_static(Button, when().size(Size("icon-xs")), Replace::Keep, &BUTTON_3);
+    s.set_static(Button, when().size(Size("icon-sm")), Replace::Keep, &BUTTON_4);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);
+    s.set_static(Text, when(), Replace::Below, &TEXT_1);
     // unmapped: registry/bases/radix/ui/input-group.tsx:134  resize-none (no `Tw` method for `resize-none`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:26  cursor-text (no `Tw` method for `cursor-text`)

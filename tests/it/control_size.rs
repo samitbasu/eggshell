@@ -4,7 +4,7 @@
 use eggshell_ui::contract::{Look, Size};
 use eggshell_ui::owned::button;
 use eggshell_ui::prelude::*;
-use eggshell_ui::sheet::When;
+use eggshell_ui::sheet::when;
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, vec2};
@@ -30,9 +30,7 @@ fn base_text() -> TextStyle {
 fn small_buttons(look: &mut Look) {
     look.sheet
         .as_app()
-        .rule_when(button::Part::Root, When::always().size(SM), |t| {
-            t.h_px(18.0)
-        });
+        .rule_when(button::Part::Root, when().size(SM), |t| t.h_px(18.0));
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {

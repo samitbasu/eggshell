@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::button;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -31,7 +31,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 72, "border-transparent")
         .border_color(Color32::TRANSPARENT)
     from(RHEA, 72, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 72, "font-medium")
         .font_medium()
     from(RHEA, 72, "[&_svg:not([class*='size-'])]:size-4")
@@ -240,7 +240,7 @@ static ROOT_17: Table = rule_table! {
     from(RHEA, 100, "px-2.5")
         .px(2.5)
     from(RHEA, 100, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(RHEA, 100, "has-data-[icon=inline-end]:pr-2")
         .has(Match::any().attr("icon", "inline-end"), |b| b.pr(2.0))
     from(RHEA, 100, "has-data-[icon=inline-start]:pl-2")
@@ -300,29 +300,29 @@ static ROOT_23: Table = rule_table! {
 /// TODO(prose): shadcn's `button` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, When::always().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_6_LIGHT);
-    s.set_static(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_9);
-    s.set_static(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
-    s.set_static(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
-    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_12_LIGHT);
-    s.set_static(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_14_LIGHT);
-    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_15);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_16);
-    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_17);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_18);
-    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_19);
-    s.set_static(Root, When::always().size(Size("icon")), Replace::Keep, &ROOT_20);
-    s.set_static(Root, When::always().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
-    s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
-    s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, when().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_6_LIGHT);
+    s.set_static(Root, when().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, when().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
+    s.set_static(Root, when().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
+    s.set_static(Root, when().variant(Variant("ghost")), Replace::Keep, &ROOT_12_LIGHT);
+    s.set_static(Root, when().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_14_LIGHT);
+    s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_15);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-rhea.css:72  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-rhea.css:96  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }
@@ -330,29 +330,29 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `button` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, When::always().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_6_DARK);
-    s.set_static(Root, When::always().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_9);
-    s.set_static(Root, When::always().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
-    s.set_static(Root, When::always().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
-    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_12_DARK);
-    s.set_static(Root, When::always().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_14_DARK);
-    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_15);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_16);
-    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_17);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_18);
-    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_19);
-    s.set_static(Root, When::always().size(Size("icon")), Replace::Keep, &ROOT_20);
-    s.set_static(Root, When::always().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
-    s.set_static(Root, When::always().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
-    s.set_static(Root, When::always().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, when().not_aria(Aria::HasPopup), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_6_DARK);
+    s.set_static(Root, when().variant(Variant("outline")).aria(Aria::Expanded), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, when().variant(Variant("secondary")).aria(Aria::Expanded), Replace::Keep, &ROOT_10);
+    s.set_static(Root, when().variant(Variant("default")).aria(Aria::Expanded), Replace::Keep, &ROOT_11);
+    s.set_static(Root, when().variant(Variant("ghost")), Replace::Keep, &ROOT_12_DARK);
+    s.set_static(Root, when().variant(Variant("ghost")).aria(Aria::Expanded), Replace::Keep, &ROOT_13);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_14_DARK);
+    s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_15);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_23);
     // unmapped: registry/styles/style-rhea.css:72  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-rhea.css:96  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }

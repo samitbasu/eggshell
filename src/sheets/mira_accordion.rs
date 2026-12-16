@@ -6,7 +6,7 @@ use std::time::Duration;
 use egui::Color32;
 use crate::owned::accordion;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -50,7 +50,7 @@ static TRIGGER_1: Table = rule_table! {
     from(MIRA, 12, "text-left")
         .text_left()
     from(MIRA, 12, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 12, "font-medium")
         .font_medium()
     from(MIRA, 12, "hover:underline")
@@ -96,7 +96,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 16, "px-2")
         .px(2.0)
     from(MIRA, 16, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };
@@ -111,13 +111,13 @@ static CONTENT_INNER_1: Table = rule_table! {
 /// TODO(prose): shadcn's `accordion` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Item, When::always().aria(Aria::Expanded), Replace::Keep, &ITEM_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(ContentInner, When::always(), Replace::Below, &CONTENT_INNER_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Item, when().aria(Aria::Expanded), Replace::Keep, &ITEM_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(ContentInner, when(), Replace::Below, &CONTENT_INNER_1);
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)
@@ -131,13 +131,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `accordion` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Item, When::always().aria(Aria::Expanded), Replace::Keep, &ITEM_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(ContentInner, When::always(), Replace::Below, &CONTENT_INNER_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Item, when().aria(Aria::Expanded), Replace::Keep, &ITEM_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(ContentInner, when(), Replace::Below, &CONTENT_INNER_1);
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)

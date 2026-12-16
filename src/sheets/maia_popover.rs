@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const MAIA: &str = "registry/styles/style-maia.css";
@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 928, "p-4")
         .p(4.0)
     from(MAIA, 928, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 928, "shadow-2xl")
         .shadow(k.shadow_2xl)
     from(POPOVER, 32, "z-50")
@@ -41,7 +41,7 @@ static CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `popover` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-maia.css:928  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-maia.css:928  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -59,7 +59,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-maia.css:928  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-maia.css:928  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

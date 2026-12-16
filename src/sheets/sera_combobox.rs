@@ -4,7 +4,7 @@
 use egui::Color32;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
@@ -192,7 +192,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 300, "pl-3")
         .pl(3.0)
     from(SERA, 300, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 300, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(COMBOBOX, 162, "relative")
@@ -247,7 +247,7 @@ static LABEL_1: Table = rule_table! {
     from(SERA, 296, "py-2")
         .py(2.0)
     from(SERA, 296, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 296, "uppercase")
         .uppercase()
     from(SERA, 296, "tracking-wider")
@@ -272,7 +272,7 @@ static EMPTY_1: Table = rule_table! {
     from(SERA, 312, "text-center")
         .text_center()
     from(SERA, 312, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 312, "group-data-empty/combobox-content:flex")
         .flex()
 };
@@ -280,19 +280,19 @@ static EMPTY_1: Table = rule_table! {
 /// TODO(prose): shadcn's `combobox` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, when(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)
@@ -332,19 +332,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, when(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)

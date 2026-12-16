@@ -3,7 +3,7 @@
 
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
@@ -24,7 +24,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 669, "p-4")
         .p(4.0)
     from(VEGA, 669, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 669, "shadow-md")
         .shadow(k.shadow_md)
     from(HOVER_CARD, 34, "z-50")
@@ -35,7 +35,7 @@ static CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `hover-card` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-vega.css:669  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-vega.css:669  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -53,7 +53,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-vega.css:669  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-vega.css:669  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

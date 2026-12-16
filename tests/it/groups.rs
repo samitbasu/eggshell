@@ -455,7 +455,7 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.number("number", 4.0, 0.0..=10.0)
+            b.number_readout("number", 4.0, 0.0..=10.0)
                 .named(n)
                 .editable(|text| text.parse().ok())
                 .on_change(|_, _| {});

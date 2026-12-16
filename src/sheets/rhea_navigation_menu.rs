@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::owned::navigation_menu;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(RHEA, 999, "py-1.5")
         .py(1.5)
     from(RHEA, 999, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 999, "font-medium")
         .font_medium()
     from(RHEA, 999, "transition-all")
@@ -181,7 +181,7 @@ static LINK_1: Table = rule_table! {
     from(RHEA, 1003, "py-1.5")
         .py(1.5)
     from(RHEA, 1003, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1003, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-rhea.css:1003  outline-none: nothing to do
@@ -233,18 +233,18 @@ static INDICATOR_ARROW_1: Table = rule_table! {
 /// TODO(prose): shadcn's `navigation-menu` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use navigation_menu::Part::*;
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(Trigger, When::always().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_3);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
-    s.set_static(Link, When::always(), Replace::Below, &LINK_1);
-    s.set_static(Link, When::always().attr("active", "true"), Replace::Keep, &LINK_2);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
-    s.set_static(IndicatorArrow, When::always(), Replace::Below, &INDICATOR_ARROW_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, when().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Link, when(), Replace::Below, &LINK_1);
+    s.set_static(Link, when().attr("active", "true"), Replace::Keep, &LINK_2);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorArrow, when(), Replace::Below, &INDICATOR_ARROW_1);
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  rotate-45 (no `Tw` method for `rotate-45`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  top-[60%] (arbitrary value `top-[60%]`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:21  max-w-max (no `Tw` method for `max-w-max`)
@@ -291,18 +291,18 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `navigation-menu` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use navigation_menu::Part::*;
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(Trigger, When::always().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_3);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
-    s.set_static(Link, When::always(), Replace::Below, &LINK_1);
-    s.set_static(Link, When::always().attr("active", "true"), Replace::Keep, &LINK_2);
-    s.set_static(Indicator, When::always(), Replace::Below, &INDICATOR_1);
-    s.set_static(IndicatorArrow, When::always(), Replace::Below, &INDICATOR_ARROW_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, when().aria(Aria::Expanded), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Link, when(), Replace::Below, &LINK_1);
+    s.set_static(Link, when().attr("active", "true"), Replace::Keep, &LINK_2);
+    s.set_static(Indicator, when(), Replace::Below, &INDICATOR_1);
+    s.set_static(IndicatorArrow, when(), Replace::Below, &INDICATOR_ARROW_1);
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  rotate-45 (no `Tw` method for `rotate-45`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:154  top-[60%] (arbitrary value `top-[60%]`)
     // unmapped: registry/bases/radix/ui/navigation-menu.tsx:21  max-w-max (no `Tw` method for `max-w-max`)

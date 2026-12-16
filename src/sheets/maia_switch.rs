@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Size};
 use crate::owned::switch;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -140,17 +140,17 @@ static THUMB_5: Table = rule_table! {
 /// TODO(prose): shadcn's `switch` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use switch::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Checked), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().not_aria(Aria::Checked), Replace::Keep, &ROOT_3_LIGHT);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_4_LIGHT);
-    s.set_static(Root, When::always().attr("card", "true"), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_8);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
-    s.set_static(Thumb, When::always().size(Size("default")), Replace::Keep, &THUMB_4);
-    s.set_static(Thumb, When::always().size(Size("sm")), Replace::Keep, &THUMB_5);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Checked), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().not_aria(Aria::Checked), Replace::Keep, &ROOT_3_LIGHT);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_4_LIGHT);
+    s.set_static(Root, when().attr("card", "true"), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_8);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
+    s.set_static(Thumb, when().size(Size("default")), Replace::Keep, &THUMB_4);
+    s.set_static(Thumb, when().size(Size("sm")), Replace::Keep, &THUMB_5);
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:absolute (variant `after:`)
@@ -165,19 +165,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `switch` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use switch::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Checked), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().not_aria(Aria::Checked), Replace::Keep, &ROOT_3_DARK);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_4_DARK);
-    s.set_static(Root, When::always().attr("card", "true"), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_8);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
-    s.set_static(Thumb, When::always().not_aria(Aria::Checked), Replace::Keep, &THUMB_2);
-    s.set_static(Thumb, When::always().aria(Aria::Checked), Replace::Keep, &THUMB_3);
-    s.set_static(Thumb, When::always().size(Size("default")), Replace::Keep, &THUMB_4);
-    s.set_static(Thumb, When::always().size(Size("sm")), Replace::Keep, &THUMB_5);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Checked), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().not_aria(Aria::Checked), Replace::Keep, &ROOT_3_DARK);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_4_DARK);
+    s.set_static(Root, when().attr("card", "true"), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_8);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
+    s.set_static(Thumb, when().not_aria(Aria::Checked), Replace::Keep, &THUMB_2);
+    s.set_static(Thumb, when().aria(Aria::Checked), Replace::Keep, &THUMB_3);
+    s.set_static(Thumb, when().size(Size("default")), Replace::Keep, &THUMB_4);
+    s.set_static(Thumb, when().size(Size("sm")), Replace::Keep, &THUMB_5);
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-x-3 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:-inset-y-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/switch.tsx:19  after:absolute (variant `after:`)
