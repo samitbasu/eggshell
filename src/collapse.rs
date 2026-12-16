@@ -16,7 +16,7 @@ use core::time::Duration;
 
 use taffy::{Dimension, NodeId, style_helpers::length};
 
-use crate::builder::{Builder, NodeHandle, Scope, Slot};
+use crate::builder::{Builder, NodeHandle, Slot};
 use crate::layout_tree::LayoutTree;
 use crate::pipeline::AppFn;
 use crate::presence::Shown;
@@ -190,7 +190,7 @@ impl<'b, 'f, A> CollapsibleChain<'b, 'f, A> {
     /// A closed region is a wrapper of no size and no children, so a parent's
     /// `gap` still counts it: put spacing in the content's padding.
     #[track_caller]
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) -> NodeHandle<'b, 'f, A> {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) -> NodeHandle<'b, 'f, A> {
         self.children_with_header(|_, _| {}, body)
     }
 
@@ -204,8 +204,8 @@ impl<'b, 'f, A> CollapsibleChain<'b, 'f, A> {
     #[track_caller]
     pub fn children_with_header(
         self,
-        header: impl FnOnce(&mut Scope<'_, 'f, A>, Progress),
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        header: impl FnOnce(&mut Builder<'_, 'f, A>, Progress),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) -> NodeHandle<'b, 'f, A> {
         let Self {
             b,

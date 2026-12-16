@@ -1,7 +1,7 @@
 //! The box a field sits in: a bordered, ringed row that holds a text field
 //! and what goes beside it.
 
-use crate::builder::{Scope, Slot};
+use crate::builder::Slot;
 use crate::contract::Size;
 use crate::{Builder, NodeUi as _, tw};
 
@@ -69,7 +69,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
 
     /// TODO(prose): builds `body` inside the box.
     #[track_caller]
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let Self {
             mut b,
             slot,

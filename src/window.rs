@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use egui::{Event, Id, Pos2, Vec2, ViewportBuilder, ViewportId};
 
-use crate::builder::{Builder, Scope, Slot};
+use crate::builder::{Builder, Slot};
 use crate::kept::Handle;
 use crate::{Tw, tw};
 
@@ -271,7 +271,7 @@ impl fmt::Debug for Placeholder<'_> {
     }
 }
 
-type PlaceholderFn<'p, 'f, A> = Box<dyn FnOnce(&mut Scope<'_, 'f, A>) + 'p>;
+type PlaceholderFn<'p, 'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'p>;
 
 /// TODO(prose): a pop-out being declared: [`Builder::pop_out`] starts it, and
 /// [`children`](Self::children) builds its subtree and ends it.
@@ -360,14 +360,14 @@ impl<'b, 'f, A: 'static> PopOutChain<'b, 'f, A> {
 
     /// TODO(prose): what the inline slot shows while the subtree is popped
     /// out.
-    pub fn placeholder(mut self, body: impl FnOnce(&mut Scope<'_, 'f, A>) + 'b) -> Self {
+    pub fn placeholder(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) + 'b) -> Self {
         self.placeholder = Some(Box::new(body));
         self
     }
 
     /// TODO(prose): builds the subtree and ends the chain.
     #[track_caller]
-    pub fn children(self, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn children(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let Self {
             mut b,
             slot,

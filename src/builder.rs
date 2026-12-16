@@ -4,7 +4,6 @@ use std::any::Any;
 use std::borrow::Cow;
 use std::fmt::{self, Debug};
 use std::marker::PhantomData;
-use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 
 use egui::{Color32, Id, ImageSource, Painter, Rect};
@@ -404,10 +403,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// Builds `body` with a key pushed onto the path. No node is created;
     /// the children attach to the current parent.
-    ///
-    /// `body` gets a [`Scope`], which components take: a component can only be
-    /// placed where its caller named the instance.
-    pub fn scope<K: Key>(&mut self, key: K, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub fn scope<K: Key>(&mut self, key: K, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         // A scope may reach into the subtree of a node already keyed `key`,
         // so a repeat of the key keeps its id.
         let declared = child_id(self.path, &key);
@@ -423,25 +419,25 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// this scope, so that their ids can be found from `parent` alone,
     /// wherever they sit in the tree.
     #[cfg(feature = "markdown")]
-    pub(crate) fn keyed_under(&mut self, parent: Id, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
-        body(&mut Scope(Builder::new(
+    pub(crate) fn keyed_under(&mut self, parent: Id, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
+        body(&mut Builder::new(
             self.st,
             self.frame,
             parent,
             self.kids,
             (self.inherited, self.ambient, self.look),
-        )));
+        ));
     }
 
-    pub(crate) fn scope_with(&mut self, slot: &Slot, body: impl FnOnce(&mut Scope<'_, 'f, A>)) {
+    pub(crate) fn scope_with(&mut self, slot: &Slot, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let mark = self.st.names.push(&slot.label);
-        body(&mut Scope(Builder::new(
+        body(&mut Builder::new(
             self.st,
             self.frame,
             slot.id,
             self.kids,
             (self.inherited, self.ambient, self.look),
-        )));
+        ));
         self.st.names.pop_to(mark);
     }
 
@@ -504,6 +500,14 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             id: self.st.seen.vacant(declared),
             label: Label(readable),
         }
+    }
+
+    /// Whether this builder builds the item a listbox highlights: the one
+    /// its arrow keys have moved to, which Enter activates. An item's body
+    /// (a virtual list's `items`, say) uses it to mark that item. Outside a
+    /// listbox item it is `false`.
+    pub fn is_highlighted(&self) -> bool {
+        crate::nav::is_highlighted(self.kept(), self.path)
     }
 
     pub(crate) fn kept(&self) -> &crate::kept::Handle {
@@ -572,7 +576,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         &mut self,
         key: K,
         tw: Tw,
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) -> NodeHandle<'_, 'f, A> {
         let slot = self.slot(&key);
         self.div_in(&slot, tw, body)
@@ -583,7 +587,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         &mut self,
         slot: &Slot,
         tw: Tw,
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) -> NodeHandle<'_, 'f, A> {
         let path = self.identify(slot);
         let parts = Parts {
@@ -591,7 +595,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             ..Parts::anonymous(NodeKind::DivId, path)
         };
         let mark = self.st.names.push(&slot.label);
-        let node = self.container(tw, parts, slot.id, |b| body(&mut Scope(b)));
+        let node = self.container(tw, parts, slot.id, |mut b| body(&mut b));
         self.st.names.pop_to(mark);
         self.handle(node, slot.id)
     }
@@ -1041,8 +1045,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         mut self,
         slot: &Slot,
         decl: Declared<A>,
-        header: impl FnOnce(&mut Scope<'_, 'f, A>, Progress),
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        header: impl FnOnce(&mut Builder<'_, 'f, A>, Progress),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) -> NodeHandle<'b, 'f, A> {
         let Declared {
             shown,
@@ -1071,7 +1075,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             Step::Closed { .. } => Progress::START,
             Step::Present(staged) => staged.progress,
         };
-        header(&mut Scope(self.reborrow()), open);
+        header(&mut self.reborrow(), open);
         let wrapper = match axis {
             CollapseAxis::Height => classes.flex().flex_col(),
             CollapseAxis::Width => classes.flex().flex_row(),
@@ -1128,7 +1132,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                         content.shrink_0(),
                         Parts::anonymous(NodeKind::Div, inner),
                         at,
-                        |b| body(&mut Scope(b)),
+                        |mut b| body(&mut b),
                     );
                 })
             }
@@ -1175,7 +1179,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         decl: crate::window::WindowDecl,
         hooks: crate::window::Hooks<A>,
         classes: Tw,
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
         self.frame.window_hooks(slot.id, hooks);
         let path = self.identify(slot);
@@ -1208,18 +1212,18 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.current = at;
         let mark = self.st.names.push(&slot.label);
         let mut kids = Vec::new();
-        let mut scope = Scope(Builder::new(
+        let mut scope = Builder::new(
             self.st,
             self.frame,
             slot.id,
             &mut kids,
             (&text, ambient.cut(), self.look),
-        ));
+        );
         body(&mut scope);
         if native {
             // The window keeps its own tooltips; the page's declares only
             // the page's.
-            crate::owned::tooltip::declare(&mut scope.0);
+            crate::owned::tooltip::declare(&mut scope);
         }
         self.st.names.pop_to(mark);
         self.frame.current = parent;
@@ -1235,7 +1239,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         decl: OverlayDecl,
         on_dismiss: Option<DismissFn<A>>,
         (motion, on_exited): (Option<Motion>, Option<AppFn<A>>),
-        body: impl FnOnce(&mut Scope<'_, 'f, A>),
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
         let mut decl = decl;
         if let Some(motion) = motion {
@@ -1293,13 +1297,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.current = at;
         let mark = self.st.names.push(&slot.label);
         let mut kids = Vec::new();
-        body(&mut Scope(Builder::new(
+        body(&mut Builder::new(
             self.st,
             self.frame,
             slot.id,
             &mut kids,
             (&text, self.ambient.cut(), self.look),
-        )));
+        ));
         self.st.names.pop_to(mark);
         self.frame.current = parent;
         self.st.tree.set_children(root, &kids);
@@ -1312,7 +1316,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         slot: &Slot,
         mut classes: Tw,
         options: ScrollOptions,
-        body: impl FnOnce(&mut Scope<'_, 'f, A>) -> R,
+        body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R,
     ) -> (NodeHandle<'b, 'f, A>, R) {
         use taffy::{Overflow, Point};
         let ScrollOptions {
@@ -1334,13 +1338,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let content_path = self.anonymous_path(NodeKind::ScrollContent);
         let mut kids = Vec::new();
         let ambient = self.ambient_in(&classes);
-        let built = body(&mut Scope(Builder::new(
+        let built = body(&mut Builder::new(
             self.st,
             self.frame,
             slot.id,
             &mut kids,
             (&leaf.text, ambient, self.look),
-        )));
+        ));
         self.st.names.pop_to(mark);
         let mut content_node = self.node(
             &tw(),
@@ -2268,7 +2272,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// behind the pointer: the live image's anchor, resolved against this
     /// frame's layout. The node is a sibling of the source, under an id
     /// derived from the source's.
-    pub fn drag_preview(mut self, build: impl FnOnce(&mut Scope<'_, 'f, A>)) -> Self {
+    pub fn drag_preview(mut self, build: impl FnOnce(&mut Builder<'_, 'f, A>)) -> Self {
         let (source, path) = (self.id, self.path());
         self.edit_drag(|drag| drag.previewed = true);
         if crate::dnd::lifted_source(self.b.frame.ctx, &self.b.st.kept) == Some(source) {
@@ -3039,91 +3043,6 @@ impl<'b, 'f, A: 'static> SpansHandle<'b, 'f, A> {
     /// TODO(prose)
     pub fn node(self) -> NodeHandle<'b, 'f, A> {
         self.0
-    }
-}
-
-/// A [`Builder`] inside a keyed scope: what [`Builder::scope`] and
-/// [`Builder::div_with_key`] hand to their bodies.
-///
-/// It has the whole builder API (it dereferences to [`Builder`]), and a
-/// `&mut Scope` can be passed wherever a `&mut Builder` is wanted. The
-/// reverse is the point: a component function that takes `&mut Scope` cannot
-/// be called with a plain builder, so every use of a component sits under a
-/// key its caller chose, and two uses in one parent need two keys.
-///
-/// ```
-/// use eggshell_ui::{Scope, tw};
-///
-/// #[derive(Hash, Debug)]
-/// enum Field {
-///     Label,
-/// }
-///
-/// fn labelled(s: &mut Scope<'_, '_, ()>, label: &str) {
-///     s.text_with_key(Field::Label, tw(), label);
-/// }
-///
-/// # fn demo(b: &mut eggshell_ui::Builder<'_, '_, ()>) {
-/// b.scope("name", |s| labelled(s, "Name"));
-/// b.scope("email", |s| labelled(s, "Email"));
-/// # }
-/// ```
-///
-/// A component can also hand back a control's chain for its caller to finish,
-/// so that the caller adds the click handler:
-///
-/// ```
-/// use eggshell_ui::prelude::*;
-/// use eggshell_ui::Scope;
-/// use eggshell_ui::owned::button;
-///
-/// struct App { saves: u32 }
-///
-/// #[derive(Hash, Debug)]
-/// enum Part { Save }
-///
-/// fn save<'a, 'f>(s: &'a mut Scope<'_, 'f, App>, key: Part) -> button::Chain<'a, 'f, App> {
-///     s.button(key, "Save").tooltip("Saves")
-/// }
-///
-/// # fn demo(b: &mut eggshell_ui::Builder<'_, '_, App>) {
-/// b.scope("form", |s| save(s, Part::Save).on_click(|app| app.saves += 1));
-/// # }
-/// ```
-///
-/// A chain borrows its builder until it is finished, so it cannot outlive the
-/// body that started it:
-///
-/// ```compile_fail
-/// use eggshell_ui::Builder;
-/// use eggshell_ui::owned::button;
-///
-/// fn view(b: &mut Builder<'_, '_, ()>) {
-///     let mut later: Option<button::Chain<'_, '_, ()>> = None;
-///     b.div(eggshell_ui::tw(), |b| later = Some(b.button("go", "Go")));
-///     later.expect("started").add();
-/// }
-/// ```
-pub struct Scope<'b, 'f, A>(Builder<'b, 'f, A>);
-
-impl<A> Scope<'_, '_, A> {
-    /// TODO(prose): whether this scope is the highlighted item of a listbox.
-    pub fn is_highlighted(&self) -> bool {
-        crate::nav::is_highlighted(self.0.kept(), self.0.path)
-    }
-}
-
-impl<'b, 'f, A> Deref for Scope<'b, 'f, A> {
-    type Target = Builder<'b, 'f, A>;
-
-    fn deref(&self) -> &Self::Target {
-        &self.0
-    }
-}
-
-impl<A> DerefMut for Scope<'_, '_, A> {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.0
     }
 }
 

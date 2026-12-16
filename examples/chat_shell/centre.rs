@@ -3,7 +3,7 @@
 use eggshell_ui::owned::segmented::Cell;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Focusable;
-use eggshell_ui::{Builder, Opacity, Scope, Tw, tw};
+use eggshell_ui::{Builder, Opacity, Tw, tw};
 use egui::{Key, WidgetInfo};
 
 use super::icons::{self, Glyph};
@@ -12,7 +12,7 @@ use super::theme::{Role, Theme, Tok};
 use super::view::Part;
 
 type B<'b, 'f> = Builder<'b, 'f, App>;
-type S<'b, 'f> = Scope<'b, 'f, App>;
+type S<'b, 'f> = Builder<'b, 'f, App>;
 
 /// The model select, in the shape of a chip.
 ///

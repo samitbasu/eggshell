@@ -12,7 +12,7 @@ use eggshell_ui::owned::{
 };
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
-use eggshell_ui::{Builder, Scope, tw};
+use eggshell_ui::{Builder, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]
 pub enum Part {
@@ -160,7 +160,7 @@ fn lettering_cards(b: &mut Builder<'_, '_, State>, state: &State) {
                         tokens.border
                     }))
                     .size(Size::DEFAULT)
-                    .children(|s: &mut Scope<'_, '_, State>| {
+                    .children(|s: &mut Builder<'_, '_, State>| {
                         s.text(option.sample(), "Aa");
                         s.text(tw(), option.label());
                         if chosen {

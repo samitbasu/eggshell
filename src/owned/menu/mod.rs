@@ -16,7 +16,7 @@ mod sheet;
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
 use super::{Chevron, Enablement, Mark, OnResponse, check, describe, tipped};
-use crate::builder::{Scope, Slot};
+use crate::builder::Slot;
 use crate::commands::Bound;
 use crate::contract::{Look, MenuLook, Variant};
 use crate::kept::Handle;
@@ -684,7 +684,7 @@ impl Shared {
 /// The box of a menu at `depth`, with `items` in it and `caller` merged over
 /// its classes.
 fn menu_box<'f, A: 'static>(
-    s: &mut Scope<'_, 'f, A>,
+    s: &mut Builder<'_, 'f, A>,
     shared: &Shared,
     ((depth, caller), fit): ((usize, Tw), Fit),
     items: impl for<'m> FnOnce(&mut Menu<'m, 'f, A>),
@@ -993,7 +993,7 @@ struct BarTrigger<'a, 'f, A> {
 }
 
 /// What a dropdown trigger's [`children`](Chain::children) build.
-type Body<'a, 'f, A> = Box<dyn for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a>;
+type Body<'a, 'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a>;
 
 /// What a dropdown trigger shows after its content.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1021,7 +1021,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
     }
 
     /// TODO(prose): builds `body`'s nodes inside the trigger, after its icon and label, as [`button::Chain::children`] does.
-    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Scope<'s, 'f, A>) + 'a) -> Self {
+    pub fn children(mut self, body: impl for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a) -> Self {
         self.children = Some(Box::new(body));
         self
     }
