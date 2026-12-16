@@ -194,6 +194,7 @@ pub struct Chain<'a, 'f, A, T> {
     offset: Option<Distance>,
     position: Position,
     size: Option<Size>,
+    placeholder: String,
     on_response: OnResponse<A>,
     validity: Validity,
 }
@@ -216,9 +217,34 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             offset: None,
             position: Position::default(),
             size: None,
+            placeholder: String::new(),
             on_response: OnResponse::default(),
             validity: Validity::Valid,
         }
+    }
+
+    /// The text the trigger shows, in the muted colour, while no option is
+    /// `current`: shadcn's `<SelectValue placeholder>`. For a select that
+    /// starts with nothing chosen, make the value an `Option`: `None` matches
+    /// no option, and each option is `Some` of its value.
+    ///
+    /// ```
+    /// use eggshell_ui::prelude::*;
+    /// use eggshell_ui::Builder;
+    ///
+    /// struct App { region: Option<usize> }
+    ///
+    /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+    ///     let regions = ["Europe", "Asia"].into_iter().enumerate();
+    ///     b.select("region", app.region, regions)
+    ///         .placeholder("Pick a region")
+    ///         .named("Region")
+    ///         .on_change(|app, region| app.region = region);
+    /// }
+    /// ```
+    pub fn placeholder(mut self, text: impl Into<String>) -> Self {
+        self.placeholder = text.into();
+        self
     }
 
     /// TODO(prose): marks the select invalid while `error` is `Some`, as
@@ -269,6 +295,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             offset,
             position,
             size,
+            placeholder,
             on_response,
             validity,
         } = self;
@@ -295,16 +322,22 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         keys.extend(super::expanded_key(
             Listing::of(&ctx, trigger) == Listing::Open,
         ));
+        let current = options.iter().position(|option| option.value == chosen);
+        if current.is_none() {
+            keys.push(SheetKey::Attr("placeholder", "true"));
+        }
         let own = enablement.apply(tw().sense_click());
         let classes = b.part(Part::Trigger, &keys, own.merge(caller));
         let value_classes = b.part(Part::Value, &[], tw());
         let icon = b.part(Part::TriggerIcon, &[], tw());
-        let current = options.iter().position(|option| option.value == chosen);
-        let shown = current
+        let value = current
             .and_then(|at| options.get(at))
             .map_or_else(String::new, |option| option.label.clone());
+        let shown = match current {
+            Some(_) => value.clone(),
+            None => placeholder.clone(),
+        };
         let name = name.unwrap_or_default();
-        let value = shown.clone();
         let label = name.clone();
         let value_slot = b.slot_of(trigger.with("select-value"), "select-value".to_owned());
         let value_id = value_slot.id;
@@ -335,6 +368,9 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             ctx.accesskit_node_builder(response.id, |node| {
                 node.set_expanded(open);
                 node.set_has_popup(HasPopup::Listbox);
+                if !placeholder.is_empty() {
+                    node.set_placeholder(placeholder.clone());
+                }
             });
         });
         {
