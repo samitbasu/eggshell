@@ -384,7 +384,7 @@ fn group_hover_reveals_a_child_while_the_row_or_the_child_is_hovered() {
 fn colored_label(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key(
         "row",
-        tw().w_px(100.0).h_px(40.0).hover(|p| p.text(LIT)),
+        tw().w_px(100.0).h_px(40.0).hover(|p| p.text_color(LIT)),
         |b| b.text(tw(), "label"),
     );
 }

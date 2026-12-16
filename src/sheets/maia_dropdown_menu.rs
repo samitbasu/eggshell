@@ -18,7 +18,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(MAIA, 539, "bg-popover")
         .bg(k.popover)
     from(MAIA, 539, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 539, "min-w-48")
         .min_w(48.0)
     from(MAIA, 539, "rounded-2xl")
@@ -41,7 +41,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(MAIA, 539, "bg-popover")
         .bg(k.popover)
     from(MAIA, 539, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 539, "min-w-48")
         .min_w(48.0)
     from(MAIA, 539, "rounded-2xl")
@@ -64,7 +64,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 547, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MAIA, 547, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MAIA, 547, "gap-2.5")
         .gap(2.5)
     from(MAIA, 547, "rounded-xl")
@@ -94,24 +94,24 @@ static ITEM_1: Table = rule_table! {
 
 static ITEM_2_LIGHT: Table = rule_table! {
     from(MAIA, 547, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
-        .children(Match::icon(), |t| t.text(k.destructive))
+        .children(Match::icon(), |t| t.text_color(k.destructive))
 };
 
 static ITEM_2_DARK: Table = rule_table! {
     from(MAIA, 547, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(MAIA, 547, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(MAIA, 547, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(MAIA, 547, "data-[variant=destructive]:*:[svg]:text-destructive")
-        .children(Match::icon(), |t| t.text(k.destructive))
+        .children(Match::icon(), |t| t.text_color(k.destructive))
     from(MAIA, 547, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -132,7 +132,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(MAIA, 551, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MAIA, 551, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MAIA, 551, "gap-2.5")
         .gap(2.5)
     from(MAIA, 551, "rounded-xl")
@@ -205,7 +205,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(MAIA, 555, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MAIA, 555, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MAIA, 555, "gap-2.5")
         .gap(2.5)
     from(MAIA, 555, "rounded-xl")
@@ -249,7 +249,7 @@ static RADIO_ITEM_3: Table = rule_table! {
 
 static LABEL_1: Table = rule_table! {
     from(MAIA, 563, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 563, "px-3")
         .px(3.0)
     from(MAIA, 563, "py-2.5")
@@ -276,7 +276,7 @@ static SEPARATOR_1: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(MAIA, 571, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 571, "ml-auto")
         .ml_auto()
     from(MAIA, 571, "text-xs")
@@ -289,7 +289,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(MAIA, 575, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MAIA, 575, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MAIA, 575, "gap-2")
         .gap(2.0)
     from(MAIA, 575, "rounded-xl")
@@ -319,7 +319,7 @@ static SUB_TRIGGER_2: Table = rule_table! {
     from(MAIA, 575, "data-open:bg-accent")
         .bg(k.accent)
     from(MAIA, 575, "data-open:text-accent-foreground")
-        .text(k.accent_foreground)
+        .text_color(k.accent_foreground)
 };
 
 static SUB_TRIGGER_3: Table = rule_table! {
@@ -333,7 +333,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(MAIA, 579, "bg-popover")
         .bg(k.popover)
     from(MAIA, 579, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 579, "min-w-36")
         .min_w(36.0)
     from(MAIA, 579, "rounded-2xl")

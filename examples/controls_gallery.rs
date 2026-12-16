@@ -29,7 +29,6 @@ use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
 use eggshell_ui::owned::accordion::Single;
 use eggshell_ui::owned::choice::Choice;
-use eggshell_ui::owned::command::Open;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
 use eggshell_ui::owned::separator::Orientation;
@@ -390,8 +389,8 @@ fn add_armed_variant(look: &mut Look) {
         when().variant(ARMED).aria(Aria::Pressed),
         |t| {
             t.bg(k::primary)
-                .text(k::primary_foreground)
-                .hover(|p| p.bg(k::primary).text(k::primary_foreground))
+                .text_color(k::primary_foreground)
+                .hover(|p| p.bg(k::primary).text_color(k::primary_foreground))
         },
     );
 }
@@ -650,11 +649,11 @@ fn cell(b: &mut B<'_, '_>, state: &State, control: Control) {
             .border_color(t.border)
             .rounded_px(t.radius.lg())
             .bg(t.card)
-            .text(t.card_foreground),
+            .text_color(t.card_foreground),
         |b| {
             b.div(tw().flex().justify_between().gap(2.0), |b| {
                 b.text(tw(), control.name());
-                b.text(tw().text(colour), status);
+                b.text(tw().text_color(colour), status);
             });
             b.div(tw().flex().gap(1.0), |b| {
                 b.div(
@@ -770,7 +769,7 @@ fn legend(b: &mut B<'_, '_>) {
         ] {
             b.div(tw().flex().items_start().gap(2.0), |b| {
                 b.rule(tw().w_px(10.0).h_px(10.0).mt(1.5).bg(colour));
-                b.text(tw().text(muted), format!("{name}: {meaning}"));
+                b.text(tw().text_color(muted), format!("{name}: {meaning}"));
             });
         }
     });
@@ -850,7 +849,7 @@ fn row_of<'f>(b: &mut B<'_, 'f>, name: &str, width: f32, control: impl FnOnce(&m
         b.div(
             tw().w(NAME_COLUMN)
                 .shrink_0()
-                .text(common::tokens(b.ctx()).muted_foreground),
+                .text_color(common::tokens(b.ctx()).muted_foreground),
             |b| {
                 b.text(tw(), name);
             },
@@ -926,7 +925,7 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
                         .py(3.0)
                         .bg(k::primary)
                         .border_color(k::primary)
-                        .text(k::primary_foreground)
+                        .text_color(k::primary_foreground)
                 });
             },
             |b| tooltip_row(b, "Scoped tooltip"),
@@ -1839,9 +1838,13 @@ fn profile(b: &mut B<'_, '_>, handle: &str, bio: &str, joined: &str) {
             );
             b.text(tw().role(common::sized(14.0)), bio.to_owned());
             b.div(tw().flex().items_center().pt(2.0).gap(2.0), |b| {
-                b.icon(tw().size_px(16.0).text(t.muted_foreground), calendar());
+                b.icon(
+                    tw().size_px(16.0).text_color(t.muted_foreground),
+                    calendar(),
+                );
                 b.text(
-                    tw().text(t.muted_foreground).role(common::sized(12.0)),
+                    tw().text_color(t.muted_foreground)
+                        .role(common::sized(12.0)),
                     format!("Joined {joined}"),
                 );
             });
@@ -1924,23 +1927,21 @@ fn sheet(b: &mut B<'_, '_>, o: &Overlays) {
 }
 
 fn command_palette(b: &mut B<'_, '_>, o: &Overlays) {
-    b.command_dialog(
-        "command-palette-content",
-        Open::from(o.palette),
-        |s: &mut State| s.overlays.palette = false,
-    )
-    .placeholder("Type a command or search…")
-    .named("Command palette")
-    .items(|items| {
-        items.group("Pages", |items| {
-            for (title, tags) in PAGES {
-                items
-                    .item(title, title)
-                    .keywords(tags.iter().copied())
-                    .on_click(|_: &mut State| {});
-            }
+    b.command_dialog("command-palette-content")
+        .shown(o.palette)
+        .on_dismiss(|s: &mut State| s.overlays.palette = false)
+        .placeholder("Type a command or search…")
+        .named("Command palette")
+        .items(|items| {
+            items.group("Pages", |items| {
+                for (title, tags) in PAGES {
+                    items
+                        .item(title, title)
+                        .keywords(tags.iter().copied())
+                        .on_click(|_: &mut State| {});
+                }
+            });
         });
-    });
 }
 
 fn notifications(b: &mut B<'_, '_>, o: &Overlays) {

@@ -13,7 +13,7 @@ use std::any::Any;
 
 use eggshell_ui::owned::drag_chip::Chip as _;
 use eggshell_ui::testing::PlacedFrame;
-use eggshell_ui::{File, Files, LayoutState, tw};
+use eggshell_ui::{DraggedFile, DraggedFiles, LayoutState, tw};
 use egui::{Ui, Vec2};
 
 type B<'b, 'f, A> = eggshell_ui::Builder<'b, 'f, A>;
@@ -34,7 +34,7 @@ pub enum Zone {
 impl Zone {
     pub const ALL: [Zone; 3] = [Zone::Canvas, Zone::Pictures, Zone::Documents];
 
-    pub fn takes(self, file: &File) -> bool {
+    pub fn takes(self, file: &DraggedFile) -> bool {
         matches!(
             (self, file.extension().as_deref()),
             (Zone::Pictures, Some("png" | "jpg" | "jpeg"))
@@ -70,7 +70,7 @@ impl State {
         }
     }
 
-    fn take_files(&mut self, zone: Zone, files: &Files) {
+    fn take_files(&mut self, zone: Zone, files: &DraggedFiles) {
         for file in files.iter() {
             let name = name_of(file);
             self.log.push(format!("{zone:?} took {name}"));
@@ -79,7 +79,7 @@ impl State {
     }
 }
 
-fn name_of(file: &File) -> String {
+fn name_of(file: &DraggedFile) -> String {
     file.path()
         .map_or(String::new(), |path| path.display().to_string())
 }
@@ -143,7 +143,7 @@ fn zone(b: &mut B<'_, '_, State>, state: &State, which: Zone, title: &str) {
             });
         }
         Zone::Pictures | Zone::Documents => {
-            node.drop_target_if::<Files>(
+            node.drop_target_if::<DraggedFiles>(
                 move |files| files.iter().all(|file| which.takes(file)),
                 move |app, drop| app.take_files(which, &drop.payload),
             )
@@ -170,7 +170,7 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
             zone(b, state, Zone::Documents, "Documents (pdf, txt, md)");
         });
     })
-    .drop_target::<Files>(|app, drop| {
+    .drop_target::<DraggedFiles>(|app, drop| {
         for file in drop.payload.iter() {
             app.log.push(format!("refused {}", name_of(file)));
         }

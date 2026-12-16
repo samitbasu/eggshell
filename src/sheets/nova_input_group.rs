@@ -346,7 +346,7 @@ static TEXTAREA_3_DARK: Table = rule_table! {
 
 static ADDON_1: Table = rule_table! {
     from(NOVA, 1402, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 1402, "h-auto")
         .h_auto()
     from(NOVA, 1402, "gap-2")
@@ -568,7 +568,7 @@ static ROOT_1_DARK: Table = rule_table! {
 
 static TEXT_1: Table = rule_table! {
     from(NOVA, 1438, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 1438, "gap-2")
         .gap(2.0)
     from(NOVA, 1438, "text-sm")

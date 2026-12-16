@@ -43,7 +43,7 @@ static CONTENT_1: Table = rule_table! {
     from(TOOLTIP, 44, "bg-foreground")
         .bg(k.foreground)
     from(TOOLTIP, 44, "text-background")
-        .text(k.background)
+        .text_color(k.background)
 };
 
 /// TODO(prose): shadcn's `tooltip` in `style-vega.css`, light.

@@ -290,7 +290,7 @@ pub type B<'b, 'f> = Builder<'b, 'f, App>;      // application alias
 impl App {
     fn build<'f>(&'f self, b: &mut B<'_, 'f>) {
         let k = &self.theme;
-        b.div(tw().flex().flex_col().size_full().bg(k[Ground]).role(k[Body]).text(k[Ink]), |b| {
+        b.div(tw().flex().flex_col().size_full().bg(k[Ground]).role(k[Body]).text_color(k[Ink]), |b| {
             topbar::build(self, k, b);
             b.div(tw().flex().flex_1().min_h_0(), |b| {
                 activity::build(self, k, b);
@@ -385,7 +385,7 @@ State whose meaning spans several nodes (an open popup closed from its rows, the
 |---|---|---|---|
 | Layout | `flex`, `p(3.0)`, `w(86.0)`, `absolute`, `inset(0.0)`, `grid_cols_tracks` | `taffy::Style` | taffy |
 | Box paint | `bg(c)`, `border_color(c)`, `rounded_2xl`, `ring(w)`, `ring_color(c)`, `shadow(s)`, `opacity(x)` | `BoxPaint` | library draw |
-| Text (inherited) | `role(spec)`, `text(c)`, `italic`, `truncate`, `text_center`, `tracking(x)`, `uppercase` | `TextStyle` | measure (size, family) and draw (color) |
+| Text (inherited) | `role(spec)`, `text_color(c)`, `italic`, `truncate`, `text_center`, `tracking(x)`, `uppercase` | `TextStyle` | measure (size, family) and draw (color) |
 | Stacking and behaviour | `z(n)`, `overflow_hidden`, `inert` | node flags | library draw |
 
 All colors are `impl Into<Color32>`. `role` takes a `TextSpec { size, line_height, family: egui::FontFamily, weight: Weight }`. egui does not synthesise weights, so a weight is drawn by a registered face: the layout's `Look`'s `faces` (`Faces`) name the family that draws each weight of a family, and `TextSpec::font_id(ctx)` resolves it, the one place a `TextSpec` becomes a `FontId`. The classes `font_normal()`, `font_medium()`, `font_semibold()` and `font_bold()` (and `font_weight(Weight)`) set the weight alone. A weight with no registered face is drawn by the nearest lighter one that has a face, never by a heavier or faked one; debug builds print one console warning per context, family and weight when the look declares no face for it. A face that is declared but not yet registered (egui adds fonts from the next pass) falls back silently. Unregistered named families are never handed to egui, which panics on them.
@@ -430,7 +430,7 @@ pub fn tw() -> Tw { /* Display::Block (D15) */ }
 - Box sizing: `box_border box_content`
 - Grid: `grid_cols(n)` (= `repeat(n, minmax(0,1fr))`), `grid_cols_tracks(&[Track])`, `grid_rows(n)`, `col_span col_span_full col_start col_end row_span row_start row_end grid_flow_row grid_flow_col grid_flow_dense` ⚠ (taffy's grid template types changed across versions)
 - Box paint: `bg(c) border_color(c) border_t_color(c)… divide_x(w) divide_y(w) divide_color(c) rounded_none rounded_sm rounded rounded_md rounded_lg rounded_xl rounded_2xl rounded_3xl rounded_full rounded_px(r) ring(w) ring_color(c) shadow(Shadow) opacity(x)`
-- Text: `role(TextSpec) text(c) font(family) italic underline truncate whitespace_nowrap text_left text_center text_right tracking(x) uppercase capitalize`
+- Text: `role(TextSpec) text_color(c) font(family) italic underline truncate whitespace_nowrap text_left text_center text_right tracking(x) uppercase capitalize`
 - Behaviour: `inert` (subtree non-interactive), `pointer_events_none` (the subtree's boxes register no hit-test widget, so the pointer reaches what lies beneath, D24a), `sense_*`, `group`
 - Variants (paint only): `hover active group_hover transition` (§7.5)
 
@@ -445,7 +445,7 @@ The library also applies the node's resolved text style to the leaf's `Ui` (font
 ### 7.5 Variants and interaction (D23, D24)
 
 ```rust
-let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0).text(k[Ctl])
+let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0).text_color(k[Ctl])
     .hover(|p| p.bg(k[Hover]))
     .transition(0.15);
 
@@ -835,7 +835,7 @@ impl Index<Role> for Theme { type Output = TextSpec; fn index(&self, r: Role) ->
 
 // usage in build
 let k = &self.theme;
-tw().bg(k[Bar]).text(k[InkMid]).role(k[Meta]).p(4.0)
+tw().bg(k[Bar]).text_color(k[InkMid]).role(k[Meta]).p(4.0)
 ```
 
 - Build the tables with an exhaustive `match (Tok, Mode)` so every token has every mode's value. Rebuild them when the mode or "viewing past" changes.

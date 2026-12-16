@@ -21,7 +21,8 @@ use crate::kept::Handle;
 use crate::nav::{self, Menu};
 use crate::nodes::Nodes;
 use crate::overlay::{
-    Anchor, AnchorLookup, Anchored, Behavior, Dismissed, Focus, Nav, Outside, PointerOpen, Showing,
+    Anchor, AnchorLookup, AnchorVisibility, Behavior, Dismissed, Focus, Nav, Outside, PointerOpen,
+    Showing,
 };
 use crate::pipeline::{DismissFn, OpenFocus, PlacedNode};
 use crate::relation::Relation;
@@ -154,7 +155,7 @@ fn is_nested_in(roots: &[PlacedRoot], root: usize, ancestor: usize) -> bool {
 /// leaving is not among them: it takes no key and is not judged again.
 fn open_overlays(roots: &[PlacedRoot], here: Here) -> Vec<Open<'_>> {
     overlays_where(roots, here, |overlay| {
-        overlay.anchored == Anchored::Attached || overlay.lookup == AnchorLookup::Missing
+        overlay.anchored == AnchorVisibility::Attached || overlay.lookup == AnchorLookup::Missing
     })
 }
 
@@ -267,9 +268,9 @@ fn layers_of(
                 lookup: overlay.lookup,
                 focus_now,
                 seen: match (overlay.anchored, overlay.showing) {
-                    (Anchored::Detached, _) => Seen::Hidden,
-                    (Anchored::Attached, Showing::Measuring) => Seen::Measured,
-                    (Anchored::Attached, Showing::Drawn) => Seen::Drawn,
+                    (AnchorVisibility::Detached, _) => Seen::Hidden,
+                    (AnchorVisibility::Attached, Showing::Measuring) => Seen::Measured,
+                    (AnchorVisibility::Attached, Showing::Drawn) => Seen::Drawn,
                 },
                 window_focus,
                 closer: closer_of(nodes, roots.get(open.root), closers),

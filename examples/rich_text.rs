@@ -59,7 +59,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             .named("Width")
             .on_change(|state: &mut State, width| state.width = width as f32);
             b.text(
-                tw().w_px(56.0).shrink_0().text(muted),
+                tw().w_px(56.0).shrink_0().text_color(muted),
                 format!("{:.0} pt", state.width),
             );
         });
@@ -69,9 +69,9 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             |b| {
                 let intro = Spans::from(vec![
                     Span::new("Spans of "),
-                    Span::new("bold").weight(Weight::Bold),
+                    Span::new("bold").font_weight(Weight::Bold),
                     Span::new(", "),
-                    Span::new("medium").weight(Weight::Medium),
+                    Span::new("medium").font_weight(Weight::Medium),
                     Span::new(", "),
                     Span::new("italic").font_style(FontStyle::Italic),
                     Span::new(" and "),
@@ -98,7 +98,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                 let followed = state.followed.as_deref().unwrap_or("nothing yet");
                 b.text_with_key(
                     Part::Followed,
-                    tw().text(muted),
+                    tw().text_color(muted),
                     format!("Followed: {followed}"),
                 );
             },

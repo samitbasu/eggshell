@@ -33,7 +33,7 @@ static LIST_1: Table = rule_table! {
     from(TABS, 27, "justify-center")
         .justify_center()
     from(TABS, 27, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
 };
 
 static LIST_2: Table = rule_table! {
@@ -88,11 +88,11 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(TABS, 65, "whitespace-nowrap")
         .whitespace_nowrap()
     from(TABS, 65, "text-foreground/60")
-        .text(k.foreground.gamma_multiply(0.6))
+        .text_color(k.foreground.gamma_multiply(0.6))
     from(TABS, 65, "transition-all")
         .transition(Duration::from_millis(150))
     from(TABS, 65, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
     from(TABS, 65, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(TABS, 65, "focus-visible:ring-[3px]")
@@ -143,11 +143,11 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(TABS, 65, "whitespace-nowrap")
         .whitespace_nowrap()
     from(TABS, 65, "text-foreground/60")
-        .text(k.foreground.gamma_multiply(0.6))
+        .text_color(k.foreground.gamma_multiply(0.6))
     from(TABS, 65, "transition-all")
         .transition(Duration::from_millis(150))
     from(TABS, 65, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
     from(TABS, 65, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(TABS, 65, "focus-visible:ring-[3px]")
@@ -159,9 +159,9 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(TABS, 65, "[&_svg]:shrink-0")
         .descendants(Match::icon(), |t| t.shrink_0())
     from(TABS, 65, "dark:text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(TABS, 65, "dark:hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
 };
 
 static TRIGGER_2_LIGHT: Table = rule_table! {
@@ -170,7 +170,7 @@ static TRIGGER_2_LIGHT: Table = rule_table! {
     from(TABS, 67, "data-active:bg-background")
         .bg(k.background)
     from(TABS, 67, "data-active:text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static TRIGGER_2_DARK: Table = rule_table! {
@@ -179,13 +179,13 @@ static TRIGGER_2_DARK: Table = rule_table! {
     from(TABS, 67, "data-active:bg-background")
         .bg(k.background)
     from(TABS, 67, "data-active:text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(TABS, 67, "dark:data-active:border-input")
         .border_color(k.input)
     from(TABS, 67, "dark:data-active:bg-input/30")
         .bg(k.input.gamma_multiply(0.3))
     from(TABS, 67, "dark:data-active:text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static TRIGGER_3: Table = rule_table! {

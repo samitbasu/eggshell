@@ -721,13 +721,16 @@ fn text_styles(placed: &Placed<()>) -> Vec<TextStyle> {
 fn text_classes_inherit_down_and_override_field_by_field() {
     let placed = place(|b| {
         b.text(tw(), "outside");
-        b.div(tw().text(Color32::RED).italic().role(sized(30.0)), |b| {
-            b.text(tw(), "inherits all");
-            b.div(tw().text(Color32::GREEN), |b| {
-                b.text(tw(), "green, still italic and large");
-                b.text(tw().not_italic().role(sized(10.0)), "overrides");
-            });
-        });
+        b.div(
+            tw().text_color(Color32::RED).italic().role(sized(30.0)),
+            |b| {
+                b.text(tw(), "inherits all");
+                b.div(tw().text_color(Color32::GREEN), |b| {
+                    b.text(tw(), "green, still italic and large");
+                    b.text(tw().not_italic().role(sized(10.0)), "overrides");
+                });
+            },
+        );
         b.text(tw(), "after");
     });
     let styles = text_styles(&placed);
@@ -762,7 +765,7 @@ fn text_classes_inherit_down_and_override_field_by_field() {
 #[test]
 fn inheritance_crosses_scopes_and_identified_containers() {
     let placed = place(|b| {
-        b.div(tw().text(Color32::RED), |b| {
+        b.div(tw().text_color(Color32::RED), |b| {
             b.scope("s", |b| {
                 b.div_with_key("d", tw().underline(), |b| b.text(tw(), "deep"));
             })
@@ -780,9 +783,9 @@ fn inheritance_crosses_scopes_and_identified_containers() {
 #[test]
 fn the_nodes_own_classes_apply_to_its_own_content() {
     let placed = place(|b| {
-        b.text_with_key("s", tw().text(Color32::BLUE).uppercase(), "x");
+        b.text_with_key("s", tw().text_color(Color32::BLUE).uppercase(), "x");
         b.icon(
-            tw().text(Color32::RED),
+            tw().text_color(Color32::RED),
             Icon::new(egui::ImageSource::Uri("bytes://i".into())),
         );
     });

@@ -73,7 +73,7 @@ pub fn view(b: &mut B<'_, '_>, _: &()) {
         |b| {
             for (i, (label, unit)) in CHANNELS.into_iter().enumerate() {
                 b.div(tw().flex().items_center().gap(3.0), |b| {
-                    b.text(tw().w_px(128.0).text(muted), label);
+                    b.text(tw().w_px(128.0).text_color(muted), label);
                     b.text_with_key(
                         ("value", i),
                         tw().w_ch(WIDTH_CH)
@@ -82,11 +82,11 @@ pub fn view(b: &mut B<'_, '_>, _: &()) {
                             .whitespace_nowrap(),
                         reading(frame + i as u64),
                     );
-                    b.text(tw().text(muted), unit);
+                    b.text(tw().text_color(muted), unit);
                 });
             }
             b.div(tw().flex().items_center().gap(3.0), |b| {
-                b.text(tw().w_px(128.0).text(muted), "Elapsed");
+                b.text(tw().w_px(128.0).text_color(muted), "Elapsed");
                 b.text_with_key(
                     "elapsed",
                     tw().tabular_nums().whitespace_nowrap(),

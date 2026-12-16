@@ -274,7 +274,7 @@ fn mount<'f>(
             let muted = common::tokens(s.ctx()).muted_foreground;
             s.text_with_key(
                 Part::App,
-                tw().text(muted),
+                tw().text_color(muted),
                 format!("No example named {name:?}"),
             );
         }
@@ -312,7 +312,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     .last()
                     .copied()
                     .unwrap_or("no page command yet");
-                b.text_with_key(Part::Log, tw().text(tokens.muted_foreground), last);
+                b.text_with_key(Part::Log, tw().text_color(tokens.muted_foreground), last);
             },
         );
         b.scroll(Part::Page, tw().grow().p(6.0)).children(|s| {
@@ -320,7 +320,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 tw().flex()
                     .flex_col()
                     .gap(6.0)
-                    .max_w_px(Typeset::default().measure_width()),
+                    .max_w_px(Typeset::default().line_width()),
                 |b| {
                     b.markdown(Part::Doc, &source)
                         .directives(&directives, state)

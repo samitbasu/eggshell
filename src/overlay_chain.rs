@@ -20,9 +20,9 @@ use crate::tw::Easing;
 #[derive(Clone, Copy, Debug)]
 pub struct Unplaced;
 
-/// An overlay chain that floats next to its anchor.
+/// An overlay chain placed next to its anchor.
 #[derive(Clone, Copy, Debug)]
-pub struct Floating {
+pub struct Anchored {
     anchor: Anchor,
     placement: Placement,
     match_width: MatchWidth,
@@ -171,7 +171,7 @@ pub enum Navigated {}
 /// ```
 ///
 /// The state parameter says what is declared so far: `anchor` turns an
-/// [`Unplaced`] chain into a [`Floating`] one and `modal` into a [`Modally`]
+/// [`Unplaced`] chain into an [`Anchored`] one and `modal` into a [`Modally`]
 /// one. Those are the only kinds that can build their content, so an overlay
 /// without a place is a compile error, and one that is both modal and
 /// anchored cannot be written. Likewise `shown` turns a [`Static`] chain into
@@ -248,8 +248,8 @@ impl<'b, 'f, A> OverlayChain<'b, 'f, A, Unplaced> {
 
 impl<'b, 'f, A, M, K> OverlayChain<'b, 'f, A, Unplaced, M, K> {
     /// What the overlay is placed against.
-    pub fn anchor(self, anchor: Anchor) -> OverlayChain<'b, 'f, A, Floating, M, K> {
-        self.with_state(Floating {
+    pub fn anchor(self, anchor: Anchor) -> OverlayChain<'b, 'f, A, Anchored, M, K> {
+        self.with_state(Anchored {
             anchor,
             placement: Placement::default(),
             match_width: MatchWidth::default(),
@@ -501,7 +501,7 @@ impl<'b, 'f, A, K> OverlayChain<'b, 'f, A, Unplaced, Static, K> {
         mut self,
         trigger: Id,
         intent: HoverIntent,
-    ) -> OverlayChain<'b, 'f, A, Floating, Animated, K> {
+    ) -> OverlayChain<'b, 'f, A, Anchored, Animated, K> {
         self.band = Band::Popup;
         self.behavior.focus = Focus::None;
         self.behavior.outside = Some(Outside::PassThrough);
@@ -587,7 +587,7 @@ impl<A, State, K> OverlayChain<'_, '_, A, State, Animated, K> {
     }
 }
 
-impl<A, M, K> OverlayChain<'_, '_, A, Floating, M, K> {
+impl<A, M, K> OverlayChain<'_, '_, A, Anchored, M, K> {
     /// Which side of the anchor the overlay goes on, and how it flips and
     /// shifts to stay on screen. [`Placement::below`] unless set.
     pub fn placement(mut self, placement: Placement) -> Self {
@@ -645,7 +645,7 @@ impl<'f, A, State, M, K> OverlayChain<'_, 'f, A, State, M, K> {
     }
 }
 
-impl<'f, A, M, K> OverlayChain<'_, 'f, A, Floating, M, K> {
+impl<'f, A, M, K> OverlayChain<'_, 'f, A, Anchored, M, K> {
     /// Builds the overlay's content: an ordinary builder body that takes the
     /// text style in effect here, like the content of a scroll container.
     /// Overlays declared in the body are nested in this one.
@@ -672,7 +672,7 @@ impl<'f, A, M, K> OverlayChain<'_, 'f, A, Floating, M, K> {
     }
 
     fn floating(self, showing: Showing, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        let Floating {
+        let Anchored {
             anchor,
             placement,
             match_width,

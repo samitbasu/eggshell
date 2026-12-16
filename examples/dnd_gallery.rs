@@ -18,7 +18,7 @@ use eggshell_ui::prelude::*;
 use common::glyphs::{self, Glyph};
 use eggshell_ui::owned::drag_chip::Chip as _;
 use eggshell_ui::testing::PlacedFrame;
-use eggshell_ui::{File, Files, LayoutState, Opacity, tw};
+use eggshell_ui::{DraggedFile, DraggedFiles, LayoutState, Opacity, tw};
 use egui::{Context, Key, Ui, vec2};
 
 type B<'b, 'f, A> = eggshell_ui::Builder<'b, 'f, A>;
@@ -88,7 +88,7 @@ impl State {
         }
     }
 
-    fn insert_files(&mut self, files: &Files, at: Option<usize>) {
+    fn insert_files(&mut self, files: &DraggedFiles, at: Option<usize>) {
         let mut at = at;
         for file in files.iter() {
             let name = file_name(file);
@@ -102,14 +102,14 @@ impl State {
     }
 }
 
-fn file_name(file: &File) -> String {
+fn file_name(file: &DraggedFile) -> String {
     file.path()
         .and_then(|path| path.file_name())
         .map_or(String::new(), |name| name.to_string_lossy().into())
 }
 
 /// Whether the gallery takes a file: images only.
-pub fn accepts(file: &File) -> bool {
+pub fn accepts(file: &DraggedFile) -> bool {
     matches!(file.extension().as_deref(), Some("png" | "jpg" | "jpeg"))
 }
 
@@ -137,7 +137,7 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
         .border(1.0)
         .border_color(t.input)
         .bg(t.muted)
-        .text(t.foreground);
+        .text_color(t.foreground);
     // With a chip, the lifted face stays in its slot and is dimmed there. The
     // live image is the face itself, so it keeps its look at rest.
     let face = match state.image {
@@ -163,7 +163,8 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
                                 }),
                             }
                             b.text(
-                                tw().role(common::sized(12.0)).text(t.muted_foreground),
+                                tw().role(common::sized(12.0))
+                                    .text_color(t.muted_foreground),
                                 format!("{:+.2}", channel(key, now, 1.0)),
                             );
                         });
@@ -195,7 +196,7 @@ fn grip(b: &mut B<'_, '_, State>, label: &str) {
             .w_px(24.0)
             .h_px(24.0)
             .rounded_sm()
-            .text(t.muted_foreground)
+            .text_color(t.muted_foreground)
             .hover(|p| p.bg(t.border)),
         |b| {
             b.icon_with_key("glyph", tw().w_px(16.0).h_px(16.0), icon);
@@ -268,7 +269,7 @@ pub const GRID: &str = "/\"page\"/\"grid\"";
 
 pub fn view(b: &mut B<'_, '_, State>, state: &State) {
     let carried = b.dragging::<PanelKey>();
-    let arriving = b.dragging::<Files>();
+    let arriving = b.dragging::<DraggedFiles>();
     b.on_drag_end::<PanelKey>(|app, key, end| app.status = format!("{key:?}: {end:?}"));
 
     b.scroll("page", tw().size_full())
@@ -301,13 +302,13 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
             .drop_target::<PanelKey>(|app, drop| {
                 app.move_panel(*drop.payload, drop.index_hint);
             })
-            .drop_target_if::<Files>(
+            .drop_target_if::<DraggedFiles>(
                 |files| files.iter().all(accepts),
                 |app, drop| app.insert_files(&drop.payload, drop.index_hint),
             )
             .drop_fallback();
         })
-        .drop_target::<Files>(|app, drop| {
+        .drop_target::<DraggedFiles>(|app, drop| {
             let names: Vec<String> = drop.payload.iter().map(file_name).collect();
             app.status = format!("refused {}", names.join(", "));
         })
@@ -360,13 +361,13 @@ pub fn toolbar(b: &mut B<'_, '_, State>, state: &State) {
             .size_full()
             .border_b(1.0)
             .border_color(t.border)
-            .text(t.foreground),
+            .text_color(t.foreground),
         |b| {
-            b.text(tw().text(t.muted_foreground), "Columns");
+            b.text(tw().text_color(t.muted_foreground), "Columns");
             b.segmented("columns", state.cols, [(1, "1"), (2, "2"), (3, "3")])
                 .tooltip_with(|s| shortcut(s, "Columns", &["1", "2", "3"]))
                 .on_change(|state: &mut State, cols| state.cols = cols);
-            b.text(tw().text(t.muted_foreground), "Drag image");
+            b.text(tw().text_color(t.muted_foreground), "Drag image");
             b.segmented(
                 "image",
                 state.image,
@@ -381,7 +382,7 @@ pub fn toolbar(b: &mut B<'_, '_, State>, state: &State) {
             )
             .tooltip_with(|s| shortcut(s, "Drag a panel from anywhere, or by its grip", &["H"]))
             .on_change(|state: &mut State, lift| state.lift = lift);
-            b.text(tw().text(t.muted_foreground), state.status.clone());
+            b.text(tw().text_color(t.muted_foreground), state.status.clone());
         },
     );
 }
