@@ -5,6 +5,7 @@
 
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, Chord, Command, Commands, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, Key, Modifiers, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -114,7 +115,7 @@ fn notes<'f>(b: &mut Builder<'_, 'f, Notes>, notes: &'f Notes) {
 
 fn rows<'f>(b: &mut Builder<'_, 'f, Rows>, rows: &'f Rows) {
     b.virtual_list(Part::List, tw().w_px(160.0).h_px(60.0), &rows.rows)
-        .fixed_px(24.0)
+        .row_height(RowHeight::fixed_px(24.0))
         .items(|s, row| {
             s.button(Part::Row(row), format!("Row {row}"))
                 .on_click(move |rows: &mut Rows| rows.picked = Some(row));
@@ -323,7 +324,7 @@ mod in_a_list {
 
     fn view<'f>(b: &mut Builder<'_, 'f, Page>, page: &'f Page) {
         b.virtual_list(Part::List, tw().w_px(200.0).h_px(120.0), &page.blocks)
-            .fixed_px(40.0)
+            .row_height(RowHeight::fixed_px(40.0))
             .overscan_px(0.0)
             .items(move |s, block| {
                 let at = block as usize;
