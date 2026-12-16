@@ -660,7 +660,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
             items
                 .item(choice, label)
                 .state(CommandState::Checked(mark))
-                .on_pick_with(move |app, ctx| on_change(app, ctx, choice));
+                .on_click_with(move |app, ctx| on_change(app, ctx, choice));
         }
         let (close, dismiss) = (ctx.clone(), ctx.clone());
         let after: Rc<dyn Fn(&mut A)> = Rc::new(move |_| Typing::CLOSED.store(&close, key));
@@ -819,7 +819,7 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
             let label = suggestion.clone();
             items
                 .item(suggestion.clone(), suggestion)
-                .on_pick_with(move |app, ctx| picked(app, ctx, label.clone()));
+                .on_click_with(move |app, ctx| picked(app, ctx, label.clone()));
         }
         if !items.any_match(&text, options.filter.as_ref(), options.filtering)
             && options.filtering == Filtering::Ours

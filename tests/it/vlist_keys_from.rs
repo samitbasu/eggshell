@@ -72,7 +72,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 true => RowKind::Heading,
                 false => RowKind::Option,
             })
-            .on_activate(|app: &mut App, row: Row| app.picked.push(row.0))
+            .on_click(|app: &mut App, row: Row| app.picked.push(row.0))
             .items(|s, row| s.text(tw().h_px(20.0), format!("Row {}", row.0)));
     });
 }
@@ -315,7 +315,7 @@ fn modal(b: &mut Builder<'_, '_, Modal>, app: &Modal) {
                         .fixed_px(20.0)
                         .named("Results")
                         .row_name(|row: Row| format!("Row {}", row.0))
-                        .on_activate(|app: &mut Modal, row: Row| app.picked.push(row.0))
+                        .on_click(|app: &mut Modal, row: Row| app.picked.push(row.0))
                         .items(|s, row| s.text(tw().h_px(20.0), format!("Row {}", row.0)));
                 },
             );

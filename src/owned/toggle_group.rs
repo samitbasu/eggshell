@@ -234,7 +234,7 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
             label: self.label.clone(),
             value,
         };
-        toggle::Chain::new(b, key, face, ())
+        super::two_valued::TwoValued::new(super::button::Chain::new(b, key, face), ())
             .with_options(self.options.clone())
             .member(Member {
                 mark: K::mark(&self.current, value),

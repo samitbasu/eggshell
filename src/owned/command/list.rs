@@ -100,7 +100,7 @@ impl<A: 'static> Items<A> {
                 if let Some(shortcut) = shortcut {
                     item = item.shortcut(shortcut);
                 }
-                item.on_pick(move |app| command.run(app, &shell));
+                item.on_click(move |app| command.run(app, &shell));
             }
         });
     }
@@ -160,14 +160,14 @@ impl<A> ItemChain<'_, A> {
         self
     }
 
-    /// TODO(prose): runs `then` when the item is picked: clicked, or Enter on its highlight.
-    pub fn on_pick(self, then: impl Fn(&mut A) + 'static) {
-        self.on_pick_with(move |app, _| then(app));
+    /// TODO(prose): runs `then` when the item is clicked, or Enter is pressed on its highlight.
+    pub fn on_click(self, then: impl Fn(&mut A) + 'static) {
+        self.on_click_with(move |app, _| then(app));
     }
 
-    /// Like [`on_pick`](Self::on_pick), with a handler that also gets the egui
+    /// Like [`on_click`](Self::on_click), with a handler that also gets the egui
     /// context, for an effect the context performs.
-    pub fn on_pick_with(mut self, then: impl Fn(&mut A, &Context) + 'static) {
+    pub fn on_click_with(mut self, then: impl Fn(&mut A, &Context) + 'static) {
         if let Some(entry) = self.entry() {
             entry.pick = Some(Rc::new(then));
         }
@@ -631,7 +631,7 @@ pub(crate) fn show<'f, A: 'static>(
                     .get(&row)
                     .map_or(Enablement::Disabled, |entry| entry.enablement)
             })
-            .on_activate(move |app, row| {
+            .on_click(move |app, row| {
                 let Some(entry) = picks.entries.get(&row) else {
                     return;
                 };
