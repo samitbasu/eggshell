@@ -1011,7 +1011,7 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
                 state.unit,
                 [
                     owned::choice::Choice::new(Unit::Metric, "Light").icon(monitor),
-                    owned::choice::Choice::new(Unit::Imperial, "Dark"),
+                    owned::choice::Choice::new(Unit::Imperial, "Dark").into(),
                 ],
             )
             .classes(tw().w_full())
@@ -2295,7 +2295,7 @@ fn cards_section(s: &mut S<'_, '_>, state: &State) {
     let f = &state.forms;
     rows(s, |b| {
         row_of(b, "radio cards", LABELS_COLUMN, |b| {
-            b.radio_group(
+            b.radio_cards(
                 "radio-cards",
                 f.compute,
                 [
@@ -2308,7 +2308,6 @@ fn cards_section(s: &mut S<'_, '_>, state: &State) {
                         .enablement(owned::Enablement::Disabled),
                 ],
             )
-            .cards()
             .classes(tw().w_full())
             .on_change(|s: &mut State, compute| s.forms.compute = compute);
         });

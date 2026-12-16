@@ -699,8 +699,7 @@ fn choices<'f>(b: &mut Builder<'_, 'f, Choices>, app: &'f Choices) {
                 .on_change(|app: &mut Choices, dir| app.course = dir);
             });
         });
-        b.radio_group("plan", app.plan, DIRS)
-            .cards()
+        b.radio_cards("plan", app.plan, DIRS)
             .named("Plan")
             .on_change(|app: &mut Choices, dir| app.plan = dir);
         b.radio_group("loose", app.loose, DIRS)
