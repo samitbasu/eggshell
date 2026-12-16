@@ -15,7 +15,7 @@ use crate::actions::Action;
 use crate::builder::Builder;
 use crate::collapse::{Collapse, Flight};
 use crate::commands::{Commands, Declared};
-use crate::debug::{Debug, Phase, Timer};
+use crate::debug::{DebugOverlay, Phase, Timer};
 use crate::dismiss::Opening;
 use crate::dnd::{Decls, EdgeScroll, NodeDrag};
 use crate::finite;
@@ -932,7 +932,7 @@ impl<'f, A> Built<'f, A> {
 
         let mut nodes = Nodes::new(ctx);
         let mut prims = Vec::new();
-        let outlines = Debug::of(ctx) == Debug::Outlines;
+        let outlines = DebugOverlay::of(ctx) == DebugOverlay::Outlines;
         let mut settle = Settle::new(Shell::new(ctx, &st.kept));
         collect(
             &mut st.tree,
@@ -2165,7 +2165,7 @@ pub struct PlacedNode {
     group: Option<crate::roving::Group>,
     selection: Option<crate::owned::Mark>,
     /// What the content of an application-measured leaf wants at its final
-    /// width; recorded only while [`Debug::Outlines`] is set. The library's
+    /// width; recorded only while [`DebugOverlay::Outlines`] is set. The library's
     /// own leaves are measured when asked ([`PlacedFrame::overflowing`](crate::testing::PlacedFrame::overflowing)).
     pub(crate) measured: Option<egui::Vec2>,
     /// The class that set each of the node's properties, in debug builds.
@@ -2607,7 +2607,7 @@ impl PlacedFrame {
         self.nodes.get(*self.by_id.get(&id)?)
     }
 
-    /// TODO(prose): why the node at the readable `path` has the value it has for `property`. The classes that lost are kept only for a node [pinned](crate::Debug::pin) the frame before. Debug builds only.
+    /// TODO(prose): why the node at the readable `path` has the value it has for `property`. The classes that lost are kept only for a node [pinned](crate::DebugOverlay::pin) the frame before. Debug builds only.
     #[cfg(debug_assertions)]
     pub fn why(&self, path: &str, property: crate::Property) -> Option<crate::Why> {
         self.nodes
@@ -2639,7 +2639,7 @@ impl PlacedFrame {
     /// it from tests and tools, not every frame. Leaves measured by an
     /// application closure ([`Builder::leaf`](crate::Builder)) cannot be
     /// measured after the layout; they are included only while
-    /// [`Debug::Outlines`] is set.
+    /// [`DebugOverlay::Outlines`] is set.
     pub fn overflowing(&self) -> Vec<&str> {
         let overflows = crate::debug::overflow(&self.ctx, &self.nodes, &self.prims);
         self.nodes

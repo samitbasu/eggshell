@@ -256,7 +256,7 @@ static ADDON_1: Table = rule_table! {
     from(SERA, 1389, "**:data-[slot=kbd]:px-1.5")
         .descendants(Match::any().with_slot("kbd"), |t| t.px(1.5))
     from(SERA, 1389, "[&>svg:not([class*='size-'])]:size-3.5")
-        .children(Match::glyph(), |t| t.size(3.5))
+        .children(Match::icon(), |t| t.size(3.5))
     from(INPUT_GROUP, 26, "flex")
         .flex()
     from(INPUT_GROUP, 26, "items-center")
@@ -315,7 +315,7 @@ static BUTTON_2: Table = rule_table! {
     from(SERA, 1413, "px-1.5")
         .px(1.5)
     from(SERA, 1413, "[&>svg:not([class*='size-'])]:size-3.5")
-        .children(Match::glyph(), |t| t.size(3.5))
+        .children(Match::icon(), |t| t.size(3.5))
     from(SERA, 1413, "text-xs")
         .text_step(k.text.xs)
 };
@@ -326,7 +326,7 @@ static BUTTON_3: Table = rule_table! {
     from(SERA, 1417, "p-0")
         .p(0.0)
     from(SERA, 1417, "has-[>svg]:p-0")
-        .has_child(Match::glyph(), |b| b.p(0.0))
+        .has_child(Match::icon(), |b| b.p(0.0))
     from(SERA, 1417, "text-xs")
         .text_step(k.text.xs)
 };
@@ -337,7 +337,7 @@ static BUTTON_4: Table = rule_table! {
     from(SERA, 1421, "p-0")
         .p(0.0)
     from(SERA, 1421, "has-[>svg]:p-0")
-        .has_child(Match::glyph(), |b| b.p(0.0))
+        .has_child(Match::icon(), |b| b.p(0.0))
 };
 
 static ROOT_1_LIGHT: Table = rule_table! {
@@ -442,13 +442,13 @@ static TEXT_1: Table = rule_table! {
     from(SERA, 1425, "text-sm")
         .text_step(k.text.sm)
     from(SERA, 1425, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
     from(INPUT_GROUP, 106, "flex")
         .flex()
     from(INPUT_GROUP, 106, "items-center")
         .items_center()
     from(INPUT_GROUP, 106, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
 };
 
 /// TODO(prose): shadcn's `input-group` in `style-sera.css`, light.

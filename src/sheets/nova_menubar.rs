@@ -97,7 +97,7 @@ static ITEM_1: Table = rule_table! {
     from(NOVA, 815, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 815, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(MENUBAR, 103, "relative")
         .relative()
     from(MENUBAR, 103, "flex")
@@ -108,9 +108,9 @@ static ITEM_1: Table = rule_table! {
     from(MENUBAR, 103, "select-none")
         .select_none()
     from(MENUBAR, 103, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(MENUBAR, 103, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ITEM_2_LIGHT: Table = rule_table! {
@@ -121,7 +121,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(NOVA, 815, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text(k.destructive))
     from(NOVA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::glyph(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text(k.destructive).important())
 };
 
 static ITEM_2_DARK: Table = rule_table! {
@@ -132,7 +132,7 @@ static ITEM_2_DARK: Table = rule_table! {
     from(NOVA, 815, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text(k.destructive))
     from(NOVA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
-        .children(Match::glyph(), |t| t.text(k.destructive).important())
+        .children(Match::icon(), |t| t.text(k.destructive).important())
     from(NOVA, 815, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -176,9 +176,9 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(MENUBAR, 125, "select-none")
         .select_none()
     from(MENUBAR, 125, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(MENUBAR, 125, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static CHECKBOX_ITEM_2: Table = rule_table! {
@@ -197,7 +197,7 @@ static CHECKBOX_ITEM_INDICATOR_1: Table = rule_table! {
     from(NOVA, 823, "size-4")
         .size(4.0)
     from(NOVA, 823, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(MENUBAR, 131, "pointer-events-none")
         .pointer_events_none()
     from(MENUBAR, 131, "absolute")
@@ -228,7 +228,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(NOVA, 827, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 827, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(MENUBAR, 160, "relative")
         .relative()
     from(MENUBAR, 160, "flex")
@@ -239,9 +239,9 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(MENUBAR, 160, "select-none")
         .select_none()
     from(MENUBAR, 160, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(MENUBAR, 160, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static RADIO_ITEM_2: Table = rule_table! {
@@ -310,7 +310,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(NOVA, 847, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 847, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(MENUBAR, 243, "flex")
         .flex()
     from(MENUBAR, 243, "items-center")

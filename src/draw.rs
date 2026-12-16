@@ -19,7 +19,7 @@ use taffy::Overflow;
 use crate::commands::{Declared, Visit};
 use crate::continuity::{self, Motion, NodeFrame, OverlayFrame, OverlayStage, RecordedPass};
 use crate::contract::{Look, Selection};
-use crate::debug::{self, Debug, Phase, Timer};
+use crate::debug::{self, DebugOverlay, Phase, Timer};
 use crate::dnd::{self, Decls, Stakes};
 use crate::focus;
 use crate::kept::Handle;
@@ -2551,7 +2551,7 @@ impl<A> Placed<A> {
             size_in_flight,
             text_menu,
         } = self;
-        let overflow = (Debug::of(ui.ctx()) == Debug::Outlines)
+        let overflow = (DebugOverlay::of(ui.ctx()) == DebugOverlay::Outlines)
             .then(|| debug::overflow(ui.ctx(), &nodes, &prims));
         let mut painting = Painting {
             ordinals: text_ordinals(&nodes, &prims),

@@ -273,7 +273,7 @@ fn every_state_replays_with_the_paint_it_accumulates() {
 
 #[test]
 fn nested_rules_replay_inside_their_parent() {
-    let glyph = Match::glyph();
+    let glyph = Match::icon();
     let field = Match::slot("field");
     same_tw(
         "descendants, children, has and has_child",
@@ -468,11 +468,11 @@ fn floats_compare_by_their_bits() {
 
 #[test]
 fn where_a_rule_was_written_is_not_part_of_it() {
-    let one = Rule::record(|t| t.p(2.0).descendants(Match::glyph(), |t| t.size(4.0)));
+    let one = Rule::record(|t| t.p(2.0).descendants(Match::icon(), |t| t.size(4.0)));
     let other = Rule::record(|t| {
         t.from("registry/styles/style-vega.css", 3, "p-2")
             .p(2.0)
-            .descendants(Match::glyph(), |t| t.size(4.0))
+            .descendants(Match::icon(), |t| t.size(4.0))
     });
     #[cfg(debug_assertions)]
     assert_ne!(one.body.sources, other.body.sources, "precondition");
@@ -523,7 +523,7 @@ fn input_root() -> Rule {
 
 static NESTED: Table = crate::rule::rule_table! {
     from("style.css", 154, "[&_svg]:size-4 has-[>svg]:px-2")
-        .descendants(Match::glyph(), |t| t.size(4.0).shrink_0())
+        .descendants(Match::icon(), |t| t.size(4.0).shrink_0())
         .has_child(Match::any().with_slot("icon"), |b| b.px(2.0).hover(|s| s.bg(Color32::TRANSPARENT)))
 };
 
@@ -531,7 +531,7 @@ static NESTED: Table = crate::rule::rule_table! {
 fn nested() -> Rule {
     Rule::record(|t| {
         t.from("style.css", 154, "[&_svg]:size-4 has-[>svg]:px-2")
-            .descendants(Match::glyph(), |t| t.size(4.0).shrink_0())
+            .descendants(Match::icon(), |t| t.size(4.0).shrink_0())
             .has_child(Match::any().with_slot("icon"), |b| {
                 b.px(2.0).hover(|s| s.bg(Color32::TRANSPARENT))
             })

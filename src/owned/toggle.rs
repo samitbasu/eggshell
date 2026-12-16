@@ -42,7 +42,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         t.h(k::control_units.offset(-3.0))
             .min_w(k::control_units.offset(-3.0))
             .rounded_px(k::radius_control_small)
-            .descendants(Match::glyph(), |g| g.size(3.0))
+            .descendants(Match::icon(), |g| g.size(3.0))
     };
     let square = |t: RuleTw| t.min_w(k::control_units).px(0.0);
     sheet.rule_when(Part::Root, when().size(size::XS), |t| {
@@ -55,7 +55,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             t.h(k::control_units)
                 .rounded_px(k::radius_control)
                 .gap(k::control_gap)
-                .descendants(Match::glyph(), |g| g.size(k::icon_size)),
+                .descendants(Match::icon(), |g| g.size(k::icon_size)),
         )
     });
     sheet.rule_when(Part::Root, when().size(size::ICON_SM), |t| {
@@ -63,7 +63,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             t.h(k::control_units.offset(-1.0))
                 .rounded_px(k::radius_control_small)
                 .gap(k::control_gap.min(1.5))
-                .descendants(Match::glyph(), |g| g.size(k::icon_size)),
+                .descendants(Match::icon(), |g| g.size(k::icon_size)),
         )
     });
     sheet.rule_when(Part::Root, when().size(size::ICON_XS), |t| {

@@ -153,7 +153,7 @@ pub(crate) fn write_exceptions(
             t.size_px(side).rounded_px(k::checkbox_radius)
         });
         sheet.rule_when(checkbox::Part::Indicator, when, |t| {
-            t.children(Match::glyph(), |g| g.size_px(glyph))
+            t.children(Match::icon(), |g| g.size_px(glyph))
         });
     }
     let default = radio.sizes.default_key();

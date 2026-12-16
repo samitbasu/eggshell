@@ -155,7 +155,7 @@ static LINK_1: Table = rule_table! {
         .transition(Duration::from_millis(150))
     // registry/styles/style-sera.css:859  outline-none: nothing to do
     from(SERA, 859, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
 };
 
 static LINK_2: Table = rule_table! {

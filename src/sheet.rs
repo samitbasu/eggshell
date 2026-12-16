@@ -827,7 +827,7 @@ mod tests {
             t.px(2.0)
                 .from("registry/styles/style-vega.css", 12, "gap-1")
                 .gap(1.0)
-                .descendants(Match::glyph(), |t| t.size(4.0))
+                .descendants(Match::icon(), |t| t.size(4.0))
                 .has(Match::slot("field"), |b| b.pl(1.5))
                 .hover(|p| p.underline())
         });

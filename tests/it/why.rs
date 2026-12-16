@@ -4,7 +4,9 @@
 use eggshell_ui::rule::k;
 use eggshell_ui::sheet::{Layer, Part};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, Debug, Match, Property, Source, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{
+    Builder, DebugOverlay, Match, Property, Source, TextSpec, TextStyle, Weight, tw,
+};
 use egui::{Color32, FontFamily, Key, vec2};
 
 use crate::support;
@@ -96,7 +98,7 @@ fn a_pinned_node_keeps_each_class_it_beat_from_the_next_frame() {
             .is_empty(),
         "not traced"
     );
-    Debug::pin(d.ctx(), Some(path.to_owned()));
+    DebugOverlay::pin(d.ctx(), Some(path.to_owned()));
     assert!(
         d.frame()
             .why(path, Property::width)
@@ -119,7 +121,7 @@ fn a_pinned_node_keeps_each_class_it_beat_from_the_next_frame() {
 fn the_computed_style_lists_the_winner_and_what_it_beat() {
     let mut d = driver();
     let path = "/\"container\"/\"chip\"";
-    Debug::pin(d.ctx(), Some(path.to_owned()));
+    DebugOverlay::pin(d.ctx(), Some(path.to_owned()));
     d.frames(2);
     let table = d.frame().computed_style(path).expect("the node");
     assert!(table.starts_with(path), "{table}");
@@ -145,7 +147,7 @@ fn the_computed_style_lists_the_winner_and_what_it_beat() {
 fn a_pinned_node_names_the_tokens_a_data_rule_wrote_its_value_with() {
     let mut d = driver();
     let path = "/\"container\"/\"chip\"";
-    Debug::pin(d.ctx(), Some(path.to_owned()));
+    DebugOverlay::pin(d.ctx(), Some(path.to_owned()));
     d.frames(2);
     let background = d.frame().why(path, Property::Background).expect("set");
     assert_eq!(background.winner.origin.layer, Layer::Base);
@@ -166,14 +168,14 @@ fn a_pinned_node_names_the_tokens_a_data_rule_wrote_its_value_with() {
 #[test]
 fn a_click_with_the_overlay_on_pins_the_node_and_escape_unpins_it() {
     let mut d = driver();
-    Debug::set(d.ctx(), Debug::Outlines);
+    DebugOverlay::set(d.ctx(), DebugOverlay::Outlines);
     d.frames(1);
-    assert_eq!(Debug::pinned(d.ctx()), None);
+    assert_eq!(DebugOverlay::pinned(d.ctx()), None);
     d.click(Target::suffix("\"chip\""));
     assert_eq!(
-        Debug::pinned(d.ctx()).as_deref(),
+        DebugOverlay::pinned(d.ctx()).as_deref(),
         Some("/\"container\"/\"chip\"")
     );
     d.press(Key::Escape);
-    assert_eq!(Debug::pinned(d.ctx()), None);
+    assert_eq!(DebugOverlay::pinned(d.ctx()), None);
 }

@@ -368,7 +368,7 @@ fn an_icon_cell_has_the_looks_icon_gap_label_and_the_cells_text_colour() {
                     .rule(tabs::Part::List, |t| t.gap_x_px(3.0))
                     .rule(tabs::Part::Trigger, |t| {
                         t.gap_px(7.0)
-                            .descendants(eggshell_ui::Match::glyph(), |g| g.size_px(18.0))
+                            .descendants(eggshell_ui::Match::icon(), |g| g.size_px(18.0))
                     });
             },
             icon_cells,

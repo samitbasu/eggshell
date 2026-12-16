@@ -38,7 +38,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 50, "has-data-[slot=alert-action]:pr-18")
         .has(Match::any().with_slot("alert-action"), |b| b.pr(18.0))
     from(MIRA, 50, "has-[>svg]:gap-x-1.5")
-        .has_child(Match::glyph(), |b| b.gap_x(1.5))
+        .has_child(Match::icon(), |b| b.gap_x(1.5))
     from(ALERT, 5, "relative")
         .relative()
     from(ALERT, 5, "w-full")

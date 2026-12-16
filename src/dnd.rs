@@ -8,7 +8,7 @@
 //! handle, and is still what moves.
 //!
 //! ```
-//! use eggshell_ui::{Builder, Drop, DragImage, tw};
+//! use eggshell_ui::{Builder, Dropped, DragImage, tw};
 //!
 //! #[derive(Clone, Copy, Debug, Hash)]
 //! struct Card(u32);
@@ -21,7 +21,7 @@
 //!         .drag_source(Card(1))
 //!         .drag_image(DragImage::Live);
 //!     b.div_with_key("canvas", tw().w_px(200.0).h_px(200.0), |_| {})
-//!         .drop_target::<Card>(|app, drop: Drop<Card>| {
+//!         .drop_target::<Card>(|app, drop: Dropped<Card>| {
 //!             app.placed.push((drop.payload.0, drop.position.unwrap_or_default()));
 //!         });
 //! }
@@ -100,7 +100,7 @@ pub enum DragImage {
 
 /// What a target receives when a payload is dropped on it.
 #[derive(Debug)]
-pub struct Drop<T> {
+pub struct Dropped<T> {
     /// What was dragged.
     pub payload: Arc<T>,
     /// Where the pointer was, from the top-left of the target. `None` for a
@@ -197,7 +197,7 @@ pub struct Dragging<T> {
 
 impl<T> Dragging<T> {
     /// Where the payload would land among the items of the target it is
-    /// over. See [`Drop::index_hint`].
+    /// over. See [`Dropped::index_hint`].
     pub fn index_hint(&self) -> Option<usize> {
         self.over?.index_hint
     }
@@ -217,7 +217,7 @@ pub struct Over {
     pub target: Id,
     /// The pointer, from the top-left of the target.
     pub position: Vec2,
-    /// See [`Drop::index_hint`].
+    /// See [`Dropped::index_hint`].
     pub index_hint: Option<usize>,
 }
 
@@ -402,7 +402,7 @@ impl<A> Default for Decls<A> {
 impl<A: 'static> DropDecl<A> {
     pub(crate) fn new<T: Any + Send + Sync>(
         accept: impl Fn(&T) -> bool + 'static,
-        handler: impl FnOnce(&mut A, Drop<T>) + 'static,
+        handler: impl FnOnce(&mut A, Dropped<T>) + 'static,
     ) -> Self {
         DropDecl {
             accepts: Box::new(move |payload| payload.downcast_ref::<T>().is_some_and(&accept)),
@@ -410,7 +410,7 @@ impl<A: 'static> DropDecl<A> {
                 if let Ok(payload) = payload.downcast::<T>() {
                     handler(
                         app,
-                        Drop {
+                        Dropped {
                             payload,
                             position: landing.position,
                             index_hint: landing.index_hint,

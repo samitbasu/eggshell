@@ -38,12 +38,12 @@ fn size_of(d: &Driver<()>, name: &str) -> (f32, f32) {
 fn descendants_and_children(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key(
         "outer",
-        tw().descendants(Match::glyph(), |t| t.size_px(20.0)),
+        tw().descendants(Match::icon(), |t| t.size_px(20.0)),
         |b| {
             b.icon_with_key("child", tw(), chevron());
             b.div_with_key(
                 "inner",
-                tw().children(Match::glyph(), |t| t.size_px(12.0)),
+                tw().children(Match::icon(), |t| t.size_px(12.0)),
                 |b| {
                     b.icon_with_key("grandchild", tw(), chevron());
                 },
@@ -52,7 +52,7 @@ fn descendants_and_children(b: &mut Builder<'_, '_, ()>, _: &()) {
     );
     b.div_with_key(
         "apart",
-        tw().children(Match::glyph(), |t| t.size_px(12.0)),
+        tw().children(Match::icon(), |t| t.size_px(12.0)),
         |b| {
             b.div_with_key("between", tw(), |b| {
                 b.icon_with_key("deep", tw().size_px(7.0), chevron());
@@ -89,14 +89,14 @@ fn children_do_not_reach_a_grandchild() {
 fn own_wins(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key(
         "box",
-        tw().children(Match::glyph(), |t| t.size_px(20.0).shrink_0()),
+        tw().children(Match::icon(), |t| t.size_px(20.0).shrink_0()),
         |b| {
             b.icon_with_key("narrow", tw().w_px(5.0), chevron());
         },
     );
     b.div_with_key(
         "bang",
-        tw().children(Match::glyph(), |t| t.w_px(20.0).important()),
+        tw().children(Match::icon(), |t| t.w_px(20.0).important()),
         |b| {
             b.icon_with_key("loud", tw().w_px(5.0).h_px(9.0), chevron());
         },
@@ -153,7 +153,7 @@ fn a_rule_matches_a_nodes_slot_attributes_aria_state_and_their_negation() {
 fn overlay(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key(
         "host",
-        tw().descendants(Match::glyph(), |t| t.size_px(20.0)),
+        tw().descendants(Match::icon(), |t| t.size_px(20.0)),
         |b| {
             b.overlay("popup")
                 .modal(eggshell_ui::overlay::Modal::Center)

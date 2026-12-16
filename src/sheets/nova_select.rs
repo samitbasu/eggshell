@@ -56,7 +56,7 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(NOVA, 1004, "*:data-[slot=select-value]:gap-1.5")
         .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
     from(NOVA, 1004, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(SELECT, 47, "flex")
         .flex()
     from(SELECT, 47, "w-fit")
@@ -75,9 +75,9 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(SELECT, 47, "*:data-[slot=select-value]:items-center")
         .children(Match::any().with_slot("select-value"), |t| t.items_center())
     from(SELECT, 47, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(SELECT, 47, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static TRIGGER_1_DARK: Table = rule_table! {
@@ -114,7 +114,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(NOVA, 1004, "*:data-[slot=select-value]:gap-1.5")
         .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
     from(NOVA, 1004, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(SELECT, 47, "flex")
         .flex()
     from(SELECT, 47, "w-fit")
@@ -133,9 +133,9 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(SELECT, 47, "*:data-[slot=select-value]:items-center")
         .children(Match::any().with_slot("select-value"), |t| t.items_center())
     from(SELECT, 47, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(SELECT, 47, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
     from(NOVA, 1004, "dark:bg-input/30")
         .bg(k.input.gamma_multiply(0.3))
     from(NOVA, 1004, "dark:hover:bg-input/50")
@@ -228,7 +228,7 @@ static ITEM_1: Table = rule_table! {
     from(NOVA, 1032, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 1032, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(SELECT, 127, "relative")
         .relative()
     from(SELECT, 127, "flex")
@@ -241,9 +241,9 @@ static ITEM_1: Table = rule_table! {
     from(SELECT, 127, "select-none")
         .select_none()
     from(SELECT, 127, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(SELECT, 127, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ITEM_2: Table = rule_table! {
@@ -289,7 +289,7 @@ static SCROLL_UP_BUTTON_1: Table = rule_table! {
     from(NOVA, 1056, "py-1")
         .py(1.0)
     from(NOVA, 1056, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
 };
 
 static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
@@ -306,7 +306,7 @@ static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
     from(NOVA, 1060, "py-1")
         .py(1.0)
     from(NOVA, 1060, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
 };
 
 /// TODO(prose): shadcn's `select` in `style-nova.css`, light.
