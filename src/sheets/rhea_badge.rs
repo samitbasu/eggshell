@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 556, "py-0.5")
         .py(0.5)
     from(RHEA, 556, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(RHEA, 556, "font-medium")
         .font_medium()
     from(RHEA, 556, "transition-all")

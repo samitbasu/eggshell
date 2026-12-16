@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(SERA, 855, "py-2.5")
         .py(2.5)
     from(SERA, 855, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 855, "font-medium")
         .font_medium()
     from(SERA, 855, "transition-all")
@@ -150,7 +150,7 @@ static LINK_1: Table = rule_table! {
     from(SERA, 859, "p-3")
         .p(3.0)
     from(SERA, 859, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 859, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-sera.css:859  outline-none: nothing to do

@@ -501,10 +501,11 @@ mod tests {
             Typeset::default().text(1.0, 1.0, &FontFamily::Proportional, Weight::Normal),
             Color32::PLACEHOLDER,
         );
+        let tokens = Tokens::light(crate::theme::ShadcnStyle::Vega);
         sheet
-            .resolve(part, keys, &Tokens::light(crate::theme::ShadcnStyle::Vega))
+            .resolve(part, keys, &tokens)
             .text_classes()
-            .over(&page)
+            .over(&page, &tokens.text)
     }
 
     fn heading(typeset: &Typeset, level: Level) -> TextStyle {

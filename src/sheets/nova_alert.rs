@@ -32,7 +32,7 @@ static ROOT_1: Table = rule_table! {
     from(NOVA, 21, "text-left")
         .text_left()
     from(NOVA, 21, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 21, "has-data-[slot=alert-action]:relative")
         .has(Match::any().with_slot("alert-action"), |b| b.relative())
     from(NOVA, 21, "has-data-[slot=alert-action]:pr-18")
@@ -70,7 +70,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 37, "text-muted-foreground")
         .text(k.muted_foreground)
     from(NOVA, 37, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static ACTION_1: Table = rule_table! {

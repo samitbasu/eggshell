@@ -49,7 +49,7 @@ static ITEM_1: Table = rule_table! {
     from(MIRA, 546, "py-1")
         .py(1.0)
     from(MIRA, 546, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 546, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(DROPDOWN_MENU, 79, "relative")
@@ -121,7 +121,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(MIRA, 550, "pl-2")
         .pl(2.0)
     from(MIRA, 550, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MIRA, 550, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(DROPDOWN_MENU, 101, "relative")
@@ -196,7 +196,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(MIRA, 554, "pl-2")
         .pl(2.0)
     from(MIRA, 554, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MIRA, 554, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(DROPDOWN_MENU, 150, "relative")
@@ -234,7 +234,7 @@ static LABEL_1: Table = rule_table! {
     from(MIRA, 562, "py-1.5")
         .py(1.5)
     from(MIRA, 562, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LABEL_2: Table = rule_table! {
@@ -259,7 +259,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(MIRA, 570, "ml-auto")
         .ml_auto()
     from(MIRA, 570, "text-[0.625rem]")
-        .font_size(10.0)
+        .text_px(10.0)
     from(MIRA, 570, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -280,7 +280,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(MIRA, 574, "py-1")
         .py(1.0)
     from(MIRA, 574, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MIRA, 574, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(DROPDOWN_MENU, 236, "flex")

@@ -32,7 +32,7 @@ static ROOT_1: Table = rule_table! {
     from(LUMA, 510, "text-left")
         .text_left()
     from(LUMA, 510, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 510, "has-data-[slot=alert-action]:relative")
         .has(Match::any().with_slot("alert-action"), |b| b.relative())
     from(LUMA, 510, "has-data-[slot=alert-action]:pr-18")
@@ -70,7 +70,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LUMA, 526, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LUMA, 526, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static ACTION_1: Table = rule_table! {

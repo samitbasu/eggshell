@@ -391,7 +391,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         classes: &Tw,
         body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R,
     ) -> R {
-        let inherited = classes.text.over(self.inherited);
+        let inherited = classes.text.over(self.inherited, &self.look.tokens.text);
         body(&mut Builder::new(
             self.st,
             self.frame,
@@ -1755,7 +1755,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             path: parts.path,
             kind: parts.kind,
             paint: tw.paint_at(self.look.tokens.radius),
-            text: tw.text.over(self.inherited),
+            text: tw.text.over(self.inherited, &self.look.tokens.text),
             look: self.look.clone(),
             text_valign: VAlign::of(&tw.layout),
             prim: parts.prim,

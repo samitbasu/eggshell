@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 1086, "gap-4")
         .gap(4.0)
     from(VEGA, 1086, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 1086, "shadow-lg")
         .shadow(k.shadow_lg)
     from(VEGA, 1086, "ease-in-out")
@@ -131,7 +131,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(VEGA, 1106, "text-muted-foreground")
         .text(k.muted_foreground)
     from(VEGA, 1106, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-vega.css`, light.

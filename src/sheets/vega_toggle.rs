@@ -29,7 +29,7 @@ static ROOT_1: Table = rule_table! {
     from(VEGA, 1343, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 1343, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 1343, "font-medium")
         .font_medium()
     from(VEGA, 1343, "[&_svg:not([class*='size-'])]:size-4")

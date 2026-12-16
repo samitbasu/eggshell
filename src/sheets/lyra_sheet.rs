@@ -27,7 +27,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 1061, "flex-col")
         .flex_col()
     from(LYRA, 1061, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(LYRA, 1061, "shadow-lg")
         .shadow(k.shadow_lg)
     from(LYRA, 1061, "ease-in-out")
@@ -123,7 +123,7 @@ static TITLE_1: Table = rule_table! {
     from(LYRA, 1077, "text-foreground")
         .text(k.foreground)
     from(LYRA, 1077, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LYRA, 1077, "font-medium")
         .font_medium()
 };
@@ -132,7 +132,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 1081, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LYRA, 1081, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-lyra.css`, light.

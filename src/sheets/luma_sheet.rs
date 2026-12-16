@@ -26,7 +26,7 @@ static CONTENT_1: Table = rule_table! {
     from(LUMA, 1239, "flex-col")
         .flex_col()
     from(LUMA, 1239, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 1239, "shadow-xl")
         .shadow(k.shadow_xl)
     from(LUMA, 1239, "ease-in-out")
@@ -124,7 +124,7 @@ static TITLE_1: Table = rule_table! {
     from(LUMA, 1255, "text-foreground")
         .text(k.foreground)
     from(LUMA, 1255, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(LUMA, 1255, "font-medium")
         .font_medium()
 };
@@ -133,7 +133,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LUMA, 1259, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LUMA, 1259, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-luma.css`, light.

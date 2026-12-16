@@ -27,7 +27,7 @@ static ROOT_1: Table = rule_table! {
     from(FILE_TREE, 85, "font-mono")
         .font(FontFamily::Monospace)
     from(FILE_TREE, 85, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static CONTENT_1: Table = rule_table! {

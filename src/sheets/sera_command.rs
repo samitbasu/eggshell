@@ -155,7 +155,7 @@ static INPUT_1: Table = rule_table! {
     from(SERA, 369, "w-full")
         .w_full()
     from(SERA, 369, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 369, "px-2")
         .px(2.0)
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
@@ -199,7 +199,7 @@ static LIST_2: Table = rule_table! {
     from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
     from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
@@ -214,7 +214,7 @@ static EMPTY_1: Table = rule_table! {
     from(SERA, 377, "text-center")
         .text_center()
     from(SERA, 377, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static GROUP_1: Table = rule_table! {
@@ -231,7 +231,7 @@ static GROUP_1: Table = rule_table! {
     from(SERA, 381, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(SERA, 381, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(SERA, 381, "**:[[cmdk-group-heading]]:font-semibold")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_semibold())
     from(SERA, 381, "**:[[cmdk-group-heading]]:uppercase")
@@ -271,7 +271,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 389, "py-2")
         .py(2.0)
     from(SERA, 389, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/styles/style-sera.css:389  outline-hidden: nothing to do
     from(SERA, 389, "select-none")
         .select_none()
@@ -308,7 +308,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(SERA, 397, "ml-auto")
         .ml_auto()
     from(SERA, 397, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 397, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };

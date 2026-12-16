@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 928, "p-4")
         .p(4.0)
     from(MAIA, 928, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 928, "shadow-2xl")
         .shadow(k.shadow_2xl)
     from(POPOVER, 32, "z-50")

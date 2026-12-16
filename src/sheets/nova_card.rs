@@ -28,7 +28,7 @@ static ROOT_1: Table = rule_table! {
     from(NOVA, 245, "py-4")
         .py(4.0)
     from(NOVA, 245, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 245, "has-data-[slot=card-footer]:pb-0")
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
     from(CARD, 13, "flex")

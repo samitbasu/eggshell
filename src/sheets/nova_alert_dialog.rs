@@ -81,7 +81,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(NOVA, 62, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 62, "font-medium")
         .font_medium()
 };
@@ -90,7 +90,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 66, "text-muted-foreground")
         .text(k.muted_foreground)
     from(NOVA, 66, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, light.

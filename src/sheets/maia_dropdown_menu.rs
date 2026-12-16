@@ -68,7 +68,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 547, "py-2")
         .py(2.0)
     from(MAIA, 547, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 547, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 79, "relative")
@@ -138,7 +138,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(MAIA, 551, "pl-3")
         .pl(3.0)
     from(MAIA, 551, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 551, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 101, "relative")
@@ -211,7 +211,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(MAIA, 555, "pl-3")
         .pl(3.0)
     from(MAIA, 555, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 555, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 150, "relative")
@@ -249,7 +249,7 @@ static LABEL_1: Table = rule_table! {
     from(MAIA, 563, "py-2.5")
         .py(2.5)
     from(MAIA, 563, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LABEL_2: Table = rule_table! {
@@ -274,7 +274,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(MAIA, 571, "ml-auto")
         .ml_auto()
     from(MAIA, 571, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MAIA, 571, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -293,7 +293,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(MAIA, 575, "py-2")
         .py(2.0)
     from(MAIA, 575, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 575, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 236, "flex")

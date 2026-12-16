@@ -26,7 +26,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 468, "p-6")
         .p(6.0)
     from(MAIA, 468, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 468, "sm:max-w-md")
         .max_w_px(448.0)
     from(DIALOG, 61, "z-50")
@@ -71,7 +71,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(MAIA, 484, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(MAIA, 484, "leading-none")
         .leading_none()
     from(MAIA, 484, "font-medium")
@@ -82,7 +82,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(MAIA, 488, "text-muted-foreground")
         .text(k.muted_foreground)
     from(MAIA, 488, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-maia.css`, light.

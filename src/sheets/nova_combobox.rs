@@ -198,7 +198,7 @@ static ITEM_1: Table = rule_table! {
     from(NOVA, 309, "pl-1.5")
         .pl(1.5)
     from(NOVA, 309, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 309, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(COMBOBOX, 162, "relative")
@@ -255,7 +255,7 @@ static LABEL_1: Table = rule_table! {
     from(NOVA, 305, "py-1.5")
         .py(1.5)
     from(NOVA, 305, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static EMPTY_1: Table = rule_table! {
@@ -272,7 +272,7 @@ static EMPTY_1: Table = rule_table! {
     from(NOVA, 321, "text-center")
         .text_center()
     from(NOVA, 321, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 321, "group-data-empty/combobox-content:flex")
         .flex()
 };

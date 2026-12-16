@@ -157,7 +157,7 @@ static INPUT_1: Table = rule_table! {
     from(LUMA, 630, "w-full")
         .w_full()
     from(LUMA, 630, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
 };
 
@@ -199,7 +199,7 @@ static LIST_2: Table = rule_table! {
     from(LUMA, 642, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(LUMA, 642, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(LUMA, 642, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -210,7 +210,7 @@ static EMPTY_1: Table = rule_table! {
     from(LUMA, 638, "text-center")
         .text_center()
     from(LUMA, 638, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static GROUP_1: Table = rule_table! {
@@ -227,7 +227,7 @@ static GROUP_1: Table = rule_table! {
     from(LUMA, 642, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(LUMA, 642, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(LUMA, 642, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -261,7 +261,7 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 650, "py-2")
         .py(2.0)
     from(LUMA, 650, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 650, "font-medium")
         .font_medium()
     // registry/styles/style-luma.css:650  outline-hidden: nothing to do
@@ -300,7 +300,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(LUMA, 658, "ml-auto")
         .ml_auto()
     from(LUMA, 658, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LUMA, 658, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };

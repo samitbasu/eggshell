@@ -50,7 +50,7 @@ static TRIGGER_1: Table = rule_table! {
     from(MIRA, 12, "text-left")
         .text_left()
     from(MIRA, 12, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 12, "font-medium")
         .font_medium()
     from(MIRA, 12, "hover:underline")
@@ -96,7 +96,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 16, "px-2")
         .px(2.0)
     from(MIRA, 16, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };

@@ -67,7 +67,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(SERA, 62, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(SERA, 62, "font-semibold")
         .font_semibold()
     from(SERA, 62, "uppercase")
@@ -80,7 +80,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 66, "text-muted-foreground")
         .text(k.muted_foreground)
     from(SERA, 66, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 66, "leading-relaxed")
         .leading_relaxed()
     from(SERA, 66, "mt-0.5")

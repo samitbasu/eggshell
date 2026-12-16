@@ -31,7 +31,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 1330, "rounded-none")
         .rounded_px(0.0)
     from(SERA, 1330, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1330, "font-semibold")
         .font_semibold()
     from(SERA, 1330, "uppercase")

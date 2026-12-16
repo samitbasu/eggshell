@@ -45,7 +45,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 521, "py-2")
         .py(2.0)
     from(LYRA, 521, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 521, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 79, "relative")
@@ -115,7 +115,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(LYRA, 525, "pl-2")
         .pl(2.0)
     from(LYRA, 525, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 525, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 101, "relative")
@@ -188,7 +188,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(LYRA, 529, "pl-2")
         .pl(2.0)
     from(LYRA, 529, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 529, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 150, "relative")
@@ -226,7 +226,7 @@ static LABEL_1: Table = rule_table! {
     from(LYRA, 537, "py-2")
         .py(2.0)
     from(LYRA, 537, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LABEL_2: Table = rule_table! {
@@ -249,7 +249,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(LYRA, 545, "ml-auto")
         .ml_auto()
     from(LYRA, 545, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 545, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -268,7 +268,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(LYRA, 549, "py-2")
         .py(2.0)
     from(LYRA, 549, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 549, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 236, "flex")

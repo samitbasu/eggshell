@@ -25,7 +25,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 644, "p-2.5")
         .p(2.5)
     from(LYRA, 644, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(LYRA, 644, "shadow-md")
         .shadow(k.shadow_md)
     from(HOVER_CARD, 34, "z-50")

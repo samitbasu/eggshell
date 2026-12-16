@@ -41,7 +41,7 @@ static TRIGGER_1: Table = rule_table! {
     from(NOVA, 8, "text-left")
         .text_left()
     from(NOVA, 8, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 8, "font-medium")
         .font_medium()
     from(NOVA, 8, "hover:underline")
@@ -85,7 +85,7 @@ static TRIGGER_ICON_1: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(NOVA, 12, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };

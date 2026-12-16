@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(VEGA, 864, "py-2")
         .py(2.0)
     from(VEGA, 864, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 864, "font-medium")
         .font_medium()
     from(VEGA, 864, "transition-all")
@@ -148,7 +148,7 @@ static LINK_1: Table = rule_table! {
     from(VEGA, 868, "p-2")
         .p(2.0)
     from(VEGA, 868, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 868, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-vega.css:868  outline-none: nothing to do

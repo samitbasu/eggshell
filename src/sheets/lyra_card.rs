@@ -28,7 +28,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 233, "py-4")
         .py(4.0)
     from(LYRA, 233, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(LYRA, 233, "has-data-[slot=card-footer]:pb-0")
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
     from(CARD, 13, "flex")

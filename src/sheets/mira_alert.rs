@@ -32,7 +32,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 50, "text-left")
         .text_left()
     from(MIRA, 50, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 50, "has-data-[slot=alert-action]:relative")
         .has(Match::any().with_slot("alert-action"), |b| b.relative())
     from(MIRA, 50, "has-data-[slot=alert-action]:pr-18")
@@ -70,7 +70,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 66, "text-muted-foreground")
         .text(k.muted_foreground)
     from(MIRA, 66, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 static ACTION_1: Table = rule_table! {

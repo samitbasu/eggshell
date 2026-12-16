@@ -27,7 +27,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 459, "p-6")
         .p(6.0)
     from(SERA, 459, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 459, "shadow-md")
         .shadow(k.shadow_md)
     from(SERA, 459, "sm:max-w-md")
@@ -76,7 +76,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(SERA, 475, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(SERA, 475, "font-semibold")
         .font_semibold()
     from(SERA, 475, "leading-none")
@@ -91,7 +91,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 479, "text-muted-foreground")
         .text(k.muted_foreground)
     from(SERA, 479, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 479, "leading-relaxed")
         .leading_relaxed()
     from(SERA, 479, "mt-0.5")

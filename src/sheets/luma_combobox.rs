@@ -226,7 +226,7 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 250, "pl-3")
         .pl(3.0)
     from(LUMA, 250, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 250, "font-medium")
         .font_medium()
     from(LUMA, 250, "[&_svg:not([class*='size-'])]:size-4")
@@ -285,7 +285,7 @@ static LABEL_1: Table = rule_table! {
     from(LUMA, 246, "py-2.5")
         .py(2.5)
     from(LUMA, 246, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static EMPTY_1: Table = rule_table! {
@@ -302,7 +302,7 @@ static EMPTY_1: Table = rule_table! {
     from(LUMA, 262, "text-center")
         .text_center()
     from(LUMA, 262, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 262, "group-data-empty/combobox-content:flex")
         .flex()
 };

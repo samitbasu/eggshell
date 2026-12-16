@@ -65,7 +65,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(MIRA, 41, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MIRA, 41, "font-medium")
         .font_medium()
 };
@@ -74,7 +74,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 45, "text-muted-foreground")
         .text(k.muted_foreground)
     from(MIRA, 45, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-mira.css`, light.

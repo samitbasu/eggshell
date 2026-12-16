@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 918, "p-4")
         .p(4.0)
     from(SERA, 918, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 918, "shadow-md")
         .shadow(k.shadow_md)
     from(POPOVER, 32, "z-50")

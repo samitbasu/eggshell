@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 96, "py-0.5")
         .py(0.5)
     from(MIRA, 96, "text-[0.625rem]")
-        .font_size(10.0)
+        .text_px(10.0)
     from(MIRA, 96, "font-medium")
         .font_medium()
     from(MIRA, 96, "transition-all")

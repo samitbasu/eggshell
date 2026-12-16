@@ -101,7 +101,7 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectLook) {
                 .gap_px(m.gap)
                 .rounded_px(f32::from(m.radius));
             match m.text {
-                Some(text) => t.text_size(text.size, text.line_height),
+                Some(text) => t.text_px(text.size).leading_px(text.line_height),
                 None => t,
             }
         });

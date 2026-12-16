@@ -68,7 +68,7 @@ static ITEM_1: Table = rule_table! {
     from(LUMA, 798, "py-2")
         .py(2.0)
     from(LUMA, 798, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 798, "font-medium")
         .font_medium()
     from(LUMA, 798, "[&_svg:not([class*='size-'])]:size-4")
@@ -140,7 +140,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(LUMA, 802, "pl-3")
         .pl(3.0)
     from(LUMA, 802, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 802, "font-medium")
         .font_medium()
     from(LUMA, 802, "[&_svg:not([class*='size-'])]:size-4")
@@ -215,7 +215,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(LUMA, 806, "pl-3")
         .pl(3.0)
     from(LUMA, 806, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 806, "font-medium")
         .font_medium()
     from(LUMA, 806, "[&_svg:not([class*='size-'])]:size-4")
@@ -255,7 +255,7 @@ static LABEL_1: Table = rule_table! {
     from(LUMA, 814, "py-2.5")
         .py(2.5)
     from(LUMA, 814, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LABEL_2: Table = rule_table! {
@@ -280,7 +280,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(LUMA, 822, "ml-auto")
         .ml_auto()
     from(LUMA, 822, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LUMA, 822, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -299,7 +299,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(LUMA, 826, "py-2")
         .py(2.0)
     from(LUMA, 826, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 826, "font-medium")
         .font_medium()
     from(LUMA, 826, "[&_svg:not([class*='size-'])]:size-4")

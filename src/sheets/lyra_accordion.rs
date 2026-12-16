@@ -41,7 +41,7 @@ static TRIGGER_1: Table = rule_table! {
     from(LYRA, 8, "text-left")
         .text_left()
     from(LYRA, 8, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 8, "font-medium")
         .font_medium()
     from(LYRA, 8, "hover:underline")
@@ -85,7 +85,7 @@ static TRIGGER_ICON_1: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(LYRA, 12, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };

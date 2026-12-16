@@ -45,7 +45,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
         if style == ShadcnStyle::Nova {
             let size = k::text.base.size().scale(0.8);
             let line_height = size.mul(k::text.sm.line_height()).div(k::text.sm.size());
-            t.text_size(size, line_height)
+            t.text_px(size).leading_px(line_height)
         } else {
             t
         }

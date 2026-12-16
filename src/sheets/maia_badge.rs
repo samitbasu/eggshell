@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
     from(MAIA, 96, "py-0.5")
         .py(0.5)
     from(MAIA, 96, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MAIA, 96, "font-medium")
         .font_medium()
     from(MAIA, 96, "transition-all")

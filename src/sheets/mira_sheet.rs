@@ -27,7 +27,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 1086, "flex-col")
         .flex_col()
     from(MIRA, 1086, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 1086, "shadow-lg")
         .shadow(k.shadow_lg)
     from(MIRA, 1086, "ease-in-out")
@@ -123,7 +123,7 @@ static TITLE_1: Table = rule_table! {
     from(MIRA, 1102, "text-foreground")
         .text(k.foreground)
     from(MIRA, 1102, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MIRA, 1102, "font-medium")
         .font_medium()
 };
@@ -132,7 +132,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 1106, "text-muted-foreground")
         .text(k.muted_foreground)
     from(MIRA, 1106, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-mira.css`, light.

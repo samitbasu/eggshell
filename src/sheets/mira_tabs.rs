@@ -66,7 +66,7 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(MIRA, 1327, "py-0.5")
         .py(0.5)
     from(MIRA, 1327, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MIRA, 1327, "font-medium")
         .font_medium()
     from(MIRA, 1327, "[&_svg:not([class*='size-'])]:size-3.5")
@@ -119,7 +119,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(MIRA, 1327, "py-0.5")
         .py(0.5)
     from(MIRA, 1327, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MIRA, 1327, "font-medium")
         .font_medium()
     from(MIRA, 1327, "[&_svg:not([class*='size-'])]:size-3.5")
@@ -189,7 +189,7 @@ static TRIGGER_3_DARK: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(MIRA, 1331, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(TABS, 83, "flex-1")
         .flex_1()
     // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do

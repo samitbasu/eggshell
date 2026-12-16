@@ -31,7 +31,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 1314, "rounded-none")
         .rounded_px(0.0)
     from(LYRA, 1314, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 1314, "font-medium")
         .font_medium()
     from(LYRA, 1314, "transition-all")

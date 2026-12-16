@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 1086, "gap-4")
         .gap(4.0)
     from(NOVA, 1086, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 1086, "shadow-lg")
         .shadow(k.shadow_lg)
     from(NOVA, 1086, "ease-in-out")
@@ -124,7 +124,7 @@ static TITLE_1: Table = rule_table! {
     from(NOVA, 1102, "text-foreground")
         .text(k.foreground)
     from(NOVA, 1102, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 1102, "font-medium")
         .font_medium()
 };
@@ -133,7 +133,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 1106, "text-muted-foreground")
         .text(k.muted_foreground)
     from(NOVA, 1106, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-nova.css`, light.

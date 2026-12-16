@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(MIRA, 864, "py-1.5")
         .py(1.5)
     from(MIRA, 864, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 864, "font-medium")
         .font_medium()
     from(MIRA, 864, "transition-all")
@@ -148,7 +148,7 @@ static LINK_1: Table = rule_table! {
     from(MIRA, 868, "p-2")
         .p(2.0)
     from(MIRA, 868, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 868, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-mira.css:868  outline-none: nothing to do

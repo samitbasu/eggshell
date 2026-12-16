@@ -162,7 +162,7 @@ static INPUT_1: Table = rule_table! {
     from(MAIA, 378, "w-full")
         .w_full()
     from(MAIA, 378, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
 };
 
@@ -204,7 +204,7 @@ static LIST_2: Table = rule_table! {
     from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -215,7 +215,7 @@ static EMPTY_1: Table = rule_table! {
     from(MAIA, 386, "text-center")
         .text_center()
     from(MAIA, 386, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static GROUP_1: Table = rule_table! {
@@ -232,7 +232,7 @@ static GROUP_1: Table = rule_table! {
     from(MAIA, 390, "**:[[cmdk-group-heading]]:py-2")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(2.0))
     from(MAIA, 390, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(MAIA, 390, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -266,7 +266,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 398, "py-2")
         .py(2.0)
     from(MAIA, 398, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/styles/style-maia.css:398  outline-hidden: nothing to do
     from(MAIA, 398, "select-none")
         .select_none()
@@ -303,7 +303,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(MAIA, 406, "ml-auto")
         .ml_auto()
     from(MAIA, 406, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MAIA, 406, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };

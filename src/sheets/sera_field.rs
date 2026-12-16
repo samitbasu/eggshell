@@ -64,12 +64,12 @@ static LEGEND_1: Table = rule_table! {
 
 static LEGEND_2: Table = rule_table! {
     from(SERA, 615, "data-[variant=label]:text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LEGEND_3: Table = rule_table! {
     from(SERA, 615, "data-[variant=legend]:text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static CONTENT_1: Table = rule_table! {
@@ -160,7 +160,7 @@ static TITLE_1: Table = rule_table! {
     from(SERA, 639, "uppercase")
         .uppercase()
     from(SERA, 639, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(FIELD, 114, "flex")
         .flex()
     from(FIELD, 114, "w-fit")
@@ -180,7 +180,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 643, "text-left")
         .text_left()
     from(SERA, 643, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 643, "normal-case")
         .normal_case()
     from(SERA, 643, "tracking-normal")

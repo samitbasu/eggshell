@@ -62,12 +62,12 @@ static LEGEND_1: Table = rule_table! {
 
 static LEGEND_2: Table = rule_table! {
     from(RHEA, 377, "data-[variant=label]:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static LEGEND_3: Table = rule_table! {
     from(RHEA, 377, "data-[variant=legend]:text-base")
-        .text_step(k.text.base)
+        .text_base()
 };
 
 static CONTENT_1: Table = rule_table! {
@@ -131,7 +131,7 @@ static TITLE_1: Table = rule_table! {
     from(RHEA, 401, "leading-snug")
         .leading_snug()
     from(RHEA, 401, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 401, "font-medium")
         .font_medium()
     from(FIELD, 114, "flex")
@@ -153,7 +153,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(RHEA, 405, "text-left")
         .text_left()
     from(RHEA, 405, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(FIELD, 125, "leading-normal")
         .leading_normal()
     from(FIELD, 125, "font-normal")

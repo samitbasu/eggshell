@@ -62,12 +62,12 @@ static LEGEND_1: Table = rule_table! {
 
 static LEGEND_2: Table = rule_table! {
     from(MIRA, 624, "data-[variant=label]:text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 static LEGEND_3: Table = rule_table! {
     from(MIRA, 624, "data-[variant=legend]:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static CONTENT_1: Table = rule_table! {
@@ -148,7 +148,7 @@ static TITLE_1: Table = rule_table! {
     from(MIRA, 648, "gap-2")
         .gap(2.0)
     from(MIRA, 648, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 648, "font-medium")
         .font_medium()
     from(FIELD, 114, "flex")
@@ -170,7 +170,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(MIRA, 652, "text-left")
         .text_left()
     from(MIRA, 652, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(FIELD, 125, "leading-normal")
         .leading_normal()
     from(FIELD, 125, "font-normal")

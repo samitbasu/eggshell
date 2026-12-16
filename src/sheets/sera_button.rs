@@ -31,7 +31,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 146, "border-transparent")
         .border_color(Color32::TRANSPARENT)
     from(SERA, 146, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 146, "font-semibold")
         .font_semibold()
     from(SERA, 146, "uppercase")

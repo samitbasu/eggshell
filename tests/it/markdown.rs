@@ -56,7 +56,7 @@ fn heading_size(d: &Driver<page::State>, level: &'static str) -> f32 {
     ];
     support::part_at(&look, markdown::Part::Heading, &keys)
         .text_classes()
-        .over(&common::base_text(Theme::Light))
+        .over(&common::base_text(Theme::Light), &look.tokens.text)
         .spec
         .size
 }

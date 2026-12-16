@@ -504,7 +504,7 @@ impl Classifier<'_> {
             let leading: String = name[..1].to_uppercase() + &name[1..];
             kinds.insert(Kind::Token);
             return Ok(Leaf::Call(format!(
-                ".text_step_leading(k.text.{step}, Leading::{leading})"
+                ".text_{step}().leading(Leading::{leading})"
             )));
         }
         if let Some((call, kind)) = equivalent(utility) {
@@ -598,7 +598,7 @@ impl Classifier<'_> {
                 }
                 if let Some(step) = super::classes::text_step(utility) {
                     kinds.insert(Kind::Token);
-                    return Ok(Leaf::Call(format!(".text_step(k.text.{step})")));
+                    return Ok(Leaf::Call(format!(".text_{step}()")));
                 }
                 Err(format!("token `{value}`"))
             }
@@ -1576,7 +1576,7 @@ mod tests {
     /// `line-clamp-<lines>`: at most so many lines.
     pub fn line_clamp(self, lines: u32) -> Self {
     /// `text-[<n>px]`: the font size alone.
-    pub fn font_size(self, size: f32) -> Self {
+    pub fn text_px(self, size: f32) -> Self {
 "#
         .to_owned()])
     }
@@ -1630,7 +1630,7 @@ mod tests {
                 one(c, "rounded-[min(var(--radius-md),8px)]"),
                 ".rounded_px(k.radius.md().min(8.0))"
             );
-            assert_eq!(one(c, "text-sm"), ".text_step(k.text.sm)");
+            assert_eq!(one(c, "text-sm"), ".text_sm()");
             assert_eq!(one(c, "border"), ".border(1.0)");
             assert_eq!(
                 one(c, "text-blue-500"),
@@ -1685,7 +1685,7 @@ mod tests {
             assert_eq!(
                 one(&c, &format!("text-xs/{leading}")),
                 format!(
-                    ".text_step_leading(k.text.xs, Leading::{}{})",
+                    ".text_xs().leading(Leading::{}{})",
                     leading[..1].to_uppercase(),
                     &leading[1..]
                 )
@@ -1693,11 +1693,11 @@ mod tests {
         }
         assert_eq!(
             one(&c, "text-sm/relaxed"),
-            ".text_step_leading(k.text.sm, Leading::Relaxed)"
+            ".text_sm().leading(Leading::Relaxed)"
         );
         assert_eq!(
             one(&c, "data-[size=sm]:text-lg/tight"),
-            ".text_step_leading(k.text.lg, Leading::Tight)"
+            ".text_lg().leading(Leading::Tight)"
         );
         assert_eq!(
             one(&c, "text-destructive/90"),
@@ -1710,15 +1710,15 @@ mod tests {
     }
 
     #[test]
-    fn arbitrary_text_sizes_set_the_font_size_in_points_alone() {
+    fn arbitrary_text_sizes_set_the_size_in_points_alone() {
         with(|c| {
-            assert_eq!(one(c, "text-[0.625rem]"), ".font_size(10.0)");
-            assert_eq!(one(c, "text-[0.8rem]"), ".font_size(12.8)");
-            assert_eq!(one(c, "text-[11px]"), ".font_size(11.0)");
-            assert_eq!(one(c, "text-[length:0.75rem]"), ".font_size(12.0)");
+            assert_eq!(one(c, "text-[0.625rem]"), ".text_px(10.0)");
+            assert_eq!(one(c, "text-[0.8rem]"), ".text_px(12.8)");
+            assert_eq!(one(c, "text-[11px]"), ".text_px(11.0)");
+            assert_eq!(one(c, "text-[length:0.75rem]"), ".text_px(12.0)");
             assert_eq!(
                 one(c, "**:data-[slot=kbd]:text-[0.625rem]"),
-                ".descendants(Match::any().with_slot(\"kbd\"), |t| t.font_size(10.0))"
+                ".descendants(Match::any().with_slot(\"kbd\"), |t| t.text_px(10.0))"
             );
             assert!(c.translate("text-[calc(1rem+2px)]").is_err());
         });

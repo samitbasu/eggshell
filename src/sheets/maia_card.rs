@@ -27,7 +27,7 @@ static ROOT_1: Table = rule_table! {
     from(MAIA, 245, "py-6")
         .py(6.0)
     from(MAIA, 245, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")

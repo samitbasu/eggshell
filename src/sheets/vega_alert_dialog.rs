@@ -65,7 +65,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(VEGA, 37, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(VEGA, 37, "font-medium")
         .font_medium()
 };
@@ -74,7 +74,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(VEGA, 41, "text-muted-foreground")
         .text(k.muted_foreground)
     from(VEGA, 41, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-vega.css`, light.

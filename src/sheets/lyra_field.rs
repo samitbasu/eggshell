@@ -62,12 +62,12 @@ static LEGEND_1: Table = rule_table! {
 
 static LEGEND_2: Table = rule_table! {
     from(LYRA, 599, "data-[variant=label]:text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LEGEND_3: Table = rule_table! {
     from(LYRA, 599, "data-[variant=legend]:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static CONTENT_1: Table = rule_table! {
@@ -154,7 +154,7 @@ static TITLE_1: Table = rule_table! {
     from(LYRA, 623, "gap-2")
         .gap(2.0)
     from(LYRA, 623, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(FIELD, 114, "flex")
         .flex()
     from(FIELD, 114, "w-fit")
@@ -174,7 +174,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 627, "text-left")
         .text_left()
     from(LYRA, 627, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(FIELD, 125, "leading-normal")
         .leading_normal()
     from(FIELD, 125, "font-normal")

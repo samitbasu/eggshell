@@ -31,7 +31,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 1323, "rounded-2xl")
         .rounded_px(k.radius.xl2())
     from(RHEA, 1323, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1323, "font-medium")
         .font_medium()
     from(RHEA, 1323, "transition-colors")

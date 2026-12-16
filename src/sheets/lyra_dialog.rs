@@ -27,7 +27,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 447, "p-4")
         .p(4.0)
     from(LYRA, 447, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(LYRA, 447, "sm:max-w-sm")
         .max_w_px(384.0)
     from(DIALOG, 61, "z-50")
@@ -72,7 +72,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(LYRA, 459, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LYRA, 459, "font-medium")
         .font_medium()
 };
@@ -81,7 +81,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 463, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LYRA, 463, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-lyra.css`, light.

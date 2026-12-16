@@ -32,7 +32,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 21, "text-left")
         .text_left()
     from(LYRA, 21, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 21, "has-data-[slot=alert-action]:relative")
         .has(Match::any().with_slot("alert-action"), |b| b.relative())
     from(LYRA, 21, "has-data-[slot=alert-action]:pr-18")
@@ -70,7 +70,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 37, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LYRA, 37, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 static ACTION_1: Table = rule_table! {

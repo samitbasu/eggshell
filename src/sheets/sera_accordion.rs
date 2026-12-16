@@ -43,7 +43,7 @@ static TRIGGER_1: Table = rule_table! {
     from(SERA, 8, "text-left")
         .text_left()
     from(SERA, 8, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 8, "font-semibold")
         .font_semibold()
     from(SERA, 8, "hover:underline")
@@ -87,7 +87,7 @@ static TRIGGER_ICON_1: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(SERA, 12, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };

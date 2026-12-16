@@ -367,7 +367,7 @@ fn list<'f, A: 'static>(
                 let text = s
                     .resolved_part(Part::ListMarker, context.viewport.keys())
                     .text
-                    .over(s.text_style());
+                    .over(s.text_style(), &s.look().tokens.text);
                 match marker(list, index, item, inner) {
                     Marker::Number(number) => {
                         let space = context.ctx.fonts_mut(|fonts| {

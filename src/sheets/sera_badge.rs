@@ -33,7 +33,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 92, "py-0")
         .py(0.0)
     from(SERA, 92, "text-[0.625rem]")
-        .font_size(10.0)
+        .text_px(10.0)
     from(SERA, 92, "font-semibold")
         .font_semibold()
     from(SERA, 92, "uppercase")

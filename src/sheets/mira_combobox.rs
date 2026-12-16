@@ -231,7 +231,7 @@ static ITEM_1: Table = rule_table! {
     from(MIRA, 309, "py-1")
         .py(1.0)
     from(MIRA, 309, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 309, "[&_svg:not([class*='size-'])]:size-3.5")
         .descendants(Match::icon(), |t| t.size(3.5))
     from(COMBOBOX, 162, "relative")
@@ -286,7 +286,7 @@ static LABEL_1: Table = rule_table! {
     from(MIRA, 305, "py-1.5")
         .py(1.5)
     from(MIRA, 305, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static EMPTY_1: Table = rule_table! {
@@ -303,7 +303,7 @@ static EMPTY_1: Table = rule_table! {
     from(MIRA, 321, "text-center")
         .text_center()
     from(MIRA, 321, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 321, "group-data-empty/combobox-content:flex")
         .flex()
 };

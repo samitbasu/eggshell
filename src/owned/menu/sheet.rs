@@ -109,7 +109,7 @@ pub(crate) fn shortcut_text(t: RuleTw, style: ShadcnStyle) -> RuleTw {
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => {
             let size = crate::rule::k::text.base.size().scale(0.625);
-            t.text_size(&size, size.scale(1.625))
+            t.text_px(&size).leading_px(size.scale(1.625))
         }
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,

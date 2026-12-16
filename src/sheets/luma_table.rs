@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-luma.css:1278  caption-bottom: nothing to do
     from(LUMA, 1278, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static FOOTER_1: Table = rule_table! {

@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(LYRA, 839, "py-1.5")
         .py(1.5)
     from(LYRA, 839, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 839, "font-medium")
         .font_medium()
     from(LYRA, 839, "transition-all")
@@ -146,7 +146,7 @@ static LINK_1: Table = rule_table! {
     from(LYRA, 843, "p-2")
         .p(2.0)
     from(LYRA, 843, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 843, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-lyra.css:843  outline-none: nothing to do

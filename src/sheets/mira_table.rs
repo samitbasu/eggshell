@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-mira.css:1274  caption-bottom: nothing to do
     from(MIRA, 1274, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static FOOTER_1: Table = rule_table! {

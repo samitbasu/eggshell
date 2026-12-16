@@ -70,7 +70,7 @@ static ITEM_1: Table = rule_table! {
     from(RHEA, 798, "py-1.5")
         .py(1.5)
     from(RHEA, 798, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 798, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 79, "relative")
@@ -142,7 +142,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(RHEA, 802, "pl-2")
         .pl(2.0)
     from(RHEA, 802, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 802, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 101, "relative")
@@ -217,7 +217,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(RHEA, 806, "pl-2")
         .pl(2.0)
     from(RHEA, 806, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 806, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 150, "relative")
@@ -255,7 +255,7 @@ static LABEL_1: Table = rule_table! {
     from(RHEA, 814, "py-1")
         .py(1.0)
     from(RHEA, 814, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LABEL_2: Table = rule_table! {
@@ -280,7 +280,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(RHEA, 822, "ml-auto")
         .ml_auto()
     from(RHEA, 822, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(RHEA, 822, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -301,7 +301,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(RHEA, 826, "py-1.5")
         .py(1.5)
     from(RHEA, 826, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 826, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 236, "flex")

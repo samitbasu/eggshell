@@ -128,7 +128,7 @@ fn write_size_exceptions(sheet: &mut Sheet, input: &InputLook) {
         let when = when().size(size);
         if let Some(text) = m.text {
             sheet.rule_when(GroupPart::Input, when, move |t| {
-                t.text_size(text.size, text.line_height)
+                t.text_px(text.size).leading_px(text.line_height)
             });
         }
         let (icon, gap) = addon_icon(size);

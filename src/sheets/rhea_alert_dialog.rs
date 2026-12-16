@@ -95,7 +95,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(RHEA, 501, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(RHEA, 501, "font-medium")
         .font_medium()
 };
@@ -104,7 +104,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(RHEA, 505, "text-muted-foreground")
         .text(k.muted_foreground)
     from(RHEA, 505, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-rhea.css`, light.

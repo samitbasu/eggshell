@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(MAIA, 865, "py-2.5")
         .py(2.5)
     from(MAIA, 865, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 865, "font-medium")
         .font_medium()
     from(MAIA, 865, "transition-all")
@@ -152,7 +152,7 @@ static LINK_1: Table = rule_table! {
     from(MAIA, 869, "p-3")
         .p(3.0)
     from(MAIA, 869, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 869, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-maia.css:869  outline-none: nothing to do

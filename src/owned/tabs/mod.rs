@@ -238,7 +238,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
                 .px_px(m.cell_padding_x)
                 .descendants(Match::icon(), |g| g.size_px(m.icon_size));
             match m.text {
-                Some(text) => t.text_size(text.size(), text.line_height()),
+                Some(text) => t.text_px(text.size()).leading_px(text.line_height()),
                 None => t,
             }
         });

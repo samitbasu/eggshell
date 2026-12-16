@@ -26,7 +26,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 468, "p-6")
         .p(6.0)
     from(VEGA, 468, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 468, "sm:max-w-md")
         .max_w_px(448.0)
     from(DIALOG, 61, "z-50")
@@ -80,7 +80,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(VEGA, 488, "text-muted-foreground")
         .text(k.muted_foreground)
     from(VEGA, 488, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-vega.css`, light.

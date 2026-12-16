@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-vega.css:1272  caption-bottom: nothing to do
     from(VEGA, 1272, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static FOOTER_1: Table = rule_table! {

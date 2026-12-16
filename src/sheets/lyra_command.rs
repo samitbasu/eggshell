@@ -173,7 +173,7 @@ static INPUT_1: Table = rule_table! {
     from(LYRA, 357, "w-full")
         .w_full()
     from(LYRA, 357, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
 };
 
@@ -213,7 +213,7 @@ static LIST_2: Table = rule_table! {
     from(LYRA, 369, "**:[[cmdk-group-heading]]:py-1.5")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(1.5))
     from(LYRA, 369, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
 };
 
 static EMPTY_1: Table = rule_table! {
@@ -222,7 +222,7 @@ static EMPTY_1: Table = rule_table! {
     from(LYRA, 365, "text-center")
         .text_center()
     from(LYRA, 365, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static GROUP_1: Table = rule_table! {
@@ -237,7 +237,7 @@ static GROUP_1: Table = rule_table! {
     from(LYRA, 369, "**:[[cmdk-group-heading]]:py-1.5")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(1.5))
     from(LYRA, 369, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
 };
 
 static SEPARATOR_1: Table = rule_table! {
@@ -269,7 +269,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 377, "py-2")
         .py(2.0)
     from(LYRA, 377, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     // registry/styles/style-lyra.css:377  outline-hidden: nothing to do
     from(LYRA, 377, "select-none")
         .select_none()
@@ -306,7 +306,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(LYRA, 385, "ml-auto")
         .ml_auto()
     from(LYRA, 385, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 385, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };

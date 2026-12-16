@@ -26,7 +26,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(LUMA, 720, "p-6")
         .p(6.0)
     from(LUMA, 720, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 720, "shadow-xl")
         .shadow(k.shadow_xl)
     from(LUMA, 720, "sm:max-w-md")
@@ -54,7 +54,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(LUMA, 720, "p-6")
         .p(6.0)
     from(LUMA, 720, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 720, "shadow-xl")
         .shadow(k.shadow_xl)
     from(LUMA, 720, "sm:max-w-md")
@@ -103,7 +103,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(LUMA, 736, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(LUMA, 736, "leading-none")
         .leading_none()
     from(LUMA, 736, "font-medium")
@@ -114,7 +114,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LUMA, 740, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LUMA, 740, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, light.

@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 927, "p-2.5")
         .p(2.5)
     from(MIRA, 927, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(MIRA, 927, "shadow-md")
         .shadow(k.shadow_md)
     from(POPOVER, 32, "z-50")

@@ -25,7 +25,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 669, "p-2.5")
         .p(2.5)
     from(MIRA, 669, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(MIRA, 669, "shadow-md")
         .shadow(k.shadow_md)
     from(HOVER_CARD, 34, "z-50")

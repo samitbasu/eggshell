@@ -27,7 +27,7 @@ static ROOT_1: Table = rule_table! {
     from(VEGA, 241, "py-6")
         .py(6.0)
     from(VEGA, 241, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 241, "shadow-xs")
         .shadow(k.shadow_xs)
     from(CARD, 13, "flex")

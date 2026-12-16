@@ -25,7 +25,7 @@ static TRIGGER_1: Table = rule_table! {
     from(RHEA, 999, "py-1.5")
         .py(1.5)
     from(RHEA, 999, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 999, "font-medium")
         .font_medium()
     from(RHEA, 999, "transition-all")
@@ -181,7 +181,7 @@ static LINK_1: Table = rule_table! {
     from(RHEA, 1003, "py-1.5")
         .py(1.5)
     from(RHEA, 1003, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1003, "transition-all")
         .transition(Duration::from_millis(150))
     // registry/styles/style-rhea.css:1003  outline-none: nothing to do

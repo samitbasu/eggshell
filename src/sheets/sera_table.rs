@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-sera.css:1263  caption-bottom: nothing to do
     from(SERA, 1263, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static FOOTER_1: Table = rule_table! {
@@ -64,7 +64,7 @@ static HEAD_1: Table = rule_table! {
     from(SERA, 1287, "align-middle")
         .flex().items_center()
     from(SERA, 1287, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1287, "font-medium")
         .font_medium()
     from(SERA, 1287, "uppercase")

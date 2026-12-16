@@ -28,7 +28,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 245, "py-4")
         .py(4.0)
     from(MIRA, 245, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")

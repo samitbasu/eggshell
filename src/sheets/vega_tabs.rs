@@ -66,7 +66,7 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(VEGA, 1325, "py-1")
         .py(1.0)
     from(VEGA, 1325, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 1325, "font-medium")
         .font_medium()
     from(VEGA, 1325, "[&_svg:not([class*='size-'])]:size-4")
@@ -119,7 +119,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(VEGA, 1325, "py-1")
         .py(1.0)
     from(VEGA, 1325, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(VEGA, 1325, "font-medium")
         .font_medium()
     from(VEGA, 1325, "[&_svg:not([class*='size-'])]:size-4")
@@ -193,7 +193,7 @@ static TRIGGER_3: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(VEGA, 1333, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(TABS, 83, "flex-1")
         .flex_1()
     // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do

@@ -20,7 +20,7 @@ static ROOT_1: Table = rule_table! {
         .w_full()
     // registry/styles/style-lyra.css:1247  caption-bottom: nothing to do
     from(LYRA, 1247, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static FOOTER_1: Table = rule_table! {

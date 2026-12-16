@@ -62,7 +62,7 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(SERA, 1316, "py-1.5")
         .py(1.5)
     from(SERA, 1316, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1316, "font-semibold")
         .font_semibold()
     from(SERA, 1316, "[&_svg:not([class*='size-'])]:size-3.5")
@@ -117,7 +117,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(SERA, 1316, "py-1.5")
         .py(1.5)
     from(SERA, 1316, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1316, "font-semibold")
         .font_semibold()
     from(SERA, 1316, "[&_svg:not([class*='size-'])]:size-3.5")
@@ -191,7 +191,7 @@ static TRIGGER_3_DARK: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(SERA, 1320, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(TABS, 83, "flex-1")
         .flex_1()
     // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do

@@ -196,7 +196,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 288, "pl-2")
         .pl(2.0)
     from(LYRA, 288, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 288, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(COMBOBOX, 162, "relative")
@@ -253,7 +253,7 @@ static LABEL_1: Table = rule_table! {
     from(LYRA, 284, "py-2")
         .py(2.0)
     from(LYRA, 284, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static EMPTY_1: Table = rule_table! {
@@ -270,7 +270,7 @@ static EMPTY_1: Table = rule_table! {
     from(LYRA, 300, "text-center")
         .text_center()
     from(LYRA, 300, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 300, "group-data-empty/combobox-content:flex")
         .flex()
 };

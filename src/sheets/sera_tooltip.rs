@@ -25,7 +25,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 1368, "py-1.5")
         .py(1.5)
     from(SERA, 1368, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1368, "has-data-[slot=kbd]:pr-1.5")
         .has(Match::any().with_slot("kbd"), |b| b.pr(1.5))
     from(SERA, 1368, "**:data-[slot=kbd]:relative")

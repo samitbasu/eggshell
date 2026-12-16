@@ -65,7 +65,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(LYRA, 62, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LYRA, 62, "font-medium")
         .font_medium()
 };
@@ -74,7 +74,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 66, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LYRA, 66, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-lyra.css`, light.

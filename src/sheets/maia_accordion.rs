@@ -50,7 +50,7 @@ static TRIGGER_1: Table = rule_table! {
     from(MAIA, 12, "text-left")
         .text_left()
     from(MAIA, 12, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 12, "font-medium")
         .font_medium()
     from(MAIA, 12, "hover:underline")
@@ -96,7 +96,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 16, "px-4")
         .px(4.0)
     from(MAIA, 16, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };

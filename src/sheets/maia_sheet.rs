@@ -26,7 +26,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 1087, "flex-col")
         .flex_col()
     from(MAIA, 1087, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 1087, "shadow-lg")
         .shadow(k.shadow_lg)
     from(MAIA, 1087, "ease-in-out")
@@ -122,7 +122,7 @@ static TITLE_1: Table = rule_table! {
     from(MAIA, 1103, "text-foreground")
         .text(k.foreground)
     from(MAIA, 1103, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(MAIA, 1103, "font-medium")
         .font_medium()
 };
@@ -131,7 +131,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(MAIA, 1107, "text-muted-foreground")
         .text(k.muted_foreground)
     from(MAIA, 1107, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `sheet` in `style-maia.css`, light.

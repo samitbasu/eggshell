@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 468, "p-4")
         .p(4.0)
     from(NOVA, 468, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 468, "sm:max-w-sm")
         .max_w_px(384.0)
     from(DIALOG, 61, "z-50")
@@ -85,7 +85,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(NOVA, 484, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(NOVA, 484, "leading-none")
         .leading_none()
     from(NOVA, 484, "font-medium")
@@ -96,7 +96,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(NOVA, 488, "text-muted-foreground")
         .text(k.muted_foreground)
     from(NOVA, 488, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-nova.css`, light.

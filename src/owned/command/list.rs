@@ -450,9 +450,10 @@ impl Rows {
     fn of(look: &crate::Look) -> Self {
         let k = &look.tokens;
         let heading_role = look.role(&Some(look.menu.shortcut_text.clone())).clone();
-        let heading = menu_part(look, menu::Part::Label, &[])
-            .text_classes()
-            .over(&crate::TextStyle::new(heading_role, Color32::PLACEHOLDER));
+        let heading = menu_part(look, menu::Part::Label, &[]).text_classes().over(
+            &crate::TextStyle::new(heading_role, Color32::PLACEHOLDER),
+            &look.tokens.text,
+        );
         Self {
             muted: k.muted_foreground,
             heading_weight: heading.spec.weight,

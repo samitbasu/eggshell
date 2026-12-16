@@ -28,7 +28,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 927, "p-2.5")
         .p(2.5)
     from(NOVA, 927, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 927, "shadow-md")
         .shadow(k.shadow_md)
     from(POPOVER, 32, "z-50")

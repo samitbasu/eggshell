@@ -24,7 +24,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 669, "p-2.5")
         .p(2.5)
     from(NOVA, 669, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(NOVA, 669, "shadow-md")
         .shadow(k.shadow_md)
     from(HOVER_CARD, 34, "z-50")

@@ -24,7 +24,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 670, "p-4")
         .p(4.0)
     from(MAIA, 670, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 670, "shadow-2xl")
         .shadow(k.shadow_2xl)
     from(HOVER_CARD, 34, "z-50")
