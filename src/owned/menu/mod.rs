@@ -1246,7 +1246,7 @@ pub(crate) fn context<'f, A: 'static>(
     };
     let slot = b
         .slot(&(Node::Context, owner))
-        .relabelled(format!("ContextMenu({owner_path})"));
+        .relabeled(format!("ContextMenu({owner_path})"));
     let close = shared.clone();
     OverlayChain::new(b.reborrow(), slot)
         .anchor(Anchor::Point(at))

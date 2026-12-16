@@ -125,13 +125,13 @@ fn escape_restores_the_original_order_with_nothing_to_undo() {
     assert_eq!(
         layout_order(&d),
         [0, 1, 2, 3],
-        "a cancelled drag stays cancelled"
+        "a canceled drag stays canceled"
     );
     let at = row_rect(&d, 2).center();
     d.pointer_up(at).event(Event::PointerGone).frames(2);
     assert_eq!(order(&d), [0, 1, 2, 3]);
     assert!(
-        d.app().status.contains("Cancelled(Esc)"),
+        d.app().status.contains("Canceled(Esc)"),
         "{}",
         d.app().status
     );
@@ -154,7 +154,7 @@ fn releasing_outside_the_list_cancels() {
     d.pointer_up(outside).event(Event::PointerGone).frames(2);
     assert_eq!(order(&d), [0, 1, 2, 3]);
     assert!(
-        d.app().status.contains("Cancelled(Outside)"),
+        d.app().status.contains("Canceled(Outside)"),
         "{}",
         d.app().status
     );

@@ -71,7 +71,7 @@ fn texture_size(d: &Driver<()>, mesh: &Mesh) -> [usize; 2] {
 }
 
 #[test]
-fn an_icon_is_tinted_with_the_nodes_text_colour() {
+fn an_icon_is_tinted_with_the_nodes_text_color() {
     let d = driver();
     let mesh = icon_in(&d, r#"/"Page"/"plain""#);
     assert!(mesh.vertices.iter().all(|vertex| vertex.color == RED));

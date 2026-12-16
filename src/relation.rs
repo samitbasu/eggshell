@@ -17,10 +17,10 @@ pub(crate) enum Relation {
     ActiveDescendant { node: Id, target: Id },
     /// `target` is the visible label that names `node`, in place of the
     /// name `node` gave itself: the `aria-labelledby` of the web.
-    LabelledBy { node: Id, target: Id },
+    LabeledBy { node: Id, target: Id },
     /// `target` is the label of a group whose first control is `node`:
     /// it names `node` unless a [`LabelledBy`](Self::LabelledBy) does.
-    LabelledByAround { node: Id, target: Id },
+    LabeledByAround { node: Id, target: Id },
     /// `node` is an option of the choice group `target`: its name begins
     /// with the group's, so a screen reader that lands on it from Tab hears
     /// which field it is part of.
@@ -68,7 +68,7 @@ impl NamedBy {
                 node,
                 target: crate::draw::drawn_control(ctx, target).unwrap_or(target),
             },
-            _ => Relation::LabelledBy {
+            _ => Relation::LabeledBy {
                 node,
                 target: self.target(),
             },
@@ -78,7 +78,7 @@ impl NamedBy {
     /// The relation that names `node`, the first control of the group it
     /// labels, by it.
     pub(crate) fn naming_control(self, node: Id) -> Relation {
-        Relation::LabelledByAround {
+        Relation::LabeledByAround {
             node,
             target: self.target(),
         }
@@ -100,8 +100,8 @@ impl Relation {
         match self {
             Self::Controls { node, target }
             | Self::ActiveDescendant { node, target }
-            | Self::LabelledBy { node, target }
-            | Self::LabelledByAround { node, target }
+            | Self::LabeledBy { node, target }
+            | Self::LabeledByAround { node, target }
             | Self::OptionOf { node, target } => (node, target),
             #[cfg(feature = "command")]
             Self::NamedLike { node, target } => (node, target),
@@ -121,11 +121,11 @@ impl Relation {
         match self {
             Self::Controls { .. } => write(&|built| built.push_controlled(target)),
             Self::ActiveDescendant { .. } => write(&|built| built.set_active_descendant(target)),
-            Self::LabelledBy { .. } => write(&|built| {
+            Self::LabeledBy { .. } => write(&|built| {
                 built.clear_label();
                 built.push_labelled_by(target);
             }),
-            Self::LabelledByAround { .. } => write(&|built| {
+            Self::LabeledByAround { .. } => write(&|built| {
                 if built.labelled_by().is_empty() {
                     built.clear_label();
                     built.push_labelled_by(target);
@@ -142,8 +142,8 @@ impl Relation {
     /// give.
     fn stage(self) -> u8 {
         match self {
-            Self::Controls { .. } | Self::ActiveDescendant { .. } | Self::LabelledBy { .. } => 0,
-            Self::LabelledByAround { .. } => 1,
+            Self::Controls { .. } | Self::ActiveDescendant { .. } | Self::LabeledBy { .. } => 0,
+            Self::LabeledByAround { .. } => 1,
             Self::OptionOf { .. } => 2,
             #[cfg(feature = "command")]
             Self::NamedLike { .. } => 2,
@@ -152,7 +152,7 @@ impl Relation {
 
     fn labels(self) -> Option<(Id, Id)> {
         match self {
-            Self::LabelledBy { node, target } | Self::LabelledByAround { node, target } => {
+            Self::LabeledBy { node, target } | Self::LabeledByAround { node, target } => {
                 Some((node, target))
             }
             _ => None,
@@ -341,8 +341,8 @@ mod tests {
         [
             Relation::Controls { node, target },
             Relation::ActiveDescendant { node, target },
-            Relation::LabelledBy { node, target },
-            Relation::LabelledByAround { node, target },
+            Relation::LabeledBy { node, target },
+            Relation::LabeledByAround { node, target },
         ]
     }
 
@@ -351,7 +351,7 @@ mod tests {
         match relation {
             Relation::Controls { .. } => field.controls().to_vec(),
             Relation::ActiveDescendant { .. } => field.active_descendant().into_iter().collect(),
-            Relation::LabelledBy { .. } | Relation::LabelledByAround { .. } => {
+            Relation::LabeledBy { .. } | Relation::LabeledByAround { .. } => {
                 field.labelled_by().to_vec()
             }
             Relation::OptionOf { .. } => Vec::new(),
@@ -414,8 +414,8 @@ mod tests {
 
     #[test]
     fn a_label_replaces_the_name_the_control_gave_itself() {
-        let unlabelled = tree(&["field", "target"], &[]);
-        let field = node(&unlabelled, "field").expect("precondition: the field is in the tree");
+        let unlabeled = tree(&["field", "target"], &[]);
+        let field = node(&unlabeled, "field").expect("precondition: the field is in the tree");
         assert_eq!(
             field.label(),
             Some("field"),
@@ -423,7 +423,7 @@ mod tests {
         );
         let tree = tree(
             &["field", "target"],
-            &[Relation::LabelledBy {
+            &[Relation::LabeledBy {
                 node: id("field"),
                 target: id("target"),
             }],
@@ -438,11 +438,11 @@ mod tests {
         let tree = tree(
             &["field", "own", "around"],
             &[
-                Relation::LabelledByAround {
+                Relation::LabeledByAround {
                     node: field,
                     target: id("around"),
                 },
-                Relation::LabelledBy {
+                Relation::LabeledBy {
                     node: field,
                     target: id("own"),
                 },
@@ -462,7 +462,7 @@ mod tests {
             &["option", "group", "title"],
             &[
                 option("group"),
-                Relation::LabelledBy {
+                Relation::LabeledBy {
                     node: id("group"),
                     target: id("title"),
                 },

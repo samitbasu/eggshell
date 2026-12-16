@@ -145,7 +145,7 @@ fn a_span_weight_draws_the_face_of_its_weight() {
 }
 
 #[test]
-fn a_link_takes_the_looks_link_colour() {
+fn a_link_takes_the_looks_link_color() {
     let d = driver(Select::Auto);
     let galley = d.painted().expect(&sample_text()).galley().clone();
     let link = d.shell().look().rich.link;
@@ -506,7 +506,7 @@ fn underline_colors(d: &Driver<App>, part: Rect) -> Vec<Color32> {
 const FAINT: Color32 = Color32::from_rgb(200, 0, 0);
 
 #[test]
-fn hovering_a_link_draws_its_underline_in_the_text_colour() {
+fn hovering_a_link_draws_its_underline_in_the_text_color() {
     let mut d = support::driver(
         vec2(520.0, 120.0),
         common::base_text(Theme::Light),

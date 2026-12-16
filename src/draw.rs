@@ -3304,7 +3304,7 @@ impl NodeUi for Ui {
         response.widget_info(|| WidgetInfo::labeled(Role::Label, self.is_enabled(), text));
         crate::relation::note(
             self.ctx(),
-            crate::relation::Relation::LabelledBy {
+            crate::relation::Relation::LabeledBy {
                 node: control,
                 target: response.id,
             },

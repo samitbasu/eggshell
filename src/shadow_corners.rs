@@ -252,7 +252,7 @@ mod tests {
     }
 
     #[test]
-    fn colour_is_interpolated_at_a_clipped_edge() {
+    fn color_is_interpolated_at_a_clipped_edge() {
         let rect = Rect::from_min_max(pos2(0.0, 0.0), pos2(10.0, 10.0));
         let mut mesh = quad(rect, Color32::BLACK);
         mesh.vertices[1].color = Color32::WHITE;

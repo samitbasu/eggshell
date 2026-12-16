@@ -662,7 +662,7 @@ fn a_word_stays_on_one_row_where_snapping_narrows_its_box() {
 /// <svg class="size-[16px] text-[#ff0000]"> ... </svg>
 /// ```
 #[test]
-fn icons_are_tinted_with_the_text_colour() {
+fn icons_are_tinted_with_the_text_color() {
     let ctx = egui::Context::default();
     let texture = ctx.load_texture(
         "icon",

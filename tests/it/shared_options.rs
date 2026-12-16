@@ -219,10 +219,10 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         Control::Button => shared(b.button("target", "Press"), app).add(),
         Control::Toggle => shared(b.toggle("target", "Bold", false), app).on_change(|_, _| {}),
         Control::Checkbox => {
-            shared(b.checkbox_unlabelled("target", false), app).on_change(|_, _| {});
+            shared(b.checkbox_unlabeled("target", false), app).on_change(|_, _| {});
         }
         Control::Switch => {
-            shared(b.switch_unlabelled("target", false), app).on_change(|_, _| {});
+            shared(b.switch_unlabeled("target", false), app).on_change(|_, _| {});
         }
         Control::RadioGroup => {
             shared(b.radio_group("target", 1u8, CHOICES), app).on_change(|_, _| {});

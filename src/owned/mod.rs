@@ -203,10 +203,16 @@ impl From<bool> for Mark {
 }
 
 /// The two values of a checkbox or switch, set with `values(off, on)`. A
-/// control over a `bool` that has not set them has [`Unset`] and means
+/// control over a `bool` that has not set them has [`BoolValues`] and means
 /// `false` and `true`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Unset;
+pub struct BoolValues;
+
+/// A chain whose handler (`on_change`, `on_click`, `on_remove`) is not
+/// given yet. Giving it moves the chain on to the state that holds it.
+#[non_exhaustive]
+#[derive(Clone, Copy, Debug)]
+pub struct NoHandler;
 
 /// The state of a [`checkbox`](crate::Builder::checkbox) or
 /// [`switch`](crate::Builder::switch) chain drawn as a row: the control
