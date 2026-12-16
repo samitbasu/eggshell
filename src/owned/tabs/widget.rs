@@ -28,7 +28,7 @@ use crate::overlay::Nav;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{
     Mark, OnResponse,
-    choice::{self, Choice, IntoChoice},
+    choice::{self, Choice, WithIcon},
     segmented::{self, Cell},
     tabs::Part,
     tip_describes, tipped, tipped_whole,
@@ -41,7 +41,7 @@ pub trait Ext<'b, 'f, A> {
     /// TODO(prose): tabs over `options`, of which `current` is selected. Give
     /// it an [`on_change`](Chain::on_change), then add it with
     /// [`panel`](Chain::panel).
-    fn tabs<'s, K: Key, T: Copy + PartialEq + 'static, O: IntoChoice<T>>(
+    fn tabs<'s, K: Key, T: Copy + PartialEq + 'static, O: Into<WithIcon<Choice<T>>>>(
         &'s mut self,
         key: K,
         current: T,
@@ -50,7 +50,7 @@ pub trait Ext<'b, 'f, A> {
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
-    fn tabs<'s, K: Key, T: Copy + PartialEq + 'static, O: IntoChoice<T>>(
+    fn tabs<'s, K: Key, T: Copy + PartialEq + 'static, O: Into<WithIcon<Choice<T>>>>(
         &'s mut self,
         key: K,
         current: T,
@@ -60,7 +60,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             b: self,
             key,
             current,
-            options: choice::collect(options),
+            options: choice::collect_into(options),
             opts: Options::new(),
             size: None,
             activation: Activation::OnFocus,
@@ -111,7 +111,7 @@ pub struct Chain<'s, 'b, 'f, A, K, T, H> {
     b: &'s mut Builder<'b, 'f, A>,
     key: K,
     current: T,
-    options: Vec<Choice<T>>,
+    options: Vec<WithIcon<Choice<T>>>,
     opts: Options,
     size: Option<Size>,
     activation: Activation,
@@ -231,7 +231,9 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             refused,
             autofocus,
         } = opts.resolve(b, child_id(slot.id, &Node::List));
-        let selected = options.iter().position(|option| option.value == current);
+        let selected = options
+            .iter()
+            .position(|option| option.as_ref().value == current);
         let target = choice::focus_target(&options, &current, enablement);
         let rows = segmented::Rows::One;
         let root = b.part(Part::Root, &[], classes);
@@ -245,7 +247,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             let control_tip = tooltip.clone();
             let tabs = b
                 .div_with_key(Node::List, track, |b| {
-                    for (index, option) in options.iter().enumerate() {
+                    for (index, option) in options.into_iter().enumerate() {
+                        let (option, icon) = option.into_parts();
                         let (own, tip) = option.gated(enablement, refused);
                         let cell = if Some(index) == selected {
                             Cell::Pressed
@@ -257,12 +260,12 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                             &Part::trigger_keys(size, rows, cell, own),
                             own.apply(tw().sense_click().text_center()),
                         );
-                        let tab = match &option.icon {
+                        let tab = match icon {
                             None => {
                                 b.text_with_key(Node::Tab(index), classes, option.label.clone())
                             }
                             Some(glyph) => b.div_with_key(Node::Tab(index), classes, |b| {
-                                b.icon(tw(), glyph.clone());
+                                b.icon(tw(), glyph);
                                 b.text(tw(), option.label.clone());
                             }),
                         };

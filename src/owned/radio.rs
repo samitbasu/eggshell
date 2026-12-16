@@ -5,7 +5,7 @@ use std::rc::Rc;
 use egui::{Context, Role};
 
 use super::Mark;
-use super::choice::{self, Choice, IntoChoice};
+use super::choice::{self, Choice, IntoChoice, WithDescription};
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
     Card, Form, OnResponse, choice_card, choice_hit_outset, choice_label, choice_row, described,
@@ -24,8 +24,8 @@ enum Node {
 }
 
 /// Radio buttons that choose one of `options`, drawn from the [`Look`](crate::Look). Start
-/// a group with [`Builder::radio_group`] and finish it with
-/// [`on_change`](Self::on_change).
+/// a group with [`Builder::radio_group`], or one of choice cards with
+/// [`Builder::radio_cards`], and finish it with [`on_change`](Self::on_change).
 ///
 /// The group is one Tab stop, on the chosen option (the first enabled one when
 /// none is chosen), as in HTML. The arrow keys move the choice, and the focus
@@ -42,7 +42,7 @@ pub struct Chain<'a, 'f, A, T> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     current: T,
-    options: Vec<Choice<T>>,
+    options: Vec<WithDescription<Choice<T>>>,
     form: Form,
     opts: Options,
     validity: Validity,
@@ -51,30 +51,25 @@ pub struct Chain<'a, 'f, A, T> {
 }
 
 impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
-    /// A group of `options` of which `current` is chosen.
-    pub(super) fn new<K: crate::Key, O: IntoChoice<T>>(
+    /// A group of `options` of which `current` is chosen, drawn in `form`.
+    fn new<K: crate::Key>(
         b: Builder<'a, 'f, A>,
         key: K,
         current: T,
-        options: impl IntoIterator<Item = O>,
+        options: Vec<WithDescription<Choice<T>>>,
+        form: Form,
     ) -> Self {
         Self {
             slot: b.slot(&key),
             b,
             current,
-            options: choice::collect(options),
-            form: Form::Row,
+            options,
+            form,
             opts: Options::new(),
             size: None,
             on_response: OnResponse::default(),
             validity: Validity::Valid,
         }
-    }
-
-    /// TODO(prose): draws each option as a choice card: its label holds the circle, after the label and the option's [`description`](Choice::description), and a click anywhere on the card chooses it.
-    pub fn cards(mut self) -> Self {
-        self.form = Form::Card;
-        self
     }
 
     /// TODO(prose): marks the radio group invalid while `error` is `Some`, as
@@ -141,13 +136,9 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                     Autofocus::Never
                 };
                 let control = b.id_of(Node::Circle(index));
+                let (option, description) = option.into_parts();
                 let (enablement, tooltip) = option.gated(enablement, refused);
-                let Choice {
-                    value,
-                    label,
-                    description,
-                    ..
-                } = option;
+                let Choice { value, label, .. } = option;
 
                 let group_tip = group_tip.clone();
                 let chosen = value == current;
@@ -310,6 +301,44 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
         current: T,
         options: impl IntoIterator<Item = O>,
     ) -> Chain<'_, 'f, A, T> {
-        Chain::new(self.reborrow(), key, current, options)
+        let options = choice::collect(options)
+            .into_iter()
+            .map(Into::into)
+            .collect();
+        Chain::new(self.reborrow(), key, current, options, Form::Row)
+    }
+
+    /// TODO(prose): a radio group drawn as choice cards, for `options`
+    /// (anything that converts into a [`WithDescription`]: a plain option,
+    /// or one with a description), of which `current` is chosen. A card's
+    /// label holds the circle, after the label and the option's
+    /// [`description`](Choice::description), and a click anywhere on the
+    /// card chooses it.
+    ///
+    /// ```
+    /// use eggshell_ui::owned::choice::Choice;
+    /// use eggshell_ui::Builder;
+    ///
+    /// fn view(b: &mut Builder<'_, '_, u8>, app: &u8) {
+    ///     b.radio_cards(
+    ///         "plan",
+    ///         *app,
+    ///         [Choice::new(0, "Pro").description("For teams"), (1, "Free").into()],
+    ///     )
+    ///     .on_change(|app, plan| *app = plan);
+    /// }
+    /// ```
+    pub fn radio_cards<
+        K: crate::Key,
+        T: Copy + PartialEq + 'static,
+        O: Into<WithDescription<Choice<T>>>,
+    >(
+        &mut self,
+        key: K,
+        current: T,
+        options: impl IntoIterator<Item = O>,
+    ) -> Chain<'_, 'f, A, T> {
+        let options = choice::collect_into(options);
+        Chain::new(self.reborrow(), key, current, options, Form::Card)
     }
 }

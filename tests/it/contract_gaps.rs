@@ -350,7 +350,7 @@ fn icon_cells(b: &mut Builder<'_, '_, App>, app: &App) {
     let options = [
         Choice::new(Mode::Light, "Light").icon(app.icon()),
         Choice::new(Mode::Dark, "Dark").icon(app.icon()),
-        Choice::new(Mode::System, "System"),
+        Choice::new(Mode::System, "System").into(),
     ];
     b.segmented("seg", app.mode, options)
         .on_change(|app: &mut App, mode| app.mode = mode);
