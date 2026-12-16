@@ -559,6 +559,7 @@ mod stacking {
                     s.div_with_key("box", classes, |_| {});
                 } else {
                     s.div_with_key("box", classes.bg(Color32::LIGHT_BLUE).sense_click(), |_| {})
+                        .clickable()
                         .on_click(move |app: &mut App| app.clicked.push(format!("{pane:?}")));
                 }
                 if app.nested && pane == Pane::A {
@@ -569,6 +570,7 @@ mod stacking {
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.div_with_key("page", tw().w_full().h_full().sense_click(), |_| {})
+            .clickable()
             .on_click(|app: &mut App| app.clicked.push("page".to_owned()));
         for &which in &app.open {
             pane(b, app, which);
@@ -704,6 +706,7 @@ mod stacking {
     fn a_detached_overlay_is_not_drawn_and_takes_no_input() {
         fn detached(b: &mut Builder<'_, '_, App>, app: &App) {
             b.div_with_key("page", tw().w_full().h_full().sense_click(), |_| {})
+                .clickable()
                 .on_click(|app: &mut App| app.clicked.push("page".to_owned()));
             let mut trigger = None;
             b.div_with_key("pane", tw().w_px(40.0).h_px(20.0).overflow_hidden(), |s| {
@@ -720,6 +723,7 @@ mod stacking {
                             tw().w_px(120.0).h_px(80.0).bg(Color32::RED).sense_click(),
                             |_| {},
                         )
+                        .clickable()
                         .on_click(|app: &mut App| app.clicked.push("pop".to_owned()));
                     });
             }
@@ -1024,6 +1028,7 @@ mod pointer {
                 app.hovered = response.hovered();
                 app.dragged |= response.dragged();
             })
+            .clickable()
             .on_click(|app: &mut App| app.canvas.push("click"));
         let classes = tw()
             .absolute()
@@ -1043,6 +1048,7 @@ mod pointer {
                 tw().w_px(40.0).h_px(40.0).sense_click_drag(),
                 |_| {},
             )
+            .clickable()
             .on_click(|app: &mut App| app.button_clicks += 1);
         });
     }
@@ -1125,6 +1131,7 @@ mod pointer {
             b.div_with_key("card", tw().w_px(100.0).h_px(100.0).sense_click(), |s| {
                 s.div(tw().w_px(50.0).h_px(50.0).bg(Color32::GOLD), |_| {});
             })
+            .clickable()
             .on_click(|app: &mut App| app.card_clicks += 1);
         }
         let mut harness = world(App::new(Panel::Unpainted), cards);

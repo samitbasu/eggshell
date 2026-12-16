@@ -574,7 +574,7 @@ fn build_row<'f, A: 'static, K: Key>(
         })
         .draw(hooked(tooltip, autofocus, on_response));
     if enablement == Enablement::Enabled {
-        handle.on_click_with(move |app: &mut A, ctx| {
+        handle.clickable().on_click_with(move |app: &mut A, ctx| {
             if let Some(on_select) = on_select {
                 on_select(app);
             }

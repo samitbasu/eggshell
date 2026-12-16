@@ -173,6 +173,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             });
         },
     )
+    .clickable()
     .on_click(|app: &mut App| app.page_clicks += 1);
 }
 
@@ -244,6 +245,7 @@ fn menu_item(s: &mut Scope<'_, '_, App>, app: &App, index: u8, label: &'static s
     s.div_with_key(Part::Item(index), classes, |s| s.text(tw(), label))
         .role(Role::MenuItem)
         .named(label)
+        .clickable()
         .on_click(move |app: &mut App| app.log.push(format!("{label} chosen")));
 }
 
@@ -271,12 +273,14 @@ fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
             s.div_with_key(Part::More, item_classes(), |s| s.text(tw(), "More"))
                 .role(Role::MenuItem)
                 .named("More")
+                .clickable()
                 .on_click(|app: &mut App| app.submenu = !app.submenu);
             s.div_with_key(Part::Dialog, item_classes(), |s| {
                 s.text(tw(), "Open dialog")
             })
             .role(Role::MenuItem)
             .named("Open dialog")
+            .clickable()
             .on_click(|app: &mut App| app.dialog = true);
             if app.submenu {
                 let more = s.id_of(Part::More);
@@ -299,6 +303,7 @@ fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
                             })
                             .role(Role::MenuItem)
                             .named("Sub")
+                            .clickable()
                             .on_click(move |app: &mut App| {
                                 app.log.push(format!("sub {index} chosen"));
                             });
@@ -353,6 +358,7 @@ fn list(s: &mut Scope<'_, '_, App>) {
                     s.div_with_key(Part::Option(index), classes, |s| s.text(tw(), "Option"))
                         .role(Role::ListBoxOption)
                         .named("Option")
+                        .clickable()
                         .on_click(move |app: &mut App| {
                             app.log.push(format!("option {index} chosen"));
                         });

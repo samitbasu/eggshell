@@ -287,6 +287,7 @@ fn composer(b: &mut B<'_, '_>, app: &App) {
                                 );
                             },
                         )
+                        .clickable()
                         .on_click(|app: &mut App| {
                             app.send();
                         });

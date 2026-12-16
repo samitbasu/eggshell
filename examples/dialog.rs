@@ -200,6 +200,7 @@ fn role_menu(s: &mut Scope<'_, '_, State>, state: &State) {
                     })
                     .role(Role::MenuItem)
                     .named(*role)
+                    .clickable()
                     .on_click(move |state: &mut State| {
                         state.role = index;
                         state.picker = false;

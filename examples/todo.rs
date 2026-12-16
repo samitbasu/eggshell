@@ -141,8 +141,10 @@ fn row(b: &mut B<'_, '_, State>, item: &Item, position: Position) {
         |b| {
             b.text(tw().grow().truncate(), &item.title);
             b.text_with_key("up", movable(action(&t), Position::First), "Up")
+                .clickable()
                 .on_click(move |state| state.shift(key, Direction::Up));
             b.text_with_key("down", movable(action(&t), Position::Last), "Down")
+                .clickable()
                 .on_click(move |state| state.shift(key, Direction::Down));
             b.text_with_key(
                 "remove",
@@ -151,6 +153,7 @@ fn row(b: &mut B<'_, '_, State>, item: &Item, position: Position) {
                     .group_hover(|p| p.opacity(Opacity::OPAQUE)),
                 "Remove",
             )
+            .clickable()
             .on_click(move |state| state.remove(key));
         },
     );

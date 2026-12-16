@@ -367,6 +367,7 @@ mod in_a_clicking_card {
             b.div_with_key("card", tw().p(8.0).sense_click(), |b| {
                 b.text(tw().select_text(), CARD_TEXT);
             })
+            .clickable()
             .on_click(|card: &mut Card| card.clicks += 1);
         });
     }
