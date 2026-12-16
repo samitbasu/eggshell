@@ -12,12 +12,12 @@
 //!         .title("Audio")
 //!         .divided()
 //!         .children(|b| {
-//!             b.labeled("Gain", |b| {
+//!             b.labeled("gain", "Gain", |b| {
 //!                 b.slider("gain", app.gain, 0.0..=100.0)
 //!                     .on_change(|app: &mut App, v| app.gain = v);
 //!             });
-//!             b.labeled_text("Sample rate", "48 kHz");
-//!             b.labeled("Mute", |b| {
+//!             b.labeled_text("rate", "Sample rate", "48 kHz");
+//!             b.labeled("mute", "Mute", |b| {
 //!                 b.switch_unlabelled("mute", app.mute)
 //!                     .named("Mute")
 //!                     .on_change(|app: &mut App, on| app.mute = on);
@@ -26,6 +26,7 @@
 //! }
 //! ```
 
+use crate::builder::Dividers;
 use crate::contract::Size;
 use crate::owned::field;
 use crate::relation::NamedBy;
@@ -91,13 +92,19 @@ pub trait Ext<'b, 'f, A> {
     /// title. Add it with [`children`](SectionChain::children).
     fn form_section<K: Key>(&mut self, key: K) -> SectionChain<'_, 'b, 'f, A, K>;
 
-    /// TODO(prose): a row with `label` leading and the value `value` builds
-    /// at its trailing edge. Inside a section, it takes the section's inset.
-    fn labeled(&mut self, label: impl Into<String>, value: impl FnOnce(&mut Builder<'_, 'f, A>));
+    /// TODO(prose): a row keyed `key`, with `label` leading and the value
+    /// `value` builds at its trailing edge. Inside a section, it takes the
+    /// section's inset.
+    fn labeled<K: Key>(
+        &mut self,
+        key: K,
+        label: impl Into<String>,
+        value: impl FnOnce(&mut Builder<'_, 'f, A>),
+    );
 
     /// TODO(prose): a [`labeled`](Self::labeled) row whose value is `text`,
     /// in the secondary colour.
-    fn labeled_text(&mut self, label: impl Into<String>, text: impl Into<String>);
+    fn labeled_text<K: Key>(&mut self, key: K, label: impl Into<String>, text: impl Into<String>);
 }
 
 /// TODO(prose): a form section being configured; see
@@ -108,7 +115,7 @@ pub struct SectionChain<'s, 'b, 'f, A, K> {
     key: K,
     title: Option<String>,
     size: Size,
-    rules: Rules,
+    rules: Dividers,
 }
 
 /// Writes the form section's recorded exceptions over the card's generated
@@ -117,46 +124,6 @@ pub struct SectionChain<'s, 'b, 'f, A, K> {
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::sheet::when;
     sheet.rule_when(CardPart::Root, when().size(Size::DEFAULT), |t| t);
-}
-
-/// Whether a section draws a rule between its rows.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-enum Rules {
-    #[default]
-    None,
-    Between,
-}
-
-/// The rules of the section whose rows `b` builds, this pass: a row asks
-/// whether to draw a separator before it.
-fn rules_id<A>(b: &Builder<'_, '_, A>) -> egui::Id {
-    b.id_of("eggshell-form-rules")
-}
-
-fn set_rules<A>(b: &Builder<'_, '_, A>, rules: Rules) {
-    let (id, pass) = (rules_id(b), b.ctx().cumulative_pass_nr());
-    b.ctx().data_mut(|data| data.insert_temp(id, (pass, rules)));
-}
-
-fn rules_of<A>(b: &Builder<'_, '_, A>) -> Rules {
-    let (id, pass) = (rules_id(b), b.ctx().cumulative_pass_nr());
-    b.ctx()
-        .data(|data| data.get_temp::<(u64, Rules)>(id))
-        .filter(|(seen, _)| *seen == pass)
-        .map_or(Rules::None, |(_, rules)| rules)
-}
-
-/// The ordinal of the next keyless row under the parent `b` builds into,
-/// counted afresh each pass: a row's positional key.
-fn next_row<A>(b: &Builder<'_, '_, A>) -> u32 {
-    let id = b.id_of("eggshell-ui-labeled-rows");
-    let pass = b.ctx().cumulative_pass_nr();
-    b.ctx().data_mut(|data| {
-        let (seen, next) = data.get_temp::<(u64, u32)>(id).unwrap_or((pass, 0));
-        let next = if seen == pass { next } else { 0 };
-        data.insert_temp(id, (pass, next + 1));
-        next
-    })
 }
 
 impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
@@ -169,7 +136,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
     /// TODO(prose): a separator between the rows, from edge to edge, which
     /// takes room as shadcn's `Separator` does: the card's gap on each side.
     pub fn divided(mut self) -> Self {
-        self.rules = Rules::Between;
+        self.rules = Dividers::Between;
         self
     }
 
@@ -215,7 +182,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
                 legend_id = Some(b.keyed_text(LEGEND, legend, title).id());
             }
             b.div_with_key("Box", frame, |b| {
-                set_rules(b, rules);
+                b.set_dividers(rules);
                 rows(b);
             });
         });
@@ -233,17 +200,22 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             key,
             title: None,
             size: crate::theme::size::SM,
-            rules: Rules::None,
+            rules: Dividers::None,
         }
     }
 
-    fn labeled(&mut self, label: impl Into<String>, value: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        row(self, label.into(), value);
+    fn labeled<K: Key>(
+        &mut self,
+        key: K,
+        label: impl Into<String>,
+        value: impl FnOnce(&mut Builder<'_, 'f, A>),
+    ) {
+        row(self, key, label.into(), value);
     }
 
-    fn labeled_text(&mut self, label: impl Into<String>, text: impl Into<String>) {
+    fn labeled_text<K: Key>(&mut self, key: K, label: impl Into<String>, text: impl Into<String>) {
         let text = text.into();
-        row(self, label.into(), |b| {
+        row(self, key, label.into(), |b| {
             let classes = b.part(ItemPart::Description, &[], tw());
             b.text(classes, text)
         });
@@ -252,8 +224,9 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
 
 /// A labelled row: `label` leading, `value` trailing, a group with no name
 /// of its own whose label names its first control, as shadcn's `Field` is.
-fn row<'f, A: 'static>(
+fn row<'f, A: 'static, K: Key>(
     b: &mut Builder<'_, 'f, A>,
+    key: K,
     label: String,
     value: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
@@ -267,11 +240,9 @@ fn row<'f, A: 'static>(
         b.part(ItemPart::Title, &[], tw()),
     );
     let actions = b.part(ItemPart::Actions, &[], tw().shrink_0());
-    let at = next_row(b);
-    if at > 0 && rules_of(b) == Rules::Between {
+    if b.dividers() == Dividers::Between && b.added() > 0 {
         b.separator(crate::owned::separator::Orientation::Horizontal);
     }
-    let key = ("eggshell-labeled", at);
     let mut label_id = None;
     let node = b
         .div_with_key(key, classes, |b| {

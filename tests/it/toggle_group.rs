@@ -395,7 +395,7 @@ fn a_named_groups_members_say_its_name_first() {
 fn row_view(b: &mut Builder<'_, '_, App>, app: &App) {
     let tools = group(app).named("Tools");
     b.form_section("form").children(|b| {
-        b.labeled("Tool", |b| {
+        b.labeled("tool", "Tool", |b| {
             b.toggle_item(&tools, Tool::Select, "Select").add();
             b.toggle_item(&tools, Tool::Pan, "Pan").add();
         });

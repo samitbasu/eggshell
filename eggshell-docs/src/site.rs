@@ -838,6 +838,7 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
         .text_with_key(Part::Entry(index), look, title.to_owned())
         .link(Route::page(index).href())
         .named(title)
+        .clickable()
         .on_click(move |state: &mut State| state.navigate(&nav, Route::page(index)));
     if shown {
         entry.current(Current::Page);
@@ -956,6 +957,7 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                         .text_with_key(Part::Heading(at), look, heading.text.clone())
                         .link(route.href())
                         .named(heading.text.clone())
+                        .clickable()
                         .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));
                     if at == current {
                         entry.current(Current::Item);

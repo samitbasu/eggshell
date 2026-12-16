@@ -131,6 +131,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                             s.rule(tw().w_full().aspect(ratio));
                             s.text(tw().absolute().left(2.0).bottom(2.0), id.to_string());
                         })
+                        .clickable()
                         .on_click(move |app: &mut State| app.selected = Some(id));
                     }
                 });

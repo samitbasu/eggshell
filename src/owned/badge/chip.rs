@@ -252,6 +252,7 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
             let node = node
                 .role(Role::Button)
                 .named(name)
+                .clickable()
                 .on_click_with(move |app, ctx| click(app, ctx));
             if let Some(remove) = removes {
                 let _ = node.draw(removes_on_key(remove));
@@ -300,6 +301,7 @@ fn remove_button<A: 'static>(
         })
         .role(Role::Button)
         .named(format!("Remove {name}"))
+        .clickable()
         .on_click_with(move |app, ctx| clicked(app, ctx));
     if stop == Stop::Remove {
         let _ = node.draw(removes_on_key(remove));

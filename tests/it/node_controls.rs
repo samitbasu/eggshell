@@ -49,6 +49,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         .named("Details")
         .expanded(app.open)
         .controls(region)
+        .clickable()
         .on_click(|app: &mut App| app.open = !app.open);
         let classes = match app.target {
             Target::Sensing => tw().sense_hover(),

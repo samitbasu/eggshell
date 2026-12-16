@@ -169,6 +169,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     .bg(Color32::LIGHT_BLUE),
                 |_| {},
             )
+            .clickable()
             .on_click(|app: &mut App| app.page_clicks += 1);
         },
     );

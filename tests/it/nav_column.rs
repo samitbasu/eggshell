@@ -37,6 +37,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .role(Role::Button)
                 .named(name)
                 .nav_item()
+                .clickable()
                 .on_click(|_: &mut App| {});
             if key == "a" {
                 b.button("inside", "Inside").on_click(|_: &mut App| {});

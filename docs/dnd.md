@@ -185,7 +185,7 @@ let gesture: Option<&Dragging> = b.dragging();    // payload, source id, pointer
 fn insertion_index(rects: &[Rect], pos: Pos2) -> usize;
 
 // Outcome of a gesture, delivered once:
-enum DragEnd { Dropped, Cancelled(Cause) }        // Cause: Esc | Outside | FocusLost | SourceGone
+enum DragEnd { Dropped, Cancelled(Cause) }        // Cause: Esc | Outside | WindowBlur | SourceGone
 ```
 
 `Dropped<T>` carries `payload`, `position` (node-local), `index_hint: Option<usize>` for lists via the shared resolver.

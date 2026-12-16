@@ -562,6 +562,7 @@ mod with {
                 }
                 Terminator::Node => {
                     b.div_with_key("target", tw().size_px(40.0).sense_click(), |_| {})
+                        .clickable()
                         .on_click_with(ran);
                 }
                 Terminator::Disclosure => {

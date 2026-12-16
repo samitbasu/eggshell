@@ -189,7 +189,7 @@ fn swatch(s: &mut Builder<'_, '_, State>, choice: Choice, current: Choice) {
         .role(Role::GridCell)
         .named(choice.name());
     let cell = if chosen { cell.focus_on_open() } else { cell };
-    cell.on_click(move |state: &mut State| {
+    cell.clickable().on_click(move |state: &mut State| {
         state.choice = choice;
         state.open = false;
     });

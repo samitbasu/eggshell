@@ -162,14 +162,15 @@ pub enum Lifetime {
 }
 
 /// TODO(prose): why [`on_dismiss`](Notifications::on_dismiss) ran.
+#[non_exhaustive]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Dismissed {
+pub enum NoticeDismissed {
     /// TODO(prose): its dwell ran out.
     Expired,
     /// TODO(prose): its × was pressed.
     Closed,
     /// TODO(prose): Esc was pressed with focus inside it.
-    Escape,
+    Esc,
 }
 
 /// TODO(prose): the corner or edge of the window a stack sits at.
@@ -251,7 +252,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
 }
 
 type OnAction<A, Act> = Rc<dyn Fn(&mut A, NoticeId, Act)>;
-type OnDismiss<A> = Rc<dyn Fn(&mut A, NoticeId, Dismissed)>;
+type OnDismiss<A> = Rc<dyn Fn(&mut A, NoticeId, NoticeDismissed)>;
 
 /// TODO(prose): a stack of notices, drawn above the page and its dialogs,
 /// and announced politely as it changes.
@@ -317,7 +318,10 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
     /// TODO(prose): runs when a notice expires, its × is pressed, or Esc is
     /// pressed with focus inside it: remove it. A notice no handler removes
     /// stays up, and expires only once.
-    pub fn on_dismiss(self, on_dismiss: impl Fn(&mut A, NoticeId, Dismissed) + 'static) -> Self {
+    pub fn on_dismiss(
+        self,
+        on_dismiss: impl Fn(&mut A, NoticeId, NoticeDismissed) + 'static,
+    ) -> Self {
         Self {
             on_dismiss: Some(Rc::new(on_dismiss)),
             ..self
@@ -394,7 +398,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
                         let expired = tick(ui.ctx(), dwells, &ids, length, hold);
                         if let Some(on_dismiss) = on_dismiss {
                             for id in expired {
-                                on_dismiss(app, id, Dismissed::Expired);
+                                on_dismiss(app, id, NoticeDismissed::Expired);
                             }
                         }
                     });
@@ -475,7 +479,7 @@ fn card<A: 'static, Act: Clone + 'static>(
                 .size(size)
                 .on_click(move |app| {
                     if let Some(on_dismiss) = on_dismiss {
-                        on_dismiss(app, id, Dismissed::Closed);
+                        on_dismiss(app, id, NoticeDismissed::Closed);
                     }
                 });
         }
@@ -485,7 +489,7 @@ fn card<A: 'static, Act: Clone + 'static>(
             if focus_was_inside(ui)
                 && ui.input_mut(|input| input.consume_key(Modifiers::NONE, egui::Key::Escape))
             {
-                on_dismiss(app, id, Dismissed::Escape);
+                on_dismiss(app, id, NoticeDismissed::Esc);
             }
         });
     }

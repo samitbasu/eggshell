@@ -248,6 +248,7 @@ fn list(b: &mut Builder<'_, '_, State>) {
                             })
                             .role(Role::MenuItem)
                             .named(format!("Option {index}"))
+                            .clickable()
                             .on_click(move |state: &mut State| {
                                 state.chosen = Some(format!("option {index}"));
                                 state.list = false;

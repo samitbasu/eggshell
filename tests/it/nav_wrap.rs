@@ -73,6 +73,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         )
                         .role(item_role)
                         .named("Item")
+                        .clickable()
                         .on_click(|_: &mut App| {});
                     }
                 });

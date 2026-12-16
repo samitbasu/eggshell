@@ -138,6 +138,84 @@ pub struct Builder<'b, 'f, A: 'f> {
     look: &'b Arc<crate::Look>,
 }
 
+/// A [`Builder`] for a parent's children, made by [`Builder::child`]: the
+/// parent's, but for what its overrides change.
+#[must_use]
+struct Child<'c, 'f, A: 'f>(Builder<'c, 'f, A>);
+
+impl<'c, 'f, A> Child<'c, 'f, A> {
+    fn path(mut self, path: Id) -> Self {
+        self.0.path = path;
+        self
+    }
+
+    fn ambient(mut self, ambient: Ambient) -> Self {
+        self.0.ambient = ambient;
+        self
+    }
+
+    fn kids<'k>(self, kids: &'k mut Vec<NodeId>) -> Child<'k, 'f, A>
+    where
+        'c: 'k,
+    {
+        let mut b = self.shorter();
+        b.kids = kids;
+        Child(b)
+    }
+
+    fn text<'k>(self, inherited: &'k TextStyle) -> Child<'k, 'f, A>
+    where
+        'c: 'k,
+    {
+        let mut b = self.shorter();
+        b.inherited = inherited;
+        Child(b)
+    }
+
+    fn look<'k>(self, look: &'k Arc<crate::Look>) -> Child<'k, 'f, A>
+    where
+        'c: 'k,
+    {
+        let mut b = self.shorter();
+        b.look = look;
+        Child(b)
+    }
+
+    fn build<R>(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R) -> R {
+        body(&mut self.0)
+    }
+
+    fn builder(self) -> Builder<'c, 'f, A> {
+        self.0
+    }
+
+    /// The builder, its borrows narrowed to `'k`: a `&mut dyn Sink` is
+    /// invariant, so only rebuilding it shortens it.
+    fn shorter<'k>(self) -> Builder<'k, 'f, A>
+    where
+        'c: 'k,
+    {
+        let Builder {
+            st,
+            frame,
+            path,
+            kids,
+            inherited,
+            ambient,
+            look,
+        } = self.0;
+        Builder {
+            st,
+            frame,
+            path,
+            kids,
+            inherited,
+            ambient,
+            look,
+        }
+    }
+}
+
 /// The leaf a virtual list's rows are built into, as its region needs it.
 pub(crate) struct RowsLeaf {
     leaf: NodeId,
@@ -163,6 +241,10 @@ pub(crate) struct Ambient {
     /// The native window the nodes are drawn in, if not the frame's own
     /// viewport: the build runs in the page's pass.
     pub(crate) viewport: Option<egui::ViewportId>,
+    /// Whether a rule goes between the rows built straight inside here: a
+    /// form section's box sets it for its rows.
+    #[cfg_attr(not(feature = "form"), allow(dead_code))]
+    pub(crate) dividers: Dividers,
 }
 
 impl Ambient {
@@ -173,6 +255,7 @@ impl Ambient {
         Self {
             rules: crate::tw::Rules::NONE,
             part: None,
+            dividers: Dividers::None,
             ..*self
         }
     }
@@ -185,7 +268,16 @@ impl Ambient {
         rules: crate::tw::Rules::NONE,
         part: None,
         viewport: None,
+        dividers: Dividers::None,
     };
+}
+
+/// Whether a rule goes between rows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(feature = "form"), allow(dead_code))]
+pub(crate) enum Dividers {
+    None,
+    Between,
 }
 
 /// What a node is drawn on, for the stock pieces whose look depends on it.
@@ -375,13 +467,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         look: &Arc<crate::Look>,
         body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            self.path,
-            self.kids,
-            (self.inherited, self.ambient, look),
-        ));
+        self.child().look(look).build(body);
     }
 
     /// Builds `body` in place under `classes`' text classes, as if inside a
@@ -392,13 +478,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R,
     ) -> R {
         let inherited = classes.text.over(self.inherited, &self.look.tokens.text);
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            self.path,
-            self.kids,
-            (&inherited, self.ambient, self.look),
-        ))
+        self.child().text(&inherited).build(body)
     }
 
     /// Builds `body` with a key pushed onto the path. No node is created;
@@ -420,24 +500,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// wherever they sit in the tree.
     #[cfg(feature = "markdown")]
     pub(crate) fn keyed_under(&mut self, parent: Id, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            parent,
-            self.kids,
-            (self.inherited, self.ambient, self.look),
-        ));
+        self.child().path(parent).build(body);
     }
 
     pub(crate) fn scope_with(&mut self, slot: &Slot, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         let mark = self.st.names.push(&slot.label);
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            slot.id,
-            self.kids,
-            (self.inherited, self.ambient, self.look),
-        ));
+        self.child().path(slot.id).build(body);
         self.st.names.pop_to(mark);
     }
 
@@ -486,6 +554,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.kids,
             (self.inherited, self.ambient, self.look),
         )
+    }
+
+    /// A builder for children of this one's: the same, but for what its
+    /// overrides change.
+    fn child(&mut self) -> Child<'_, 'f, A> {
+        Child(self.reborrow())
     }
 
     /// `key` resolved in this scope, for a chain that is finished later.
@@ -1183,7 +1257,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ) {
         self.frame.window_hooks(slot.id, hooks);
         let path = self.identify(slot);
-        let parent = self.frame.current;
         let native = !self.frame.ctx.embed_viewports();
         let ambient = Ambient {
             viewport: native.then(|| decl.viewport()).or(self.ambient.viewport),
@@ -1197,6 +1270,27 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             },
         );
         let style = self.resolved_style(&classes, &node);
+        self.build_root(slot, (LayerKind::Window(decl), node, style), ambient, |b| {
+            body(b);
+            if native {
+                // The window keeps its own tooltips; the page's declares only
+                // the page's.
+                crate::owned::tooltip::declare(b);
+            }
+        });
+    }
+
+    /// Opens the root of a layer of `kind`: its node, `node` laid out by
+    /// `style`, declared now, and its children built by `body` under `slot`,
+    /// with what `ambient` holds that crosses into a root of its own.
+    fn build_root(
+        &mut self,
+        slot: &Slot,
+        (kind, node, style): (LayerKind, Node, taffy::Style),
+        ambient: Ambient,
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
+    ) {
+        let parent = self.frame.current;
         let text = node.text.clone();
         let root = self.st.tree.new_node(style, &[], node);
         let at = self.frame.roots.len();
@@ -1204,7 +1298,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.roots.push(RootDecl {
             mount,
             ..RootDecl::layer(Layer {
-                kind: LayerKind::Window(decl),
+                kind,
                 parent,
                 node: root,
             })
@@ -1212,19 +1306,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.frame.current = at;
         let mark = self.st.names.push(&slot.label);
         let mut kids = Vec::new();
-        let mut scope = Builder::new(
-            self.st,
-            self.frame,
-            slot.id,
-            &mut kids,
-            (&text, ambient.cut(), self.look),
-        );
-        body(&mut scope);
-        if native {
-            // The window keeps its own tooltips; the page's declares only
-            // the page's.
-            crate::owned::tooltip::declare(&mut scope);
-        }
+        self.child()
+            .path(slot.id)
+            .kids(&mut kids)
+            .text(&text)
+            .ambient(ambient.cut())
+            .build(body);
         self.st.names.pop_to(mark);
         self.frame.current = parent;
         self.st.tree.set_children(root, &kids);
@@ -1271,7 +1358,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             self.frame.on_dismiss(slot.id, on_dismiss);
         }
         let path = self.identify(slot);
-        let parent = self.frame.current;
         let mut node = self.node(
             &classes,
             Parts {
@@ -1282,31 +1368,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         if band == Band::Tooltip {
             node.pointer_events = PointerEvents::None;
         }
-        let text = node.text.clone();
-        let root = self.st.tree.new_node(overlay_layout(), &[], node);
-        let at = self.frame.roots.len();
-        let mount = self.frame.mount();
-        self.frame.roots.push(RootDecl {
-            mount,
-            ..RootDecl::layer(Layer {
-                kind: LayerKind::Overlay(Box::new(decl)),
-                parent,
-                node: root,
-            })
-        });
-        self.frame.current = at;
-        let mark = self.st.names.push(&slot.label);
-        let mut kids = Vec::new();
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            slot.id,
-            &mut kids,
-            (&text, self.ambient.cut(), self.look),
-        ));
-        self.st.names.pop_to(mark);
-        self.frame.current = parent;
-        self.st.tree.set_children(root, &kids);
+        let kind = LayerKind::Overlay(Box::new(decl));
+        let ambient = self.ambient;
+        self.build_root(slot, (kind, node, overlay_layout()), ambient, body);
     }
 
     /// Adds a scroll container's leaf to the current parent, with the root of
@@ -1338,13 +1402,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let content_path = self.anonymous_path(NodeKind::ScrollContent);
         let mut kids = Vec::new();
         let ambient = self.ambient_in(&classes);
-        let built = body(&mut Builder::new(
-            self.st,
-            self.frame,
-            slot.id,
-            &mut kids,
-            (&leaf.text, ambient, self.look),
-        ));
+        let built = self
+            .child()
+            .path(slot.id)
+            .kids(&mut kids)
+            .text(&leaf.text)
+            .ambient(ambient)
+            .build(body);
         self.st.names.pop_to(mark);
         let mut content_node = self.node(
             &tw(),
@@ -1914,6 +1978,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 .then_some(classes.layout.flex_direction),
             rules: self.ambient.rules.within(classes, &mut self.st.links),
             part: classes.facts().said_slot().or(self.ambient.part),
+            dividers: Dividers::None,
             ..self.ambient
         }
     }
@@ -1928,6 +1993,16 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.ambient.flex
     }
 
+    #[cfg(feature = "form")]
+    pub(crate) fn dividers(&self) -> Dividers {
+        self.ambient.dividers
+    }
+
+    #[cfg(feature = "form")]
+    pub(crate) fn set_dividers(&mut self, rules: Dividers) {
+        self.ambient.dividers = rules;
+    }
+
     /// Declares that a size changes this frame by a gesture that moves it
     /// smoothly, so layout moves start no slides.
     pub(crate) fn size_in_flight(&mut self) {
@@ -1940,20 +2015,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         surface: Surface,
         body: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) {
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            self.path,
-            self.kids,
-            (
-                self.inherited,
-                Ambient {
-                    surface,
-                    ..self.ambient
-                },
-                self.look,
-            ),
-        ));
+        let ambient = Ambient {
+            surface,
+            ..self.ambient
+        };
+        self.child().ambient(ambient).build(body);
     }
 
     pub(crate) fn build_built(&self) -> Option<crate::owned::tooltip::BuildBuilt<A>> {
@@ -2014,13 +2080,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ) -> String {
         let mut kids = Vec::new();
         let mark = self.st.names.push_label("text-of");
-        body(&mut Builder::new(
-            self.st,
-            self.frame,
-            self.path.with(("eggshell-text-of", salt)),
-            &mut kids,
-            (self.inherited, self.ambient, self.look),
-        ));
+        let path = self.path.with(("eggshell-text-of", salt));
+        self.child().path(path).kids(&mut kids).build(body);
         self.st.names.pop_to(mark);
         let tree = &self.st.tree;
         let mut pieces = Vec::new();
@@ -2054,13 +2115,14 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let mut node = self.node(&tw, parts);
         let text = node.text.clone();
         let mut kids = Vec::new();
-        body(Builder::new(
-            self.st,
-            self.frame,
-            path,
-            &mut kids,
-            (&text, ambient, self.look),
-        ));
+        body(
+            self.child()
+                .path(path)
+                .kids(&mut kids)
+                .text(&text)
+                .ambient(ambient)
+                .builder(),
+        );
         let (tw, below) = self.closed(tw, &mut node, &kids);
         let style = self.resolved_style(&tw, &node);
         let id = self.st.tree.new_node(style, &kids, node);
@@ -2127,7 +2189,9 @@ impl<A: 'static> Builder<'_, '_, A> {
 /// # use eggshell_ui::tw;
 /// # struct App { saves: u32 }
 /// # fn demo(b: &mut eggshell_ui::Builder<'_, '_, App>) {
-/// b.text_with_key("save", tw(), "Save").on_click(|app| app.saves += 1);
+/// b.text_with_key("save", tw(), "Save")
+///     .clickable()
+///     .on_click(|app| app.saves += 1);
 /// # }
 /// ```
 ///
@@ -2182,6 +2246,58 @@ pub struct AnyNode;
 /// ```
 #[derive(Clone, Copy, Debug)]
 pub struct DragSource;
+
+/// The state of a [`NodeHandle`] on a node that senses clicks, which alone
+/// takes [`on_click`](NodeHandle::on_click) and
+/// [`on_click_with`](NodeHandle::on_click_with).
+/// [`clickable`](NodeHandle::clickable) puts a handle in it.
+///
+/// ```
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App {
+///     saves: u32,
+/// }
+///
+/// fn view(b: &mut Builder<'_, '_, App>) {
+///     b.text_with_key("save", tw(), "Save")
+///         .clickable()
+///         .on_click(|app| app.saves += 1);
+/// }
+/// ```
+///
+/// A handle on a node that does not sense clicks does not take `on_click`,
+/// which would never run:
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App {
+///     saves: u32,
+/// }
+///
+/// fn view(b: &mut Builder<'_, '_, App>) {
+///     b.text_with_key("save", tw(), "Save").on_click(|app| app.saves += 1);
+/// }
+/// ```
+///
+/// Nor does the handle of a node whose classes sense clicks: the handle does
+/// not know its classes, so it still goes through `clickable`.
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App {
+///     saves: u32,
+/// }
+///
+/// fn view(b: &mut Builder<'_, '_, App>) {
+///     b.div_with_key("save", tw().sense_click(), |_| {})
+///         .on_click_with(|app, _| app.saves += 1);
+/// }
+/// ```
+#[derive(Debug)]
+pub enum Clickable {}
 
 impl<'b, 'f, A, K> NodeHandle<'b, 'f, A, K> {
     pub(crate) fn node(&self) -> NodeId {
@@ -2662,10 +2778,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     ///     b.div_with_key("pages", tw().flex(), |b| {
     ///         for (page, label) in ["One", "Two"].into_iter().enumerate() {
-    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), label))
+    ///             b.div_with_key(page, tw(), |b| b.text(tw(), label))
     ///                 .role(Role::Tab)
     ///                 .named(label)
     ///                 .selected(Mark::from(app.page == page))
+    ///                 .clickable()
     ///                 .on_click(move |app: &mut App| app.page = page);
     ///         }
     ///     })
@@ -2821,10 +2938,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///
     /// fn item<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     ///     let region = b.id_of("details");
-    ///     b.div_with_key("head", tw().sense_click(), |b| b.text(tw(), "Details"))
+    ///     b.div_with_key("head", tw(), |b| b.text(tw(), "Details"))
     ///         .role(egui::Role::Button)
     ///         .expanded(app.open)
     ///         .controls(region)
+    ///         .clickable()
     ///         .on_click(|app: &mut App| app.open = !app.open);
     ///     b.collapsible("details", Shown::from(app.open))
     ///         .classes(tw().sense_hover())
@@ -2898,7 +3016,30 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self
     }
 
-    /// Runs `act` when the node is clicked. The node must sense clicks.
+    /// Makes the node sense clicks, as [`sense_click`](crate::Tw::sense_click)
+    /// does, which also makes it a Tab stop, and returns its handle as
+    /// [`Clickable`], which takes [`on_click`](NodeHandle::on_click).
+    pub fn clickable(mut self) -> NodeHandle<'b, 'f, A, Clickable> {
+        self.edit(|context| {
+            context.interaction.sensing = context.interaction.sensing.or(Sensing::Click);
+        });
+        let Self {
+            b,
+            node,
+            id,
+            kind: _,
+        } = self;
+        NodeHandle {
+            b,
+            node,
+            id,
+            kind: PhantomData,
+        }
+    }
+}
+
+impl<'f, A: 'static> NodeHandle<'_, 'f, A, Clickable> {
+    /// Runs `act` when the node is clicked, or activated from the keyboard.
     #[track_caller]
     pub fn on_click(self, act: impl FnOnce(&mut A) + 'static) -> Self {
         self.on_click_with(move |app, _| act(app))
