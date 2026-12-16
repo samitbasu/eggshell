@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::owned::table;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Aria, Match, Tracking};
+use crate::{Aria, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
@@ -27,7 +27,7 @@ static FOOTER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(SERA, 1275, "bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
     from(SERA, 1275, "border-t")
         .border_t(1.0)
     from(SERA, 1275, "font-medium")
@@ -38,13 +38,13 @@ static ROW_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(SERA, 1279, "hover:bg-muted/50")
-        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
     from(SERA, 1279, "border-b")
         .border_b(1.0)
     from(SERA, 1279, "transition-colors")
         .transition(Duration::from_millis(150))
     from(TABLE, 52, "has-aria-expanded:bg-muted/50")
-        .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(0.5)))
+        .has(Match::aria(Aria::Expanded), |b| b.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
 };
 
 static ROW_2: Table = rule_table! {

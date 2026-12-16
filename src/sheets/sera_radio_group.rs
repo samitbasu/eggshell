@@ -33,7 +33,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 964, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(SERA, 964, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(SERA, 964, "flex")
         .flex()
     from(SERA, 964, "size-4.5")
@@ -69,7 +69,7 @@ static ITEM_4_LIGHT: Table = rule_table! {
     from(SERA, 964, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(SERA, 964, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(SERA, 964, "aria-invalid:ring-2")
         .ring(2.0)
 };
@@ -78,13 +78,13 @@ static ITEM_4_DARK: Table = rule_table! {
     from(SERA, 964, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(SERA, 964, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(SERA, 964, "aria-invalid:ring-2")
         .ring(2.0)
     from(SERA, 964, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(SERA, 964, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ITEM_5: Table = rule_table! {

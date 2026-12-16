@@ -6,6 +6,7 @@ use super::value::{ColorOp, ColorToken, Shared, Spec, k};
 use super::*;
 use crate::theme::ShadcnStyle;
 use crate::tw::tw;
+use crate::{Opacity, Progress};
 
 fn tokens() -> Tokens {
     Tokens::light(ShadcnStyle::first_enabled())
@@ -314,7 +315,7 @@ fn a_rule_records_its_body_once() {
 #[test]
 fn a_token_is_read_when_the_rule_is_applied() {
     let rule = Rule::record(|t| {
-        t.bg(k::input.gamma_multiply(0.5))
+        t.bg(k::input.gamma_multiply(Opacity::new(0.5)))
             .border_color(k::ring)
             .rounded_px(k::radius.xl2())
             .text_sm()
@@ -355,7 +356,9 @@ fn ops_compute_from_their_values() {
     assert_eq!(get(k::control_height), k.control_height());
     assert_eq!(get(k::button_padding_y), k.button_padding.y);
     assert_eq!(
-        k::accent.lerp_to_gamma(k::foreground, 0.05).get(&k),
+        k::accent
+            .towards(k::foreground, Progress::new(0.05))
+            .get(&k),
         k.accent.lerp_to_gamma(k.foreground, 0.05)
     );
     assert_eq!(k::control_text_size.get(&k), k.control_text_size());
@@ -375,8 +378,8 @@ fn ops_compute_from_their_values() {
         border: Color32::WHITE,
         text: Color32::TRANSPARENT,
     }
-    .faded_over(crate::Opacity::new(0.5), k.background);
-    let fade = |color: Value<Color32>| color.faded_over(0.5, k::background).get(&k);
+    .faded_over(Opacity::new(0.5), k.background);
+    let fade = |color: Value<Color32>| color.faded_over(Opacity::new(0.5), k::background).get(&k);
     assert_eq!(fade(k::input), faded.fill);
     assert_eq!(fade(Color32::WHITE.into()), faded.border);
     assert_eq!(fade(Color32::TRANSPARENT.into()), faded.text);
@@ -386,7 +389,7 @@ fn ops_compute_from_their_values() {
 fn equal_bodies_hash_equal_and_any_difference_shows() {
     let body = |t: RuleTw| {
         t.p(4.0)
-            .bg(k::muted.gamma_multiply(0.5))
+            .bg(k::muted.gamma_multiply(Opacity::new(0.5)))
             .hover(|p| p.bg(k::muted))
     };
     let (one, same) = (Rule::record(body), Rule::record(body));
@@ -395,26 +398,26 @@ fn equal_bodies_hash_equal_and_any_difference_shows() {
     let others = [
         Rule::record(|t| {
             t.p(4.0)
-                .bg(k::muted.gamma_multiply(0.6))
+                .bg(k::muted.gamma_multiply(Opacity::new(0.6)))
                 .hover(|p| p.bg(k::muted))
         }),
         Rule::record(|t| {
             t.p(4.0)
-                .bg(k::accent.gamma_multiply(0.5))
+                .bg(k::accent.gamma_multiply(Opacity::new(0.5)))
                 .hover(|p| p.bg(k::muted))
         }),
         Rule::record(|t| {
             t.p_px(4.0)
-                .bg(k::muted.gamma_multiply(0.5))
+                .bg(k::muted.gamma_multiply(Opacity::new(0.5)))
                 .hover(|p| p.bg(k::muted))
         }),
         Rule::record(|t| {
             t.p(4.0)
-                .bg(k::muted.gamma_multiply(0.5))
+                .bg(k::muted.gamma_multiply(Opacity::new(0.5)))
                 .focus(|p| p.bg(k::muted))
         }),
         Rule::record(|t| {
-            t.bg(k::muted.gamma_multiply(0.5))
+            t.bg(k::muted.gamma_multiply(Opacity::new(0.5)))
                 .p(4.0)
                 .hover(|p| p.bg(k::muted))
         }),
@@ -444,7 +447,7 @@ fn a_static_value_equals_and_hashes_as_a_recorded_one() {
         Value::token(ColorToken::Input),
         F32(0.5),
     ))));
-    let recorded = k::input.gamma_multiply(0.5);
+    let recorded = k::input.gamma_multiply(Opacity::new(0.5));
     assert!(
         matches!(recorded.0, Spec::Op(Shared::Owned(_))),
         "precondition"
@@ -482,13 +485,13 @@ fn where_a_rule_was_written_is_not_part_of_it() {
 
 static INPUT_ROOT: Table = crate::rule::rule_table! {
     from("style.css", 154, "bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from("style.css", 154, "focus-visible:ring-ring/30 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0).ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(3.0).ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from("style.css", 154, "h-8 rounded-md ring-black/10")
         .h(8.0)
         .rounded_px(k.radius.md().min(10.0))
-        .ring(1.0).ring_color(Color32::BLACK.gamma_multiply(0.1))
+        .ring(1.0).ring_color(Color32::BLACK.gamma_multiply(Opacity::new(0.1)))
     from("style.css", 154, "text-sm opacity-50 w-1/2")
         .text_sm()
         .opacity(Opacity::new(0.5))
@@ -501,18 +504,21 @@ static INPUT_ROOT: Table = crate::rule::rule_table! {
 fn input_root() -> Rule {
     Rule::record(|t| {
         t.from("style.css", 154, "bg-input/50")
-            .bg(k::input.gamma_multiply(0.5))
+            .bg(k::input.gamma_multiply(Opacity::new(0.5)))
             .from(
                 "style.css",
                 154,
                 "focus-visible:ring-ring/30 focus-visible:ring-3",
             )
-            .focus(|p| p.ring(3.0).ring_color(k::ring.gamma_multiply(0.3)))
+            .focus(|p| {
+                p.ring(3.0)
+                    .ring_color(k::ring.gamma_multiply(Opacity::new(0.3)))
+            })
             .from("style.css", 154, "h-8 rounded-md ring-black/10")
             .h(8.0)
             .rounded_px(k::radius.md().min(10.0))
             .ring(1.0)
-            .ring_color(Value::from(Color32::BLACK).gamma_multiply(0.1))
+            .ring_color(Value::from(Color32::BLACK).gamma_multiply(Opacity::new(0.1)))
             .from("style.css", 154, "text-sm opacity-50 w-1/2")
             .text_sm()
             .opacity(Opacity::new(0.5))
@@ -541,7 +547,7 @@ fn nested() -> Rule {
 
 static OPS: Table = crate::rule::rule_table! {
     from("style.css", 3, "ops")
-        .bg(k.muted.faded_over(0.5, k.background))
+        .bg(k.muted.faded_over(Opacity::new(0.5), k.background))
         .ring(k.focus().width).ring_color(k.focus().color)
         .h(k.text.sm.line_height().add(2.0).sub(k.points(1.0)))
         .w(k.text.sm.size().mul(2.0).div(k.control_height))
@@ -552,7 +558,7 @@ static OPS: Table = crate::rule::rule_table! {
 fn ops() -> Rule {
     Rule::record(|t| {
         t.from("style.css", 3, "ops")
-            .bg(k::muted.faded_over(0.5, k::background))
+            .bg(k::muted.faded_over(Opacity::new(0.5), k::background))
             .ring(&k::focus.width)
             .ring_color(&k::focus.color)
             .h(k::text.sm.line_height().add(2.0).sub(k::points(1.0)))
@@ -647,28 +653,38 @@ fn a_value_describes_itself_by_its_tokens() {
     assert_eq!(k::shadow_2xl.describe(), "shadow_2xl");
     assert_eq!(k::control_shadow.describe(), "control_shadow");
     // Colour ops.
-    assert_eq!(k::muted.gamma_multiply(0.5).describe(), "muted / 50%");
-    assert_eq!(k::ring.gamma_multiply(0.3).describe(), "ring / 30%");
     assert_eq!(
-        k::primary.lerp_to_gamma(k::background, 0.2).describe(),
+        k::muted.gamma_multiply(Opacity::new(0.5)).describe(),
+        "muted / 50%"
+    );
+    assert_eq!(
+        k::ring.gamma_multiply(Opacity::new(0.3)).describe(),
+        "ring / 30%"
+    );
+    assert_eq!(
+        k::primary
+            .towards(k::background, Progress::new(0.2))
+            .describe(),
         "mix(primary, background, 0.2)"
     );
     assert_eq!(
-        k::input.faded_over(0.5, k::background).describe(),
+        k::input
+            .faded_over(Opacity::new(0.5), k::background)
+            .describe(),
         "input / 50% over background"
     );
     assert_eq!(
         k::muted
-            .gamma_multiply(0.5)
-            .lerp_to_gamma(Color32::BLACK, 0.1)
+            .gamma_multiply(Opacity::new(0.5))
+            .towards(Color32::BLACK, Progress::new(0.1))
             .describe(),
         "mix(muted / 50%, #00_00_00_FF, 0.1)",
         "a call's arguments need no brackets"
     );
     assert_eq!(
         k::input
-            .faded_over(0.5, k::card)
-            .gamma_multiply(0.8)
+            .faded_over(Opacity::new(0.5), k::card)
+            .gamma_multiply(Opacity::new(0.8))
             .describe(),
         "(input / 50% over card) / 80%"
     );
@@ -731,14 +747,14 @@ fn a_traced_data_rule_notes_the_tokens_each_setting_was_written_with() {
     use crate::tw::Property;
     let rule = || {
         Rule::record(|t| {
-            t.bg(k::muted.gamma_multiply(0.5))
+            t.bg(k::muted.gamma_multiply(Opacity::new(0.5)))
                 .rounded_px(k::radius.md())
                 .px(2.0)
                 .ring(1.0)
                 .ring_color(k::ring)
                 .w_frac(1.0, 2.0)
                 .hover(|p| {
-                    p.bg(k::secondary.lerp_to_gamma(k::foreground, 0.05))
+                    p.bg(k::secondary.towards(k::foreground, Progress::new(0.05)))
                         .text_color(Color32::RED)
                 })
         })

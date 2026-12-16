@@ -8,7 +8,7 @@ use egui::FontFamily;
 use crate::owned::disclosure;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Aria};
+use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
 const FILE_TREE: &str = "xtask/ai-elements/file-tree.tsx";
@@ -65,7 +65,7 @@ static FOLDER_1: Table = rule_table! {
     from(FILE_TREE, 174, "transition-colors")
         .transition(Duration::from_millis(150))
     from(FILE_TREE, 174, "hover:bg-muted/50")
-        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
 };
 
 static FOLDER_2: Table = rule_table! {
@@ -145,7 +145,7 @@ static FILE_1: Table = rule_table! {
     from(FILE_TREE, 261, "transition-colors")
         .transition(Duration::from_millis(150))
     from(FILE_TREE, 261, "hover:bg-muted/50")
-        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
 };
 
 static FILE_2: Table = rule_table! {

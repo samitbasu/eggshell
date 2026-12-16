@@ -4,6 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
 #[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
@@ -16,7 +17,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(LUMA, 720, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LUMA, 720, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(LUMA, 720, "grid")
         .grid()
     from(LUMA, 720, "gap-6")
@@ -46,7 +47,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(LUMA, 720, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LUMA, 720, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(LUMA, 720, "grid")
         .grid()
     from(LUMA, 720, "gap-6")
@@ -69,7 +70,7 @@ static CONTENT_1_DARK: Table = rule_table! {
         .w_full()
     // registry/bases/radix/ui/dialog.tsx:61  outline-none: nothing to do
     from(LUMA, 720, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static CLOSE_1: Table = rule_table! {

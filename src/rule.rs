@@ -5,14 +5,16 @@
 //!
 //! A setter takes a [`Value`]: a literal, a token of the [`k`] module, such as
 //! `k::primary` or `k::radius.md()`, or an op over values, such as
-//! `k::ring.gamma_multiply(0.5)`. Tokens are read when the rule is resolved,
-//! so a rule written once follows the tokens of the look it is resolved in.
+//! `k::ring.gamma_multiply(Opacity::new(0.5))`. Tokens are read when the rule is
+//! resolved, so a rule written once follows the tokens of the look it is
+//! resolved in.
 //!
 //! A sheet compares rules by what they record. A build keeps what it resolved
 //! for a sheet, so a [`Builder::with_look`](crate::Builder::with_look) scope that
 //! writes the same rule each frame resolves its parts once.
 //!
 //! ```
+//! use eggshell_ui::Opacity;
 //! use eggshell_ui::rule::k;
 //! use eggshell_ui::sheet::{Part, Sheet};
 //!
@@ -28,7 +30,7 @@
 //! }
 //!
 //! let mut sheet = Sheet::new();
-//! sheet.rule(Chip, |t| t.px(2.0).bg(k::muted.gamma_multiply(0.5)).rounded_px(k::radius.md()));
+//! sheet.rule(Chip, |t| t.px(2.0).bg(k::muted.gamma_multiply(Opacity::new(0.5))).rounded_px(k::radius.md()));
 //! ```
 
 // Each argument of a table's setter has a *kind*, which says how the recorder

@@ -8,7 +8,7 @@ use crate::contract::{Size, Variant};
 use crate::owned::button;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Aria, Match, Opacity};
+use crate::{Aria, Match, Opacity, Progress};
 
 #[cfg(debug_assertions)]
 const BUTTON: &str = "registry/bases/radix/ui/button.tsx";
@@ -23,7 +23,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 72, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(RHEA, 72, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(RHEA, 72, "rounded-2xl")
         .rounded_px(k.radius.xl2())
     from(RHEA, 72, "border")
@@ -61,7 +61,7 @@ static ROOT_1: Table = rule_table! {
 
 static ROOT_2_LIGHT: Table = rule_table! {
     from(RHEA, 72, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 72, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(RHEA, 72, "aria-invalid:ring-3")
@@ -70,15 +70,15 @@ static ROOT_2_LIGHT: Table = rule_table! {
 
 static ROOT_2_DARK: Table = rule_table! {
     from(RHEA, 72, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 72, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(RHEA, 72, "aria-invalid:ring-3")
         .ring(3.0)
     from(RHEA, 72, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(RHEA, 72, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_3: Table = rule_table! {
@@ -99,7 +99,7 @@ static ROOT_5: Table = rule_table! {
     from(RHEA, 76, "text-primary-foreground")
         .text_color(k.primary_foreground)
     from(RHEA, 76, "hover:bg-primary/80")
-        .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
+        .hover(|p| p.bg(k.primary.gamma_multiply(Opacity::new(0.8))))
 };
 
 static ROOT_6_LIGHT: Table = rule_table! {
@@ -125,7 +125,7 @@ static ROOT_6_DARK: Table = rule_table! {
     from(RHEA, 80, "dark:bg-transparent")
         .bg(Color32::TRANSPARENT)
     from(RHEA, 80, "dark:hover:bg-input/30")
-        .hover(|p| p.bg(k.input.gamma_multiply(0.3)))
+        .hover(|p| p.bg(k.input.gamma_multiply(Opacity::new(0.3))))
 };
 
 static ROOT_7: Table = rule_table! {
@@ -141,7 +141,7 @@ static ROOT_8: Table = rule_table! {
     from(RHEA, 84, "text-secondary-foreground")
         .text_color(k.secondary_foreground)
     from(RHEA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-        .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
+        .hover(|p| p.bg(k.secondary.towards(k.foreground, Progress::new(0.05))))
 };
 
 static ROOT_9: Table = rule_table! {
@@ -150,7 +150,7 @@ static ROOT_9: Table = rule_table! {
     from(RHEA, 84, "text-secondary-foreground")
         .text_color(k.secondary_foreground)
     from(RHEA, 84, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
-        .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
+        .hover(|p| p.bg(k.secondary.towards(k.foreground, Progress::new(0.05))))
 };
 
 static ROOT_10: Table = rule_table! {
@@ -180,7 +180,7 @@ static ROOT_12_DARK: Table = rule_table! {
     from(RHEA, 88, "hover:text-foreground")
         .hover(|p| p.text_color(k.foreground))
     from(RHEA, 88, "dark:hover:bg-muted/50")
-        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
 };
 
 static ROOT_13: Table = rule_table! {
@@ -192,34 +192,34 @@ static ROOT_13: Table = rule_table! {
 
 static ROOT_14_LIGHT: Table = rule_table! {
     from(RHEA, 92, "bg-destructive/10")
-        .bg(k.destructive.gamma_multiply(0.1))
+        .bg(k.destructive.gamma_multiply(Opacity::new(0.1)))
     from(RHEA, 92, "hover:bg-destructive/20")
-        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .hover(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(RHEA, 92, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(RHEA, 92, "text-destructive")
         .text_color(k.destructive)
     from(RHEA, 92, "focus-visible:border-destructive/40")
-        .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
+        .focus(|p| p.border_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
 };
 
 static ROOT_14_DARK: Table = rule_table! {
     from(RHEA, 92, "bg-destructive/10")
-        .bg(k.destructive.gamma_multiply(0.1))
+        .bg(k.destructive.gamma_multiply(Opacity::new(0.1)))
     from(RHEA, 92, "hover:bg-destructive/20")
-        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .hover(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(RHEA, 92, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(RHEA, 92, "text-destructive")
         .text_color(k.destructive)
     from(RHEA, 92, "focus-visible:border-destructive/40")
-        .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
+        .focus(|p| p.border_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
     from(RHEA, 92, "dark:focus-visible:ring-destructive/40")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.4)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
     from(RHEA, 92, "dark:bg-destructive/20")
-        .bg(k.destructive.gamma_multiply(0.2))
+        .bg(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(RHEA, 92, "dark:hover:bg-destructive/30")
-        .hover(|p| p.bg(k.destructive.gamma_multiply(0.3)))
+        .hover(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.3))))
 };
 
 static ROOT_15: Table = rule_table! {

@@ -23,7 +23,7 @@ static ROOT_1: Table = rule_table! {
     from(VEGA, 1343, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 1343, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1343, "gap-1")
         .gap(1.0)
     from(VEGA, 1343, "rounded-md")

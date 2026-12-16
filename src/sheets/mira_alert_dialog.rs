@@ -4,7 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Leading, Match};
+use crate::{Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const ALERT_DIALOG: &str = "registry/bases/radix/ui/alert-dialog.tsx";
@@ -17,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 29, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MIRA, 29, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 29, "gap-3")
         .gap(3.0)
     from(MIRA, 29, "rounded-xl")

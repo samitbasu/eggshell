@@ -4,6 +4,7 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
 #[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
@@ -16,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 468, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(VEGA, 468, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(VEGA, 468, "grid")
         .grid()
     from(VEGA, 468, "gap-6")

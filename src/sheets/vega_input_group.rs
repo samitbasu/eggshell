@@ -28,7 +28,7 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(VEGA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 678, "h-9")
         .h(9.0)
     from(VEGA, 678, "rounded-md")
@@ -78,7 +78,7 @@ static INPUT_1_DARK: Table = rule_table! {
     from(VEGA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 678, "h-9")
         .h(9.0)
     from(VEGA, 678, "rounded-md")
@@ -119,14 +119,14 @@ static INPUT_1_DARK: Table = rule_table! {
     from(INPUT_GROUP, 121, "flex-1")
         .flex_1()
     from(VEGA, 678, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(VEGA, 1442, "dark:bg-transparent")
         .bg(Color32::TRANSPARENT)
 };
 
 static INPUT_2_LIGHT: Table = rule_table! {
     from(VEGA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(VEGA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(VEGA, 678, "aria-invalid:ring-3")
@@ -137,7 +137,7 @@ static INPUT_2_LIGHT: Table = rule_table! {
 
 static INPUT_2_DARK: Table = rule_table! {
     from(VEGA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(VEGA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(VEGA, 678, "aria-invalid:ring-3")
@@ -145,9 +145,9 @@ static INPUT_2_DARK: Table = rule_table! {
     from(VEGA, 1442, "aria-invalid:ring-0")
         .ring(0.0)
     from(VEGA, 678, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(VEGA, 678, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INPUT_3: Table = rule_table! {
@@ -175,7 +175,7 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
     from(VEGA, 1338, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 1338, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1338, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 1338, "border")
@@ -227,7 +227,7 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(VEGA, 1338, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 1338, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1338, "rounded-md")
         .rounded_px(k.radius.md())
     from(VEGA, 1338, "border")
@@ -270,14 +270,14 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(INPUT_GROUP, 134, "flex-1")
         .flex_1()
     from(VEGA, 1338, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(VEGA, 1446, "dark:bg-transparent")
         .bg(Color32::TRANSPARENT)
 };
 
 static TEXTAREA_2_LIGHT: Table = rule_table! {
     from(VEGA, 1338, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(VEGA, 1338, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(VEGA, 1338, "aria-invalid:ring-3")
@@ -288,7 +288,7 @@ static TEXTAREA_2_LIGHT: Table = rule_table! {
 
 static TEXTAREA_2_DARK: Table = rule_table! {
     from(VEGA, 1338, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(VEGA, 1338, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(VEGA, 1338, "aria-invalid:ring-3")
@@ -296,9 +296,9 @@ static TEXTAREA_2_DARK: Table = rule_table! {
     from(VEGA, 1446, "aria-invalid:ring-0")
         .ring(0.0)
     from(VEGA, 1338, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(VEGA, 1338, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TEXTAREA_3: Table = rule_table! {
@@ -420,11 +420,11 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_color(k.ring))
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(VEGA, 1398, "h-9")
@@ -472,11 +472,11 @@ static ROOT_1_DARK: Table = rule_table! {
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.border_color(k.ring))
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1398, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-textarea").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(VEGA, 1398, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(VEGA, 1398, "h-9")
@@ -513,9 +513,9 @@ static ROOT_1_DARK: Table = rule_table! {
         .items_center()
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(VEGA, 1398, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(VEGA, 1398, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
 };
 
 static TEXT_1: Table = rule_table! {

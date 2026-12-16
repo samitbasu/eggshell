@@ -119,7 +119,7 @@ static INPUT_GROUP_1_DARK: Table = rule_table! {
     from(SERA, 361, "px-3")
         .px(3.0)
     from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5))))
 };
 
 static ROOT_1: Table = rule_table! {
@@ -242,7 +242,7 @@ static GROUP_1: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(SERA, 385, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(SERA, 385, "-mx-1.5")
         .mx(-1.5)
     from(SERA, 385, "my-1.5")

@@ -28,7 +28,7 @@ use crate::relation::NamedBy;
 use crate::rule::{Value, k};
 use crate::sheet::{Key as SheetKey, Part as _, Sheet, when};
 use crate::theme::{ShadcnStyle, size, variant};
-use crate::{Builder, Icon, Key, Match, Track, icons, tw};
+use crate::{Builder, Icon, Key, Match, Opacity, Track, icons, tw};
 
 /// TODO(prose): an alert's anatomy for the style's sheet: shadcn's `alert`.
 /// Its icon is not a part: shadcn styles it from the root (`*:[svg]`).
@@ -136,7 +136,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
             t.text_color(&color)
                 .bg(k::card)
                 .children(Match::any().with_slot(Part::Description.slot()), |t| {
-                    t.text_color(color.gamma_multiply(0.9))
+                    t.text_color(color.gamma_multiply(Opacity::new(0.9)))
                 })
         });
     }

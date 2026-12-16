@@ -5,7 +5,7 @@ use crate::contract::{Variant};
 use crate::owned::alert;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Match};
+use crate::{Match, Opacity};
 
 #[cfg(debug_assertions)]
 const ALERT: &str = "registry/bases/radix/ui/alert.tsx";
@@ -58,7 +58,7 @@ static ROOT_3: Table = rule_table! {
     from(MAIA, 58, "bg-card")
         .bg(k.card)
     from(MAIA, 58, "*:data-[slot=alert-description]:text-destructive/90")
-        .children(Match::any().with_slot("alert-description"), |t| t.text_color(k.destructive.gamma_multiply(0.9)))
+        .children(Match::any().with_slot("alert-description"), |t| t.text_color(k.destructive.gamma_multiply(Opacity::new(0.9))))
 };
 
 static TITLE_1: Table = rule_table! {

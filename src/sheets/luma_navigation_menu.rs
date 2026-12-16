@@ -17,7 +17,7 @@ static TRIGGER_1: Table = rule_table! {
     from(LUMA, 999, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LUMA, 999, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 999, "rounded-3xl")
         .rounded_px(k.radius.xl3())
     from(LUMA, 999, "px-4.5")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(LUMA, 999, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LUMA, 999, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(LUMA, 1011, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LUMA, 1011, "group-data-[viewport=false]/navigation-menu:ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(LUMA, 1011, "p-2.5")
         .p(2.5)
     from(LUMA, 1011, "pr-3")
@@ -144,7 +144,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(LUMA, 1011, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LUMA, 1011, "group-data-[viewport=false]/navigation-menu:ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(LUMA, 1011, "p-2.5")
         .p(2.5)
     from(LUMA, 1011, "pr-3")
@@ -172,12 +172,12 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(NAVIGATION_MENU, 98, "md:w-auto")
         .w_auto()
     from(LUMA, 1011, "group-data-[viewport=false]/navigation-menu:dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static LINK_1: Table = rule_table! {
     from(LUMA, 1003, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 1003, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LUMA, 1003, "flex")
@@ -205,7 +205,7 @@ static LINK_2: Table = rule_table! {
     from(LUMA, 1003, "data-[active=true]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LUMA, 1003, "data-[active=true]:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {

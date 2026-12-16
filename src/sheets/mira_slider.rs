@@ -68,7 +68,7 @@ static THUMB_1: Table = rule_table! {
     from(MIRA, 1243, "border-ring")
         .border_color(k.ring)
     from(MIRA, 1243, "ring-ring/30")
-        .ring_color(k.ring.gamma_multiply(0.3))
+        .ring_color(k.ring.gamma_multiply(Opacity::new(0.3)))
     from(MIRA, 1243, "relative")
         .relative()
     from(MIRA, 1243, "size-3")

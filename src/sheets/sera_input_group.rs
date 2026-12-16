@@ -115,7 +115,7 @@ static INPUT_2_DARK: Table = rule_table! {
     from(SERA, 1429, "aria-invalid:ring-0")
         .ring(0.0)
     from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
-        .border_b_color(k.destructive.gamma_multiply(0.5))
+        .border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INPUT_3: Table = rule_table! {
@@ -228,7 +228,7 @@ static TEXTAREA_2_DARK: Table = rule_table! {
     from(SERA, 1433, "aria-invalid:ring-0")
         .ring(0.0)
     from(SERA, 1325, "dark:aria-invalid:border-b-destructive/50")
-        .border_b_color(k.destructive.gamma_multiply(0.5))
+        .border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TEXTAREA_3: Table = rule_table! {
@@ -240,7 +240,7 @@ static ADDON_1: Table = rule_table! {
     from(SERA, 1389, "text-muted-foreground")
         .text_color(k.muted_foreground)
     from(SERA, 1389, "**:data-[slot=kbd]:bg-muted-foreground/10")
-        .descendants(Match::any().with_slot("kbd"), |t| t.bg(k.muted_foreground.gamma_multiply(0.1)))
+        .descendants(Match::any().with_slot("kbd"), |t| t.bg(k.muted_foreground.gamma_multiply(Opacity::new(0.1))))
     from(SERA, 1389, "h-auto")
         .h_auto()
     from(SERA, 1389, "gap-2")
@@ -431,7 +431,7 @@ static ROOT_1_DARK: Table = rule_table! {
         .items_center()
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(SERA, 1385, "dark:has-[[data-slot][aria-invalid=true]]:border-b-destructive/50")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(0.5)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5))))
 };
 
 static TEXT_1: Table = rule_table! {
