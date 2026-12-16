@@ -9,7 +9,8 @@
 
 use std::collections::HashMap;
 
-use egui::{Align, Context, EventFilter, FocusDirection, Id, Key, Modifiers, Rect, Vec2};
+use crate::Align;
+use egui::{Context, EventFilter, FocusDirection, Id, Key, Modifiers, Rect, Vec2};
 
 use crate::kept::Handle;
 use crate::overlay::{Nav, Wrap};
@@ -591,7 +592,7 @@ pub(crate) fn highlight_initially(
         Reveal::Center => shell.scroll_into_view(item, Some(Align::Center)),
         Reveal::At(Some((scroll, offset))) => {
             let top = Rect::from_min_size(egui::pos2(0.0, offset), Vec2::ZERO);
-            shell.scroll_to_rect(scroll, top, Some(Align::Min));
+            shell.scroll_to_rect(scroll, top, Some(Align::Start));
         }
         Reveal::At(None) => {}
     }

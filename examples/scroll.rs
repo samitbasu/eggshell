@@ -13,11 +13,12 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::Align;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::{Axis, EdgeFade};
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Opacity, Tw, tw};
-use egui::{Align, Rect, vec2};
+use egui::{Rect, vec2};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -273,7 +274,7 @@ fn jumps(b: &mut B<'_, '_>) {
             .on_response(move |_, response| {
                 if response.clicked() {
                     let top = Rect::from_min_size(egui::Pos2::ZERO, vec2(1.0, 1.0));
-                    to_top.scroll_to_rect(pane, top, Some(Align::Min));
+                    to_top.scroll_to_rect(pane, top, Some(Align::Start));
                 }
             })
             .add();

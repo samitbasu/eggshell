@@ -316,12 +316,12 @@ fn menu(s: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 /// Gives `chain` the handler `told` says, which runs `close`.
-fn closing<'b, 'f, State, Motion>(
-    chain: OverlayChain<'b, 'f, App, State, Motion>,
+fn closing<'b, 'f, State, Motion, Keys>(
+    chain: OverlayChain<'b, 'f, App, State, Motion, Keys>,
     told: Told,
     close: fn(&mut App),
-) -> OverlayChain<'b, 'f, App, State, Motion> {
-    let with_why = move |chain: OverlayChain<'b, 'f, App, State, Motion>| {
+) -> OverlayChain<'b, 'f, App, State, Motion, Keys> {
+    let with_why = move |chain: OverlayChain<'b, 'f, App, State, Motion, Keys>| {
         chain.on_dismiss_with(move |app: &mut App, why| {
             close(app);
             app.whys.push(why);
