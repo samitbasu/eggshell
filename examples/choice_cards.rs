@@ -49,7 +49,7 @@ impl Default for State {
 /// ```
 pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
     b.div(tw().flex().flex_col().gap(6.0).p(4.0).w_px(380.0), |b| {
-        b.radio_group(
+        b.radio_cards(
             "compute",
             state.compute,
             [
@@ -62,7 +62,6 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                     .enablement(Enablement::Disabled),
             ],
         )
-        .cards()
         .on_change(|state: &mut State, compute| state.compute = compute);
         b.checkbox("backups", "Nightly backups", state.backups)
             .card()
