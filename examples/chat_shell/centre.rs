@@ -3,6 +3,7 @@
 use eggshell_ui::owned::segmented::Cell;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Focusable;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, Opacity, Tw, tw};
 use egui::{Key, WidgetInfo};
 
@@ -74,7 +75,7 @@ fn assistant(b: &mut B<'_, '_>, k: &Theme, blocks: &[Block]) {
                             .py(0.5)
                             .rounded()
                             .bg(k[Tok::Surface])
-                            .text(k[Tok::InkMid])
+                            .text_color(k[Tok::InkMid])
                             .role(k[Role::Code].clone()),
                         |b| b.text(tw(), text.clone()),
                     ),
@@ -131,7 +132,7 @@ fn conversation<'f>(b: &mut B<'_, 'f>, app: &'f App) {
         tw().grow().min_h_0(),
         app.conversation.ids(),
     )
-    .estimate_px(96.0)
+    .row_height(RowHeight::estimate_px(96.0))
     .start_at_end()
     .focusable(Focusable::Always)
     .role(egui::Role::Log)
@@ -212,8 +213,10 @@ fn mode(b: &mut B<'_, '_>, app: &App) {
                     .rounded_lg()
                     .focus(|p| p.ring(2.0).ring_color(k[Tok::Accent]));
                 match cell {
-                    Cell::Pressed => look.bg(k[Tok::Line]).text(k[Tok::Ink]),
-                    Cell::Released => look.text(k[Tok::InkMid]).hover(|p| p.bg(k[Tok::Hover])),
+                    Cell::Pressed => look.bg(k[Tok::Line]).text_color(k[Tok::Ink]),
+                    Cell::Released => look
+                        .text_color(k[Tok::InkMid])
+                        .hover(|p| p.bg(k[Tok::Hover])),
                 }
             },
         )

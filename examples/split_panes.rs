@@ -70,11 +70,14 @@ fn size(size: PaneSize) -> String {
 /// ```
 pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
     let t = common::tokens(b.ctx());
-    let heading = || tw().font_medium().text(t.foreground);
-    let muted = || tw().text(t.muted_foreground);
+    let heading = || tw().font_medium().text_color(t.foreground);
+    let muted = || tw().text_color(t.muted_foreground);
     b.div_with_key(
         Part::Frame,
-        tw().flex().size_full().bg(t.background).text(t.foreground),
+        tw().flex()
+            .size_full()
+            .bg(t.background)
+            .text_color(t.foreground),
         |b| {
             b.div_with_key(
                 Part::Sidebar,

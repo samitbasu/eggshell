@@ -7,7 +7,7 @@
 //!
 //! The list keeps, per [`LayoutState`](crate::LayoutState), the height each
 //! row measured the last time it was built, and takes a row it has not
-//! measured to be the estimate ([`ListChain::estimate_px`]). Running sums of those
+//! measured to be the estimate ([`RowHeight::estimate_px`]). Running sums of those
 //! heights place the rows: the built rows are stacked in one column at the
 //! first one's running offset, so a wrong estimate never makes them overlap
 //! or leave gaps, and the content is as tall as the sum. The heights are
@@ -30,6 +30,7 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::hash::{Hash as _, Hasher as _};
+use std::marker::PhantomData;
 use std::ops::Range;
 
 use crate::Align;
@@ -80,6 +81,37 @@ pub(crate) enum RowHeights {
     Fixed(f32),
 }
 
+/// How tall a virtual list's rows are: one choice, given to
+/// [`row_height`](ListChain::row_height). Less than one point, or a height
+/// that is not a number, becomes one.
+///
+/// ```
+/// use eggshell_ui::vlist::RowHeight;
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view<'f>(b: &mut Builder<'_, 'f, ()>, rows: &'f [u32]) {
+///     b.virtual_list("list", tw().h_px(300.0), rows)
+///         .row_height(RowHeight::fixed_px(20.0))
+///         .items(|s, row| s.text(tw(), row.to_string()));
+/// }
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RowHeight(RowHeights);
+
+impl RowHeight {
+    /// Rows of differing heights, each measured the first time it is built:
+    /// until then a row counts as `points` tall.
+    pub fn estimate_px(points: f32) -> Self {
+        Self(RowHeights::measured(points))
+    }
+
+    /// Rows that are all `points` tall: nothing is measured, and each row is
+    /// given that height.
+    pub fn fixed_px(points: f32) -> Self {
+        Self(RowHeights::fixed(points))
+    }
+}
+
 impl RowHeights {
     fn measured(estimate: f32) -> Self {
         Self::Measured {
@@ -122,79 +154,119 @@ const AT_END: f32 = 1.0;
 /// to a pixel of the row above in view.
 const SLIVER: f32 = 1.0;
 
-/// TODO(prose): the keyboard pattern of a virtual list.
+/// The state of a [`ListChain`] whose rows handle their own keys: what
+/// [`Builder::virtual_list`](crate::Builder::virtual_list) starts.
+/// [`listbox`](ListChain::listbox) leaves it for [`ListboxRows`].
+#[derive(Debug)]
+pub enum PlainRows {}
+
+/// The state of a [`ListChain`] that is a listbox: one Tab stop, with a
+/// virtual highlight that stops at the ends. It alone takes the listbox's
+/// options: [`keys_from`](ListChain::keys_from),
+/// [`highlight_first`](ListChain::highlight_first),
+/// [`row_enablement`](ListChain::row_enablement),
+/// [`row_kind`](ListChain::row_kind), [`row_name`](ListChain::row_name) and
+/// [`on_click`](ListChain::on_click). There is no way back.
 ///
 /// ```
-/// use eggshell_ui::vlist::ListNav;
 /// use eggshell_ui::{Builder, tw};
 ///
-/// fn view<'f>(b: &mut Builder<'_, 'f, ()>, rows: &'f [u32]) {
+/// struct App { picked: Option<u32> }
+///
+/// fn view<'f>(b: &mut Builder<'_, 'f, App>, rows: &'f [u32]) {
 ///     b.virtual_list("list", tw(), rows)
-///         .nav(ListNav::Listbox)
+///         .listbox()
+///         .row_name(|row| row.to_string())
+///         .on_click(|app: &mut App, row| app.picked = Some(row))
 ///         .items(|s, row| {
 ///             s.text(tw(), row.to_string());
 ///         });
 /// }
 /// ```
 ///
-/// TODO(prose): a virtual list stops at its ends, so it takes no [`Wrap`](crate::overlay::Wrap):
+/// The listbox's options do not compile on a list that is not one:
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App { picked: Option<u32> }
+///
+/// fn view<'f>(b: &mut Builder<'_, 'f, App>, rows: &'f [u32]) {
+///     b.virtual_list("list", tw(), rows)
+///         .on_click(|app: &mut App, row| app.picked = Some(row))
+///         .items(|s, row| {
+///             s.text(tw(), row.to_string());
+///         });
+/// }
+/// ```
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// fn view<'f>(b: &mut Builder<'_, 'f, ()>, rows: &'f [u32]) {
+///     let field = b.id_of("query");
+///     b.virtual_list("results", tw(), rows)
+///         .keys_from(field)
+///         .items(|s, row| {
+///             s.text(tw(), row.to_string());
+///         });
+/// }
+/// ```
+///
+/// A virtual list stops at its ends, so it takes no
+/// [`Wrap`](crate::overlay::Wrap):
 ///
 /// ```compile_fail
 /// use eggshell_ui::overlay::Wrap;
-/// use eggshell_ui::vlist::ListNav;
 /// use eggshell_ui::{Builder, tw};
 ///
 /// fn view<'f>(b: &mut Builder<'_, 'f, ()>, rows: &'f [u32]) {
 ///     b.virtual_list("list", tw(), rows)
-///         .nav(ListNav::Listbox)
+///         .listbox()
 ///         .wrap(Wrap::Around)
 ///         .items(|s, row| {
 ///             s.text(tw(), row.to_string());
 ///         });
 /// }
 /// ```
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum ListNav {
-    /// TODO(prose): the rows handle their own keys.
-    #[default]
-    None,
-    /// TODO(prose): one Tab stop, with a virtual highlight that stops at the ends.
-    Listbox,
-}
+#[derive(Debug)]
+pub enum ListboxRows {}
 
 /// A virtual list, started with [`Builder::virtual_list`] and finished with
 /// [`items`](Self::items).
 ///
 /// Rows of differing heights are measured as they are built; until then a
-/// row counts as [`estimate_px`](Self::estimate_px) tall, one line of the
-/// list's text unless set. Rows that are all one height are faster as
-/// [`fixed_px`](Self::fixed_px). The last of the two called wins.
+/// row counts as [`RowHeight::estimate_px`] tall, one line of the list's
+/// text unless set. Rows that are all one height are faster as
+/// [`RowHeight::fixed_px`]. [`row_height`](Self::row_height) takes the
+/// choice.
 ///
 /// The list is a scroll container: [`focusable`](Self::focusable),
 /// [`role`](Self::role) and the other scroll options are [`ScrollChain`]'s,
 /// and the shared options of [`Configure`] are for the list's container.
 /// It scrolls vertically.
 #[must_use = "a virtual list is not added until you call `.items(..)`"]
-pub struct ListChain<'a, 'f, A, R: Clone> {
+pub struct ListChain<'a, 'f, A, R: Clone, N = PlainRows> {
     scroll: ScrollChain<'a, 'f, A>,
     opts: Options,
     rows: Cow<'f, [R]>,
     heights: Option<RowHeights>,
     overscan: f32,
     start: Start,
-    nav: ListNav,
+    /// Where a listbox takes its keys from; `None` while the list is not one.
+    listbox: Option<Keys>,
     row_classes: Tw,
     row_part: Option<RowPart<'f, A, R>>,
     on_click: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
     row_group: Option<RowGroup<R>>,
-    keys: Keys,
     first: FirstRow,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
+    state: PhantomData<fn() -> N>,
 }
 
-impl<A, R: Clone> Configure for ListChain<'_, '_, A, R> {
+impl<A, R: Clone, N> Configure for ListChain<'_, '_, A, R, N> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
@@ -254,23 +326,66 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             heights: None,
             overscan: OVERSCAN,
             start: Start::Top,
-            nav: ListNav::None,
+            listbox: None,
             row_classes: tw(),
             row_part: None,
             on_click: None,
             row_name: None,
             row_group: None,
-            keys: Keys::Own,
             first: FirstRow::Left,
             enablement: None,
             kinds: None,
+            state: PhantomData,
         }
     }
 
+    /// TODO(prose): makes the list a listbox: one Tab stop with a virtual
+    /// highlight moved by the arrow, Home, End and Page keys. It returns the
+    /// chain as [`ListboxRows`], which alone takes the listbox's options.
+    pub fn listbox(self) -> ListChain<'a, 'f, A, R, ListboxRows> {
+        let Self {
+            scroll,
+            opts,
+            rows,
+            heights,
+            overscan,
+            start,
+            listbox: _,
+            row_classes,
+            row_part,
+            on_click,
+            row_name,
+            row_group,
+            first,
+            enablement,
+            kinds,
+            state: _,
+        } = self;
+        ListChain {
+            scroll,
+            opts,
+            rows,
+            heights,
+            overscan,
+            start,
+            listbox: Some(Keys::Own),
+            row_classes,
+            row_part,
+            on_click,
+            row_name,
+            row_group,
+            first,
+            enablement,
+            kinds,
+            state: PhantomData,
+        }
+    }
+}
+
+impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R, ListboxRows> {
     /// TODO(prose): a listbox whose keys come from the node `field` (from [`Builder::id_of`](crate::Builder::id_of)) while the focus is in it: a search field over its results. The arrows, Page Up and Down move the highlight and Enter activates it, the field keeps Home and End, and the field announces the list it controls and the highlighted row. The list is no Tab stop of its own.
     ///
     /// ```
-    /// use eggshell_ui::vlist::ListNav;
     /// use eggshell_ui::{Builder, tw};
     ///
     /// struct App { query: String, picked: Option<u32> }
@@ -280,6 +395,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     ///         .on_change(|app, query| app.query = query);
     ///     let field = b.id_of("query");
     ///     b.virtual_list("results", tw().h_px(300.0), rows)
+    ///         .listbox()
     ///         .keys_from(field)
     ///         .highlight_first()
     ///         .on_click(|app: &mut App, row| app.picked = Some(row))
@@ -287,8 +403,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     /// }
     /// ```
     pub fn keys_from(mut self, field: Id) -> Self {
-        self.nav = ListNav::Listbox;
-        self.keys = Keys::From(field);
+        self.listbox = Some(Keys::From(field));
         self
     }
 
@@ -307,12 +422,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     /// TODO(prose): what each row of a listbox is: an option, or a heading.
     pub fn row_kind(mut self, kind: impl Fn(R) -> RowKind + 'static) -> Self {
         self.kinds = Some(std::rc::Rc::new(kind));
-        self
-    }
-
-    /// TODO(prose): [`ListNav::Listbox`] makes the list one Tab stop with a virtual highlight moved by the arrow, Home, End and Page keys; [`ListNav::None`] is the default.
-    pub fn nav(mut self, nav: ListNav) -> Self {
-        self.nav = nav;
         self
     }
 
@@ -338,7 +447,9 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         self.row_group = Some(std::rc::Rc::new(group));
         self
     }
+}
 
+impl<'a, 'f, A: 'static, R: Key + Copy, N> ListChain<'a, 'f, A, R, N> {
     /// TODO(prose): classes of each row's wrapper, such as a `hover` look the highlighted row takes.
     pub fn row_classes(mut self, classes: Tw) -> Self {
         self.row_classes = self.row_classes.merge(classes);
@@ -403,19 +514,10 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         self.container(ScrollChain::no_edge_scroll)
     }
 
-    /// Rows of differing heights, each measured the first time it is built:
-    /// until then a row counts as `points` tall. Less than one point, or a
-    /// height that is not a number, becomes one.
-    pub fn estimate_px(mut self, points: f32) -> Self {
-        self.heights = Some(RowHeights::measured(points));
-        self
-    }
-
-    /// Rows that are all `points` tall: nothing is measured, and each row is
-    /// given that height. Less than one point, or a height that is not a
-    /// number, becomes one.
-    pub fn fixed_px(mut self, points: f32) -> Self {
-        self.heights = Some(RowHeights::fixed(points));
+    /// How tall the rows are. Unless set, a row counts as one line of the
+    /// list's text until it is measured.
+    pub fn row_height(mut self, height: RowHeight) -> Self {
+        self.heights = Some(height.0);
         self
     }
 
@@ -437,16 +539,16 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             heights,
             overscan,
             start,
-            nav,
+            listbox,
             row_classes,
             row_part,
             on_click,
             row_name,
             row_group,
-            keys,
             first,
             enablement,
             kinds,
+            state: _,
         } = self;
         let trigger = scroll.id();
         let Resolved {
@@ -460,7 +562,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             Some(name) => scroll.named(name),
             None => scroll,
         };
-        let listbox = (nav == ListNav::Listbox).then_some(keys);
         let scroll = match listbox {
             Some(Keys::Own) => scroll.focusable(Focusable::Always).role(Role::ListBox),
             Some(Keys::From(_)) => scroll.role(Role::ListBox),
@@ -1693,7 +1794,7 @@ pub(crate) fn visible(offsets: &[f32], span: Span) -> Range<usize> {
 }
 
 /// The rows of a list of `rows` rows, each `height` tall, that reach into
-/// `span`. `height` is positive ([`ListChain::fixed_px`] makes it so).
+/// `span`. `height` is positive ([`RowHeight::fixed_px`] makes it so).
 pub(crate) fn visible_fixed(rows: usize, height: f32, span: Span) -> Range<usize> {
     let row = |at: f32| clamp(at / height, 0.0, rows as f32);
     let first = row(span.start).floor() as usize;

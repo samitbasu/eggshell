@@ -189,7 +189,7 @@ fn link() -> Tw {
     tw().px(3.0)
         .py(2.0)
         .bg(Color32::DARK_BLUE)
-        .text(Color32::WHITE)
+        .text_color(Color32::WHITE)
         .rounded()
 }
 
@@ -219,7 +219,7 @@ pub fn centering<A>(b: &mut B<'_, '_, A>) {
             tw().m_auto()
                 .size_px(100.0)
                 .bg(Color32::DARK_BLUE)
-                .text(Color32::WHITE)
+                .text_color(Color32::WHITE)
                 .text_center(),
             |b| b.text(tw(), "m-auto"),
         );
@@ -241,7 +241,7 @@ pub fn six_items<A>(b: &mut B<'_, '_, A>) {
                 tw().size_px(100.0)
                     .my(2.0)
                     .bg(Color32::DARK_BLUE)
-                    .text(Color32::WHITE)
+                    .text_color(Color32::WHITE)
                     .text_center(),
                 |b| b.text(tw(), number.to_string()),
             );

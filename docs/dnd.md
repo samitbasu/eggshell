@@ -5,7 +5,7 @@
 ## As built: where production differs from the spike's sketch
 
 - **No live mutation.** The app's data changes only on drop. During a drag the view builds its preview order from `Dragging::index_hint` / `index_hint_in(target)`, so Esc and release-outside need no undo. The hint reaches the build one frame after the pointer moves. It's a fixed point of its own preview: it can settle on either side depending on the direction of approach, but it doesn't oscillate.
-- **`on_drag_end` is on the `Builder`**, not the source node, because a vanished source (`Cause::SourceGone`) has nowhere else to deliver. It delivers `(payload, DragEnd)` once.
+- **`on_drag_end` is on the `Builder`**, not the source node, because a vanished source (`DragCancelled::SourceGone`) has nowhere else to deliver. It delivers `(payload, DragEnd)` once.
 - **`drop_target_if(accept, handler)`** filters by payload value. **`drop_fallback()`** marks the target that takes a drop arriving with no position (winit 0.30 outside drops); there, `position` and `index_hint` are `None`.
 - **`index_hint` items** are the target's direct children that are drag sources or contain one, minus the dragged one's subtree, so a slot wrapper can hold the source. `insertion_index` splits a full-width item (a list or a single column) at its vertical middle.
 - **A drag handle** (`drag_source(p).drag_handle(key)`, #138) separates where a drag starts from what it moves. Only a drag that starts on the handle, a node of the source's subtree named by a key resolved under the source's path, lifts the source; everything else of the drag (payload, image, `index_hint` items, the grab offset, `DragEnd`) stays the source's. The handle takes the source's drag sense, so the rest of the source routes presses as a node that is not a source does: buttons click, `select_text` selects, a `custom` node that senses drags gets them. A handle that is not in the source's subtree, is itself a source, or is declared on a node that is not a source panics in debug builds at the call.
@@ -13,7 +13,7 @@
 - **The source's look while lifted** is the `drag_lifted(|p| ..)` variant. It applies to the live image, or to the node in its slot when the image is a preview or `None`.
 - **`DragImage` is `{ Live, None }`.** `NodeHandle::drag_preview(|b| ..)` makes any subtree the image and wins over `Live`. `build` runs only while this source is the one lifted (so the preview first shows the frame after the lift). The library puts the subtree under an absolute (out-of-flow) node that is a sibling of the source, with an id derived from the source's, so neither the siblings' layout nor the target's `index_hint` items change. Its shapes go to the drag layer, unclipped, with its top-left `Shell::drag_grab()` behind the pointer: the live image's anchor, resolved against this frame's layout. A preview that should sit at the pointer offsets its content by `Shell::drag_grab`.
 - **The chip lives in the shadcn crate**, not the core: `drag_chip(b, text)` builds shadcn's tooltip look (`primary` background, `primary-foreground` text, `rounded-md`, `text-xs`, `px-3 py-1.5`, from the tokens of the current theme), 12 points down and right of the pointer; the `drag_chip::Chip` trait gives `with_drag_chip(text)` on a `NodeHandle`, one line over `drag_preview`. The core knows nothing about chips.
-- **Outside drags:** the pointer position counts as known only after `PointerMoved` since the files appeared, or in the drop pass. A position from before the drag entered is never used, and `drag_over` stays off without one. A refused file drop has no callback; the examples route refusals with a page-wide `Files` target (the innermost accepting target wins).
+- **Outside drags:** the pointer position counts as known only after `PointerMoved` since the files appeared, or in the drop pass. A position from before the drag entered is never used, and `drag_over` stays off without one. A refused file drop has no callback; the examples route refusals with a page-wide `DraggedFiles` target (the innermost accepting target wins).
 - **A gesture belongs to one `Placed`.** Targets laid out by another `Placed` on the same context don't see it (cross-`Placed` drops are tracked separately). A gesture whose scope is no longer drawn is cleared.
 - **Auto-scroll** is done by the scroll containers themselves (M5): while a drag is live and the pointer is near the edge of a `b.scroll(..)` container, it scrolls by `EdgeScroll`'s velocity (the default band and speed unless the chain sets `edge_scroll(..)` or `no_edge_scroll()`) and requests frames. The innermost container that can move in that direction takes the drag. `EdgeScroll` and `Shell::drag_pointer` remain for scroll areas that are not eggshell's.
 - **The scroll container is M5's** (see `eggshell_ui::scroll`): the content is a separate root laid out in the same frame at the offset egui holds, so rects are screen rects and `animate_layout` sees only moves within a parent. Nodes outside the viewport are not drawn, but a lifted node, the drag's image and the node with the keyboard focus always are.
@@ -177,7 +177,7 @@ b.div_with_key("canvas", tw().sense_hover()
     });
 
 // Files: same node, a separate payload type.
-    .drop_target::<Files>(|app, drop| ..)         // Files { paths, accepts: fn(&Path) -> bool }
+    .drop_target::<DraggedFiles>(|app, drop| ..)  // DraggedFiles { paths, accepts: fn(&Path) -> bool }
 
 // Build-time state, no lag:
 let gesture: Option<&Dragging> = b.dragging();    // payload, source id, pointer
@@ -185,7 +185,7 @@ let gesture: Option<&Dragging> = b.dragging();    // payload, source id, pointer
 fn insertion_index(rects: &[Rect], pos: Pos2) -> usize;
 
 // Outcome of a gesture, delivered once:
-enum DragEnd { Dropped, Cancelled(Cause) }        // Cause: Esc | Outside | WindowBlur | SourceGone
+enum DragEnd { Dropped, Cancelled(DragCancelled) } // DragCancelled: Esc | Outside | WindowBlur | SourceGone
 ```
 
 `Dropped<T>` carries `payload`, `position` (node-local), `index_hint: Option<usize>` for lists via the shared resolver.

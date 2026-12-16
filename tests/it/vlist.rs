@@ -4,6 +4,7 @@
 
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
+use eggshell_ui::vlist::RowHeight;
 use std::cell::Cell;
 use std::collections::HashMap;
 
@@ -119,8 +120,12 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     };
     let list = b.virtual_list("list", tw().w_px(app.width).merge(height), &app.rows);
     let list = match app.list {
-        VList::Estimated { estimate, overscan } => list.estimate_px(estimate).overscan_px(overscan),
-        VList::Fixed { height, overscan } => list.fixed_px(height).overscan_px(overscan),
+        VList::Estimated { estimate, overscan } => list
+            .row_height(RowHeight::estimate_px(estimate))
+            .overscan_px(overscan),
+        VList::Fixed { height, overscan } => list
+            .row_height(RowHeight::fixed_px(height))
+            .overscan_px(overscan),
     };
     let list = if app.start_at_end {
         list.start_at_end()
@@ -732,7 +737,7 @@ mod query {
         let rows: Vec<Row> = (0..50).map(Row).collect();
         Headless::new(vec2(200.0, 100.0)).layout(&rows, |b, rows| {
             b.virtual_list("list", tw().w_px(200.0).h_px(100.0), rows)
-                .fixed_px(20.0)
+                .row_height(RowHeight::fixed_px(20.0))
                 .items(|s, _| {
                     s.div_with_key("cell", tw().w_full().h_px(20.0), |_| {});
                 });
@@ -757,7 +762,7 @@ mod query {
         let rows: Vec<Row> = (0..50).map(Row).collect();
         let placed = Headless::new(vec2(200.0, 100.0)).layout(&rows, |b, rows| {
             b.virtual_list("list", tw().w_px(200.0).h_px(100.0), rows)
-                .fixed_px(20.0)
+                .row_height(RowHeight::fixed_px(20.0))
                 .items(|s, row| {
                     s.div_with_key(row, tw().w_full().h_px(20.0), |_| {});
                 });
@@ -772,7 +777,7 @@ mod query {
         let placed = Headless::new(vec2(200.0, 100.0)).layout(&rows, |b, rows| {
             b.div_with_key("panel", tw().w_px(200.0).h_px(100.0), |b| {
                 b.virtual_list("list", tw().w_px(200.0).h_px(100.0), rows)
-                    .estimate_px(20.0)
+                    .row_height(RowHeight::estimate_px(20.0))
                     .items(|s, row| {
                         s.div_with_key(row, tw().w_full().h_px(20.0), |_| {});
                     });

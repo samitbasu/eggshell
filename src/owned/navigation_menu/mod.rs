@@ -663,7 +663,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> Link<'s, 'b, 'f, A, K> {
                 (Some(description), LinkLook::Panel) => {
                     b.div(tw().flex().flex_col().gap(1.0), |b| {
                         b.text(tw().leading_none().font_medium(), title.clone());
-                        b.text(tw().line_clamp(2).text(muted), description.clone());
+                        b.text(tw().line_clamp(2).text_color(muted), description.clone());
                     });
                 }
                 _ => b.text(tw(), title.clone()),

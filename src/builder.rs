@@ -772,12 +772,14 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///
     /// ```
     /// # use eggshell_ui::{Builder, tw};
+    /// use eggshell_ui::vlist::RowHeight;
+    ///
     /// #[derive(Clone, Copy, Debug, Hash)]
     /// struct Line(u32);
     ///
     /// fn log<'f>(b: &mut Builder<'_, 'f, ()>, lines: &'f [Line]) {
     ///     b.virtual_list("log", tw().h_px(200.0), lines)
-    ///         .fixed_px(20.0)
+    ///         .row_height(RowHeight::fixed_px(20.0))
     ///         .items(|s, line| s.text(tw(), format!("line {}", line.0)));
     /// }
     /// ```
@@ -1529,7 +1531,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ///         .on_link(|followed, href| followed.push(href.to_owned()));
     ///     b.spans_with_key("plain", tw(), vec![
     ///         Span::new("It is "),
-    ///         Span::new("short").weight(Weight::Bold),
+    ///         Span::new("short").font_weight(Weight::Bold),
     ///     ]);
     /// }
     /// ```
@@ -1612,7 +1614,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// fn view(b: &mut Builder<'_, '_, ()>) {
     ///     b.spans(tw(), vec![
     ///         Span::new("It is "),
-    ///         Span::new("short").weight(Weight::Bold),
+    ///         Span::new("short").font_weight(Weight::Bold),
     ///         Span::new("."),
     ///     ]);
     /// }
@@ -1660,7 +1662,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             .border_color(colors.border)
             .rounded_px(f32::from(kbd.radius))
             .bg(colors.fill)
-            .text(colors.text)
+            .text_color(colors.text)
             .whitespace_nowrap()
             .slot("kbd");
         let classes = match kbd.text.clone() {
@@ -2139,7 +2141,7 @@ impl<A: 'static> Builder<'_, '_, A> {
     /// It is `None` in the frame the button is released or Esc is pressed,
     /// so that frame is not built as held, and also `None` for the frame a
     /// drag starts in: a lift is seen from the next build on. Files dragged
-    /// in from outside are a drag of [`Files`](crate::Files).
+    /// in from outside are a drag of [`DraggedFiles`](crate::DraggedFiles).
     pub fn dragging<T: Any + Send + Sync>(&self) -> Option<Dragging<T>> {
         crate::dnd::dragging(self.frame.ctx, &self.st.kept)
     }
@@ -2149,7 +2151,7 @@ impl<A: 'static> Builder<'_, '_, A> {
     ///
     /// This is declared on the builder, not on the source node, so that it is
     /// delivered also when the source is gone
-    /// ([`Cause::SourceGone`](crate::Cause::SourceGone)). Declare it in every
+    /// ([`DragCancelled::SourceGone`](crate::DragCancelled::SourceGone)). Declare it in every
     /// frame, as everything else.
     pub fn on_drag_end<T: Any + Send + Sync>(
         &mut self,
@@ -2420,7 +2422,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// to lift it from one part only). The node must keep its key across rebuilds for as long as it is
     /// dragged, so a reorder that moves it keeps the drag; if it leaves the
     /// tree the drag is cancelled
-    /// ([`Cause::SourceGone`](crate::Cause::SourceGone)). See [`dnd`](crate).
+    /// ([`DragCancelled::SourceGone`](crate::DragCancelled::SourceGone)). See [`dnd`](crate).
     pub fn drag_source<T: Any + Send + Sync>(
         mut self,
         payload: T,

@@ -241,7 +241,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     pub fn scroll(&mut self, key: K, tw: Tw, axis: Axis, body: impl FnOnce(&mut Builder<'_, 'f, A>));
     pub fn region(&mut self, key: K, tw: Tw, body: impl FnOnce(&mut Builder<'_, 'f, A>, Vec2) + 'f);
     pub fn virtual_list<R: Key + Copy>(&mut self, key: K, tw: Tw, rows: &'f [R]) -> ListChain<'_, 'f, A, R>;
-                   // .estimate_px(h) | .fixed_px(h), .overscan_px(d), then .items(|b, row| …): each row scoped under its own key
+                   // .row_height(RowHeight::estimate_px(h) | RowHeight::fixed_px(h)), .overscan_px(d), then .items(|b, row| …): each row scoped under its own key
     pub fn overlay(&mut self, key: K, band: Band, anchor: Anchor, place: Placement,
                    on_dismiss: impl FnOnce(&mut A) + 'static, body: impl FnOnce(&mut Builder<'_, 'f, A>));
     pub fn max_content_width(&mut self, f: impl FnOnce(&mut Builder<'_, 'f, A>)) -> Width;
@@ -290,7 +290,7 @@ pub type B<'b, 'f> = Builder<'b, 'f, App>;      // application alias
 impl App {
     fn build<'f>(&'f self, b: &mut B<'_, 'f>) {
         let k = &self.theme;
-        b.div(tw().flex().flex_col().size_full().bg(k[Ground]).role(k[Body]).text(k[Ink]), |b| {
+        b.div(tw().flex().flex_col().size_full().bg(k[Ground]).role(k[Body]).text_color(k[Ink]), |b| {
             topbar::build(self, k, b);
             b.div(tw().flex().flex_1().min_h_0(), |b| {
                 activity::build(self, k, b);
@@ -385,7 +385,7 @@ State whose meaning spans several nodes (an open popup closed from its rows, the
 |---|---|---|---|
 | Layout | `flex`, `p(3.0)`, `w(86.0)`, `absolute`, `inset(0.0)`, `grid_cols_tracks` | `taffy::Style` | taffy |
 | Box paint | `bg(c)`, `border_color(c)`, `rounded_2xl`, `ring(w)`, `ring_color(c)`, `shadow(s)`, `opacity(x)` | `BoxPaint` | library draw |
-| Text (inherited) | `role(spec)`, `text(c)`, `italic`, `truncate`, `text_center`, `tracking(x)`, `uppercase` | `TextStyle` | measure (size, family) and draw (color) |
+| Text (inherited) | `role(spec)`, `text_color(c)`, `italic`, `truncate`, `text_center`, `tracking(x)`, `uppercase` | `TextStyle` | measure (size, family) and draw (color) |
 | Stacking and behaviour | `z(n)`, `overflow_hidden`, `inert` | node flags | library draw |
 
 All colors are `impl Into<Color32>`. `role` takes a `TextSpec { size, line_height, family: egui::FontFamily, weight: Weight }`. egui does not synthesise weights, so a weight is drawn by a registered face: the layout's `Look`'s `faces` (`Faces`) name the family that draws each weight of a family, and `TextSpec::font_id(ctx)` resolves it, the one place a `TextSpec` becomes a `FontId`. The classes `font_normal()`, `font_medium()`, `font_semibold()` and `font_bold()` (and `font_weight(Weight)`) set the weight alone. A weight with no registered face is drawn by the nearest lighter one that has a face, never by a heavier or faked one; debug builds print one console warning per context, family and weight when the look declares no face for it. A face that is declared but not yet registered (egui adds fonts from the next pass) falls back silently. Unregistered named families are never handed to egui, which panics on them.
@@ -430,7 +430,7 @@ pub fn tw() -> Tw { /* Display::Block (D15) */ }
 - Box sizing: `box_border box_content`
 - Grid: `grid_cols(n)` (= `repeat(n, minmax(0,1fr))`), `grid_cols_tracks(&[Track])`, `grid_rows(n)`, `col_span col_span_full col_start col_end row_span row_start row_end grid_flow_row grid_flow_col grid_flow_dense` ⚠ (taffy's grid template types changed across versions)
 - Box paint: `bg(c) border_color(c) border_t_color(c)… divide_x(w) divide_y(w) divide_color(c) rounded_none rounded_sm rounded rounded_md rounded_lg rounded_xl rounded_2xl rounded_3xl rounded_full rounded_px(r) ring(w) ring_color(c) shadow(Shadow) opacity(x)`
-- Text: `role(TextSpec) text(c) font(family) italic underline truncate whitespace_nowrap text_left text_center text_right tracking(x) uppercase capitalize`
+- Text: `role(TextSpec) text_color(c) font(family) italic underline truncate whitespace_nowrap text_left text_center text_right tracking(x) uppercase capitalize`
 - Behaviour: `inert` (subtree non-interactive), `pointer_events_none` (the subtree's boxes register no hit-test widget, so the pointer reaches what lies beneath, D24a), `sense_*`, `group`
 - Variants (paint only): `hover active group_hover transition` (§7.5)
 
@@ -445,7 +445,7 @@ The library also applies the node's resolved text style to the leaf's `Ui` (font
 ### 7.5 Variants and interaction (D23, D24)
 
 ```rust
-let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0).text(k[Ctl])
+let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0).text_color(k[Ctl])
     .hover(|p| p.bg(k[Hover]))
     .transition(0.15);
 
@@ -586,21 +586,21 @@ For long lists whose rows differ in height (History: date headers, revision rows
 
 ```rust
 b.virtual_list(key, tw, &rows)            // rows: &'f [R], R: Key + Copy; each row is its own key
-    .estimate_px(44.0)                    // rows differ in height: the height of a row not yet measured
+    .row_height(RowHeight::estimate_px(44.0))                    // rows differ in height: the height of a row not yet measured
     .overscan_px(600.0)                   // optional: rows this far past the viewport are built too
     .items(|b, row| …);                   // builds one row, under the row's key; FnMut + 'f
 
-b.virtual_list(key, tw, &lines).fixed_px(20.0).items(|b, line| …);   // all rows one height
+b.virtual_list(key, tw, &lines).row_height(RowHeight::fixed_px(20.0)).items(|b, line| …);   // all rows one height
 ```
 
-`estimate_px` and `fixed_px` set one setting; the last call wins. With neither, a row counts as one line of the list's text until it is measured. Lengths are bare points, as `Tw`'s `_px` classes are.
+`row_height` takes one choice, `RowHeight::estimate_px(h)` or `RowHeight::fixed_px(h)` (#694). With neither, a row counts as one line of the list's text until it is measured. Lengths are bare points, as `Tw`'s `_px` classes are.
 
 ```rust
 #[derive(Clone, Copy, Hash, Debug)] enum HistRow { Day(&'static str), Current(RevKey), Rev(RevKey) }
 
 fn history<'f>(b: &mut Builder<'_, 'f, App>, rows: &'f [HistRow]) {
     b.virtual_list("list", tw().flex_1().min_h_0(), rows)
-        .estimate_px(44.0)
+        .row_height(RowHeight::estimate_px(44.0))
         .items(|b, row| match row {
             HistRow::Day(d)       => b.text(tw().pt(3.0).px(3.0).pb(1.0).role(k[Meta]), d),
             HistRow::Current(key) => current_card(b, k, rev(key)),     // keys inside a row are unique within the row
@@ -617,7 +617,7 @@ Mechanism (library-owned, per list):
 4. **Correction.** After layout, store the real heights of built rows. If rows above the first visible row changed height, adjust the scroll offset by the difference so visible content does not move (scroll anchoring), and request a repaint.
 5. **Pinned rows.** A row that holds keyboard focus or owns an open popup is always built, even outside the range, because egui drops focus from widgets that are not drawn in a frame.
 6. **Scroll to a row.** `Shell::scroll_to_row(list_id, key, align)` uses the running-total offset (possibly an estimate), then corrects once after measuring.
-7. **Uniform rows.** `fixed_px(h)` skips the cache: the offsets are `i × h` and the range is arithmetic.
+7. **Uniform rows.** `RowHeight::fixed_px(h)` skips the cache: the offsets are `i × h` and the range is arithmetic.
 
 Rows are ordinary built content scoped under their row key (D4, D5), so egui state for a row survives scrolling away and back.
 
@@ -835,7 +835,7 @@ impl Index<Role> for Theme { type Output = TextSpec; fn index(&self, r: Role) ->
 
 // usage in build
 let k = &self.theme;
-tw().bg(k[Bar]).text(k[InkMid]).role(k[Meta]).p(4.0)
+tw().bg(k[Bar]).text_color(k[InkMid]).role(k[Meta]).p(4.0)
 ```
 
 - Build the tables with an exhaustive `match (Tok, Mode)` so every token has every mode's value. Rebuild them when the mode or "viewing past" changes.

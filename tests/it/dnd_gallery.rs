@@ -6,7 +6,7 @@ use eggshell_ui::theme::ShadcnStyle;
 use std::path::PathBuf;
 
 use eggshell_ui::testing::{Driver, Timeline};
-use eggshell_ui::{Cause, DragEnd};
+use eggshell_ui::{DragCancelled, DragEnd};
 use egui::epaint::Shape;
 use egui::{Color32, Event, Key, Modifiers, MouseWheelUnit, Pos2, Rect, vec2};
 
@@ -263,9 +263,10 @@ fn losing_window_focus_cancels() {
     assert!(!carried(&d));
     assert_eq!(layout_order(&d)[..6], [0, 1, 2, 3, 4, 5]);
     assert!(
-        d.app()
-            .status
-            .contains(&format!("{:?}", DragEnd::Cancelled(Cause::WindowBlur))),
+        d.app().status.contains(&format!(
+            "{:?}",
+            DragEnd::Cancelled(DragCancelled::WindowBlur)
+        )),
         "{}",
         d.app().status
     );

@@ -9,7 +9,7 @@ use crate::owned::options::{Configure as _, Options as Shared, Respond as _};
 use crate::owned::{Enablement, Mark, OnResponse, input, menu};
 use crate::rule::RuleTw;
 use crate::sheet::Key as SheetKey;
-use crate::vlist::{ListNav, RowKind};
+use crate::vlist::{RowHeight, RowKind};
 use crate::{Builder, Command, CommandState, Commands, Icon, Key, Shell, Tw, child_id, icons, tw};
 use egui::{Color32, Context, Id, Role};
 
@@ -476,7 +476,7 @@ fn dialog_box(t: RuleTw, popover: &Popover) -> RuleTw {
         .border(popover.border_width)
         .border_color(rest.border)
         .bg(rest.fill)
-        .text(rest.text)
+        .text_color(rest.text)
         .rounded_px(f32::from(popover.radius) + 2.0)
         .overflow_hidden()
         .shadow(popover.shadow)
@@ -560,9 +560,9 @@ pub(crate) fn show<'f, A: 'static>(
         );
         let mut list = s
             .virtual_list(Node::Results, list_classes, rows)
-            .nav(ListNav::Listbox)
+            .listbox()
             .keys_from(field)
-            .estimate_px(row_height);
+            .row_height(RowHeight::estimate_px(row_height));
         if shape.first == First::Highlighted {
             list = list.highlight_first();
         }
@@ -727,7 +727,7 @@ fn heading_from(t: RuleTw, padding_x: f32, role: crate::TextSpec, rows: &Rows) -
         .py(1.5)
         .role(role)
         .font_weight(rows.heading_weight)
-        .text(rows.muted)
+        .text_color(rows.muted)
 }
 
 /// A palette's group heading, with a `CommandSeparator` before every group

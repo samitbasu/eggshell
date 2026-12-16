@@ -123,7 +123,7 @@ fn anchored<A>(
         underline_offset: anchor.underline_offset,
     };
     let marker = Span::new("#")
-        .color(anchor.marker)
+        .text_color(anchor.marker)
         .leading(anchor.marker_gap)
         .shown_on_link_hover();
     spans
@@ -539,7 +539,7 @@ fn highlighted<A>(context: &Context<'_, '_, A>, info: &str, text: &str, shown: &
         let piece = shown.get(range.start..range.end.min(shown.len()))?;
         let span = Span::new(piece);
         Some(match context.look.syntax.color(class) {
-            Some(color) => span.color(color),
+            Some(color) => span.text_color(color),
             None => span,
         })
     })

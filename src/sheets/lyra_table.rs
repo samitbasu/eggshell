@@ -54,7 +54,7 @@ static ROW_2: Table = rule_table! {
 
 static HEAD_1: Table = rule_table! {
     from(LYRA, 1271, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(LYRA, 1271, "h-10")
         .h(10.0)
     from(LYRA, 1271, "px-2")

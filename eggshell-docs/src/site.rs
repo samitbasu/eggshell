@@ -14,6 +14,7 @@ use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{size, variant};
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{
     Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Shell, Tw, icons, tw,
 };
@@ -603,7 +604,7 @@ fn search_button(b: &mut Builder<'_, '_, State>, columns: Columns) {
         .border(0.0)
         .bg(tokens.muted)
         .pl(3.0)
-        .text(tokens.foreground)
+        .text_color(tokens.foreground)
         .font_normal()
         .shadow(Shadow::NONE)
         .hover(|p| p.bg(tokens.muted.gamma_multiply(0.5)));
@@ -654,7 +655,7 @@ fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav
             .bg(tokens.muted)
             .text_xs()
             .font_medium()
-            .text(tokens.muted_foreground);
+            .text_color(tokens.muted_foreground);
         s.div(look, |s| {
             s.kbd_with(|b| b.icon(tw().size(3.0), Icon::new(icons::CORNER_DOWN_LEFT)));
             s.text(tw(), "Go to Page");
@@ -721,7 +722,7 @@ fn page_row(title: &str, muted: Color32) -> impl Fn(&mut Builder<'_, '_, State>)
     let text = one_line(title);
     move |s| {
         s.icon(
-            tw().size(4.0).shrink_0().text(muted),
+            tw().size(4.0).shrink_0().text_color(muted),
             Icon::new(icons::ARROW_RIGHT),
         );
         text(s);
@@ -805,12 +806,12 @@ fn group_label(tokens: &eggshell_ui::theme::Tokens) -> Tw {
         .border(0.0)
         .text_xs()
         .font_medium()
-        .text(color)
+        .text_color(color)
         .hover(|p| p.no_underline())
         .focus(|p| p.ring(2.0).ring_color(tokens.ring))
         .descendants(
             eggshell_ui::Match::any().with_slot("accordion-trigger-icon"),
-            |t| t.text(color),
+            |t| t.text_color(color),
         )
 }
 
@@ -828,11 +829,11 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
     let shown = state.route.page == index;
     let look = if shown {
         look.bg(tokens.primary)
-            .text(tokens.primary_foreground)
+            .text_color(tokens.primary_foreground)
             .font_medium()
     } else {
-        look.text(tokens.muted_foreground)
-            .hover(|p| p.bg(tokens.accent).text(tokens.foreground))
+        look.text_color(tokens.muted_foreground)
+            .hover(|p| p.bg(tokens.accent).text_color(tokens.foreground))
     };
     let nav = nav.clone();
     let entry = b
@@ -863,7 +864,7 @@ fn page<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav, columns
         &loaded.rows,
     )
     .named(loaded.page.title)
-    .estimate_px(48.0)
+    .row_height(RowHeight::estimate_px(48.0))
     .items(move |s, block| {
         let mut row = tw().flex().flex_row().justify_center().w_full().px(padding);
         if block == 0 {
@@ -935,10 +936,10 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     look = look.pl(4.0);
                 }
                 look = if at == current {
-                    look.text(tokens.foreground).font_medium()
+                    look.text_color(tokens.foreground).font_medium()
                 } else {
-                    look.text(tokens.muted_foreground)
-                        .hover(|p| p.text(tokens.foreground))
+                    look.text_color(tokens.muted_foreground)
+                        .hover(|p| p.text_color(tokens.foreground))
                 };
                 let nav = nav.clone();
                 let block = heading.block;

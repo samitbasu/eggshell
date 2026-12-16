@@ -15,7 +15,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 245, "bg-card")
         .bg(k.card)
     from(SERA, 245, "text-card-foreground")
-        .text(k.card_foreground)
+        .text_color(k.card_foreground)
     from(SERA, 245, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(SERA, 245, "gap-8")
