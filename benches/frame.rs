@@ -9,6 +9,7 @@
 //! printed before the timings.
 
 use eggshell_ui::theme::ShadcnStyle;
+use eggshell_ui::vlist::RowHeight;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::{Cell, RefCell};
 use std::hint::black_box;
@@ -386,8 +387,8 @@ fn table<'f>(b: &mut Builder<'_, 'f, Table>, table: &'f Table) {
     table.list.set(Some(b.id_of("list")));
     let list = b.virtual_list("list", tw().size_full(), &table.rows);
     let list = match table.sizing {
-        Rows::Fixed => list.fixed_px(20.0),
-        Rows::Measured => list.estimate_px(40.0),
+        Rows::Fixed => list.row_height(RowHeight::fixed_px(20.0)),
+        Rows::Measured => list.row_height(RowHeight::estimate_px(40.0)),
     };
     list.items(|s, row| s.text(tw().px(2.0), table.labels[row.0 as usize].as_str()));
 }

@@ -3,7 +3,7 @@
 //! is unaffected.
 
 use eggshell_ui::prelude::*;
-use eggshell_ui::vlist::ListNav;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::accesskit::Role;
 use egui::{Color32, Event, FontFamily, Key, Modifiers, MouseWheelUnit, Vec2, vec2};
@@ -44,11 +44,11 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         tw().w_px(200.0).h_px(HEIGHT).scroll_py(app.padding),
         rows,
     )
-    .nav(ListNav::Listbox)
+    .listbox()
     .keys_from(field)
     .named("Rows")
     .row_name(|row| row.to_string())
-    .fixed_px(ROW)
+    .row_height(RowHeight::fixed_px(ROW))
     .on_click(|app: &mut App, row| app.picked = Some(row))
     .items(|s, row| {
         s.div_with_key(row, tw().w_full().h_px(ROW), |s| {

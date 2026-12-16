@@ -3,6 +3,7 @@
 //! ends out of view, and copying it copies every row it spans.
 
 use eggshell_ui::testing::Driver;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Event, OutputCommand, Pos2, Rect, pos2, vec2};
 
@@ -25,7 +26,7 @@ fn line(row: u32) -> String {
 /// ```
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     b.virtual_list("list", tw().w_px(280.0).h_px(VIEWPORT), &app.rows)
-        .fixed_px(ROW)
+        .row_height(RowHeight::fixed_px(ROW))
         .overscan_px(0.0)
         .items(|s, row| {
             s.text(tw().h_px(ROW), line(row));
@@ -186,7 +187,7 @@ mod page {
     /// ```
     fn view<'f>(b: &mut Builder<'_, 'f, Vec<usize>>, rows: &'f Vec<usize>) {
         b.virtual_list("page", tw().w_px(280.0).h_px(VIEWPORT), rows)
-            .estimate_px(ROW)
+            .row_height(RowHeight::estimate_px(ROW))
             .items(|s, block| {
                 s.div(tw().w_full(), |b| b.markdown("doc", SOURCE).block(block));
             });

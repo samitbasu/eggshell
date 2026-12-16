@@ -4,7 +4,7 @@
 //!
 //! A port of egui_taffy's "Virtual grid row" demo (`examples/demo.rs`,
 //! github.com/PPakalns/egui_taffy, MIT), rebuilt with `virtual_list`. The
-//! rows are one height, so the list takes `fixed_px` and builds only the
+//! rows are one height, so the list takes `RowHeight::fixed_px` and builds only the
 //! rows in view. Two differences, both from building only some rows: the
 //! two columns share the width equally, since a grid's auto columns would
 //! need every row's content, and the header sits above the scrolled rows
@@ -12,6 +12,7 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
@@ -113,7 +114,7 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
     b.div(tw().flex().flex_col().size_full(), |b| {
         header(b);
         b.virtual_list(Part::Grid, tw().grow().min_h_0(), &state.rows)
-            .fixed_px(ROW)
+            .row_height(RowHeight::fixed_px(ROW))
             .items(row);
     });
 }
