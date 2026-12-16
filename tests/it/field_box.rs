@@ -700,7 +700,7 @@ fn a_disabled_group_fades_its_addon_and_keeps_its_border() {
 fn command_list(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div_with_key("Page", tw().p(4.0).w_px(300.0), |s| {
         s.command_list("commands").named("Commands").items(|items| {
-            items.item("alpha", "Alpha").on_pick(|_| {});
+            items.item("alpha", "Alpha").on_click(|_| {});
         });
     });
 }

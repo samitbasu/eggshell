@@ -231,7 +231,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         }
         Control::CommandList => {
             ask!(b.command_list("target").named("Commands")).items(|items| {
-                items.item("alpha", "Alpha").on_pick(|_| {});
+                items.item("alpha", "Alpha").on_click(|_| {});
             });
         }
         Control::Combobox => {
