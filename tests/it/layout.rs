@@ -518,7 +518,7 @@ fn identified_nodes_are_found_by_id_and_path() {
     });
     let title = placed.node(ids[0]).expect("title is placed");
     assert_eq!(title.path(), "/\"props\"/\"title\"");
-    assert_eq!(title.kind(), NodeKind::Span);
+    assert_eq!(title.kind(), NodeKind::KeyedText);
     assert!(title.has_draw());
     assert!(!placed.node(ids[1]).unwrap().has_draw());
     assert_eq!(placed.rect(ids[0]), Some(title.rect()));
@@ -545,7 +545,7 @@ fn dump_lists_every_node_including_anonymous_ones() {
         [
             NodeKind::Root,
             NodeKind::Div,
-            NodeKind::Span,
+            NodeKind::KeyedText,
             NodeKind::Rule
         ]
     );
@@ -554,7 +554,7 @@ fn dump_lists_every_node_including_anonymous_ones() {
     let dump = placed.dump();
     assert_eq!(dump.lines().count(), 4);
     assert!(dump.contains("/<div>"), "{dump}");
-    assert!(dump.contains("/\"s\"/\"t\" Span"), "{dump}");
+    assert!(dump.contains("/\"s\"/\"t\" KeyedText"), "{dump}");
     assert!(dump.contains("/\"s\"/<rule> Rule"), "{dump}");
     assert!(
         dump.lines().nth(2).unwrap().starts_with("    "),
@@ -908,9 +908,9 @@ fn glyphs_are_one_em_square_and_classes_override() {
             b.icon_with_key("i", tw(), Icon::new(src()));
         })
     });
-    let sizes: Vec<_> = rects(&placed, NodeKind::Glyph)
+    let sizes: Vec<_> = rects(&placed, NodeKind::Icon)
         .iter()
-        .chain(&rects(&placed, NodeKind::Icon))
+        .chain(&rects(&placed, NodeKind::KeyedIcon))
         .map(|r| r.size())
         .collect();
     assert_eq!(
@@ -1510,7 +1510,7 @@ fn a_leaf_is_as_large_as_its_content_plus_padding_and_border() {
     });
     let width = width_of(&BODY, "Hello");
     assert!(width > 0.0, "precondition: the text has a width");
-    let [padded] = rects(&placed, NodeKind::Span)[..] else {
+    let [padded] = rects(&placed, NodeKind::KeyedText)[..] else {
         panic!("one span")
     };
     assert_eq!(
@@ -1532,7 +1532,7 @@ fn baseline_alignment_counts_a_leafs_padding() {
             b.text_with_key("plain", tw(), "Hello");
         });
     });
-    let [padded, plain] = rects(&placed, NodeKind::Span)[..] else {
+    let [padded, plain] = rects(&placed, NodeKind::KeyedText)[..] else {
         panic!("two spans")
     };
     assert!(
@@ -1569,7 +1569,7 @@ fn a_stretched_padded_text_leaf_is_as_tall_as_its_wrapped_lines() {
             b.text_with_key("padded", tw().px(2.0), text);
         });
     });
-    let [padded] = rects(&placed, NodeKind::Span)[..] else {
+    let [padded] = rects(&placed, NodeKind::KeyedText)[..] else {
         panic!("one span")
     };
     assert_eq!(padded.width(), column);
