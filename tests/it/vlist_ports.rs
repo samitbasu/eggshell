@@ -3,10 +3,11 @@
 //! stargazers. Each builds only the rows in and near its viewport, and the
 //! rows it shows are the ones its data puts there.
 
+use eggshell_ui::Align;
 use eggshell_ui::testing::Driver;
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{TextStyle, scroll};
-use egui::{Align, Rect, Theme, vec2};
+use egui::{Rect, Theme, vec2};
 
 use crate::support::{self, View};
 
@@ -113,7 +114,8 @@ mod grid {
     fn a_row_far_down_is_shown_where_its_index_puts_it() {
         let mut d = driver(State::default(), view);
         let list = support::id_of(&d, "/Grid");
-        d.shell().scroll_to_row(list, Row(60_001), Some(Align::Min));
+        d.shell()
+            .scroll_to_row(list, Row(60_001), Some(Align::Start));
         d.frames(3);
         let seen = seen(&d, "/Grid");
         assert_eq!(seen.first().map(String::as_str), Some("Row(60001)"));
@@ -149,7 +151,7 @@ mod items {
         let mut d = driver(State::default(), view);
         let list = support::id_of(&d, "/List");
         let last = Item(ITEMS - 1);
-        d.shell().scroll_to_row(list, last, Some(Align::Max));
+        d.shell().scroll_to_row(list, last, Some(Align::End));
         d.frames(4);
         let seen = seen(&d, "/List");
         assert!(
@@ -190,13 +192,13 @@ mod stable_ids {
             "the label names the button's id: {before:?}"
         );
         let list = support::id_of(&d, "/List");
-        d.shell().scroll_to_row(list, Row(99), Some(Align::Max));
+        d.shell().scroll_to_row(list, Row(99), Some(Align::End));
         d.frames(4);
         assert!(
             !rows(&d, "/List").iter().any(|(row, _)| row == "Row(3)"),
             "precondition: row 3 is no longer built"
         );
-        d.shell().scroll_to_row(list, Row(0), Some(Align::Min));
+        d.shell().scroll_to_row(list, Row(0), Some(Align::Start));
         d.frames(4);
         assert!(seen(&d, "/List").contains(&"Row(3)".to_owned()));
         assert_eq!(hello(&d, 3), before);

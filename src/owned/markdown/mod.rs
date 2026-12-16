@@ -341,7 +341,7 @@ impl<A> Directives<A> {
 /// fn page(b: &mut Builder<'_, '_, ()>, land_on: Option<&str>) {
 ///     let shell: Shell = b.shell();
 ///     if let Some(anchor) = land_on {
-///         shell.scroll_into_view(heading_id(b.id_of("doc"), anchor), Some(egui::Align::Min));
+///         shell.scroll_into_view(heading_id(b.id_of("doc"), anchor), Some(eggshell_ui::Align::Start));
 ///     }
 ///     b.markdown("doc", "# Install").add();
 /// }

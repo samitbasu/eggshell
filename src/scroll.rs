@@ -178,7 +178,8 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use egui::{Align, Context, Id, Pos2, Rect, Role, Vec2, Vec2b};
+use crate::Align;
+use egui::{Context, Id, Pos2, Rect, Role, Vec2, Vec2b};
 
 use crate::Opacity;
 use crate::builder::{Builder, NodeHandle, Slot};
@@ -538,8 +539,8 @@ impl Shell {
     /// Scrolls the container `scroll` to show `rect`, a rect in the
     /// content's coordinates ([`Viewport::to_content`]). With an `align`, the
     /// rect is aligned in the viewport that way; without, the content moves
-    /// the least that shows it, and a rect larger than the viewport shows its
-    /// start.
+    /// the least that shows it (CSS `nearest`), and a rect larger than the
+    /// viewport shows its start.
     pub fn scroll_to_rect(&self, scroll: Id, rect: Rect, align: Option<Align>) {
         self.submit(Request {
             container: Some(scroll),
@@ -1552,9 +1553,9 @@ mod tests {
     fn reveal_aligns_the_item_when_asked() {
         let view = (100.0, 200.0);
         let item = (300.0, 340.0);
-        assert_eq!(reveal(view, item, Some(Align::Min)), 200.0);
+        assert_eq!(reveal(view, item, Some(Align::Start)), 200.0);
         assert_eq!(reveal(view, item, Some(Align::Center)), 170.0);
-        assert_eq!(reveal(view, item, Some(Align::Max)), 140.0);
+        assert_eq!(reveal(view, item, Some(Align::End)), 140.0);
     }
 
     #[test]
