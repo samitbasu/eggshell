@@ -17,8 +17,8 @@ use crate::dismiss::Opening;
 use crate::key::{Key, child_id};
 use crate::nodes::Nodes;
 use crate::overlay::{
-    Anchor, AnchorLookup, Anchored, Band, Behavior, Focus, MatchWidth, Modal, Outside, Placement,
-    Side,
+    Anchor, AnchorLookup, AnchorVisibility, Band, Behavior, Focus, MatchWidth, Modal, Outside,
+    Placement, Side,
 };
 use crate::pipeline::{PlacedFrame, PlacedNode};
 use crate::presence::Staged;
@@ -168,7 +168,7 @@ pub(crate) struct PlacedOverlay {
     pub(crate) id: Id,
     pub(crate) band: Band,
     pub(crate) form: Form,
-    pub(crate) anchored: Anchored,
+    pub(crate) anchored: AnchorVisibility,
     pub(crate) anchor: Rect,
     /// The part of the window the overlay may be in.
     pub(crate) bounds: Rect,
@@ -331,7 +331,7 @@ pub(crate) fn root_at(roots: &[PlacedRoot], nodes: &Nodes, p: Pos2, here: Here) 
     let overlay = stacked_top_down(roots, here).into_iter().find(|&index| {
         root_and_node(roots, nodes, index).is_some_and(|(root, node)| {
             root.overlay()
-                .is_some_and(|overlay| overlay.anchored == Anchored::Attached)
+                .is_some_and(|overlay| overlay.anchored == AnchorVisibility::Attached)
                 && node.blocks_pointer()
                 && (node.rect().contains(p) || covers_screen(roots, nodes, index))
         })
@@ -430,7 +430,7 @@ impl<'p> OverlayRef<'p> {
         self.node.rect()
     }
 
-    /// The side of its anchor a floating overlay ended on; a flip changes it.
+    /// The side of its anchor an anchored overlay ended on; a flip changes it.
     /// A modal has none.
     pub fn side(&self) -> Option<Side> {
         match self.overlay.form {
@@ -449,7 +449,7 @@ impl<'p> OverlayRef<'p> {
 
     /// Whether the anchor can be seen. A detached overlay is not drawn and
     /// takes no input, but stays open.
-    pub fn anchored(&self) -> Anchored {
+    pub fn anchored(&self) -> AnchorVisibility {
         self.overlay.anchored
     }
 

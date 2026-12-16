@@ -246,7 +246,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             tw().flex()
                 .flex_col()
                 .gap(6.0)
-                .max_w_px(Typeset::default().measure_width()),
+                .max_w_px(Typeset::default().line_width()),
             |b| {
                 if !state.trail.is_empty() {
                     let back = landing.clone();

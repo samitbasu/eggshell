@@ -5,7 +5,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::window::{MinSize, Popped, Window, WindowFrame};
+use eggshell_ui::window::{MinSize, PopOutFrame, PopOutWindow, Popped};
 use eggshell_ui::{Builder, tw};
 
 /// The cards' titles.
@@ -27,7 +27,7 @@ enum Part {
 #[derive(Default)]
 pub struct State {
     pub popped: [Popped; CARDS.len()],
-    pub frames: [Option<WindowFrame>; CARDS.len()],
+    pub frames: [Option<PopOutFrame>; CARDS.len()],
 }
 
 /// ```html
@@ -88,7 +88,7 @@ fn card(s: &mut Builder<'_, '_, State>, state: &State, at: usize, title: &'stati
         )
         .popped(popped)
         .window(
-            Window::new(title)
+            PopOutWindow::new(title)
                 .frame(state.frames[at])
                 .min_size(MinSize::Content),
         )

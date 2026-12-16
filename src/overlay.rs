@@ -80,7 +80,7 @@ use crate::tw::Sides;
 use egui::{Id, Order, Pos2, Rect, Vec2, pos2, vec2};
 
 pub use crate::overlay_chain::{
-    Animated, Floating, Modally, Navigated, OverlayChain, Static, Unnavigated, Unplaced,
+    Anchored, Animated, Modally, Navigated, OverlayChain, Static, Unnavigated, Unplaced,
 };
 pub use crate::presence::{Entrance, Shown};
 
@@ -801,7 +801,7 @@ impl Default for Placement {
 
 /// Whether the anchor can be seen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Anchored {
+pub enum AnchorVisibility {
     /// The anchor meets the bounds.
     Attached,
     /// The anchor lies wholly outside the bounds, or is clipped away by its
@@ -819,7 +819,7 @@ pub(crate) enum AnchorLookup {
     Missing,
 }
 
-impl Anchored {
+impl AnchorVisibility {
     /// Attached only if both are.
     pub(crate) fn and(self, other: Self) -> Self {
         if self == Self::Attached && other == Self::Attached {
@@ -842,7 +842,7 @@ pub struct Spot {
     /// its axis, the bounds across it.
     pub available: Vec2,
     /// Whether the overlay should be shown.
-    pub anchored: Anchored,
+    pub anchored: AnchorVisibility,
 }
 
 impl Spot {
@@ -990,7 +990,7 @@ pub(crate) fn keep_inside(rect: Rect, area: Rect) -> Rect {
 
 /// Where an overlay of `size` goes.
 ///
-/// What the last layout found of the room an open floating overlay had,
+/// What the last layout found of the room an open anchored overlay had,
 /// for content that scrolls only when it is cut short.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Fit {
@@ -1095,9 +1095,9 @@ pub fn place(anchor: Rect, size: Vec2, placement: &Placement, bounds: Rect) -> S
         side,
         available,
         anchored: if relation == Relation::Inside || anchor.intersects(bounds) {
-            Anchored::Attached
+            AnchorVisibility::Attached
         } else {
-            Anchored::Detached
+            AnchorVisibility::Detached
         },
     }
 }
@@ -1165,7 +1165,7 @@ mod tests {
                 "{side:?} {align:?}"
             );
             assert_eq!(spot.side, side);
-            assert_eq!(spot.anchored, Anchored::Attached);
+            assert_eq!(spot.anchored, AnchorVisibility::Attached);
         }
     }
 
@@ -1309,7 +1309,7 @@ mod tests {
         let gone = Rect::from_min_size(pos2(150.0, -100.0), vec2(80.0, 30.0));
         assert!(!gone.intersects(BOUNDS));
         let spot = place(gone, SIZE, &at(Side::Bottom, Align::Start), BOUNDS);
-        assert_eq!(spot.anchored, Anchored::Detached);
+        assert_eq!(spot.anchored, AnchorVisibility::Detached);
         assert!(BOUNDS.contains_rect(spot.rect));
     }
 
@@ -1318,7 +1318,7 @@ mod tests {
         let partial = Rect::from_min_size(pos2(150.0, -10.0), vec2(80.0, 30.0));
         assert!(partial.intersects(BOUNDS) && !BOUNDS.contains_rect(partial));
         let spot = place(partial, SIZE, &Placement::below(), BOUNDS);
-        assert_eq!(spot.anchored, Anchored::Attached);
+        assert_eq!(spot.anchored, AnchorVisibility::Attached);
     }
 
     #[test]
@@ -1412,7 +1412,7 @@ mod tests {
             let spot = place(BOUNDS, size, &Placement::edge(side), BOUNDS);
             assert_eq!(spot.rect, Rect::from_min_size(min, size), "{side:?}");
             assert_eq!(spot.side, side);
-            assert_eq!(spot.anchored, Anchored::Attached);
+            assert_eq!(spot.anchored, AnchorVisibility::Attached);
         }
     }
 

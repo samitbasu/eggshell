@@ -5,7 +5,7 @@ use eggshell_ui::owned::options::Configure as _;
 use eggshell_ui::testing::screenshot::{self, Pixels, Scale};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{ShadcnStyle, Tokens};
-use eggshell_ui::window::{Popped, Window, WindowFrame};
+use eggshell_ui::window::{PopOutFrame, PopOutWindow, Popped};
 use eggshell_ui::{Builder, tw};
 use egui::{Pos2, Rect, Theme, Vec2, vec2};
 
@@ -14,7 +14,7 @@ use crate::support;
 const PANE: &str = "/\"pane\"";
 const MORE: &str = "/\"pane\"/\"more\"";
 const CHOOSE: &str = "/\"pane\"/\"choose\"";
-const WINDOW: WindowFrame = WindowFrame {
+const WINDOW: PopOutFrame = PopOutFrame {
     position: Some(Pos2::new(40.0, 40.0)),
     size: Vec2::new(280.0, 240.0),
 };
@@ -44,7 +44,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                     .bg(t.card),
             )
             .popped(Popped::Out)
-            .window(Window::new("Pane").frame(Some(WINDOW)))
+            .window(PopOutWindow::new("Pane").frame(Some(WINDOW)))
             .placeholder(|s| {
                 s.text(tw().text(t.muted_foreground), "In its own window");
             })
