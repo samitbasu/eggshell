@@ -4,7 +4,7 @@
 use crate::contract::{Variant};
 use crate::owned::alert;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Leading, Match};
 
 #[cfg(debug_assertions)]
@@ -32,7 +32,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 21, "text-left")
         .text_left()
     from(LYRA, 21, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 21, "has-data-[slot=alert-action]:relative")
         .has(Match::any().with_slot("alert-action"), |b| b.relative())
     from(LYRA, 21, "has-data-[slot=alert-action]:pr-18")
@@ -70,7 +70,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LYRA, 37, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LYRA, 37, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
 };
 
 static ACTION_1: Table = rule_table! {
@@ -81,12 +81,12 @@ static ACTION_1: Table = rule_table! {
 /// TODO(prose): shadcn's `alert` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
-    s.set_static(Action, When::always(), Replace::Below, &ACTION_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Action, when(), Replace::Below, &ACTION_1);
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline-offset-3 (variant `[&_a]:`)
@@ -110,12 +110,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
-    s.set_static(Action, When::always(), Replace::Below, &ACTION_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Action, when(), Replace::Below, &ACTION_1);
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline-offset-3 (variant `[&_a]:`)

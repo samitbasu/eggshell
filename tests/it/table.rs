@@ -574,7 +574,7 @@ mod selection {
             |look| {
                 look.sheet.as_app().rule_when(
                     eggshell_ui::owned::table::Part::Row,
-                    eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Selected),
+                    eggshell_ui::sheet::when().aria(eggshell_ui::Aria::Selected),
                     |b| b.bg(Color32::RED),
                 );
             },

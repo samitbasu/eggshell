@@ -324,7 +324,11 @@ fn focus_ring(look: BoxLook, core: &crate::Look, enablement: Enablement) -> Tw {
         Enablement::Enabled => {
             let ring = look.paint.focus.unwrap_or(core.tokens.focus());
             let border = look.paint.states.focused.border;
-            tw().focus_within(|p| p.border_color(border).ring(ring.width, ring.color))
+            tw().focus_within(|p| {
+                p.border_color(border)
+                    .ring(ring.width)
+                    .ring_color(ring.color)
+            })
         }
         Enablement::Disabled => tw(),
     }

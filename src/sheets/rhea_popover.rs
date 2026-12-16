@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
@@ -15,8 +15,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .bg(k.popover)
     from(RHEA, 1166, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(RHEA, 1166, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 1166, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 1166, "flex")
         .flex()
     from(RHEA, 1166, "flex-col")
@@ -28,9 +28,11 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 1166, "p-4")
         .p(4.0)
     from(RHEA, 1166, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1166, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 1166, "ring-1")
+        .ring(1.0)
     from(POPOVER, 32, "z-50")
         .z(50)
     from(POPOVER, 32, "w-72")
@@ -43,8 +45,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .bg(k.popover)
     from(RHEA, 1166, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(RHEA, 1166, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 1166, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 1166, "flex")
         .flex()
     from(RHEA, 1166, "flex-col")
@@ -56,20 +58,24 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 1166, "p-4")
         .p(4.0)
     from(RHEA, 1166, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1166, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 1166, "ring-1")
+        .ring(1.0)
     from(POPOVER, 32, "z-50")
         .z(50)
     from(POPOVER, 32, "w-72")
         .w(72.0)
     // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
+    from(RHEA, 1166, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 /// TODO(prose): shadcn's `popover` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-rhea.css:1166  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-rhea.css:1166  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -87,7 +93,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `popover` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);
     // unmapped: registry/bases/radix/ui/popover.tsx:32  origin-(--radix-popover-content-transform-origin) (no `Tw` method for `origin-(--radix-popover-content-transform-origin)`)
     // unmapped: registry/styles/style-rhea.css:1166  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-rhea.css:1166  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

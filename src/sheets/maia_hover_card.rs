@@ -3,7 +3,7 @@
 
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
@@ -11,8 +11,8 @@ const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static CONTENT_1: Table = rule_table! {
-    from(MAIA, 670, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 670, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 670, "bg-popover")
         .bg(k.popover)
     from(MAIA, 670, "text-popover-foreground")
@@ -24,9 +24,11 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 670, "p-4")
         .p(4.0)
     from(MAIA, 670, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 670, "shadow-2xl")
         .shadow(k.shadow_2xl)
+    from(MAIA, 670, "ring-1")
+        .ring(1.0)
     from(HOVER_CARD, 34, "z-50")
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
@@ -35,7 +37,7 @@ static CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `hover-card` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -53,7 +55,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-maia.css:670  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

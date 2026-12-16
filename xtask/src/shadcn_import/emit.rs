@@ -69,10 +69,6 @@ enum Wrap {
 #[derive(Clone, Debug, PartialEq)]
 enum Leaf {
     Call(String),
-    /// `ring-3`: the ring's width, combined with its colour per rule.
-    RingWidth(f32),
-    /// `ring-ring/50`: the ring's colour.
-    RingColor(String),
 }
 
 /// One class, translated.
@@ -494,9 +490,7 @@ impl Classifier<'_> {
         }
         if let Some((size, leading)) = super::classes::text_leading(utility) {
             let step = super::classes::text_step(size).expect("a text step");
-            let Leaf::Call(call) = self.leaf(&leading, kinds)? else {
-                return Err(format!("no line height of `{utility}`"));
-            };
+            let Leaf::Call(call) = self.leaf(&leading, kinds)?;
             let name = call
                 .strip_prefix(".leading_")
                 .and_then(|name| name.strip_suffix("()"))
@@ -504,7 +498,7 @@ impl Classifier<'_> {
             let leading: String = name[..1].to_uppercase() + &name[1..];
             kinds.insert(Kind::Token);
             return Ok(Leaf::Call(format!(
-                ".text_step_leading(k.text.{step}, Leading::{leading})"
+                ".text_{step}().leading(Leading::{leading})"
             )));
         }
         if let Some((call, kind)) = equivalent(utility) {
@@ -517,7 +511,7 @@ impl Classifier<'_> {
                 .or_else(|| w.strip_prefix('[')?.strip_suffix("px]")?.parse().ok())
         }) {
             kinds.insert(Kind::TwCall);
-            return Ok(Leaf::RingWidth(width));
+            return Ok(Leaf::Call(format!(".ring({width:?})")));
         }
         if let Some(mix) = color_mix(utility) {
             kinds.insert(Kind::Equivalent);
@@ -576,7 +570,7 @@ impl Classifier<'_> {
                         ".{}_color({c})",
                         side.replace('-', "_")
                     ))),
-                    "ring" => Ok(Leaf::RingColor(c)),
+                    "ring" => Ok(Leaf::Call(format!(".ring_color({c})"))),
                     other => Err(format!("no `Tw` method for the {other}")),
                 }
             }
@@ -598,7 +592,7 @@ impl Classifier<'_> {
                 }
                 if let Some(step) = super::classes::text_step(utility) {
                     kinds.insert(Kind::Token);
-                    return Ok(Leaf::Call(format!(".text_step(k.text.{step})")));
+                    return Ok(Leaf::Call(format!(".text_{step}()")));
                 }
                 Err(format!("token `{value}`"))
             }
@@ -641,133 +635,40 @@ fn render(wraps: &[Wrap], leaf: &str, important: bool) -> String {
     }
 }
 
-/// The ring widths a rule sets, by the closures they sit in.
-fn ring_widths(pieces: &[&(Translated, String)]) -> Vec<(Vec<Wrap>, f32)> {
+/// The calls of one rule for one half, each with its source.
+fn calls(pieces: &[&(Translated, String)]) -> Vec<(String, Vec<String>)> {
     pieces
         .iter()
-        .filter_map(|(t, _)| match t.leaf {
-            Leaf::RingWidth(w) => Some((t.wraps.clone(), w)),
-            _ => None,
+        .map(|(t, source)| {
+            let Leaf::Call(call) = &t.leaf;
+            let call = match call.is_empty() {
+                true => String::new(),
+                false => render(&t.wraps, call, t.important),
+            };
+            (call, vec![source.clone()])
         })
         .collect()
 }
 
-/// The ring colours a rule's pieces set, under their closures.
-fn ring_colors(pieces: &[&(Translated, String)]) -> Vec<(Vec<Wrap>, String)> {
-    pieces
-        .iter()
-        .filter_map(|(t, _)| match &t.leaf {
-            Leaf::RingColor(c) => Some((t.wraps.clone(), c.clone())),
-            _ => None,
-        })
-        .collect()
-}
-
-/// A ring's width and colour under one set of closures, gathered from
-/// separate classes, and where its call goes among the rule's calls.
-struct Ring {
-    wraps: Vec<Wrap>,
-    width: Option<f32>,
-    color: Option<String>,
-    sources: Vec<String>,
-    at: usize,
-}
-
-/// The ring widths and colours a part's base rule sets, under their closures.
-type BaseRing<'a> = (&'a [(Vec<Wrap>, f32)], &'a [(Vec<Wrap>, String)]);
-
-/// The calls of one rule for one half: the ring's width and colour joined
-/// under the same closures, each call with its sources. A ring is one
-/// property in `Tw`, so a colour with no width here takes the width the base
-/// rule gives under the same closures (`base`), and a width with no colour
-/// the colour the base rule gives under them or under none (`base_colors`:
-/// `ring-ring/50 hover:ring-4`), as CSS keeps them.
-fn calls(
-    pieces: &[&(Translated, String)],
-    (base, base_colors): BaseRing<'_>,
-) -> Vec<(String, Vec<String>)> {
-    let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    let mut rings: Vec<Ring> = Vec::new();
-    for (t, source) in pieces {
-        let ring = match &t.leaf {
-            Leaf::Call(call) if call.is_empty() => {
-                out.push((String::new(), vec![source.clone()]));
-                continue;
-            }
-            Leaf::Call(call) => {
-                out.push((render(&t.wraps, call, t.important), vec![source.clone()]));
-                continue;
-            }
-            Leaf::RingWidth(w) => (Some(*w), None),
-            Leaf::RingColor(c) => (None, Some(c.clone())),
-        };
-        match rings.iter_mut().find(|r| r.wraps == t.wraps) {
-            Some(r) => {
-                r.width = ring.0.or(r.width);
-                r.color = ring.1.or(r.color.take());
-                r.sources.push(source.clone());
-            }
-            None => {
-                out.push((String::new(), Vec::new()));
-                rings.push(Ring {
-                    wraps: t.wraps.clone(),
-                    width: ring.0,
-                    color: ring.1,
-                    sources: vec![source.clone()],
-                    at: out.len() - 1,
-                });
-            }
-        }
-    }
-    for Ring {
-        wraps,
-        width,
-        color,
-        sources,
-        at,
-    } in rings
-    {
-        let inherited = base
-            .iter()
-            .rev()
-            .find(|(w, _)| *w == wraps)
-            .map(|(_, w)| *w);
-        let inherited_color = || {
-            base_colors
-                .iter()
-                .rev()
-                .find(|(w, _)| *w == wraps)
-                .or_else(|| base_colors.iter().rev().find(|(w, _)| w.is_empty()))
-                .map(|(_, c)| c.clone())
-        };
-        let color = color.or_else(inherited_color);
-        let call = match (width.or(inherited), color) {
-            (Some(w), Some(c)) => format!(".ring({w:?}, {c})"),
-            (Some(w), None) => format!(".ring({w:?}, k.ring) /* no ring colour */"),
-            (None, Some(c)) => format!(".ring(0.0, {c}) /* no ring width */"),
-            (None, None) => String::new(),
-        };
-        out[at] = (render(&wraps, &call, false), sources);
-    }
-    out
-}
+/// The condition every rule's `When` starts from: none.
+const ALWAYS: &str = "when()";
 
 /// The `When` of a component class's origin.
 fn when_of(origin: &Origin, widget: &Widget) -> Vec<String> {
     match origin {
-        Origin::Base { .. } | Origin::Slot { .. } => vec!["When::always()".to_owned()],
+        Origin::Base { .. } | Origin::Slot { .. } => vec![ALWAYS.to_owned()],
         Origin::Variant { variant, name, .. } if variant == "variant" => widget
             .variants_of(name)
             .into_iter()
-            .map(|v| format!("When::always().variant(Variant({v:?}))"))
+            .map(|v| format!("when().variant(Variant({v:?}))"))
             .collect(),
         Origin::Variant { variant, name, .. } if variant == "size" => widget
             .sizes_of(name)
             .into_iter()
-            .map(|v| format!("When::always().size(Size({v:?}))"))
+            .map(|v| format!("when().size(Size({v:?}))"))
             .collect(),
         Origin::Variant { variant, name, .. } => {
-            vec![format!("When::always().attr({variant:?}, {name:?})")]
+            vec![format!("when().attr({variant:?}, {name:?})")]
         }
     }
 }
@@ -1322,7 +1223,7 @@ pub fn emit(
     rules.sort_by_key(|r| {
         (
             first_seen.iter().position(|p| *p == r.part),
-            r.when != "When::always()",
+            r.when != ALWAYS,
         )
     });
     let mut constants = BTreeMap::new();
@@ -1334,17 +1235,8 @@ pub fn emit(
             if pieces.is_empty() {
                 return None;
             }
-            let base_rule = rules
-                .iter()
-                .find(|r| r.part == rule.part && r.when == "When::always()");
-            let base = base_rule
-                .map(|r| ring_widths(&half_of(r, half)))
-                .unwrap_or_default();
-            let base_colors = base_rule
-                .map(|r| ring_colors(&half_of(r, half)))
-                .unwrap_or_default();
             let mut table = String::new();
-            for (call, sources) in calls(&pieces, (&base, &base_colors)) {
+            for (call, sources) in calls(&pieces) {
                 if call.is_empty() {
                     for source in &sources {
                         let _ = writeln!(table, "    // {source}: nothing to do");
@@ -1366,7 +1258,7 @@ pub fn emit(
             }
             // Only the part's first rule is its base: a copied part's rules
             // (`copies`) come after the part's own, as rules over it.
-            let first_base = rule.when == "When::always()"
+            let first_base = rule.when == ALWAYS
                 && rules
                     .iter()
                     .find(|r| r.part == rule.part)
@@ -1476,8 +1368,8 @@ pub fn emit(
     }
     let _ = writeln!(rust, "use {};", widget.home.module());
     let _ = writeln!(rust, "use crate::rule::{{Table, rule_table}};");
-    let sheet = match body.contains("When::") {
-        true => "{Replace, Sheet, When}",
+    let sheet = match body.contains(ALWAYS) {
+        true => "{Replace, Sheet, when}",
         false => "{Replace, Sheet}",
     };
     let _ = writeln!(rust, "use crate::sheet::{sheet};");
@@ -1573,7 +1465,7 @@ mod tests {
     /// `line-clamp-<lines>`: at most so many lines.
     pub fn line_clamp(self, lines: u32) -> Self {
     /// `text-[<n>px]`: the font size alone.
-    pub fn font_size(self, size: f32) -> Self {
+    pub fn text_px(self, size: f32) -> Self {
 "#
         .to_owned()])
     }
@@ -1596,10 +1488,7 @@ mod tests {
             .unwrap_or_else(|why| panic!("{class}: {why}"));
         let pieces = [(t, String::new())];
         let refs: Vec<_> = pieces.iter().collect();
-        calls(&refs, (&[], &[]))
-            .into_iter()
-            .map(|(call, _)| call)
-            .collect()
+        calls(&refs).into_iter().map(|(call, _)| call).collect()
     }
 
     #[test]
@@ -1627,7 +1516,7 @@ mod tests {
                 one(c, "rounded-[min(var(--radius-md),8px)]"),
                 ".rounded_px(k.radius.md().min(8.0))"
             );
-            assert_eq!(one(c, "text-sm"), ".text_step(k.text.sm)");
+            assert_eq!(one(c, "text-sm"), ".text_sm()");
             assert_eq!(one(c, "border"), ".border(1.0)");
             assert_eq!(
                 one(c, "text-blue-500"),
@@ -1682,7 +1571,7 @@ mod tests {
             assert_eq!(
                 one(&c, &format!("text-xs/{leading}")),
                 format!(
-                    ".text_step_leading(k.text.xs, Leading::{}{})",
+                    ".text_xs().leading(Leading::{}{})",
                     leading[..1].to_uppercase(),
                     &leading[1..]
                 )
@@ -1690,11 +1579,11 @@ mod tests {
         }
         assert_eq!(
             one(&c, "text-sm/relaxed"),
-            ".text_step_leading(k.text.sm, Leading::Relaxed)"
+            ".text_sm().leading(Leading::Relaxed)"
         );
         assert_eq!(
             one(&c, "data-[size=sm]:text-lg/tight"),
-            ".text_step_leading(k.text.lg, Leading::Tight)"
+            ".text_lg().leading(Leading::Tight)"
         );
         assert_eq!(
             one(&c, "text-destructive/90"),
@@ -1707,15 +1596,15 @@ mod tests {
     }
 
     #[test]
-    fn arbitrary_text_sizes_set_the_font_size_in_points_alone() {
+    fn arbitrary_text_sizes_set_the_size_in_points_alone() {
         with(|c| {
-            assert_eq!(one(c, "text-[0.625rem]"), ".font_size(10.0)");
-            assert_eq!(one(c, "text-[0.8rem]"), ".font_size(12.8)");
-            assert_eq!(one(c, "text-[11px]"), ".font_size(11.0)");
-            assert_eq!(one(c, "text-[length:0.75rem]"), ".font_size(12.0)");
+            assert_eq!(one(c, "text-[0.625rem]"), ".text_px(10.0)");
+            assert_eq!(one(c, "text-[0.8rem]"), ".text_px(12.8)");
+            assert_eq!(one(c, "text-[11px]"), ".text_px(11.0)");
+            assert_eq!(one(c, "text-[length:0.75rem]"), ".text_px(12.0)");
             assert_eq!(
                 one(c, "**:data-[slot=kbd]:text-[0.625rem]"),
-                ".descendants(Match::any().with_slot(\"kbd\"), |t| t.font_size(10.0))"
+                ".descendants(Match::any().with_slot(\"kbd\"), |t| t.text_px(10.0))"
             );
             assert!(c.translate("text-[calc(1rem+2px)]").is_err());
         });
@@ -1789,61 +1678,22 @@ mod tests {
     }
 
     #[test]
-    fn a_rings_width_and_colour_join_under_the_same_closures() {
+    fn a_rings_width_and_colour_are_each_their_own_call() {
         with(|c| {
-            let pieces = [
-                (c.translate("focus-visible:ring-3").unwrap(), "a".to_owned()),
-                (
-                    c.translate("focus-visible:ring-ring/50").unwrap(),
-                    "b".to_owned(),
-                ),
-            ];
-            let refs: Vec<_> = pieces.iter().collect();
-            let calls = calls(&refs, (&[], &[]));
-            assert_eq!(calls.len(), 1);
+            assert_eq!(one(c, "focus-visible:ring-3"), ".focus(|p| p.ring(3.0))");
             assert_eq!(
-                calls[0].0,
-                ".focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))"
+                one(c, "focus-visible:ring-[3px]"),
+                ".focus(|p| p.ring(3.0))"
             );
-            assert_eq!(calls[0].1, ["a", "b"]);
-            assert!(matches!(
-                c.translate("focus-visible:ring-[3px]").map(|t| t.leaf),
-                Ok(Leaf::RingWidth(3.0))
-            ));
-        });
-    }
-
-    #[test]
-    fn a_ring_colour_alone_keeps_the_base_rules_width() {
-        with(|c| {
-            let base = [(
-                c.translate("focus-visible:ring-3").unwrap(),
-                "base".to_owned(),
-            )];
-            let widths = ring_widths(&base.iter().collect::<Vec<_>>());
-            let variant = [(
-                c.translate("focus-visible:ring-destructive/20").unwrap(),
-                "variant".to_owned(),
-            )];
-            let calls = calls(&variant.iter().collect::<Vec<_>>(), (&widths, &[]));
             assert_eq!(
-                calls[0].0,
-                ".focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))"
+                one(c, "focus-visible:ring-ring/50"),
+                ".focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))"
             );
-        });
-    }
-
-    #[test]
-    fn a_ring_width_alone_keeps_the_base_rules_colour() {
-        with(|c| {
-            let base = [(c.translate("ring-ring/50").unwrap(), "base".to_owned())];
-            let colors = ring_colors(&base.iter().collect::<Vec<_>>());
-            let variant = [(c.translate("hover:ring-4").unwrap(), "variant".to_owned())];
-            let calls = calls(&variant.iter().collect::<Vec<_>>(), (&[], &colors));
             assert_eq!(
-                calls[0].0,
-                ".hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))"
+                one(c, "aria-invalid:ring-destructive/20"),
+                ".ring_color(k.destructive.gamma_multiply(0.2))"
             );
+            assert_eq!(one(c, "ring-0"), ".ring(0.0)");
         });
     }
 

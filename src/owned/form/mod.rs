@@ -130,8 +130,8 @@ impl<A, K> Configure for SectionChain<'_, '_, '_, A, K> {
 /// look: the card's default size keeps the generated look; naming it says
 /// so.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
-    use crate::sheet::When;
-    sheet.rule_when(CardPart::Root, When::always().size(Size::DEFAULT), |t| t);
+    use crate::sheet::when;
+    sheet.rule_when(CardPart::Root, when().size(Size::DEFAULT), |t| t);
 }
 
 impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {

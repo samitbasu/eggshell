@@ -4,7 +4,7 @@
 use crate::contract::{Variant};
 use crate::owned::menu;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
@@ -13,8 +13,8 @@ const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static CONTENT_1: Table = rule_table! {
-    from(LYRA, 513, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 513, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 513, "bg-popover")
         .bg(k.popover)
     from(LYRA, 513, "text-popover-foreground")
@@ -25,6 +25,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(0.0)
     from(LYRA, 513, "shadow-md")
         .shadow(k.shadow_md)
+    from(LYRA, 513, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
@@ -45,7 +47,7 @@ static ITEM_1: Table = rule_table! {
     from(LYRA, 521, "py-2")
         .py(2.0)
     from(LYRA, 521, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 521, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 79, "relative")
@@ -115,7 +117,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(LYRA, 525, "pl-2")
         .pl(2.0)
     from(LYRA, 525, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 525, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 101, "relative")
@@ -188,7 +190,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(LYRA, 529, "pl-2")
         .pl(2.0)
     from(LYRA, 529, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 529, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 150, "relative")
@@ -226,7 +228,7 @@ static LABEL_1: Table = rule_table! {
     from(LYRA, 537, "py-2")
         .py(2.0)
     from(LYRA, 537, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static LABEL_2: Table = rule_table! {
@@ -249,7 +251,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(LYRA, 545, "ml-auto")
         .ml_auto()
     from(LYRA, 545, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 545, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -268,7 +270,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(LYRA, 549, "py-2")
         .py(2.0)
     from(LYRA, 549, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 549, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(DROPDOWN_MENU, 236, "flex")
@@ -297,8 +299,8 @@ static SUB_TRIGGER_3: Table = rule_table! {
 };
 
 static SUB_CONTENT_1: Table = rule_table! {
-    from(LYRA, 553, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LYRA, 553, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 553, "bg-popover")
         .bg(k.popover)
     from(LYRA, 553, "text-popover-foreground")
@@ -309,6 +311,8 @@ static SUB_CONTENT_1: Table = rule_table! {
         .rounded_px(0.0)
     from(LYRA, 553, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(LYRA, 553, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 262, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 262, "overflow-hidden")
@@ -318,26 +322,26 @@ static SUB_CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
-    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
-    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
-    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
-    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
-    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
-    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
-    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
-    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
-    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
-    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, when().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, when(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, when().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, when().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, when(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, when().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, when().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Label, when().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, when(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, when().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, when().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, when(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)
@@ -379,26 +383,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
-    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
-    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
-    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
-    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
-    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
-    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
-    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
-    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
-    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
-    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, when().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, when(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, when().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, when().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, when(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, when().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, when().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Label, when().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, when(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, when().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, when().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, when(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)

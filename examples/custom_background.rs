@@ -246,7 +246,7 @@ fn buttons(b: &mut B<'_, '_, State>, state: &State) {
         tw().border(2.0)
             .border_color(DEFAULT_BORDER)
             .rounded_px(20.0)
-            .hover(|p| p.ring(8.0, DEFAULT_BORDER)),
+            .hover(|p| p.ring(8.0).ring_color(DEFAULT_BORDER)),
         white,
         "ext clickable",
         count,

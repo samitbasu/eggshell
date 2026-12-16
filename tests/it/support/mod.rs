@@ -1074,7 +1074,10 @@ pub fn part<P: eggshell_ui::sheet::Part>(look: &eggshell_ui::Look, part: P) -> e
 pub fn ink(look: &eggshell_ui::Look, classes: &eggshell_ui::Tw) -> Color32 {
     classes
         .text_classes()
-        .over(&TextStyle::new(look.text.clone(), Color32::PLACEHOLDER))
+        .over(
+            &TextStyle::new(look.text.clone(), Color32::PLACEHOLDER),
+            &look.tokens.text,
+        )
         .color
 }
 

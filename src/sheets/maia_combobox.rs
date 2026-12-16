@@ -6,7 +6,7 @@ use std::time::Duration;
 use egui::Shadow;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -27,10 +27,10 @@ static INPUT_1_LIGHT: Table = rule_table! {
         .bg(k.input.gamma_multiply(0.3))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px]")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.2)))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(MAIA, 1395, "h-9")
@@ -45,6 +45,10 @@ static INPUT_1_LIGHT: Table = rule_table! {
         .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
     from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
         .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-[3px]")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0))
     from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
         .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
     from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
@@ -77,10 +81,10 @@ static INPUT_1_DARK: Table = rule_table! {
         .bg(k.input.gamma_multiply(0.3))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
-    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, k.ring.gamma_multiply(0.5)))
-    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:ring-[3px] dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(MAIA, 1395, "h-9")
@@ -95,6 +99,10 @@ static INPUT_1_DARK: Table = rule_table! {
         .has(Match::any().attr("align", "block-end"), |b| b.rounded_px(k.radius.xl2()))
     from(MAIA, 1395, "has-data-[align=block-start]:rounded-2xl")
         .has(Match::any().attr("align", "block-start"), |b| b.rounded_px(k.radius.xl2()))
+    from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-[3px]")
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring(3.0))
+    from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-[3px]")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring(3.0))
     from(MAIA, 1395, "has-[>[data-align=block-end]]:h-auto")
         .has_child(Match::any().attr("align", "block-end"), |b| b.h_auto())
     from(MAIA, 1395, "has-[>[data-align=block-end]]:flex-col")
@@ -116,6 +124,8 @@ static INPUT_1_DARK: Table = rule_table! {
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(COMBOBOX, 78, "w-auto")
         .w_auto()
+    from(MAIA, 1395, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
 };
 
 static TRIGGER_1: Table = rule_table! {
@@ -142,8 +152,8 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(MAIA, 297, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(MAIA, 297, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(MAIA, 297, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 297, "*:data-[slot=input-group]:bg-input/30")
         .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.3)))
     from(MAIA, 297, "max-h-72")
@@ -156,6 +166,8 @@ static CONTENT_1: Table = rule_table! {
         .rounded_px(k.radius.xl2())
     from(MAIA, 297, "shadow-2xl")
         .shadow(k.shadow_2xl)
+    from(MAIA, 297, "ring-1")
+        .ring(1.0)
     from(MAIA, 297, "*:data-[slot=input-group]:m-1")
         .children(Match::any().with_slot("input-group"), |t| t.m(1.0))
     from(MAIA, 297, "*:data-[slot=input-group]:mb-0")
@@ -196,7 +208,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 309, "pl-3")
         .pl(3.0)
     from(MAIA, 309, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 309, "[&_svg:not([class*='size-'])]:size-4")
         .descendants(Match::icon(), |t| t.size(4.0))
     from(COMBOBOX, 162, "relative")
@@ -253,7 +265,7 @@ static LABEL_1: Table = rule_table! {
     from(MAIA, 305, "py-2.5")
         .py(2.5)
     from(MAIA, 305, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
 };
 
 static EMPTY_1: Table = rule_table! {
@@ -270,7 +282,7 @@ static EMPTY_1: Table = rule_table! {
     from(MAIA, 321, "text-center")
         .text_center()
     from(MAIA, 321, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(MAIA, 321, "group-data-empty/combobox-content:flex")
         .flex()
 };
@@ -278,19 +290,19 @@ static EMPTY_1: Table = rule_table! {
 /// TODO(prose): shadcn's `combobox` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, when(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)
@@ -331,19 +343,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, when(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)

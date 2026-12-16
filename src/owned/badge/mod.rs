@@ -102,14 +102,14 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => {
             let size = k::text.base.size().scale(0.625);
-            t.text_size(&size, size.scale(1.5))
+            t.text_px(&size).leading_px(size.scale(1.5))
         }
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => {
             let size = k::text.base.size().scale(0.625);
-            t.text_size(&size, size.scale(1.5))
+            t.text_px(&size).leading_px(size.scale(1.5))
         }
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => t,

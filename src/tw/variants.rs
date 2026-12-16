@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use egui::{Color32, Sense, Shadow, Vec2};
 
-use super::{BoxPaint, Easing, Opacity, Progress, Ring, RingPlacement, Sides, Tw};
+use super::{BoxPaint, Easing, Opacity, Progress, RingPlacement, Sides, Tw};
 use crate::text::TextDecoration;
 
 /// What a node senses. Egui's own [`Sense`] cannot say "nothing declared":
@@ -197,10 +197,16 @@ macro_rules! box_state_table {
         Self(self.0.border_color(color))
     }
 
-    /// `ring-<width> ring-<color>`.
+    /// `ring-<width>`.
     #[must_use]
-    pub fn ring(self, width: f32, color: impl Into<Color32>) -> Self as Ring(Len, Color) {
-        Self(self.0.ring(width, color))
+    pub fn ring(self, width: f32) -> Self as Ring(Len) {
+        Self(self.0.ring(width))
+    }
+
+    /// `ring-<color>`.
+    #[must_use]
+    pub fn ring_color(self, color: impl Into<Color32>) -> Self as RingColor(Color) {
+        Self(self.0.ring_color(color))
     }
         }
     } };
@@ -243,7 +249,8 @@ pub struct Paint {
     background: Option<Color32>,
     text: Option<Color32>,
     border: Sides<Option<Color32>>,
-    ring: Option<Ring>,
+    ring_width: Option<f32>,
+    ring_color: Option<Color32>,
     ring_placement: Option<RingPlacement>,
     shadow: Option<Shadow>,
     opacity: Option<Opacity>,
@@ -313,11 +320,14 @@ macro_rules! state_paint_table {
     }
 
     /// `ring-<width>`.
-    pub fn ring(mut self, width: f32, color: impl Into<Color32>) -> Self as Ring(Len, Color) {
-        self.ring = Some(Ring {
-            width,
-            color: color.into(),
-        });
+    pub fn ring(mut self, width: f32) -> Self as Ring(Len) {
+        self.ring_width = Some(width);
+        self
+    }
+
+    /// `ring-<color>`.
+    pub fn ring_color(mut self, color: impl Into<Color32>) -> Self as RingColor(Color) {
+        self.ring_color = Some(color.into());
         self
     }
 
@@ -379,7 +389,7 @@ impl Paint {
     }
 
     fn is_finite(&self) -> bool {
-        let ring = self.ring.is_none_or(|ring| ring.width.is_finite());
+        let ring = self.ring_width.is_none_or(f32::is_finite);
         ring && self.translate.is_none_or(Vec2::is_finite)
     }
 
@@ -394,7 +404,8 @@ impl Paint {
                 bottom: other.border.bottom.or(self.border.bottom),
                 left: other.border.left.or(self.border.left),
             },
-            ring: other.ring.or(self.ring),
+            ring_width: other.ring_width.or(self.ring_width),
+            ring_color: other.ring_color.or(self.ring_color),
             ring_placement: other.ring_placement.or(self.ring_placement),
             shadow: other.shadow.or(self.shadow),
             opacity: other.opacity.or(self.opacity),
@@ -424,7 +435,14 @@ impl Paint {
                 bottom: blend(sides.bottom, self.border.bottom),
                 left: blend(sides.left, self.border.left),
             },
-            ring: self.ring.filter(|_| switched).or(look.paint.ring),
+            ring_width: self
+                .ring_width
+                .filter(|_| switched)
+                .or(look.paint.ring_width),
+            ring_color: self
+                .ring_color
+                .filter(|_| switched)
+                .or(look.paint.ring_color),
             ring_placement: self
                 .ring_placement
                 .filter(|_| switched)
@@ -714,9 +732,11 @@ impl Tw {
             .map_or_else(Sides::default, |paint| paint.border)
     }
 
-    /// The ring the `state` variant gives, if it does.
-    pub(crate) fn variant_ring(&self, state: State) -> Option<Ring> {
-        self.variants.get(state)?.ring
+    /// The ring width and colour the `state` variant gives, each if it does.
+    pub(crate) fn variant_ring(&self, state: State) -> (Option<f32>, Option<Color32>) {
+        self.variants
+            .get(state)
+            .map_or((None, None), |paint| (paint.ring_width, paint.ring_color))
     }
 
     /// Sets the variant `slot` selects to `paint` applied to it, unless that
@@ -1138,9 +1158,13 @@ mod tests {
 
     #[test]
     fn a_variants_ring_inset_merges_over_its_ring_and_switches_with_it() {
-        let ring = Paint::default().ring(2.0, Color32::RED);
+        let ring = Paint::default().ring(2.0).ring_color(Color32::RED);
         let merged = ring.merge(Paint::default().ring_inset());
-        assert_eq!(merged.ring, ring.ring, "the ring stays");
+        assert_eq!(
+            (merged.ring_width, merged.ring_color),
+            (ring.ring_width, ring.ring_color),
+            "the ring stays"
+        );
         assert_eq!(merged.ring_placement, Some(RingPlacement::Inside));
         let look = NodeLook {
             paint: BoxPaint::default(),
@@ -1152,6 +1176,38 @@ mod tests {
         assert_eq!(shown.paint.ring_placement, RingPlacement::Inside);
         let hidden = merged.towards(look, Progress::START);
         assert_eq!(hidden.paint.ring_placement, RingPlacement::Outside);
+    }
+
+    #[test]
+    fn a_variants_ring_width_or_colour_alone_keeps_the_other_from_the_rest_paint() {
+        let look = NodeLook {
+            paint: BoxPaint {
+                ring_width: Some(1.0),
+                ring_color: Some(Color32::RED),
+                ..BoxPaint::default()
+            },
+            translate: Vec2::ZERO,
+            text: Color32::BLACK,
+            decoration: TextDecoration::None,
+        };
+        let wider = Paint::default().ring(4.0).towards(look, Progress::END);
+        assert_eq!(
+            wider.paint.ring(Color32::BLACK),
+            Some(super::super::Ring {
+                width: 4.0,
+                color: Color32::RED
+            })
+        );
+        let recoloured = Paint::default()
+            .ring_color(Color32::BLUE)
+            .towards(look, Progress::END);
+        assert_eq!(
+            recoloured.paint.ring(Color32::BLACK),
+            Some(super::super::Ring {
+                width: 1.0,
+                color: Color32::BLUE
+            })
+        );
     }
     use crate::tw::tw;
 

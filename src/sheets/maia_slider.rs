@@ -6,7 +6,7 @@ use std::time::Duration;
 use egui::Color32;
 use crate::owned::slider;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -70,7 +70,7 @@ static THUMB_1: Table = rule_table! {
     from(MAIA, 1242, "border-primary")
         .border_color(k.primary)
     from(MAIA, 1242, "ring-ring/50")
-        .ring(0.0, k.ring.gamma_multiply(0.5)) /* no ring width */
+        .ring_color(k.ring.gamma_multiply(0.5))
     from(MAIA, 1242, "size-4")
         .size(4.0)
     from(MAIA, 1242, "rounded-4xl")
@@ -84,9 +84,9 @@ static THUMB_1: Table = rule_table! {
     from(MAIA, 1242, "transition-colors")
         .transition(Duration::from_millis(150))
     from(MAIA, 1242, "hover:ring-4")
-        .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+        .hover(|p| p.ring(4.0))
     from(MAIA, 1242, "focus-visible:ring-4")
-        .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring(4.0))
     // registry/styles/style-maia.css:1242  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()
@@ -99,21 +99,21 @@ static THUMB_1: Table = rule_table! {
 /// TODO(prose): shadcn's `slider` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
-    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
-    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, when(), Replace::Below, &TRACK_1);
+    s.set_static(Range, when(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
 }
 
 /// TODO(prose): shadcn's `slider` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
-    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
-    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, when(), Replace::Below, &TRACK_1);
+    s.set_static(Range, when(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
 }

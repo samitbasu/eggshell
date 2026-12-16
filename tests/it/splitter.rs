@@ -468,7 +468,7 @@ mod keys {
                 b.splitter("left")
                     .before(app.sidebar)
                     .named("Sidebar")
-                    .classes(tw().focus(|p| p.ring(2.0, OWN)))
+                    .classes(tw().focus(|p| p.ring(2.0).ring_color(OWN)))
                     .on_resize(|app: &mut App, size| app.sidebar = size);
                 b.div_with_key("editor", tw().flex_1().bg(EDITOR), |_| {});
             });

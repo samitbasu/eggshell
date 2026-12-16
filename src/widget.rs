@@ -1,6 +1,6 @@
 //! The text edit: `egui::TextEdit` as a leaf, with a size the library computes.
 //!
-//! [`TextEdit`] holds the content that decides its size (the text, a hint, the
+//! [`TextEdit`] holds the content that decides its size (the text, a placeholder, the
 //! row count) and has a pure `size` from that content, the egui
 //! [`Style`](egui::Style) and the text galley: it never runs the widget.
 //! `show` places the real egui widget in exactly the leaf's content rect.
@@ -25,6 +25,7 @@
 use egui::{
     Context, Frame, Margin, NumExt as _, Rect, Response, RichText, TextWrapMode, Ui, Vec2, vec2,
 };
+use std::marker::PhantomData;
 use std::sync::Arc;
 use taffy::Size;
 
@@ -82,7 +83,7 @@ struct Placed {
 
 /// How many lines a text edit shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Lines {
+pub(crate) enum Lines {
     /// One line that scrolls sideways.
     Single,
     /// Wrapped text, at least `min` rows tall. With `max`, the field stops
@@ -105,6 +106,47 @@ pub enum Enter {
     KeepFocus,
 }
 
+/// The state of a [`TextEdit`] made by
+/// [`singleline`](TextEdit::singleline): one line that scrolls sideways,
+/// which alone takes [`on_enter`](TextEdit::on_enter).
+///
+/// ```
+/// use eggshell_ui::widget::{Enter, TextEdit};
+///
+/// let field = TextEdit::singleline("name").on_enter(Enter::KeepFocus);
+/// ```
+///
+/// Enter in a multi-line field starts a new line, so it takes no
+/// `on_enter`:
+///
+/// ```compile_fail
+/// use eggshell_ui::widget::{Enter, TextEdit};
+///
+/// let field = TextEdit::multiline("notes", 2).on_enter(Enter::KeepFocus);
+/// ```
+#[derive(Clone, Copy, Debug)]
+pub enum SingleLine {}
+
+/// The state of a [`TextEdit`] made by
+/// [`multiline`](TextEdit::multiline): wrapped text that grows, which alone
+/// takes [`max_rows`](TextEdit::max_rows).
+///
+/// ```
+/// use eggshell_ui::widget::TextEdit;
+///
+/// let field = TextEdit::multiline("notes", 2).max_rows(6);
+/// ```
+///
+/// A one-line field has one row, so it takes no `max_rows`:
+///
+/// ```compile_fail
+/// use eggshell_ui::widget::TextEdit;
+///
+/// let field = TextEdit::singleline("name").max_rows(6);
+/// ```
+#[derive(Clone, Copy, Debug)]
+pub enum MultiLine {}
+
 /// Whether a text edit draws its frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Framing {
@@ -115,14 +157,17 @@ enum Framing {
     Inset,
 }
 
-/// `egui::TextEdit`, single- or multi-line, with optional hint text.
+/// `egui::TextEdit`, single- or multi-line, with optional placeholder text.
 ///
 /// Holds the text as it is when the frame is built: the height of a
-/// multi-line field follows its content.
-#[derive(Clone, Debug)]
-pub struct TextEdit {
+/// multi-line field follows its content. [`singleline`](Self::singleline)
+/// and [`multiline`](Self::multiline) make it in one of its two states,
+/// [`SingleLine`] and [`MultiLine`], each with the options that mean
+/// something there.
+#[derive(Debug)]
+pub struct TextEdit<L = SingleLine> {
     text: String,
-    hint: Option<String>,
+    placeholder: Option<String>,
     lines: Lines,
     /// Whether a one-line field hides what is typed.
     masked: bool,
@@ -133,9 +178,92 @@ pub struct TextEdit {
     enter: Enter,
     /// An ARIA state its frame's look takes, such as invalid.
     aria: Option<crate::Aria>,
+    mode: PhantomData<fn() -> L>,
 }
 
-impl TextEdit {
+impl<L> Clone for TextEdit<L> {
+    fn clone(&self) -> Self {
+        Self {
+            text: self.text.clone(),
+            placeholder: self.placeholder.clone(),
+            name: self.name.clone(),
+            mode: PhantomData,
+            ..*self
+        }
+    }
+}
+
+impl TextEdit<SingleLine> {
+    /// The egui id of the field, of either state, a leaf's `ui` holds.
+    pub fn id_in(ui: &Ui) -> egui::Id {
+        field_id(ui)
+    }
+
+    /// A one-line field showing `text`.
+    pub fn singleline(text: impl Into<String>) -> Self {
+        Self::new(text.into(), Lines::Single)
+    }
+
+    /// TODO(prose): what Enter does in a one-line field.
+    pub fn on_enter(mut self, enter: Enter) -> Self {
+        self.enter = enter;
+        self
+    }
+
+    /// This field, wrapping its text over at least `min` rows.
+    pub(crate) fn into_multiline(self, min: usize) -> TextEdit<MultiLine> {
+        TextEdit {
+            text: self.text,
+            placeholder: self.placeholder,
+            lines: Lines::Multi { min, max: None },
+            masked: self.masked,
+            framing: self.framing,
+            name: self.name,
+            role: self.role,
+            size: self.size,
+            enter: Enter::Submit,
+            aria: self.aria,
+            mode: PhantomData,
+        }
+    }
+}
+
+impl TextEdit<MultiLine> {
+    /// A wrapping field showing `text`, `min` rows tall at least.
+    pub fn multiline(text: impl Into<String>, min: usize) -> Self {
+        Self::new(text.into(), Lines::Multi { min, max: None })
+    }
+
+    /// Stops the field growing at the height of a field `max` rows tall
+    /// (egui's `desired_rows`). It scrolls instead.
+    pub fn max_rows(mut self, max: usize) -> Self {
+        if let Lines::Multi { min, .. } = self.lines {
+            self.lines = Lines::Multi {
+                min,
+                max: Some(max.at_least(min)),
+            };
+        }
+        self
+    }
+}
+
+impl<L> TextEdit<L> {
+    fn new(text: String, lines: Lines) -> Self {
+        Self {
+            text,
+            placeholder: None,
+            lines,
+            masked: false,
+            framing: Framing::Framed,
+            name: None,
+            role: None,
+            size: ControlSize::DEFAULT,
+            enter: Enter::Submit,
+            aria: None,
+            mode: PhantomData,
+        }
+    }
+
     /// This field, its frame in the look of the ARIA state `aria`.
     pub(crate) fn aria(self, aria: Option<crate::Aria>) -> Self {
         Self { aria, ..self }
@@ -146,65 +274,9 @@ impl TextEdit {
         &self.text
     }
 
-    /// A one-line field showing `text`.
-    pub fn singleline(text: impl Into<String>) -> Self {
-        Self {
-            text: text.into(),
-            hint: None,
-            lines: Lines::Single,
-            masked: false,
-            framing: Framing::Framed,
-            name: None,
-            role: None,
-            size: ControlSize::DEFAULT,
-            enter: Enter::Submit,
-            aria: None,
-        }
-    }
-
-    /// A wrapping field showing `text`, `min` rows tall at least.
-    pub fn multiline(text: impl Into<String>, min: usize) -> Self {
-        Self {
-            text: text.into(),
-            hint: None,
-            lines: Lines::Multi { min, max: None },
-            masked: false,
-            framing: Framing::Framed,
-            name: None,
-            role: None,
-            size: ControlSize::DEFAULT,
-            enter: Enter::Submit,
-            aria: None,
-        }
-    }
-
-    /// Makes the field wrap its text over at least `min` rows.
-    pub fn multiline_rows(mut self, min: usize) -> Self {
-        self.lines = Lines::Multi { min, max: None };
-        self
-    }
-
-    /// Stops a multi-line field growing at the height of a field `max` rows
-    /// tall (egui's `desired_rows`). It scrolls instead.
-    pub fn max_rows(mut self, max: usize) -> Self {
-        if let Lines::Multi { min, .. } = self.lines {
-            self.lines = Lines::Multi {
-                min,
-                max: Some(max.at_least(min)),
-            };
-        }
-        self
-    }
-
     /// TODO(prose): the style's size the field is drawn and measured at.
     pub fn sized(mut self, size: ControlSize) -> Self {
         self.size = size;
-        self
-    }
-
-    /// TODO(prose): what Enter does in a one-line field.
-    pub fn on_enter(mut self, enter: Enter) -> Self {
-        self.enter = enter;
         self
     }
 
@@ -259,14 +331,9 @@ impl TextEdit {
     }
 
     /// Greyed text shown while the field is empty.
-    pub fn hint(mut self, hint: impl Into<String>) -> Self {
-        self.hint = Some(hint.into());
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = Some(placeholder.into());
         self
-    }
-
-    /// The egui id of the field a leaf's `ui` holds.
-    pub fn id_in(ui: &Ui) -> egui::Id {
-        ui.make_persistent_id("text")
     }
 
     fn rows(&self) -> usize {
@@ -294,7 +361,7 @@ impl TextEdit {
             ui.spacing_mut().interact_size.y = 0.0;
         }
         let rect = ui.max_rect();
-        let id = Self::id_in(ui);
+        let id = field_id(ui);
         if ui.input(|input| crate::window::blurred(&input.events)) {
             ui.memory_mut(|memory| memory.surrender_focus(id));
         }
@@ -342,8 +409,8 @@ impl TextEdit {
         if node_text.numerals == Numerals::Tabular {
             edit = edit.layouter(&mut tabular);
         }
-        if let Some(hint) = &self.hint {
-            edit = edit.hint_text(hint.as_str());
+        if let Some(placeholder) = &self.placeholder {
+            edit = edit.hint_text(placeholder.as_str());
         }
         if crate::long_press::takes_pointer(ui.ctx(), id) {
             ui.memory_mut(|memory| memory.request_focus(id));
@@ -456,14 +523,14 @@ impl TextEdit {
         let min_inner_height = self.rows() as f32 * line;
         let min_size = vec2(allocate, (min_inner_height + margin.y).at_least(floor));
 
-        let inner = match (&self.hint, text.is_empty()) {
-            (Some(hint), true) => {
+        let inner = match (&self.placeholder, text.is_empty()) {
+            (Some(placeholder), true) => {
                 let wrap = match self.lines {
                     Lines::Single => TextWrapMode::Truncate,
                     Lines::Multi { .. } => TextWrapMode::Wrap,
                 };
-                let hint = RichText::new(hint.as_str());
-                sizer.galley(hint.into(), wrap, inner_width).size()
+                let placeholder = RichText::new(placeholder.as_str());
+                sizer.galley(placeholder.into(), wrap, inner_width).size()
             }
             _ => {
                 let galley = text_edit_galley(sizer, text, self.lines, inner_width, line);
@@ -517,7 +584,7 @@ fn focused_frame(ui: &Ui, id: egui::Id, padding: Vec2) -> Option<Frame> {
     })
 }
 
-impl Stock for TextEdit {
+impl<L: 'static> Stock for TextEdit<L> {
     fn size(
         &self,
         ctx: &Context,
@@ -528,6 +595,11 @@ impl Stock for TextEdit {
         self.fit(&Sizer::new(ctx, text, look), &self.text, width)
             .size
     }
+}
+
+/// The egui id of the field a leaf's `ui` holds.
+fn field_id(ui: &Ui) -> egui::Id {
+    ui.make_persistent_id("text")
 }
 
 /// The galley egui's default text edit layouter makes.

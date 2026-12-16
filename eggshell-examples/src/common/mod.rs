@@ -685,7 +685,7 @@ pub fn menu_item(t: &Tokens, cell: Cell) -> Tw {
         .px(2.0)
         .py(1.0)
         .rounded_px(f32::from(t.radius_md()))
-        .focus(|p| p.ring(t.ring_width, ring(t)));
+        .focus(|p| p.ring(t.ring_width).ring_color(ring(t)));
     match cell {
         Cell::Pressed => look.bg(t.accent).text(t.accent_foreground),
         Cell::Released => look.hover(|p| p.bg(t.accent_50())),
@@ -729,15 +729,16 @@ pub fn choice<S, K, T>(
 /// ```html
 /// <input class="w-full" placeholder="Your name" aria-invalid="true">
 /// ```
-pub fn text_box<S, K>(
+pub fn text_box<S, K, L>(
     b: &mut Builder<'_, '_, S>,
     key: K,
     (name, role): (&'static str, Role),
-    (field, error): (Field, Option<&str>),
+    (field, error): (Field<L>, Option<&str>),
     lens: fn(&mut S) -> &mut String,
 ) where
     S: 'static,
     K: eggshell_ui::Key,
+    L: 'static,
 {
     b.text_field_with(key, field.role(role))
         .named(name)

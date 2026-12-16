@@ -6,7 +6,7 @@ use std::time::Duration;
 use egui::Color32;
 use crate::owned::accordion;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -28,8 +28,8 @@ static ROOT_1: Table = rule_table! {
 static TRIGGER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
-    from(LYRA, 8, "focus-visible:ring-ring/50 focus-visible:ring-1")
-        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 8, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(LYRA, 8, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")
@@ -41,11 +41,13 @@ static TRIGGER_1: Table = rule_table! {
     from(LYRA, 8, "text-left")
         .text_left()
     from(LYRA, 8, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(LYRA, 8, "font-medium")
         .font_medium()
     from(LYRA, 8, "hover:underline")
         .hover(|p| p.underline())
+    from(LYRA, 8, "focus-visible:ring-1")
+        .focus(|p| p.ring(1.0))
     from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:ml-auto")
         .descendants(Match::any().with_slot("accordion-trigger-icon"), |t| t.ml_auto())
     from(LYRA, 8, "**:data-[slot=accordion-trigger-icon]:size-4")
@@ -85,7 +87,7 @@ static TRIGGER_ICON_1: Table = rule_table! {
 
 static CONTENT_1: Table = rule_table! {
     from(LYRA, 12, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(ACCORDION, 82, "overflow-hidden")
         .overflow_hidden()
 };
@@ -100,12 +102,12 @@ static CONTENT_INNER_1: Table = rule_table! {
 /// TODO(prose): shadcn's `accordion` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(ContentInner, When::always(), Replace::Below, &CONTENT_INNER_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(ContentInner, when(), Replace::Below, &CONTENT_INNER_1);
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)
@@ -120,12 +122,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `accordion` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(ContentInner, When::always(), Replace::Below, &CONTENT_INNER_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(ContentInner, when(), Replace::Below, &CONTENT_INNER_1);
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/accordion.tsx:87  [&_a]:underline-offset-3 (variant `[&_a]:`)
