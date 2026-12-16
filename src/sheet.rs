@@ -5,7 +5,6 @@ use std::any::TypeId;
 use std::collections::HashMap;
 use std::fmt::Debug;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::contract::{Size, Variant};
 use crate::rule::{Rule, RuleTw, Table, content_hash};
@@ -172,50 +171,6 @@ impl When {
 /// What a part is named by: its widget's parts, and its slot.
 type PartKey = (TypeId, &'static str);
 
-type BodyFn = Arc<dyn Fn(Tw, &Tokens) -> Tw + Send + Sync>;
-
-/// A rule's body: data, compared by what it sets, or a closure, compared by
-/// the write that added it.
-#[derive(Clone)]
-enum Body {
-    Data(Rule),
-    /// The id is given when the rule is written, never taken from the
-    /// closure's address: a later frame's closure, which may capture other
-    /// values, can be allocated where an earlier one was.
-    Fn(BodyFn, u64),
-}
-
-impl Body {
-    fn closure(body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static) -> Self {
-        static NEXT: AtomicU64 = AtomicU64::new(1);
-        Self::Fn(Arc::new(body), NEXT.fetch_add(1, Ordering::Relaxed))
-    }
-
-    fn run(&self, k: &Tokens) -> Tw {
-        match self {
-            Self::Data(rule) => rule.apply(Tw::blank(), k),
-            Self::Fn(body, _) => body(Tw::blank(), k),
-        }
-    }
-
-    fn content_hash(&self) -> u64 {
-        match self {
-            Self::Data(rule) => rule.content_hash(),
-            Self::Fn(_, id) => content_hash(&("fn", *id)),
-        }
-    }
-}
-
-impl PartialEq for Body {
-    fn eq(&self, other: &Self) -> bool {
-        match (self, other) {
-            (Self::Data(a), Self::Data(b)) => a == b,
-            (Self::Fn(_, a), Self::Fn(_, b)) => a == b,
-            _ => false,
-        }
-    }
-}
-
 /// Whether a rule adds to the rules below it or drops them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Replace {
@@ -236,7 +191,7 @@ struct Stored {
     when: When,
     layer: Layer,
     replace: Replace,
-    body: Body,
+    body: Rule,
 }
 
 impl Debug for Stored {
@@ -296,8 +251,7 @@ impl Default for Sheet {
     }
 }
 
-/// Two sheets are equal when their rules are: rules written as data by what
-/// they set, and rules written as closures by the write that added them.
+/// Two sheets are equal when their rules set the same classes.
 impl PartialEq for Sheet {
     fn eq(&self, other: &Self) -> bool {
         self.layer == other.layer && self.hash == other.hash && self.same_rules(other)
@@ -346,12 +300,7 @@ impl Sheet {
 
     /// TODO(prose): adds the classes `body` sets for every node of `part`, at this sheet's layer, after the rules it has. The body is run once, now, on a [`RuleTw`], which records what it sets; its tokens, such as [`k::primary`](crate::rule::k::primary), are read where the part is resolved.
     pub fn rule<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
-        self.add(
-            part,
-            When::always(),
-            Replace::Keep,
-            Body::Data(Rule::record(body)),
-        )
+        self.add(part, When::always(), Replace::Keep, Rule::record(body))
     }
 
     /// TODO(prose): [`rule`](Self::rule) for the nodes of `part` while `when` holds.
@@ -361,7 +310,7 @@ impl Sheet {
         when: When,
         body: impl FnOnce(RuleTw) -> RuleTw,
     ) -> &mut Self {
-        self.add(part, when, Replace::Keep, Body::Data(Rule::record(body)))
+        self.add(part, when, Replace::Keep, Rule::record(body))
     }
 
     /// TODO(prose): [`rule`](Self::rule), but the part's classes start empty under it: every rule below that holds with it is dropped.
@@ -390,12 +339,7 @@ impl Sheet {
     /// assert_eq!(chip.taffy_style(), tw().px(4.0).taffy_style());
     /// ```
     pub fn replace<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
-        self.add(
-            part,
-            When::always(),
-            Replace::Below,
-            Body::Data(Rule::record(body)),
-        )
+        self.add(part, When::always(), Replace::Below, Rule::record(body))
     }
 
     /// TODO(prose): [`replace`](Self::replace) for the nodes of `part` while `when` holds.
@@ -405,57 +349,7 @@ impl Sheet {
         when: When,
         body: impl FnOnce(RuleTw) -> RuleTw,
     ) -> &mut Self {
-        self.add(part, when, Replace::Below, Body::Data(Rule::record(body)))
-    }
-
-    /// TODO(prose): [`rule`](Self::rule) with a closure for a body, run each time the part is resolved. A sheet cannot compare closures, so a [`Builder::with_look`](crate::Builder::with_look) scope that writes one resolves its parts again every frame.
-    #[deprecated(
-        note = "write the body as data with `rule`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
-    )]
-    pub fn rule_fn<P: Part>(
-        &mut self,
-        part: P,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
-    ) -> &mut Self {
-        self.add(part, When::always(), Replace::Keep, Body::closure(body))
-    }
-
-    /// TODO(prose): [`rule_when`](Self::rule_when) with a closure for a body, as [`rule_fn`](Self::rule_fn).
-    #[deprecated(
-        note = "write the body as data with `rule_when`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
-    )]
-    pub fn rule_when_fn<P: Part>(
-        &mut self,
-        part: P,
-        when: When,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
-    ) -> &mut Self {
-        self.add(part, when, Replace::Keep, Body::closure(body))
-    }
-
-    /// TODO(prose): [`replace`](Self::replace) with a closure for a body, as [`rule_fn`](Self::rule_fn).
-    #[deprecated(
-        note = "write the body as data with `replace`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
-    )]
-    pub fn replace_fn<P: Part>(
-        &mut self,
-        part: P,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
-    ) -> &mut Self {
-        self.add(part, When::always(), Replace::Below, Body::closure(body))
-    }
-
-    /// TODO(prose): [`replace_when`](Self::replace_when) with a closure for a body, as [`rule_fn`](Self::rule_fn).
-    #[deprecated(
-        note = "write the body as data with `replace_when`: `|t| t.bg(k::primary)`, the tokens from `eggshell_ui::rule::k`"
-    )]
-    pub fn replace_when_fn<P: Part>(
-        &mut self,
-        part: P,
-        when: When,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
-    ) -> &mut Self {
-        self.add(part, when, Replace::Below, Body::closure(body))
+        self.add(part, when, Replace::Below, Rule::record(body))
     }
 
     /// A generated sheet's rule: its body a `static` table.
@@ -466,10 +360,10 @@ impl Sheet {
         replace: Replace,
         body: &'static Table,
     ) -> &mut Self {
-        self.add(part, when, replace, Body::Data(Rule::of_static(body)))
+        self.add(part, when, replace, Rule::of_static(body))
     }
 
-    fn add<P: Part>(&mut self, part: P, when: When, replace: Replace, body: Body) -> &mut Self {
+    fn add<P: Part>(&mut self, part: P, when: When, replace: Replace, body: Rule) -> &mut Self {
         self.write(part, when, replace, body, Order::After)
     }
 
@@ -480,13 +374,13 @@ impl Sheet {
     pub(crate) fn rule_under<P: Part>(
         &mut self,
         part: P,
-        body: impl Fn(Tw, &Tokens) -> Tw + Send + Sync + 'static,
+        body: impl FnOnce(RuleTw) -> RuleTw,
     ) -> &mut Self {
         self.write(
             part,
             When::always(),
             Replace::Keep,
-            Body::closure(body),
+            Rule::record(body),
             Order::Under,
         )
     }
@@ -496,7 +390,7 @@ impl Sheet {
         part: P,
         when: When,
         replace: Replace,
-        body: Body,
+        body: Rule,
         order: Order,
     ) -> &mut Self {
         let layer = self.layer;
@@ -642,7 +536,7 @@ impl Sheet {
             .iter()
             .skip(from)
             .fold(Tw::blank(), |classes, rule| {
-                classes.merge(rule.body.run(tokens).staged(rule.layer))
+                classes.merge(rule.body.apply(Tw::blank(), tokens).staged(rule.layer))
             })
             .slot(part.slot())
     }
@@ -892,17 +786,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(deprecated, reason = "the closure form is what is tested")]
-    fn closure_rules_are_equal_only_to_the_write_that_added_them() {
-        let closure = |t: Tw, _: &Tokens| t.px(2.0);
-        let (mut one, mut other) = (Sheet::new(), Sheet::new());
-        one.rule_fn(Test::Root, closure);
-        other.rule_fn(Test::Root, closure);
-        assert_ne!(one, other);
-        assert_eq!(one, one.clone());
-    }
-
-    #[test]
     fn the_memo_finds_what_it_resolved_for_an_equal_sheet() {
         let mut memo = Memo::default();
         let resolve = |memo: &mut Memo, sheet: &Sheet| {
@@ -929,21 +812,24 @@ mod tests {
         assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
     }
 
-    /// A rule written as a closure and as data, from the same tokens, so
-    /// that the calls in both are at the same line and column.
+    /// A rule written as data, and the same classes written on a [`Tw`] as
+    /// a lone base rule resolves them, so that the calls in both are at the
+    /// same line and column.
     macro_rules! both {
         (|$t:ident| $body:expr) => {{
-            let (mut closure, mut data) = (Sheet::new(), Sheet::new());
-            #[allow(deprecated, reason = "the closure form is what data is compared with")]
-            closure.rule_fn(Test::Root, |$t, _| $body);
+            let mut data = Sheet::new();
             data.rule(Test::Root, |$t| $body);
-            (closure, data)
+            let written = (|$t: Tw| $body)(Tw::blank());
+            let direct = Tw::blank()
+                .merge(written.staged(Layer::Base))
+                .slot(Test::Root.slot());
+            (direct, data)
         }};
     }
 
     #[test]
-    fn a_data_rule_resolves_as_its_closure_did_sources_and_all() {
-        let (closure, data) = both!(|t| {
+    fn a_data_rule_resolves_as_its_classes_written_directly_sources_and_all() {
+        let (direct, data) = both!(|t| {
             t.px(2.0)
                 .from("registry/styles/style-vega.css", 12, "gap-1")
                 .gap(1.0)
@@ -951,12 +837,8 @@ mod tests {
                 .has(Match::slot("field"), |b| b.pl(1.5))
                 .hover(|p| p.underline())
         });
-        let k = tokens();
-        let (closure, data) = (
-            closure.resolve(Test::Root, &[], &k),
-            data.resolve(Test::Root, &[], &k),
-        );
-        assert_eq!(format!("{data:?}"), format!("{closure:?}"));
+        let data = data.resolve(Test::Root, &[], &tokens());
+        assert_eq!(format!("{data:?}"), format!("{direct:?}"));
         #[cfg(debug_assertions)]
         assert!(
             format!("{data:?}").contains("Location"),
@@ -965,12 +847,26 @@ mod tests {
     }
 
     #[test]
-    fn a_rule_without_a_from_resolves_as_its_closure_did() {
-        let (closure, data) = both!(|t| t.px(2.0).flex());
-        let k = tokens();
+    fn a_rule_without_a_from_resolves_as_its_classes_written_directly() {
+        let (direct, data) = both!(|t| t.px(2.0).flex());
         assert_eq!(
-            format!("{:?}", data.resolve(Test::Root, &[], &k)),
-            format!("{:?}", closure.resolve(Test::Root, &[], &k))
+            format!("{:?}", data.resolve(Test::Root, &[], &tokens())),
+            format!("{direct:?}")
+        );
+    }
+
+    #[test]
+    fn a_scope_writing_the_same_data_rule_again_is_found_in_the_memo() {
+        let mut memo = Memo::default();
+        let edit = |s: &mut Sheet| {
+            s.rule(Test::Root, |t| t.w_px(80.0));
+        };
+        let (one, _) = scoped(&sheet(), edit);
+        let (again, _) = scoped(&sheet(), edit);
+        assert!(memo.resolve(&one, Test::Root, &[], &tokens()).1);
+        assert!(
+            !memo.resolve(&again, Test::Root, &[], &tokens()).1,
+            "a later frame's scope, written apart, is equal"
         );
     }
 
@@ -1213,7 +1109,7 @@ mod tests {
     #[test]
     fn a_rule_written_under_a_scope_goes_under_its_parents_rules() {
         let (scope, flat) = scoped(&sheet(), |s| {
-            s.as_base().rule_under(Test::Root, |t, _| t.px(9.0).py(9.0));
+            s.as_base().rule_under(Test::Root, |t| t.px(9.0).py(9.0));
         });
         let root = scope.resolve(Test::Root, &[], &tokens());
         assert_eq!(
