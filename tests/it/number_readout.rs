@@ -77,7 +77,7 @@ fn type_and(harness: &mut Harness<'_, Rig<App>>, text: &str, key: Key) {
 }
 
 #[test]
-fn it_shows_the_value_as_formatted_in_the_text_colour_around_it() {
+fn it_shows_the_value_as_formatted_in_the_text_color_around_it() {
     let harness = harness_with(App::default());
     assert_eq!(text_color(&harness, rect_of(&harness, GAIN), "0.0 dB"), INK);
     assert_eq!(text_color(&harness, rect_of(&harness, SHOWN), "7"), INK);

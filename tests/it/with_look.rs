@@ -157,18 +157,15 @@ fn rich_text_inside_with_look_is_measured_and_drawn_with_the_override() {
         (inside - outside - 2.0 * (CODE_PADDING - global.code.padding_x)).abs() < 0.6,
         "the code's padding is layout space: {inside} against {outside}"
     );
-    let colours: Vec<Color32> = d
+    let colors: Vec<Color32> = d
         .painted()
         .all(&spans().text())
         .iter()
         .map(|text| support::section_of(text.galley(), "read the guide").color)
         .collect();
-    assert_eq!(colours.len(), 2, "precondition: both paragraphs are drawn");
-    assert!(colours.contains(&LINK), "the scoped link: {colours:?}");
-    assert!(
-        colours.contains(&global.link),
-        "the global link: {colours:?}"
-    );
+    assert_eq!(colors.len(), 2, "precondition: both paragraphs are drawn");
+    assert!(colors.contains(&LINK), "the scoped link: {colors:?}");
+    assert!(colors.contains(&global.link), "the global link: {colors:?}");
 }
 
 #[test]

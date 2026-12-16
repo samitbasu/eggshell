@@ -240,7 +240,7 @@ fn switches(b: &mut Builder<'_, '_, App>, app: &App) {
             ("wide", Some(vec2(64.0, 64.0 * 18.4 / 32.0))),
             ("tall", Some(vec2(36.0 * 32.0 / 18.4, 36.0))),
         ] {
-            let switch = b.switch_unlabelled(key, app.on).named(key);
+            let switch = b.switch_unlabeled(key, app.on).named(key);
             let switch = match track {
                 Some(track) => switch.track(track),
                 None => switch,
@@ -552,7 +552,7 @@ fn an_accent_reaches_egui_when_applied() {
 }
 
 #[test]
-fn semantic_colours_are_defined_in_both_themes() {
+fn semantic_colors_are_defined_in_both_themes() {
     let light = Tokens::light(ShadcnStyle::Vega);
     let dark = Tokens::dark(ShadcnStyle::Vega);
     assert_eq!(light.success, rgb(0x00, 0x82, 0x36), "green-700");
@@ -650,7 +650,7 @@ fn segmented_cells_fit_their_track_and_can_wrap() {
 }
 
 #[test]
-fn shadcn_segmented_cells_all_carry_a_one_point_border_and_only_its_colour_varies() {
+fn shadcn_segmented_cells_all_carry_a_one_point_border_and_only_its_color_varies() {
     use eggshell_ui::contract::Size;
     use eggshell_ui::owned::{
         Enablement,

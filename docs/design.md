@@ -223,7 +223,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     pub fn checkbox(&mut self, key: K, label: impl Into<String>, current: T) -> checkbox::Chain<T>; // [.values(off, on)] .on_change(|app, T|)
     pub fn switch(&mut self, key: K, label: impl Into<String>, current: T) -> switch::Chain<T>;     // [.values(off, on)] .on_change(|app, T|)
     pub fn radio_group<T>(&mut self, key: K, current: T, options: impl IntoIterator<Item: IntoChoice<T>>) -> radio::Chain; // .on_change(f)
-    pub fn segmented<T>(&mut self, key: K, current: T, options: impl IntoIterator<Item: IntoChoice<T>>) -> segmented::Chain; // .on_change(f) | .on_change_with(f): f also gets &egui::Context
+    pub fn radio_cards<T>(&mut self, key: K, current: T, options: impl IntoIterator<Item: Into<WithDescription<Choice<T>>>>) -> radio::Chain; // .on_change(f)
+    pub fn segmented<T>(&mut self, key: K, current: T, options: impl IntoIterator<Item: Into<WithIcon<Choice<T>>>>) -> segmented::Chain; // .on_change(f) | .on_change_with(f): f also gets &egui::Context
     pub fn slider(&mut self, key: K, value: f64, range: RangeInclusive<f64>) -> slider::Chain;            // .on_change(f)
     pub fn select<T>(&mut self, key: K, current: T, options: impl IntoIterator<Item: IntoChoice<T>>) -> select::Chain; // .on_change(f) | .on_change_with(f)
     pub fn number_field(&mut self, key: K, value: f64, range: RangeInclusive<f64>) -> number_field::Chain;          // .on_change(f)

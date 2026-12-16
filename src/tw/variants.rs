@@ -1179,7 +1179,7 @@ mod tests {
     }
 
     #[test]
-    fn a_variants_ring_width_or_colour_alone_keeps_the_other_from_the_rest_paint() {
+    fn a_variants_ring_width_or_color_alone_keeps_the_other_from_the_rest_paint() {
         let look = NodeLook {
             paint: BoxPaint {
                 ring_width: Some(1.0),
@@ -1198,11 +1198,11 @@ mod tests {
                 color: Color32::RED
             })
         );
-        let recoloured = Paint::default()
+        let recolored = Paint::default()
             .ring_color(Color32::BLUE)
             .towards(look, Progress::END);
         assert_eq!(
-            recoloured.paint.ring(Color32::BLACK),
+            recolored.paint.ring(Color32::BLACK),
             Some(super::super::Ring {
                 width: 1.0,
                 color: Color32::BLUE

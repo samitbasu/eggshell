@@ -63,7 +63,7 @@ const PAGES: [(&str, &[&str]); 6] = [
     ("Overlays", &["popover", "menu", "dialog"]),
     ("Commands", &["shortcut", "keyboard"]),
     ("Virtual lists", &["scroll", "long"]),
-    ("Theming", &["shadcn", "colours"]),
+    ("Theming", &["shadcn", "colors"]),
 ];
 
 #[derive(Default)]

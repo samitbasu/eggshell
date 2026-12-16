@@ -42,7 +42,7 @@ use crate::roving::{self, TreeLink};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, NodeUi as _, Tw, tw};
 
-use super::{ChangeFn, OnChange, Unset, toggled, turned};
+use super::{ChangeFn, NoHandler, OnChange, toggled, turned};
 
 /// TODO(prose): a tree's anatomy for the style's sheet, as AI Elements'
 /// `file-tree.tsx` draws it.
@@ -224,13 +224,13 @@ impl<'f, A: 'static> Tree<'_, '_, 'f, A> {
         key: K,
         name: impl Into<String>,
         shown: Shown,
-    ) -> FolderChain<'_, 'f, A, K, Unset> {
+    ) -> FolderChain<'_, 'f, A, K, NoHandler> {
         FolderChain {
             row: RowChain::new(name.into()),
             key,
             level: self.level,
             shown,
-            on_change: Unset,
+            on_change: NoHandler,
             tree: self,
         }
     }
@@ -353,7 +353,7 @@ macro_rules! row_options {
 row_options!(FolderChain<A, K, H>);
 row_options!(FileChain<A, K>);
 
-impl<'t, 'f, A: 'static, K: Key> FolderChain<'t, 'f, A, K, Unset> {
+impl<'t, 'f, A: 'static, K: Key> FolderChain<'t, 'f, A, K, NoHandler> {
     /// TODO(prose): `on_change` runs with the state a click, Enter or Space
     /// on the row asks for, and Right on a closed folder or Left on an open
     /// one. The open state is the app's.

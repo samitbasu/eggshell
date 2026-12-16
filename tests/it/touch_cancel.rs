@@ -1,6 +1,6 @@
 //! A touch the browser cancels (`touchcancel`, as iOS Safari sends when it
 //! takes a gesture over) lets go of what it held, as a lifted finger does:
-//! the next touch starts afresh, and the cancelled one clicks nothing.
+//! the next touch starts afresh, and the canceled one clicks nothing.
 
 use eggshell_ui::{Builder, tw};
 use egui::{Color32, Pos2, Rect, TouchPhase, Vec2, pos2, vec2};
@@ -11,7 +11,7 @@ use crate::support::{self, Rig};
 use crate::touch_scroll::{finger_down, finger_move, finger_up, frame, touch_event};
 
 /// `touchcancel`, as eframe web sends it: the touch alone, with no release.
-fn finger_cancelled<A>(h: &mut Harness<'static, Rig<A>>, pos: Pos2) {
+fn finger_canceled<A>(h: &mut Harness<'static, Rig<A>>, pos: Pos2) {
     frame(h, [touch_event(TouchPhase::Cancel, pos)]);
     h.step();
 }
@@ -81,7 +81,7 @@ mod gallery {
     }
 
     #[test]
-    fn after_a_cancelled_drag_of_one_splitter_the_next_touch_drags_the_other() {
+    fn after_a_canceled_drag_of_one_splitter_the_next_touch_drags_the_other() {
         let mut h = harness();
         let (side, top) = sizes(&h);
 
@@ -92,7 +92,7 @@ mod gallery {
             (side + 24.0, top),
             "the side splitter took the drag"
         );
-        finger_cancelled(&mut h, at);
+        finger_canceled(&mut h, at);
         assert!(!pointer_down(&h), "the cancel released the pointer");
         assert_eq!(h.ctx.dragged_id(), None);
         h.run_steps(2);
@@ -152,11 +152,11 @@ mod scroll {
     }
 
     #[test]
-    fn after_a_cancelled_scroll_a_tap_clicks() {
+    fn after_a_canceled_scroll_a_tap_clicks() {
         let mut h = harness();
         let at = drag(&mut h, pos2(100.0, 250.0), vec2(0.0, -40.0));
         assert!(offset(&h) > 0.0, "the drag scrolled: {}", offset(&h));
-        finger_cancelled(&mut h, at);
+        finger_canceled(&mut h, at);
         assert!(!pointer_down(&h), "the cancel released the pointer");
         h.run_steps(120);
 
@@ -172,12 +172,12 @@ mod scroll {
     }
 
     #[test]
-    fn a_cancelled_touch_clicks_nothing() {
+    fn a_canceled_touch_clicks_nothing() {
         let mut h = harness();
         let at = button(&h).center();
         finger_down(&mut h, at);
         assert!(pointer_down(&h), "the finger pressed");
-        finger_cancelled(&mut h, at);
+        finger_canceled(&mut h, at);
         h.run_steps(4);
         assert!(!pointer_down(&h), "the cancel released the pointer");
         assert_eq!(h.state().app.clicks, 0);

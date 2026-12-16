@@ -5,7 +5,7 @@
 ## As built: where production differs from the spike's sketch
 
 - **No live mutation.** The app's data changes only on drop. During a drag the view builds its preview order from `Dragging::index_hint` / `index_hint_in(target)`, so Esc and release-outside need no undo. The hint reaches the build one frame after the pointer moves. It's a fixed point of its own preview: it can settle on either side depending on the direction of approach, but it doesn't oscillate.
-- **`on_drag_end` is on the `Builder`**, not the source node, because a vanished source (`DragCancelled::SourceGone`) has nowhere else to deliver. It delivers `(payload, DragEnd)` once.
+- **`on_drag_end` is on the `Builder`**, not the source node, because a vanished source (`DragCanceled::SourceGone`) has nowhere else to deliver. It delivers `(payload, DragEnd)` once.
 - **`drop_target_if(accept, handler)`** filters by payload value. **`drop_fallback()`** marks the target that takes a drop arriving with no position (winit 0.30 outside drops); there, `position` and `index_hint` are `None`.
 - **`index_hint` items** are the target's direct children that are drag sources or contain one, minus the dragged one's subtree, so a slot wrapper can hold the source. `insertion_index` splits a full-width item (a list or a single column) at its vertical middle.
 - **A drag handle** (`drag_source(p).drag_handle(key)`, #138) separates where a drag starts from what it moves. Only a drag that starts on the handle, a node of the source's subtree named by a key resolved under the source's path, lifts the source; everything else of the drag (payload, image, `index_hint` items, the grab offset, `DragEnd`) stays the source's. The handle takes the source's drag sense, so the rest of the source routes presses as a node that is not a source does: buttons click, `select_text` selects, a `custom` node that senses drags gets them. A handle that is not in the source's subtree, is itself a source, or is declared on a node that is not a source panics in debug builds at the call.
@@ -148,7 +148,7 @@ None were required to run the experiments. For production:
 | Change | Reason |
 |---|---|
 | `NodeHandle::on_drag_source(payload)` / `.on_drop::<T>(accept, handler)` sugar over `on_response` | The handler body above is the same in every use: set payload on `drag_started`, request repaint, route cancel. |
-| An active-gesture model: `Dragging { payload, source, started }` owned by `LayoutState`/ctx, with Esc, focus loss, release-outside, vanished-source all folded into one `Ended { Dropped, Cancelled }` | Cancel was spread across three signals (Esc via `drag_stopped` with no payload, release position, focus loss which egui does not signal). |
+| An active-gesture model: `Dragging { payload, source, started }` owned by `LayoutState`/ctx, with Esc, focus loss, release-outside, vanished-source all folded into one `Ended { Dropped, Canceled }` | Cancel was spread across three signals (Esc via `drag_stopped` with no payload, release position, focus loss which egui does not signal). |
 | One target resolver in the library: final rects of targets in `Placed`, the innermost target accepting the payload type wins, layer-aware | Per-widget `contains_pointer` is a frame stale and not exclusive. CLAUDE.md: encode priority once. |
 | `drag_accepts` and `drag_over` paint variants (draw-time, with `transition`; see *Target feedback*), plus `hover` variants keep working during a foreign drag | egui's `hovered()` is false for every other widget while one drags, so `hover(..)` variants go dead during a drag (read from egui source); variants resolved from the resolver avoid the one-frame build-time lag, and the two levels degrade cleanly where the platform gives no position. |
 | `paint_layer(PaintLayer::Drag)` plus `paint_centered_at(Pos2)` (built in this spike) | The live drag image is the real node painted at the pointer, anchored in screen space at draw time, so it can't lag a moving slot or freeze. The per-node painted shape range is now needed only by #35. |
@@ -185,7 +185,7 @@ let gesture: Option<&Dragging> = b.dragging();    // payload, source id, pointer
 fn insertion_index(rects: &[Rect], pos: Pos2) -> usize;
 
 // Outcome of a gesture, delivered once:
-enum DragEnd { Dropped, Cancelled(DragCancelled) } // DragCancelled: Esc | Outside | WindowBlur | SourceGone
+enum DragEnd { Dropped, Canceled(DragCanceled) } // DragCanceled: Esc | Outside | WindowBlur | SourceGone
 ```
 
 `Dropped<T>` carries `payload`, `position` (node-local), `index_hint: Option<usize>` for lists via the shared resolver.

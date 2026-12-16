@@ -2,7 +2,7 @@
 
 use super::toggle_group::Member;
 use super::two_valued::{Control, Toggle, TwoValued};
-use super::{Mark, Unset, button, button::Face};
+use super::{BoolValues, Mark, button, button::Face};
 use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, when};
@@ -112,7 +112,7 @@ pub type ItemChain<'a, 'f, A, V> = Chain<'a, 'f, A, (), Member<A, V>>;
 ///         .on_change(|app, italic| app.italic = italic);
 /// }
 /// ```
-pub type Chain<'a, 'f, A, T, V = Unset> = TwoValued<button::Chain<'a, 'f, A>, T, V>;
+pub type Chain<'a, 'f, A, T, V = BoolValues> = TwoValued<button::Chain<'a, 'f, A>, T, V>;
 
 impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
     /// Applies shared `options`: what they set overrides what the chain has

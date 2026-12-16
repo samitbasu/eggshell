@@ -55,7 +55,7 @@ fn drawn(d: &Driver<()>) -> (Color32, f32, Rect) {
         .find_map(|shape| match shape {
             Shape::Text(text) if text.galley.text() == "42" => {
                 let format = &text.galley.job.sections[0].format;
-                let colour = text
+                let color = text
                     .galley
                     .rows
                     .first()
@@ -64,7 +64,7 @@ fn drawn(d: &Driver<()>) -> (Color32, f32, Rect) {
                         text.override_text_color.unwrap_or(format.color)
                     });
                 Some((
-                    colour,
+                    color,
                     format.font_id.size,
                     text.galley.rect.translate(text.pos.to_vec2()),
                 ))
@@ -75,10 +75,10 @@ fn drawn(d: &Driver<()>) -> (Color32, f32, Rect) {
 }
 
 #[test]
-fn the_field_draws_in_its_nodes_colour_and_size() {
+fn the_field_draws_in_its_nodes_color_and_size() {
     let d = harness();
-    let (colour, size, _) = drawn(&d);
-    assert_eq!(colour, RED);
+    let (color, size, _) = drawn(&d);
+    assert_eq!(color, RED);
     assert_eq!(size, 18.0);
 }
 

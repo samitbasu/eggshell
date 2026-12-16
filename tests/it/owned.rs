@@ -61,7 +61,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .enablement(enablement)
                 .on_change(|app: &mut App, value| app.checked = value);
         }
-        b.checkbox_unlabelled("bare", false)
+        b.checkbox_unlabeled("bare", false)
             .named("Bare")
             .on_change(|_: &mut App, _| {});
         b.button("menu", "Menu")

@@ -130,13 +130,13 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     )
                     .ui(move |_, ui| {
                         let origin = ui.max_rect().min;
-                        for (at, colour) in cells.iter().enumerate() {
+                        for (at, color) in cells.iter().enumerate() {
                             let (x, y) = ((at % w) as f32, (at / w) as f32);
                             let cell = egui::Rect::from_min_size(
                                 origin + egui::vec2(x * CELL, y * CELL),
                                 egui::vec2(CELL, CELL),
                             );
-                            ui.painter().rect_filled(cell, 0.0, *colour);
+                            ui.painter().rect_filled(cell, 0.0, *color);
                         }
                     });
                 }

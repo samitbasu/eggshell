@@ -80,7 +80,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.switch("frozen", "Locked", true)
             .enablement(Enablement::Disabled)
             .on_change(|app: &mut App, value| app.on = value);
-        b.switch_unlabelled("bare", false)
+        b.switch_unlabeled("bare", false)
             .named("Bare switch")
             .on_change(|_: &mut App, _| {});
         b.segmented("seg", app.segment, SEGMENTS)
@@ -590,7 +590,7 @@ fn tab_enters_a_group_on_its_chosen_option_wherever_it_is() {
 }
 
 #[test]
-fn the_switch_track_eases_to_its_new_colour() {
+fn the_switch_track_eases_to_its_new_color() {
     let mut d = harness_stepping(Theme::Light, 0.016);
     let look = vega(Theme::Light);
     let (off, on) = (switch_look(&look, false).0, switch_look(&look, true).0);
@@ -613,7 +613,7 @@ fn the_switch_track_eases_to_its_new_colour() {
 }
 
 #[test]
-fn the_switch_thumb_keeps_its_rest_colour_when_hovered_or_pressed() {
+fn the_switch_thumb_keeps_its_rest_color_when_hovered_or_pressed() {
     let mut d = harness(Theme::Light);
     let rest = switch_look(&vega(Theme::Light), false).1;
     let (_, at_rest) = thumb(&d, "/\"air\"/Track");
