@@ -131,6 +131,7 @@ pub mod text_field;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
+pub mod two_valued;
 
 use crate::overlay_input::Blur;
 use crate::widget::Enter;
@@ -205,16 +206,6 @@ impl From<bool> for Mark {
 /// `false` and `true`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Unset;
-
-/// The mark of `current` among the two `[off, on]` values of a checkbox,
-/// switch or toggle, and the value a click moves to.
-fn flip<T: Copy + PartialEq>([off, on]: [T; 2], current: T) -> (Mark, T) {
-    if current == on {
-        (Mark::On, off)
-    } else {
-        (Mark::Off, on)
-    }
-}
 
 /// Whether a control takes input.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

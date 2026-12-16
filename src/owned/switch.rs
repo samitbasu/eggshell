@@ -3,18 +3,11 @@
 
 use std::fmt::Debug;
 use std::hash::Hash;
-use std::rc::Rc;
 
-use egui::{Context, Role, Vec2};
+use egui::{Role, Vec2};
 
-use super::Mark;
-use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
-use super::{
-    Card, Form, OnResponse, Unset, choice_card, choice_hit_outset, choice_label, choice_row,
-    described, flip,
-};
-use crate::builder::Slot;
-use crate::contract::Size;
+use super::two_valued::{Checkable, Control, Settled, Toggle, TwoValued, place};
+use super::{Mark, Unset, choice_hit_outset, choice_row, described};
 use crate::transition;
 use crate::{Builder, Easing, Progress, tw};
 
@@ -25,168 +18,55 @@ enum Node {
 }
 
 /// A switch drawn from the [`Look`](crate::Look), with an optional label. Start one with
-/// [`Builder::switch`] and finish it with [`on_change`](Self::on_change).
+/// [`Builder::switch`] and finish it with [`on_change`](super::two_valued::TwoValued::on_change).
 ///
 /// It shows `current` and is on when that is its `on` value: `true` for a
-/// `bool`, or the second of [`values`](Self::values). A click passes the other
+/// `bool`, or the second of [`values`](super::two_valued::TwoValued::values). A click passes the other
 /// value to `on_change`.
 ///
 /// The thumb scales with the track's height and travels its width, so
-/// [`track`](Self::track) can resize the track of a size without redrawing
+/// [`track`](super::two_valued::TwoValued::track) can resize the track of a size without redrawing
 /// anything.
 ///
-/// Its shared options come from [`Configure`],
-/// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// Its shared options come from [`Configure`](super::options::Configure),
+/// [`Interactive`](super::options::Interactive) and
+/// [`Respond`](super::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its classes are the whole row's,
 /// and its response is the track's.
-#[must_use = "a switch is not added until you call `.on_change(..)`"]
-pub struct Chain<'a, 'f, A, T, V = Unset> {
-    b: Builder<'a, 'f, A>,
-    slot: Slot,
-    label: Option<String>,
-    description: Option<String>,
-    form: Form,
-    opts: Options,
-    validity: Validity,
-    current: T,
-    values: V,
-    size: Option<Size>,
-    track: Option<Vec2>,
-    on_response: OnResponse<A>,
-}
+pub type Chain<'a, 'f, A, T, V = Unset> = TwoValued<Checkable<'a, 'f, A, Track>, T, V>;
 
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
-    pub(super) fn new<K: crate::Key>(
-        b: Builder<'a, 'f, A>,
-        key: K,
-        label: Option<String>,
-        current: T,
-    ) -> Self {
-        Self {
-            slot: b.slot(&key),
-            b,
-            label,
-            description: None,
-            form: Form::Row,
-            opts: Options::new(),
-            current,
-            values: Unset,
-            size: None,
-            track: None,
-            on_response: OnResponse::default(),
-            validity: Validity::Valid,
-        }
-    }
+/// A switch's own option: its track's width and height, if set.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Track(Option<Vec2>);
 
-    /// The values the switch moves between: `off` when off and `on` when on.
-    pub fn values(self, off: T, on: T) -> Chain<'a, 'f, A, T, [T; 2]> {
-        Chain {
-            b: self.b,
-            slot: self.slot,
-            label: self.label,
-            description: self.description,
-            form: self.form,
-            opts: self.opts,
-            current: self.current,
-            values: [off, on],
-            size: self.size,
-            track: self.track,
-            on_response: self.on_response,
-            validity: self.validity,
-        }
-    }
-}
-
-impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
-    /// TODO(prose): marks the switch invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
-    /// does: its track's border and ring turn destructive, and so does its field's label.
-    pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
-        self.validity = Validity::of(error);
-        self
-    }
-
-    /// Draws the switch at the look's size `size`.
-    pub fn size(mut self, size: Size) -> Self {
-        self.size = Some(size);
-        self
-    }
-
+impl<A, T, V> Chain<'_, '_, A, T, V> {
     /// Overrides the track's width and height, in points.
     pub fn track(mut self, track: Vec2) -> Self {
-        self.track = Some(track);
-        self
-    }
-
-    /// TODO(prose): draws the switch as a choice card: the label holds it, the track after the label and the description, and a click anywhere on the card flips it.
-    pub fn card(mut self) -> Self {
-        self.form = Form::Card;
-        self
-    }
-
-    /// TODO(prose): the text under a card's label.
-    pub fn description(mut self, text: impl Into<String>) -> Self {
-        self.description = Some(text.into());
+        self.control.own = Track(Some(track));
         self
     }
 }
 
-impl<'a, 'f, A: 'static> Chain<'a, 'f, A, bool> {
-    /// Adds the switch. `on_change` runs with the new value when the track or
-    /// the label is clicked, or the track is activated with Space or Enter.
-    #[track_caller]
-    pub fn on_change(self, on_change: impl Fn(&mut A, bool) + 'static) {
-        self.values(false, true).on_change(on_change);
-    }
+impl<'a, 'f, A: 'static> Control for Checkable<'a, 'f, A, Track> {
+    type App = A;
 
-    /// Like [`on_change`](Self::on_change), with a handler that also gets
-    /// the egui context, for an effect the context performs.
     #[track_caller]
-    pub fn on_change_with(self, on_change: impl Fn(&mut A, &Context, bool) + 'static) {
-        self.values(false, true).on_change_with(on_change);
-    }
-}
-
-impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 2]> {
-    /// Adds the switch. `on_change` runs with the new value when the track or
-    /// the label is clicked, or the track is activated with Space or Enter.
-    #[track_caller]
-    pub fn on_change(self, on_change: impl Fn(&mut A, T) + 'static) {
-        self.on_change_with(move |app, _, value| on_change(app, value));
-    }
-
-    /// Like [`on_change`](Self::on_change), with a handler that also gets
-    /// the egui context, for an effect the context performs.
-    #[track_caller]
-    pub fn on_change_with(self, on_change: impl Fn(&mut A, &Context, T) + 'static) {
-        let Self {
+    fn finish(self, mark: Mark, on_toggle: Toggle<A>) {
+        let Settled {
             mut b,
             slot,
-            label,
-            description,
-            form,
-            opts,
-            current,
-            values: [off, on_value],
-            size,
-            track,
-            on_response,
             validity,
-        } = self;
-        let Resolved {
+            size,
+            on_response,
+            own: Track(track),
             name,
-            classes: caller,
-            enablement,
             tooltip,
             autofocus,
-            ..
-        } = opts.resolve(&mut b, slot.id);
-        let (mark, toggled) = flip([off, on_value], current);
-        let on_toggle = Rc::new(move |app: &mut A, ctx: &Context| on_change(app, ctx, toggled));
+            face,
+        } = self.settle();
+        let (form, enablement) = (face.form, face.enablement);
         let look = b.look().clone();
         let switch = &look.switch;
-        let size = b.size_of(size);
         let metrics = *switch.sizes.lookup(b.ctx(), size);
         let size = switch.sizes.key_for(size);
         let default_track = super::field::switch_track(&look.tokens, size);
@@ -214,12 +94,6 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
             Progress::END
         } else {
             Progress::START
-        };
-        // A card's label is drawn before the control it holds, so the
-        // control names itself by the card's title.
-        let name = match form {
-            Form::Row => name.unwrap_or_default(),
-            Form::Card => name.or_else(|| label.clone()).unwrap_or_default(),
         };
         b.claim(&slot);
         b.scope_with(&slot, |b| {
@@ -319,38 +193,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T, [T; 
                     on_response.run(app, &response);
                 });
             };
-            match form {
-                Form::Row => b.div(row.merge(caller), |b| {
-                    build_track(b);
-                    if let Some(label) = label {
-                        choice_label(
-                            b,
-                            Node::Label,
-                            control,
-                            label,
-                            enablement,
-                            move |app, ctx| on_toggle(app, ctx),
-                        );
-                    }
-                }),
-                Form::Card => {
-                    let card = Card {
-                        control,
-                        title: label.unwrap_or_default(),
-                        description,
-                        enablement,
-                        classes: caller,
-                    };
-                    choice_card(
-                        b,
-                        Node::Label,
-                        card,
-                        row,
-                        move |app, ctx| on_toggle(app, ctx),
-                        build_track,
-                    );
-                }
-            }
+            place(b, Node::Label, face, control, row, on_toggle, build_track);
         });
     }
 }
@@ -399,25 +242,9 @@ impl Part {
     }
 }
 
-impl<A, T, V> Configure for Chain<'_, '_, A, T, V> {
-    fn options(&mut self) -> &mut Options {
-        &mut self.opts
-    }
-}
-
-impl<A, T, V> Interactive for Chain<'_, '_, A, T, V> {}
-
-impl<A, T, V> Respond for Chain<'_, '_, A, T, V> {
-    type App = A;
-
-    fn responses(&mut self) -> &mut OnResponse<A> {
-        &mut self.on_response
-    }
-}
-
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     /// A switch labelled `label` that shows `current`: a `bool`, or with
-    /// [`values`](Chain::values) any two-valued type. Assistive
+    /// [`values`](super::two_valued::TwoValued::values) any two-valued type. Assistive
     /// technology sees a `Role::Switch`.
     pub fn switch<K: crate::Key, T: Copy + PartialEq + 'static>(
         &mut self,
@@ -425,7 +252,10 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
         label: impl Into<String>,
         current: T,
     ) -> Chain<'_, 'f, A, T> {
-        Chain::new(self.reborrow(), key, Some(label.into()), current)
+        TwoValued::new(
+            Checkable::new(self.reborrow(), key, Some(label.into()), Track::default()),
+            current,
+        )
     }
 
     /// A switch without a label.
@@ -434,6 +264,9 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
         key: K,
         current: T,
     ) -> Chain<'_, 'f, A, T> {
-        Chain::new(self.reborrow(), key, None, current)
+        TwoValued::new(
+            Checkable::new(self.reborrow(), key, None, Track::default()),
+            current,
+        )
     }
 }
