@@ -32,8 +32,8 @@ static ITEM_1: Table = rule_table! {
         .border_color(Color32::TRANSPARENT)
     from(RHEA, 42, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(RHEA, 42, "focus-visible:ring-ring/30 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+    from(RHEA, 42, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(RHEA, 42, "flex")
         .flex()
     from(RHEA, 42, "size-4")
@@ -42,6 +42,8 @@ static ITEM_1: Table = rule_table! {
         .rounded_px(k.radius.xl2())
     from(RHEA, 42, "border")
         .border(1.0)
+    from(RHEA, 42, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(RADIO_GROUP, 28, "relative")
         .relative()
     from(RADIO_GROUP, 28, "aspect-square")
@@ -72,22 +74,28 @@ static ITEM_2_DARK: Table = rule_table! {
 static ITEM_3_LIGHT: Table = rule_table! {
     from(RHEA, 42, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(RHEA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(RHEA, 42, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(RHEA, 42, "aria-invalid:ring-3")
+        .ring(3.0)
 };
 
 static ITEM_3_DARK: Table = rule_table! {
     from(RHEA, 42, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(RHEA, 42, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(RHEA, 42, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(RHEA, 42, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(RHEA, 42, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(RHEA, 42, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
 
 static ITEM_4: Table = rule_table! {
     from(RHEA, 42, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(0.0))
     from(RHEA, 42, "group-has-[:focus-visible]/field-label:border-transparent")
         .focus(|p| p.border_color(Color32::TRANSPARENT))
 };

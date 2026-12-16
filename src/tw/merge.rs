@@ -144,6 +144,7 @@ macro_rules! layout_properties {
             Shadow,
             DivideX,
             DivideY,
+            DivideColor,
             TextSize,
             TextLineHeight,
             TextFamily,
@@ -496,10 +497,14 @@ impl Tw {
             Property::BorderColorRight => format!("{:?}", paint.border_colors.right),
             Property::BorderColorBottom => format!("{:?}", paint.border_colors.bottom),
             Property::BorderColorLeft => format!("{:?}", paint.border_colors.left),
-            Property::Ring => format!("{:?} {:?}", paint.ring, paint.ring_placement),
+            Property::Ring => format!(
+                "{:?} {:?} {:?}",
+                paint.ring_width, paint.ring_color, paint.ring_placement
+            ),
             Property::Shadow => format!("{:?}", paint.shadow),
             Property::DivideX => format!("{:?}", paint.divide_x),
             Property::DivideY => format!("{:?}", paint.divide_y),
+            Property::DivideColor => format!("{:?}", paint.divide_color),
             Property::TextSize => format!("{:?}", text.size),
             Property::TextLineHeight => format!("{:?}", text.line_height),
             Property::TextFamily => format!("{:?}", text.family),
@@ -654,11 +659,13 @@ impl Tw {
             bottom: theirs.border_colors.bottom.or(bottom),
             left: theirs.border_colors.left.or(left),
         };
-        mine.ring = theirs.ring.or(mine.ring);
+        mine.ring_width = theirs.ring_width.or(mine.ring_width);
+        mine.ring_color = theirs.ring_color.or(mine.ring_color);
         mine.ring_placement = mine.ring_placement.merge(theirs.ring_placement);
         mine.shadow = theirs.shadow.or(mine.shadow);
         mine.divide_x = theirs.divide_x.or(mine.divide_x);
         mine.divide_y = theirs.divide_y.or(mine.divide_y);
+        mine.divide_color = theirs.divide_color.or(mine.divide_color);
         self.text = self.text.merge(other.text);
         self.z = other.z.or(self.z);
         self.inert |= other.inert;
@@ -856,21 +863,48 @@ mod tests {
     #[test]
     fn ring_inset_survives_a_later_ring_and_a_later_ring_wins_its_colour() {
         let merged = tw()
-            .ring(1.0, Color32::RED)
+            .ring(1.0)
+            .ring_color(Color32::RED)
             .ring_inset()
-            .merge(tw().ring(2.0, Color32::BLUE));
+            .merge(tw().ring(2.0).ring_color(Color32::BLUE));
         assert_eq!(
             merged.paint.ring_placement,
             crate::tw::RingPlacement::Inside
         );
-        assert_eq!(
-            merged.paint.ring.map(|ring| ring.color),
-            Some(Color32::BLUE)
-        );
-        let merged = tw().ring(1.0, Color32::RED).merge(tw().ring_inset());
+        assert_eq!(merged.paint.ring_color, Some(Color32::BLUE));
+        let merged = tw().ring(1.0).merge(tw().ring_inset());
         assert_eq!(
             merged.paint.ring_placement,
             crate::tw::RingPlacement::Inside
+        );
+    }
+
+    #[test]
+    fn a_later_ring_colour_keeps_the_width_and_a_later_width_the_colour() {
+        let width = |classes: &Tw| classes.paint.ring_width;
+        let color = |classes: &Tw| classes.paint.ring_color;
+        let base = || tw().ring(3.0).ring_color(Color32::RED);
+        let recoloured = base().merge(tw().ring_color(Color32::BLUE));
+        assert_eq!(
+            (width(&recoloured), color(&recoloured)),
+            (Some(3.0), Some(Color32::BLUE))
+        );
+        let widened = base().merge(tw().ring(4.0));
+        assert_eq!(
+            (width(&widened), color(&widened)),
+            (Some(4.0), Some(Color32::RED))
+        );
+        let divided = tw()
+            .divide_y(1.0)
+            .divide_color(Color32::RED)
+            .merge(tw().divide_color(Color32::BLUE).divide_x(2.0));
+        assert_eq!(
+            (
+                divided.paint.divide_x,
+                divided.paint.divide_y,
+                divided.paint.divide_color
+            ),
+            (Some(2.0), Some(1.0), Some(Color32::BLUE))
         );
     }
 

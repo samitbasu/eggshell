@@ -24,12 +24,14 @@ static ROOT_1: Table = rule_table! {
         .border(2.0)
     from(LUMA, 21, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(LUMA, 21, "focus-visible:ring-ring/30 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+    from(LUMA, 21, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(LUMA, 21, "shrink-0")
         .shrink_0()
     from(LUMA, 21, "rounded-full")
         .rounded_full()
+    from(LUMA, 21, "focus-visible:ring-3")
+        .focus(|p| p.ring(3.0))
     from(SWITCH, 19, "relative")
         .relative()
     from(SWITCH, 19, "inline-flex")
@@ -56,24 +58,30 @@ static ROOT_3: Table = rule_table! {
 };
 
 static ROOT_4_LIGHT: Table = rule_table! {
-    from(LUMA, 21, "aria-invalid:ring-destructive/20 aria-invalid:ring-3")
-        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(LUMA, 21, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(LUMA, 21, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(LUMA, 21, "aria-invalid:ring-3")
+        .ring(3.0)
 };
 
 static ROOT_4_DARK: Table = rule_table! {
-    from(LUMA, 21, "aria-invalid:ring-destructive/20 aria-invalid:ring-3 dark:aria-invalid:ring-destructive/40")
-        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(LUMA, 21, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(LUMA, 21, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(LUMA, 21, "aria-invalid:ring-3")
+        .ring(3.0)
+    from(LUMA, 21, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(LUMA, 21, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
 
 static ROOT_5: Table = rule_table! {
     from(LUMA, 21, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(0.0))
 };
 
 static ROOT_6: Table = rule_table! {
@@ -117,7 +125,7 @@ static THUMB_1: Table = rule_table! {
     from(SWITCH, 26, "block")
         .block()
     from(SWITCH, 26, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SWITCH, 26, "transition-transform")
         .transition_transform(Duration::from_millis(150))
 };

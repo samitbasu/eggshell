@@ -53,9 +53,9 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(SERA, 1429, "bg-transparent")
         .bg(Color32::TRANSPARENT)
     from(SERA, 1429, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SERA, 1429, "focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring) /* no ring colour */)
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 121, "flex-1")
         .flex_1()
 };
@@ -93,9 +93,9 @@ static INPUT_1_DARK: Table = rule_table! {
     from(SERA, 1429, "bg-transparent")
         .bg(Color32::TRANSPARENT)
     from(SERA, 1429, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SERA, 1429, "focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring) /* no ring colour */)
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 121, "flex-1")
         .flex_1()
     from(SERA, 1429, "dark:bg-transparent")
@@ -106,14 +106,14 @@ static INPUT_2_LIGHT: Table = rule_table! {
     from(SERA, 669, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 1429, "aria-invalid:ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
 };
 
 static INPUT_2_DARK: Table = rule_table! {
     from(SERA, 669, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 1429, "aria-invalid:ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SERA, 669, "dark:aria-invalid:border-b-destructive/50")
         .border_b_color(k.destructive.gamma_multiply(0.5))
 };
@@ -162,9 +162,9 @@ static TEXTAREA_1_LIGHT: Table = rule_table! {
     from(SERA, 1433, "py-2.5")
         .py(2.5)
     from(SERA, 1433, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SERA, 1433, "focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring) /* no ring colour */)
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 134, "flex-1")
         .flex_1()
 };
@@ -206,9 +206,9 @@ static TEXTAREA_1_DARK: Table = rule_table! {
     from(SERA, 1433, "py-2.5")
         .py(2.5)
     from(SERA, 1433, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SERA, 1433, "focus-visible:ring-0")
-        .focus(|p| p.ring(0.0, k.ring) /* no ring colour */)
+        .focus(|p| p.ring(0.0))
     from(INPUT_GROUP, 134, "flex-1")
         .flex_1()
     from(SERA, 1433, "dark:bg-transparent")
@@ -219,14 +219,14 @@ static TEXTAREA_2_LIGHT: Table = rule_table! {
     from(SERA, 1325, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 1433, "aria-invalid:ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
 };
 
 static TEXTAREA_2_DARK: Table = rule_table! {
     from(SERA, 1325, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 1433, "aria-invalid:ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SERA, 1325, "dark:aria-invalid:border-b-destructive/50")
         .border_b_color(k.destructive.gamma_multiply(0.5))
 };

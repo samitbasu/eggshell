@@ -678,7 +678,7 @@ impl Paint {
                 let ring = self.focus.unwrap_or(focus);
                 let (rest, focused) = (states.rest, states.focused);
                 let halo = |p: crate::tw::Paint| match self.hover_ring {
-                    Some(ring) => p.ring(ring.width, ring.color),
+                    Some(ring) => p.ring(ring.width).ring_color(ring.color),
                     None => p,
                 };
                 let classes = painted(base, rest)
@@ -712,7 +712,7 @@ impl Paint {
                         } else {
                             p.text(focused.text)
                         };
-                        p.ring(ring.width, ring.color)
+                        p.ring(ring.width).ring_color(ring.color)
                     })
                     .transition(transition);
                 shadow(classes, 1.0)
@@ -766,13 +766,20 @@ pub(crate) fn text_field_classes<A: 'static>(
         Some(aria) => leaf.aria(aria),
         None => leaf,
     };
-    let leaf = match root.paint.ring {
-        Some(ring) => leaf.ring(ring.width, ring.color),
+    let leaf = match root.paint.ring_width {
+        Some(width) => leaf.ring(width),
+        None => leaf,
+    };
+    let leaf = match root.paint.ring_color {
+        Some(color) => leaf.ring_color(color),
         None => leaf,
     };
     match root.variant_ring(crate::tw::State::Focus) {
-        Some(ring) => leaf.focus_within(|p| p.ring(ring.width, ring.color)),
-        None => leaf,
+        (None, None) => leaf,
+        (width, color) => leaf.focus_within(|p| {
+            let p = width.map_or(p, |width| p.ring(width));
+            color.map_or(p, |color| p.ring_color(color))
+        }),
     }
 }
 

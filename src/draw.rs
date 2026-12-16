@@ -395,7 +395,7 @@ fn uniform_border(
 
 fn paint_box(
     painter: &Painter,
-    paint: &BoxPaint,
+    (paint, current): (&BoxPaint, Color32),
     boxes: &Boxes,
     (declared_border, corners): (Sides<f32>, ClipCorners),
     grid: PixelGrid,
@@ -426,7 +426,7 @@ fn paint_box(
         paint_side_borders(painter, boxes, paint.border_colors, corners);
     }
     if let Some(ring) = paint
-        .ring
+        .ring(current)
         .filter(|ring| ring.width > 0.0 && ring.color.a() > 0)
     {
         paint_ring(
@@ -1193,9 +1193,12 @@ impl<A> Walk<'_, A> {
         }
         let ring = node.look.tokens.focus();
         Cow::Owned(
-            variants
-                .clone()
-                .with_focus(Paint::default().ring(ring.width, ring.color).ring_inset()),
+            variants.clone().with_focus(
+                Paint::default()
+                    .ring(ring.width)
+                    .ring_color(ring.color)
+                    .ring_inset(),
+            ),
         )
     }
 
@@ -1575,7 +1578,7 @@ impl<A> Walk<'_, A> {
         if shown {
             paint_box(
                 &self.painter(parent.clip, own_opacity),
-                &look.paint,
+                (&look.paint, look.text),
                 &boxes,
                 (node.border, parent.corners),
                 self.grid,
@@ -2305,11 +2308,12 @@ impl<A> Walk<'_, A> {
             .filter(|node| node.flow == Flow::Normal)
             .map(|node| self.grid.rect(node.rect()))
             .collect();
-        for (divide, axis) in [(paint.divide_x, Axis::X), (paint.divide_y, Axis::Y)] {
-            let Some(divide) = divide else { continue };
+        let color = paint.divide_color.unwrap_or(node.text().color);
+        for (width, axis) in [(paint.divide_x, Axis::X), (paint.divide_y, Axis::Y)] {
+            let Some(width) = width else { continue };
             for (&before, &after) in in_flow.iter().zip(in_flow.iter().skip(1)) {
-                if let Some(line) = divider(before, after, axis, divide.width, self.grid) {
-                    painter.rect_filled(line, 0.0, divide.color);
+                if let Some(line) = divider(before, after, axis, width, self.grid) {
+                    painter.rect_filled(line, 0.0, color);
                 }
             }
         }

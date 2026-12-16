@@ -105,7 +105,9 @@ impl crate::sheet::Part for FileTreePart {
 pub(crate) fn write_tree_exceptions(sheet: &mut crate::sheet::Sheet) {
     use crate::rule::k;
     for row in [FileTreePart::Folder, FileTreePart::File] {
-        sheet.rule(row, |t| t.focus(|p| p.ring(k::focus.width, k::focus.color)));
+        sheet.rule(row, |t| {
+            t.focus(|p| p.ring(k::focus.width).ring_color(k::focus.color))
+        });
     }
 }
 

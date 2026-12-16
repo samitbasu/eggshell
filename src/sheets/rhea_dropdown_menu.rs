@@ -13,8 +13,8 @@ const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
-    from(RHEA, 790, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 790, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 790, "bg-popover")
         .bg(k.popover)
     from(RHEA, 790, "text-popover-foreground")
@@ -27,6 +27,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .p(1.0)
     from(RHEA, 790, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 790, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
@@ -34,8 +36,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
 };
 
 static CONTENT_1_DARK: Table = rule_table! {
-    from(RHEA, 790, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 790, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 790, "bg-popover")
         .bg(k.popover)
     from(RHEA, 790, "text-popover-foreground")
@@ -48,10 +50,14 @@ static CONTENT_1_DARK: Table = rule_table! {
         .p(1.0)
     from(RHEA, 790, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 790, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 47, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 47, "overflow-x-hidden")
         .overflow_x_hidden()
+    from(RHEA, 790, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 static ITEM_1: Table = rule_table! {
@@ -330,8 +336,8 @@ static SUB_TRIGGER_3: Table = rule_table! {
 };
 
 static SUB_CONTENT_1_LIGHT: Table = rule_table! {
-    from(RHEA, 830, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(RHEA, 830, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 830, "bg-popover")
         .bg(k.popover)
     from(RHEA, 830, "text-popover-foreground")
@@ -344,6 +350,8 @@ static SUB_CONTENT_1_LIGHT: Table = rule_table! {
         .p(1.0)
     from(RHEA, 830, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 830, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 262, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 262, "overflow-hidden")
@@ -351,8 +359,8 @@ static SUB_CONTENT_1_LIGHT: Table = rule_table! {
 };
 
 static SUB_CONTENT_1_DARK: Table = rule_table! {
-    from(RHEA, 830, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(RHEA, 830, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(RHEA, 830, "bg-popover")
         .bg(k.popover)
     from(RHEA, 830, "text-popover-foreground")
@@ -365,10 +373,14 @@ static SUB_CONTENT_1_DARK: Table = rule_table! {
         .p(1.0)
     from(RHEA, 830, "shadow-lg")
         .shadow(k.shadow_lg)
+    from(RHEA, 830, "ring-1")
+        .ring(1.0)
     from(DROPDOWN_MENU, 262, "z-50")
         .z(50)
     from(DROPDOWN_MENU, 262, "overflow-hidden")
         .overflow_hidden()
+    from(RHEA, 830, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 /// TODO(prose): shadcn's `dropdown-menu` in `style-rhea.css`, light.

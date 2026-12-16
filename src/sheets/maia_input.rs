@@ -24,8 +24,8 @@ static ROOT_1: Table = rule_table! {
         .border_color(k.input)
     from(MAIA, 679, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(MAIA, 679, "focus-visible:ring-ring/50 focus-visible:ring-[3px]")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(MAIA, 679, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(MAIA, 679, "h-9")
         .h(9.0)
     from(MAIA, 679, "rounded-4xl")
@@ -40,6 +40,8 @@ static ROOT_1: Table = rule_table! {
         .text_base()
     from(MAIA, 679, "transition-colors")
         .transition(Duration::from_millis(150))
+    from(MAIA, 679, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
     from(MAIA, 679, "md:text-sm")
         .text_sm()
     from(INPUT, 10, "w-full")
@@ -50,17 +52,23 @@ static ROOT_1: Table = rule_table! {
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
-    from(MAIA, 679, "aria-invalid:ring-destructive/20 aria-invalid:ring-[3px]")
-        .ring(3.0, k.destructive.gamma_multiply(0.2))
+    from(MAIA, 679, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(MAIA, 679, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(MAIA, 679, "aria-invalid:ring-[3px]")
+        .ring(3.0)
 };
 
 static ROOT_2_DARK: Table = rule_table! {
-    from(MAIA, 679, "aria-invalid:ring-destructive/20 aria-invalid:ring-[3px] dark:aria-invalid:ring-destructive/40")
-        .ring(3.0, k.destructive.gamma_multiply(0.4))
+    from(MAIA, 679, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(MAIA, 679, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(MAIA, 679, "aria-invalid:ring-[3px]")
+        .ring(3.0)
+    from(MAIA, 679, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(MAIA, 679, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };

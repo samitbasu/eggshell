@@ -273,7 +273,7 @@ impl Match {
     ///
     /// ```
     /// use eggshell_ui::{Match, tw};
-    /// let group = tw().has(Match::slot("input-group-control").with_focus_visible(), |b| b.ring(3.0, egui::Color32::BLUE));
+    /// let group = tw().has(Match::slot("input-group-control").with_focus_visible(), |b| b.ring(3.0).ring_color(egui::Color32::BLUE));
     /// ```
     #[must_use]
     pub const fn with_focus_visible(mut self) -> Self {

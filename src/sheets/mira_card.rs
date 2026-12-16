@@ -13,8 +13,8 @@ const CARD: &str = "registry/bases/radix/ui/card.tsx";
 const MIRA: &str = "registry/styles/style-mira.css";
 
 static ROOT_1: Table = rule_table! {
-    from(MIRA, 245, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(MIRA, 245, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(MIRA, 245, "bg-card")
         .bg(k.card)
     from(MIRA, 245, "text-card-foreground")
@@ -29,6 +29,8 @@ static ROOT_1: Table = rule_table! {
         .py(4.0)
     from(MIRA, 245, "text-xs/relaxed")
         .text_xs().leading(Leading::Relaxed)
+    from(MIRA, 245, "ring-1")
+        .ring(1.0)
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")

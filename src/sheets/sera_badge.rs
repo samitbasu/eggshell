@@ -64,8 +64,10 @@ static ROOT_1: Table = rule_table! {
         .whitespace_nowrap()
     from(BADGE, 7, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(BADGE, 7, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
+    from(BADGE, 7, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
+    from(BADGE, 7, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(BADGE, 7, "[&>svg]:pointer-events-none")
         .children(Match::icon(), |t| t.pointer_events_none())
 };
@@ -74,14 +76,16 @@ static ROOT_2_LIGHT: Table = rule_table! {
     from(BADGE, 7, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(BADGE, 7, "aria-invalid:ring-destructive/20")
-        .ring(0.0, k.destructive.gamma_multiply(0.2)) /* no ring width */
+        .ring_color(k.destructive.gamma_multiply(0.2))
 };
 
 static ROOT_2_DARK: Table = rule_table! {
     from(BADGE, 7, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(BADGE, 7, "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40")
-        .ring(0.0, k.destructive.gamma_multiply(0.4)) /* no ring width */
+    from(BADGE, 7, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(BADGE, 7, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
 };
 
 static ROOT_3: Table = rule_table! {
@@ -108,14 +112,16 @@ static ROOT_7_LIGHT: Table = rule_table! {
     from(SERA, 108, "text-destructive")
         .text(k.destructive)
     from(SERA, 108, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
 };
 
 static ROOT_7_DARK: Table = rule_table! {
     from(SERA, 108, "text-destructive")
         .text(k.destructive)
-    from(SERA, 108, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40")
-        .focus(|p| p.ring(3.0, k.destructive.gamma_multiply(0.4)))
+    from(SERA, 108, "focus-visible:ring-destructive/20")
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+    from(SERA, 108, "dark:focus-visible:ring-destructive/40")
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.4)))
 };
 
 static ROOT_8: Table = rule_table! {

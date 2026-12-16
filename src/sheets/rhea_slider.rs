@@ -61,8 +61,10 @@ static RANGE_1: Table = rule_table! {
 };
 
 static THUMB_1: Table = rule_table! {
-    from(RHEA, 16, "ring-black/10 ring-1")
-        .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
+    from(RHEA, 16, "ring-black/10")
+        .ring_color(Color32::BLACK.gamma_multiply(0.1))
+    from(RHEA, 16, "ring-1")
+        .ring(1.0)
     from(RHEA, 16, "size-4")
         .size(4.0)
     from(RHEA, 16, "rounded-2xl")
@@ -71,10 +73,14 @@ static THUMB_1: Table = rule_table! {
         .bg(Color32::WHITE)
     from(RHEA, 16, "shadow-md")
         .shadow(k.shadow_md)
-    from(RHEA, 16, "hover:ring-4 hover:ring-ring/30")
-        .hover(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
-    from(RHEA, 16, "focus-visible:ring-4 focus-visible:ring-ring/30")
-        .focus(|p| p.ring(4.0, k.ring.gamma_multiply(0.3)))
+    from(RHEA, 16, "hover:ring-4")
+        .hover(|p| p.ring(4.0))
+    from(RHEA, 16, "hover:ring-ring/30")
+        .hover(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+    from(RHEA, 16, "focus-visible:ring-4")
+        .focus(|p| p.ring(4.0))
+    from(RHEA, 16, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     // registry/styles/style-rhea.css:16  focus-visible:outline-hidden: nothing to do
     from(SLIDER, 51, "block")
         .block()

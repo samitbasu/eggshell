@@ -12,8 +12,8 @@ const CARD: &str = "registry/bases/radix/ui/card.tsx";
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static ROOT_1: Table = rule_table! {
-    from(VEGA, 241, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(VEGA, 241, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(VEGA, 241, "bg-card")
         .bg(k.card)
     from(VEGA, 241, "text-card-foreground")
@@ -30,6 +30,8 @@ static ROOT_1: Table = rule_table! {
         .text_sm()
     from(VEGA, 241, "shadow-xs")
         .shadow(k.shadow_xs)
+    from(VEGA, 241, "ring-1")
+        .ring(1.0)
     from(CARD, 13, "flex")
         .flex()
     from(CARD, 13, "flex-col")

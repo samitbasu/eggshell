@@ -32,8 +32,8 @@ static ITEM_1: Table = rule_table! {
         .bg(Color32::TRANSPARENT)
     from(SERA, 964, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(SERA, 964, "focus-visible:ring-ring/30 focus-visible:ring-2")
-        .focus(|p| p.ring(2.0, k.ring.gamma_multiply(0.3)))
+    from(SERA, 964, "focus-visible:ring-ring/30")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
     from(SERA, 964, "flex")
         .flex()
     from(SERA, 964, "size-4.5")
@@ -42,6 +42,8 @@ static ITEM_1: Table = rule_table! {
         .rounded_full()
     from(SERA, 964, "border")
         .border(1.0)
+    from(SERA, 964, "focus-visible:ring-2")
+        .focus(|p| p.ring(2.0))
     from(RADIO_GROUP, 28, "relative")
         .relative()
     from(RADIO_GROUP, 28, "aspect-square")
@@ -66,22 +68,28 @@ static ITEM_3: Table = rule_table! {
 static ITEM_4_LIGHT: Table = rule_table! {
     from(SERA, 964, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2")
-        .ring(2.0, k.destructive.gamma_multiply(0.2))
+    from(SERA, 964, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(SERA, 964, "aria-invalid:ring-2")
+        .ring(2.0)
 };
 
 static ITEM_4_DARK: Table = rule_table! {
     from(SERA, 964, "aria-invalid:border-destructive")
         .border_color(k.destructive)
-    from(SERA, 964, "aria-invalid:ring-destructive/20 aria-invalid:ring-2 dark:aria-invalid:ring-destructive/40")
-        .ring(2.0, k.destructive.gamma_multiply(0.4))
+    from(SERA, 964, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
+    from(SERA, 964, "aria-invalid:ring-2")
+        .ring(2.0)
+    from(SERA, 964, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(SERA, 964, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
 
 static ITEM_5: Table = rule_table! {
     from(SERA, 964, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(0.0))
 };
 
 static ITEM_6: Table = rule_table! {

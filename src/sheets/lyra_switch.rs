@@ -22,8 +22,8 @@ static ROOT_1: Table = rule_table! {
         .border_color(k.border)
     from(LYRA, 1226, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
-    from(LYRA, 1226, "focus-visible:ring-ring/50 focus-visible:ring-1")
-        .focus(|p| p.ring(1.0, k.ring.gamma_multiply(0.5)))
+    from(LYRA, 1226, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
     from(LYRA, 1226, "shrink-0")
         .shrink_0()
     from(LYRA, 1226, "rounded-full")
@@ -32,6 +32,8 @@ static ROOT_1: Table = rule_table! {
         .border(1.0)
     from(LYRA, 1226, "border-transparent")
         .border_color(Color32::TRANSPARENT)
+    from(LYRA, 1226, "focus-visible:ring-1")
+        .focus(|p| p.ring(1.0))
     from(SWITCH, 19, "relative")
         .relative()
     from(SWITCH, 19, "inline-flex")
@@ -61,24 +63,30 @@ static ROOT_3_DARK: Table = rule_table! {
 };
 
 static ROOT_4_LIGHT: Table = rule_table! {
-    from(LYRA, 1226, "aria-invalid:ring-destructive/20 aria-invalid:ring-1")
-        .ring(1.0, k.destructive.gamma_multiply(0.2))
+    from(LYRA, 1226, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(LYRA, 1226, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(LYRA, 1226, "aria-invalid:ring-1")
+        .ring(1.0)
 };
 
 static ROOT_4_DARK: Table = rule_table! {
-    from(LYRA, 1226, "aria-invalid:ring-destructive/20 aria-invalid:ring-1 dark:aria-invalid:ring-destructive/40")
-        .ring(1.0, k.destructive.gamma_multiply(0.4))
+    from(LYRA, 1226, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(0.2))
     from(LYRA, 1226, "aria-invalid:border-destructive")
         .border_color(k.destructive)
+    from(LYRA, 1226, "aria-invalid:ring-1")
+        .ring(1.0)
+    from(LYRA, 1226, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(0.4))
     from(LYRA, 1226, "dark:aria-invalid:border-destructive/50")
         .border_color(k.destructive.gamma_multiply(0.5))
 };
 
 static ROOT_5: Table = rule_table! {
     from(LYRA, 1226, "group-has-[:focus-visible]/field-label:ring-0")
-        .focus(|p| p.ring(0.0, k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring(0.0))
     from(LYRA, 1226, "group-has-[:focus-visible]/field-label:border-transparent")
         .focus(|p| p.border_color(Color32::TRANSPARENT))
 };
@@ -112,7 +120,7 @@ static THUMB_1: Table = rule_table! {
     from(SWITCH, 26, "block")
         .block()
     from(SWITCH, 26, "ring-0")
-        .ring(0.0, k.ring) /* no ring colour */
+        .ring(0.0)
     from(SWITCH, 26, "transition-transform")
         .transition_transform(Duration::from_millis(150))
 };
