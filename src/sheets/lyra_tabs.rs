@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Variant};
 use crate::owned::tabs;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Leading, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -198,13 +198,13 @@ static CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `tabs` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tabs::Part::*;
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().variant(Variant("default")), Replace::Keep, &LIST_2);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_LIGHT);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Selected), Replace::Keep, &TRIGGER_3_LIGHT);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().variant(Variant("default")), Replace::Keep, &LIST_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_LIGHT);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Selected), Replace::Keep, &TRIGGER_3_LIGHT);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-ring (no `Tw` method for `outline-ring`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  h-[calc(100%-1px)] (arbitrary value `h-[calc(100%-1px)]`)
@@ -220,13 +220,13 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tabs` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tabs::Part::*;
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().variant(Variant("default")), Replace::Keep, &LIST_2);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_DARK);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Selected), Replace::Keep, &TRIGGER_3_DARK);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().variant(Variant("default")), Replace::Keep, &LIST_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_DARK);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Selected), Replace::Keep, &TRIGGER_3_DARK);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-1 (no `Tw` method for `outline-1`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  focus-visible:outline-ring (no `Tw` method for `outline-ring`)
     // unmapped: registry/bases/radix/ui/tabs.tsx:65  h-[calc(100%-1px)] (arbitrary value `h-[calc(100%-1px)]`)

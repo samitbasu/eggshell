@@ -7,7 +7,7 @@ use egui::Color32;
 use egui::FontFamily;
 use crate::owned::disclosure;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria};
 
 #[cfg(debug_assertions)]
@@ -170,20 +170,20 @@ static FILE_ICON_1: Table = rule_table! {
 /// TODO(prose): AI Elements' `file-tree`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use disclosure::FileTreePart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Icon, When::always(), Replace::Below, &ICON_1);
-    s.set_static(Name, When::always(), Replace::Below, &NAME_1);
-    s.set_static(Folder, When::always(), Replace::Below, &FOLDER_1);
-    s.set_static(Folder, When::always().aria(Aria::Selected), Replace::Keep, &FOLDER_2);
-    s.set_static(Chevron, When::always(), Replace::Below, &CHEVRON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(FolderIcon, When::always(), Replace::Below, &FOLDER_ICON_1);
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(File, When::always(), Replace::Below, &FILE_1);
-    s.set_static(File, When::always().aria(Aria::Selected), Replace::Keep, &FILE_2);
-    s.set_static(Spacer, When::always(), Replace::Below, &SPACER_1);
-    s.set_static(FileIcon, When::always(), Replace::Below, &FILE_ICON_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Icon, when(), Replace::Below, &ICON_1);
+    s.set_static(Name, when(), Replace::Below, &NAME_1);
+    s.set_static(Folder, when(), Replace::Below, &FOLDER_1);
+    s.set_static(Folder, when().aria(Aria::Selected), Replace::Keep, &FOLDER_2);
+    s.set_static(Chevron, when(), Replace::Below, &CHEVRON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(FolderIcon, when(), Replace::Below, &FOLDER_ICON_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(File, when(), Replace::Below, &FILE_1);
+    s.set_static(File, when().aria(Aria::Selected), Replace::Keep, &FILE_2);
+    s.set_static(Spacer, when(), Replace::Below, &SPACER_1);
+    s.set_static(FileIcon, when(), Replace::Below, &FILE_ICON_1);
     // unmapped: xtask/ai-elements/file-tree.tsx:186  aria-expanded:rotate-90 (no `Tw` method for `rotate-90`)
     // unmapped: xtask/ai-elements/file-tree.tsx:192  border-none (no `Tw` method for `border-none`)
 }
@@ -191,20 +191,20 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): AI Elements' `file-tree`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use disclosure::FileTreePart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Icon, When::always(), Replace::Below, &ICON_1);
-    s.set_static(Name, When::always(), Replace::Below, &NAME_1);
-    s.set_static(Folder, When::always(), Replace::Below, &FOLDER_1);
-    s.set_static(Folder, When::always().aria(Aria::Selected), Replace::Keep, &FOLDER_2);
-    s.set_static(Chevron, When::always(), Replace::Below, &CHEVRON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(FolderIcon, When::always(), Replace::Below, &FOLDER_ICON_1);
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(File, When::always(), Replace::Below, &FILE_1);
-    s.set_static(File, When::always().aria(Aria::Selected), Replace::Keep, &FILE_2);
-    s.set_static(Spacer, When::always(), Replace::Below, &SPACER_1);
-    s.set_static(FileIcon, When::always(), Replace::Below, &FILE_ICON_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Icon, when(), Replace::Below, &ICON_1);
+    s.set_static(Name, when(), Replace::Below, &NAME_1);
+    s.set_static(Folder, when(), Replace::Below, &FOLDER_1);
+    s.set_static(Folder, when().aria(Aria::Selected), Replace::Keep, &FOLDER_2);
+    s.set_static(Chevron, when(), Replace::Below, &CHEVRON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(FolderIcon, when(), Replace::Below, &FOLDER_ICON_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(File, when(), Replace::Below, &FILE_1);
+    s.set_static(File, when().aria(Aria::Selected), Replace::Keep, &FILE_2);
+    s.set_static(Spacer, when(), Replace::Below, &SPACER_1);
+    s.set_static(FileIcon, when(), Replace::Below, &FILE_ICON_1);
     // unmapped: xtask/ai-elements/file-tree.tsx:186  aria-expanded:rotate-90 (no `Tw` method for `rotate-90`)
     // unmapped: xtask/ai-elements/file-tree.tsx:192  border-none (no `Tw` method for `border-none`)
 }

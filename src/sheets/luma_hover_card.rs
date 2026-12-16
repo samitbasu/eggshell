@@ -3,7 +3,7 @@
 
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
@@ -57,7 +57,7 @@ static CONTENT_1_DARK: Table = rule_table! {
 /// TODO(prose): shadcn's `hover-card` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-luma.css:1438  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-luma.css:1438  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)
@@ -75,7 +75,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `hover-card` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);
     // unmapped: registry/bases/radix/ui/hover-card.tsx:34  origin-(--radix-hover-card-content-transform-origin) (no `Tw` method for `origin-(--radix-hover-card-content-transform-origin)`)
     // unmapped: registry/styles/style-luma.css:1438  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
     // unmapped: registry/styles/style-luma.css:1438  data-[side=left]:slide-in-from-right-2 (no `Tw` method for `slide-in-from-right-2`)

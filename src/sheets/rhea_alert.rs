@@ -4,7 +4,7 @@
 use crate::contract::{Variant};
 use crate::owned::alert;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Match};
 
 #[cfg(debug_assertions)]
@@ -85,12 +85,12 @@ static ACTION_1: Table = rule_table! {
 /// TODO(prose): shadcn's `alert` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
-    s.set_static(Action, When::always(), Replace::Below, &ACTION_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Action, when(), Replace::Below, &ACTION_1);
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline-offset-3 (variant `[&_a]:`)
@@ -112,12 +112,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
-    s.set_static(Action, When::always(), Replace::Below, &ACTION_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_3);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Action, when(), Replace::Below, &ACTION_1);
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:hover:text-foreground (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline (variant `[&_a]:`)
     // unmapped: registry/bases/radix/ui/alert.tsx:37  [&_a]:underline-offset-3 (variant `[&_a]:`)

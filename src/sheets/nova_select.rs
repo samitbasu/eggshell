@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Size};
 use crate::owned::select;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -312,21 +312,21 @@ static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
 /// TODO(prose): shadcn's `select` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_LIGHT);
-    s.set_static(Trigger, When::always().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_LIGHT);
-    s.set_static(Trigger, When::always().size(Size("default")), Replace::Keep, &TRIGGER_4);
-    s.set_static(Trigger, When::always().size(Size("sm")), Replace::Keep, &TRIGGER_5);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
-    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_LIGHT);
+    s.set_static(Trigger, when().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_LIGHT);
+    s.set_static(Trigger, when().size(Size("default")), Replace::Keep, &TRIGGER_4);
+    s.set_static(Trigger, when().size(Size("sm")), Replace::Keep, &TRIGGER_5);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, when(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, when(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)
@@ -352,21 +352,21 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `select` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1_DARK);
-    s.set_static(Trigger, When::always().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
-    s.set_static(Trigger, When::always().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_DARK);
-    s.set_static(Trigger, When::always().size(Size("default")), Replace::Keep, &TRIGGER_4);
-    s.set_static(Trigger, When::always().size(Size("sm")), Replace::Keep, &TRIGGER_5);
-    s.set_static(Trigger, When::always().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(ScrollUpButton, When::always(), Replace::Below, &SCROLL_UP_BUTTON_1);
-    s.set_static(ScrollDownButton, When::always(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_DARK);
+    s.set_static(Trigger, when().attr("placeholder", "true"), Replace::Keep, &TRIGGER_2);
+    s.set_static(Trigger, when().aria(Aria::Invalid), Replace::Keep, &TRIGGER_3_DARK);
+    s.set_static(Trigger, when().size(Size("default")), Replace::Keep, &TRIGGER_4);
+    s.set_static(Trigger, when().size(Size("sm")), Replace::Keep, &TRIGGER_5);
+    s.set_static(Trigger, when().aria(Aria::Disabled), Replace::Keep, &TRIGGER_6);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(ScrollUpButton, when(), Replace::Below, &SCROLL_UP_BUTTON_1);
+    s.set_static(ScrollDownButton, when(), Replace::Below, &SCROLL_DOWN_BUTTON_1);
     // unmapped: registry/bases/radix/ui/select.tsx:127  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/select.tsx:47  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/select.tsx:80  max-h-(--radix-select-content-available-height) (no `Tw` method for `max-h-(--radix-select-content-available-height)`)

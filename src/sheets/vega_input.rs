@@ -4,7 +4,7 @@
 use egui::Color32;
 use crate::owned::input;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -110,9 +110,9 @@ static ROOT_3: Table = rule_table! {
 /// TODO(prose): shadcn's `input` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_LIGHT);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)
@@ -128,9 +128,9 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_DARK);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)

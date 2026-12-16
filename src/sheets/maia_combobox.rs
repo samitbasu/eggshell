@@ -6,7 +6,7 @@ use std::time::Duration;
 use egui::Shadow;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -278,19 +278,19 @@ static EMPTY_1: Table = rule_table! {
 /// TODO(prose): shadcn's `combobox` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_LIGHT);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, when(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)
@@ -331,19 +331,19 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `combobox` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1_DARK);
-    s.set_static(Trigger, When::always(), Replace::Below, &TRIGGER_1);
-    s.set_static(TriggerIcon, When::always(), Replace::Below, &TRIGGER_ICON_1);
-    s.set_static(ClearIcon, When::always(), Replace::Below, &CLEAR_ICON_1);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always().attr("empty", "true"), Replace::Keep, &LIST_2);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicatorIcon, When::always(), Replace::Below, &ITEM_INDICATOR_ICON_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
+    s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
+    s.set_static(TriggerIcon, when(), Replace::Below, &TRIGGER_ICON_1);
+    s.set_static(ClearIcon, when(), Replace::Below, &CLEAR_ICON_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when().attr("empty", "true"), Replace::Keep, &LIST_2);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicatorIcon, when(), Replace::Below, &ITEM_INDICATOR_ICON_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  data-[chips=true]:min-w-(--anchor-width) (no `Tw` method for `min-w-(--anchor-width)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-h-(--available-height) (no `Tw` method for `max-h-(--available-height)`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:130  max-w-(--available-width) (no `Tw` method for `max-w-(--available-width)`)

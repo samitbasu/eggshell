@@ -25,7 +25,7 @@ use crate::contract::Variant;
 use crate::owned::button;
 use crate::relation::NamedBy;
 use crate::rule::{Value, k};
-use crate::sheet::{Key as SheetKey, Part as _, Sheet, When};
+use crate::sheet::{Key as SheetKey, Part as _, Sheet, when};
 use crate::theme::{ShadcnStyle, size, variant};
 use crate::{Builder, Icon, Key, Match, Track, Tw, icons, tw};
 
@@ -131,7 +131,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     #[cfg(feature = "style-sera")]
     write_sera_bar(sheet, style);
     for (tone, color) in TONES {
-        sheet.rule_when(Part::Root, When::always().variant(tone), |t| {
+        sheet.rule_when(Part::Root, when().variant(tone), |t| {
             t.text(&color)
                 .bg(k::card)
                 .children(Match::any().with_slot(Part::Description.slot()), |t| {
@@ -148,7 +148,7 @@ fn write_sera_bar(sheet: &mut Sheet, style: ShadcnStyle) {
         (variant::DESTRUCTIVE, k::destructive),
     ];
     for (look, color) in looks.into_iter().chain(TONES) {
-        sheet.rule_when(Part::Root, When::always().variant(look), |t| {
+        sheet.rule_when(Part::Root, when().variant(look), |t| {
             if style == ShadcnStyle::Sera {
                 t.border_l(2.0).border_l_color(color).pl(3.75)
             } else {

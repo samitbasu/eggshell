@@ -14,7 +14,7 @@ use eggshell_ui::owned::{
     segmented::{self, Cell},
     tabs,
 };
-use eggshell_ui::sheet::When;
+use eggshell_ui::sheet::when;
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens, size};
 use eggshell_ui::{Aria, Builder, Icon, Look, TextSpec, TextStyle, Weight, tw};
 use egui::TextureId;
@@ -417,11 +417,10 @@ fn an_icon_follows_the_hover_colour_and_clicking_the_cell_chooses_it() {
         Theme::Light,
         ShadcnStyle::Vega,
         |look| {
-            look.sheet.rule_when(
-                tabs::Part::Trigger,
-                When::always().not_aria(Aria::Selected),
-                |t| t.hover(|p| p.text(Color32::from_rgb(200, 30, 30))),
-            );
+            look.sheet
+                .rule_when(tabs::Part::Trigger, when().not_aria(Aria::Selected), |t| {
+                    t.hover(|p| p.text(Color32::from_rgb(200, 30, 30)))
+                });
         },
         icon_cells,
     );
@@ -615,7 +614,7 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_looks() {
             |look| {
                 look.sheet.as_app().rule_when(
                     eggshell_ui::owned::button::Part::Root,
-                    eggshell_ui::sheet::When::always(),
+                    eggshell_ui::sheet::when(),
                     |t| t.role(spec(21.0)),
                 );
                 look.sheet.rule(tabs::Part::Trigger, |t| t.role(spec(17.0)));
@@ -686,7 +685,7 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
             ShadcnStyle::Vega,
             |look| {
                 let toggle = eggshell_ui::owned::toggle::Part::Root;
-                let armed = When::always().variant(ARMED);
+                let armed = when().variant(ARMED);
                 look.sheet.as_app().rule_when(toggle, armed, |t| {
                     t.bg(Color32::from_rgb(40, 40, 40)).text(Color32::GRAY)
                 });
@@ -1115,7 +1114,7 @@ fn the_selected_cell_draws_its_own_weight_and_the_others_keep_the_base() {
                 if let Some(weight) = selected_weight {
                     look.sheet.rule_when(
                         tabs::Part::Trigger,
-                        When::always().aria(Aria::Selected),
+                        when().aria(Aria::Selected),
                         move |t| t.font_weight(weight),
                     );
                 }

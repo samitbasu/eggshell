@@ -159,9 +159,9 @@ impl crate::sheet::Part for Part {
 /// blends instead (#40), its track's over the generated track fill.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
     use crate::rule::{Value, k};
-    use crate::sheet::When;
+    use crate::sheet::when;
     use egui::Color32;
-    let disabled = || When::always().aria(crate::Aria::Disabled);
+    let disabled = || when().aria(crate::Aria::Disabled);
     // As `States::still(…, k.background).disabled` fades each colour.
     let faded = |color: Value<Color32>| color.faded_over(0.5, k::background);
     sheet.rule_when(Part::Root, disabled(), |t| {

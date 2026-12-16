@@ -3,7 +3,7 @@
 
 use crate::owned::splitter;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const LUMA: &str = "registry/styles/style-luma.css";
@@ -58,19 +58,19 @@ static HANDLE_ICON_1: Table = rule_table! {
 /// TODO(prose): shadcn's `resizable` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use splitter::Part::*;
-    s.set_static(Handle, When::always(), Replace::Below, &HANDLE_1);
-    s.set_static(Handle, When::always().attr("focus-visible", "true"), Replace::Keep, &HANDLE_2);
-    s.set_static(Handle, When::always().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_3);
-    s.set_static(HandleIcon, When::always(), Replace::Below, &HANDLE_ICON_1);
+    s.set_static(Handle, when(), Replace::Below, &HANDLE_1);
+    s.set_static(Handle, when().attr("focus-visible", "true"), Replace::Keep, &HANDLE_2);
+    s.set_static(Handle, when().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_3);
+    s.set_static(HandleIcon, when(), Replace::Below, &HANDLE_ICON_1);
     // unmapped: registry/bases/radix/ui/resizable.tsx:37  ring-offset-background (no `Tw` method for `ring-offset-background`)
 }
 
 /// TODO(prose): shadcn's `resizable` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use splitter::Part::*;
-    s.set_static(Handle, When::always(), Replace::Below, &HANDLE_1);
-    s.set_static(Handle, When::always().attr("focus-visible", "true"), Replace::Keep, &HANDLE_2);
-    s.set_static(Handle, When::always().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_3);
-    s.set_static(HandleIcon, When::always(), Replace::Below, &HANDLE_ICON_1);
+    s.set_static(Handle, when(), Replace::Below, &HANDLE_1);
+    s.set_static(Handle, when().attr("focus-visible", "true"), Replace::Keep, &HANDLE_2);
+    s.set_static(Handle, when().attr("orientation", "horizontal"), Replace::Keep, &HANDLE_3);
+    s.set_static(HandleIcon, when(), Replace::Below, &HANDLE_ICON_1);
     // unmapped: registry/bases/radix/ui/resizable.tsx:37  ring-offset-background (no `Tw` method for `ring-offset-background`)
 }

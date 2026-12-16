@@ -7,7 +7,7 @@ use eggshell_ui::theme::ShadcnStyle;
 use std::cell::RefCell;
 
 use eggshell_ui::owned::{Enablement, choice::Choice, tabs};
-use eggshell_ui::sheet::When;
+use eggshell_ui::sheet::when;
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Aria, Builder, TextStyle, tw};
 use egui::{Event, Key, Modifiers, MouseWheelUnit, Role, Theme, Vec2, vec2};
@@ -480,11 +480,9 @@ mod look {
         look.sheet
             .as_app()
             .rule(tabs::Part::List, |t| t.bg(TRACK))
-            .rule_when(
-                tabs::Part::Trigger,
-                When::always().aria(Aria::Selected),
-                |t| t.bg(CHOSEN),
-            )
+            .rule_when(tabs::Part::Trigger, when().aria(Aria::Selected), |t| {
+                t.bg(CHOSEN)
+            })
             .rule(tabs::Part::Root, |t| t.gap(5.0));
     }
 

@@ -891,7 +891,7 @@ fn an_app_rule_changes_a_disabled_sliders_thumb() {
         |look| {
             look.sheet.as_app().rule_when(
                 eggshell_ui::owned::slider::Part::Thumb,
-                eggshell_ui::sheet::When::always().aria(eggshell_ui::Aria::Disabled),
+                eggshell_ui::sheet::when().aria(eggshell_ui::Aria::Disabled),
                 |t| t.bg(egui::Color32::RED),
             );
         },

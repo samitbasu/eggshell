@@ -4,7 +4,7 @@
 use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const CARD: &str = "registry/bases/radix/ui/card.tsx";
@@ -71,8 +71,8 @@ static ROOT_2: Table = rule_table! {
 /// TODO(prose): shadcn's `card` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_LIGHT);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-luma.css:439  *:[img:first-child]:rounded-t-4xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-luma.css:439  *:[img:last-child]:rounded-b-4xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-luma.css:439  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
@@ -81,8 +81,8 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1_DARK);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-luma.css:439  *:[img:first-child]:rounded-t-4xl (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-luma.css:439  *:[img:last-child]:rounded-b-4xl (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-luma.css:439  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)

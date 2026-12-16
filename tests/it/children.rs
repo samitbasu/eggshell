@@ -10,7 +10,7 @@ use eggshell_ui::owned::{
     Enablement,
     button::{self, Face},
 };
-use eggshell_ui::sheet::{Key, When};
+use eggshell_ui::sheet::{Key, when};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{Aria, Builder, Opacity, TextStyle, tw};
@@ -87,11 +87,11 @@ fn driver(faded: bool) -> Driver<App> {
     let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
     let mut look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
     if faded {
-        look.sheet.as_app().rule_when(
-            button::Part::Root,
-            When::always().aria(Aria::Disabled),
-            |t| t.opacity(Opacity::new(0.4)),
-        );
+        look.sheet
+            .as_app()
+            .rule_when(button::Part::Root, when().aria(Aria::Disabled), |t| {
+                t.opacity(Opacity::new(0.4))
+            });
     }
     let mut d = support::driver(
         vec2(500.0, 200.0),

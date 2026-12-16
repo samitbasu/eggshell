@@ -23,7 +23,7 @@ use crate::overlay::{
     Placement, Shown, Wrap,
 };
 use crate::overlay_chain::OverlayChain;
-use crate::sheet::{Key as SheetKey, Part as SheetPart, Sheet, When};
+use crate::sheet::{Key as SheetKey, Part as SheetPart, Sheet, when};
 use crate::{Builder, NodeUi as _, Scope, nav, tw};
 
 /// The parts of a select's list.
@@ -94,7 +94,7 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectLook) {
             continue;
         }
         let m = *select.sizes.get(size);
-        sheet.rule_when(Part::Trigger, When::always().size(size), move |t| {
+        sheet.rule_when(Part::Trigger, when().size(size), move |t| {
             let t = t
                 .h_px(m.height)
                 .px_px(m.padding_x)

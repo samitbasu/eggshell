@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Tracking};
 
 #[cfg(debug_assertions)]
@@ -101,12 +101,12 @@ static DESCRIPTION_1: Table = rule_table! {
 /// TODO(prose): shadcn's `dialog` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -128,12 +128,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

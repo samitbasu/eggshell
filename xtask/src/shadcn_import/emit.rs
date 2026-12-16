@@ -752,22 +752,25 @@ fn calls(
     out
 }
 
+/// The condition every rule's `When` starts from: none.
+const ALWAYS: &str = "when()";
+
 /// The `When` of a component class's origin.
 fn when_of(origin: &Origin, widget: &Widget) -> Vec<String> {
     match origin {
-        Origin::Base { .. } | Origin::Slot { .. } => vec!["When::always()".to_owned()],
+        Origin::Base { .. } | Origin::Slot { .. } => vec![ALWAYS.to_owned()],
         Origin::Variant { variant, name, .. } if variant == "variant" => widget
             .variants_of(name)
             .into_iter()
-            .map(|v| format!("When::always().variant(Variant({v:?}))"))
+            .map(|v| format!("when().variant(Variant({v:?}))"))
             .collect(),
         Origin::Variant { variant, name, .. } if variant == "size" => widget
             .sizes_of(name)
             .into_iter()
-            .map(|v| format!("When::always().size(Size({v:?}))"))
+            .map(|v| format!("when().size(Size({v:?}))"))
             .collect(),
         Origin::Variant { variant, name, .. } => {
-            vec![format!("When::always().attr({variant:?}, {name:?})")]
+            vec![format!("when().attr({variant:?}, {name:?})")]
         }
     }
 }
@@ -1322,7 +1325,7 @@ pub fn emit(
     rules.sort_by_key(|r| {
         (
             first_seen.iter().position(|p| *p == r.part),
-            r.when != "When::always()",
+            r.when != ALWAYS,
         )
     });
     let mut constants = BTreeMap::new();
@@ -1336,7 +1339,7 @@ pub fn emit(
             }
             let base_rule = rules
                 .iter()
-                .find(|r| r.part == rule.part && r.when == "When::always()");
+                .find(|r| r.part == rule.part && r.when == ALWAYS);
             let base = base_rule
                 .map(|r| ring_widths(&half_of(r, half)))
                 .unwrap_or_default();
@@ -1366,7 +1369,7 @@ pub fn emit(
             }
             // Only the part's first rule is its base: a copied part's rules
             // (`copies`) come after the part's own, as rules over it.
-            let first_base = rule.when == "When::always()"
+            let first_base = rule.when == ALWAYS
                 && rules
                     .iter()
                     .find(|r| r.part == rule.part)
@@ -1476,8 +1479,8 @@ pub fn emit(
     }
     let _ = writeln!(rust, "use {};", widget.home.module());
     let _ = writeln!(rust, "use crate::rule::{{Table, rule_table}};");
-    let sheet = match body.contains("When::") {
-        true => "{Replace, Sheet, When}",
+    let sheet = match body.contains(ALWAYS) {
+        true => "{Replace, Sheet, when}",
         false => "{Replace, Sheet}",
     };
     let _ = writeln!(rust, "use crate::sheet::{sheet};");

@@ -10,7 +10,7 @@ pub use widget::{Chain, Changes, Ext, Unset};
 use crate::contract::TextSize;
 use crate::contract::{Keyed, Size, Variant};
 use crate::rule::{Value, k};
-use crate::sheet::{Key, Sheet, When};
+use crate::sheet::{Key, Sheet, when};
 use crate::theme::size;
 use crate::{Aria, Builder, Match};
 
@@ -214,12 +214,12 @@ fn metrics(size: Size) -> Metrics {
 /// wrapping lists, eggshell's own, keep their rows, with each trigger growing
 /// from its content's width where `flex-1` would share a row equally.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    let one_row = When::always().not_attr(WRAPPING.0, WRAPPING.1);
-    let wrapping = When::always().attr(WRAPPING.0, WRAPPING.1);
+    let one_row = when().not_attr(WRAPPING.0, WRAPPING.1);
+    let wrapping = when().attr(WRAPPING.0, WRAPPING.1);
     let sizes = sizes();
     let default = sizes.default_key();
     for size in sizes.keys() {
-        let when = When::always().size(size);
+        let when = when().size(size);
         let m = metrics(size);
         sheet.rule_when(Part::Trigger, when, |t| t.py_px(m.cell_padding_y));
         sheet.rule_when(Part::List, one_row.size(size), |t| {

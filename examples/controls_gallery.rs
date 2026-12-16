@@ -38,7 +38,7 @@ use eggshell_ui::owned::text_field::{self, Field};
 use eggshell_ui::owned::{Mark, toggle_group};
 use eggshell_ui::rule::k;
 use eggshell_ui::scroll::Axis;
-use eggshell_ui::sheet::When;
+use eggshell_ui::sheet::when;
 use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
 use eggshell_ui::widget::{Lines, TextEdit};
 use eggshell_ui::{
@@ -385,7 +385,7 @@ const ARMED: Variant = Variant("armed");
 fn add_armed_variant(look: &mut Look) {
     look.sheet.rule_when(
         owned::toggle::Part::Root,
-        When::always().variant(ARMED).aria(Aria::Pressed),
+        when().variant(ARMED).aria(Aria::Pressed),
         |t| {
             t.bg(k::primary)
                 .text(k::primary_foreground)

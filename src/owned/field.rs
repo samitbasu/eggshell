@@ -10,7 +10,7 @@
 
 use crate::contract::{CheckboxLook, RadioLook, Size, SwitchLook};
 use crate::rule::{Value, k};
-use crate::sheet::{Key, Sheet, When};
+use crate::sheet::{Key, Sheet, when};
 use crate::theme::{Tokens, size};
 use crate::{Aria, Match};
 
@@ -132,7 +132,7 @@ pub(crate) fn write_exceptions(
     sheet.rule(checkbox::Part::Indicator, |t| {
         t.size_full().flex().items_center().justify_center()
     });
-    let card = When::always().attr(CARD.0, CARD.1);
+    let card = when().attr(CARD.0, CARD.1);
     sheet.rule_when(Part::Label, card, |t| {
         ["checkbox", "radio-group-item"]
             .into_iter()
@@ -144,10 +144,10 @@ pub(crate) fn write_exceptions(
     let default = checkbox.sizes.default_key();
     // The default size keeps the generated look; naming it says so.
     for part in [checkbox::Part::Root, checkbox::Part::Indicator] {
-        sheet.rule_when(part, When::always().size(default), |t| t);
+        sheet.rule_when(part, when().size(default), |t| t);
     }
     for size in checkbox.sizes.keys().filter(|size| *size != default) {
-        let when = When::always().size(size);
+        let when = when().size(size);
         let (side, glyph) = checkbox_box(size);
         sheet.rule_when(checkbox::Part::Root, when, |t| {
             t.size_px(side).rounded_px(k::checkbox_radius)
@@ -158,10 +158,10 @@ pub(crate) fn write_exceptions(
     }
     let default = radio.sizes.default_key();
     for part in [radio::Part::Item, radio::Part::IndicatorIcon] {
-        sheet.rule_when(part, When::always().size(default), |t| t);
+        sheet.rule_when(part, when().size(default), |t| t);
     }
     for size in radio.sizes.keys().filter(|size| *size != default) {
-        let when = When::always().size(size);
+        let when = when().size(size);
         let (circle, dot) = radio_circle(size);
         sheet.rule_when(radio::Part::Item, when, |t| t.size_px(circle));
         sheet.rule_when(radio::Part::IndicatorIcon, when, |t| t.size_px(dot));
@@ -173,7 +173,7 @@ pub(crate) fn write_exceptions(
         {
             continue;
         }
-        let when = When::always().size(size);
+        let when = when().size(size);
         let scale = switch_scale(size);
         sheet.rule_when(switch::Part::Root, when, |t| {
             t.w_px(k::switch_track_x.scale(scale))

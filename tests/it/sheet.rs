@@ -3,7 +3,7 @@
 
 use eggshell_ui::contract::Variant;
 use eggshell_ui::rule::k;
-use eggshell_ui::sheet::{Key, Part, When};
+use eggshell_ui::sheet::{Key, Part, when};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Aria, Builder, Icon, Match, Problem, TextSpec, TextStyle, Weight, icons, tw};
 use egui::{FontFamily, vec2};
@@ -59,10 +59,8 @@ fn chevron() -> Icon {
 fn chip_rules(look: &mut eggshell_ui::Look) {
     look.sheet
         .rule(Chip::Root, |t| t.w_px(100.0).h_px(30.0))
-        .rule_when(Chip::Root, When::always().variant(WIDE), |t| t.w_px(160.0))
-        .rule_when(Chip::Root, When::always().aria(Aria::Invalid), |t| {
-            t.h_px(36.0)
-        })
+        .rule_when(Chip::Root, when().variant(WIDE), |t| t.w_px(160.0))
+        .rule_when(Chip::Root, when().aria(Aria::Invalid), |t| t.h_px(36.0))
         .rule(Chip::Icon, |t| t.size_px(16.0));
 }
 
@@ -179,7 +177,7 @@ fn replaced(b: &mut Builder<'_, '_, ()>, _: &()) {
             chip_rules(look);
             look.sheet
                 .as_app()
-                .replace_when(Chip::Root, When::always().variant(WIDE), |t| t.h_px(44.0));
+                .replace_when(Chip::Root, when().variant(WIDE), |t| t.h_px(44.0));
         },
         |b| {
             let wide = b.part(Chip::Root, &[Key::Variant(WIDE)], tw());
@@ -221,7 +219,7 @@ fn negated(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.with_look(
         |look| {
             look.sheet
-                .rule_when(Chip::Root, When::always().not_aria(Aria::HasPopup), |t| {
+                .rule_when(Chip::Root, when().not_aria(Aria::HasPopup), |t| {
                     t.w_px(70.0).h_px(20.0)
                 });
         },

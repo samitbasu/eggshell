@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Weight};
 
 #[cfg(debug_assertions)]
@@ -142,17 +142,17 @@ static ACTIONS_1: Table = rule_table! {
 /// TODO(prose): shadcn's `item` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("muted")), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_7);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
-    s.set_static(Actions, When::always(), Replace::Below, &ACTIONS_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("muted")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_7);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Actions, when(), Replace::Below, &ACTIONS_1);
     // unmapped: registry/bases/radix/ui/item.tsx:114  [&+[data-slot=item-content]]:flex-none (variant `[&+[data-slot=item-content]]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a:hover]:text-primary (variant `[&>a:hover]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a]:underline (variant `[&>a]:`)
@@ -168,17 +168,17 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `item` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("muted")), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("xs")), Replace::Keep, &ROOT_7);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
-    s.set_static(Actions, When::always(), Replace::Below, &ACTIONS_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("muted")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_7);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Actions, when(), Replace::Below, &ACTIONS_1);
     // unmapped: registry/bases/radix/ui/item.tsx:114  [&+[data-slot=item-content]]:flex-none (variant `[&+[data-slot=item-content]]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a:hover]:text-primary (variant `[&>a:hover]:`)
     // unmapped: registry/bases/radix/ui/item.tsx:140  [&>a]:underline (variant `[&>a]:`)

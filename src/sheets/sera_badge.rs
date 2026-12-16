@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Variant};
 use crate::owned::badge;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Tracking};
 
 #[cfg(debug_assertions)]
@@ -150,35 +150,35 @@ static ROOT_12: Table = rule_table! {
 /// TODO(prose): shadcn's `badge` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use badge::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_7_LIGHT);
-    s.set_static(Root, When::always().variant(Variant("destructive")).attr("link", "true"), Replace::Keep, &ROOT_8);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_9);
-    s.set_static(Root, When::always().variant(Variant("outline")).attr("link", "true"), Replace::Keep, &ROOT_10);
-    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_11);
-    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_12);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_7_LIGHT);
+    s.set_static(Root, when().variant(Variant("destructive")).attr("link", "true"), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, when().variant(Variant("outline")).attr("link", "true"), Replace::Keep, &ROOT_10);
+    s.set_static(Root, when().variant(Variant("ghost")), Replace::Keep, &ROOT_11);
+    s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_12);
     // unmapped: registry/styles/style-sera.css:116  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }
 
 /// TODO(prose): shadcn's `badge` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use badge::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, When::always().variant(Variant("primary")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().variant(Variant("destructive")), Replace::Keep, &ROOT_7_DARK);
-    s.set_static(Root, When::always().variant(Variant("destructive")).attr("link", "true"), Replace::Keep, &ROOT_8);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_9);
-    s.set_static(Root, When::always().variant(Variant("outline")).attr("link", "true"), Replace::Keep, &ROOT_10);
-    s.set_static(Root, When::always().variant(Variant("ghost")), Replace::Keep, &ROOT_11);
-    s.set_static(Root, When::always().variant(Variant("link")), Replace::Keep, &ROOT_12);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_7_DARK);
+    s.set_static(Root, when().variant(Variant("destructive")).attr("link", "true"), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_9);
+    s.set_static(Root, when().variant(Variant("outline")).attr("link", "true"), Replace::Keep, &ROOT_10);
+    s.set_static(Root, when().variant(Variant("ghost")), Replace::Keep, &ROOT_11);
+    s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_12);
     // unmapped: registry/styles/style-sera.css:116  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }

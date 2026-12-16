@@ -4,7 +4,7 @@
 use crate::Aria;
 use crate::contract::Variant;
 use crate::rule::RuleTw;
-use crate::sheet::{Key, Sheet, When};
+use crate::sheet::{Key, Sheet, when};
 use crate::theme::ShadcnStyle;
 
 use super::Tone;
@@ -89,7 +89,7 @@ impl Part {
 /// mistake.
 pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     sheet.rule(Part::Shortcut, |t| shortcut_text(t, style));
-    sheet.rule_when(Part::Item, When::always().variant(Variant::DEFAULT), |t| t);
+    sheet.rule_when(Part::Item, when().variant(Variant::DEFAULT), |t| t);
 }
 
 /// A menu shortcut's text over its generated look: Mira's is

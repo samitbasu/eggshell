@@ -4,7 +4,7 @@
 use crate::contract::{Variant};
 use crate::owned::field;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Weight};
 
 #[cfg(debug_assertions)]
@@ -163,22 +163,22 @@ static DESCRIPTION_1: Table = rule_table! {
 /// TODO(prose): shadcn's `field` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use field::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().attr("invalid", "true"), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
-    s.set_static(Legend, When::always(), Replace::Below, &LEGEND_1);
-    s.set_static(Legend, When::always().variant(Variant("label")), Replace::Keep, &LEGEND_2);
-    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Label, When::always().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
-    s.set_static(Label, When::always().attr("card", "true"), Replace::Keep, &LABEL_3);
-    s.set_static(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), Replace::Keep, &LABEL_4);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Title, When::always().aria(Aria::Disabled), Replace::Keep, &TITLE_2);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().attr("invalid", "true"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
+    s.set_static(Legend, when(), Replace::Below, &LEGEND_1);
+    s.set_static(Legend, when().variant(Variant("label")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, when().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Label, when().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
+    s.set_static(Label, when().attr("card", "true"), Replace::Keep, &LABEL_3);
+    s.set_static(Label, when().attr("card", "true").not_attr("disabled-control", "true"), Replace::Keep, &LABEL_4);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Title, when().aria(Aria::Disabled), Replace::Keep, &TITLE_2);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/field.tsx:101  peer/field-label (no `Tw` method for `peer/field-label`)
     // unmapped: registry/bases/radix/ui/field.tsx:125  group-has-data-horizontal/field:text-balance (variant `group-has-data-horizontal/field:`)
     // unmapped: registry/bases/radix/ui/field.tsx:126  last:mt-0 (variant `last:`)
@@ -201,22 +201,22 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `field` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use field::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().attr("invalid", "true"), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
-    s.set_static(Legend, When::always(), Replace::Below, &LEGEND_1);
-    s.set_static(Legend, When::always().variant(Variant("label")), Replace::Keep, &LEGEND_2);
-    s.set_static(Legend, When::always().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Label, When::always().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
-    s.set_static(Label, When::always().attr("card", "true"), Replace::Keep, &LABEL_3);
-    s.set_static(Label, When::always().attr("card", "true").not_attr("disabled-control", "true"), Replace::Keep, &LABEL_4);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Title, When::always().aria(Aria::Disabled), Replace::Keep, &TITLE_2);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().attr("invalid", "true"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().attr("orientation", "horizontal"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().attr("orientation", "responsive"), Replace::Keep, &ROOT_5);
+    s.set_static(Legend, when(), Replace::Below, &LEGEND_1);
+    s.set_static(Legend, when().variant(Variant("label")), Replace::Keep, &LEGEND_2);
+    s.set_static(Legend, when().variant(Variant("legend")), Replace::Keep, &LEGEND_3);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Label, when().aria(Aria::Disabled), Replace::Keep, &LABEL_2);
+    s.set_static(Label, when().attr("card", "true"), Replace::Keep, &LABEL_3);
+    s.set_static(Label, when().attr("card", "true").not_attr("disabled-control", "true"), Replace::Keep, &LABEL_4);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Title, when().aria(Aria::Disabled), Replace::Keep, &TITLE_2);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/field.tsx:101  peer/field-label (no `Tw` method for `peer/field-label`)
     // unmapped: registry/bases/radix/ui/field.tsx:125  group-has-data-horizontal/field:text-balance (variant `group-has-data-horizontal/field:`)
     // unmapped: registry/bases/radix/ui/field.tsx:126  last:mt-0 (variant `last:`)

@@ -207,7 +207,7 @@ fn group_options_apply_to_every_member_and_a_members_own_override_it_alone() {
     let mut look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
     look.sheet.as_app().rule_when(
         eggshell_ui::owned::toggle::Part::Root,
-        eggshell_ui::sheet::When::always().size(Size::DEFAULT),
+        eggshell_ui::sheet::when().size(Size::DEFAULT),
         |t| t.h_px(TALL),
     );
     let d = harness_with_look(options_view, Themed::both(Arc::new(look)));

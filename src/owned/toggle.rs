@@ -5,7 +5,7 @@ use super::toggle_group::Member;
 use super::{OnResponse, Unset, button, button::Face, flip};
 use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
-use crate::sheet::{Sheet, When};
+use crate::sheet::{Sheet, when};
 use crate::theme::size;
 use crate::{Aria, Builder, Icon, Match, Scope};
 
@@ -37,9 +37,7 @@ impl crate::sheet::Part for Part {
 ///   than the default with two units less padding, and an icon toggle is as
 ///   wide as a default control and unpadded.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
-    sheet.rule_when(Part::Root, When::always().aria(Aria::Pressed), |t| {
-        t.bg(k::muted)
-    });
+    sheet.rule_when(Part::Root, when().aria(Aria::Pressed), |t| t.bg(k::muted));
     let tiny = |t: RuleTw| {
         t.h(k::control_units.offset(-3.0))
             .min_w(k::control_units.offset(-3.0))
@@ -47,12 +45,12 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             .descendants(Match::glyph(), |g| g.size(3.0))
     };
     let square = |t: RuleTw| t.min_w(k::control_units).px(0.0);
-    sheet.rule_when(Part::Root, When::always().size(size::XS), |t| {
+    sheet.rule_when(Part::Root, when().size(size::XS), |t| {
         tiny(t)
             .px(k::toggle_padding_x.offset(-2.0).max(0.0))
             .gap(k::control_gap.min(1.0))
     });
-    sheet.rule_when(Part::Root, When::always().size(size::ICON), |t| {
+    sheet.rule_when(Part::Root, when().size(size::ICON), |t| {
         square(
             t.h(k::control_units)
                 .rounded_px(k::radius_control)
@@ -60,7 +58,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
                 .descendants(Match::glyph(), |g| g.size(k::icon_size)),
         )
     });
-    sheet.rule_when(Part::Root, When::always().size(size::ICON_SM), |t| {
+    sheet.rule_when(Part::Root, when().size(size::ICON_SM), |t| {
         square(
             t.h(k::control_units.offset(-1.0))
                 .rounded_px(k::radius_control_small)
@@ -68,7 +66,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
                 .descendants(Match::glyph(), |g| g.size(k::icon_size)),
         )
     });
-    sheet.rule_when(Part::Root, When::always().size(size::ICON_XS), |t| {
+    sheet.rule_when(Part::Root, when().size(size::ICON_XS), |t| {
         square(tiny(t).gap(k::control_gap.min(1.0)))
     });
 }

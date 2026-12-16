@@ -90,23 +90,23 @@ pub enum Key {
 /// ```
 /// use eggshell_ui::Aria;
 /// use eggshell_ui::contract::{Size, Variant};
-/// use eggshell_ui::sheet::When;
+/// use eggshell_ui::sheet::when;
 ///
-/// let invalid_small = When::always().size(Size("sm")).aria(Aria::Invalid);
-/// let primary = When::always().variant(Variant("primary"));
+/// let invalid_small = when().size(Size("sm")).aria(Aria::Invalid);
+/// let primary = when().variant(Variant("primary"));
 /// assert_ne!(invalid_small, primary);
 /// ```
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct When {
     keys: [Option<Key>; 4],
 }
 
-impl When {
-    /// TODO(prose): no keys: every node of the part.
-    pub const fn always() -> Self {
-        Self { keys: [None; 4] }
-    }
+/// TODO(prose): the empty condition, which holds for every node of the part: the start of every [`When`], narrowed by its methods.
+pub const fn when() -> When {
+    When { keys: [None; 4] }
+}
 
+impl When {
     /// TODO(prose): and the node has `variant`.
     #[must_use]
     pub fn variant(self, variant: Variant) -> Self {
@@ -211,7 +211,7 @@ type Rules = HashMap<PartKey, Vec<Stored>>;
 /// ```
 /// use eggshell_ui::contract::Variant;
 /// use eggshell_ui::theme::Tokens;
-/// use eggshell_ui::sheet::{Key, Part, Sheet, When};
+/// use eggshell_ui::sheet::{Key, Part, Sheet, when};
 /// use eggshell_ui::tw;
 ///
 /// #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -229,7 +229,7 @@ type Rules = HashMap<PartKey, Vec<Stored>>;
 /// let mut sheet = Sheet::new();
 /// sheet
 ///     .rule(Chip, |t| t.px(2.0).rounded_md())
-///     .rule_when(Chip, When::always().variant(Variant("wide")), |t| t.px(4.0));
+///     .rule_when(Chip, when().variant(Variant("wide")), |t| t.px(4.0));
 /// let wide = sheet.resolve(Chip, &[Key::Variant(Variant("wide"))], &tokens);
 /// assert_eq!(wide.taffy_style(), tw().px(4.0).taffy_style());
 /// ```
@@ -300,7 +300,7 @@ impl Sheet {
 
     /// TODO(prose): adds the classes `body` sets for every node of `part`, at this sheet's layer, after the rules it has. The body is run once, now, on a [`RuleTw`], which records what it sets; its tokens, such as [`k::primary`](crate::rule::k::primary), are read where the part is resolved.
     pub fn rule<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
-        self.add(part, When::always(), Replace::Keep, Rule::record(body))
+        self.add(part, when(), Replace::Keep, Rule::record(body))
     }
 
     /// TODO(prose): [`rule`](Self::rule) for the nodes of `part` while `when` holds.
@@ -317,7 +317,7 @@ impl Sheet {
     ///
     /// ```
     /// use eggshell_ui::theme::Tokens;
-    /// use eggshell_ui::sheet::{Part, Sheet, When};
+    /// use eggshell_ui::sheet::{Part, Sheet};
     /// use eggshell_ui::tw;
     ///
     /// #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -339,7 +339,7 @@ impl Sheet {
     /// assert_eq!(chip.taffy_style(), tw().px(4.0).taffy_style());
     /// ```
     pub fn replace<P: Part>(&mut self, part: P, body: impl FnOnce(RuleTw) -> RuleTw) -> &mut Self {
-        self.add(part, When::always(), Replace::Below, Rule::record(body))
+        self.add(part, when(), Replace::Below, Rule::record(body))
     }
 
     /// TODO(prose): [`replace`](Self::replace) for the nodes of `part` while `when` holds.
@@ -378,7 +378,7 @@ impl Sheet {
     ) -> &mut Self {
         self.write(
             part,
-            When::always(),
+            when(),
             Replace::Keep,
             Rule::record(body),
             Order::Under,
@@ -510,7 +510,7 @@ impl Sheet {
         rules.sort_by_key(|rule| rule.layer);
         let from = rules
             .iter()
-            .rposition(|rule| rule.replace == Replace::Below && rule.when == When::always())
+            .rposition(|rule| rule.replace == Replace::Below && rule.when == when())
             .unwrap_or(0);
         rules.into_iter().skip(from)
     }
@@ -683,13 +683,11 @@ mod tests {
         let mut sheet = Sheet::new();
         sheet
             .rule(Test::Root, |t| t.px(2.0).gap(1.0))
-            .rule_when(Test::Root, When::always().variant(WIDE), |t| t.px(4.0))
-            .rule_when(Test::Root, When::always().variant(NARROW), |t| t.px(1.0))
-            .rule_when(
-                Test::Root,
-                When::always().variant(WIDE).aria(Aria::Invalid),
-                |t| t.gap(3.0),
-            )
+            .rule_when(Test::Root, when().variant(WIDE), |t| t.px(4.0))
+            .rule_when(Test::Root, when().variant(NARROW), |t| t.px(1.0))
+            .rule_when(Test::Root, when().variant(WIDE).aria(Aria::Invalid), |t| {
+                t.gap(3.0)
+            })
             .rule(Test::Icon, |t| t.size(4.0));
         sheet
     }
@@ -711,12 +709,8 @@ mod tests {
     fn a_negated_key_holds_while_the_node_lacks_the_state() {
         let mut sheet = Sheet::new();
         sheet
-            .rule_when(Test::Root, When::always().not_aria(Aria::Disabled), |t| {
-                t.px(2.0)
-            })
-            .rule_when(Test::Root, When::always().not_attr("side", "top"), |t| {
-                t.py(3.0)
-            });
+            .rule_when(Test::Root, when().not_aria(Aria::Disabled), |t| t.px(2.0))
+            .rule_when(Test::Root, when().not_attr("side", "top"), |t| t.py(3.0));
         let free = sheet.resolve(Test::Root, &[], &tokens());
         assert_eq!(free.taffy_style(), tw().px(2.0).py(3.0).taffy_style());
         let keys = [Key::Aria(Aria::Disabled), Key::Attr("side", "top")];
@@ -747,7 +741,7 @@ mod tests {
         let mut sheet = sheet();
         sheet
             .as_app()
-            .replace_when(Test::Root, When::always().variant(WIDE), |t| t.py(5.0));
+            .replace_when(Test::Root, when().variant(WIDE), |t| t.py(5.0));
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
         assert_eq!(wide.taffy_style(), tw().py(5.0).taffy_style());
         let narrow = sheet.resolve(Test::Root, &[Key::Variant(NARROW)], &tokens());
@@ -887,7 +881,7 @@ mod tests {
     fn a_variant_only_a_replaced_rule_names_counts_as_left_out() {
         let mut sheet = sheet();
         sheet.replace(Test::Root, |t| t.px(3.0));
-        sheet.rule_when(Test::Root, When::always().variant(NARROW), |t| t);
+        sheet.rule_when(Test::Root, when().variant(NARROW), |t| t);
         let wide = sheet.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
         assert_eq!(
             wide.taffy_style(),
@@ -967,11 +961,8 @@ mod tests {
     #[test]
     fn a_scopes_rule_applies_over_the_parents() {
         let (scope, flat) = scoped(&sheet(), |s| {
-            s.rule(Test::Root, |t| t.py(5.0)).rule_when(
-                Test::Root,
-                When::always().variant(WIDE),
-                |t| t.px(6.0),
-            );
+            s.rule(Test::Root, |t| t.py(5.0))
+                .rule_when(Test::Root, when().variant(WIDE), |t| t.px(6.0));
         });
         assert_eq!(scope.under.len(), 1, "precondition: laid over the parent");
         let wide = scope.resolve(Test::Root, &[Key::Variant(WIDE)], &tokens());
@@ -987,7 +978,7 @@ mod tests {
         let (scope, flat) = scoped(&sheet(), |s| {
             s.replace(Test::Root, |t| t.py(5.0)).rule_when(
                 Test::Root,
-                When::always().variant(NARROW),
+                when().variant(NARROW),
                 |t| t.px(1.0),
             );
         });
@@ -1016,7 +1007,7 @@ mod tests {
             s.rule(Test::Root, |t| t.py(5.0));
         });
         let inner_edit = |s: &mut Sheet| {
-            s.replace_when(Test::Root, When::always().variant(NARROW), |t| t.py(7.0))
+            s.replace_when(Test::Root, when().variant(NARROW), |t| t.py(7.0))
                 .rule(Test::Icon, |t| t.size(6.0));
         };
         let (inner, inner_flat) = scoped(&outer, inner_edit);
@@ -1083,8 +1074,8 @@ mod tests {
             let px = f32::from(i % 7);
             match i % 3 {
                 0 => sheet.rule(Test::Root, |t| t.px(px)),
-                1 => sheet.rule_when(Test::Root, When::always().variant(WIDE), |t| t.py(px)),
-                _ => sheet.replace_when(Test::Icon, When::always().variant(NARROW), |t| t.size(px)),
+                1 => sheet.rule_when(Test::Root, when().variant(WIDE), |t| t.py(px)),
+                _ => sheet.replace_when(Test::Icon, when().variant(NARROW), |t| t.size(px)),
             };
         };
         let (mut shared, mut flat) = (sheet(), sheet());
