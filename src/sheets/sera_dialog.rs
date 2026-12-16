@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Tracking};
 
 #[cfg(debug_assertions)]
@@ -16,8 +16,8 @@ static CONTENT_1: Table = rule_table! {
         .bg(k.popover)
     from(SERA, 459, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(SERA, 459, "ring-foreground/10 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(SERA, 459, "ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
     from(SERA, 459, "grid")
         .grid()
     from(SERA, 459, "gap-6")
@@ -27,9 +27,11 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 459, "p-6")
         .p(6.0)
     from(SERA, 459, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 459, "shadow-md")
         .shadow(k.shadow_md)
+    from(SERA, 459, "ring-1")
+        .ring(1.0)
     from(SERA, 459, "sm:max-w-md")
         .max_w_px(448.0)
     from(DIALOG, 61, "z-50")
@@ -76,7 +78,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(SERA, 475, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(SERA, 475, "font-semibold")
         .font_semibold()
     from(SERA, 475, "leading-none")
@@ -91,7 +93,7 @@ static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 479, "text-muted-foreground")
         .text(k.muted_foreground)
     from(SERA, 479, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(SERA, 479, "leading-relaxed")
         .leading_relaxed()
     from(SERA, 479, "mt-0.5")
@@ -101,12 +103,12 @@ static DESCRIPTION_1: Table = rule_table! {
 /// TODO(prose): shadcn's `dialog` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -128,12 +130,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

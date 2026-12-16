@@ -4,6 +4,8 @@ use std::borrow::Cow;
 
 use egui::{Color32, Context, FontFamily, FontId, Id};
 
+use crate::contract::{TextScale, TextStep};
+
 /// A text role: size, line height, font family and weight.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TextSpec {
@@ -81,25 +83,53 @@ impl Leading {
     }
 }
 
-/// A node's own line height: in points, or as a multiple of whatever size
-/// the text ends up, as CSS's unitless `line-height`.
+/// A node's own font size: in points, or a step of the theme's text scale,
+/// known in points once the node is built.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum FontSize {
+    Points(f32),
+    Step(TextStep),
+}
+
+impl FontSize {
+    pub(crate) fn at(self, scale: &TextScale) -> f32 {
+        match self {
+            Self::Points(points) => points,
+            Self::Step(step) => scale.step(step).size,
+        }
+    }
+
+    pub(crate) fn is_finite(self) -> bool {
+        match self {
+            Self::Points(points) => points.is_finite(),
+            Self::Step(_) => true,
+        }
+    }
+}
+
+/// A node's own line height: in points, as a multiple of whatever size the
+/// text ends up, as CSS's unitless `line-height`, or a step's of the
+/// theme's text scale.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum LineHeight {
     Points(f32),
     Ratio(f32),
+    Step(TextStep),
 }
 
 impl LineHeight {
-    pub(crate) fn at(self, size: f32) -> f32 {
+    pub(crate) fn at(self, size: f32, scale: &TextScale) -> f32 {
         match self {
             Self::Points(points) => points,
             Self::Ratio(ratio) => ratio * size,
+            Self::Step(step) => scale.step(step).line_height,
         }
     }
 
-    pub(crate) fn value(self) -> f32 {
+    pub(crate) fn is_finite(self) -> bool {
         match self {
-            Self::Points(v) | Self::Ratio(v) => v,
+            Self::Points(v) | Self::Ratio(v) => v.is_finite(),
+            Self::Step(_) => true,
         }
     }
 }
@@ -581,7 +611,7 @@ impl TextStyle {
 /// The text classes one node sets; fields it leaves unset are inherited.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TextClasses {
-    pub(crate) size: Option<f32>,
+    pub(crate) size: Option<FontSize>,
     pub(crate) line_height: Option<LineHeight>,
     /// Line height as a multiple of the size, Tailwind's `leading-*`: it
     /// wins over `line_height`, as `leading-*` follows `text-*` in
@@ -601,6 +631,12 @@ pub struct TextClasses {
 }
 
 impl TextClasses {
+    /// Sets the size and line height to `step` of the theme's text scale.
+    pub(crate) fn step(&mut self, step: TextStep) {
+        self.size = Some(FontSize::Step(step));
+        self.line_height = Some(LineHeight::Step(step));
+    }
+
     /// These classes with those `other` sets on top.
     #[must_use]
     pub(crate) fn merge(self, other: Self) -> Self {
@@ -622,16 +658,17 @@ impl TextClasses {
         }
     }
 
-    /// These classes merged over `inherited`, field by field.
-    pub fn over(&self, inherited: &TextStyle) -> TextStyle {
-        let size = self.size.unwrap_or(inherited.spec.size);
+    /// These classes merged over `inherited`, field by field, a step of the
+    /// text scale, as by `text-sm`, in its points on `scale`.
+    pub fn over(&self, inherited: &TextStyle, scale: &TextScale) -> TextStyle {
+        let size = self.size.map_or(inherited.spec.size, |size| size.at(scale));
         TextStyle {
             spec: TextSpec {
                 size,
                 line_height: self
                     .leading
                     .map(|leading| leading * size)
-                    .or(self.line_height.map(|line| line.at(size)))
+                    .or(self.line_height.map(|line| line.at(size, scale)))
                     .unwrap_or(inherited.spec.line_height),
                 family: self
                     .family
@@ -813,7 +850,10 @@ pub(crate) mod tests {
 
     #[test]
     fn no_classes_inherit_everything() {
-        assert_eq!(TextClasses::default().over(&base()), base());
+        assert_eq!(
+            TextClasses::default().over(&base(), &TextScale::default()),
+            base()
+        );
     }
 
     #[test]
@@ -823,7 +863,7 @@ pub(crate) mod tests {
             font_style: Some(FontStyle::Italic),
             ..Default::default()
         };
-        let resolved = classes.over(&base());
+        let resolved = classes.over(&base(), &TextScale::default());
         assert_eq!(resolved.color, Color32::RED);
         assert_eq!(resolved.font_style, FontStyle::Italic);
         assert_eq!(
@@ -846,7 +886,10 @@ pub(crate) mod tests {
             font_style: Some(FontStyle::Normal),
             ..Default::default()
         };
-        assert_eq!(classes.over(&inherited).font_style, FontStyle::Normal);
+        assert_eq!(
+            classes.over(&inherited, &TextScale::default()).font_style,
+            FontStyle::Normal
+        );
     }
 
     #[test]

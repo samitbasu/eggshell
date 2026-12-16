@@ -36,7 +36,6 @@
 //
 // - `Len`: a length or other number, a `Value<f32>`.
 // - `Color`: a colour, a `Value<Color32>`.
-// - `TextSize`: a step of the text scale, a `Value<TextSize>`.
 // - `Shadow`: a box shadow, a `Value<Shadow>`.
 // - `Tracks`: a grid track list, taken as `&[Track]`.
 // - `[T]`: any other `Copy` value, as is.
@@ -50,7 +49,7 @@ use egui::{Color32, FontFamily, Shadow};
 
 #[cfg(debug_assertions)]
 use crate::Source;
-use crate::contract::{Size, TextSize};
+use crate::contract::Size;
 use crate::theme::Tokens;
 use crate::tw::{BoxState, BoxTw, Paint, Reserve, State, Track};
 use crate::{Aria, Leading, Match, Opacity, TextSpec, Tracking, Tw, Weight};
@@ -68,7 +67,6 @@ pub use value::{Value, k};
 macro_rules! rule_param {
     (Len) => { impl Into<Value<f32>> };
     (Color) => { impl Into<Value<Color32>> };
-    (TextSize) => { impl Into<Value<TextSize>> };
     (Shadow) => { impl Into<Value<Shadow>> };
     (Tracks) => { &[Track] };
     ([$t:ty]) => { $t };
@@ -79,7 +77,6 @@ macro_rules! rule_param {
 macro_rules! rule_store {
     (Len) => { Value<f32> };
     (Color) => { Value<Color32> };
-    (TextSize) => { Value<TextSize> };
     (Shadow) => { Value<Shadow> };
     (Tracks) => { Plain<Shared<TrackList>> };
     ([$t:ty]) => { Plain<$t> };
@@ -194,12 +191,6 @@ macro_rules! rule_sample {
     };
     (Color) => {
         Color32::RED
-    };
-    (TextSize) => {
-        crate::contract::TextSize {
-            size: 12.0,
-            line_height: 16.0,
-        }
     };
     (Shadow) => {
         Shadow {

@@ -14,7 +14,7 @@ use super::{Enablement, OnResponse, number, tipped};
 use crate::builder::Slot;
 use crate::draw::pane_rect;
 use crate::plane::Axis;
-use crate::sheet::{Key as SheetKey, Sheet, When};
+use crate::sheet::{Key as SheetKey, Sheet, when};
 use crate::{Builder, NodeUi as _, tw};
 
 /// TODO(prose): a splitter's anatomy for the style's sheet, after shadcn's
@@ -81,8 +81,8 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     // there; a theme whose border is opaque is unchanged.
     let grip = k::border.faded_over(1.0, k::background);
     let across = 2.0 * OVERHANG + 1.0;
-    let vertical = When::always().attr("orientation", "vertical");
-    let horizontal = When::always().attr("orientation", "horizontal");
+    let vertical = when().attr("orientation", "vertical");
+    let horizontal = when().attr("orientation", "horizontal");
     sheet
         .rule(Part::Area, |t| t.flex().shrink_0().self_stretch().z(1))
         .rule_when(Part::Area, vertical, |t| t.w_px(across).mx_px(-OVERHANG))
@@ -100,7 +100,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
 pub(crate) fn write_band(sheet: &mut Sheet) {
     use crate::rule::k;
     let fade = Duration::from_millis(150);
-    let dragging = When::always().attr(DRAGGING.0, DRAGGING.1);
+    let dragging = when().attr(DRAGGING.0, DRAGGING.1);
     let band = || k::primary.gamma_multiply(0.15);
     sheet
         .rule(Part::Area, |t| t.group())

@@ -3,7 +3,7 @@
 
 use crate::owned::tooltip;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Match};
 
 #[cfg(debug_assertions)]
@@ -25,7 +25,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 1368, "py-1.5")
         .py(1.5)
     from(SERA, 1368, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 1368, "has-data-[slot=kbd]:pr-1.5")
         .has(Match::any().with_slot("kbd"), |b| b.pr(1.5))
     from(SERA, 1368, "**:data-[slot=kbd]:relative")
@@ -49,7 +49,7 @@ static CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `tooltip` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tooltip.tsx:44  origin-(--radix-tooltip-content-transform-origin) (no `Tw` method for `origin-(--radix-tooltip-content-transform-origin)`)
     // unmapped: registry/styles/style-sera.css:1368  **:data-[slot=kbd]:isolate (no `Tw` method for `isolate`)
     // unmapped: registry/styles/style-sera.css:1368  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)
@@ -70,7 +70,7 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `tooltip` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tooltip::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
     // unmapped: registry/bases/radix/ui/tooltip.tsx:44  origin-(--radix-tooltip-content-transform-origin) (no `Tw` method for `origin-(--radix-tooltip-content-transform-origin)`)
     // unmapped: registry/styles/style-sera.css:1368  **:data-[slot=kbd]:isolate (no `Tw` method for `isolate`)
     // unmapped: registry/styles/style-sera.css:1368  data-[side=bottom]:slide-in-from-top-2 (no `Tw` method for `slide-in-from-top-2`)

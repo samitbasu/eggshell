@@ -3,7 +3,7 @@
 
 use crate::owned::notify;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const VEGA: &str = "registry/styles/style-vega.css";
@@ -16,11 +16,11 @@ static TOAST_1: Table = rule_table! {
 /// TODO(prose): shadcn's `sonner` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
-    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
+    s.set_static(Toast, when(), Replace::Keep, &TOAST_1);
 }
 
 /// TODO(prose): shadcn's `sonner` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
-    s.set_static(Toast, When::always(), Replace::Keep, &TOAST_1);
+    s.set_static(Toast, when(), Replace::Keep, &TOAST_1);
 }

@@ -59,7 +59,9 @@ type ChangeFn<A> = Rc<dyn Fn(&mut A, &egui::Context, Shown)>;
 /// lines between its items with `divide-y`, which, unlike a border, takes no
 /// room, as the separator has always been drawn.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
-    sheet.rule(accordion::Part::Root, |t| t.divide_y(1.0, k::border));
+    sheet.rule(accordion::Part::Root, |t| {
+        t.divide_y(1.0).divide_color(k::border)
+    });
 }
 
 /// TODO(prose): a disclosure button's anatomy for the style's sheet, as

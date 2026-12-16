@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Match};
 
 #[cfg(debug_assertions)]
@@ -16,8 +16,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .bg(k.popover)
     from(LUMA, 489, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(LUMA, 489, "ring-foreground/5 ring-1")
-        .ring(1.0, k.foreground.gamma_multiply(0.05))
+    from(LUMA, 489, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 489, "gap-6")
         .gap(6.0)
     from(LUMA, 489, "rounded-4xl")
@@ -26,6 +26,8 @@ static CONTENT_1_LIGHT: Table = rule_table! {
         .p(6.0)
     from(LUMA, 489, "shadow-xl")
         .shadow(k.shadow_xl)
+    from(LUMA, 489, "ring-1")
+        .ring(1.0)
     from(LUMA, 489, "data-[size=default]:max-w-xs")
         .max_w_px(320.0)
     from(LUMA, 489, "data-[size=default]:sm:max-w-md")
@@ -44,8 +46,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .bg(k.popover)
     from(LUMA, 489, "text-popover-foreground")
         .text(k.popover_foreground)
-    from(LUMA, 489, "ring-foreground/5 ring-1 dark:ring-foreground/10")
-        .ring(1.0, k.foreground.gamma_multiply(0.1))
+    from(LUMA, 489, "ring-foreground/5")
+        .ring_color(k.foreground.gamma_multiply(0.05))
     from(LUMA, 489, "gap-6")
         .gap(6.0)
     from(LUMA, 489, "rounded-4xl")
@@ -54,6 +56,8 @@ static CONTENT_1_DARK: Table = rule_table! {
         .p(6.0)
     from(LUMA, 489, "shadow-xl")
         .shadow(k.shadow_xl)
+    from(LUMA, 489, "ring-1")
+        .ring(1.0)
     from(LUMA, 489, "data-[size=default]:max-w-xs")
         .max_w_px(320.0)
     from(LUMA, 489, "data-[size=default]:sm:max-w-md")
@@ -65,6 +69,8 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(ALERT_DIALOG, 58, "w-full")
         .w_full()
     // registry/bases/radix/ui/alert-dialog.tsx:58  outline-none: nothing to do
+    from(LUMA, 489, "dark:ring-foreground/10")
+        .ring_color(k.foreground.gamma_multiply(0.1))
 };
 
 static HEADER_1: Table = rule_table! {
@@ -95,7 +101,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(LUMA, 501, "text-lg")
-        .text_step(k.text.lg)
+        .text_lg()
     from(LUMA, 501, "font-medium")
         .font_medium()
 };
@@ -104,17 +110,17 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LUMA, 505, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LUMA, 505, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `alert-dialog` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)
@@ -143,11 +149,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `alert-dialog` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/alert-dialog.tsx:58  fixed (no `Tw` method for `fixed`)

@@ -5,9 +5,10 @@ use egui::{Color32, FontFamily};
 #[cfg(debug_assertions)]
 use super::Property;
 use super::Tw;
+use crate::contract::TextStep;
 use crate::text::{
-    FontStyle, Leading, LineHeight, Numerals, TextAlign, TextCase, TextClasses, TextDecoration,
-    TextSpec, Tracking, UserSelect, Weight, WhiteSpace,
+    FontSize, FontStyle, Leading, LineHeight, Numerals, TextAlign, TextCase, TextClasses,
+    TextDecoration, TextSpec, Tracking, UserSelect, Weight, WhiteSpace,
 };
 
 /// The properties `after` sets differently from `before`.
@@ -54,14 +55,9 @@ impl Tw {
         #[cfg(debug_assertions)]
         let changed = changed_text(&before, &after);
         self.text = self.lengths.keep(before, after, |text| {
-            [
-                text.size,
-                text.line_height.map(LineHeight::value),
-                text.leading,
-            ]
-            .into_iter()
-            .flatten()
-            .all(f32::is_finite)
+            text.size.is_none_or(FontSize::is_finite)
+                && text.line_height.is_none_or(LineHeight::is_finite)
+                && text.leading.is_none_or(f32::is_finite)
         });
         #[cfg(debug_assertions)]
         if self.lengths != super::Lengths::Rejected {
@@ -94,6 +90,10 @@ macro_rules! text_table {
         normal_case, "`normal-case`.", NormalCase, |t| t.case = Some(TextCase::Normal);
         select_text, "`select-text`: selectable even inside a node that takes clicks or drags.", SelectText, |t| t.select = Some(UserSelect::Text);
         select_none, "`select-none`.", SelectNone, |t| t.select = Some(UserSelect::None);
+        text_xs, "`text-xs`: the theme's smallest text, 12 points on 16 at Tailwind's scale.", TextXs, |t| t.step(TextStep::Xs);
+        text_sm, "`text-sm`: the theme's small text, 14 points on 20 at Tailwind's scale.", TextSm, |t| t.step(TextStep::Sm);
+        text_base, "`text-base`: the theme's body text, 16 points on 24 at Tailwind's scale.", TextBase, |t| t.step(TextStep::Base);
+        text_lg, "`text-lg`: the theme's large text, 18 points on 28 at Tailwind's scale.", TextLg, |t| t.step(TextStep::Lg);
         leading_none, "`leading-none`: a line as tall as the text's size.", LeadingNone, |t| t.leading = Some(Leading::None.ratio());
         leading_tight, "`leading-tight`: lines 1.25 times the size.", LeadingTight, |t| t.leading = Some(Leading::Tight.ratio());
         leading_snug, "`leading-snug`: lines 1.375 times the size.", LeadingSnug, |t| t.leading = Some(Leading::Snug.ratio());
@@ -108,52 +108,42 @@ macro_rules! text_table {
     #[cfg_attr(debug_assertions, track_caller)]
     pub fn role(self, spec: TextSpec) -> Self as Role({TextSpec}) {
         self.texted(|t| {
-            t.size = Some(spec.size);
+            t.size = Some(FontSize::Points(spec.size));
             t.line_height = Some(LineHeight::Points(spec.line_height));
             t.family = Some(spec.family);
             t.weight = Some(spec.weight);
         })
     }
 
-    /// TODO(prose): `text-<size>/<line>`: the font size and line height in
-    /// points, as Tailwind's `text-xs` (12/16) or `text-sm/6` (14/24). The
-    /// family and weight stay those of the role.
+    /// `text-[<n>px]`: the font size in points, off the theme's scale, as
+    /// Tailwind's arbitrary `text-[0.625rem]` (10). The line height stays
+    /// the inherited one unless [`leading_px`](Self::leading_px) sets it.
     ///
     /// ```
     /// use eggshell_ui::{Builder, tw};
     ///
     /// fn fine_print(b: &mut Builder<'_, '_, ()>) {
-    ///     b.text(tw().text_size(12.0, 16.0), "Prices include tax.");
+    ///     b.text(tw().text_px(11.0).leading_px(16.0), "Prices include tax.");
     /// }
     /// ```
-    pub fn text_size(self, size: f32, line_height: f32) -> Self as TextSize(Len, Len) {
-        self.texted(|t| {
-            t.size = Some(size);
-            t.line_height = Some(LineHeight::Points(line_height));
-        })
+    pub fn text_px(self, size: f32) -> Self as TextPx(Len) {
+        self.texted(|t| t.size = Some(FontSize::Points(size)))
     }
 
-    /// `text-[<n>px]`: the font size in points alone, as Tailwind's arbitrary
-    /// `text-[0.625rem]` (10). The line height stays the inherited one.
-    pub fn font_size(self, size: f32) -> Self as FontSize(Len) {
-        self.texted(|t| t.size = Some(size))
+    /// The line height in points, as an arbitrary Tailwind leading in
+    /// pixels. A later step of the scale, as text_sm, sets its own.
+    pub fn leading_px(self, height: f32) -> Self as LeadingPx(Len) {
+        self.texted(|t| t.line_height = Some(LineHeight::Points(height)))
     }
 
-    /// TODO(prose): a step of the theme's text scale, its size and line height:
-    /// `text-sm` is `text_step(k.text.sm)`.
-    pub fn text_step(self, step: crate::contract::TextSize) -> Self as TextStep(TextSize) {
-        self.text_size(step.size, step.line_height)
-    }
-
-    /// `text-<step>/<leading>`: a step's size on a `leading-*` line. Unlike
-    /// `leading-*`, a later size with its line height replaces it, and a
-    /// size alone (`text-[10px]`) keeps the multiple.
+    /// The line height as a multiple of the size, as the slash of Tailwind's
+    /// text-xs/relaxed: text_xs().leading(Leading::Relaxed). Unlike the
+    /// leading_* classes, which win whatever the order, a later size with
+    /// its own line height (a step, a role, leading_px) replaces it, and a
+    /// size alone (text_px) keeps the multiple.
     #[cfg_attr(debug_assertions, track_caller)]
-    pub fn text_step_leading(self, step: crate::contract::TextSize, leading: Leading) -> Self as TextStepLeading(TextSize, [Leading]) {
-        self.texted(|t| {
-            t.size = Some(step.size);
-            t.line_height = Some(LineHeight::Ratio(leading.ratio()));
-        })
+    pub fn leading(self, leading: Leading) -> Self as Leading([Leading]) {
+        self.texted(|t| t.line_height = Some(LineHeight::Ratio(leading.ratio())))
     }
 
     /// `font-normal`, `font-medium`, `font-semibold` or `font-bold`.
@@ -208,6 +198,7 @@ impl Tw {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::contract::{TextScale, TextSize};
     use crate::text::TextStyle;
     use crate::tw::tw;
     use taffy::Overflow;
@@ -225,7 +216,7 @@ mod tests {
     }
 
     fn resolved(tw: Tw) -> TextStyle {
-        tw.text.over(&base())
+        tw.text.over(&base(), &TextScale::default())
     }
 
     #[test]
@@ -291,61 +282,89 @@ mod tests {
     }
 
     #[test]
-    fn text_size_sets_size_and_line_height_and_keeps_family_and_weight() {
-        let got = resolved(tw().font_bold().text_size(12.0, 16.0));
+    fn text_px_and_leading_px_set_size_and_line_height_and_keep_family_and_weight() {
+        let got = resolved(tw().font_bold().text_px(12.0).leading_px(16.0));
         assert_eq!((got.spec.size, got.spec.line_height), (12.0, 16.0));
         assert_eq!(got.spec.family, base().spec.family);
         assert_eq!(got.spec.weight, Weight::Bold);
+        let got = resolved(tw().text_px(10.0));
+        assert_eq!(
+            (got.spec.size, got.spec.line_height),
+            (10.0, base().spec.line_height),
+            "a size alone keeps the inherited line height"
+        );
+    }
+
+    #[test]
+    fn a_step_of_the_scale_is_its_size_and_line_height_on_the_theme_s_scale() {
+        let at = |size, line_height| TextSize { size, line_height };
+        let scale = TextScale {
+            xs: at(11.0, 15.0),
+            sm: at(13.0, 17.0),
+            base: at(17.0, 23.0),
+            lg: at(19.0, 27.0),
+        };
+        for (classes, want) in [
+            (tw().text_xs(), scale.xs),
+            (tw().text_sm(), scale.sm),
+            (tw().text_base(), scale.base),
+            (tw().text_lg(), scale.lg),
+        ] {
+            let got = classes.text.over(&base(), &scale).spec;
+            assert_eq!((got.size, got.line_height), (want.size, want.line_height));
+        }
+        let got = resolved(tw().text_sm());
+        assert_eq!(
+            (got.spec.size, got.spec.line_height),
+            (14.0, 20.0),
+            "Tailwind's scale by default"
+        );
     }
 
     #[test]
     fn leading_is_the_line_height_as_a_multiple_of_the_size() {
-        let got = resolved(tw().text_size(14.0, 20.0).leading_none());
+        let got = resolved(tw().text_sm().leading_none());
         assert_eq!(got.spec.line_height, 14.0, "leading-none over text-sm");
-        let got = resolved(tw().leading_normal().text_size(12.0, 16.0));
+        let got = resolved(tw().leading_normal().text_px(12.0).leading_px(16.0));
         assert_eq!(got.spec.line_height, 18.0, "it wins whatever the order");
-    }
-
-    #[test]
-    fn a_step_on_a_leading_line_is_replaced_by_a_later_size_and_kept_by_a_size_alone() {
-        let xs = crate::contract::TextSize {
-            size: 12.0,
-            line_height: 16.0,
-        };
-        let got = resolved(tw().text_step_leading(xs, Leading::Relaxed));
+        let got = resolved(tw().text_xs().leading(Leading::Relaxed));
         assert_eq!((got.spec.size, got.spec.line_height), (12.0, 19.5));
-        let got = resolved(tw().text_step_leading(xs, Leading::Relaxed).font_size(10.0));
+        let got = resolved(tw().text_xs().leading(Leading::Relaxed).text_px(10.0));
         assert_eq!(
             got.spec.line_height, 16.25,
             "a size alone keeps the multiple"
         );
         let merged = tw()
-            .text_step_leading(xs, Leading::Relaxed)
-            .merge(tw().text_size(21.0, 28.0));
+            .text_xs()
+            .leading(Leading::Relaxed)
+            .merge(tw().text_px(21.0).leading_px(28.0));
         assert_eq!(
             resolved(merged).spec.line_height,
             28.0,
-            "a later size replaces it"
+            "a later size with its line height replaces it"
         );
-        let got = resolved(tw().leading_none().text_step_leading(xs, Leading::Loose));
+        let got = resolved(tw().leading_none().text_xs().leading(Leading::Loose));
         assert_eq!(got.spec.line_height, 12.0, "`leading-*` still wins");
     }
 
     #[test]
     fn a_text_size_is_inherited_and_the_later_one_wins() {
-        let parent = resolved(tw().text_size(20.0, 28.0));
-        let child = tw().italic().text.over(&parent).spec;
+        let scale = TextScale::default();
+        let parent = resolved(tw().text_px(20.0).leading_px(28.0));
+        let child = tw().italic().text.over(&parent, &scale).spec;
         assert_eq!((child.size, child.line_height), (20.0, 28.0));
-        let merged = resolved(tw().text_size(12.0, 16.0).merge(tw().text_size(20.0, 28.0)));
+        let merged = resolved(tw().text_xs().merge(tw().text_px(20.0).leading_px(28.0)));
         assert_eq!((merged.spec.size, merged.spec.line_height), (20.0, 28.0));
-        let kept = resolved(tw().text_size(12.0, 16.0).merge(tw().font_medium()));
+        let merged = resolved(tw().text_px(20.0).leading_px(28.0).merge(tw().text_xs()));
+        assert_eq!((merged.spec.size, merged.spec.line_height), (12.0, 16.0));
+        let kept = resolved(tw().text_xs().merge(tw().font_medium()));
         assert_eq!((kept.spec.size, kept.spec.line_height), (12.0, 16.0));
     }
 
     #[test]
     fn a_text_size_that_is_not_finite_is_rejected_and_the_last_one_stays() {
-        for (size, line) in [(f32::NAN, 16.0), (12.0, f32::INFINITY)] {
-            let classes = tw().text_size(14.0, 20.0).text_size(size, line);
+        let set = || tw().text_px(14.0).leading_px(20.0);
+        for classes in [set().text_px(f32::NAN), set().leading_px(f32::INFINITY)] {
             assert_eq!(classes.lengths, super::super::Lengths::Rejected);
             let got = resolved(classes);
             assert_eq!((got.spec.size, got.spec.line_height), (14.0, 20.0));
@@ -355,7 +374,14 @@ mod tests {
     #[test]
     fn a_weight_is_inherited() {
         let parent = resolved(tw().font_medium());
-        assert_eq!(tw().italic().text.over(&parent).spec.weight, Weight::Medium);
+        assert_eq!(
+            tw().italic()
+                .text
+                .over(&parent, &TextScale::default())
+                .spec
+                .weight,
+            Weight::Medium
+        );
     }
 
     #[test]

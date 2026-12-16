@@ -241,8 +241,8 @@ fn a_chain_replays_in_order_later_calls_winning() {
 
 #[test]
 fn every_state_replays_with_the_paint_it_accumulates() {
-    let paint = |p: Paint| p.bg(Color32::RED).ring(2.0, Color32::BLUE);
-    let recorded = |p: RulePaint| p.bg(Color32::RED).ring(2.0, Color32::BLUE);
+    let paint = |p: Paint| p.bg(Color32::RED).ring(2.0).ring_color(Color32::BLUE);
+    let recorded = |p: RulePaint| p.bg(Color32::RED).ring(2.0).ring_color(Color32::BLUE);
     let more = |p: Paint| p.underline();
     let recorded_more = |p: RulePaint| p.underline();
     same_tw(
@@ -317,7 +317,7 @@ fn a_token_is_read_when_the_rule_is_applied() {
         t.bg(k::input.gamma_multiply(0.5))
             .border_color(k::ring)
             .rounded_px(k::radius.xl2())
-            .text_step(k::text.sm)
+            .text_sm()
     });
     let mut tokens = tokens();
     tokens.input = Color32::from_rgb(1, 2, 3);
@@ -328,7 +328,7 @@ fn a_token_is_read_when_the_rule_is_applied() {
         .bg(Color32::from_rgb(1, 2, 3).gamma_multiply(0.5))
         .border_color(Color32::from_rgb(4, 5, 6))
         .rounded_px(7.0)
-        .text_step(tokens.text.sm);
+        .text_sm();
     assert_eq!(
         without_locations(format!("{applied:?}")),
         without_locations(format!("{direct:?}"))
@@ -484,13 +484,13 @@ static INPUT_ROOT: Table = crate::rule::rule_table! {
     from("style.css", 154, "bg-input/50")
         .bg(k.input.gamma_multiply(0.5))
     from("style.css", 154, "focus-visible:ring-ring/30 focus-visible:ring-3")
-        .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring(3.0).ring_color(k.ring.gamma_multiply(0.3)))
     from("style.css", 154, "h-8 rounded-md ring-black/10")
         .h(8.0)
         .rounded_px(k.radius.md().min(10.0))
-        .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
+        .ring(1.0).ring_color(Color32::BLACK.gamma_multiply(0.1))
     from("style.css", 154, "text-sm opacity-50 w-1/2")
-        .text_step(k.text.sm)
+        .text_sm()
         .opacity(Opacity::new(0.5))
         .w_frac(1.0, 2.0)
         .transition(Duration::from_millis(150))
@@ -507,13 +507,14 @@ fn input_root() -> Rule {
                 154,
                 "focus-visible:ring-ring/30 focus-visible:ring-3",
             )
-            .focus(|p| p.ring(3.0, k::ring.gamma_multiply(0.3)))
+            .focus(|p| p.ring(3.0).ring_color(k::ring.gamma_multiply(0.3)))
             .from("style.css", 154, "h-8 rounded-md ring-black/10")
             .h(8.0)
             .rounded_px(k::radius.md().min(10.0))
-            .ring(1.0, Value::from(Color32::BLACK).gamma_multiply(0.1))
+            .ring(1.0)
+            .ring_color(Value::from(Color32::BLACK).gamma_multiply(0.1))
             .from("style.css", 154, "text-sm opacity-50 w-1/2")
-            .text_step(&k::text.sm)
+            .text_sm()
             .opacity(Opacity::new(0.5))
             .w_frac(1.0, 2.0)
             .transition(Duration::from_millis(150))
@@ -541,10 +542,10 @@ fn nested() -> Rule {
 static OPS: Table = crate::rule::rule_table! {
     from("style.css", 3, "ops")
         .bg(k.muted.faded_over(0.5, k.background))
-        .ring(k.focus().width, k.focus().color)
+        .ring(k.focus().width).ring_color(k.focus().color)
         .h(k.text.sm.line_height().add(2.0).sub(k.points(1.0)))
         .w(k.text.sm.size().mul(2.0).div(k.control_height))
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// [`OPS`], recorded.
@@ -552,10 +553,11 @@ fn ops() -> Rule {
     Rule::record(|t| {
         t.from("style.css", 3, "ops")
             .bg(k::muted.faded_over(0.5, k::background))
-            .ring(&k::focus.width, &k::focus.color)
+            .ring(&k::focus.width)
+            .ring_color(&k::focus.color)
             .h(k::text.sm.line_height().add(2.0).sub(k::points(1.0)))
             .w(k::text.sm.size().mul(2.0).div(k::control_height))
-            .text_step(k::text.sm)
+            .text_sm()
     })
 }
 
@@ -732,7 +734,8 @@ fn a_traced_data_rule_notes_the_tokens_each_setting_was_written_with() {
             t.bg(k::muted.gamma_multiply(0.5))
                 .rounded_px(k::radius.md())
                 .px(2.0)
-                .ring(1.0, k::ring)
+                .ring(1.0)
+                .ring_color(k::ring)
                 .w_frac(1.0, 2.0)
                 .hover(|p| {
                     p.bg(k::secondary.lerp_to_gamma(k::foreground, 0.05))
@@ -748,8 +751,8 @@ fn a_traced_data_rule_notes_the_tokens_each_setting_was_written_with() {
     assert_eq!(written(Property::RadiusNw), "radius.md");
     assert_eq!(
         written(Property::Ring),
-        "1, ring",
-        "every value of a setting"
+        "ring",
+        "the later of the ring's two settings"
     );
     assert_eq!(
         written(Property::padding_left),
