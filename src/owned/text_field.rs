@@ -125,11 +125,7 @@ impl<'b, 'f, A: 'static> Builder<'b, 'f, A> {
     /// Assistive technology sees a `Role::TextInput`, unless
     /// [`role`](Chain::role) says otherwise, named by
     /// [`named`](Chain::named).
-    pub fn text_field<K: Key>(
-        &mut self,
-        key: K,
-        text: impl Into<String>,
-    ) -> Chain<'_, 'f, A> {
+    pub fn text_field<K: Key>(&mut self, key: K, text: impl Into<String>) -> Chain<'_, 'f, A> {
         self.text_field_with(key, Field::singleline(text))
     }
 
