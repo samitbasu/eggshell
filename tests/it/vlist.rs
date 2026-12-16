@@ -150,7 +150,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         s.custom("cell", tw().w_full())
             .measure(move |m| {
                 let width = m.width().unwrap_or(0.0);
-                taffy::Size {
+                eggshell_ui::layout::Size {
                     width,
                     height: app.height_of(row, width),
                 }

@@ -381,6 +381,7 @@ mod inspect;
 mod intent;
 mod kept;
 mod key;
+pub mod layout;
 mod layout_tree;
 mod long_press;
 mod measure;
@@ -451,6 +452,9 @@ pub mod window;
 mod window_shot;
 
 pub use align::Align;
+/// The taffy eggshell lays out with, re-exported so that its types match
+/// eggshell's without a `taffy` dependency at the same version.
+pub use taffy;
 pub use builder::{
     AnyNode, Builder, Clickable, Current, DragSource, NavGroup, NodeHandle, SpansHandle,
 };

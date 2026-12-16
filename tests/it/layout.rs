@@ -872,7 +872,7 @@ fn application_leaves_are_measured_with_borrowed_data() {
                     .measure(|m| m.text_size(&note))
                     .ui(|_, _| {});
                 b.custom("fixed", tw())
-                    .measure(|_| taffy::Size {
+                    .measure(|_| eggshell_ui::layout::Size {
                         width: 30.0,
                         height: 12.0,
                     })
