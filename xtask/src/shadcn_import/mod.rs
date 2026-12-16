@@ -1203,7 +1203,7 @@ fn style_enum(styles: &[Style]) -> String {
          /// [`FontSet`](crate::theme::FontSet) chooses separately.\n\
          ///\n\
          /// Each style is compiled only with its `style-*` cargo feature, and at least\n\
-         /// one must be enabled.\n\
+         /// one must be enabled; `style-vega` is on by default.\n\
          #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
          pub enum ShadcnStyle {\n",
     );

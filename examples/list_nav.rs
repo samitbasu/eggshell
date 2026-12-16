@@ -4,7 +4,7 @@
 
 use eggshell_examples::common;
 
-use eggshell_ui::vlist::ListNav;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, tw};
 
 pub const ROWS: u32 = 10_000;
@@ -43,8 +43,8 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 tw().h_px(220.0).border(1.0).border_color(t.border),
                 &state.rows,
             )
-            .fixed_px(28.0)
-            .nav(ListNav::Listbox)
+            .row_height(RowHeight::fixed_px(28.0))
+            .listbox()
             .row_name(|row| format!("Row {}", row.0))
             .row_classes(
                 tw().px(2.0)

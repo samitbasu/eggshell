@@ -20,7 +20,7 @@ compile_error!(
 /// [`FontSet`](crate::theme::FontSet) chooses separately.
 ///
 /// Each style is compiled only with its `style-*` cargo feature, and at least
-/// one must be enabled.
+/// one must be enabled; `style-vega` is on by default.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ShadcnStyle {
     /// `style-vega`: Clean, neutral, and familiar.

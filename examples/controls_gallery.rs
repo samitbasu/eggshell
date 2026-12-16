@@ -255,6 +255,8 @@ pub struct State {
     /// What the owned slider, select and number field hold.
     pub owned_slider: f64,
     pub owned_select: usize,
+    /// The select that starts with nothing chosen.
+    pub owned_region: Option<usize>,
     pub owned_number_field: f64,
     /// The tags the labels section's removable chips show.
     pub owned_tags: Vec<&'static str>,
@@ -346,6 +348,7 @@ impl Default for State {
             owned_clicks: 0,
             owned_slider: 40.0,
             owned_select: 0,
+            owned_region: None,
             owned_number_field: 3.0,
             owned_tags: TAGS.to_vec(),
             base: BaseColor::Neutral,
@@ -1044,7 +1047,8 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
     });
 }
 
-/// The slider and select, enabled and disabled, and the number field.
+/// The slider and select, enabled and disabled, a select with nothing chosen
+/// yet, and the number field.
 fn values_section(s: &mut S<'_, '_>, state: &State) {
     rows(s, |b| {
         for enablement in ENABLEMENTS {
@@ -1071,6 +1075,13 @@ fn values_section(s: &mut S<'_, '_>, state: &State) {
                     .on_change(|s: &mut State, region| s.owned_select = region);
             });
         }
+        row(b, "select, placeholder", |b| {
+            b.select("select-placeholder", state.owned_region, REGION_OPTIONS)
+                .placeholder("Pick a region")
+                .named("Region")
+                .classes(tw().w_px(150.0))
+                .on_change(|s: &mut State, region| s.owned_region = region);
+        });
         for enablement in ENABLEMENTS {
             row(b, &named("number", enablement), |b| {
                 b.number_field(
