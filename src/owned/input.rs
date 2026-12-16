@@ -133,7 +133,7 @@ fn write_size_exceptions(sheet: &mut Sheet, input: &InputLook) {
         }
         let (icon, gap) = addon_icon(size);
         sheet.rule_when(GroupPart::Addon, when, |t| {
-            t.children(Match::glyph(), |g| g.size_px(icon))
+            t.children(Match::icon(), |g| g.size_px(icon))
         });
         sheet.rule_when(GroupPart::Input, when.attr("addon", INLINE_START), |t| {
             t.pl_px(&gap)

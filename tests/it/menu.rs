@@ -767,7 +767,7 @@ mod trigger {
                     look.sheet
                         .as_app()
                         .rule(eggshell_ui::owned::select::Part::Trigger, move |t| {
-                            t.descendants(eggshell_ui::Match::glyph(), |g| {
+                            t.descendants(eggshell_ui::Match::icon(), |g| {
                                 g.size_px(chevron).opacity(Opacity::new(opacity))
                             })
                         });

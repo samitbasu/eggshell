@@ -236,7 +236,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         sheet.rule_when(Part::Trigger, when, |t| {
             let t = t
                 .px_px(m.cell_padding_x)
-                .descendants(Match::glyph(), |g| g.size_px(m.icon_size));
+                .descendants(Match::icon(), |g| g.size_px(m.icon_size));
             match m.text {
                 Some(text) => t.text_size(text.size(), text.line_height()),
                 None => t,

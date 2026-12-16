@@ -884,7 +884,7 @@ fn debug_overlay_todo() {
         ),
         todo::State::default(),
         todo::view,
-        |ctx, _| eggshell_ui::Debug::set(ctx, eggshell_ui::Debug::Outlines),
+        |ctx, _| eggshell_ui::DebugOverlay::set(ctx, eggshell_ui::DebugOverlay::Outlines),
     );
     harness.state_mut().page = support::Page::Themed;
     harness.state_mut().companion = support::Companion::Alone;

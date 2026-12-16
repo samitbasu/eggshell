@@ -13,7 +13,7 @@ use taffy::{NodeId, Size};
 use crate::collapse::{Collapse, CollapseAxis, CollapsibleChain, Declared};
 use crate::commands::{Bound, Commands, Within};
 use crate::contract::Size as ControlSize;
-use crate::dnd::{Activator, DragEnd, DragImage, Dragging, Drop, NodeDrag, Source};
+use crate::dnd::{Activator, DragEnd, DragImage, Dragging, Dropped, NodeDrag, Source};
 use crate::draw::NodeUi;
 use crate::key::{Key, Repeat, child_id};
 use crate::measure::Measure;
@@ -2287,7 +2287,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// the innermost wins. A target needs no sense of its own.
     pub fn drop_target<T: Any + Send + Sync>(
         self,
-        handler: impl FnOnce(&mut A, Drop<T>) + 'static,
+        handler: impl FnOnce(&mut A, Dropped<T>) + 'static,
     ) -> Self {
         self.drop_target_if(|_: &T| true, handler)
     }
@@ -2297,7 +2297,7 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     pub fn drop_target_if<T: Any + Send + Sync>(
         mut self,
         accept: impl Fn(&T) -> bool + 'static,
-        handler: impl FnOnce(&mut A, Drop<T>) + 'static,
+        handler: impl FnOnce(&mut A, Dropped<T>) + 'static,
     ) -> Self {
         let decl = self
             .b

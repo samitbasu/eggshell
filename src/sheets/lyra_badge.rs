@@ -45,7 +45,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 92, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(LYRA, 92, "[&>svg]:size-3!")
-        .children(Match::glyph(), |t| t.size(3.0).important())
+        .children(Match::icon(), |t| t.size(3.0).important())
     from(BADGE, 7, "inline-flex")
         .flex()
     from(BADGE, 7, "w-fit")
@@ -65,7 +65,7 @@ static ROOT_1: Table = rule_table! {
     from(BADGE, 7, "focus-visible:ring-[3px] focus-visible:ring-ring/50")
         .focus(|p| p.ring(3.0, k.ring.gamma_multiply(0.5)))
     from(BADGE, 7, "[&>svg]:pointer-events-none")
-        .children(Match::glyph(), |t| t.pointer_events_none())
+        .children(Match::icon(), |t| t.pointer_events_none())
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {

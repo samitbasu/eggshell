@@ -1202,10 +1202,10 @@ impl<A: 'static> Driver<A> {
                 .map(|node| node.path().to_owned()),
             Err(miss) => panic!("{miss}"),
         }?;
-        crate::Debug::pin(self.ctx(), Some(path.clone()));
+        crate::DebugOverlay::pin(self.ctx(), Some(path.clone()));
         self.frames(1);
         let why = self.frame().why(&path, property);
-        crate::Debug::pin(self.ctx(), None);
+        crate::DebugOverlay::pin(self.ctx(), None);
         why
     }
 

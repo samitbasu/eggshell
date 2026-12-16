@@ -151,7 +151,7 @@ static LINK_1: Table = rule_table! {
         .transition(Duration::from_millis(150))
     // registry/styles/style-lyra.css:843  outline-none: nothing to do
     from(LYRA, 843, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
 };
 
 static LINK_2: Table = rule_table! {

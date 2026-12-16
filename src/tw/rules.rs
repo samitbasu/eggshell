@@ -161,14 +161,14 @@ impl Tw {
 /// What a node is, for [`Match`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Kind {
-    Glyph,
+    Icon,
     Text,
 }
 
 impl Kind {
     fn of(kind: NodeKind) -> Option<Self> {
         match kind {
-            NodeKind::Glyph | NodeKind::Icon => Some(Self::Glyph),
+            NodeKind::Glyph | NodeKind::Icon => Some(Self::Icon),
             NodeKind::Text | NodeKind::Span => Some(Self::Text),
             _ => None,
         }
@@ -208,9 +208,9 @@ impl Match {
     }
 
     /// An icon: CSS's `svg`.
-    pub const fn glyph() -> Self {
+    pub const fn icon() -> Self {
         Self {
-            kind: Some(Kind::Glyph),
+            kind: Some(Kind::Icon),
             ..Self::any()
         }
     }
@@ -487,7 +487,7 @@ impl Tw {
     ///
     /// ```
     /// use eggshell_ui::{Match, tw};
-    /// let button = tw().flex().descendants(Match::glyph(), |t| t.size(4.0).shrink_0());
+    /// let button = tw().flex().descendants(Match::icon(), |t| t.size(4.0).shrink_0());
     /// ```
     #[must_use]
     pub fn descendants(self, when: Match, body: impl FnOnce(Tw) -> Tw) -> Self {
@@ -499,7 +499,7 @@ impl Tw {
     ///
     /// ```
     /// use eggshell_ui::{Match, tw};
-    /// let button = tw().flex().children(Match::glyph(), |t| t.size(3.0).important());
+    /// let button = tw().flex().children(Match::icon(), |t| t.size(3.0).important());
     /// ```
     #[must_use]
     pub fn children(self, when: Match, body: impl FnOnce(Tw) -> Tw) -> Self {
@@ -668,7 +668,7 @@ mod tests {
     #[test]
     fn rules_above_go_between_the_sheet_and_the_call_site() {
         let mut links = Vec::new();
-        let above = tw().descendants(Match::glyph(), |t| t.size_px(12.0));
+        let above = tw().descendants(Match::icon(), |t| t.size_px(12.0));
         let rules = Rules::NONE.within(&above, &mut links);
         let sheet = || tw().size_px(16.0).slot("icon");
         let width = |points| taffy::Dimension::length(points);
@@ -707,8 +707,8 @@ mod tests {
         use crate::Property;
         let mut links = Vec::new();
         let above = tw()
-            .descendants(Match::glyph(), |t| t.size_px(12.0))
-            .descendants(Match::glyph(), |t| t.gap(2.0).important());
+            .descendants(Match::icon(), |t| t.size_px(12.0))
+            .descendants(Match::icon(), |t| t.gap(2.0).important());
         let rules = Rules::NONE.within(&above, &mut links);
         let sheet = tw().size_px(16.0).m(1.0).gap(1.0).staged(Layer::Base);
         let own = Tw::over_sheet(sheet).merge(tw().p(3.0));

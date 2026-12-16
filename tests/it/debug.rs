@@ -2,7 +2,7 @@
 //! shapes egui is handed, so no GPU is needed.
 
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, Debug, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::{Builder, DebugOverlay, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::{ClippedShape, Shape};
 use egui::{Color32, FontFamily, Pos2, Rect, Vec2};
 
@@ -28,8 +28,8 @@ fn rig(view: support::View<()>) -> Driver<()> {
     d
 }
 
-fn run(d: &mut Driver<()>, mode: Debug) {
-    Debug::set(d.ctx(), mode);
+fn run(d: &mut Driver<()>, mode: DebugOverlay) {
+    DebugOverlay::set(d.ctx(), mode);
     d.frames(2);
 }
 
@@ -42,7 +42,8 @@ fn outlines(d: &Driver<()>) -> Vec<(Rect, Color32)> {
         .filter_map(|clipped| match &clipped.shape {
             Shape::Rect(rect)
                 if rect.fill == Color32::TRANSPARENT
-                    && [Debug::OUTLINE, Debug::OVERFLOW].contains(&rect.stroke.color) =>
+                    && [DebugOverlay::OUTLINE, DebugOverlay::OVERFLOW]
+                        .contains(&rect.stroke.color) =>
             {
                 Some((rect.rect, rect.stroke.color))
             }
@@ -102,11 +103,11 @@ fn same(a: Rect, b: Rect) -> bool {
 #[test]
 fn off_emits_no_debug_shapes() {
     let mut d = rig(nested);
-    run(&mut d, Debug::Off);
+    run(&mut d, DebugOverlay::Off);
     let off: Vec<ClippedShape> = d.harness().output().shapes.clone();
     assert!(outlines(&d).is_empty());
 
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     assert!(
         !outlines(&d).is_empty(),
         "precondition: the overlay draws when on"
@@ -117,14 +118,14 @@ fn off_emits_no_debug_shapes() {
         "the frame itself is unchanged by the overlay"
     );
 
-    run(&mut d, Debug::Off);
+    run(&mut d, DebugOverlay::Off);
     assert_eq!(d.harness().output().shapes, off);
 }
 
 #[test]
 fn outlines_one_hairline_per_node_at_its_rect() {
     let mut d = rig(nested);
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     let nodes = &support::nodes(&d);
     assert!(nodes.len() >= 8, "precondition: a tree of many kinds");
     let drawn = outlines(&d);
@@ -141,7 +142,9 @@ fn outlines_one_hairline_per_node_at_its_rect() {
         .shapes
         .iter()
         .find_map(|clipped| match &clipped.shape {
-            Shape::Rect(rect) if rect.stroke.color == Debug::OUTLINE => Some(rect.stroke.width),
+            Shape::Rect(rect) if rect.stroke.color == DebugOverlay::OUTLINE => {
+                Some(rect.stroke.width)
+            }
             _ => None,
         });
     assert_eq!(hairline, Some(1.0), "one physical pixel at 1 ppp");
@@ -187,8 +190,8 @@ fn overflowing_needs_no_overlay() {
     let mut headless = eggshell_ui::testing::Headless::new(SIZE).base_text(base());
     let placed = headless.layout(&(), overflowing);
     assert_eq!(
-        Debug::of(headless.ctx()),
-        Debug::Off,
+        DebugOverlay::of(headless.ctx()),
+        DebugOverlay::Off,
         "precondition: the overlay is off"
     );
     let found = placed.overflowing();
@@ -221,7 +224,7 @@ fn overflowing_needs_no_overlay() {
 #[test]
 fn nodes_whose_content_did_not_fit_are_red() {
     let mut d = rig(overflowing);
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     let node_rect = |key: &str| d.rect(Target::suffix(&format!("/\"{key}\""))).size();
     assert!(
         node_rect("narrow").x <= 40.0 && node_rect("roomy").x >= 300.0,
@@ -229,7 +232,7 @@ fn nodes_whose_content_did_not_fit_are_red() {
     );
 
     for red in ["nowrap", "too tall", "spills"] {
-        assert_eq!(colour_of(&d, red), Debug::OVERFLOW, "{red}");
+        assert_eq!(colour_of(&d, red), DebugOverlay::OVERFLOW, "{red}");
     }
     for fine in [
         "narrow",
@@ -242,14 +245,14 @@ fn nodes_whose_content_did_not_fit_are_red() {
         "wraps",
         "wrapping",
     ] {
-        assert_eq!(colour_of(&d, fine), Debug::OUTLINE, "{fine}");
+        assert_eq!(colour_of(&d, fine), DebugOverlay::OUTLINE, "{fine}");
     }
 }
 
 #[test]
 fn hovering_labels_the_innermost_node() {
     let mut d = rig(nested);
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     let (inner, label) = ("/\"outer\"/\"inner\"", "/\"outer\"/\"inner\"/\"label\"");
     assert!(
         !labels(&d).iter().any(|text| text.contains(inner)),
@@ -284,18 +287,18 @@ fn hovering_labels_the_innermost_node() {
         "{shown:?}"
     );
 
-    run(&mut d, Debug::Off);
+    run(&mut d, DebugOverlay::Off);
     assert!(!labels(&d).iter().any(|text| text.contains(inner)));
 }
 
 #[test]
 fn toggling_flips_the_mode_in_the_context() {
     let ctx = egui::Context::default();
-    assert_eq!(Debug::of(&ctx), Debug::Off);
-    Debug::toggle(&ctx);
-    assert_eq!(Debug::of(&ctx), Debug::Outlines);
-    Debug::toggle(&ctx);
-    assert_eq!(Debug::of(&ctx), Debug::Off);
+    assert_eq!(DebugOverlay::of(&ctx), DebugOverlay::Off);
+    DebugOverlay::toggle(&ctx);
+    assert_eq!(DebugOverlay::of(&ctx), DebugOverlay::Outlines);
+    DebugOverlay::toggle(&ctx);
+    assert_eq!(DebugOverlay::of(&ctx), DebugOverlay::Off);
 }
 
 fn press(key: egui::Key) -> egui::RawInput {
@@ -315,14 +318,16 @@ fn press(key: egui::Key) -> egui::RawInput {
 fn the_toggle_key_flips_the_mode_and_other_keys_do_not() {
     let ctx = egui::Context::default();
     let pass = |input| {
-        ctx.run_ui(input, |ui| Debug::toggle_on(ui.ctx(), egui::Key::F12))
-            .drop_without_applying_deltas();
-        Debug::of(&ctx)
+        ctx.run_ui(input, |ui| {
+            DebugOverlay::toggle_on(ui.ctx(), egui::Key::F12)
+        })
+        .drop_without_applying_deltas();
+        DebugOverlay::of(&ctx)
     };
-    assert_eq!(pass(press(egui::Key::F11)), Debug::Off);
-    assert_eq!(pass(press(egui::Key::F12)), Debug::Outlines);
-    assert_eq!(pass(egui::RawInput::default()), Debug::Outlines);
-    assert_eq!(pass(press(egui::Key::F12)), Debug::Off);
+    assert_eq!(pass(press(egui::Key::F11)), DebugOverlay::Off);
+    assert_eq!(pass(press(egui::Key::F12)), DebugOverlay::Outlines);
+    assert_eq!(pass(egui::RawInput::default()), DebugOverlay::Outlines);
+    assert_eq!(pass(press(egui::Key::F12)), DebugOverlay::Off);
 }
 
 fn readouts(d: &Driver<()>) -> Vec<String> {
@@ -335,15 +340,15 @@ fn readouts(d: &Driver<()>) -> Vec<String> {
 #[test]
 fn the_readout_is_drawn_only_while_the_overlay_is_on() {
     let mut d = rig(nested);
-    run(&mut d, Debug::Off);
+    run(&mut d, DebugOverlay::Off);
     assert!(readouts(&d).is_empty());
 
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     let shown = readouts(&d);
     assert_eq!(shown.len(), 1, "one readout per frame: {shown:?}");
     assert!(shown[0].contains("ms"), "{}", shown[0]);
 
-    run(&mut d, Debug::Off);
+    run(&mut d, DebugOverlay::Off);
     assert!(readouts(&d).is_empty());
 }
 
@@ -355,7 +360,7 @@ fn duplicated(b: &mut Builder<'_, '_, ()>, _: &()) {
 #[test]
 fn the_readout_lists_reports_with_their_counts() {
     let mut d = rig(nested);
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     let quiet = readouts(&d);
     assert_eq!(quiet.len(), 1);
     assert!(
@@ -365,7 +370,7 @@ fn the_readout_lists_reports_with_their_counts() {
     );
 
     let mut d = rig(duplicated);
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     let reports = eggshell_ui::testing::reports(d.ctx());
     assert_eq!(reports.len(), 1, "{reports:?}");
     d.expect_reported(eggshell_ui::Problem::DuplicateKey);
@@ -387,7 +392,7 @@ fn the_readout_lists_reports_with_their_counts() {
 fn the_smoothed_fps_follows_the_frame_time() {
     let dt = 0.05;
     let mut d = rig(nested);
-    Debug::set(d.ctx(), Debug::Outlines);
+    DebugOverlay::set(d.ctx(), DebugOverlay::Outlines);
     d.frames(40);
     let text = readouts(&d).remove(0);
     let fps: f32 = text
@@ -407,9 +412,9 @@ fn the_smoothed_fps_follows_the_frame_time() {
 #[test]
 fn the_readout_does_not_take_part_in_layout_or_hit_testing() {
     let mut d = rig(nested);
-    run(&mut d, Debug::Off);
+    run(&mut d, DebugOverlay::Off);
     let off = paths(&d);
-    run(&mut d, Debug::Outlines);
+    run(&mut d, DebugOverlay::Outlines);
     assert_eq!(paths(&d), off);
 }
 
@@ -435,7 +440,7 @@ mod scrolling {
         support::shapes(d)
             .into_iter()
             .filter_map(|shape| match shape {
-                Shape::Rect(r) if r.stroke.color == Debug::VIEWPORT => Some(r.rect),
+                Shape::Rect(r) if r.stroke.color == DebugOverlay::VIEWPORT => Some(r.rect),
                 _ => None,
             })
             .collect()
@@ -445,7 +450,7 @@ mod scrolling {
     fn the_overlay_outlines_the_viewport_of_scroll_containers_inside_the_border() {
         for axis in [Axis::Y, Axis::X, Axis::Both] {
             let mut d = rig(scroller(axis));
-            run(&mut d, Debug::Outlines);
+            run(&mut d, DebugOverlay::Outlines);
             let pane = d.rect(Target::suffix("/\"pane\""));
             assert!(
                 viewport_outlines(&d)
@@ -459,7 +464,7 @@ mod scrolling {
     #[test]
     fn without_the_overlay_nothing_of_it_is_drawn() {
         let mut d = rig(scroller(Axis::Both));
-        run(&mut d, Debug::Off);
+        run(&mut d, DebugOverlay::Off);
         assert!(viewport_outlines(&d).is_empty());
     }
 }
@@ -477,7 +482,7 @@ mod placement {
         }
         let mut d = support::driver(size, base(), (), view).build();
         support::set_companion(&d, support::Companion::Alone);
-        run(&mut d, Debug::Outlines);
+        run(&mut d, DebugOverlay::Outlines);
         d
     }
 

@@ -38,7 +38,7 @@ static ROOT_1: Table = rule_table! {
     from(VEGA, 46, "has-data-[slot=alert-action]:pr-18")
         .has(Match::any().with_slot("alert-action"), |b| b.pr(18.0))
     from(VEGA, 46, "has-[>svg]:gap-x-2.5")
-        .has_child(Match::glyph(), |b| b.gap_x(2.5))
+        .has_child(Match::icon(), |b| b.gap_x(2.5))
     from(ALERT, 5, "relative")
         .relative()
     from(ALERT, 5, "w-full")

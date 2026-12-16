@@ -48,7 +48,7 @@ static TRIGGER_1: Table = rule_table! {
     from(SERA, 995, "*:data-[slot=select-value]:gap-1.5")
         .children(Match::any().with_slot("select-value"), |t| t.gap(1.5))
     from(SERA, 995, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
     from(SELECT, 47, "flex")
         .flex()
     from(SELECT, 47, "w-fit")
@@ -67,9 +67,9 @@ static TRIGGER_1: Table = rule_table! {
     from(SELECT, 47, "*:data-[slot=select-value]:items-center")
         .children(Match::any().with_slot("select-value"), |t| t.items_center())
     from(SELECT, 47, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(SELECT, 47, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static TRIGGER_2: Table = rule_table! {
@@ -152,7 +152,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 1023, "text-sm")
         .text_step(k.text.sm)
     from(SERA, 1023, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
     from(SELECT, 127, "relative")
         .relative()
     from(SELECT, 127, "flex")
@@ -165,9 +165,9 @@ static ITEM_1: Table = rule_table! {
     from(SELECT, 127, "select-none")
         .select_none()
     from(SELECT, 127, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(SELECT, 127, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ITEM_2: Table = rule_table! {
@@ -213,7 +213,7 @@ static SCROLL_UP_BUTTON_1: Table = rule_table! {
     from(SERA, 1047, "py-1")
         .py(1.0)
     from(SERA, 1047, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
 };
 
 static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
@@ -230,7 +230,7 @@ static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
     from(SERA, 1051, "py-1")
         .py(1.0)
     from(SERA, 1051, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
 };
 
 /// TODO(prose): shadcn's `select` in `style-sera.css`, light.
