@@ -279,7 +279,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         }
         Control::CommandList => {
             shared(b.command_list("target"), app).items(|items| {
-                items.item("alpha", "Alpha").on_pick(|_| {});
+                items.item("alpha", "Alpha").on_click(|_| {});
             });
         }
         Control::Combobox => {
@@ -799,7 +799,7 @@ mod parts {
             .items(|items| {
                 items
                     .item("alpha", "Alpha")
-                    .on_pick(|app: &mut Picks| app.picks += 1);
+                    .on_click(|app: &mut Picks| app.picks += 1);
             });
     }
 
