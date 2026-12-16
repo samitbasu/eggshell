@@ -3,6 +3,7 @@
 
 use std::fmt::Debug;
 use std::hash::Hash;
+use std::marker::PhantomData;
 use std::rc::Rc;
 
 use egui::{Context, Key, Rect, Ui, WidgetInfo};
@@ -50,7 +51,7 @@ enum Node {
 /// [`prelude`](crate::prelude). Its classes are the whole
 /// slider's, and its response is the thumb's.
 #[must_use = "a slider is not added until you call `.on_change(..)`"]
-pub struct Chain<'a, 'f, A> {
+pub struct Chain<'a, 'f, A, E = Uneditable> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     value: f64,
@@ -62,7 +63,48 @@ pub struct Chain<'a, 'f, A> {
     header: Header,
     on_response: OnResponse<A>,
     edits: Edits<A>,
+    readout: PhantomData<fn() -> E>,
 }
+
+/// The state of a slider [`Chain`] whose readout is not
+/// [`editable`](Chain::editable).
+#[derive(Debug)]
+pub enum Uneditable {}
+
+/// The state of a slider [`Chain`] given [`editable`](Chain::editable), which
+/// alone takes [`typed_range`](Chain::typed_range).
+///
+/// ```
+/// use eggshell_ui::Builder;
+///
+/// struct App { gain: f64 }
+///
+/// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+///     b.slider("gain", app.gain, 0.0..=10.0)
+///         .label("Gain")
+///         .readout(|v| format!("{v:.0}"))
+///         .editable(|text| text.parse().ok())
+///         .typed_range(-20.0..=20.0)
+///         .on_change(|app, v| app.gain = v);
+/// }
+/// ```
+///
+/// A typed range on a slider whose readout cannot be typed in does not
+/// compile:
+///
+/// ```compile_fail
+/// use eggshell_ui::Builder;
+///
+/// struct App { gain: f64 }
+///
+/// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+///     b.slider("gain", app.gain, 0.0..=10.0)
+///         .typed_range(-20.0..=20.0)
+///         .on_change(|app, v| app.gain = v);
+/// }
+/// ```
+#[derive(Debug)]
+pub enum Editable {}
 
 /// What a slider says above its track.
 #[derive(Clone, Default)]
@@ -211,9 +253,12 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             header: Header::default(),
             on_response: OnResponse::default(),
             edits: Edits::default(),
+            readout: PhantomData,
         }
     }
+}
 
+impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
     /// The distance between the values the slider takes.
     pub fn step(mut self, step: Step) -> Self {
         self.step = step;
@@ -246,23 +291,6 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         self
     }
 
-    /// TODO(prose): a click on the readout edits the value as text that `parse` reads.
-    pub fn editable(mut self, parse: impl Fn(&str) -> Option<f64> + 'static) -> Self {
-        self.header.parse = Some(Rc::new(parse));
-        self
-    }
-
-    /// TODO(prose): the range a value typed in the [`editable`](Self::editable)
-    /// readout reaches, wider than the track's: a typed value is clamped to
-    /// it, and stays on the track's step lattice. Outside the track the thumb
-    /// pins at its end and the arrow keys step from where the value is. A
-    /// range that does not hold the track's is widened to it and reported as
-    /// [`BadRange`](crate::Problem::BadRange).
-    pub fn typed_range(mut self, typed: impl Into<ValueRange>) -> Self {
-        self.typed = Some(typed.into());
-        self
-    }
-
     /// Adds the slider, as wide as the space it is given. `set` runs with the
     /// new value when the pointer or the keyboard changes it.
     #[track_caller]
@@ -287,6 +315,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             header,
             on_response,
             edits,
+            readout: _,
         } = self;
         let value = range.checked(b.ctx(), slot.id, value);
         let typed = typed_within(b.ctx(), slot.id, range, typed);
@@ -472,6 +501,59 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
+impl<'a, 'f, A: 'static> Chain<'a, 'f, A, Uneditable> {
+    /// TODO(prose): a click on the readout edits the value as text that `parse` reads.
+    /// It returns the chain as [`Editable`], which alone takes
+    /// [`typed_range`](Chain::typed_range).
+    pub fn editable(
+        self,
+        parse: impl Fn(&str) -> Option<f64> + 'static,
+    ) -> Chain<'a, 'f, A, Editable> {
+        let Self {
+            b,
+            slot,
+            value,
+            range,
+            typed,
+            step,
+            opts,
+            size,
+            mut header,
+            on_response,
+            edits,
+            readout: _,
+        } = self;
+        header.parse = Some(Rc::new(parse));
+        Chain {
+            b,
+            slot,
+            value,
+            range,
+            typed,
+            step,
+            opts,
+            size,
+            header,
+            on_response,
+            edits,
+            readout: PhantomData,
+        }
+    }
+}
+
+impl<A> Chain<'_, '_, A, Editable> {
+    /// TODO(prose): the range a value typed in the [`editable`](Chain::editable)
+    /// readout reaches, wider than the track's: a typed value is clamped to
+    /// it, and stays on the track's step lattice. Outside the track the thumb
+    /// pins at its end and the arrow keys step from where the value is. A
+    /// range that does not hold the track's is widened to it and reported as
+    /// [`BadRange`](crate::Problem::BadRange).
+    pub fn typed_range(mut self, typed: impl Into<ValueRange>) -> Self {
+        self.typed = Some(typed.into());
+        self
+    }
+}
+
 impl Header {
     fn is_shown(&self) -> bool {
         self.label.is_some() || self.readout.is_some() || self.parse.is_some()
@@ -582,15 +664,15 @@ fn typed_within(
     typed.union(range)
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A, E> Configure for Chain<'_, '_, A, E> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
-impl<A> Interactive for Chain<'_, '_, A> {}
+impl<A, E> Interactive for Chain<'_, '_, A, E> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A, E> Respond for Chain<'_, '_, A, E> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
