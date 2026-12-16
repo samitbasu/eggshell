@@ -140,7 +140,7 @@ static ROOT_8: Table = rule_table! {
 
 static INDICATOR_1: Table = rule_table! {
     from(VEGA, 292, "[&>svg]:size-3.5")
-        .children(Match::glyph(), |t| t.size(3.5))
+        .children(Match::icon(), |t| t.size(3.5))
     from(CHECKBOX, 24, "grid")
         .grid()
 };

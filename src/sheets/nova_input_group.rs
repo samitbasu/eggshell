@@ -322,7 +322,7 @@ static ADDON_1: Table = rule_table! {
     from(NOVA, 1402, "font-medium")
         .font_medium()
     from(NOVA, 1402, "[&>svg:not([class*='size-'])]:size-4")
-        .children(Match::glyph(), |t| t.size(4.0))
+        .children(Match::icon(), |t| t.size(4.0))
     from(INPUT_GROUP, 26, "flex")
         .flex()
     from(INPUT_GROUP, 26, "items-center")
@@ -391,7 +391,7 @@ static BUTTON_2: Table = rule_table! {
     from(NOVA, 1426, "px-1.5")
         .px(1.5)
     from(NOVA, 1426, "[&>svg:not([class*='size-'])]:size-3.5")
-        .children(Match::glyph(), |t| t.size(3.5))
+        .children(Match::icon(), |t| t.size(3.5))
 };
 
 static BUTTON_3: Table = rule_table! {
@@ -400,7 +400,7 @@ static BUTTON_3: Table = rule_table! {
     from(NOVA, 1430, "p-0")
         .p(0.0)
     from(NOVA, 1430, "has-[>svg]:p-0")
-        .has_child(Match::glyph(), |b| b.p(0.0))
+        .has_child(Match::icon(), |b| b.p(0.0))
 };
 
 static BUTTON_4: Table = rule_table! {
@@ -409,7 +409,7 @@ static BUTTON_4: Table = rule_table! {
     from(NOVA, 1434, "p-0")
         .p(0.0)
     from(NOVA, 1434, "has-[>svg]:p-0")
-        .has_child(Match::glyph(), |b| b.p(0.0))
+        .has_child(Match::icon(), |b| b.p(0.0))
 };
 
 static ROOT_1_LIGHT: Table = rule_table! {
@@ -524,13 +524,13 @@ static TEXT_1: Table = rule_table! {
     from(NOVA, 1438, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 1438, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(INPUT_GROUP, 106, "flex")
         .flex()
     from(INPUT_GROUP, 106, "items-center")
         .items_center()
     from(INPUT_GROUP, 106, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
 };
 
 /// TODO(prose): shadcn's `input-group` in `style-nova.css`, light.

@@ -3,7 +3,7 @@
 //! widgets inside the same tree.
 //!
 //! F12 toggles the layout debug overlay and its frame-timing readout
-//! ([`eggshell_ui::Debug`]) in every example
+//! ([`eggshell_ui::DebugOverlay`]) in every example
 //! that shows a [`ThemeBar`] or calls [`toggle_debug`].
 
 use eggshell_ui::prelude::*;
@@ -47,7 +47,7 @@ pub const APPEARANCES: [(ThemePreference, &str); 3] = [
 
 /// F12 flips the layout debug overlay and its frame-timing readout.
 pub fn toggle_debug(ctx: &Context) {
-    eggshell_ui::Debug::toggle_on(ctx, Key::F12);
+    eggshell_ui::DebugOverlay::toggle_on(ctx, Key::F12);
 }
 
 /// The tokens the examples are drawn with: those of [`look`] for the

@@ -120,7 +120,7 @@ static INPUT_1_DARK: Table = rule_table! {
 
 static TRIGGER_1: Table = rule_table! {
     from(NOVA, 337, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
 };
 
 static TRIGGER_ICON_1: Table = rule_table! {
@@ -200,7 +200,7 @@ static ITEM_1: Table = rule_table! {
     from(NOVA, 309, "text-sm")
         .text_step(k.text.sm)
     from(NOVA, 309, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(COMBOBOX, 162, "relative")
         .relative()
     from(COMBOBOX, 162, "flex")
@@ -213,9 +213,9 @@ static ITEM_1: Table = rule_table! {
     from(COMBOBOX, 162, "select-none")
         .select_none()
     from(COMBOBOX, 162, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(COMBOBOX, 162, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ITEM_2: Table = rule_table! {

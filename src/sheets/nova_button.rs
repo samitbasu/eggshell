@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
     from(NOVA, 150, "font-medium")
         .font_medium()
     from(NOVA, 150, "[&_svg:not([class*='size-'])]:size-4")
-        .descendants(Match::glyph(), |t| t.size(4.0))
+        .descendants(Match::icon(), |t| t.size(4.0))
     from(BUTTON, 7, "inline-flex")
         .flex()
     from(BUTTON, 7, "shrink-0")
@@ -52,9 +52,9 @@ static ROOT_1: Table = rule_table! {
     from(BUTTON, 7, "select-none")
         .select_none()
     from(BUTTON, 7, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(BUTTON, 7, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
@@ -250,7 +250,7 @@ static ROOT_17: Table = rule_table! {
     from(NOVA, 178, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(NOVA, 178, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_18: Table = rule_table! {
@@ -269,7 +269,7 @@ static ROOT_18: Table = rule_table! {
     from(NOVA, 182, "has-data-[icon=inline-start]:pl-1.5")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
     from(NOVA, 182, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
 };
 
 static ROOT_19: Table = rule_table! {
@@ -296,7 +296,7 @@ static ROOT_21: Table = rule_table! {
     from(NOVA, 194, "rounded-[min(var(--radius-md),10px)]")
         .rounded_px(k.radius.md().min(10.0))
     from(NOVA, 194, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_22: Table = rule_table! {

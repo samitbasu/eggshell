@@ -220,7 +220,7 @@ impl Styling {
         let icon = || Icon::new(icons::CHEVRON_DOWN);
         let page = match self {
             Self::Own => tw(),
-            Self::Rule => tw().descendants(Match::glyph(), |t| t.size_px(16.0).shrink_0()),
+            Self::Rule => tw().descendants(Match::icon(), |t| t.size_px(16.0).shrink_0()),
         }
         .flex()
         .flex_wrap()

@@ -61,7 +61,7 @@ impl Kind {
 enum Wrap {
     /// `.hover(|p| p…)`.
     Paint(String),
-    /// `.descendants(Match::glyph(), |t| t…)`, `.has(…, |b| b…)`.
+    /// `.descendants(Match::icon(), |t| t…)`, `.has(…, |b| b…)`.
     Rule { method: &'static str, when: String },
 }
 
@@ -172,8 +172,8 @@ fn floats(call: &str) -> String {
 /// classes win over a rule anyway.
 fn selector(variant: &str) -> Option<(&'static str, &'static str)> {
     Some(match variant {
-        v if v.starts_with("[&_svg") => ("descendants", "Match::glyph()"),
-        v if v.starts_with("[&>svg") => ("children", "Match::glyph()"),
+        v if v.starts_with("[&_svg") => ("descendants", "Match::icon()"),
+        v if v.starts_with("[&>svg") => ("children", "Match::icon()"),
         "*" => ("children", "Match::any()"),
         "**" => ("descendants", "Match::any()"),
         _ => return None,
@@ -225,8 +225,8 @@ fn has(variant: &str) -> Option<(&'static str, String)> {
     let rest = variant.strip_prefix("has-")?;
     let any = |m: String| Some(("has", m));
     match rest {
-        "[>svg]" => return Some(("has_child", "Match::glyph()".to_owned())),
-        "[svg]" => return any("Match::glyph()".to_owned()),
+        "[>svg]" => return Some(("has_child", "Match::icon()".to_owned())),
+        "[svg]" => return any("Match::icon()".to_owned()),
         "disabled" => return any("Match::aria(Aria::Disabled)".to_owned()),
         _ => {}
     }
@@ -441,7 +441,7 @@ impl Classifier<'_> {
                 }
                 let mut when = base.to_owned();
                 if variant == "*" && variants.peek() == Some(&"[svg]") {
-                    when = "Match::glyph()".to_owned();
+                    when = "Match::icon()".to_owned();
                     variants.next();
                 } else if let Some(attr) = variants
                     .peek()
@@ -1736,11 +1736,11 @@ mod tests {
         with(|c| {
             assert_eq!(
                 one(c, "[&_svg:not([class*='size-'])]:size-4"),
-                ".descendants(Match::glyph(), |t| t.size(4.0))"
+                ".descendants(Match::icon(), |t| t.size(4.0))"
             );
             assert_eq!(
                 one(c, "[&>svg]:size-3!"),
-                ".children(Match::glyph(), |t| t.size(3.0).important())"
+                ".children(Match::icon(), |t| t.size(3.0).important())"
             );
             assert_eq!(
                 one(c, "*:data-[slot=input-group]:h-8"),
@@ -1910,12 +1910,9 @@ mod tests {
             );
             assert_eq!(
                 one(c, "has-[>svg]:h-9"),
-                ".has_child(Match::glyph(), |b| b.h(9.0))"
+                ".has_child(Match::icon(), |b| b.h(9.0))"
             );
-            assert_eq!(
-                one(c, "has-[svg]:h-9"),
-                ".has(Match::glyph(), |b| b.h(9.0))"
-            );
+            assert_eq!(one(c, "has-[svg]:h-9"), ".has(Match::icon(), |b| b.h(9.0))");
             assert_eq!(
                 one(c, "has-[[data-slot][aria-invalid=true]]:border-destructive"),
                 ".has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))",
@@ -1932,7 +1929,7 @@ mod tests {
             );
             assert_eq!(
                 one(c, "[&_svg:not([class*='text-'])]:text-muted"),
-                ".descendants(Match::glyph(), |t| t.text(k.muted))"
+                ".descendants(Match::icon(), |t| t.text(k.muted))"
             );
             assert_eq!(
                 one(c, "**:data-[variant=destructive]:text-muted"),
@@ -1940,7 +1937,7 @@ mod tests {
             );
             assert_eq!(
                 one(c, "has-[>svg]:pl-2"),
-                ".has_child(Match::glyph(), |b| b.pl(2.0))"
+                ".has_child(Match::icon(), |b| b.pl(2.0))"
             );
             assert_eq!(
                 one(c, "has-disabled:opacity-50"),
@@ -1958,7 +1955,7 @@ mod tests {
             assert_eq!(one(c, "line-clamp-1"), ".line_clamp(1)");
             assert_eq!(
                 one(c, "*:[svg]:size-4"),
-                ".children(Match::glyph(), |t| t.size(4.0))"
+                ".children(Match::icon(), |t| t.size(4.0))"
             );
         });
     }

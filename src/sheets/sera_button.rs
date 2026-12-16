@@ -39,7 +39,7 @@ static ROOT_1: Table = rule_table! {
     from(SERA, 146, "tracking-widest")
         .tracking(Tracking::em(0.1))
     from(SERA, 146, "[&_svg:not([class*='size-'])]:size-3.5")
-        .descendants(Match::glyph(), |t| t.size(3.5))
+        .descendants(Match::icon(), |t| t.size(3.5))
     from(BUTTON, 7, "inline-flex")
         .flex()
     from(BUTTON, 7, "shrink-0")
@@ -56,9 +56,9 @@ static ROOT_1: Table = rule_table! {
     from(BUTTON, 7, "select-none")
         .select_none()
     from(BUTTON, 7, "[&_svg]:pointer-events-none")
-        .descendants(Match::glyph(), |t| t.pointer_events_none())
+        .descendants(Match::icon(), |t| t.pointer_events_none())
     from(BUTTON, 7, "[&_svg]:shrink-0")
-        .descendants(Match::glyph(), |t| t.shrink_0())
+        .descendants(Match::icon(), |t| t.shrink_0())
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
@@ -248,7 +248,7 @@ static ROOT_17: Table = rule_table! {
     from(SERA, 174, "has-data-[icon=inline-start]:pl-2")
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
     from(SERA, 174, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_18: Table = rule_table! {
@@ -286,7 +286,7 @@ static ROOT_21: Table = rule_table! {
     from(SERA, 190, "size-7")
         .size(7.0)
     from(SERA, 190, "[&_svg:not([class*='size-'])]:size-3")
-        .descendants(Match::glyph(), |t| t.size(3.0))
+        .descendants(Match::icon(), |t| t.size(3.0))
 };
 
 static ROOT_22: Table = rule_table! {

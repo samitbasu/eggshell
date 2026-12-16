@@ -101,12 +101,12 @@ pub(crate) fn write_collapsible_exceptions(sheet: &mut crate::sheet::Sheet) {
     });
     sheet.rule(CollapsiblePart::Trigger, |t| {
         t.hover(|paint| paint.bg(k::accent))
-            .descendants(crate::Match::glyph(), |glyph| {
+            .descendants(crate::Match::icon(), |glyph| {
                 glyph.size_px(16.0).text(k::muted_foreground)
             })
     });
     sheet.rule(accordion::Part::Trigger, |t| {
-        t.descendants(crate::Match::glyph(), |glyph| glyph.size(4.0))
+        t.descendants(crate::Match::icon(), |glyph| glyph.size(4.0))
     });
 }
 
