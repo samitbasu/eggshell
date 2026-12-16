@@ -1,6 +1,5 @@
 //! Constrained values used by classes and display primitives.
 
-use crate::finite::clamp;
 use core::cmp::Ordering;
 use core::ops::Mul;
 
@@ -24,6 +23,10 @@ impl Opacity {
         } else {
             Self(value.max(0.0).min(1.0))
         }
+    }
+
+    pub(crate) const fn get(self) -> f32 {
+        self.0
     }
 }
 
@@ -75,12 +78,16 @@ impl Progress {
     pub const END: Self = Self(1.0);
 
     /// Clamps `value` to `0.0..=1.0`; NaN becomes [`Progress::START`].
-    pub fn new(value: f32) -> Self {
+    pub const fn new(value: f32) -> Self {
         if value.is_nan() {
             Self::START
         } else {
-            Self(clamp(value, 0.0, 1.0))
+            Self(value.max(0.0).min(1.0))
         }
+    }
+
+    pub(crate) const fn get(self) -> f32 {
+        self.0
     }
 
     /// `from` moved this far towards `to`.

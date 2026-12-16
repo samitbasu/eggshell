@@ -1,4 +1,4 @@
-//! Why a node has the values it has (debug builds): the node pinned with the
+//! Why a node has the values it has (the `inspect` feature): the node pinned with the
 //! debug overlay, its Computed-style table, and the console dump of it.
 
 use std::collections::HashMap;

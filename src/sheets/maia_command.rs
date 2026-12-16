@@ -8,13 +8,13 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const COMMAND: &str = "registry/bases/radix/ui/command.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static INPUT_GROUP_1_LIGHT: Table = rule_table! {
@@ -23,13 +23,13 @@ static INPUT_GROUP_1_LIGHT: Table = rule_table! {
     from(MAIA, 1395, "border-input")
         .border_color(k.input)
     from(MAIA, 1395, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(MAIA, 1395, "h-9")
@@ -68,7 +68,7 @@ static INPUT_GROUP_1_LIGHT: Table = rule_table! {
         .items_center()
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(MAIA, 370, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 370, "h-9")
         .h(9.0)
 };
@@ -79,13 +79,13 @@ static INPUT_GROUP_1_DARK: Table = rule_table! {
     from(MAIA, 1395, "border-input")
         .border_color(k.input)
     from(MAIA, 1395, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(MAIA, 1395, "h-9")
@@ -124,11 +124,11 @@ static INPUT_GROUP_1_DARK: Table = rule_table! {
         .items_center()
     // registry/bases/radix/ui/input-group.tsx:17  outline-none: nothing to do
     from(MAIA, 370, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 370, "h-9")
         .h(9.0)
     from(MAIA, 1395, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
 };
 
 static ROOT_1: Table = rule_table! {
@@ -249,7 +249,7 @@ static GROUP_1: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(MAIA, 394, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(MAIA, 394, "my-1")
         .my(1.0)
     from(MAIA, 394, "h-px")

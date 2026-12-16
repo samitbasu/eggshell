@@ -10,11 +10,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SWITCH: &str = "registry/bases/radix/ui/switch.tsx";
 
 static ROOT_1: Table = rule_table! {
@@ -23,7 +23,7 @@ static ROOT_1: Table = rule_table! {
     from(MIRA, 1253, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MIRA, 1253, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(MIRA, 1253, "shrink-0")
         .shrink_0()
     from(MIRA, 1253, "rounded-full")
@@ -59,12 +59,12 @@ static ROOT_3_DARK: Table = rule_table! {
     from(MIRA, 1253, "data-unchecked:bg-input")
         .bg(k.input)
     from(MIRA, 1253, "dark:data-unchecked:bg-input/80")
-        .bg(k.input.gamma_multiply(0.8))
+        .bg(k.input.gamma_multiply(Opacity::new(0.8)))
 };
 
 static ROOT_4_LIGHT: Table = rule_table! {
     from(MIRA, 1253, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MIRA, 1253, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MIRA, 1253, "aria-invalid:ring-2")
@@ -73,15 +73,15 @@ static ROOT_4_LIGHT: Table = rule_table! {
 
 static ROOT_4_DARK: Table = rule_table! {
     from(MIRA, 1253, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MIRA, 1253, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MIRA, 1253, "aria-invalid:ring-2")
         .ring(2.0)
     from(MIRA, 1253, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(MIRA, 1253, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_5: Table = rule_table! {

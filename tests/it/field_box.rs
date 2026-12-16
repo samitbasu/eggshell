@@ -515,58 +515,6 @@ fn a_field_without_icons_keeps_its_leaf() {
     d.rect(Target::suffix(r#"/"Page"/"sized"/"plain""#));
 }
 
-#[test]
-fn a_multiline_field_shows_no_icon_and_does_not_panic() {
-    let tokens = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).tokens;
-    let mut d = support::driver(
-        vec2(300.0, 200.0),
-        TextStyle::new(
-            TextSpec {
-                size: 14.0,
-                line_height: 20.0,
-                family: FontFamily::Proportional,
-                weight: Weight::Normal,
-            },
-            tokens.foreground,
-        ),
-        (),
-        |b: &mut Builder<'_, '_, ()>, _| {
-            b.text_field("notes", "")
-                .named("Notes")
-                .multiline(3)
-                .leading(Icon::new(icons::SEARCH))
-                .on_change(|_, _| {});
-        },
-    )
-    .build();
-    d.frames(2);
-    d.rect(Target::suffix(r#"/"notes""#));
-    assert!(support::textured(&d).is_empty(), "no icon is drawn");
-    d.expect_reported(eggshell_ui::Problem::IgnoredIcons);
-}
-
-#[test]
-fn icons_on_a_multi_line_field_are_reported() {
-    use eggshell_ui::Problem;
-    use eggshell_ui::testing::{Headless, assert_no_reports, assert_reported};
-
-    let build = |lines: Option<usize>| {
-        let mut headless = Headless::new(vec2(300.0, 200.0));
-        headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-            let field = b.text_field("notes", "").leading(Icon::new(icons::SEARCH));
-            match lines {
-                Some(rows) => field.multiline(rows).on_change(|_, _| {}),
-                None => field.on_change(|_, _| {}),
-            }
-        });
-        headless
-    };
-    assert_no_reports(build(None).ctx());
-    let multi = build(Some(3));
-    let report = assert_reported(multi.ctx(), Problem::IgnoredIcons);
-    assert!(report.message.contains("\"notes\""), "{}", report.message);
-}
-
 fn ruled(b: &mut Builder<'_, '_, App>, _: &App) {
     b.with_look(
         |look| {

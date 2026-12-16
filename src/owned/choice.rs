@@ -1,5 +1,7 @@
-//! The options of the choice widgets: [`Choice`] and the [`IntoChoice`]
-//! conversions that let a call site pass whatever it already has.
+//! The options of the choice widgets: [`Choice`], the [`IntoChoice`]
+//! conversions that let a call site pass whatever it already has, and the
+//! decorated options only some controls draw: [`WithIcon`] and
+//! [`WithDescription`].
 
 use std::fmt::Display;
 
@@ -20,22 +22,16 @@ use crate::owned::tooltip::Tooltip;
 #[derive(Clone, Debug)]
 pub struct Choice<T> {
     /// What choosing the option gives to the handler.
-    pub value: T,
+    pub(crate) value: T,
     /// The visible text, and the option's accessible name.
-    pub label: String,
-    /// Drawn before the label by a segmented control; the other widgets show no icon.
-    pub icon: Option<Icon>,
+    pub(crate) label: String,
     /// Shown while the pointer hovers the option, also when it is disabled.
     /// It adds to the option's accessible name and does not replace it.
-    pub tooltip: Option<String>,
+    tooltip: Option<String>,
     /// Whether this option takes input, on top of its widget's own.
-    pub enablement: Enablement,
-    /// TODO(prose): why the option is disabled, shown in place of its
-    /// tooltip and read as its accessible description; `None` while it is not
-    /// refused.
-    pub refusal: Option<String>,
-    /// TODO(prose): shown under the label when the option is drawn as a card; the other widgets show none.
-    pub description: Option<String>,
+    enablement: Enablement,
+    /// Why the option is disabled; `None` while it is not refused.
+    refusal: Option<String>,
 }
 
 impl<T> Choice<T> {
@@ -44,31 +40,30 @@ impl<T> Choice<T> {
         Self {
             value,
             label: label.into(),
-            icon: None,
             tooltip: None,
             enablement: Enablement::Enabled,
             refusal: None,
-            description: None,
         }
     }
 
     /// Puts `icon` before the label, tinted by the text colour of the option
-    /// in each state and sized by the look.
-    pub fn icon(mut self, icon: Icon) -> Self {
-        self.icon = Some(icon);
-        self
+    /// in each state and sized by the look. Only a segmented control and
+    /// tabs draw an icon, so only they take the option this returns.
+    pub fn icon(self, icon: Icon) -> WithIcon<Self> {
+        WithIcon {
+            choice: self,
+            icon: Some(icon),
+        }
     }
 
-    /// TODO(prose): shows `text` under the label of a card.
-    ///
-    /// ```
-    /// # use eggshell_ui::owned::choice::Choice;
-    /// let pro = Choice::new(2, "Pro").description("For teams");
-    /// assert_eq!(pro.description.as_deref(), Some("For teams"));
-    /// ```
-    pub fn description(mut self, text: impl Into<String>) -> Self {
-        self.description = Some(text.into());
-        self
+    /// TODO(prose): shows `text` under the label of a card. Only
+    /// [`radio_cards`](crate::Builder::radio_cards) draws one, so only it
+    /// takes the option this returns.
+    pub fn description(self, text: impl Into<String>) -> WithDescription<Self> {
+        WithDescription {
+            choice: self,
+            description: Some(text.into()),
+        }
     }
 
     /// Shows `text` while the pointer hovers the option.
@@ -125,10 +120,13 @@ impl<T> Choice<T> {
 /// - `&T` with `T: Copy + Display`, so a slice of values (`ALL.iter()`) can be
 ///   passed as it is;
 /// - `(T, impl Into<String>)`: the value and its label;
-/// - `(T, Icon, impl Into<String>)`: the value, an icon and its label;
 /// - [`Choice<T>`], for a tooltip or a disabled option;
-/// - each of the first four as an option of `Option<T>`, its value wrapped in
-///   `Some`, for a select that starts with nothing chosen.
+/// - each of the first three as an option of `Option<T>`, its value wrapped
+///   in `Some`, for a select that starts with nothing chosen.
+///
+/// An option with an icon ([`WithIcon`]) or a description
+/// ([`WithDescription`]) is not one: only the controls that draw them take
+/// those.
 pub trait IntoChoice<T> {
     /// The option.
     fn into_choice(self) -> Choice<T>;
@@ -152,12 +150,6 @@ impl<T, S: Into<String>> IntoChoice<T> for (T, S) {
     }
 }
 
-impl<T, S: Into<String>> IntoChoice<T> for (T, Icon, S) {
-    fn into_choice(self) -> Choice<T> {
-        Choice::new(self.0, self.2).icon(self.1)
-    }
-}
-
 impl<T: Copy + Display> IntoChoice<Option<T>> for T {
     fn into_choice(self) -> Choice<Option<T>> {
         Choice::new(Some(self), self.to_string())
@@ -176,32 +168,211 @@ impl<T, S: Into<String>> IntoChoice<Option<T>> for (T, S) {
     }
 }
 
-impl<T, S: Into<String>> IntoChoice<Option<T>> for (T, Icon, S) {
-    fn into_choice(self) -> Choice<Option<T>> {
-        Choice::new(Some(self.0), self.2).icon(self.1)
-    }
-}
-
 impl<T> IntoChoice<T> for Choice<T> {
     fn into_choice(self) -> Choice<T> {
         self
     }
 }
 
+/// An option with an icon before its label: what [`Choice::icon`] returns,
+/// and what a segmented control and tabs take. Every plain option converts
+/// into one with no icon, and `(value, icon, label)` into one with an icon.
+/// A control that draws no icon does not take it:
+///
+/// ```compile_fail
+/// use eggshell_ui::owned::choice::Choice;
+/// use eggshell_ui::{Builder, Icon, icons};
+///
+/// fn view(b: &mut Builder<'_, '_, u8>, app: &u8) {
+///     b.radio_group("size", *app, [Choice::new(0, "Small").icon(Icon::new(icons::CHECK))])
+///         .on_change(|app, size| *app = size);
+/// }
+/// ```
+///
+/// A list that mixes options with and without icons converts the plain ones
+/// with `.into()`:
+///
+/// ```
+/// use eggshell_ui::owned::choice::Choice;
+/// use eggshell_ui::{Builder, Icon, icons};
+///
+/// fn view(b: &mut Builder<'_, '_, u8>, app: &u8) {
+///     b.segmented(
+///         "size",
+///         *app,
+///         [Choice::new(0, "Small").icon(Icon::new(icons::CHECK)), (1, "Large").into()],
+///     )
+///     .on_change(|app, size| *app = size);
+/// }
+/// ```
+#[derive(Clone, Debug)]
+pub struct WithIcon<C> {
+    choice: C,
+    icon: Option<Icon>,
+}
+
+/// An option with a description under its label: what
+/// [`Choice::description`] returns, and what
+/// [`radio_cards`](crate::Builder::radio_cards) takes. Every plain option
+/// converts into one with no description. A control that draws no
+/// description does not take it:
+///
+/// ```compile_fail
+/// use eggshell_ui::owned::choice::Choice;
+/// use eggshell_ui::Builder;
+///
+/// fn view(b: &mut Builder<'_, '_, u8>, app: &u8) {
+///     b.segmented("plan", *app, [Choice::new(0, "Pro").description("For teams")])
+///         .on_change(|app, plan| *app = plan);
+/// }
+/// ```
+#[derive(Clone, Debug)]
+pub struct WithDescription<C> {
+    choice: C,
+    description: Option<String>,
+}
+
+impl<T> WithIcon<Choice<T>> {
+    /// As [`Choice::tooltip`].
+    pub fn tooltip(mut self, text: impl IntoTip) -> Self {
+        self.choice = self.choice.tooltip(text);
+        self
+    }
+
+    /// As [`Choice::enablement`].
+    pub fn enablement(mut self, enablement: impl Into<Enablement>) -> Self {
+        self.choice = self.choice.enablement(enablement);
+        self
+    }
+
+    /// As [`Choice::refused`].
+    pub fn refused(mut self, reason: impl IntoTip) -> Self {
+        self.choice = self.choice.refused(reason);
+        self
+    }
+
+    pub(super) fn into_parts(self) -> (Choice<T>, Option<Icon>) {
+        (self.choice, self.icon)
+    }
+}
+
+impl<T> WithDescription<Choice<T>> {
+    /// As [`Choice::tooltip`].
+    pub fn tooltip(mut self, text: impl IntoTip) -> Self {
+        self.choice = self.choice.tooltip(text);
+        self
+    }
+
+    /// As [`Choice::enablement`].
+    pub fn enablement(mut self, enablement: impl Into<Enablement>) -> Self {
+        self.choice = self.choice.enablement(enablement);
+        self
+    }
+
+    /// As [`Choice::refused`].
+    pub fn refused(mut self, reason: impl IntoTip) -> Self {
+        self.choice = self.choice.refused(reason);
+        self
+    }
+
+    pub(super) fn into_parts(self) -> (Choice<T>, Option<String>) {
+        (self.choice, self.description)
+    }
+}
+
+impl<T> AsRef<Choice<T>> for Choice<T> {
+    fn as_ref(&self) -> &Choice<T> {
+        self
+    }
+}
+
+impl<T> AsRef<Choice<T>> for WithIcon<Choice<T>> {
+    fn as_ref(&self) -> &Choice<T> {
+        &self.choice
+    }
+}
+
+impl<T> AsRef<Choice<T>> for WithDescription<Choice<T>> {
+    fn as_ref(&self) -> &Choice<T> {
+        &self.choice
+    }
+}
+
+impl<T> From<Choice<T>> for WithIcon<Choice<T>> {
+    fn from(choice: Choice<T>) -> Self {
+        Self { choice, icon: None }
+    }
+}
+
+impl<T: Copy + Display> From<T> for WithIcon<Choice<T>> {
+    fn from(value: T) -> Self {
+        value.into_choice().into()
+    }
+}
+
+impl<T: Copy + Display> From<&T> for WithIcon<Choice<T>> {
+    fn from(value: &T) -> Self {
+        value.into_choice().into()
+    }
+}
+
+impl<T, S: Into<String>> From<(T, S)> for WithIcon<Choice<T>> {
+    fn from(option: (T, S)) -> Self {
+        option.into_choice().into()
+    }
+}
+
+impl<T, S: Into<String>> From<(T, Icon, S)> for WithIcon<Choice<T>> {
+    fn from((value, icon, label): (T, Icon, S)) -> Self {
+        Choice::new(value, label).icon(icon)
+    }
+}
+
+impl<T> From<Choice<T>> for WithDescription<Choice<T>> {
+    fn from(choice: Choice<T>) -> Self {
+        Self {
+            choice,
+            description: None,
+        }
+    }
+}
+
+impl<T: Copy + Display> From<T> for WithDescription<Choice<T>> {
+    fn from(value: T) -> Self {
+        value.into_choice().into()
+    }
+}
+
+impl<T: Copy + Display> From<&T> for WithDescription<Choice<T>> {
+    fn from(value: &T) -> Self {
+        value.into_choice().into()
+    }
+}
+
+impl<T, S: Into<String>> From<(T, S)> for WithDescription<Choice<T>> {
+    fn from(option: (T, S)) -> Self {
+        option.into_choice().into()
+    }
+}
+
 /// The option a group's focus goes to: the chosen one, or the first enabled
 /// one when no enabled option is chosen, as the group's Tab stop.
-pub(super) fn focus_target<T: PartialEq>(
-    options: &[Choice<T>],
+pub(super) fn focus_target<T: PartialEq, O: AsRef<Choice<T>>>(
+    options: &[O],
     current: &T,
     group: Enablement,
 ) -> Option<usize> {
-    let enabled = |option: &Choice<T>| option.gated(group, Refused::No).0 == Enablement::Enabled;
+    let enabled = |option: &O| option.as_ref().gated(group, Refused::No).0 == Enablement::Enabled;
     options
         .iter()
-        .position(|option| option.value == *current && enabled(option))
+        .position(|option| option.as_ref().value == *current && enabled(option))
         .or_else(|| options.iter().position(enabled))
 }
 
 pub(super) fn collect<T, O: IntoChoice<T>>(options: impl IntoIterator<Item = O>) -> Vec<Choice<T>> {
     options.into_iter().map(IntoChoice::into_choice).collect()
+}
+
+pub(super) fn collect_into<C, O: Into<C>>(options: impl IntoIterator<Item = O>) -> Vec<C> {
+    options.into_iter().map(Into::into).collect()
 }

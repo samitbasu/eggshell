@@ -5,9 +5,9 @@ use crate::owned::splitter;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RESIZABLE: &str = "registry/bases/radix/ui/resizable.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static HANDLE_1: Table = rule_table! {

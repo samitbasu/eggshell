@@ -4,15 +4,16 @@
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static CONTENT_1: Table = rule_table! {
     from(MAIA, 670, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 670, "bg-popover")
         .bg(k.popover)
     from(MAIA, 670, "text-popover-foreground")

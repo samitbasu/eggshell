@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MENUBAR: &str = "registry/bases/radix/ui/menubar.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static ROOT_1: Table = rule_table! {
@@ -68,7 +68,7 @@ static CONTENT_1: Table = rule_table! {
     from(VEGA, 807, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(VEGA, 807, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(VEGA, 807, "min-w-36")
         .min_w(36.0)
     from(VEGA, 807, "rounded-md")
@@ -121,7 +121,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(VEGA, 815, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
@@ -132,13 +132,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(VEGA, 815, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(VEGA, 815, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(VEGA, 815, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(VEGA, 815, "data-[variant=destructive]:*:[svg]:text-destructive!")
         .children(Match::icon(), |t| t.text_color(k.destructive).important())
     from(VEGA, 815, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -342,7 +342,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(VEGA, 851, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(VEGA, 851, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(VEGA, 851, "min-w-32")
         .min_w(32.0)
     from(VEGA, 851, "rounded-md")

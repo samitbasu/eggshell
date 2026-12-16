@@ -8,16 +8,16 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static TRIGGER_1: Table = rule_table! {
     from(RHEA, 999, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(RHEA, 999, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(RHEA, 999, "rounded-2xl")
         .rounded_px(k.radius.xl2())
     from(RHEA, 999, "px-2.5")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(RHEA, 999, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(RHEA, 999, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 1011, "p-1.5")
         .p(1.5)
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:rounded-2xl")
@@ -142,7 +142,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 1011, "p-1.5")
         .p(1.5)
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:rounded-2xl")
@@ -168,12 +168,12 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(NAVIGATION_MENU, 98, "md:w-auto")
         .w_auto()
     from(RHEA, 1011, "group-data-[viewport=false]/navigation-menu:dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static LINK_1: Table = rule_table! {
     from(RHEA, 1003, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(RHEA, 1003, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(RHEA, 1003, "flex")
@@ -205,7 +205,7 @@ static LINK_2: Table = rule_table! {
     from(RHEA, 1003, "data-[active=true]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(RHEA, 1003, "data-[active=true]:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {
