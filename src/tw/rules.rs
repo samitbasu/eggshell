@@ -168,8 +168,8 @@ enum Kind {
 impl Kind {
     fn of(kind: NodeKind) -> Option<Self> {
         match kind {
-            NodeKind::Glyph | NodeKind::Icon => Some(Self::Icon),
-            NodeKind::Text | NodeKind::Span => Some(Self::Text),
+            NodeKind::Icon | NodeKind::KeyedIcon => Some(Self::Icon),
+            NodeKind::Text | NodeKind::KeyedText => Some(Self::Text),
             _ => None,
         }
     }
@@ -659,7 +659,7 @@ mod tests {
 
     fn glyph_size(rules: &Rules, links: &[Link], own: Tw) -> taffy::Dimension {
         rules
-            .apply_layered(links, own, NodeKind::Glyph)
+            .apply_layered(links, own, NodeKind::Icon)
             .layout
             .size
             .width
@@ -712,7 +712,7 @@ mod tests {
         let rules = Rules::NONE.within(&above, &mut links);
         let sheet = tw().size_px(16.0).m(1.0).gap(1.0).staged(Layer::Base);
         let own = Tw::over_sheet(sheet).merge(tw().p(3.0));
-        let applied = rules.apply_layered(&links, own, NodeKind::Glyph);
+        let applied = rules.apply_layered(&links, own, NodeKind::Icon);
         let layer = |property| applied.origin_of(property).map(|origin| origin.layer);
         assert_eq!(layer(Property::width), Some(Layer::Ancestor));
         assert_eq!(layer(Property::margin_left), Some(Layer::Base));

@@ -736,7 +736,7 @@ mod trigger {
     }
 
     fn glyph(d: &Driver<App>, parent: &str) -> egui::Rect {
-        under(d, parent, "<glyph>").expect("the trigger draws a chevron")
+        under(d, parent, "<icon>").expect("the trigger draws a chevron")
     }
 
     #[test]
@@ -786,7 +786,7 @@ mod trigger {
             under(&d, r#"/"plain""#, "<text>").is_some(),
             "precondition: the trigger is there"
         );
-        assert!(under(&d, r#"/"plain""#, "<glyph>").is_none());
+        assert!(under(&d, r#"/"plain""#, "<icon>").is_none());
     }
 
     #[test]
@@ -982,7 +982,7 @@ mod look {
     fn glyph_in(d: &Driver<App>, row: &str) -> Option<egui::Rect> {
         support::nodes(d)
             .into_iter()
-            .find(|(path, _)| path.contains(&format!("{row}/")) && path.ends_with("<glyph>"))
+            .find(|(path, _)| path.contains(&format!("{row}/")) && path.ends_with("<icon>"))
             .map(|(_, rect)| rect)
     }
 

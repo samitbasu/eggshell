@@ -396,7 +396,7 @@ fn an_app_rule_changes_a_sections_header() {
 fn title_and_chevron(d: &eggshell_ui::testing::Driver<App>) -> (egui::Rect, egui::Rect) {
     (
         rect_of(d, &format!("{HEADER}/<div>")),
-        rect_of(d, &format!("{HEADER}/<glyph>")),
+        rect_of(d, &format!("{HEADER}/<icon>")),
     )
 }
 
@@ -419,7 +419,7 @@ fn a_sections_chevron_is_where_the_generated_sheet_puts_it() {
 /// The turn of the disclosure button's chevron, in degrees clockwise from
 /// pointing right, read off the icon's quad.
 fn fold_degrees(d: &eggshell_ui::testing::Driver<App>) -> f32 {
-    let at = d.rect(Target::suffix(r#"/"fold"/<glyph>"#));
+    let at = d.rect(Target::suffix(r#"/"fold"/<icon>"#));
     let icons: Vec<_> = support::textured(d)
         .into_iter()
         .filter(|mesh| at.contains(mesh.calc_bounds().center()))

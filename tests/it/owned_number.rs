@@ -447,7 +447,7 @@ fn select_trigger_is_an_input_like_box_with_a_value_and_a_chevron() {
         let text = d.rect(Target::suffix("/\"region\"/select-value"));
         assert_eq!(text.left() - trigger.left(), 1.0 + 10.0, "pl-2.5");
         assert_eq!(text_color(&d, trigger, "Europe"), t.foreground);
-        let glyph = d.rect(Target::suffix("/\"region\"/<glyph>"));
+        let glyph = d.rect(Target::suffix("/\"region\"/<icon>"));
         assert_eq!(glyph.size(), vec2(16.0, 16.0), "size-4");
         assert_eq!(trigger.right() - glyph.right(), 1.0 + 8.0, "pr-2");
         let chevron = chevron_in(&d, glyph).expect("a chevron");

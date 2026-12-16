@@ -47,20 +47,20 @@ use crate::tw::{
 pub enum NodeKind {
     /// The root, as large as the area.
     Root,
-    /// An anonymous container.
+    /// An anonymous container: [`div`](crate::Builder::div).
     Div,
-    /// An identified container.
-    DivId,
+    /// An identified container: [`div_with_key`](crate::Builder::div_with_key).
+    KeyedDiv,
     /// An identified application leaf.
     Leaf,
-    /// An identified text leaf.
-    Span,
-    /// An identified icon.
-    Icon,
-    /// Anonymous text.
+    /// Anonymous text: [`text`](crate::Builder::text).
     Text,
-    /// An anonymous icon.
-    Glyph,
+    /// An identified text leaf: [`text_with_key`](crate::Builder::text_with_key).
+    KeyedText,
+    /// An anonymous icon: [`icon`](crate::Builder::icon).
+    Icon,
+    /// An identified icon: [`icon_with_key`](crate::Builder::icon_with_key).
+    KeyedIcon,
     /// An anonymous image.
     Image,
     /// An anonymous empty box, typically a separator.
