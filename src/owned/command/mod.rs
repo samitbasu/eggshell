@@ -616,6 +616,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                     })
                     .role(Role::Button)
                     .named("Clear")
+                    .clickable()
                     .on_click(move |app| {
                         clear(app);
                         Typing::CLOSED.focusing().store(&cleared, key);
@@ -633,6 +634,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                     })
                     .role(Role::Button)
                     .named("Show options")
+                    .clickable()
                     .on_click(move |_| {
                         let next = if open {
                             Typing::CLOSED

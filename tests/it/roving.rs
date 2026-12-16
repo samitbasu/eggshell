@@ -69,6 +69,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         .role(Role::Tab)
                         .named(label)
                         .selected(Mark::from(app.selected == index))
+                        .clickable()
                         .on_click(move |app: &mut App| {
                             app.selected = index;
                             app.clicks += 1;

@@ -85,6 +85,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                         tw().w_px(200.0).h_px(FILL).bg(FILL_COLOR).sense_click(),
                         |_| {},
                     )
+                    .clickable()
                     .on_click(|app: &mut App| app.clicked += 1);
                 });
             });

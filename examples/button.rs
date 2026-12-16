@@ -142,12 +142,14 @@ pub fn demo(b: &mut B<'_, '_, State>, state: &State) {
             .p(2.0),
         |b| {
             b.div_with_key("button", button(&t), |b| content(b, "Button"))
+                .clickable()
                 .on_click(|state| state.clicks += 1);
             b.text(tw(), format!("Button clicked {} times", state.clicks));
             b.rule(tw().h_px(1.0).bg(t.border));
             b.div_with_key("selectable", toggle(&t, state.selected), |b| {
                 content(b, "Selectable button")
             })
+            .clickable()
             .on_click(|state| state.selected = !state.selected);
             b.text(tw(), format!("Selected: {}", state.selected));
         },
