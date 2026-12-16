@@ -607,7 +607,7 @@ fn every_style_names_the_same_variants_and_sizes() {
 }
 
 #[test]
-fn style_light_dark_and_theme_colour_vary_independently() {
+fn style_light_dark_and_theme_color_vary_independently() {
     for &style in ShadcnStyle::ALL {
         let sizes = |theme, color| {
             let preset = Shadcn::new(style).palette(Palette::new().theme_color(color)).tokens(theme);
@@ -632,7 +632,7 @@ fn style_light_dark_and_theme_colour_vary_independently() {
 }
 
 #[test]
-fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
+fn the_ring_is_the_neutral_ring_under_every_theme_color() {
     for theme in [Theme::Light, Theme::Dark] {
         let neutral = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         for color in ThemeColor::ALL {

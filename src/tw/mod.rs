@@ -38,13 +38,13 @@ pub use grid::Track;
 pub(crate) use grid::grid_table;
 pub(crate) use grid::template as grid_template;
 pub(crate) use layout::layout_table;
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub use merge::Property;
 use merge::{Given, Layout, Touched};
 pub use origin::{Origin, Source};
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub(crate) use origin::{Origins, trace, tracing};
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub use origin::{Step, Why};
 pub(crate) use paint::paint_table;
 pub use paint::{BoxPaint, Ring, RingPlacement, Sides};
@@ -92,8 +92,8 @@ pub struct Tw {
     touched: Touched,
     /// The layout properties holding spacing units, not points.
     spaced: Touched,
-    /// The class that set each property, in debug builds.
-    #[cfg(debug_assertions)]
+    /// The class that set each property, with `inspect`.
+    #[cfg(feature = "inspect")]
     pub(crate) origins: Option<Box<Origins>>,
 }
 
@@ -149,7 +149,7 @@ pub fn tw() -> Tw {
         rules: None,
         touched: Touched::default(),
         spaced: Touched::default(),
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         origins: None,
     }
 }
@@ -162,6 +162,8 @@ impl Tw {
 
     /// The taffy layout the classes have produced so far, its lengths given
     /// in spacing units still in units: TODO(prose), see [`taffy_style_at`](Self::taffy_style_at).
+    /// With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn taffy_style(&self) -> &Style {
         &self.layout
     }
@@ -180,8 +182,14 @@ impl Tw {
 
     /// TODO(prose): the layout style in points, its lengths given in spacing
     /// units turned into points at `spacing`. [`taffy_style`](Self::taffy_style) keeps
-    /// them in units.
+    /// them in units. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn taffy_style_at(&self, spacing: crate::contract::Spacing) -> Style {
+        self.layout_at(spacing)
+    }
+
+    /// The layout style in points, at `spacing`.
+    pub(crate) fn layout_at(&self, spacing: crate::contract::Spacing) -> Style {
         let mut style = self.layout.clone();
         merge::in_points(&mut style, self.spaced, spacing.into());
         style
@@ -203,13 +211,13 @@ impl Tw {
         }
     }
 
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn with_layout(mut self, set: impl FnOnce(&mut Layout<'_>)) -> Self {
         self.write_layout(Given::Points, set);
         self
     }
 
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn spaced(mut self, set: impl FnOnce(&mut Layout<'_>)) -> Self {
         self.write_layout(Given::Units, set);
         self

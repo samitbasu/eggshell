@@ -31,7 +31,7 @@ fn the_preset_s_look_takes_each_tone_from_its_tokens() {
 }
 
 #[test]
-fn every_tone_has_its_own_colour() {
+fn every_tone_has_its_own_color() {
     for theme in [Theme::Light, Theme::Dark] {
         let look = Shadcn::new(ShadcnStyle::Vega).build(theme);
         for (i, a) in Tone::ALL.into_iter().enumerate() {

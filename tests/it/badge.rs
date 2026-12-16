@@ -143,7 +143,7 @@ fn badges(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 #[test]
-fn each_badge_variant_draws_its_looks_rest_colours() {
+fn each_badge_variant_draws_its_looks_rest_colors() {
     let d = harness(badges, App::default());
     let look = d.shell().look().badge.clone();
     for variant in VARIANTS {

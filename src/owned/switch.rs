@@ -7,7 +7,7 @@ use std::hash::Hash;
 use egui::{Role, Vec2};
 
 use super::two_valued::{Checkable, Control, Settled, Toggle, TwoValued, place};
-use super::{Mark, RowForm, Unset, choice_hit_outset, choice_row, described};
+use super::{BoolValues, Mark, RowForm, choice_hit_outset, choice_row, described};
 use crate::transition;
 use crate::{Builder, Easing, Progress, tw};
 
@@ -33,7 +33,7 @@ enum Node {
 /// [`Respond`](super::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its classes are the whole row's,
 /// and its response is the track's.
-pub type Chain<'a, 'f, A, T, V = Unset, F = RowForm> =
+pub type Chain<'a, 'f, A, T, V = BoolValues, F = RowForm> =
     TwoValued<Checkable<'a, 'f, A, Track, F>, T, V>;
 
 /// A switch's own option: its track's width and height, if set.
@@ -260,7 +260,7 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     }
 
     /// A switch without a label.
-    pub fn switch_unlabelled<K: crate::Key, T: Copy + PartialEq + 'static>(
+    pub fn switch_unlabeled<K: crate::Key, T: Copy + PartialEq + 'static>(
         &mut self,
         key: K,
         current: T,

@@ -97,7 +97,7 @@ impl Debug for Label {
 
 impl Slot {
     /// The slot, debugging as `readable`.
-    pub(crate) fn relabelled(self, readable: String) -> Self {
+    pub(crate) fn relabeled(self, readable: String) -> Self {
         Self {
             label: Label(readable),
             ..self
@@ -1841,7 +1841,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             pane: None,
             group: None,
             selection: None,
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             origins: tw.origins.clone(),
             interaction: Interaction {
                 sensing: tw.sensing,
@@ -1861,7 +1861,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// `tw`'s taffy layout in points, at the look's spacing.
     pub(crate) fn layout_of(&self, tw: &Tw) -> taffy::Style {
-        tw.taffy_style_at(self.look.tokens.spacing)
+        tw.layout_at(self.look.tokens.spacing)
     }
 
     /// The node's taffy layout, its widths in `ch` and its reservation
@@ -1921,7 +1921,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         };
         node.paint = applied.paint_at(self.look.tokens.radius);
         node.text_valign = VAlign::of(&applied.layout);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         {
             node.origins = applied.origins.clone();
         }
@@ -2151,7 +2151,7 @@ impl<A: 'static> Builder<'_, '_, A> {
     ///
     /// This is declared on the builder, not on the source node, so that it is
     /// delivered also when the source is gone
-    /// ([`DragCancelled::SourceGone`](crate::DragCancelled::SourceGone)). Declare it in every
+    /// ([`DragCanceled::SourceGone`](crate::DragCanceled::SourceGone)). Declare it in every
     /// frame, as everything else.
     pub fn on_drag_end<T: Any + Send + Sync>(
         &mut self,
@@ -2421,8 +2421,8 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// drags and show a grab cursor (see [`drag_handle`](Self::drag_handle)
     /// to lift it from one part only). The node must keep its key across rebuilds for as long as it is
     /// dragged, so a reorder that moves it keeps the drag; if it leaves the
-    /// tree the drag is cancelled
-    /// ([`DragCancelled::SourceGone`](crate::DragCancelled::SourceGone)). See [`dnd`](crate).
+    /// tree the drag is canceled
+    /// ([`DragCanceled::SourceGone`](crate::DragCanceled::SourceGone)). See [`dnd`](crate).
     pub fn drag_source<T: Any + Send + Sync>(
         mut self,
         payload: T,

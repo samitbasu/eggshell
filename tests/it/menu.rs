@@ -629,7 +629,7 @@ mod custom_item {
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.div_with_key("Page", tw().p(2.0), |s| {
-            s.button("trigger", "Colour")
+            s.button("trigger", "Color")
                 .opens_popup()
                 .on_click(|app: &mut App| app.disabled = !app.disabled);
             if app.disabled {
@@ -639,7 +639,7 @@ mod custom_item {
                     .placement(Placement::below())
                     .nav(Nav::Menu)
                     .role(Role::Menu)
-                    .named("Colours")
+                    .named("Colors")
                     .on_dismiss(|app: &mut App| app.disabled = false)
                     .children(|s| {
                         s.div_with_key("Box", tw().flex().gap(1.0).p(1.0), |s| {

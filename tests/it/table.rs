@@ -342,7 +342,7 @@ mod text {
     }
 
     #[test]
-    fn a_rule_on_a_body_row_colours_the_text_of_its_cells() {
+    fn a_rule_on_a_body_row_colors_the_text_of_its_cells() {
         const INK: Color32 = Color32::from_rgb(200, 30, 30);
         let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
@@ -1589,7 +1589,7 @@ mod groups {
         }
 
         #[test]
-        fn each_row_is_in_its_label_s_group_and_unlabelled_rows_in_the_table() {
+        fn each_row_is_in_its_label_s_group_and_unlabeled_rows_in_the_table() {
             let d = harness();
             let parent = |cell: &str| {
                 row_named(&d, cell)
@@ -1607,7 +1607,7 @@ mod groups {
         }
 
         #[test]
-        fn a_group_ends_before_the_first_unlabelled_row() {
+        fn a_group_ends_before_the_first_unlabeled_row() {
             let d = harness();
             let gap = match table_look(&d).group_end {
                 eggshell_ui::contract::GroupEnd::Gap(points) => points,

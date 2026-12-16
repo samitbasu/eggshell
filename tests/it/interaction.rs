@@ -390,7 +390,7 @@ fn colored_label(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 #[test]
-fn a_text_colour_variant_reaches_inheriting_descendants() {
+fn a_text_color_variant_reaches_inheriting_descendants() {
     let mut d = harness((), colored_label);
     let color = |d: &Driver<()>| {
         d.harness()
@@ -425,7 +425,7 @@ fn fading(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 #[test]
-fn a_transition_passes_through_colours_between_base_and_variant() {
+fn a_transition_passes_through_colors_between_base_and_variant() {
     let mut d = harness((), fading);
     let at = point(&d, 10.0, 10.0);
     d.hover(at);

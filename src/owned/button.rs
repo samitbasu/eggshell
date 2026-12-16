@@ -643,17 +643,17 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                 (classes, Some(mark), true)
             }
         };
-        let labelled = !label.is_empty();
+        let labeled = !label.is_empty();
         let node = b.div_in(&slot, classes, |b| {
             if let Some(icon) = icon {
-                let classes = if labelled && !toggled {
+                let classes = if labeled && !toggled {
                     tw().attr("icon", "inline-start")
                 } else {
                     tw()
                 };
                 b.icon(classes, icon);
             }
-            if labelled {
+            if labeled {
                 b.text(tw(), label);
             }
             if let Some(children) = children {

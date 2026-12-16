@@ -616,7 +616,7 @@ mod tests {
     }
 
     #[test]
-    fn colours_read_as_css_rgba() {
+    fn colors_read_as_css_rgba() {
         assert_eq!(
             css_color(egui::Color32::from_rgb(9, 9, 11)),
             "rgba(9, 9, 11, 1.000)"

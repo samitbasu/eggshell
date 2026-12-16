@@ -154,7 +154,7 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
 }
 
 #[test]
-fn style_and_theme_colour_are_chosen_independently() {
+fn style_and_theme_color_are_chosen_independently() {
     let neutral = |style| Shadcn::new(style).build(egui::Theme::Light);
     let blue = |style| {
         Shadcn::new(style)

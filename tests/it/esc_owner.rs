@@ -36,7 +36,7 @@ struct App {
     city: String,
     suggesting: bool,
     notices: Vec<Notice>,
-    cancelled: u32,
+    canceled: u32,
     dialog_whys: Vec<Dismissed>,
     popover_whys: Vec<Dismissed>,
     suggest_whys: Vec<Dismissed>,
@@ -99,7 +99,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         if app.page_cancel {
             s.button("cancel", "Cancel")
                 .cancel_action()
-                .on_click(|app: &mut App| app.cancelled += 1);
+                .on_click(|app: &mut App| app.canceled += 1);
         }
         match app.field {
             Field::Page => city_field(s, app),
@@ -235,7 +235,7 @@ fn with_focus_in_a_notice_the_pages_cancel_button_is_not_pressed() {
         d.app().noticed,
         [(NoticeId::new(1), notify::NoticeDismissed::Esc)]
     );
-    assert_eq!(d.app().cancelled, 0, "the page's cancel is not pressed");
+    assert_eq!(d.app().canceled, 0, "the page's cancel is not pressed");
 }
 
 #[test]
@@ -327,7 +327,7 @@ fn with_focus_on_the_page_esc_closes_the_topmost_layer() {
     assert!(d.app().popover, "precondition: the popover is open");
     d.press(Key::Escape).frames(3);
     assert_eq!(d.app().popover_whys, [Dismissed::Esc]);
-    assert_eq!(d.app().cancelled, 0, "the page's cancel is not pressed");
+    assert_eq!(d.app().canceled, 0, "the page's cancel is not pressed");
 }
 
 #[test]
@@ -339,7 +339,7 @@ fn with_no_layer_open_esc_presses_the_pages_cancel_button() {
     focus(&mut d, Role::Button, "Page");
     assert!(focus_on(&d, Role::Button, "Page"), "precondition");
     d.press(Key::Escape).frames(3);
-    assert_eq!(d.app().cancelled, 1);
+    assert_eq!(d.app().canceled, 1);
 }
 
 #[test]
@@ -351,7 +351,7 @@ fn with_focus_in_a_field_its_suggestions_take_esc_before_the_pages_cancel() {
     suggesting(&mut d);
     d.press(Key::Escape).frames(4);
     assert_eq!(d.app().suggest_whys, [Dismissed::Esc]);
-    assert_eq!(d.app().cancelled, 0);
+    assert_eq!(d.app().canceled, 0);
 }
 
 #[test]

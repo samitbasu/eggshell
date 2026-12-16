@@ -5,7 +5,7 @@
 mod widget;
 
 #[cfg(feature = "tabs")]
-pub use widget::{Chain, Changes, Ext, Unset};
+pub use widget::{Chain, Changes, Ext};
 
 use crate::contract::TextSize;
 use crate::contract::{Keyed, Size, Variant};

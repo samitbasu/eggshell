@@ -6,7 +6,7 @@ use eggshell_ui::theme::ShadcnStyle;
 use std::path::PathBuf;
 
 use eggshell_ui::testing::{Driver, Timeline};
-use eggshell_ui::{DragCancelled, DragEnd};
+use eggshell_ui::{DragCanceled, DragEnd};
 use egui::epaint::Shape;
 use egui::{Color32, Event, Key, Modifiers, MouseWheelUnit, Pos2, Rect, vec2};
 
@@ -229,9 +229,9 @@ fn escape_cancels_a_2d_reorder_with_no_undo() {
     assert_eq!(order(&d)[..6], [0, 1, 2, 3, 4, 5]);
     let far = rect(&d, 8).center();
     pointer_to(&mut d, far);
-    assert_eq!(layout_order(&d)[..6], [0, 1, 2, 3, 4, 5], "stays cancelled");
+    assert_eq!(layout_order(&d)[..6], [0, 1, 2, 3, 4, 5], "stays canceled");
     assert!(
-        d.app().status.contains("Cancelled(Esc)"),
+        d.app().status.contains("Canceled(Esc)"),
         "{}",
         d.app().status
     );
@@ -248,7 +248,7 @@ fn releasing_outside_the_viewport_cancels() {
     assert_eq!(order(&d)[..6], [0, 1, 2, 3, 4, 5]);
     assert_eq!(layout_order(&d)[..6], [0, 1, 2, 3, 4, 5]);
     assert!(
-        d.app().status.contains("Cancelled(Outside)"),
+        d.app().status.contains("Canceled(Outside)"),
         "{}",
         d.app().status
     );
@@ -265,7 +265,7 @@ fn losing_window_focus_cancels() {
     assert!(
         d.app().status.contains(&format!(
             "{:?}",
-            DragEnd::Cancelled(DragCancelled::WindowBlur)
+            DragEnd::Canceled(DragCanceled::WindowBlur)
         )),
         "{}",
         d.app().status

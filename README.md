@@ -125,6 +125,19 @@ so lavapipe is needed there too.
 - `--filter NAME` runs only the goldens whose test name starts with `NAME` (they live in the `snapshots` module of the `it` test binary, so `NAME` is matched after `snapshots::`).
 - `--clean` deletes the stray `.new.png` and `.diff.png` files.
 
+## Cargo features
+
+| Feature | Default | What it adds |
+| --- | --- | --- |
+| `style-vega` … `style-rhea` | `style-vega` | shadcn's styles, one feature each (below) |
+| `fonts` | yes | Geist, bundled (below) |
+| `clipboard` | yes | reading the system clipboard |
+| `accordion`, `alert`, `badge`, `dialog`, `disclosure`, `menubar`, `skeleton`, `spinner`, `tabs` | yes | those widgets |
+| `command`, `form`, `hover-card`, `markdown`, `navigation-menu`, `notify` | no | those widgets |
+| `inspect` | no | why a node has its values: `Tw::why_of`, `PlacedFrame::why` and `computed_style`, `Tw::taffy_style`, and the debug overlay's pinned node with its Computed-style pane. It records where every class was written, in any profile, release included |
+| `driver` | no | `testing::Driver`, for tests |
+| `screenshots`, `window-shots`, `snapshots` | no | rendering to images, for tests and golden images |
+
 ## Styles
 
 Each of shadcn's styles is its own cargo feature, and an application compiles

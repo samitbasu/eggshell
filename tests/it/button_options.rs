@@ -199,7 +199,7 @@ fn a_toggle_takes_options_too() {
     same(&shared, &inline, "shared options match inline settings");
 }
 
-fn labelled<'a, 'f>(s: &'a mut Builder<'_, 'f, App>, key: Part) -> button::Chain<'a, 'f, App> {
+fn labeled<'a, 'f>(s: &'a mut Builder<'_, 'f, App>, key: Part) -> button::Chain<'a, 'f, App> {
     s.button(key, "Go").size(Size::DEFAULT).tooltip("Goes")
 }
 
@@ -207,10 +207,10 @@ fn labelled<'a, 'f>(s: &'a mut Builder<'_, 'f, App>, key: Part) -> button::Chain
 fn a_helper_returns_a_chain_for_its_caller_to_finish() {
     let shapes = shapes(|b| {
         b.scope("row", |s| {
-            labelled(s, Part::Save).on_click(|app| app.clicks += 1);
+            labeled(s, Part::Save).on_click(|app| app.clicks += 1);
         });
         let make =
-            |s: &mut Builder<'_, '_, App>| labelled(s, Part::Send).variant(variant::GHOST).add();
+            |s: &mut Builder<'_, '_, App>| labeled(s, Part::Send).variant(variant::GHOST).add();
         b.scope("again", make);
     });
     assert!(!shapes.is_empty());

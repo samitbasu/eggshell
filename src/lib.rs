@@ -386,7 +386,7 @@ mod hover;
 pub mod icons;
 mod ink;
 mod input_trace;
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 mod inspect;
 mod intent;
 mod kept;
@@ -472,7 +472,7 @@ pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand}
 pub use contract::{Look, Tone, WindowFocus};
 pub use debug::DebugOverlay;
 pub use dnd::{
-    DragCancelled, DragEnd, DragImage, DragOver, DraggedFile, DraggedFiles, Dragging, Dropped,
+    DragCanceled, DragEnd, DragImage, DragOver, DraggedFile, DraggedFiles, Dragging, Dropped,
     EdgeBand, EdgeScroll, ScrollSpeed, insertion_index,
 };
 pub use draw::NodeUi;
@@ -503,5 +503,5 @@ pub use tw::{
     Angle, Aria, BoxPaint, BoxState, Easing, Match, Mirror, Opacity, Origin, Paint, Progress,
     Reserve, Ring, RingPlacement, Sides, Source, Track, Tw, tw,
 };
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub use tw::{Property, Step, Why};

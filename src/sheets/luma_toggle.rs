@@ -10,11 +10,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const TOGGLE: &str = "registry/bases/radix/ui/toggle.tsx";
 
 static ROOT_1: Table = rule_table! {
@@ -25,7 +25,7 @@ static ROOT_1: Table = rule_table! {
     from(LUMA, 1323, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(LUMA, 1323, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 1323, "gap-1")
         .gap(1.0)
     from(LUMA, 1323, "rounded-3xl")

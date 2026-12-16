@@ -134,8 +134,8 @@ pub(crate) struct Node {
     pub group: Option<crate::roving::Group>,
     /// For an item of a group, whether it is the chosen one.
     pub selection: Option<crate::owned::Mark>,
-    /// The class that set each of the node's properties, in debug builds.
-    #[cfg(debug_assertions)]
+    /// The class that set each of the node's properties, with `inspect`.
+    #[cfg(feature = "inspect")]
     pub origins: Option<Box<crate::tw::Origins>>,
 }
 
@@ -172,7 +172,7 @@ impl Node {
             pane: None,
             group: None,
             selection: None,
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             origins: None,
         }
     }
@@ -837,7 +837,7 @@ impl LayoutState {
         f: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) -> Built<'f, A> {
         let _timer = Timer::start(ctx, Phase::Build);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         crate::tw::trace(crate::inspect::wants_trace(ctx));
         give_egui_its_look(ctx, &self.st.kept);
         let look = crate::Shell::new(ctx, &self.st.kept).look();
@@ -2024,7 +2024,7 @@ fn collect(
         group: node.group,
         selection: node.selection,
         measured,
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         origins: node.origins.take(),
     });
     let mut children = Vec::new();
@@ -2169,8 +2169,8 @@ pub struct PlacedNode {
     /// width; recorded only while [`DebugOverlay::Outlines`] is set. The library's
     /// own leaves are measured when asked ([`PlacedFrame::overflowing`](crate::testing::PlacedFrame::overflowing)).
     pub(crate) measured: Option<egui::Vec2>,
-    /// The class that set each of the node's properties, in debug builds.
-    #[cfg(debug_assertions)]
+    /// The class that set each of the node's properties, with `inspect`.
+    #[cfg(feature = "inspect")]
     origins: Option<Box<crate::tw::Origins>>,
 }
 
@@ -2214,19 +2214,19 @@ impl PlacedNode {
             group: None,
             selection: None,
             measured: None,
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             origins: None,
         }
     }
 
-    /// TODO(prose): why the node has the value it has for `property`: the class that set it and, if the node was traced when it was built, those it beat. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): why the node has the value it has for `property`: the class that set it and, if the node was traced when it was built, those it beat. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn why(&self, property: crate::Property) -> Option<crate::Why> {
         self.origins.as_ref()?.get(property).cloned()
     }
 
     /// The properties with a recorded winner, in their own order.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     pub(crate) fn why_all(&self) -> Vec<(crate::Property, &crate::Why)> {
         self.origins
             .as_ref()
@@ -2613,8 +2613,8 @@ impl PlacedFrame {
         self.nodes.get(*self.by_id.get(&id)?)
     }
 
-    /// TODO(prose): why the node at the readable `path` has the value it has for `property`. The classes that lost are kept only for a node [pinned](crate::DebugOverlay::pin) the frame before. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): why the node at the readable `path` has the value it has for `property`. The classes that lost are kept only for a node [pinned](crate::DebugOverlay::pin) the frame before. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn why(&self, path: &str, property: crate::Property) -> Option<crate::Why> {
         self.nodes
             .iter()
@@ -2622,8 +2622,8 @@ impl PlacedFrame {
             .why(property)
     }
 
-    /// TODO(prose): the Computed-style table of the node at the readable `path`: each property a class set, the class that won it, and, for a node pinned the frame before, each it beat. It is what the debug overlay shows for a pinned node. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): the Computed-style table of the node at the readable `path`: each property a class set, the class that won it, and, for a node pinned the frame before, each it beat. It is what the debug overlay shows for a pinned node. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn computed_style(&self, path: &str) -> Option<String> {
         self.nodes
             .iter()

@@ -9,11 +9,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
 
 static ROOT_1: Table = rule_table! {
@@ -70,7 +70,7 @@ static THUMB_1: Table = rule_table! {
     from(MAIA, 1242, "border-primary")
         .border_color(k.primary)
     from(MAIA, 1242, "ring-ring/50")
-        .ring_color(k.ring.gamma_multiply(0.5))
+        .ring_color(k.ring.gamma_multiply(Opacity::new(0.5)))
     from(MAIA, 1242, "size-4")
         .size(4.0)
     from(MAIA, 1242, "rounded-4xl")

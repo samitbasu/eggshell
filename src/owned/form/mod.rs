@@ -18,7 +18,7 @@
 //!             });
 //!             b.labeled_text("rate", "Sample rate", "48 kHz");
 //!             b.labeled("mute", "Mute", |b| {
-//!                 b.switch_unlabelled("mute", app.mute)
+//!                 b.switch_unlabeled("mute", app.mute)
 //!                     .named("Mute")
 //!                     .on_change(|app: &mut App, on| app.mute = on);
 //!             });

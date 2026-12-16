@@ -9,13 +9,13 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static INPUT_1_LIGHT: Table = rule_table! {
@@ -24,13 +24,13 @@ static INPUT_1_LIGHT: Table = rule_table! {
     from(MAIA, 1395, "border-input")
         .border_color(k.input)
     from(MAIA, 1395, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(MAIA, 1395, "h-9")
@@ -78,13 +78,13 @@ static INPUT_1_DARK: Table = rule_table! {
     from(MAIA, 1395, "border-input")
         .border_color(k.input)
     from(MAIA, 1395, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(MAIA, 1395, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(MAIA, 1395, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(MAIA, 1395, "h-9")
@@ -125,7 +125,7 @@ static INPUT_1_DARK: Table = rule_table! {
     from(COMBOBOX, 78, "w-auto")
         .w_auto()
     from(MAIA, 1395, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
 };
 
 static TRIGGER_1: Table = rule_table! {
@@ -153,9 +153,9 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 297, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MAIA, 297, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 297, "*:data-[slot=input-group]:bg-input/30")
-        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.3)))
+        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(Opacity::new(0.3))))
     from(MAIA, 297, "max-h-72")
         .max_h(72.0)
     from(MAIA, 297, "min-w-36")

@@ -60,7 +60,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .enablement(enablement)
                 .on_change(|app: &mut App, value| app.checked = value);
         }
-        b.checkbox_unlabelled("bare", false)
+        b.checkbox_unlabeled("bare", false)
             .named("Bare")
             .on_change(|_: &mut App, _| {});
         b.button("menu", "Menu")
@@ -162,7 +162,6 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
         egui::CornerRadius::same(8),
         "rounded-md is radius - 2px"
     );
-    #[cfg(debug_assertions)]
     for (property, line, class) in [
         (eggshell_ui::Property::Background, 150, "bg-primary"),
         (eggshell_ui::Property::height, 182, "h-9"),

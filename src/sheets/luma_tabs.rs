@@ -10,11 +10,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const TABS: &str = "registry/bases/radix/ui/tabs.tsx";
 
 static LIST_1: Table = rule_table! {
@@ -88,7 +88,7 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(TABS, 65, "whitespace-nowrap")
         .whitespace_nowrap()
     from(TABS, 65, "text-foreground/60")
-        .text_color(k.foreground.gamma_multiply(0.6))
+        .text_color(k.foreground.gamma_multiply(Opacity::new(0.6)))
     from(TABS, 65, "transition-all")
         .transition(Duration::from_millis(150))
     from(TABS, 65, "hover:text-foreground")
@@ -98,7 +98,7 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(TABS, 65, "focus-visible:ring-[3px]")
         .focus(|p| p.ring(3.0))
     from(TABS, 65, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(TABS, 65, "[&_svg]:pointer-events-none")
         .descendants(Match::icon(), |t| t.pointer_events_none())
     from(TABS, 65, "[&_svg]:shrink-0")
@@ -143,7 +143,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(TABS, 65, "whitespace-nowrap")
         .whitespace_nowrap()
     from(TABS, 65, "text-foreground/60")
-        .text_color(k.foreground.gamma_multiply(0.6))
+        .text_color(k.foreground.gamma_multiply(Opacity::new(0.6)))
     from(TABS, 65, "transition-all")
         .transition(Duration::from_millis(150))
     from(TABS, 65, "hover:text-foreground")
@@ -153,7 +153,7 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(TABS, 65, "focus-visible:ring-[3px]")
         .focus(|p| p.ring(3.0))
     from(TABS, 65, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(TABS, 65, "[&_svg]:pointer-events-none")
         .descendants(Match::icon(), |t| t.pointer_events_none())
     from(TABS, 65, "[&_svg]:shrink-0")
@@ -186,7 +186,7 @@ static TRIGGER_3_DARK: Table = rule_table! {
     from(TABS, 67, "dark:data-active:border-input")
         .border_color(k.input)
     from(TABS, 67, "dark:data-active:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(TABS, 67, "dark:data-active:text-foreground")
         .text_color(k.foreground)
 };

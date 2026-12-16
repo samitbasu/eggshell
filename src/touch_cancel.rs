@@ -12,7 +12,7 @@ use egui::{Context, Event, Modifiers, PointerButton, Pos2, RawInput, TouchPhase,
 #[derive(Default)]
 struct Touches {
     down: HashSet<(u64, u64)>,
-    /// Where the last touch was cancelled, to release the pointer there in
+    /// Where the last touch was canceled, to release the pointer there in
     /// the next pass.
     release_at: Option<Pos2>,
 }
@@ -26,7 +26,7 @@ impl Touches {
                 .events
                 .splice(0..0, [release(pos), Event::PointerGone]);
         }
-        let mut cancelled = None;
+        let mut canceled = None;
         for event in &input.events {
             if let Event::Touch {
                 device_id,
@@ -46,7 +46,7 @@ impl Touches {
                     }
                     TouchPhase::Cancel => {
                         self.down.remove(&(device_id.0, id.0));
-                        cancelled = Some(pos);
+                        canceled = Some(pos);
                     }
                 }
             }
@@ -64,7 +64,7 @@ impl Touches {
                 _ => None,
             })
             .unwrap_or_else(|| ctx.input(|input| input.pointer.primary_down()));
-        if let Some(pos) = cancelled
+        if let Some(pos) = canceled
             && self.down.is_empty()
             && primary_down
         {

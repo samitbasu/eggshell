@@ -1278,10 +1278,10 @@ splitter_goldens! {
         SplitterShot { content: Some("Scrolling text"), grip: true, scrolled: None };
     controls_gallery_splitters_text_scrolled_light, controls_gallery_splitters_text_scrolled_dark:
         SplitterShot { content: Some("Scrolling text"), grip: false, scrolled: Some(400.0) };
-    controls_gallery_splitters_colours_light, controls_gallery_splitters_colours_dark:
-        SplitterShot { content: Some("Colours"), grip: false, scrolled: None };
-    controls_gallery_splitters_colours_grip_light, controls_gallery_splitters_colours_grip_dark:
-        SplitterShot { content: Some("Colours"), grip: true, scrolled: None };
+    controls_gallery_splitters_colors_light, controls_gallery_splitters_colors_dark:
+        SplitterShot { content: Some("Colors"), grip: false, scrolled: None };
+    controls_gallery_splitters_colors_grip_light, controls_gallery_splitters_colors_grip_dark:
+        SplitterShot { content: Some("Colors"), grip: true, scrolled: None };
 }
 
 /// The gallery's splitters after `shot`'s clicks and scrolls, with the
@@ -3700,7 +3700,7 @@ fn swatch_picker_in(name: &str, theme: egui::Theme, picker: Picker) {
             layouts::BODY,
             Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
-        swatch_picker::State::with(swatch_picker::Choice::Colour(8)),
+        swatch_picker::State::with(swatch_picker::Choice::Color(8)),
         swatch_picker::view,
         |_, _| {},
     );

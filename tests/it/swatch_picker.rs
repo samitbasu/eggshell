@@ -17,7 +17,7 @@ use crate::support::{self, focused_path};
 #[path = "../../examples/swatch_picker.rs"]
 mod example;
 
-use example::{COLOURS, Choice, State, view};
+use example::{COLORS, Choice, State, view};
 
 const TRIGGER: &str = "/Page/Trigger";
 
@@ -53,7 +53,7 @@ fn tab_to_trigger(d: &mut Driver<State>) {
 fn focused(d: &Driver<State>) -> Option<Choice> {
     let path = focused_path(d)?;
     let swatch = path.rsplit('/').next()?;
-    let all = std::iter::once(Choice::NoColour).chain((0..COLOURS.len()).map(Choice::Colour));
+    let all = std::iter::once(Choice::NoColor).chain((0..COLORS.len()).map(Choice::Color));
     all.into_iter()
         .find(|choice| swatch == format!("Swatch({choice:?})"))
 }
@@ -67,37 +67,37 @@ fn open_from_the_keyboard(choice: Choice) -> Driver<State> {
 }
 
 #[test]
-fn it_opens_with_focus_on_the_current_colour() {
-    for choice in [Choice::Colour(8), Choice::NoColour, Choice::Colour(11)] {
+fn it_opens_with_focus_on_the_current_color() {
+    for choice in [Choice::Color(8), Choice::NoColor, Choice::Color(11)] {
         let d = open_from_the_keyboard(choice);
         assert_eq!(focused(&d), Some(choice));
     }
 }
 
 #[test]
-fn a_click_opens_it_with_focus_on_the_current_colour_too() {
-    let mut d = harness(Choice::Colour(5));
+fn a_click_opens_it_with_focus_on_the_current_color_too() {
+    let mut d = harness(Choice::Color(5));
     d.click(Target::suffix(TRIGGER));
     d.frames(5);
     assert!(d.app().open, "precondition: the click opened it");
-    assert_eq!(focused(&d), Some(Choice::Colour(5)));
+    assert_eq!(focused(&d), Some(Choice::Color(5)));
 }
 
 #[test]
-fn the_arrows_follow_the_layout_and_left_crosses_to_no_colour() {
-    let mut d = open_from_the_keyboard(Choice::Colour(5));
+fn the_arrows_follow_the_layout_and_left_crosses_to_no_color() {
+    let mut d = open_from_the_keyboard(Choice::Color(5));
     for (key, to) in [
-        (Key::ArrowRight, Choice::Colour(6)),
-        (Key::ArrowDown, Choice::Colour(10)),
-        (Key::ArrowLeft, Choice::Colour(9)),
-        (Key::ArrowLeft, Choice::Colour(8)),
-        (Key::ArrowLeft, Choice::NoColour),
-        (Key::ArrowRight, Choice::Colour(0)),
-        (Key::ArrowUp, Choice::Colour(0)),
-        (Key::End, Choice::Colour(11)),
-        (Key::ArrowRight, Choice::Colour(11)),
-        (Key::ArrowDown, Choice::Colour(11)),
-        (Key::Home, Choice::NoColour),
+        (Key::ArrowRight, Choice::Color(6)),
+        (Key::ArrowDown, Choice::Color(10)),
+        (Key::ArrowLeft, Choice::Color(9)),
+        (Key::ArrowLeft, Choice::Color(8)),
+        (Key::ArrowLeft, Choice::NoColor),
+        (Key::ArrowRight, Choice::Color(0)),
+        (Key::ArrowUp, Choice::Color(0)),
+        (Key::End, Choice::Color(11)),
+        (Key::ArrowRight, Choice::Color(11)),
+        (Key::ArrowDown, Choice::Color(11)),
+        (Key::Home, Choice::NoColor),
     ] {
         press(&mut d, key);
         assert_eq!(focused(&d), Some(to), "{key:?}");
@@ -106,24 +106,24 @@ fn the_arrows_follow_the_layout_and_left_crosses_to_no_colour() {
 }
 
 #[test]
-fn enter_picks_the_focused_colour_and_closes() {
-    let mut d = open_from_the_keyboard(Choice::Colour(8));
+fn enter_picks_the_focused_color_and_closes() {
+    let mut d = open_from_the_keyboard(Choice::Color(8));
     press(&mut d, Key::ArrowUp);
-    assert_eq!(focused(&d), Some(Choice::Colour(4)), "precondition");
+    assert_eq!(focused(&d), Some(Choice::Color(4)), "precondition");
     press(&mut d, Key::Enter);
     d.frames(10);
     let app = d.app();
-    assert_eq!(app.choice, Choice::Colour(4));
+    assert_eq!(app.choice, Choice::Color(4));
     assert!(!app.open);
     assert_eq!(focused_path(&d).as_deref(), Some(TRIGGER));
 }
 
 #[test]
 fn space_picks_too() {
-    let mut d = open_from_the_keyboard(Choice::NoColour);
+    let mut d = open_from_the_keyboard(Choice::NoColor);
     press(&mut d, Key::ArrowRight);
     press(&mut d, Key::Space);
-    assert_eq!(d.app().choice, Choice::Colour(0));
+    assert_eq!(d.app().choice, Choice::Color(0));
 }
 
 #[derive(Default)]
@@ -192,15 +192,15 @@ fn of_two_nodes_marked_focus_on_open_the_first_takes_focus_and_it_is_reported() 
 #[test]
 fn an_arrow_in_the_frame_after_focus_arrives_moves_once() {
     for (key, to) in [
-        (Key::ArrowRight, Choice::Colour(0)),
-        (Key::ArrowDown, Choice::Colour(4)),
+        (Key::ArrowRight, Choice::Color(0)),
+        (Key::ArrowDown, Choice::Color(4)),
     ] {
-        let mut d = harness(Choice::NoColour);
+        let mut d = harness(Choice::NoColor);
         d.harness()
-            .get_by_role_and_label(Role::Button, "Colour")
+            .get_by_role_and_label(Role::Button, "Color")
             .click();
         let mut frames = 0;
-        while focused(&d) != Some(Choice::NoColour) {
+        while focused(&d) != Some(Choice::NoColor) {
             d.frames(1);
             frames += 1;
             assert!(frames < 10, "precondition: the click gives the cell focus");

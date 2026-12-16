@@ -4,15 +4,16 @@
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 1438, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 1438, "bg-popover")
         .bg(k.popover)
     from(RHEA, 1438, "text-popover-foreground")
@@ -36,7 +37,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
 
 static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 1438, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 1438, "bg-popover")
         .bg(k.popover)
     from(RHEA, 1438, "text-popover-foreground")
@@ -57,7 +58,7 @@ static CONTENT_1_DARK: Table = rule_table! {
         .z(50)
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
     from(RHEA, 1438, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 /// TODO(prose): shadcn's `hover-card` in `style-rhea.css`, light.

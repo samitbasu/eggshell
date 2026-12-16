@@ -209,12 +209,12 @@ fn every_track_is_the_generated_fill() {
     for theme in [Theme::Light, Theme::Dark] {
         for &shadcn in ShadcnStyle::ALL {
             for base in BaseColor::ALL {
-                for colour in ThemeColor::ALL {
+                for color in ThemeColor::ALL {
                     let preset = Shadcn::new(shadcn)
-                        .palette(Palette::new().base(base).theme_color(colour)).tokens(theme);
+                        .palette(Palette::new().base(base).theme_color(color)).tokens(theme);
                     let look = eggshell_ui::Look::new(&preset);
                     let tokens = &preset;
-                    let at = format!("{theme:?} {} {base:?} {colour:?}", shadcn.name());
+                    let at = format!("{theme:?} {} {base:?} {color:?}", shadcn.name());
                     let filled = |classes: eggshell_ui::Tw| classes.paint_classes().background;
                     assert_eq!(
                         filled(support::part_at(&look, slider::Part::Track, &[])),

@@ -176,7 +176,7 @@ fn overflowing(b: &mut Builder<'_, '_, ()>, _: &()) {
     });
 }
 
-fn colour_of(d: &Driver<()>, key: &str) -> Color32 {
+fn color_of(d: &Driver<()>, key: &str) -> Color32 {
     let paths = paths(d);
     let index = paths
         .iter()
@@ -232,7 +232,7 @@ fn nodes_whose_content_did_not_fit_are_red() {
     );
 
     for red in ["nowrap", "too tall", "spills"] {
-        assert_eq!(colour_of(&d, red), DebugOverlay::OVERFLOW, "{red}");
+        assert_eq!(color_of(&d, red), DebugOverlay::OVERFLOW, "{red}");
     }
     for fine in [
         "narrow",
@@ -245,7 +245,7 @@ fn nodes_whose_content_did_not_fit_are_red() {
         "wraps",
         "wrapping",
     ] {
-        assert_eq!(colour_of(&d, fine), DebugOverlay::OUTLINE, "{fine}");
+        assert_eq!(color_of(&d, fine), DebugOverlay::OUTLINE, "{fine}");
     }
 }
 
