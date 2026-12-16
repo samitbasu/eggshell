@@ -64,6 +64,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                                         .active(|p| p.bg(PRESSED)),
                                     |_| {},
                                 )
+                                .clickable()
                                 .on_click(|app: &mut App| app.clicks += 1);
                                 s.div_with_key(
                                     "mark",

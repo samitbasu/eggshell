@@ -125,6 +125,7 @@ fn counter(b: &mut Builder<'_, '_, Counts>, _: &Counts) {
         tw().w_px(100.0).h_px(40.0).bg(BASE).active(|p| p.bg(LIT)),
         |_| {},
     )
+    .clickable()
     .on_click(|counts: &mut Counts| {
         counts.first += 1;
     });
@@ -185,6 +186,7 @@ fn guarded(b: &mut Builder<'_, '_, Counts>, wrapper: eggshell_ui::Tw) {
                 .hover(|p| p.bg(LIT)),
             |_| {},
         )
+        .clickable()
         .on_click(|counts: &mut Counts| {
             counts.first += 1;
         });
@@ -238,6 +240,7 @@ fn overlapping(b: &mut Builder<'_, '_, Counts>, first_z: i16) {
                 .sense_click(),
             |_| {},
         )
+        .clickable()
         .on_click(|counts: &mut Counts| {
             counts.first += 1;
         });
@@ -251,6 +254,7 @@ fn overlapping(b: &mut Builder<'_, '_, Counts>, first_z: i16) {
                 .sense_click(),
             |_| {},
         )
+        .clickable()
         .on_click(|counts: &mut Counts| {
             counts.second += 1;
         });
@@ -892,6 +896,7 @@ struct Handled {
 
 fn span_with_click(b: &mut Builder<'_, '_, Handled>, _: &Handled) {
     b.text_with_key("up", tw().sense_click().w_px(100.0).h_px(40.0), "Up")
+        .clickable()
         .on_click(|app: &mut Handled| app.clicks += 1);
 }
 
@@ -985,6 +990,7 @@ fn handlers_compose_in_call_order() {
         b.text_with_key("up", tw().sense_click().w_px(100.0).h_px(40.0), "Up")
             .draw(|app: &mut Handled, _| app.order.push("draw"))
             .on_response(|app: &mut Handled, _| app.order.push("response"))
+            .clickable()
             .on_click(|app: &mut Handled| app.order.push("click"));
     });
     d.frames(2);

@@ -56,6 +56,7 @@ fn palette(b: &mut Builder<'_, '_, App>, app: &App) {
                         s.div_with_key(item, tw().h_px(24.0).sense_click(), |s| s.text(tw(), item))
                             .role(Role::ListBoxOption)
                             .named(item)
+                            .clickable()
                             .on_click(move |app: &mut App| app.picked.push(item));
                     }
                 },
