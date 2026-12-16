@@ -4,7 +4,7 @@
 use egui::Color32;
 use crate::owned::slider;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -87,11 +87,11 @@ static THUMB_1: Table = rule_table! {
 /// TODO(prose): shadcn's `slider` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
-    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
-    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, when(), Replace::Below, &TRACK_1);
+    s.set_static(Range, when(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-rhea.css:16  duration-200 (no `Tw` method for `duration-200`)
     // unmapped: registry/styles/style-rhea.css:16  not-dark:bg-clip-padding (variant `not-dark:`)
@@ -101,11 +101,11 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `slider` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
-    s.set_static(Track, When::always(), Replace::Below, &TRACK_1);
-    s.set_static(Range, When::always(), Replace::Below, &RANGE_1);
-    s.set_static(Thumb, When::always(), Replace::Below, &THUMB_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_2);
+    s.set_static(Track, when(), Replace::Below, &TRACK_1);
+    s.set_static(Range, when(), Replace::Below, &RANGE_1);
+    s.set_static(Thumb, when(), Replace::Below, &THUMB_1);
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
     // unmapped: registry/styles/style-rhea.css:16  duration-200 (no `Tw` method for `duration-200`)
     // unmapped: registry/styles/style-rhea.css:16  not-dark:bg-clip-padding (variant `not-dark:`)

@@ -3,7 +3,7 @@
 
 use crate::Aria;
 use crate::rule::k;
-use crate::sheet::{Key, Sheet, When};
+use crate::sheet::{Key, Sheet, When, when};
 use egui::Color32;
 
 /// TODO(prose): the anatomy of a table: shadcn's `table`. A band is a
@@ -85,18 +85,18 @@ impl Part {
     /// The keys of a cell, the first of its row if `first`.
     /// TODO(prose): the head and cells of a table's first column.
     pub fn first_column() -> When {
-        When::always().attr(COLUMN.0, COLUMN.1)
+        when().attr(COLUMN.0, COLUMN.1)
     }
 
     /// TODO(prose): a table's last body row, which the table leaves unruled.
     pub fn last_row() -> When {
-        When::always().attr(POSITION.0, POSITION.1)
+        when().attr(POSITION.0, POSITION.1)
     }
 
     /// TODO(prose): every second body row of a table with
     /// [`Stripes::Alternate`](crate::owned::table::Stripes::Alternate), the ones a stripe fills.
     pub fn striped_row() -> When {
-        When::always().attr(STRIPE.0, STRIPE.1)
+        when().attr(STRIPE.0, STRIPE.1)
     }
 
     pub(crate) fn cell_keys(first: bool) -> Vec<Key> {
@@ -134,7 +134,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
             .whitespace_nowrap()
     });
     sheet.rule_when(Part::Row, Part::last_row(), |t| t.border_b(0.0));
-    sheet.rule_when(Part::Row, When::always().aria(Aria::Selected), |t| {
+    sheet.rule_when(Part::Row, when().aria(Aria::Selected), |t| {
         t.hover(|p| p.bg(k::muted))
     });
     sheet.rule_when(

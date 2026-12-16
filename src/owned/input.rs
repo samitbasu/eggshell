@@ -9,7 +9,7 @@ use egui::{Color32, Vec2};
 
 use crate::contract::{InputLook, Size};
 use crate::rule::{Value, k};
-use crate::sheet::{Key, Sheet, When};
+use crate::sheet::{Key, Sheet, when};
 use crate::theme::{ShadcnStyle, Tokens};
 use crate::{Aria, Match, Sides, Tw};
 
@@ -118,17 +118,17 @@ fn write_size_exceptions(sheet: &mut Sheet, input: &InputLook) {
     let default = input.sizes.default_key();
     // The default size keeps the generated look. Naming it says so, for the
     // check that a size its parts' rules leave out is a mistake.
-    let keeps = When::always().size(default);
+    let keeps = when().size(default);
     sheet.rule_when(Part::Root, keeps, |t| t);
     sheet.rule_when(GroupPart::Root, keeps, |t| t);
     sheet.rule_when(GroupPart::Input, keeps, |t| t);
     sheet.rule_when(GroupPart::Addon, keeps, |t| t);
     for size in input.sizes.keys().filter(|size| *size != default) {
         let m = *input.sizes.get(size);
-        let when = When::always().size(size);
+        let when = when().size(size);
         if let Some(text) = m.text {
             sheet.rule_when(GroupPart::Input, when, move |t| {
-                t.text_size(text.size, text.line_height)
+                t.text_px(text.size).leading_px(text.line_height)
             });
         }
         let (icon, gap) = addon_icon(size);
@@ -309,7 +309,7 @@ pub(crate) fn write_field_sizes(sheet: &mut Sheet) {
             k::own_input_padding_x.offset(-1.0).max(0.0),
         ),
     ] {
-        let when = When::always().size(size);
+        let when = when().size(size);
         sheet.rule_when(Part::Root, when, |c| c.h(&height).px(&padding_x));
         sheet.rule_when(GroupPart::Root, when, |c| c.h(&height));
         sheet.rule_when(GroupPart::Input, when, |c| c.px(&padding_x));
@@ -320,5 +320,5 @@ pub(crate) fn write_field_sizes(sheet: &mut Sheet) {
             c.pr(&padding_x)
         });
     }
-    sheet.rule_when(Part::Root, When::always().size(size::XS), |c| c.py(0.5));
+    sheet.rule_when(Part::Root, when().size(size::XS), |c| c.py(0.5));
 }

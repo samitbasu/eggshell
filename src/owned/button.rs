@@ -39,13 +39,13 @@ impl crate::sheet::Part for Part {
 #[cfg(feature = "style-nova")]
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
     use crate::rule::k;
-    use crate::sheet::When;
+    use crate::sheet::when;
     use crate::theme::{ShadcnStyle, size};
-    sheet.rule_when(Part::Root, When::always().size(size::SM), |t| {
+    sheet.rule_when(Part::Root, when().size(size::SM), |t| {
         if style == ShadcnStyle::Nova {
             let size = k::text.base.size().scale(0.8);
             let line_height = size.mul(k::text.sm.line_height()).div(k::text.sm.size());
-            t.text_size(size, line_height)
+            t.text_px(size).leading_px(line_height)
         } else {
             t
         }

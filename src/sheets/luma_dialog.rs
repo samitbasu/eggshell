@@ -3,7 +3,7 @@
 
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
@@ -26,7 +26,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(LUMA, 720, "p-6")
         .p(6.0)
     from(LUMA, 720, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 720, "shadow-xl")
         .shadow(k.shadow_xl)
     from(LUMA, 720, "sm:max-w-md")
@@ -54,7 +54,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(LUMA, 720, "p-6")
         .p(6.0)
     from(LUMA, 720, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(LUMA, 720, "shadow-xl")
         .shadow(k.shadow_xl)
     from(LUMA, 720, "sm:max-w-md")
@@ -103,7 +103,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(LUMA, 736, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(LUMA, 736, "leading-none")
         .leading_none()
     from(LUMA, 736, "font-medium")
@@ -114,18 +114,18 @@ static DESCRIPTION_1: Table = rule_table! {
     from(LUMA, 740, "text-muted-foreground")
         .text(k.muted_foreground)
     from(LUMA, 740, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_LIGHT);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)
@@ -147,12 +147,12 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dialog` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1_DARK);
-    s.set_static(Close, When::always(), Replace::Below, &CLOSE_1);
-    s.set_static(Header, When::always(), Replace::Below, &HEADER_1);
-    s.set_static(Footer, When::always(), Replace::Below, &FOOTER_1);
-    s.set_static(Title, When::always(), Replace::Below, &TITLE_1);
-    s.set_static(Description, When::always(), Replace::Below, &DESCRIPTION_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);
+    s.set_static(Close, when(), Replace::Below, &CLOSE_1);
+    s.set_static(Header, when(), Replace::Below, &HEADER_1);
+    s.set_static(Footer, when(), Replace::Below, &FOOTER_1);
+    s.set_static(Title, when(), Replace::Below, &TITLE_1);
+    s.set_static(Description, when(), Replace::Below, &DESCRIPTION_1);
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-x-1/2 (no `Tw` method for `-translate-x-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  -translate-y-1/2 (no `Tw` method for `-translate-y-1/2`)
     // unmapped: registry/bases/radix/ui/dialog.tsx:61  fixed (no `Tw` method for `fixed`)

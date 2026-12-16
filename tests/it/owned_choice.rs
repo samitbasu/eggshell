@@ -727,7 +727,7 @@ mod tiling {
 mod app_rules {
     use eggshell_ui::Aria;
     use eggshell_ui::owned::{checkbox, field, radio, switch};
-    use eggshell_ui::sheet::When;
+    use eggshell_ui::sheet::when;
     use egui::Color32;
 
     use super::*;
@@ -756,7 +756,7 @@ mod app_rules {
 
     fn ruled() -> Look {
         let mut look = vega(Theme::Light);
-        let checked = When::always().aria(Aria::Checked);
+        let checked = when().aria(Aria::Checked);
         look.sheet
             .as_app()
             .rule_when(checkbox::Part::Root, checked, |t| t.bg(RED))

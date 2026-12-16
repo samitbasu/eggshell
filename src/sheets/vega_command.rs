@@ -4,7 +4,7 @@
 use egui::Shadow;
 use crate::owned::command;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
@@ -165,7 +165,7 @@ static INPUT_1: Table = rule_table! {
     from(VEGA, 378, "w-full")
         .w_full()
     from(VEGA, 378, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/bases/radix/ui/command.tsx:78  outline-hidden: nothing to do
 };
 
@@ -207,7 +207,7 @@ static LIST_2: Table = rule_table! {
     from(VEGA, 390, "**:[[cmdk-group-heading]]:py-1.5")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(1.5))
     from(VEGA, 390, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(VEGA, 390, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -218,7 +218,7 @@ static EMPTY_1: Table = rule_table! {
     from(VEGA, 386, "text-center")
         .text_center()
     from(VEGA, 386, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 static GROUP_1: Table = rule_table! {
@@ -235,7 +235,7 @@ static GROUP_1: Table = rule_table! {
     from(VEGA, 390, "**:[[cmdk-group-heading]]:py-1.5")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.py(1.5))
     from(VEGA, 390, "**:[[cmdk-group-heading]]:text-xs")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_step(k.text.xs))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_xs())
     from(VEGA, 390, "**:[[cmdk-group-heading]]:font-medium")
         .descendants(Match::any().with_slot("command-group-heading"), |t| t.font_medium())
 };
@@ -271,7 +271,7 @@ static ITEM_1: Table = rule_table! {
     from(VEGA, 398, "py-1.5")
         .py(1.5)
     from(VEGA, 398, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     // registry/styles/style-vega.css:398  outline-hidden: nothing to do
     from(VEGA, 398, "select-none")
         .select_none()
@@ -308,7 +308,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(VEGA, 406, "ml-auto")
         .ml_auto()
     from(VEGA, 406, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(VEGA, 406, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -316,23 +316,23 @@ static SHORTCUT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `command` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
-    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_LIGHT);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
-    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
-    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(InputGroup, when(), Replace::Below, &INPUT_GROUP_1_LIGHT);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, when(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, when(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, when(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, when().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)
@@ -355,23 +355,23 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `command` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
-    s.set_static(InputGroup, When::always(), Replace::Below, &INPUT_GROUP_1_DARK);
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Dialog, When::always(), Replace::Keep, &DIALOG_1);
-    s.set_static(InputWrapper, When::always(), Replace::Below, &INPUT_WRAPPER_1);
-    s.set_static(Input, When::always(), Replace::Below, &INPUT_1);
-    s.set_static(Input, When::always().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
-    s.set_static(InputIcon, When::always(), Replace::Below, &INPUT_ICON_1);
-    s.set_static(List, When::always(), Replace::Below, &LIST_1);
-    s.set_static(List, When::always(), Replace::Keep, &LIST_2);
-    s.set_static(Empty, When::always(), Replace::Below, &EMPTY_1);
-    s.set_static(Group, When::always(), Replace::Below, &GROUP_1);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().attr("disabled", "true"), Replace::Keep, &ITEM_2);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(ItemIndicator, When::always().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
+    s.set_static(InputGroup, when(), Replace::Below, &INPUT_GROUP_1_DARK);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Dialog, when(), Replace::Keep, &DIALOG_1);
+    s.set_static(InputWrapper, when(), Replace::Below, &INPUT_WRAPPER_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_2);
+    s.set_static(InputIcon, when(), Replace::Below, &INPUT_ICON_1);
+    s.set_static(List, when(), Replace::Below, &LIST_1);
+    s.set_static(List, when(), Replace::Keep, &LIST_2);
+    s.set_static(Empty, when(), Replace::Below, &EMPTY_1);
+    s.set_static(Group, when(), Replace::Below, &GROUP_1);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().attr("disabled", "true"), Replace::Keep, &ITEM_2);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(ItemIndicator, when().attr("checked", "true"), Replace::Keep, &ITEM_INDICATOR_2);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
     // unmapped: registry/bases/radix/ui/command.tsx:106  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  top-1/3 (no `Tw` method for `top-1/3`)
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)

@@ -4,7 +4,7 @@
 use crate::contract::{Variant};
 use crate::owned::menu;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
 #[cfg(debug_assertions)]
@@ -47,7 +47,7 @@ static ITEM_1: Table = rule_table! {
     from(SERA, 537, "py-2")
         .py(2.0)
     from(SERA, 537, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 537, "font-medium")
         .font_medium()
     from(SERA, 537, "uppercase")
@@ -123,7 +123,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(SERA, 541, "pl-3")
         .pl(3.0)
     from(SERA, 541, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 541, "font-medium")
         .font_medium()
     from(SERA, 541, "uppercase")
@@ -202,7 +202,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(SERA, 545, "pl-3")
         .pl(3.0)
     from(SERA, 545, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 545, "font-medium")
         .font_medium()
     from(SERA, 545, "uppercase")
@@ -244,7 +244,7 @@ static LABEL_1: Table = rule_table! {
     from(SERA, 553, "py-2")
         .py(2.0)
     from(SERA, 553, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 553, "uppercase")
         .uppercase()
     from(SERA, 553, "tracking-wider")
@@ -277,7 +277,7 @@ static SHORTCUT_1: Table = rule_table! {
     from(SERA, 561, "ml-auto")
         .ml_auto()
     from(SERA, 561, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 561, "tracking-widest")
         .tracking(Tracking::em(0.1))
 };
@@ -296,7 +296,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(SERA, 565, "py-2")
         .py(2.0)
     from(SERA, 565, "text-xs")
-        .text_step(k.text.xs)
+        .text_xs()
     from(SERA, 565, "font-medium")
         .font_medium()
     from(SERA, 565, "uppercase")
@@ -354,26 +354,26 @@ static SUB_CONTENT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
-    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
-    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
-    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
-    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
-    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
-    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
-    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
-    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
-    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
-    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().variant(Variant("destructive")), Replace::Keep, &ITEM_2_LIGHT);
+    s.set_static(Item, when().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, when(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, when().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, when().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, when(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, when().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, when().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Label, when().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, when(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, when().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, when().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, when(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)
@@ -415,26 +415,26 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `dropdown-menu` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
-    s.set_static(Content, When::always(), Replace::Below, &CONTENT_1);
-    s.set_static(Item, When::always(), Replace::Below, &ITEM_1);
-    s.set_static(Item, When::always().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
-    s.set_static(Item, When::always().attr("inset", "true"), Replace::Keep, &ITEM_3);
-    s.set_static(Item, When::always().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
-    s.set_static(CheckboxItem, When::always(), Replace::Below, &CHECKBOX_ITEM_1);
-    s.set_static(CheckboxItem, When::always().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
-    s.set_static(CheckboxItem, When::always().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
-    s.set_static(ItemIndicator, When::always(), Replace::Below, &ITEM_INDICATOR_1);
-    s.set_static(RadioItem, When::always(), Replace::Below, &RADIO_ITEM_1);
-    s.set_static(RadioItem, When::always().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
-    s.set_static(RadioItem, When::always().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
-    s.set_static(Label, When::always(), Replace::Below, &LABEL_1);
-    s.set_static(Label, When::always().attr("inset", "true"), Replace::Keep, &LABEL_2);
-    s.set_static(Separator, When::always(), Replace::Below, &SEPARATOR_1);
-    s.set_static(Shortcut, When::always(), Replace::Below, &SHORTCUT_1);
-    s.set_static(SubTrigger, When::always(), Replace::Below, &SUB_TRIGGER_1);
-    s.set_static(SubTrigger, When::always().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
-    s.set_static(SubTrigger, When::always().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
-    s.set_static(SubContent, When::always(), Replace::Below, &SUB_CONTENT_1);
+    s.set_static(Content, when(), Replace::Below, &CONTENT_1);
+    s.set_static(Item, when(), Replace::Below, &ITEM_1);
+    s.set_static(Item, when().variant(Variant("destructive")), Replace::Keep, &ITEM_2_DARK);
+    s.set_static(Item, when().attr("inset", "true"), Replace::Keep, &ITEM_3);
+    s.set_static(Item, when().aria(Aria::Disabled), Replace::Keep, &ITEM_4);
+    s.set_static(CheckboxItem, when(), Replace::Below, &CHECKBOX_ITEM_1);
+    s.set_static(CheckboxItem, when().attr("inset", "true"), Replace::Keep, &CHECKBOX_ITEM_2);
+    s.set_static(CheckboxItem, when().aria(Aria::Disabled), Replace::Keep, &CHECKBOX_ITEM_3);
+    s.set_static(ItemIndicator, when(), Replace::Below, &ITEM_INDICATOR_1);
+    s.set_static(RadioItem, when(), Replace::Below, &RADIO_ITEM_1);
+    s.set_static(RadioItem, when().attr("inset", "true"), Replace::Keep, &RADIO_ITEM_2);
+    s.set_static(RadioItem, when().aria(Aria::Disabled), Replace::Keep, &RADIO_ITEM_3);
+    s.set_static(Label, when(), Replace::Below, &LABEL_1);
+    s.set_static(Label, when().attr("inset", "true"), Replace::Keep, &LABEL_2);
+    s.set_static(Separator, when(), Replace::Below, &SEPARATOR_1);
+    s.set_static(Shortcut, when(), Replace::Below, &SHORTCUT_1);
+    s.set_static(SubTrigger, when(), Replace::Below, &SUB_TRIGGER_1);
+    s.set_static(SubTrigger, when().aria(Aria::Expanded), Replace::Keep, &SUB_TRIGGER_2);
+    s.set_static(SubTrigger, when().attr("inset", "true"), Replace::Keep, &SUB_TRIGGER_3);
+    s.set_static(SubContent, when(), Replace::Below, &SUB_CONTENT_1);
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:101  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:150  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/dropdown-menu.tsx:236  cursor-default (no `Tw` method for `cursor-default`)

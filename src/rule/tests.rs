@@ -317,7 +317,7 @@ fn a_token_is_read_when_the_rule_is_applied() {
         t.bg(k::input.gamma_multiply(0.5))
             .border_color(k::ring)
             .rounded_px(k::radius.xl2())
-            .text_step(k::text.sm)
+            .text_sm()
     });
     let mut tokens = tokens();
     tokens.input = Color32::from_rgb(1, 2, 3);
@@ -328,7 +328,7 @@ fn a_token_is_read_when_the_rule_is_applied() {
         .bg(Color32::from_rgb(1, 2, 3).gamma_multiply(0.5))
         .border_color(Color32::from_rgb(4, 5, 6))
         .rounded_px(7.0)
-        .text_step(tokens.text.sm);
+        .text_sm();
     assert_eq!(
         without_locations(format!("{applied:?}")),
         without_locations(format!("{direct:?}"))
@@ -490,7 +490,7 @@ static INPUT_ROOT: Table = crate::rule::rule_table! {
         .rounded_px(k.radius.md().min(10.0))
         .ring(1.0, Color32::BLACK.gamma_multiply(0.1))
     from("style.css", 154, "text-sm opacity-50 w-1/2")
-        .text_step(k.text.sm)
+        .text_sm()
         .opacity(Opacity::new(0.5))
         .w_frac(1.0, 2.0)
         .transition(Duration::from_millis(150))
@@ -513,7 +513,7 @@ fn input_root() -> Rule {
             .rounded_px(k::radius.md().min(10.0))
             .ring(1.0, Value::from(Color32::BLACK).gamma_multiply(0.1))
             .from("style.css", 154, "text-sm opacity-50 w-1/2")
-            .text_step(&k::text.sm)
+            .text_sm()
             .opacity(Opacity::new(0.5))
             .w_frac(1.0, 2.0)
             .transition(Duration::from_millis(150))
@@ -544,7 +544,7 @@ static OPS: Table = crate::rule::rule_table! {
         .ring(k.focus().width, k.focus().color)
         .h(k.text.sm.line_height().add(2.0).sub(k.points(1.0)))
         .w(k.text.sm.size().mul(2.0).div(k.control_height))
-        .text_step(k.text.sm)
+        .text_sm()
 };
 
 /// [`OPS`], recorded.
@@ -555,7 +555,7 @@ fn ops() -> Rule {
             .ring(&k::focus.width, &k::focus.color)
             .h(k::text.sm.line_height().add(2.0).sub(k::points(1.0)))
             .w(k::text.sm.size().mul(2.0).div(k::control_height))
-            .text_step(k::text.sm)
+            .text_sm()
     })
 }
 

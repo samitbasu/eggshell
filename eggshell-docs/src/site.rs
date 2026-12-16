@@ -561,11 +561,7 @@ fn bar<'s, 'f>(
                     };
                 });
         }
-        b.text_with_key(
-            Part::Title,
-            tw().text_size(18.0, 28.0).font_semibold(),
-            "eggshell",
-        );
+        b.text_with_key(Part::Title, tw().text_lg().font_semibold(), "eggshell");
         b.div(tw().grow(), |_| {});
         search_button(b, columns);
         if columns != Columns::One {
@@ -656,7 +652,7 @@ fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav
             .border_t(1.0)
             .border_color(tokens.border)
             .bg(tokens.muted)
-            .text_size(12.0, 16.0)
+            .text_xs()
             .font_medium()
             .text(tokens.muted_foreground);
         s.div(look, |s| {
@@ -807,7 +803,7 @@ fn group_label(tokens: &eggshell_ui::theme::Tokens) -> Tw {
         .py(0.0)
         .px(2.0)
         .border(0.0)
-        .text_size(12.0, 16.0)
+        .text_xs()
         .font_medium()
         .text(color)
         .hover(|p| p.no_underline())
@@ -825,7 +821,7 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
         .px(2.0)
         .py(1.0)
         .rounded()
-        .text_size(14.0, 20.0)
+        .text_sm()
         .sense_click()
         .cursor_pointer()
         .focus(|p| p.ring(2.0, tokens.ring));
@@ -918,7 +914,7 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
         s.div(tw().flex().flex_col().gap(2.0), |b| {
             b.text_with_key(
                 Part::ContentsTitle,
-                tw().text_size(14.0, 20.0).font_semibold(),
+                tw().text_sm().font_semibold(),
                 "On this page",
             );
             for (at, heading) in loaded.contents.iter().enumerate() {
@@ -929,7 +925,8 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                 // Chrome's own focus ring, a 2px ring in `outline-ring/50` on
                 // a 2px white one 1px further out, with small corners.
                 let mut look = tw()
-                    .text_size(12.8, 12.8 * 20.0 / 14.0)
+                    .text_px(12.8)
+                    .leading_px(12.8 * 20.0 / 14.0)
                     .rounded_px(1.0)
                     .sense_click()
                     .cursor_pointer()

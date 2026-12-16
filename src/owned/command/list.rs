@@ -443,7 +443,6 @@ impl<A> Listing<A> {
 #[derive(Clone, Copy)]
 struct Rows {
     muted: Color32,
-    separator: Color32,
     heading_weight: crate::Weight,
 }
 
@@ -451,15 +450,12 @@ impl Rows {
     fn of(look: &crate::Look) -> Self {
         let k = &look.tokens;
         let heading_role = look.role(&Some(look.menu.shortcut_text.clone())).clone();
-        let heading = menu_part(look, menu::Part::Label, &[])
-            .text_classes()
-            .over(&crate::TextStyle::new(heading_role, Color32::PLACEHOLDER));
+        let heading = menu_part(look, menu::Part::Label, &[]).text_classes().over(
+            &crate::TextStyle::new(heading_role, Color32::PLACEHOLDER),
+            &look.tokens.text,
+        );
         Self {
             muted: k.muted_foreground,
-            separator: menu_part(look, menu::Part::Separator, &[])
-                .paint_classes()
-                .background
-                .unwrap_or(k.border),
             heading_weight: heading.spec.weight,
         }
     }
@@ -729,23 +725,12 @@ fn search_field<A: 'static>(
 }
 
 /// A heading's classes, inset by `padding_x`, in `role`, as `rows` draw.
-fn heading_from(
-    t: RuleTw,
-    padding_x: f32,
-    role: crate::TextSpec,
-    rows: &Rows,
-    place: Place,
-) -> RuleTw {
-    let classes = t
-        .px_px(padding_x)
+fn heading_from(t: RuleTw, padding_x: f32, role: crate::TextSpec, rows: &Rows) -> RuleTw {
+    t.px_px(padding_x)
         .py(1.5)
         .role(role)
         .font_weight(rows.heading_weight)
-        .text(rows.muted);
-    match place {
-        Place::First => classes,
-        Place::After => classes.mt(1.0).border_t(1.0).border_color(rows.separator),
-    }
+        .text(rows.muted)
 }
 
 /// A palette's group heading, with a `CommandSeparator` before every group
@@ -816,7 +801,7 @@ pub(crate) fn write_exceptions(look: &mut crate::Look) {
     look.sheet
         .rule_under(Part::Dialog, |t| dialog_box(t, &popover))
         .rule_under(Part::GroupHeading, |t| {
-            heading_from(t, padding_x, role, &rows, Place::First)
+            heading_from(t, padding_x, role, &rows)
         })
         .rule(Part::Shortcut, |t| {
             crate::owned::menu::shortcut_text(t, shadcn)

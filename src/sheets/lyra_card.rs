@@ -4,7 +4,7 @@
 use crate::contract::{Size};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Leading, Match};
 
 #[cfg(debug_assertions)]
@@ -28,7 +28,7 @@ static ROOT_1: Table = rule_table! {
     from(LYRA, 233, "py-4")
         .py(4.0)
     from(LYRA, 233, "text-xs/relaxed")
-        .text_step_leading(k.text.xs, Leading::Relaxed)
+        .text_xs().leading(Leading::Relaxed)
     from(LYRA, 233, "has-data-[slot=card-footer]:pb-0")
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
     from(CARD, 13, "flex")
@@ -49,8 +49,8 @@ static ROOT_2: Table = rule_table! {
 /// TODO(prose): shadcn's `card` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-lyra.css:233  *:[img:first-child]:rounded-none (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-lyra.css:233  *:[img:last-child]:rounded-none (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-lyra.css:233  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
@@ -59,8 +59,8 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `card` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_2);
     // unmapped: registry/styles/style-lyra.css:233  *:[img:first-child]:rounded-none (variant `[img:first-child]:`)
     // unmapped: registry/styles/style-lyra.css:233  *:[img:last-child]:rounded-none (variant `[img:last-child]:`)
     // unmapped: registry/styles/style-lyra.css:233  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
