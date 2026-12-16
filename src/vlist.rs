@@ -32,7 +32,8 @@ use std::collections::HashMap;
 use std::hash::{Hash as _, Hasher as _};
 use std::ops::Range;
 
-use egui::{Align, Context, Id, IdSalt, Rect, Role, Vec2, pos2, vec2};
+use crate::Align;
+use egui::{Context, Id, IdSalt, Rect, Role, Vec2, pos2, vec2};
 use nohash_hasher::IntMap;
 use taffy::NodeId;
 
@@ -515,7 +516,7 @@ impl Shell {
     /// Scrolls the virtual list `list` (the id of its key, from
     /// [`Builder::id_of`](crate::Builder::id_of)) to show the row `row`. With
     /// an `align`, the row is aligned that way in the viewport; without, the
-    /// list moves the least that shows it.
+    /// list moves the least that shows it (CSS `nearest`).
     ///
     /// The next layout of the list builds the row and the rows around it
     /// where its running offsets put it, and corrects once the row is

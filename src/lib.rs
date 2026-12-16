@@ -356,6 +356,7 @@
 struct ReadmeDoctests;
 
 mod actions;
+mod align;
 mod builder;
 mod clicks;
 mod clipboard;
@@ -449,6 +450,7 @@ pub mod window;
 ))]
 mod window_shot;
 
+pub use align::Align;
 pub use builder::{AnyNode, Builder, Current, DragSource, NodeHandle, SpansHandle};
 pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};

@@ -19,23 +19,11 @@ use crate::members::VirtualGroup;
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped_whole;
 use crate::sheet::Key as SheetKey;
-use crate::{Builder, NodeUi as _, Reserve, Track, Tw, tw};
+use crate::{Align, Builder, NodeUi as _, Reserve, Track, Tw, tw};
 pub(crate) use layout::solve;
 pub use sheet::Part;
 use sheet::RowState;
 pub(crate) use sheet::{write_exceptions, write_group_band};
-
-/// TODO(prose): where a column's cells place their content.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Align {
-    /// TODO(prose): at the left.
-    #[default]
-    Start,
-    /// TODO(prose): centred.
-    Center,
-    /// TODO(prose): at the right.
-    End,
-}
 
 /// TODO(prose): whether a table fills every second body row with the
 /// style's stripe, counting afresh after each group row.
@@ -212,7 +200,7 @@ type Build<'a, 'f, A> = Box<dyn FnOnce(&mut Cells<'_, 'f, A>) + 'a>;
 ///
 /// ```
 /// # use eggshell_ui::{Builder, Track};
-/// # use eggshell_ui::owned::{table::{Align, Column}};
+/// # use eggshell_ui::{Align, owned::table::Column};
 /// struct Invoice { id: u32, amount: String }
 /// struct App { invoices: Vec<Invoice>, selected: Option<u32> }
 ///
@@ -306,7 +294,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     ///
     /// ```
     /// # use eggshell_ui::{Builder, Track};
-    /// # use eggshell_ui::owned::{table::{Align, Column}};
+    /// # use eggshell_ui::{Align, owned::table::Column};
     /// struct Entry { key: u32, label: String, value: f64 }
     /// struct Section { title: String, entries: Vec<Entry> }
     ///

@@ -4,14 +4,13 @@
 
 use core::time::Duration;
 
+use eggshell_ui::Align;
 use eggshell_ui::scroll::{self, Axis};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::testing::{Timeline, record};
 use eggshell_ui::{Builder, EdgeBand, EdgeScroll, ScrollSpeed, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::Shape;
-use egui::{
-    Align, Color32, Event, FontFamily, Id, Modifiers, MouseWheelUnit, Pos2, Rect, Vec2, vec2,
-};
+use egui::{Color32, Event, FontFamily, Id, Modifiers, MouseWheelUnit, Pos2, Rect, Vec2, vec2};
 
 use crate::support::{self, press_and_release};
 
@@ -696,14 +695,14 @@ fn scroll_to_rect_aligns_a_rect_in_content_coordinates() {
     let mut d = harness(10);
     let id = list_id(&d);
     let row = Rect::from_min_size(Pos2::new(0.0, 6.0 * ROW), vec2(200.0, ROW));
-    d.shell().scroll_to_rect(id, row, Some(Align::Min));
+    d.shell().scroll_to_rect(id, row, Some(Align::Start));
     d.frames(1);
     assert_eq!(
         d.rect(Target::suffix(&row_path(6))).min.y,
         d.rect(Target::suffix(LIST)).min.y,
         "its top at the top"
     );
-    d.shell().scroll_to_rect(id, row, Some(Align::Max));
+    d.shell().scroll_to_rect(id, row, Some(Align::End));
     d.frames(1);
     assert_eq!(
         d.rect(Target::suffix(&row_path(6))).max.y,
@@ -1101,7 +1100,7 @@ mod nested {
     fn scroll_into_view_crosses_every_ancestor() {
         let mut d = harness(Inner::Vertical);
         let row = support::id_of(&d, &format!("{INNER}/15"));
-        d.shell().scroll_into_view(row, Some(Align::Min));
+        d.shell().scroll_into_view(row, Some(Align::Start));
         d.frames(1);
         let (row, inner, outer) = (
             d.rect(Target::suffix(&format!("{INNER}/15"))),

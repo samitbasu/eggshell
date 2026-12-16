@@ -331,7 +331,7 @@ pub fn frame(ui: &mut Ui, app: &mut State, layout_state: &mut LayoutState) -> Pl
         {
             placed
                 .shell()
-                .scroll_into_view(id, Some(egui::Align::Center));
+                .scroll_into_view(id, Some(eggshell_ui::Align::Center));
         } else {
             app.reveal = Some(key);
         }
