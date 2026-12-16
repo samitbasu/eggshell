@@ -7,8 +7,9 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::Align;
 use eggshell_ui::owned::splitter::PaneSize;
-use eggshell_ui::owned::table::{Align, Column, Stripes};
+use eggshell_ui::owned::table::{Column, Stripes};
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, Track, Tw, tw};
 

@@ -7,10 +7,11 @@ use eggshell_ui::theme::ShadcnStyle;
 use std::cell::Cell;
 use std::collections::HashMap;
 
+use eggshell_ui::Align;
 use eggshell_ui::overlay::{Anchor, Shown};
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextStyle, scroll, tw};
-use egui::{Align, Id, Key, Rect, Theme, vec2};
+use egui::{Id, Key, Rect, Theme, vec2};
 
 use eggshell_ui::testing::{Driver, Target};
 
@@ -472,7 +473,7 @@ fn scroll_to_lands_the_row_in_view_after_one_correction() {
         "precondition: row 500 is far away"
     );
     d.shell()
-        .scroll_to_row(list_id(&d), Row(500), Some(Align::Min));
+        .scroll_to_row(list_id(&d), Row(500), Some(Align::Start));
     d.frames(1);
     let view = viewport(&d).rect;
     assert!(
@@ -680,7 +681,7 @@ fn scroll_to_the_bottom_of_the_viewport_lands_there_as_rows_are_measured() {
         Rows::Tall(40.0),
     ));
     d.shell()
-        .scroll_to_row(list_id(&d), Row(500), Some(Align::Max));
+        .scroll_to_row(list_id(&d), Row(500), Some(Align::End));
     d.frames(4);
     let view = viewport(&d).rect;
     let row = row_rect(&d, 500);
@@ -797,7 +798,7 @@ fn the_first_visible_row_follows_the_scroll_offset() {
     assert_eq!(viewport(&d).offset().y, 1010.0, "precondition: scrolled");
     assert_eq!(first(&d), Some(25), "row 25 spans 1000..1040");
     d.shell()
-        .scroll_to_row(list_id(&d), Row(500), Some(Align::Min));
+        .scroll_to_row(list_id(&d), Row(500), Some(Align::Start));
     run_while_repainting(&mut d, 10);
     assert_eq!(first(&d), Some(500));
 }
@@ -829,7 +830,11 @@ fn aligned_offset(app: &App, row: u32, align: Option<Align>, from: f32) -> f32 {
     let total: f32 = (0..app.rows.len() as u32).map(height).sum();
     let wanted = match align {
         Some(align) => {
-            let at = align.to_factor();
+            let at = match align {
+                Align::Start => 0.0,
+                Align::Center => 0.5,
+                Align::End => 1.0,
+            };
             top + (bottom - top) * at - VIEWPORT * at
         }
         None if top < from => top,
@@ -853,9 +858,9 @@ fn missed(mut d: Driver<App>, row: u32, align: Option<Align>, case: &str) -> Opt
 }
 
 const ALIGNS: [Option<Align>; 4] = [
-    Some(Align::Min),
+    Some(Align::Start),
     Some(Align::Center),
-    Some(Align::Max),
+    Some(Align::End),
     None,
 ];
 

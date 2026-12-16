@@ -140,7 +140,7 @@ pub enum Anchor {
 
 ```rust
 pub enum Side { Top, Bottom, Left, Right }
-pub enum Align { Start, Center, End }
+pub enum Align { Start, Center, End }   // crate root, shared with table cells and scrolling
 pub enum Flip { Never, ToOpposite }
 
 pub struct Placement {
@@ -447,7 +447,8 @@ s.overlay(key)                          // OverlayChain<Floating>
     .band(Band)                         // default Popup
     .match_width(MatchWidth::Anchor)    // default MatchWidth::Content
     .focus(Focus)                       // default Enter
-    .nav(Nav)                           // default None
+    .nav(Nav)                           // default None; once, and the chain becomes Navigated
+    .wrap(Wrap)                         // only after nav (#689); default Around
     .dismiss_on(DismissOn)              // default Default
     .role(Role).named("..")             // accesskit
     .shown(Shown)                       // open/closed phase owned by the library (section 7)
@@ -679,7 +680,7 @@ Where the build differs from, or settles, what sections 4, 5 and 9 leave open.
 - **Look.** Unchanged, and pinned: the box is a node drawn from `SelectLook::popup` (fill, border, radius, padding, shadow), each row from `item` (rest, `hover` for the highlight, `disabled`) with the check mark where the chosen option is. A row has no `active` colour and no transition, as before. The open list in the controls gallery is a new golden pair; every existing golden is unchanged. The rendered list is pixel-identical to the `egui::Popup` one; only the trigger differs, which is no longer drawn hovered while its list is open (the swallowing blocker covers it, as Radix's `pointer-events: none` on the page does).
 - **Scrolling.** The rows are put in a scroll container only when the list does not fit. The select asks `place` itself (`pipeline::room_for`, with the layout area and the trigger's rect of the last layout) whether the rows' natural height gets its room under the same `Placement`, so the build-time decision agrees with the layout's clamp and the side chosen. The answer depends on the trigger and the screen, never on its own result, so it cannot oscillate. The box has `min_h_0` so that it shrinks to the clamped root and the rows scroll inside it.
 - **Highlight.** The initial highlight is the chosen option (else the first enabled one): `nav::highlight_initially`, from the rows' build, centred in the container. Arrow moves scroll the new item into view with the least movement (`scroll_into_view`); a pointer move over an item moves the highlight to it, and an item of a `Nav::Listbox` is hovered only by its highlight (`Walk::hovering`), so the pointer and the keys never light two rows. The highlight still uses the item's `hover` look, as PR 3 left it; there is no separate `highlighted` look.
-- **`Wrap`.** `OverlayChain::wrap(Wrap::Around | Wrap::Stop)`, `Around` by default (menus, and the PR 3 listbox tests); the select says `Stop`, as Radix's does, which its existing tests pin.
+- **`Wrap`.** `OverlayChain::wrap(Wrap::Around | Wrap::Stop)`, callable only after `nav` (#689), `Around` by default (menus, and the PR 3 listbox tests); the select says `Stop`, as Radix's does, which its existing tests pin.
 - **Keys.** Enter, Space, Down and Up on the focused closed trigger open it (the trigger's draw: Enter and Space are egui's click, the arrows are held by `hold_arrows`). Enter and Space activate the highlight when nothing has focus, so a list opened with the pointer (which does not focus the trigger) is chosen with the keyboard, as `keyed` already sent it the arrows.
 - **Focus stays (#150 item 3).** While the pointer is on the box of a `Focus::Stay` overlay, `Placed::draw` holds `InputOptions::surrender_focus_on` at `Never` for the pass (`focus::AnchorFocusHeld`, an RAII guard; `overlay_input::pointer_on` says where the pointer is). egui surrenders the focus of a widget when a click lands elsewhere, as the widget registers, which blurred the field (running its blur handler) before the pick applied. This is `preventDefault` on `mousedown`. A press anywhere else still moves focus.
 - **Esc that blurs a field (#150 item 4).** `Typing` notes at the end of each draw whether a text input has focus; `claim_keys`, in the one match that decides where Esc goes, also takes an Esc that arrives with no focus when `Typing` was `Yes` (and no drag is live). A custom node reading the keys sees neither.

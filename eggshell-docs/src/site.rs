@@ -8,6 +8,7 @@
 use std::rc::Rc;
 
 use eggshell_examples::common;
+use eggshell_ui::Align;
 use eggshell_ui::overlay::Shown;
 use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
@@ -16,7 +17,7 @@ use eggshell_ui::theme::{size, variant};
 use eggshell_ui::{
     Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Shell, Tw, icons, tw,
 };
-use egui::{Align, Color32, Id, Key, Modifiers, PointerButton, Shadow};
+use egui::{Color32, Id, Key, Modifiers, PointerButton, Shadow};
 
 use crate::address::{Address, Entry as Recorded, Inbox, Request, Stepping, Window};
 use crate::content::{self, Page};
@@ -305,7 +306,7 @@ impl State {
         self.menu = Shown::Closed;
         self.address.title(self.pages[page].page.title);
         nav.shell
-            .scroll_to_row(nav.lists[page], visit.row, Some(Align::Min));
+            .scroll_to_row(nav.lists[page], visit.row, Some(Align::Start));
     }
 
     fn step(&mut self, nav: &Nav, step: Step) {
