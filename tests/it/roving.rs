@@ -57,7 +57,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
         b.button("before", "Before").on_click(|_: &mut App| {});
         let list = b
-            .div_id("tabs", tw().flex().gap(2.0).sense_hover(), |b| {
+            .div_with_key("tabs", tw().flex().gap(2.0).sense_hover(), |b| {
                 for (index, label) in TABS.into_iter().enumerate() {
                     let classes = tw().sense_click().px(8.0).py(4.0);
                     let classes = if app.disabled == Some(index) {
@@ -65,7 +65,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     } else {
                         classes
                     };
-                    b.div_id(index, classes, |b| b.text(tw(), label))
+                    b.div_with_key(index, classes, |b| b.text(tw(), label))
                         .role(Role::Tab)
                         .named(label)
                         .selected(Mark::from(app.selected == index))
@@ -325,7 +325,7 @@ mod in_a_menu {
     }
 
     fn item(s: &mut Builder<'_, '_, Menu>, key: &'static str) {
-        s.div_id(key, tw().sense_click().px(8.0).py(4.0), |s| {
+        s.div_with_key(key, tw().sense_click().px(8.0).py(4.0), |s| {
             s.text(tw(), key)
         })
         .role(Role::MenuItem)
@@ -333,7 +333,7 @@ mod in_a_menu {
     }
 
     fn view(b: &mut Builder<'_, '_, Menu>, app: &Menu) {
-        b.div_id("Page", tw().p(2.0), |s| {
+        b.div_with_key("Page", tw().p(2.0), |s| {
             s.button("trigger", "Units").on_click(|_: &mut Menu| {});
             let anchor = s.id_of("trigger");
             s.overlay("menu")
@@ -343,7 +343,7 @@ mod in_a_menu {
                 .role(Role::Menu)
                 .named("Units")
                 .children(|s| {
-                    s.div_id("Box", tw().flex().flex_col().p(1.0), |s| {
+                    s.div_with_key("Box", tw().flex().flex_col().p(1.0), |s| {
                         item(s, "first");
                         s.radio_group("unit", app.unit, [(0, "Metric"), (1, "Imperial")])
                             .on_change(|app: &mut Menu, unit| app.unit = unit);

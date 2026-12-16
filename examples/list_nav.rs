@@ -34,7 +34,7 @@ impl Default for State {
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     let t = common::tokens(b.ctx());
     let accent = t.accent;
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(3.0).p(4.0).w_px(260.0),
         |s| {
@@ -54,13 +54,13 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             )
             .on_activate(|state: &mut State, row| state.picked = Some(row))
             .items(|s, row| {
-                let marker = if s.is_active() { "> " } else { "  " };
+                let marker = if s.is_highlighted() { "> " } else { "  " };
                 s.text(tw(), format!("{marker}Row {}", row.0));
             });
             let picked = state.picked.map_or("Nothing picked".to_owned(), |row| {
                 format!("Picked row {}", row.0)
             });
-            s.span("picked", tw().text(t.muted_foreground), picked);
+            s.text_with_key("picked", tw().text(t.muted_foreground), picked);
         },
     );
 }

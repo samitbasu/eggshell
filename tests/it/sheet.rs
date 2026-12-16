@@ -69,13 +69,13 @@ fn chip_rules(look: &mut eggshell_ui::Look) {
 fn parts(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.with_look(chip_rules, |b| {
         let plain = b.part(Chip::Root, &[], tw());
-        b.div_id("plain", plain, |_| {});
+        b.div_with_key("plain", plain, |_| {});
         let wide = b.part(Chip::Root, &[Key::Variant(WIDE)], tw());
-        b.div_id("wide", wide, |_| {});
+        b.div_with_key("wide", wide, |_| {});
         let invalid = b.part(Chip::Root, &[Key::Aria(Aria::Invalid)], tw());
-        b.div_id("invalid", invalid, |_| {});
+        b.div_with_key("invalid", invalid, |_| {});
         let called = b.part(Chip::Root, &[], tw().h_px(50.0));
-        b.div_id("called", called, |_| {});
+        b.div_with_key("called", called, |_| {});
     });
 }
 
@@ -100,15 +100,15 @@ fn the_call_site_wins_over_the_sheet_property_by_property() {
 fn icons_in_containers(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.with_look(chip_rules, |b| {
         let alone = b.part(Chip::Icon, &[], tw());
-        b.icon("alone", alone, chevron());
-        b.div_id(
+        b.icon_with_key("alone", alone, chevron());
+        b.div_with_key(
             "container",
             tw().descendants(Match::glyph(), |t| t.size_px(12.0)),
             |b| {
                 let from_sheet = b.part(Chip::Icon, &[], tw());
-                b.icon("from-sheet", from_sheet, chevron());
+                b.icon_with_key("from-sheet", from_sheet, chevron());
                 let called = b.part(Chip::Icon, &[], tw().size_px(20.0));
-                b.icon("called", called, chevron());
+                b.icon_with_key("called", called, chevron());
             },
         );
     });
@@ -132,13 +132,13 @@ fn the_rules_of_a_container_go_over_the_sheet_and_under_the_call_site() {
 
 fn slots(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.with_look(chip_rules, |b| {
-        b.div_id(
+        b.div_with_key(
             "container",
             tw().children(Match::slot("chip-icon"), |t| t.size_px(9.0)),
             |b| {
                 let icon = b.part(Chip::Icon, &[], tw());
-                b.icon("icon", icon, chevron());
-                b.icon("other", tw().size_px(16.0), chevron());
+                b.icon_with_key("icon", icon, chevron());
+                b.icon_with_key("other", tw().size_px(16.0), chevron());
             },
         );
     });
@@ -161,7 +161,7 @@ fn layers(b: &mut Builder<'_, '_, ()>, _: &()) {
         },
         |b| {
             let root = b.part(Chip::Root, &[], tw());
-            b.div_id("root", root, |_| {});
+            b.div_with_key("root", root, |_| {});
         },
     );
 }
@@ -183,9 +183,9 @@ fn replaced(b: &mut Builder<'_, '_, ()>, _: &()) {
         },
         |b| {
             let wide = b.part(Chip::Root, &[Key::Variant(WIDE)], tw());
-            b.div_id("wide", wide, |_| {});
+            b.div_with_key("wide", wide, |_| {});
             let plain = b.part(Chip::Root, &[], tw());
-            b.div_id("plain", plain, |_| {});
+            b.div_with_key("plain", plain, |_| {});
         },
     );
 }
@@ -206,7 +206,7 @@ fn replace_discards_the_rules_below_it_where_it_holds() {
 fn unnamed(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.with_look(chip_rules, |b| {
         let odd = b.part(Chip::Root, &[Key::Variant(Variant("missing"))], tw());
-        b.div_id("odd", odd, |_| {});
+        b.div_with_key("odd", odd, |_| {});
     });
 }
 
@@ -227,9 +227,9 @@ fn negated(b: &mut Builder<'_, '_, ()>, _: &()) {
         },
         |b| {
             let free = b.part(Chip::Root, &[], tw());
-            b.div_id("free", free, |_| {});
+            b.div_with_key("free", free, |_| {});
             let popup = b.part(Chip::Root, &[Key::Aria(Aria::HasPopup)], tw());
-            b.div_id("popup", popup, |_| {});
+            b.div_with_key("popup", popup, |_| {});
         },
     );
 }
@@ -264,16 +264,16 @@ fn by_token(b: &mut Builder<'_, '_, ()>, _: &()) {
         },
         |b| {
             let before = b.part(Chip::Root, &[], tw());
-            b.div_id("before", before, |_| {});
+            b.div_with_key("before", before, |_| {});
             b.with_look(
                 |look| look.tokens.control_units = 77.0 / look.tokens.spacing.points(1.0),
                 |b| {
                     let scoped = b.part(Chip::Root, &[], tw());
-                    b.div_id("scoped", scoped, |_| {});
+                    b.div_with_key("scoped", scoped, |_| {});
                 },
             );
             let after = b.part(Chip::Root, &[], tw());
-            b.div_id("after", after, |_| {});
+            b.div_with_key("after", after, |_| {});
         },
     );
 }
@@ -323,7 +323,7 @@ fn scoped_data(b: &mut Builder<'_, '_, ()>, _: &()) {
         },
         |b| {
             let root = b.part(Chip::Root, &[], tw());
-            b.div_id("root", root, |_| {});
+            b.div_with_key("root", root, |_| {});
         },
     );
 }
@@ -336,7 +336,7 @@ fn scoped_closure(b: &mut Builder<'_, '_, ()>, _: &()) {
         },
         |b| {
             let root = b.part(Chip::Root, &[], tw());
-            b.div_id("root", root, |_| {});
+            b.div_with_key("root", root, |_| {});
         },
     );
 }

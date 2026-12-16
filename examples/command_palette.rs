@@ -111,7 +111,7 @@ fn commands() -> Commands<State> {
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     let table = commands();
     b.commands(&table, state);
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex().flex_col().gap(4.0).p(6.0).w_px(360.0),
         |s| {
@@ -132,7 +132,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 .named("City")
                 .classes(tw().w_px(200.0))
                 .on_change(|state: &mut State, city| state.city = city);
-            s.div_id(Part::Said, tw(), |s| {
+            s.div_with_key(Part::Said, tw(), |s| {
                 s.text(tw(), format!("Last: {}", state.said));
             });
         },

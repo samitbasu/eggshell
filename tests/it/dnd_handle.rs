@@ -55,13 +55,13 @@ fn pane_fill(key: u32) -> Color32 {
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.on_drag_end::<Pane>(|app, _, end| app.ends.push(end));
-    b.div_id(
+    b.div_with_key(
         "list",
         tw().flex().flex_col().gap(2.0).p(2.0).w_px(340.0),
         |b| {
             for &key in &app.panes {
                 let source = b
-                    .div_id(
+                    .div_with_key(
                         Pane(key),
                         tw().flex()
                             .items_start()
@@ -71,7 +71,11 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                             .h_px(90.0)
                             .bg(pane_fill(key)),
                         |b| {
-                            b.div_id(Part::Grip, tw().w_px(20.0).h_px(20.0).bg(GRIP_FILL), |_| {});
+                            b.div_with_key(
+                                Part::Grip,
+                                tw().w_px(20.0).h_px(20.0).bg(GRIP_FILL),
+                                |_| {},
+                            );
                             b.button(Part::Button, "Press")
                                 .on_click(|app: &mut App| app.clicks += 1);
                             b.custom(Part::Plot, tw().w_px(80.0).h_px(40.0).sense_drag())
@@ -388,8 +392,8 @@ fn assert_says(report: &Report, what: &str, line: u32) {
 fn a_handle_outside_the_source_is_reported_at_the_call() {
     let mut line = 0;
     let report = reported(|b| {
-        b.div_id(Part::Grip, tw(), |_| {});
-        let source = b.div_id(Pane(0), tw(), |_| {}).drag_source(Pane(0));
+        b.div_with_key(Part::Grip, tw(), |_| {});
+        let source = b.div_with_key(Pane(0), tw(), |_| {}).drag_source(Pane(0));
         line = line!() + 1;
         source.drag_handle(Part::Grip);
     });
@@ -401,9 +405,9 @@ fn a_handle_behind_another_identified_container_cannot_be_named() {
     let mut line = 0;
     let report = reported(|b| {
         let source = b
-            .div_id(Pane(0), tw(), |b| {
-                b.div_id("header", tw(), |b| {
-                    b.div_id(Part::Grip, tw(), |_| {});
+            .div_with_key(Pane(0), tw(), |b| {
+                b.div_with_key("header", tw(), |b| {
+                    b.div_with_key(Part::Grip, tw(), |_| {});
                 });
             })
             .drag_source(Pane(0));
@@ -418,8 +422,9 @@ fn a_handle_that_is_itself_a_source_is_reported() {
     let mut line = 0;
     let report = reported(|b| {
         let source = b
-            .div_id(Pane(0), tw(), |b| {
-                b.div_id(Part::Grip, tw(), |_| {}).drag_source(Pane(1));
+            .div_with_key(Pane(0), tw(), |b| {
+                b.div_with_key(Part::Grip, tw(), |_| {})
+                    .drag_source(Pane(1));
             })
             .drag_source(Pane(0));
         line = line!() + 1;

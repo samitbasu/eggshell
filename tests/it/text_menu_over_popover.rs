@@ -33,7 +33,7 @@ struct App {
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("page", tw().flex().flex_col().gap(3.0).p(3.0), |s| {
+    b.div_with_key("page", tw().flex().flex_col().gap(3.0).p(3.0), |s| {
         s.dropdown_menu("menu", "Menu").items(|m| {
             m.item("cut", "Cut").on_click(|_| {});
             m.item("paste", "Paste").on_click(|_| {});

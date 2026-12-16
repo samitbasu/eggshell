@@ -89,7 +89,7 @@ const LIT: Color32 = Color32::from_rgb(220, 20, 20);
 /// <div class="group w-[100px] h-[40px] bg-[#141414] hover:bg-[#dc1414]"></div>
 /// ```
 fn hoverable(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "box",
         tw().w_px(100.0).h_px(40.0).bg(BASE).hover(|p| p.bg(LIT)),
         |_| {},
@@ -120,7 +120,7 @@ struct Counts {
 /// <div class="w-[100px] h-[40px] bg-[#141414] active:bg-[#dc1414]"></div>
 /// ```
 fn counter(b: &mut Builder<'_, '_, Counts>, _: &Counts) {
-    b.div_id(
+    b.div_with_key(
         "button",
         tw().w_px(100.0).h_px(40.0).bg(BASE).active(|p| p.bg(LIT)),
         |_| {},
@@ -176,7 +176,7 @@ fn active_paints_while_the_button_is_held() {
 /// ```
 fn guarded(b: &mut Builder<'_, '_, Counts>, wrapper: eggshell_ui::Tw) {
     b.div(wrapper, |b| {
-        b.div_id(
+        b.div_with_key(
             "button",
             tw().w_px(100.0)
                 .h_px(40.0)
@@ -228,7 +228,7 @@ fn inert_blocks_clicks_and_hover_below_it() {
 /// ```
 fn overlapping(b: &mut Builder<'_, '_, Counts>, first_z: i16) {
     b.div(tw().relative().size_px(200.0), |b| {
-        b.div_id(
+        b.div_with_key(
             "first",
             tw().absolute()
                 .left_px(0.0)
@@ -241,7 +241,7 @@ fn overlapping(b: &mut Builder<'_, '_, Counts>, first_z: i16) {
         .on_click(|counts: &mut Counts| {
             counts.first += 1;
         });
-        b.div_id(
+        b.div_with_key(
             "second",
             tw().absolute()
                 .left_px(20.0)
@@ -298,11 +298,11 @@ fn higher_z_wins_among_overlapping_siblings_and_ties_go_to_the_later_one() {
 /// </div>
 /// ```
 fn row_with_button(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "row",
         tw().w_px(200.0).h_px(40.0).bg(BASE).hover(|p| p.bg(LIT)),
         |b| {
-            b.div_id("button", tw().w_px(50.0).h_px(40.0).sense_click(), |_| {});
+            b.div_with_key("button", tw().w_px(50.0).h_px(40.0).sense_click(), |_| {});
         },
     );
 }
@@ -326,7 +326,7 @@ fn a_row_stays_hovered_while_the_pointer_is_over_its_button() {
 /// </div>
 /// ```
 fn revealing(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "row",
         tw().flex()
             .w_px(200.0)
@@ -335,7 +335,7 @@ fn revealing(b: &mut Builder<'_, '_, ()>, _: &()) {
             .group()
             .sense_hover(),
         |b| {
-            b.div_id(
+            b.div_with_key(
                 "action",
                 tw().w_px(50.0)
                     .h_px(40.0)
@@ -378,7 +378,7 @@ fn group_hover_reveals_a_child_while_the_row_or_the_child_is_hovered() {
 /// <div class="group hover:text-[#dc1414]"><p>label</p></div>
 /// ```
 fn colored_label(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "row",
         tw().w_px(100.0).h_px(40.0).hover(|p| p.text(LIT)),
         |b| b.text(tw(), "label"),
@@ -409,7 +409,7 @@ fn a_text_colour_variant_reaches_inheriting_descendants() {
 /// <div class="w-[100px] h-[40px] bg-[#141414] hover:bg-[#dc1414] transition duration-500"></div>
 /// ```
 fn fading(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "box",
         tw().w_px(100.0)
             .h_px(40.0)
@@ -452,7 +452,7 @@ fn a_transition_passes_through_colours_between_base_and_variant() {
 /// <div class="w-[100px] h-[40px] bg-[#141414] hover:bg-[#dc1414] transition duration-500 ease-linear"></div>
 /// ```
 fn fading_linearly(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "box",
         tw().w_px(100.0)
             .h_px(40.0)
@@ -528,7 +528,7 @@ fn a_transition_arrives_exactly_at_the_end() {
 /// <div class="w-[100px] h-[40px] bg-[#141414] hover:bg-[#dc1414] transition duration-150"></div>
 /// ```
 fn quick(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "box",
         tw().w_px(100.0)
             .h_px(40.0)
@@ -652,7 +652,7 @@ struct Order(Vec<u32>);
 /// ```
 fn keyed_rows(b: &mut Builder<'_, '_, Order>, order: &Order) {
     for &key in &order.0 {
-        b.div_id(
+        b.div_with_key(
             ("row", key),
             tw().w_px(100.0)
                 .h_px(30.0)
@@ -762,7 +762,7 @@ fn variants_on_an_anonymous_node_are_ignored_and_reported() {
 /// </div>
 /// ```
 fn anonymous_child(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "parent",
         tw().w_px(100.0).h_px(40.0).bg(BASE).group().sense_hover(),
         |b| {
@@ -793,7 +793,7 @@ fn an_anonymous_child_follows_its_groups_hover() {
 /// An anonymous child that keeps its `group_hover` once its transition is
 /// dropped.
 fn anonymous_transition(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "parent",
         tw().w_px(100.0).h_px(40.0).bg(BASE).group().sense_hover(),
         |b| {
@@ -835,11 +835,11 @@ fn a_sense_on_anonymous_text_is_dropped_and_reported() {
 /// ```
 /// with a group that is not told to sense hover.
 fn unsensing_group(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "parent",
         tw().w_px(100.0).h_px(40.0).bg(BASE).group(),
         |b| {
-            b.div_id(
+            b.div_with_key(
                 "child",
                 tw().w_px(10.0)
                     .h_px(10.0)
@@ -861,7 +861,7 @@ fn a_group_that_senses_nothing_senses_hover_and_is_reported() {
 
 /// A `group_hover` with no group above it.
 fn orphan_group_hover(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "orphan",
         tw().w_px(100.0)
             .h_px(40.0)
@@ -891,7 +891,7 @@ struct Handled {
 }
 
 fn span_with_click(b: &mut Builder<'_, '_, Handled>, _: &Handled) {
-    b.span("up", tw().sense_click().w_px(100.0).h_px(40.0), "Up")
+    b.text_with_key("up", tw().sense_click().w_px(100.0).h_px(40.0), "Up")
         .on_click(|app: &mut Handled| app.clicks += 1);
 }
 
@@ -918,7 +918,7 @@ fn on_click_on_a_span_fires_once_per_click() {
 #[test]
 fn on_response_sees_hover() {
     let mut d = harness(Handled::default(), |b, _| {
-        b.div_id("box", tw().sense_hover().w_px(100.0).h_px(40.0), |_| {})
+        b.div_with_key("box", tw().sense_hover().w_px(100.0).h_px(40.0), |_| {})
             .on_response(|app: &mut Handled, response| app.hovered = response.hovered());
     });
     assert!(!d.app().hovered);
@@ -965,7 +965,7 @@ fn a_custom_nodes_on_response_sees_its_hover_and_click_before_its_ui_runs() {
 #[test]
 fn draw_gets_the_nodes_own_ui_limited_to_its_content_rect() {
     let mut d = harness(Handled::default(), |b, _| {
-        b.div_id("box", tw().p(2.0).w_px(100.0).h_px(40.0), |_| {})
+        b.div_with_key("box", tw().p(2.0).w_px(100.0).h_px(40.0), |_| {})
             .draw(|app: &mut Handled, ui| app.content = Some(ui.max_rect()));
     });
     d.frames(2);
@@ -982,7 +982,7 @@ fn draw_gets_the_nodes_own_ui_limited_to_its_content_rect() {
 #[test]
 fn handlers_compose_in_call_order() {
     let mut d = harness(Handled::default(), |b, _| {
-        b.span("up", tw().sense_click().w_px(100.0).h_px(40.0), "Up")
+        b.text_with_key("up", tw().sense_click().w_px(100.0).h_px(40.0), "Up")
             .draw(|app: &mut Handled, _| app.order.push("draw"))
             .on_response(|app: &mut Handled, _| app.order.push("response"))
             .on_click(|app: &mut Handled| app.order.push("click"));
@@ -1021,13 +1021,13 @@ fn a_live_node_is_announced_as_a_live_region() {
         ),
         (),
         |b, _| {
-            b.div_id("status", tw().sense_hover().w_px(100.0).h_px(40.0), |s| {
+            b.div_with_key("status", tw().sense_hover().w_px(100.0).h_px(40.0), |s| {
                 s.text(tw(), "Saved");
             })
             .role(egui::Role::Status)
             .named("Status")
             .live(Live::Polite);
-            b.div_id("quiet", tw().sense_hover().w_px(100.0).h_px(40.0), |_| {})
+            b.div_with_key("quiet", tw().sense_hover().w_px(100.0).h_px(40.0), |_| {})
                 .role(egui::Role::Status)
                 .named("Quiet");
         },
@@ -1045,14 +1045,14 @@ fn a_live_node_is_announced_as_a_live_region() {
 
 fn linked(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div(tw().flex().flex_col(), |b| {
-        b.div_id(
+        b.div_with_key(
             "link",
             tw().w_px(100.0).h_px(40.0).sense_click().cursor_pointer(),
             |_| {},
         )
         .link("#/guide/intro")
         .named("Introduction");
-        b.div_id("plain", tw().w_px(100.0).h_px(40.0).sense_click(), |_| {});
+        b.div_with_key("plain", tw().w_px(100.0).h_px(40.0).sense_click(), |_| {});
     });
 }
 

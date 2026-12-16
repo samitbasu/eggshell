@@ -38,8 +38,8 @@ fn a_duplicate_key_path_is_not_reported() {
     let mut headless = Headless::new(vec2(200.0, 100.0));
     headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _| {
         b.scope("outer", |b| {
-            b.span("dup", tw(), "x");
-            b.span("dup", tw(), "y");
+            b.text_with_key("dup", tw(), "x");
+            b.text_with_key("dup", tw(), "y");
         });
     });
     assert_no_reports(headless.ctx());
@@ -59,7 +59,7 @@ fn two_unnamed_layouts_sharing_a_top_level_key_are_not_reported() {
     ] {
         layout
             .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
-                b.div_id("title", tw(), |_| {});
+                b.div_with_key("title", tw(), |_| {});
             })
             .layout(area);
     }

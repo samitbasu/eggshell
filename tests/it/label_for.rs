@@ -30,7 +30,7 @@ fn base_text() -> TextStyle {
 }
 
 fn control(b: &mut Builder<'_, '_, Control>) {
-    b.div_id("control", tw().sense_click().h_px(20.0), |_| {})
+    b.div_with_key("control", tw().sense_click().h_px(20.0), |_| {})
         .role(egui::Role::CheckBox)
         .named("Own name");
 }
@@ -43,12 +43,12 @@ fn control(b: &mut Builder<'_, '_, Control>) {
 /// ```
 fn view<'f>(b: &mut Builder<'_, 'f, Control>, app: &'f Control) {
     let app = *app;
-    b.div_id("page", tw().flex().flex_col().w_px(200.0), |b| {
+    b.div_with_key("page", tw().flex().flex_col().w_px(200.0), |b| {
         let id = b.id_of("control");
         if app == Control::BeforeLabel {
             control(b);
         }
-        b.span("label", tw().sense_click().focusable_none(), "Shown name")
+        b.text_with_key("label", tw().sense_click().focusable_none(), "Shown name")
             .draw(move |_, ui| {
                 ui.label_for(id, "Shown name");
             });

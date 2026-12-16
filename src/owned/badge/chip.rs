@@ -242,7 +242,7 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
         };
         let classes = face.part(b, &badge, root, ring);
         let removes = remove.map(|Handler(remove)| remove);
-        let node = b.div_id(key, classes, |s| {
+        let node = b.div_with_key(key, classes, |s| {
             face.content(s);
             if let Some(remove) = &removes {
                 remove_button(s, &badge, &name, stop, remove.clone());
@@ -295,8 +295,8 @@ fn remove_button<A: 'static>(
     };
     let clicked = remove.clone();
     let node = b
-        .div_id("remove", classes, |s| {
-            s.glyph(tw(), Icon::new(icons::CLOSE));
+        .div_with_key("remove", classes, |s| {
+            s.icon(tw(), Icon::new(icons::CLOSE));
         })
         .role(Role::Button)
         .named(format!("Remove {name}"))

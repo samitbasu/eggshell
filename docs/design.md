@@ -45,7 +45,7 @@ egui supplies interaction (input, focus, text editing, IME, popups). taffy suppl
 | D4 | Dynamic items use stable data keys, never `Vec` indices. | Index IDs reintroduce reorder bugs. |
 | D5 | **A node's egui ID is the hash of its key path.** Uniqueness is checked: debug builds assert that no path occurs twice per frame and report the readable path. Each segment hashes the key's type name with its value, so keys of different types never collide (`#[derive(Hash)]` alone does not hash the type). | One identity system for layout, egui widget state and local state. Collisions surface on the first frame (the reference shell hit one). |
 | D6 | The builder is **nested closures**: `b.div(tw, \|b\| …)` attaches children to the current parent automatically. | Reads like HTML. Inherited text classes resolve at build time. No `Vec<NodeId>` juggling. |
-| D7 | `b.scope(key, \|b\| …)` pushes a key. `div_id`, `scroll`, `region`, `overlay` and virtual-list rows scope their children under their own key. | Keys only need to be unique among siblings. |
+| D7 | `b.scope(key, \|b\| …)` pushes a key. `div_with_key`, `scroll`, `region`, `overlay` and virtual-list rows scope their children under their own key. | Keys only need to be unique among siblings. |
 | D8 | Per-frame build data lives in a private `BuildState` (plus the frame's closures). The only way to get a `Builder` is `LayoutState::build(\|b\| …)`, which returns `Built`. `Built::layout` returns `Placed`, and `Placed::draw` draws. | Module privacy plus typestate enforce the tree's invariants and the build → layout → draw order. |
 | D9 | **No component trait and no ID enums.** A component is a function that builds a subtree; each identified node carries its own draw closure. | Building, measuring and drawing a control happen in one place. No routing code. |
 | D10 | **Draw closures own their captures and receive `&mut App`.** They narrow to their data with captured keys (`app.doc.block_mut(k)`). Reusable components receive a lens (`impl Fn(&mut App) -> Option<&mut T> + Copy + 'static`). | The borrow checker accepts draw closures created during build, because they hold no borrow of the app. |
@@ -69,7 +69,7 @@ egui supplies interaction (input, focus, text editing, IME, popups). taffy suppl
 | D26 | **Choosing what fits**: inside a region, `b.max_content_width(\|b\| …)` builds a candidate into a scratch tree and returns its max-content width, so the app can pick the first of several alternatives that fits. | SwiftUI `ViewThatFits`-style fallback ladders (e.g. pane title bars) without guessing widths. |
 | D27 | `divide_x` / `divide_y` are container paint: hairlines drawn between consecutive in-flow children. | Grouped form sections (macOS style) need them everywhere. Earlier marked "not expressible"; it is, since the library knows child rects. |
 | D28 | **Nodes declare their own measure and draw**: `b.custom(key, tw).measure(m).ui(draw)` (`measure` optional: the size then comes from classes; `leaf` is the crate-private primitive under it). Measure closures may borrow application data for the frame (`'f`) and are dropped when `layout` returns. Draw closures own their captures (`'static`) and run with `&mut App`. | A leaf cannot lack a measure, an interactive node cannot lack a draw, and nothing dispatches by ID. |
-| D30 | **A component takes `&mut Scope`.** `Scope` is the builder that `b.scope(key, …)` and `div_id(key, …)` hand to their bodies. It dereferences to `Builder`, so the whole builder API is available and a `&mut Scope` passes where a `&mut Builder` is wanted; the reverse does not compile. A component function takes `&mut Scope<'_, '_, A>`, so each use sits under a key its caller chose. Each component has its own key enum. | Keys a component declares cannot leak into its caller's scope or collide with siblings, and two uses in one parent need two instance keys, all checked at compile time. A `Scope<A, K>` with typed child keys was rejected: it makes helper functions awkward. |
+| D30 | **A component takes `&mut Scope`.** `Scope` is the builder that `b.scope(key, …)` and `div_with_key(key, …)` hand to their bodies. It dereferences to `Builder`, so the whole builder API is available and a `&mut Scope` passes where a `&mut Builder` is wanted; the reverse does not compile. A component function takes `&mut Scope<'_, '_, A>`, so each use sits under a key its caller chose. Each component has its own key enum. | Keys a component declares cannot leak into its caller's scope or collide with siblings, and two uses in one parent need two instance keys, all checked at compile time. A `Scope<A, K>` with typed child keys was rejected: it makes helper functions awkward. |
 | D31 | **Owned widgets are chained builders that start from `b`**: `b.button(key, "Save").variant(PRIMARY).on_click(\|app\| …)`. `b.<widget>(key, …)` returns a `#[must_use]` builder that borrows `b`; options come first and a terminating call adds the widget: `on_click` (button, and anything else that only triggers), `on_change(|app, value| …)` on every control that holds a value (checkbox, switch, toggle button, radio, segmented, slider, select, number field, text field). The control is given the current value when it is built and shows it; `on_change` receives the value the user chose, and the application stores it. A checkbox or switch over a `bool` needs nothing more; over any other two-valued type it takes `.values(off, on)` first. `add()` adds a button that does nothing. Hooks come before the terminator: `on_response(|app, &Response| …)` on every control, `when_submitted` and `when_blurred` on the text field and the number field. Every terminator has a `_with` twin (`on_click_with`, `on_change_with`, `on_resize_with`, …) whose handler also gets the egui `Context`. The options every control shares are provided methods of three traits in `owned::options`, in scope through `eggshell_ui::prelude` (#315): `Configure` (`named`, `classes`, `tooltip`, `tooltip_with`, `when`, `when_some`), `Interactive` (`enablement`, `refused`, `focus_on_open`, `focus_now`) and `Respond` (`on_response`); each chain holds one `Options` value they set. A builder dropped without its terminator is an `unused_must_use` warning, which CI denies. | The widget is named once; a forgotten terminator cannot pass CI. |
 | D32 | **Class lists are plain values**: `fn card() -> Tw`, composed with `merge` (the later list wins per property, as `cn()` / `tailwind-merge` do). No class-string macro. | A `Tw` is a pure value, so class lists compose and can be checked on their own. Class methods are not `const fn`, so a class list is a function. |
 | D33 | **Size animates in layout, not in paint**: `b.collapsible(key, Shown)` is a clipping wrapper whose size along one axis is its content's natural size times its presence progress, found by laying the tree out twice in a frame with a wrapper in motion; neighbours reflow, the content is clipped and never scaled. | No group transforms (#40), so a scaled paint would stretch text; the two-pass solve needs no measured history and has no one-frame lag. |
@@ -97,12 +97,12 @@ The node's egui ID is the running hash of its path (D5): `egui::Id` of the paren
 
 Rules:
 - **Keys come from data, never from position** (D4). Lists use data keys (`BlockKey`, `RevKey`), not indices.
-- **Uniqueness is required only among siblings in one scope.** The path makes it global. `div_id` and the roots scope their children under their own key, so keys inside a row only need to be unique within that row.
+- **Uniqueness is required only among siblings in one scope.** The path makes it global. `div_with_key` and the roots scope their children under their own key, so keys inside a row only need to be unique within that row.
 - **Keys of different types never collide.** Each segment hashes `(std::any::type_name::<K>(), key)`. `#[derive(Hash)]` alone hashes an enum's variant index and fields, not its type, so without the type name `Appearance::Light` and `Lettering::Basic` (both variant 0) would collide as bare keys in the same scope; the reference shell hit exactly this. The same holds for `1u32` and `BlockKey(1)`. `type_name` (not `TypeId`) keeps IDs stable across runs, so state egui persists survives a restart. A collision that remains is a genuine duplicate: same type, same value, same scope.
 - **`Key` is the one bound.** `Hash` gives the id (with the type name mixed in), `Debug` the readable path, `'static` makes keys owned values. Every signature that takes a key says `impl Key`.
 - **Components get their own key enum and an instance key.** A component function takes `&mut Scope` (§6), and its parts are the variants of one enum, so they cannot collide with a sibling's keys whatever they are called; the caller names the instance with `b.scope(Instance::Header, |s| header(s, …))`. Dynamic lists use data keys.
 - **Duplicates are detected.** In debug builds the builder asserts that no path occurs twice in a frame, and reports the readable path (built from each key's `Debug` text, e.g. `/"viewport"/Settings/"scroll"/Basic`).
-- **Only identified nodes get keys:** nodes with a draw (interactive or tooltip), anchors, scroll areas, regions, overlays, virtual-list rows. Pure decoration is anonymous (`text`, `glyph`, `rule`, `div`).
+- **Only identified nodes get keys:** nodes with a draw (interactive or tooltip), anchors, scroll areas, regions, overlays, virtual-list rows. Pure decoration is anonymous (`text`, `icon`, `rule`, `div`).
 - **Refer to another node with `b.id_of(key)`**, evaluated in the scope where that node is (or will be) declared. Used for overlay anchors and for reading local state at build time (D11). Keep such keys in one place (a constant, or compute the ID once and pass it on) so a typo cannot split them.
 
 ## 5. Builder
@@ -192,7 +192,7 @@ impl<A> Placed<A> {
 | Tree empty at start of build | `LayoutState::build` is the only `Builder` constructor and clears first |
 | Every identity is a full key path | Tree is private. Only builder methods create nodes |
 | No duplicate paths per frame | `seen` check (debug), with the readable path in the message |
-| Every leaf has a measure; every interactive node has its draw | `leaf` / `div_id` / `span` / `icon` require them |
+| Every leaf has a measure; every interactive node has its draw | `leaf` / `div_with_key` / `text_with_key` / `icon_with_key` require them |
 | Every overlay and scroll root is complete | Assertion at the end of `build` |
 | Build → layout → draw | Typestate: `Built` only from `build`, `Placed` only from `layout` |
 | Draw may mutate app state | `layout` consumes `Built`, dropping every closure that borrows app data. Draw closures own their captures (`'static`) and receive `&mut A` as an argument |
@@ -209,12 +209,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     // ---- containers
     pub fn div(&mut self, tw: Tw, body: impl FnOnce(&mut Builder<'_, 'f, A>));
-    pub fn div_id(&mut self, key: K, tw: Tw, body: impl FnOnce(&mut S)) -> NodeHandle; // children scoped under key
+    pub fn div_with_key(&mut self, key: K, tw: Tw, body: impl FnOnce(&mut S)) -> NodeHandle; // children scoped under key
 
     // ---- identified leaves
     pub fn custom(&mut self, key: K, tw: Tw) -> custom::Chain;  // [.measure(f)] [.named(n)] [.tooltip(t)] [.on_response(f)] .ui(|app, ui| …)
-    pub fn span(&mut self, key: K, tw: Tw, text: impl Into<String>) -> NodeHandle;  // library measures/paints the text
-    pub fn icon(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle;              // library measures/paints the icon
+    pub fn text_with_key(&mut self, key: K, tw: Tw, text: impl Into<String>) -> NodeHandle;  // library measures/paints the text
+    pub fn spans_with_key(&mut self, key: K, tw: Tw, spans: impl Into<Spans<L>>) -> SpansHandle; // styled text, links allowed (Spans::link); .on_link(f)
+    pub fn icon_with_key(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle;              // library measures/paints the icon
 
     // ---- owned widgets: each returns a #[must_use] builder; options, then the terminator
     pub fn button(&mut self, key: K, face: impl Into<Face>) -> button::Chain;          // .on_click(f) | .add()
@@ -230,7 +231,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     // ---- anonymous display content (no key)
     pub fn text(&mut self, tw: Tw, text: impl Into<String>);
-    pub fn glyph(&mut self, tw: Tw, icon: Icon);
+    pub fn spans(&mut self, tw: Tw, spans: impl Into<Spans>);  // Spans<NoLinks> only: links need spans_with_key
+    pub fn icon(&mut self, tw: Tw, icon: Icon);
     pub fn image(&mut self, tw: Tw, src: egui::ImageSource<'static>);
     pub fn rule(&mut self, tw: Tw);   // sugar: an empty, anonymous box. Orientation and color come from `tw`
     pub fn paint(&mut self, tw: Tw, f: impl Fn(&egui::Painter, Rect) + 'static);  // runs at draw time: owns its data
@@ -248,7 +250,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 /// Library helpers
 pub fn fill(_: &Measure) -> Size<f32>;            // leaves sized entirely by classes or by their parent
 
-/// What div_id, span and icon return; every method may be called any number of times, handlers run in call order
+/// What div_with_key, text_with_key and icon_with_key return; every method may be called any number of times, handlers run in call order
 impl NodeHandle<'_, '_, A> {
     pub fn draw(self, f: impl FnOnce(&mut A, &mut Ui) + 'static) -> Self;           // the node's own Ui at draw time
     pub fn on_click(self, f: impl FnOnce(&mut A) + 'static) -> Self;
@@ -304,14 +306,14 @@ Library components are generic over `A` and reach their data through a lens (§6
 
 ## 6. Components (convention)
 
-A component is a function (or a module of functions) that builds a subtree into the scope it is given: `fn header(s: &mut Scope<'_, '_, A>, …)`. The caller supplies the key (`b.scope(Key, |s| header(s, …))`, or the key of the `div_id` the component fills), which a plain `&mut Builder` cannot do (D30; a trybuild test pins it). There is no component type, no ID enum and no draw dispatch: each identified node carries its own draw.
+A component is a function (or a module of functions) that builds a subtree into the scope it is given: `fn header(s: &mut Scope<'_, '_, A>, …)`. The caller supplies the key (`b.scope(Key, |s| header(s, …))`, or the key of the `div_with_key` the component fills), which a plain `&mut Builder` cannot do (D30; a trybuild test pins it). There is no component type, no ID enum and no draw dispatch: each identified node carries its own draw.
 
 ```rust
 pub mod topbar {
     pub fn build(app: &App, k: &Theme, b: &mut B<'_, '_>) {
         b.scope("top", |b| b.div(bar(k), |b| {
-            b.icon("undo", kit::tap(k), icons::undo()).draw(click(|app| app.undo()));
-            b.icon("props", props_tap(app, k), icons::properties()).draw(click(|app| app.props_open = !app.props_open));
+            b.icon_with_key("undo", kit::tap(k), icons::undo()).draw(click(|app| app.undo()));
+            b.icon_with_key("props", props_tap(app, k), icons::properties()).draw(click(|app| app.props_open = !app.props_open));
             // …
         }));
     }
@@ -357,7 +359,7 @@ Conventions:
   ```rust
   let open_id = b.id_of(("row", key)).with("open");
   let open = b.ctx().data(|d| d.get_temp::<bool>(open_id)).unwrap_or(false);
-  b.icon("fold", …, chevron(open)).draw(move |_app, ui| if ui.node_response().clicked() {
+  b.icon_with_key("fold", …, chevron(open)).draw(move |_app, ui| if ui.node_response().clicked() {
       ui.data_mut(|d| { let o = d.get_temp_mut_or_default::<bool>(open_id); *o = !*o; });
   });
   ```
@@ -444,14 +446,14 @@ let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0
     .hover(|p| p.bg(k[Hover]))
     .transition(0.15);
 
-b.div_id(("row", key), tw().flex().h(7.0).items_center().gap(1.0).rounded_md()
+b.div_with_key(("row", key), tw().flex().h(7.0).items_center().gap(1.0).rounded_md()
         .group().sense_click().hover(|p| p.bg(k[HoverSoft])), |b| {
     // …
-    b.icon("open", tw().size(6.0).opacity(0.0).group_hover(|p| p.opacity(1.0)).sense_click(), icons::enter()).draw(click(|app| { /* … */ }));
+    b.icon_with_key("open", tw().size(6.0).opacity(0.0).group_hover(|p| p.opacity(1.0)).sense_click(), icons::enter()).draw(click(|app| { /* … */ }));
 }).draw(click(move |app| app.doc.selection = Some(key)));
 ```
 
-**Sense.** `sense_click()`, `sense_drag()`, `sense_click_drag()`, `sense_hover()`. A node with `hover` / `active` implies at least the matching sense. Only identified nodes (`div_id`, `leaf`, `span`, `icon`) may declare a sense, a group, `hover` / `active` variants or a `transition`; on an anonymous node that is a build error (debug assertion). `group_hover` alone is the exception: it only reads the group's state, so an anonymous child may follow its parent's hover (a `transition` on it needs an identified node).
+**Sense.** `sense_click()`, `sense_drag()`, `sense_click_drag()`, `sense_hover()`. A node with `hover` / `active` implies at least the matching sense. Only identified nodes (`div_with_key`, `leaf`, `text_with_key`, `icon_with_key`) may declare a sense, a group, `hover` / `active` variants or a `transition`; on an anonymous node that is a build error (debug assertion). `group_hover` alone is the exception: it only reads the group's state, so an anonymous child may follow its parent's hover (a `transition` on it needs an identified node).
 
 **Variants (v1).**
 - `hover(|p| …)`: pointer over the node's border box with no sensing node above it in its layer, or over a sensing descendant (CSS `:hover`, so a row stays highlighted over its buttons). Calls accumulate: the closure receives the paint so far.
@@ -533,7 +535,7 @@ Whether a widget stretches is a layout decision (`flex_1`, `w_full`), never the 
 
 ### 10.1 Display (library-drawn)
 
-`text`, `glyph` / `icon`, `image`, `paint`, and `span` (text with an ID). Rules (separators) are not primitives: `b.rule(tw)` is an empty box whose `bg` is the line color, horizontal with `h_px(1.0).w_full()` (or `self_stretch` in a column), vertical with `w_px(1.0).self_stretch()` or a fixed `h`. The library measures them, paints them in the content box using the node's resolved text style, and, for identified ones (`span`, `icon`), then calls the node's draw closure, which reads `ui.node_response()` for clicks, tooltips and cursor (§7.5).
+`text` / `text_with_key`, `icon` / `icon_with_key`, `image`, `paint`, and `spans` / `spans_with_key` (styled text). Rules (separators) are not primitives: `b.rule(tw)` is an empty box whose `bg` is the line color, horizontal with `h_px(1.0).w_full()` (or `self_stretch` in a column), vertical with `w_px(1.0).self_stretch()` or a fixed `h`. The library measures them, paints them in the content box using the node's resolved text style, and, for identified ones (`text_with_key`, `icon_with_key`), then calls the node's draw closure, which reads `ui.node_response()` for clicks, tooltips and cursor (§7.5).
 
 `Icon` is a library value: `Icon { src: ImageSource<'static>, rotate: f32, mirror: Mirror }`, tinted with the inherited text color. Applications define their icon set as functions returning `ImageSource` ⚠.
 
@@ -727,8 +729,8 @@ if let Some(p) = self.canvas_menu {
     b.overlay("canvas_menu", Band::Popup, Anchor::Point(p), Placement::At, |app| app.canvas_menu = None, |b| {
         b.div(kit::menu_box(k), |b| {
             for (cmd, icon, label, key) in ROWS {
-                b.div_id(cmd, kit::menu_row(k), |b| {
-                    b.glyph(tw().size_px(18.0).flex_none(), icon());
+                b.div_with_key(cmd, kit::menu_row(k), |b| {
+                    b.icon(tw().size_px(18.0).flex_none(), icon());
                     b.text(tw().min_w_0().flex_1(), label);
                     kit::kbd(b, k, key);
                 }).draw(click(move |app| { app.run(cmd); app.canvas_menu = None }));
@@ -842,11 +844,11 @@ tw().bg(k[Bar]).text(k[InkMid]).role(k[Meta]).p(4.0)
 
 `shell3` (companion project) writes the entire current shell (`cad-shell-current.html`) against this API, one module per functional block (`topbar`, `activity`, `viewport/…`, `panel/…`, `props` with `props/meta` and `props/hints`, `statusbar`), with `theme` and `kit` holding the application's tokens, shared classes and draw helpers (`click`, `tooltip`). Build and draw, compiled against stand-in library types; the debug duplicate check runs on every frame. Notes:
 
-- Chrome inside the viewport, in z order: canvas (`absolute inset(0)`), tool cluster (z 10), notices (z 20), selection bar (z 24), sidebar panel (z 30), toast (z 40). All are `absolute` children of the `div_id(Viewport)` group.
+- Chrome inside the viewport, in z order: canvas (`absolute inset(0)`), tool cluster (z 10), notices (z 20), selection bar (z 24), sidebar panel (z 30), toast (z 40). All are `absolute` children of the `div_with_key(Viewport)` group.
 - Overlays (`Band::Popup`): canvas menu (`Anchor::Point`), accent picker and "5 more" (`Anchor::Item` on the selection-bar leaves), sheet-tools flyout (`Anchor::Item` on the caret, `Placement::Above`).
 - Glass surfaces translate to translucent background + ring + shadow, without blur.
 - The pin table uses `grid_cols_tracks([48, minmax(0,1fr), 68, 73.6, 48, 20])`.
-- Tree rows are `div_id` groups containing guides (`paint`), fold chevron (`icon` with `rotate`), pick group, count and open button. The open button fades in on row hover with `group_hover` (§7.5).
+- Tree rows are `div_with_key` groups containing guides (`paint`), fold chevron (`icon_with_key` with `rotate`), pick group, count and open button. The open button fades in on row hover with `group_hover` (§7.5).
 
 ## Appendix C. Application guidance: thumbnails in long lists (not library API)
 

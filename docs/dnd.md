@@ -62,7 +62,7 @@ What is missing, none of it in egui's job description: a *resolver* (which targe
 
 ### Identity across rebuilds
 
-egui keeps the drag as long as the dragged widget id is re-registered every frame. Eggshell ids are key paths, so a row moved to another index keeps its id and its drag: `dnd_reorder::dragging_a_row_reorders_live_and_keeps_the_drag_under_a_new_position` (the row moves 0 -> 2 -> 3 in one drag; payload and `dragged_id` persist). Guarantees eggshell must keep: (1) the source is `div_id`/`span` with a data key, never position; (2) it declares `sense_drag` on itself (a child cannot start the drag for its parent; a press on the row's label starts the row's drag because text inside a sensing node is not selectable: `a_press_on_the_label_starts_the_row_drag`); (3) it is built every frame of the drag. **Open:** making the source `inert` mid-drag, and removing the source from the tree mid-drag (the payload would outlive its source until release; the app must treat a missing key as a cancel).
+egui keeps the drag as long as the dragged widget id is re-registered every frame. Eggshell ids are key paths, so a row moved to another index keeps its id and its drag: `dnd_reorder::dragging_a_row_reorders_live_and_keeps_the_drag_under_a_new_position` (the row moves 0 -> 2 -> 3 in one drag; payload and `dragged_id` persist). Guarantees eggshell must keep: (1) the source is `div_with_key`/`text_with_key` with a data key, never position; (2) it declares `sense_drag` on itself (a child cannot start the drag for its parent; a press on the row's label starts the row's drag because text inside a sensing node is not selectable: `a_press_on_the_label_starts_the_row_drag`); (3) it is built every frame of the drag. **Open:** making the source `inert` mid-drag, and removing the source from the tree mid-drag (the payload would outlive its source until release; the app must treat a missing key as a cancel).
 
 Note: a drag-only node did not take focus on press in the harness; `Tab` did. Keyboard reorder is therefore reached by Tab, not by click.
 
@@ -160,7 +160,7 @@ None were required to run the experiments. For production:
 
 ```rust
 // Source: any identified node that senses drag.
-b.div_id(key, tw().sense_drag().drag_over(|p| p.ring()), |b| ..)
+b.div_with_key(key, tw().sense_drag().drag_over(|p| p.ring()), |b| ..)
     .drag_source(Item(key))                       // payload: Any + Send + Sync
     .drag_image(DragImage::Live)                  // default: the node itself, painted at the pointer
                                                   // or ::None (no image; the slot's look carries it)
@@ -168,7 +168,7 @@ b.div_id(key, tw().sense_drag().drag_over(|p| p.ring()), |b| ..)
                                                   // crate's `with_drag_chip(text)` is one (see As built)
 
 // Target: accepts by payload type, optionally by predicate.
-b.div_id("canvas", tw().sense_hover()
+b.div_with_key("canvas", tw().sense_hover()
         .drag_accepts(|p| p.border_dashed(ring))   // a compatible drag is in progress
         .drag_over(|p| p.bg(accent)),              // ...and it is over this target
     |b| ..)

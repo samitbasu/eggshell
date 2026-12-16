@@ -136,11 +136,11 @@ where
             .gap_px(look.gap)
             .merge(classes);
         let node = b
-            .div_id_with(&slot, outer, |s| {
+            .div_in(&slot, outer, |s| {
                 if let Some(caption) = caption {
-                    s.span(Node::Caption, caption_classes, caption);
+                    s.text_with_key(Node::Caption, caption_classes, caption);
                 }
-                s.div_id(Node::Frame, frame, |s| s.within(&mount, |b| view(b, data)));
+                s.div_with_key(Node::Frame, frame, |s| s.within(&mount, |b| view(b, data)));
             })
             .role(egui::accesskit::Role::Group);
         let node = match (caption_id, name) {

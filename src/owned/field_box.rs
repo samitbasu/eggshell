@@ -104,7 +104,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                 .merge(classes),
         );
         let node = b
-            .div_id_with(&slot, classes, body)
+            .div_in(&slot, classes, body)
             .open_focus(autofocus.open_focus())
             .senses_for(&tooltip);
         let node = match name {

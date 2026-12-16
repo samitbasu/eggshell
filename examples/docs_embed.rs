@@ -156,7 +156,7 @@ pub fn menu<'f>(b: &mut Builder<'_, 'f, Menu>, menu: &'f Menu) {
             .on_click(|_: &mut Menu| {});
         let chosen = menu.chosen.unwrap_or("nothing");
         let grid = if menu.grid { "on" } else { "off" };
-        b.span(Part::Chosen, tw(), format!("Chose {chosen}; grid {grid}"));
+        b.text_with_key(Part::Chosen, tw(), format!("Chose {chosen}; grid {grid}"));
     });
 }
 
@@ -167,7 +167,7 @@ pub fn form<'f>(b: &mut Builder<'_, 'f, Form>, form: &'f Form) {
             .classes(tw().w_px(240.0))
             .on_change(|form: &mut Form, name| form.name = name);
         let saved = form.saved.last().map_or("nothing yet", String::as_str);
-        b.span(
+        b.text_with_key(
             Part::Saved,
             tw(),
             format!("Saved {} times; last {saved:?}", form.saved.len()),
@@ -189,7 +189,7 @@ pub fn list<'f>(b: &mut Builder<'_, 'f, List>, list: &'f List) {
         let picked = list
             .picked
             .map_or_else(|| "none".to_owned(), |row| row.to_string());
-        b.span(Part::Picked, tw(), format!("Picked {picked}"));
+        b.text_with_key(Part::Picked, tw(), format!("Picked {picked}"));
     });
 }
 
@@ -267,7 +267,7 @@ fn mount<'f>(s: &mut Scope<'_, 'f, State>, state: &'f State, name: &str, caption
         ),
         name => {
             let muted = common::tokens(s.ctx()).muted_foreground;
-            s.span(
+            s.text_with_key(
                 Part::App,
                 tw().text(muted),
                 format!("No example named {name:?}"),
@@ -289,7 +289,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     let directives = directives();
     let source = source();
     b.div(tw().flex().flex_col().size_full(), |b| {
-        b.div_id(
+        b.div_with_key(
             Part::Bar,
             tw().flex()
                 .flex_row()
@@ -299,7 +299,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 .border_b(1.0)
                 .border_color(tokens.border),
             |b| {
-                b.span(Part::ThemeLabel, tw(), "Theme");
+                b.text_with_key(Part::ThemeLabel, tw(), "Theme");
                 b.segmented(Part::Theme, state.theme, THEMES)
                     .on_change(|state: &mut State, theme| state.theme = theme);
                 let last = state
@@ -307,7 +307,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                     .last()
                     .copied()
                     .unwrap_or("no page command yet");
-                b.span(Part::Log, tw().text(tokens.muted_foreground), last);
+                b.text_with_key(Part::Log, tw().text(tokens.muted_foreground), last);
             },
         );
         b.scroll(Part::Page, tw().grow().p(6.0)).children(|s| {

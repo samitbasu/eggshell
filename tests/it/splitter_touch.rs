@@ -31,7 +31,7 @@ struct App {
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("frame", tw().flex().size_full(), |b| {
+    b.div_with_key("frame", tw().flex().size_full(), |b| {
         rows(b, ("left", None), tw().w_px(app.pane.into()).shrink_0());
         b.splitter("split")
             .before(app.pane)
@@ -56,7 +56,7 @@ fn rows(
             }
             for row in 0..ROWS {
                 let shade = if row % 2 == 0 { 200 } else { 230 };
-                s.div_id(
+                s.div_with_key(
                     ("row", row),
                     tw().h_px(30.0)
                         .shrink_0()

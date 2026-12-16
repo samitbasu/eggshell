@@ -75,7 +75,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 &tabs::Part::list_keys(size, rows, enablement),
                 tw(),
             );
-            b.div_id("public", track, |b| {
+            b.div_with_key("public", track, |b| {
                 for (index, label) in LABELS.into_iter().enumerate() {
                     let cell = if index == 1 {
                         Cell::Pressed
@@ -84,8 +84,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     };
                     let keys = tabs::Part::trigger_keys(size, rows, cell, enablement);
                     let classes = b.part(tabs::Part::Trigger, &keys, tw().sense_click());
-                    b.div_id(index, classes, |b| {
-                        b.glyph(tw(), icon());
+                    b.div_with_key(index, classes, |b| {
+                        b.icon(tw(), icon());
                         b.text(tw(), label);
                     });
                 }

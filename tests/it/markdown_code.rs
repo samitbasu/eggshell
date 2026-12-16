@@ -38,7 +38,7 @@ fn highlights() -> Highlights {
 }
 
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
-    b.div_id("Doc", tw().flex().flex_col().w_px(500.0), |s| {
+    b.div_with_key("Doc", tw().flex().flex_col().w_px(500.0), |s| {
         s.markdown("Md", &app.source)
             .highlights(&app.highlights)
             .add();

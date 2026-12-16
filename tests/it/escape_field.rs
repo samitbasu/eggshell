@@ -29,12 +29,12 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field("name", app.name.clone())
             .named("Name")
             .classes(tw().w_px(160.0))
             .on_change(|app: &mut App, text| app.name = text);
-        s.div_id("canvas", tw().w_px(160.0).h_px(60.0), |_| {})
+        s.div_with_key("canvas", tw().w_px(160.0).h_px(60.0), |_| {})
             .draw(|app: &mut App, ui| {
                 if ui.input(|input| input.key_pressed(Key::Escape)) {
                     app.escapes += 1;

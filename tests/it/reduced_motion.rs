@@ -41,8 +41,8 @@ fn base_text() -> TextStyle {
 /// <div class="w-[100px] h-[30px] animate-layout duration-1000 ease-linear"></div> <!-- twice, swapped -->
 /// ```
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
-    b.div_id("page", tw().flex().flex_col(), |s| {
-        s.div_id(
+    b.div_with_key("page", tw().flex().flex_col(), |s| {
+        s.div_with_key(
             "hover",
             tw().w_px(100.0)
                 .h_px(40.0)
@@ -59,7 +59,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         };
         for key in rows {
             let fill = if key == "first" { FIRST } else { BASE };
-            s.div_id(
+            s.div_with_key(
                 key,
                 tw().w_px(100.0)
                     .h_px(30.0)
@@ -78,7 +78,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         .entrance(Entrance::Slide(Side::Right))
         .on_dismiss(|app: &mut App| app.sheet = Shown::Closed)
         .children(|s| {
-            s.div_id("box", tw().w_px(BOX_WIDTH).h_full().bg(BOX), |_| {});
+            s.div_with_key("box", tw().w_px(BOX_WIDTH).h_full().bg(BOX), |_| {});
         });
 }
 

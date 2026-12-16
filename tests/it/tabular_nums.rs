@@ -46,7 +46,7 @@ fn lay_out(texts: &[&str], classes: Tw) -> Placed<()> {
     headless().layout(&(), |b, ()| {
         b.div(tw().flex().flex_col().items_start().role(role()), |b| {
             for (i, text) in texts.iter().enumerate() {
-                b.span(i, classes.clone().whitespace_nowrap(), (*text).to_owned());
+                b.text_with_key(i, classes.clone().whitespace_nowrap(), (*text).to_owned());
             }
         });
     })
@@ -94,16 +94,16 @@ fn every_digit_has_the_same_width() {
 /// A readout whose value differs in every frame, in a row with a neighbour.
 fn readout(value: &str, classes: Tw) -> Placed<()> {
     headless().layout(&(), |b, ()| {
-        b.div_id(
+        b.div_with_key(
             "row",
             tw().flex().items_center().gap(2.0).role(role()),
             |b| {
-                b.span(
+                b.text_with_key(
                     "value",
                     classes.clone().whitespace_nowrap(),
                     value.to_owned(),
                 );
-                b.span("unit", tw(), "ms");
+                b.text_with_key("unit", tw(), "ms");
             },
         );
     })
@@ -141,10 +141,10 @@ fn numerals_are_inherited_and_a_child_can_override() {
                 .tabular_nums()
                 .role(role()),
             |b| {
-                b.span("a", tw(), "111");
-                b.span("b", tw(), "888");
-                b.span("c", tw().proportional_nums(), "111");
-                b.span("d", tw().proportional_nums(), "888");
+                b.text_with_key("a", tw(), "111");
+                b.text_with_key("b", tw(), "888");
+                b.text_with_key("c", tw().proportional_nums(), "111");
+                b.text_with_key("d", tw().proportional_nums(), "888");
             },
         );
     });
@@ -188,8 +188,8 @@ fn wrapping_is_unchanged_beyond_widths() {
         ]
         .join(" ");
         headless().layout(&(), move |b, ()| {
-            b.div_id("box", tw().w_px(100.0).role(role()), |b| {
-                b.span("p", classes.clone(), text.clone());
+            b.div_with_key("box", tw().w_px(100.0).role(role()), |b| {
+                b.text_with_key("p", classes.clone(), text.clone());
             });
         })
     };
@@ -218,7 +218,7 @@ fn wrapping_is_unchanged_beyond_widths() {
 const TEXT: &str = "Reading 1,234.56 ms";
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("box", tw().p(4.0).tabular_nums(), |b| b.text(tw(), TEXT));
+    b.div_with_key("box", tw().p(4.0).tabular_nums(), |b| b.text(tw(), TEXT));
 }
 
 fn selectable() -> Driver<()> {

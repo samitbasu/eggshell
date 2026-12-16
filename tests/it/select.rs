@@ -67,7 +67,7 @@ fn continents() -> impl Iterator<Item = Choice<usize>> {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex()
             .flex_col()
@@ -77,7 +77,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .w_full()
             .h_full(),
         |s| {
-            s.div_id("Top", tw().flex().gap(2.0), |s| {
+            s.div_with_key("Top", tw().flex().gap(2.0), |s| {
                 s.select("pick", app.pick, continents())
                     .position(app.position)
                     .named("Pick")
@@ -125,7 +125,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .named("Dialog")
             .on_dismiss(|app: &mut App| app.dialog = false)
             .children(|s| {
-                s.div_id(
+                s.div_with_key(
                     "Box",
                     tw().flex()
                         .flex_col()
@@ -863,8 +863,8 @@ fn a_highlighted_look_never_shows_on_a_node_that_is_not_an_item() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         let red = |p: eggshell_ui::Paint| p.bg(Color32::RED);
         b.div(tw().flex().gap(4.0), |b| {
-            b.div_id("hovers", tw().size_px(40.0).hover(red), |_| {});
-            b.div_id("highlights", tw().size_px(40.0).highlighted(red), |_| {});
+            b.div_with_key("hovers", tw().size_px(40.0).hover(red), |_| {});
+            b.div_with_key("highlights", tw().size_px(40.0).highlighted(red), |_| {});
         });
     }
     let mut d = support::driver(SCREEN, base_text(), (), view).build();

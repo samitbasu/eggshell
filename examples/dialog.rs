@@ -67,7 +67,7 @@ fn field<'f>(
     label: &'static str,
     control: impl FnOnce(&mut Scope<'_, 'f, State>),
 ) {
-    s.div_id(Part::Group(label), tw().flex().flex_col().gap(2.0), |s| {
+    s.div_with_key(Part::Group(label), tw().flex().flex_col().gap(2.0), |s| {
         s.text(tw().role(common::sized(14.0)).font_medium(), label);
         control(s);
     });
@@ -84,8 +84,8 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
     b.scroll(Part::Page, tw().w_full().h_full())
         .axis(Axis::Y)
         .children(|s| {
-            s.div_id(Part::Intro, tw().flex().flex_col().gap(6.0).p(6.0), |s| {
-                s.div_id(Part::Actions, tw().flex().items_center().gap(2.0), |s| {
+            s.div_with_key(Part::Intro, tw().flex().flex_col().gap(6.0).p(6.0), |s| {
+                s.div_with_key(Part::Actions, tw().flex().items_center().gap(2.0), |s| {
                     s.button(Part::OpenDialog, "Edit profile")
                         .on_click(|state: &mut State| state.dialog = Shown::Open);
                     s.button(Part::OpenSheet, "Open sheet")
@@ -185,10 +185,10 @@ fn role_menu(s: &mut Scope<'_, '_, State>, state: &State) {
         .named("Role")
         .on_dismiss(|state: &mut State| state.picker = false)
         .children(|s| {
-            s.div_id(Part::Role, menu, |s| {
+            s.div_with_key(Part::Role, menu, |s| {
                 for (index, role) in ROLES.iter().enumerate() {
                     let selected = index == state.role;
-                    s.div_id(Part::RoleItem(index), item.clone(), |s| {
+                    s.div_with_key(Part::RoleItem(index), item.clone(), |s| {
                         s.text(
                             tw(),
                             if selected {

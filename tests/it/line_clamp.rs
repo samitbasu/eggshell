@@ -27,7 +27,7 @@ fn clamped(lines: Option<u32>) -> impl Fn(&mut Builder<'_, '_, ()>, &()) {
     move |b, _| {
         let classes = lines.map_or_else(tw, |lines| tw().line_clamp(lines));
         b.div(tw().w_px(120.0), |b| {
-            b.span("text", classes, TEXT);
+            b.text_with_key("text", classes, TEXT);
         });
     }
 }

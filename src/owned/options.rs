@@ -22,10 +22,8 @@
 //! ```
 
 use std::borrow::Cow;
-use std::sync::Arc;
 
-use egui::text::LayoutJob;
-use egui::{Galley, Id, Response, RichText, WidgetText};
+use egui::{Id, Response};
 
 use super::{Enablement, OnResponse, Tip, TipContent};
 use crate::focus::{Autofocus, Select};
@@ -34,7 +32,7 @@ use crate::{Builder, Tw, tw};
 
 /// TODO(prose): text for a tooltip or a refusal, or `None` for none.
 ///
-/// Implemented for egui's text types and an [`Option`] of each, so a call
+/// Implemented for the string types and an [`Option`] of each, so a call
 /// site can pass what it has:
 ///
 /// ```
@@ -51,19 +49,19 @@ use crate::{Builder, Tw, tw};
 /// ```
 pub trait IntoTip {
     /// TODO(prose): the text, if there is one.
-    fn into_tip(self) -> Option<WidgetText>;
+    fn into_tip(self) -> Option<String>;
 }
 
 macro_rules! into_tip {
     ($( [$($life:lifetime)?] $text:ty ),* $(,)?) => {$(
         impl<$($life)?> IntoTip for $text {
-            fn into_tip(self) -> Option<WidgetText> {
+            fn into_tip(self) -> Option<String> {
                 Some(self.into())
             }
         }
 
         impl<$($life)?> IntoTip for Option<$text> {
-            fn into_tip(self) -> Option<WidgetText> {
+            fn into_tip(self) -> Option<String> {
                 self.map(Into::into)
             }
         }
@@ -71,19 +69,24 @@ macro_rules! into_tip {
 }
 
 into_tip!(
-    [] WidgetText,
     ['s] &'s str,
     ['s] &'s String,
     [] String,
-    ['s] &'s Box<str>,
     [] Box<str>,
     ['s] Cow<'s, str>,
-    [] RichText,
-    [] Arc<RichText>,
-    [] LayoutJob,
-    [] Arc<LayoutJob>,
-    [] Arc<Galley>,
 );
+
+impl IntoTip for &Box<str> {
+    fn into_tip(self) -> Option<String> {
+        Some(self.to_string())
+    }
+}
+
+impl IntoTip for Option<&Box<str>> {
+    fn into_tip(self) -> Option<String> {
+        self.map(ToString::to_string)
+    }
+}
 
 /// The options every owned control's chain holds, which [`Configure`] and
 /// [`Interactive`] set: its accessible name, classes, tooltip, refusal,
@@ -267,9 +270,9 @@ pub trait Configure: Sized {
     /// Shown while the pointer hovers the control, in a tooltip overlay
     /// ([`TooltipLook`](crate::contract::TooltipLook)): after the look's
     /// delay, at once when it has keyboard focus, and also when the control
-    /// is disabled, as an HTML `title` is. Rich text keeps egui's
-    /// formatting. It adds to the control's accessible name and does not
-    /// replace it. A [refusal](Interactive::refused) shows in its place.
+    /// is disabled, as an HTML `title` is. Formatted content goes through
+    /// [`tooltip_with`](Self::tooltip_with). It adds to the control's
+    /// accessible name and does not replace it. A [refusal](Interactive::refused) shows in its place.
     fn tooltip(mut self, text: impl IntoTip) -> Self {
         self.options().gate.tooltip(text);
         self
@@ -376,7 +379,7 @@ pub(crate) enum Refused {
 #[derive(Clone, Default)]
 pub(crate) struct Gate {
     tooltip: TipContent,
-    refusal: Option<WidgetText>,
+    refusal: Option<String>,
 }
 
 impl Gate {
@@ -504,12 +507,9 @@ mod tests {
 
     #[test]
     fn some_text_is_a_tip_and_none_is_none() {
-        assert_eq!(
-            "Offline".into_tip().map(|text| text.text().to_owned()),
-            Some("Offline".to_owned())
-        );
+        assert_eq!("Offline".into_tip(), Some("Offline".to_owned()));
         assert!(None::<&str>.into_tip().is_none());
-        assert!(Some(RichText::new("Busy")).into_tip().is_some());
+        assert!(Some(String::from("Busy")).into_tip().is_some());
     }
 
     #[test]

@@ -124,7 +124,7 @@ fn output(d: &Driver<()>) -> &[ClippedShape] {
 fn a_focused_nodes_ring_is_painted_over_its_next_siblings_fill() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.div(tw().flex().p(8.0), |b| {
-            b.div_id(
+            b.div_with_key(
                 "focused",
                 tw().w_px(60.0)
                     .h_px(30.0)
@@ -133,7 +133,7 @@ fn a_focused_nodes_ring_is_painted_over_its_next_siblings_fill() {
                     .focus(|p| p.ring(WIDTH, RING)),
                 |_| {},
             );
-            b.div_id("next", tw().w_px(60.0).h_px(30.0).bg(NEXT), |_| {});
+            b.div_with_key("next", tw().w_px(60.0).h_px(30.0).bg(NEXT), |_| {});
         });
     }
     let mut d = support::driver(vec2(300.0, 100.0), base_text(), (), view).build();
@@ -166,7 +166,7 @@ fn a_ring_in_a_scroll_container_stays_clipped_by_it() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.scroll("list", tw().w_px(100.0).h_px(50.0)).children(|s| {
             s.div(tw().h_px(30.0), |_| {});
-            s.div_id(
+            s.div_with_key(
                 "row",
                 tw().w_px(100.0).h_px(30.0).bg(FILL).ring(WIDTH, RING),
                 |_| {},
@@ -205,7 +205,7 @@ fn sheet_view(b: &mut Builder<'_, '_, Sheet>, app: &Sheet) {
         .ease_linear()
         .entrance(app.entrance.unwrap_or(Entrance::Zoom))
         .children(|s| {
-            s.div_id(
+            s.div_with_key(
                 "box",
                 tw().w_px(200.0).h_full().bg(FILL).ring(WIDTH, RING),
                 |s| {
@@ -260,7 +260,7 @@ fn a_ring_under_a_sliding_or_staged_ancestor_keeps_its_transform_and_clip() {
 #[test]
 fn a_page_ring_stays_under_an_open_overlay() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-        b.div_id(
+        b.div_with_key(
             "ringed",
             tw().w_px(100.0).h_px(60.0).bg(NEXT).ring(WIDTH, RING),
             |_| {},
@@ -291,7 +291,7 @@ const PREVIEW: Color32 = Color32::from_rgb(200, 200, 30);
 struct Item;
 
 fn drag_view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("item", tw().w_px(100.0).h_px(60.0).bg(FILL), |_| {})
+    b.div_with_key("item", tw().w_px(100.0).h_px(60.0).bg(FILL), |_| {})
         .drag_source(Item)
         .drag_preview(|b| {
             b.div(
@@ -305,7 +305,7 @@ fn drag_view(b: &mut Builder<'_, '_, ()>, _: &()) {
                 },
             );
         });
-    b.div_id(
+    b.div_with_key(
         "zone",
         tw().w_px(100.0).h_px(60.0).bg(Color32::from_gray(90)),
         |_| {},

@@ -80,11 +80,11 @@ fn popover<'f>(
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(3.0).p(3.0).w_full().h_full(),
         |s| {
-            s.div_id("Top", tw().flex().flex_wrap().gap(2.0), |s| {
+            s.div_with_key("Top", tw().flex().flex_wrap().gap(2.0), |s| {
                 s.dropdown_menu("menu", "Menu").items(|m| {
                     m.item(("item", 0), "Copy")
                         .on_click(|app: &mut App| app.chosen += 1);
@@ -146,7 +146,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         }
                     }
                 });
-            s.div_id(
+            s.div_with_key(
                 "canvas",
                 tw().ml(8.0).w_px(140.0).h_px(60.0).bg(Color32::LIGHT_GRAY),
                 |_| {},
@@ -161,7 +161,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 m.item(("item", 12), "Paste")
                     .on_click(|app: &mut App| app.chosen += 1);
             });
-            s.div_id(
+            s.div_with_key(
                 "pad",
                 tw().sense_click()
                     .grow()

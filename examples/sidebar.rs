@@ -106,7 +106,7 @@ fn entry(b: &mut B<'_, '_, State>, state: &State, route: Route, label: &str) {
         look.hover(|p| p.bg(ENTRY_HOVER))
             .transition(core::time::Duration::from_millis(100))
     };
-    b.span(route, look.sense_click(), label)
+    b.text_with_key(route, look.sense_click(), label)
         .on_click(move |state| state.route = route);
 }
 
@@ -123,7 +123,7 @@ fn pill(b: &mut B<'_, '_, State>, state: &State, name: &'static str) {
     } else {
         look.bg(PILL).hover(|p| p.bg(PILL_HOVER))
     };
-    b.span(route, look.sense_click(), name)
+    b.text_with_key(route, look.sense_click(), name)
         .on_click(move |state| state.route = route);
 }
 
@@ -169,7 +169,7 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
                         pill(b, state, name);
                     }
                 });
-                b.span(
+                b.text_with_key(
                     "github",
                     tw().mt_auto()
                         .self_center()

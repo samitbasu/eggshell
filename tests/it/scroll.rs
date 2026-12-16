@@ -116,7 +116,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.on_drag_end::<u32>(|_, _, _| {});
     }
     b.div(tw().flex().flex_col(), |b| {
-        b.div_id(
+        b.div_with_key(
             "header",
             tw().h_px(HEADER).w_px(200.0).sense_click(),
             |_| {},
@@ -157,7 +157,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         row = row.animate_layout(Duration::from_millis(200));
                     }
                     let node = s
-                        .div_id(i, row, |_| {})
+                        .div_with_key(i, row, |_| {})
                         .draw(move |app: &mut App, _| app.drawn.push(i))
                         .on_click(move |app: &mut App| app.clicked.push(i));
                     if kind == Rows::Sources {
@@ -326,9 +326,9 @@ fn a_container_that_scrolls_both_ways_is_as_large_as_it_needs_in_both() {
             .children(|s| {
                 s.div(tw().flex().flex_col(), |s| {
                     for r in 0..10u32 {
-                        s.div_id(r, tw().flex().h_px(ROW), |s| {
+                        s.div_with_key(r, tw().flex().h_px(ROW), |s| {
                             for c in 0..10u32 {
-                                s.div_id(c, tw().w_px(80.0).h_px(ROW).shrink_0(), |_| {});
+                                s.div_with_key(c, tw().w_px(80.0).h_px(ROW).shrink_0(), |_| {});
                             }
                         });
                     }
@@ -354,7 +354,7 @@ fn padding_scrolls_with_the_content_and_the_border_stays_put() {
         )
         .children(|s| {
             for i in 0..10u32 {
-                s.div_id(i, tw().h_px(ROW), |_| {});
+                s.div_with_key(i, tw().h_px(ROW), |_| {});
             }
         });
     }
@@ -895,7 +895,7 @@ mod nested {
                     };
                     s.div(strip, |s| {
                         for i in 0..20u32 {
-                            s.div_id(i, tw().w_px(80.0).h_px(30.0).shrink_0(), |_| {});
+                            s.div_with_key(i, tw().w_px(80.0).h_px(30.0).shrink_0(), |_| {});
                         }
                     });
                 });
@@ -1060,7 +1060,7 @@ mod nested {
         b.scroll("outer", tw().w_px(200.0).h_px(50.0).focusable_none())
             .children(|s| {
                 for i in 0..20u32 {
-                    s.div_id(i, tw().h_px(30.0).shrink_0(), |_| {});
+                    s.div_with_key(i, tw().h_px(30.0).shrink_0(), |_| {});
                 }
             });
     }
@@ -1254,7 +1254,7 @@ mod bars {
             };
             list.children(|s| {
                 for i in 0..10u32 {
-                    s.div_id(i, tw().h_px(ROW).w_full(), |_| {});
+                    s.div_with_key(i, tw().h_px(ROW).w_full(), |_| {});
                 }
             });
         }
@@ -1287,7 +1287,7 @@ mod bars {
             };
             list.children(|s| {
                 for i in 0..40u32 {
-                    s.div_id(i, tw().h_px(ROW).w_full(), |_| {});
+                    s.div_with_key(i, tw().h_px(ROW).w_full(), |_| {});
                 }
             });
         }
@@ -1363,9 +1363,9 @@ mod clipping {
             .children(|s| {
                 s.div(tw().flex().flex_col(), |s| {
                     for r in 0..g.rows {
-                        s.div_id(r, tw().flex().shrink_0(), |s| {
+                        s.div_with_key(r, tw().flex().shrink_0(), |s| {
                             for c in 0..g.cols {
-                                s.div_id(
+                                s.div_with_key(
                                     c,
                                     tw().w_px(80.0).h_px(ROW).shrink_0().bg(color(r + c)),
                                     |_| {},
@@ -1482,7 +1482,7 @@ mod container_layout {
         b.scroll("list", classes.clone().focusable_none())
             .children(|s| {
                 for i in 0..*kids {
-                    s.div_id(i, kid.clone(), |_| {});
+                    s.div_with_key(i, kid.clone(), |_| {});
                 }
             });
     }
@@ -1746,7 +1746,7 @@ mod reveal {
         b.scroll("list", tw().w_px(200.0).h_px(100.0).focusable_none())
             .children(|s| {
                 for i in 0..ROWS {
-                    s.div_id(i, tw().h_px(ROW).w_full(), |_| {});
+                    s.div_with_key(i, tw().h_px(ROW).w_full(), |_| {});
                 }
             });
     }

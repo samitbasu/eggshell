@@ -63,7 +63,7 @@ fn source() -> egui::ImageSource<'static> {
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     let fill = tw().w_full().h_px(28.0);
-    b.div_id(
+    b.div_with_key(
         "parent",
         tw().sense_click()
             .group()
@@ -80,11 +80,11 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             match app.leaf {
                 Leaf::Text => b.text(fill, "pressed"),
                 Leaf::Span => {
-                    b.span("leaf", fill, "pressed");
+                    b.text_with_key("leaf", fill, "pressed");
                 }
-                Leaf::Glyph => b.glyph(fill, Icon::new(source())),
+                Leaf::Glyph => b.icon(fill, Icon::new(source())),
                 Leaf::Icon => {
-                    b.icon("leaf", fill, Icon::new(source()));
+                    b.icon_with_key("leaf", fill, Icon::new(source()));
                 }
                 Leaf::Image => b.image(fill, source()),
                 Leaf::Rule => b.rule(fill),
@@ -180,7 +180,7 @@ fn sheet(b: &mut Builder<'_, '_, Sheet>, _: &Sheet) {
         spread: 0,
         color: Color32::from_black_alpha(80),
     };
-    b.div_id("canvas", tw().absolute().inset(0.0).sense_click(), |_| {});
+    b.div_with_key("canvas", tw().absolute().inset(0.0).sense_click(), |_| {});
     b.div(tw().absolute().inset(0.0).flex(), |b| {
         b.div(
             tw().bg(Color32::DARK_GRAY)
@@ -190,7 +190,7 @@ fn sheet(b: &mut Builder<'_, '_, Sheet>, _: &Sheet) {
                 .p(2.0),
             |b| {
                 b.div(tw().flex(), |b| {
-                    b.div_id(
+                    b.div_with_key(
                         "tile",
                         tw().flex()
                             .flex_col()

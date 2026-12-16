@@ -38,7 +38,7 @@ fn base_text() -> TextStyle {
 /// The name field takes focus when the token changes, selecting as
 /// `app.select` says, or as `focus_on_change` does with none.
 fn on_change(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field("other", "")
             .named("Other")
             .classes(tw().w_px(160.0))
@@ -58,7 +58,7 @@ fn on_change(b: &mut Builder<'_, '_, App>, app: &App) {
 
 /// The name field takes focus, selecting all, when it appears.
 fn on_appear(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field("other", "")
             .named("Other")
             .classes(tw().w_px(160.0))
@@ -77,7 +77,7 @@ fn on_appear(b: &mut Builder<'_, '_, App>, app: &App) {
 /// A number field that takes focus when it appears, selecting as `app.select`
 /// says, or as `focus_on_appear` does with none.
 fn number_field_appears(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         if app.shown {
             let count = s
                 .number_field("count", app.count, 0.0..=10.0)
@@ -224,7 +224,7 @@ fn a_number_field_appearing_selecting_none_keeps_its_value_and_takes_the_typing(
 
 /// A number field in halves, so its value has two words.
 fn halves(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.number_field("count", app.count, 0.0..=10.0)
             .step(Step::new(0.5))
             .named("Count")
@@ -340,7 +340,7 @@ fn asked(b: &mut Builder<'_, '_, Asked>, app: &Asked) {
             asked_field(b, app);
             return;
         }
-        b.div_id("anchor", tw().size_px(10.0), |_| {});
+        b.div_with_key("anchor", tw().size_px(10.0), |_| {});
         let anchor = b.id_of("anchor");
         b.overlay("pop")
             .anchor(eggshell_ui::overlay::Anchor::Node(anchor))

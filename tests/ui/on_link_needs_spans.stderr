@@ -1,11 +1,11 @@
 error[E0599]: no method named `on_link` found for struct `NodeHandle<'b, 'f, A, Kind>` in the current scope
- --> tests/ui/on_link_needs_spans.rs:5:36
+ --> tests/ui/on_link_needs_spans.rs:5:45
   |
-5 |     b.span("plain", tw(), "Plain").on_link(|_, _| {});
-  |                                    ^^^^^^^
+5 |     b.text_with_key("plain", tw(), "Plain").on_link(|_, _| {});
+  |                                             ^^^^^^^
   |
 help: there is a method `link` with a similar name
   |
-5 -     b.span("plain", tw(), "Plain").on_link(|_, _| {});
-5 +     b.span("plain", tw(), "Plain").link(|_, _| {});
+5 -     b.text_with_key("plain", tw(), "Plain").on_link(|_, _| {});
+5 +     b.text_with_key("plain", tw(), "Plain").link(|_, _| {});
   |

@@ -72,9 +72,9 @@ mod stale_offset {
             Flaw::Buggy => app.previous_slot,
             Flaw::Fixed => app.lead,
         };
-        b.div_id("row", tw().flex().w_px(400.0).h_px(40.0), |b| {
+        b.div_with_key("row", tw().flex().w_px(400.0).h_px(40.0), |b| {
             b.div(tw().w_px(app.lead).h_px(40.0), |_| {});
-            b.div_id(
+            b.div_with_key(
                 "chaser",
                 tw().w_px(300.0)
                     .h_px(40.0)
@@ -162,7 +162,7 @@ mod area_feedback {
 
     fn view(b: &mut Builder<'_, '_, List>, app: &List) {
         for &key in &app.order {
-            b.div_id(
+            b.div_with_key(
                 key,
                 tw().w_px(100.0)
                     .h_px(ROW)
@@ -259,7 +259,7 @@ mod blip {
         b.div(tw().flex(), |b| match app.stale {
             Stale::Absent if memo == 0.0 => {}
             _ => {
-                b.div_id(
+                b.div_with_key(
                     "tile",
                     tw().w_px(100.0).h_px(40.0).opacity(Opacity::new(memo)),
                     |_| {},
@@ -338,7 +338,7 @@ mod oscillation {
             Flaw::Buggy if app.last_width > 100.0 => 80.0,
             _ => 120.0,
         };
-        b.div_id("box", tw().w_px(width).h_px(40.0), |_| {});
+        b.div_with_key("box", tw().w_px(width).h_px(40.0), |_| {});
     }
 
     fn observe(app: &mut Panel, placed: &Placed<Panel>) {
@@ -447,9 +447,9 @@ mod slide_path {
 
     fn view(b: &mut Builder<'_, '_, Slider>, app: &Slider) {
         let push = app.push();
-        b.div_id("row", tw().flex().w_px(DISTANCE + 1000.0).h_px(40.0), |b| {
+        b.div_with_key("row", tw().flex().w_px(DISTANCE + 1000.0).h_px(40.0), |b| {
             b.div(tw().w_px(app.lead).h_px(40.0), |_| {});
-            b.div_id(
+            b.div_with_key(
                 "mover",
                 tw().w_px(300.0)
                     .h_px(40.0)
@@ -562,7 +562,7 @@ mod long_grid_slide {
     }
 
     fn view(b: &mut Builder<'_, '_, Grid>, app: &Grid) {
-        b.div_id(
+        b.div_with_key(
             "grid",
             tw().flex()
                 .flex_wrap()
@@ -570,7 +570,7 @@ mod long_grid_slide {
                 .h_px(400.0),
             |b| {
                 for panel in 0..3u32 {
-                    b.div_id(
+                    b.div_with_key(
                         panel,
                         tw().w_px(PANEL).h_px(100.0).animate_layout(SLIDE),
                         |_| {},
@@ -623,15 +623,15 @@ mod inside_a_slide {
     const INSIDE: &str = r#"/"row"/"mover"/"inside""#;
 
     fn view(b: &mut Builder<'_, '_, f32>, lead: &f32) {
-        b.div_id("row", tw().flex().w_px(4000.0).h_px(40.0), |b| {
+        b.div_with_key("row", tw().flex().w_px(4000.0).h_px(40.0), |b| {
             b.div(tw().w_px(*lead).h_px(40.0), |_| {});
-            b.div_id(
+            b.div_with_key(
                 "mover",
                 tw().w_px(100.0)
                     .h_px(40.0)
                     .animate_layout(Duration::from_millis(200)),
                 |b| {
-                    b.div_id(
+                    b.div_with_key(
                         "inside",
                         tw().w_px(50.0)
                             .h_px(40.0)

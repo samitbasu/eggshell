@@ -30,8 +30,8 @@
 //! enum Part { Card, Name }
 //!
 //! fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-//!     b.div_id(Part::Card, tw().w_px(200.0).p(4.0), |b| {
-//!         b.span(Part::Name, tw(), "Mono");
+//!     b.div_with_key(Part::Card, tw().w_px(200.0).p(4.0), |b| {
+//!         b.text_with_key(Part::Name, tw(), "Mono");
 //!     });
 //! }
 //!
@@ -42,8 +42,8 @@
 //! assert!(card.try_at(Part::Card).is_none());
 //!
 //! let wider = Headless::new(vec2(400.0, 300.0)).layout(&(), |b, _| {
-//!     b.div_id(Part::Card, tw().w_px(250.0).p(4.0), |b| {
-//!         b.span(Part::Name, tw(), "Mono");
+//!     b.div_with_key(Part::Card, tw().w_px(250.0).p(4.0), |b| {
+//!         b.text_with_key(Part::Name, tw(), "Mono");
 //!     });
 //! });
 //! let changes = placed.diff(&wider);
@@ -150,7 +150,7 @@
 //! #     .with_context_setup(eggshell_ui::testing::record)
 //! #     .build_ui_state(
 //! #         |ui, layout: &mut LayoutState| {
-//! #             let view = |b: &mut Builder<'_, '_, ()>| { b.div_id("card", tw().w_px(80.0).h_px(40.0), |_| {}); };
+//! #             let view = |b: &mut Builder<'_, '_, ()>| { b.div_with_key("card", tw().w_px(80.0).h_px(40.0), |_| {}); };
 //! #             layout.build(ui.ctx(), view).layout(ui.max_rect()).draw(&mut (), ui);
 //! #         },
 //! #         LayoutState::new(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build())))),
@@ -219,7 +219,7 @@ type Prepare = Box<dyn FnOnce(&egui::Context)>;
 ///
 /// let mut headless = Headless::new(vec2(400.0, 300.0)).theme(Theme::Light);
 /// let view = |b: &mut Builder<'_, '_, ()>, _: &()| {
-///     b.div_id("box", tw().w_px(80.0).h_px(20.0), |_| {});
+///     b.div_with_key("box", tw().w_px(80.0).h_px(20.0), |_| {});
 /// };
 /// let first = headless.layout(&(), view);
 /// let second = headless.layout(&(), view);
@@ -415,8 +415,8 @@ pub fn take_reports(ctx: &egui::Context) -> Vec<Report> {
 ///
 /// let mut headless = Headless::new(vec2(100.0, 100.0));
 /// headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-///     b.div_id("a", tw(), |_| {});
-///     b.div_id("a", tw(), |_| {});
+///     b.div_with_key("a", tw(), |_| {});
+///     b.div_with_key("a", tw(), |_| {});
 /// });
 /// let report = assert_reported(headless.ctx(), Problem::DuplicateKey);
 /// assert!(report.message.contains("/\"a\""));
@@ -581,7 +581,7 @@ impl PlacedFrame {
     ///
     /// let placed = Headless::new(vec2(200.0, 200.0)).layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
     ///     b.overlay("menu").anchor(Anchor::Point(pos2(10.0, 10.0))).children(|s| {
-    ///         s.div_id("item", tw().w_px(40.0).h_px(20.0), |_| {});
+    ///         s.div_with_key("item", tw().w_px(40.0).h_px(20.0), |_| {});
     ///     });
     /// });
     /// assert_eq!(placed.expect_overlay("menu").size(), vec2(40.0, 20.0));

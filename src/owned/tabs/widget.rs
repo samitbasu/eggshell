@@ -235,7 +235,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
         let target = choice::focus_target(&options, &current, enablement);
         let rows = segmented::Rows::One;
         let root = b.part(Part::Root, &[], classes);
-        b.div_id_with(&slot, root, |b| {
+        b.div_in(&slot, root, |b| {
             let panel_id = selected.map(|index| b.id_of(Node::Panel(index)));
             let track = b.part(
                 Part::List,
@@ -244,7 +244,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             );
             let control_tip = tooltip.clone();
             let tabs = b
-                .div_id(Node::List, track, |b| {
+                .div_with_key(Node::List, track, |b| {
                     for (index, option) in options.iter().enumerate() {
                         let (own, tip) = option.gated(enablement, refused);
                         let cell = if Some(index) == selected {
@@ -261,9 +261,11 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                             },
                         );
                         let tab = match &option.icon {
-                            None => b.span(Node::Tab(index), classes, option.label.clone()),
-                            Some(glyph) => b.div_id(Node::Tab(index), classes, |b| {
-                                b.glyph(tw(), glyph.clone());
+                            None => {
+                                b.text_with_key(Node::Tab(index), classes, option.label.clone())
+                            }
+                            Some(glyph) => b.div_with_key(Node::Tab(index), classes, |b| {
+                                b.icon(tw(), glyph.clone());
                                 b.text(tw(), option.label.clone());
                             }),
                         };
@@ -307,7 +309,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             if let Some(index) = selected {
                 let tab = crate::key::child_id(b.id_of(Node::List), &Node::Tab(index));
                 let content = b.part(Part::Content, &[], tw().sense_hover().merge(panel));
-                b.div_id(Node::Panel(index), content, |b| build(b, current))
+                b.div_with_key(Node::Panel(index), content, |b| build(b, current))
                     .role(Role::TabPanel)
                     .named_by(crate::relation::NamedBy::Node(tab));
             }

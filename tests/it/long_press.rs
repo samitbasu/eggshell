@@ -25,7 +25,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 s.text_field("field", app.text.clone())
                     .named("Field")
                     .on_change(|app: &mut App, text| app.text = text);
-                s.div_id("prose", tw(), |s| {
+                s.div_with_key("prose", tw(), |s| {
                     s.text(tw(), PROSE);
                 });
                 s.div(tw().h_px(2000.0).shrink_0().bg(Color32::GRAY), |_| {});
@@ -364,7 +364,7 @@ mod in_a_clicking_card {
 
     fn view(b: &mut Builder<'_, '_, Card>, _: &Card) {
         b.div(tw().p(4.0), |b| {
-            b.div_id("card", tw().p(8.0).sense_click(), |b| {
+            b.div_with_key("card", tw().p(8.0).sense_click(), |b| {
                 b.text(tw().select_text(), CARD_TEXT);
             })
             .on_click(|card: &mut Card| card.clicks += 1);

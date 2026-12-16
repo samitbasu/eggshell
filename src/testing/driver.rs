@@ -73,7 +73,7 @@ type Setup = Box<dyn FnOnce(&egui::Context)>;
 /// # use eggshell_ui::{Builder, tw};
 /// # use std::time::Duration;
 /// let view = |b: &mut Builder<'_, '_, ()>, _: &()| {
-///     b.div_id("help", tw().w_px(80.0).h_px(30.0), |_| {})
+///     b.div_with_key("help", tw().w_px(80.0).h_px(30.0), |_| {})
 ///         .tooltip("More about this");
 /// };
 /// let mut d = Driver::new((), view).build();

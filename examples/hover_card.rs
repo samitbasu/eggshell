@@ -56,7 +56,7 @@ fn profile(b: &mut Builder<'_, '_, State>, handle: &str, bio: &str, joined: &str
             );
             b.text(tw().role(common::sized(14.0)), bio.to_owned());
             b.div(tw().flex().items_center().pt(2.0).gap(2.0), |b| {
-                b.glyph(tw().size_px(16.0).text(t.muted_foreground), calendar());
+                b.icon(tw().size_px(16.0).text(t.muted_foreground), calendar());
                 b.text(
                     tw().text(t.muted_foreground).role(common::sized(12.0)),
                     format!("Joined {joined}"),

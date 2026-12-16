@@ -6,7 +6,7 @@
 //! ids are derived from the leaf's `Ui`, so focus and cursor follow a node
 //! through reordering.
 
-use egui::{Color32, ImageSource, Painter, Rect, WidgetText};
+use egui::{Color32, ImageSource, Painter, Rect};
 
 use crate::overlay::Shown;
 use crate::{Angle, Mirror, Progress};
@@ -128,9 +128,7 @@ pub(crate) type PaintFn = Box<dyn Fn(&Painter, Rect, Color32)>;
 /// What a node displays, when it displays anything.
 pub(crate) enum Prim {
     Text(String),
-    /// Text with egui's formatting; never a [`WidgetText::Text`].
-    Rich(WidgetText),
-    Spans(crate::spans::Spans),
+    Spans(crate::spans::Spans<crate::spans::Links>),
     Icon(Icon),
     Image(ImageSource<'static>),
     Paint(PaintFn),
@@ -141,7 +139,6 @@ impl Prim {
     pub(crate) fn text(&self) -> Option<std::borrow::Cow<'_, str>> {
         match self {
             Self::Text(text) => Some(text.as_str().into()),
-            Self::Rich(text) => Some(text.text().into()),
             Self::Spans(spans) => Some(spans.text().into()),
             Self::Icon(_) | Self::Image(_) | Self::Paint(_) => None,
         }

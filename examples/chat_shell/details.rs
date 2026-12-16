@@ -81,7 +81,7 @@ fn section<'f>(
         .content(tw().pb(0.0))
         .on_change(move |app: &mut App, _| app.toggle_section(title))
         .children(|b| {
-            b.div_id(
+            b.div_with_key(
                 Part::Group,
                 tw().flex()
                     .flex_col()
@@ -102,7 +102,7 @@ fn section<'f>(
 /// </div>
 /// ```
 fn row(b: &mut B<'_, '_>, k: &Theme, label: &'static str, value: impl FnOnce(&mut B<'_, '_>)) {
-    b.div_id(
+    b.div_with_key(
         Part::Row(label),
         tw().flex()
             .items_center()
@@ -129,7 +129,7 @@ fn row(b: &mut B<'_, '_>, k: &Theme, label: &'static str, value: impl FnOnce(&mu
 fn context(b: &mut B<'_, '_>, app: &App) {
     let k = &Theme::of(b.ctx());
     let used = f32::from(app.context_used);
-    b.div_id(
+    b.div_with_key(
         Part::Row("Context window"),
         tw().flex()
             .flex_col()
@@ -142,7 +142,7 @@ fn context(b: &mut B<'_, '_>, app: &App) {
                 b.text(tw().text(k[Tok::InkMid]), "Context window");
                 b.text(tw(), format!("{:.0}%", used * 100.0));
             });
-            b.div_id(
+            b.div_with_key(
                 Part::Meter,
                 tw().w_full()
                     .h_px(4.0)

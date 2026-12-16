@@ -27,11 +27,11 @@ fn base_text() -> TextStyle {
 /// A popover's body: `w-72 p-4`, a row of a `w-16` label and a `flex-1`
 /// field.
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "Surface",
         tw().flex().flex_col().w_px(SURFACE).p_px(PADDING),
         |b| {
-            b.div_id("Row", tw().flex().items_center().gap(4.0), |b| {
+            b.div_with_key("Row", tw().flex().items_center().gap(4.0), |b| {
                 b.text(tw().w_px(64.0), "Width");
                 b.text_field_with("Width", Field::singleline("100%"))
                     .named("Width")

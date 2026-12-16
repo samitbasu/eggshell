@@ -409,7 +409,7 @@ impl<'b, 'f, A> OverlayChain<'b, 'f, A, Unplaced, Static> {
     /// struct App { follows: u32 }
     ///
     /// fn view(b: &mut Builder<'_, '_, App>) {
-    ///     b.div_id("trigger", tw().flex(), |t| {
+    ///     b.div_with_key("trigger", tw().flex(), |t| {
     ///         t.text(tw(), "@nextjs");
     ///     });
     ///     let trigger = b.id_of("trigger");

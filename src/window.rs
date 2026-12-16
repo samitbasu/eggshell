@@ -380,7 +380,7 @@ impl<'b, 'f, A: 'static> PopOutChain<'b, 'f, A> {
         b.note_pop_out(slot.id);
         match popped {
             Popped::In => {
-                b.div_id_with(&slot, classes, body);
+                b.div_in(&slot, classes, body);
             }
             Popped::Out => {
                 if let Some(placeholder) = placeholder {
@@ -388,7 +388,7 @@ impl<'b, 'f, A: 'static> PopOutChain<'b, 'f, A> {
                         slot.id.with("placeholder"),
                         format!("{:?}", Placeholder(&slot.label)),
                     );
-                    b.div_id_with(&stand_in, classes.clone(), placeholder);
+                    b.div_in(&stand_in, classes.clone(), placeholder);
                 }
                 let decl = WindowDecl {
                     id: slot.id,

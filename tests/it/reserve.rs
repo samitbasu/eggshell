@@ -20,8 +20,8 @@ fn row(headless: &mut Headless, word: &str, classes: Tw) -> Placed<()> {
     let word = word.to_owned();
     headless.layout(&(), move |b: &mut Builder<'_, '_, ()>, ()| {
         b.div(tw().flex().items_center().gap(2.0), |b| {
-            b.span("word", classes.clone(), word.clone());
-            b.span("after", tw(), "after");
+            b.text_with_key("word", classes.clone(), word.clone());
+            b.text_with_key("after", tw(), "after");
         });
     })
 }
@@ -166,7 +166,7 @@ fn text_wider_than_the_reservation_grows_the_node_and_is_reported() {
 #[test]
 fn only_the_text_shown_is_announced() {
     fn view(b: &mut Builder<'_, '_, ()>, (): &()) {
-        b.span(
+        b.text_with_key(
             "word",
             tw().min_w_text(Reserve::widest_of(LINK)),
             "Listening",

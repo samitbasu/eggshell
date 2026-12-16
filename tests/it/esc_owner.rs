@@ -65,9 +65,9 @@ fn city_field<'f>(s: &mut Builder<'_, 'f, App>, app: &'f App) {
                 app.suggesting = false;
             })
             .children(|s| {
-                s.div_id("Box", tw().flex().flex_col().bg(Color32::WHITE), |s| {
+                s.div_with_key("Box", tw().flex().flex_col().bg(Color32::WHITE), |s| {
                     for city in ["Paris", "Porto"] {
-                        s.div_id(city, tw().h_px(24.0).sense_click(), |s| s.text(tw(), city))
+                        s.div_with_key(city, tw().h_px(24.0).sense_click(), |s| s.text(tw(), city))
                             .role(Role::ListBoxOption)
                             .named(city);
                     }
@@ -92,7 +92,7 @@ fn popover(s: &mut Builder<'_, '_, App>) {
 }
 
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(4.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(4.0), |s| {
         s.button("page", "Page").add();
         s.button("anchor", "Anchor").add();
         if app.page_cancel {

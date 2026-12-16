@@ -37,18 +37,18 @@ fn text() -> TextStyle {
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     let middle = if app.hidden { tw().invisible() } else { tw() };
     b.div(tw().flex().flex_col().gap(4.0).p(4.0), |b| {
-        b.div_id("row", tw().flex().gap(2.0), |b| {
+        b.div_with_key("row", tw().flex().gap(2.0), |b| {
             b.button("first", "First").add();
-            b.div_id("middle", middle.bg(MARK).p(2.0), |b| {
+            b.div_with_key("middle", middle.bg(MARK).p(2.0), |b| {
                 b.button("hidden", "Hidden").tooltip("Never shown").add();
             });
             b.button("last", "Last").add();
         });
-        b.div_id("stack", tw().relative().w_px(120.0).h_px(40.0), |b| {
+        b.div_with_key("stack", tw().relative().w_px(120.0).h_px(40.0), |b| {
             b.button("under", "Under")
                 .classes(tw().w_full().h_full())
                 .on_click(|app: &mut App| app.under += 1);
-            b.div_id(
+            b.div_with_key(
                 "cover",
                 tw().absolute().inset(0.0).invisible().bg(MARK),
                 |b| {
@@ -58,9 +58,9 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 },
             );
         });
-        b.div_id("parent", tw().invisible().bg(MARK).p(2.0), |b| {
-            b.span("shown", tw().visible(), "Shown again");
-            b.span("gone", tw(), "Gone too");
+        b.div_with_key("parent", tw().invisible().bg(MARK).p(2.0), |b| {
+            b.text_with_key("shown", tw().visible(), "Shown again");
+            b.text_with_key("gone", tw(), "Gone too");
         });
     });
 }

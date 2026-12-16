@@ -163,7 +163,7 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
                 .merge(classes),
         );
         let icon = Icon::new(LOADER).rotated(turned(&ctx, look.period));
-        let _ = b.icon(key, classes, icon).draw(move |_, ui| {
+        let _ = b.icon_with_key(key, classes, icon).draw(move |_, ui| {
             let enabled = ui.is_enabled();
             ui.node_response()
                 .widget_info(|| WidgetInfo::labeled(Role::Status, enabled, &name));

@@ -72,11 +72,11 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
     let t = common::tokens(b.ctx());
     let heading = || tw().font_medium().text(t.foreground);
     let muted = || tw().text(t.muted_foreground);
-    b.div_id(
+    b.div_with_key(
         Part::Frame,
         tw().flex().size_full().bg(t.background).text(t.foreground),
         |b| {
-            b.div_id(
+            b.div_with_key(
                 Part::Sidebar,
                 tw().flex()
                     .flex_col()
@@ -100,11 +100,11 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
                 .reset_to(220.0)
                 .named("Sidebar")
                 .on_resize(|panes: &mut Panes, size| panes.sidebar = size);
-            b.div_id(
+            b.div_with_key(
                 Part::Editor,
                 tw().flex().flex_col().flex_1().min_w_0(),
                 |b| {
-                    b.div_id(
+                    b.div_with_key(
                         Part::Code,
                         tw().flex()
                             .flex_col()
@@ -124,7 +124,7 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
                         .reset_to(160.0)
                         .named("Terminal")
                         .on_resize(|panes: &mut Panes, size| panes.terminal = size);
-                    b.div_id(
+                    b.div_with_key(
                         Part::Terminal,
                         tw().flex()
                             .flex_col()
@@ -148,7 +148,7 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
                 .reset_to(240.0)
                 .named("Inspector")
                 .on_resize(|panes: &mut Panes, size| panes.inspector = size);
-            b.div_id(
+            b.div_with_key(
                 Part::Inspector,
                 tw().flex()
                     .flex_col()

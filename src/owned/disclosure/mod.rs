@@ -306,7 +306,7 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
             current,
         ));
         let button = b
-            .div_id_with(&slot, box_classes, |b| b.glyph(glyph_classes, glyph))
+            .div_in(&slot, box_classes, |b| b.icon(glyph_classes, glyph))
             .role(Role::Button)
             .expanded(current.is_open())
             .open_focus(autofocus.open_focus());

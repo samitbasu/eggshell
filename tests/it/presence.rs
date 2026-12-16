@@ -68,7 +68,7 @@ fn base_text() -> TextStyle {
 }
 
 fn page(b: &mut Builder<'_, '_, App>) {
-    b.div_id(Part::Page, tw().w_full().h_full(), |s| {
+    b.div_with_key(Part::Page, tw().w_full().h_full(), |s| {
         s.button(Part::Opener, "Open").on_click(|app: &mut App| {
             app.page_clicks += 1;
             app.shown = Shown::Open;
@@ -90,7 +90,7 @@ fn sheet(b: &mut Builder<'_, '_, App>, app: &App, motion: Enter) {
         .on_exited(|app: &mut App| app.exited += 1)
         .children(|s| {
             app.built.set(app.built.get() + 1);
-            s.div_id(
+            s.div_with_key(
                 Part::Box,
                 tw().w_px(BOX_WIDTH).h_full().bg(BOX_FILL).p(4.0),
                 |s| {
@@ -455,7 +455,7 @@ fn an_overlay_without_motion_in_the_look_appears_and_vanishes_at_once() {
             .shown(app.shown)
             .on_exited(|app: &mut App| app.exited += 1)
             .children(|s| {
-                s.div_id(
+                s.div_with_key(
                     Part::Box,
                     tw().w_px(BOX_WIDTH).h_full().bg(BOX_FILL),
                     |_| {},

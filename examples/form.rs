@@ -273,7 +273,7 @@ fn swatch(b: &mut B<'_, '_>, state: &State, swatch: Swatch) {
     } else {
         Color32::TRANSPARENT
     };
-    b.div_id(
+    b.div_with_key(
         Preferences::Accent(swatch.name),
         tw().h_px(32.0)
             .rounded_px(f32::from(t.radius_control()))

@@ -31,7 +31,7 @@ fn top_bar(b: &mut B<'_, '_>, app: &App) {
         .iter()
         .find(|session| session.key == app.selected)
         .map_or("", |session| session.title);
-    b.div_id(
+    b.div_with_key(
         Part::TopBar,
         tw().flex()
             .items_center()
@@ -249,7 +249,7 @@ fn composer(b: &mut B<'_, '_>, app: &App) {
     b.div(
         tw().flex().justify_center().shrink_0().px(4.0).pb(4.0),
         |b| {
-            b.div_id(
+            b.div_with_key(
                 Part::Composer,
                 tw().flex()
                     .flex_col()
@@ -265,7 +265,7 @@ fn composer(b: &mut B<'_, '_>, app: &App) {
                     field(b, app);
                     b.div(tw().flex().items_center().justify_between(), |b| {
                         b.div(tw().flex().items_center().gap(1.5), |b| {
-                            b.div_id(Part::Attach, tool_button(k, tw().rounded_lg()), |b| {
+                            b.div_with_key(Part::Attach, tool_button(k, tw().rounded_lg()), |b| {
                                 b.paint(
                                     tw().size_px(18.0),
                                     icons::glyph(Glyph::Plus, k[Tok::InkMid]),
@@ -273,7 +273,7 @@ fn composer(b: &mut B<'_, '_>, app: &App) {
                             });
                             mode(b, app);
                         });
-                        b.div_id(
+                        b.div_with_key(
                             Part::Send,
                             send_button(
                                 tool_button(k, tw().rounded_full().bg(k[Tok::Accent]))

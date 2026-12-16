@@ -99,7 +99,7 @@ impl Readout {
         .tabular_nums()
         .shrink_0();
         let Some(parse) = parse else {
-            b.div_id(Node::Readout, classes, |b| b.text(tw(), shown));
+            b.div_with_key(Node::Readout, classes, |b| b.text(tw(), shown));
             return;
         };
         let editing = b.id_of(Node::Readout).with("editing");
@@ -111,7 +111,7 @@ impl Readout {
             let classes = enablement.apply(classes.sense_click());
             let label = format!("Edit {name}");
             let current = shown.clone();
-            b.div_id(Node::Readout, classes, |b| b.text(tw(), shown))
+            b.div_with_key(Node::Readout, classes, |b| b.text(tw(), shown))
                 .announces(Role::Button)
                 .open_focus(autofocus.open_focus())
                 .draw(move |app, ui| {
@@ -395,7 +395,7 @@ impl<A: 'static> Chain<'_, '_, A> {
             autofocus,
         };
         let wrapper = tw().flex().items_center().merge(classes);
-        b.div_id_with(&slot, wrapper, |b| readout.show(b, set, edits, on_response))
+        b.div_in(&slot, wrapper, |b| readout.show(b, set, edits, on_response))
             .senses_for(&tooltip)
             .draw(move |_, ui| tipped_whole(ui, &tooltip));
     }

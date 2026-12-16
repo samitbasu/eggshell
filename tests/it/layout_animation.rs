@@ -51,9 +51,10 @@ fn rows(b: &mut Builder<'_, '_, App>, app: &App) {
         } else {
             row
         };
-        b.div_id(key, row, |_| {}).on_click(move |app: &mut App| {
-            app.clicked = Some(key);
-        });
+        b.div_with_key(key, row, |_| {})
+            .on_click(move |app: &mut App| {
+                app.clicked = Some(key);
+            });
     }
 }
 
@@ -63,7 +64,7 @@ fn rows(b: &mut Builder<'_, '_, App>, app: &App) {
 /// ```
 fn nested(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().w_px(100.0).h_px(app.lead), |_| {});
-    b.div_id(
+    b.div_with_key(
         "parent",
         tw().w_px(100.0)
             .h_px(60.0)
@@ -71,7 +72,7 @@ fn nested(b: &mut Builder<'_, '_, App>, app: &App) {
             .animate_layout(SLIDE)
             .ease_linear(),
         |b| {
-            b.div_id(
+            b.div_with_key(
                 "child",
                 tw().w_px(50.0)
                     .h_px(20.0)
@@ -244,7 +245,7 @@ fn a_reorder_on_a_resize_frame_still_slides() {
 /// <div class="flex flex-wrap w-full"><div class="w-[100px] h-[30px]"></div>...</div>
 /// ```
 fn wrapping(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("wrap", tw().flex().flex_wrap().w_full(), |b| {
+    b.div_with_key("wrap", tw().flex().flex_wrap().w_full(), |b| {
         rows(b, app);
     });
 }

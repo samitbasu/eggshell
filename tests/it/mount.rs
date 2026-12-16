@@ -134,7 +134,7 @@ fn nest<'f>(b: &mut Builder<'_, 'f, Nest>, nest: &'f Nest) {
 
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     b.commands(&page_commands(), app);
-    b.div_id(Part::Page, tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key(Part::Page, tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.button(Part::Before, "Before").on_click(|_: &mut App| {});
         s.mount(
             Part::Left,
@@ -488,8 +488,8 @@ mod misuse {
     }
 
     fn repeats<'f>(b: &mut Builder<'_, 'f, Counter>, _: &'f Counter) {
-        b.div_id("x", tw(), |_| {});
-        b.div_id("x", tw(), |_| {});
+        b.div_with_key("x", tw(), |_| {});
+        b.div_with_key("x", tw(), |_| {});
     }
 
     #[test]
@@ -651,7 +651,7 @@ mod caption {
     }
 
     fn view<'f>(b: &mut Builder<'_, 'f, Page>, page: &'f Page) {
-        b.div_id(Part::Page, tw().flex().flex_col().gap(4.0).p(2.0), |b| {
+        b.div_with_key(Part::Page, tw().flex().flex_col().gap(4.0).p(2.0), |b| {
             b.mount(
                 Part::Left,
                 tw(),

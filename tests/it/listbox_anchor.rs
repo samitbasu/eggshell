@@ -39,7 +39,7 @@ fn base_text() -> TextStyle {
 
 /// A text field with its suggestions in a listbox overlay anchored to it.
 fn suggest(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().p(2.0), |s| {
         s.text_field("city", app.city.clone())
             .named("City")
             .classes(tw().w_px(160.0))
@@ -54,12 +54,14 @@ fn suggest(b: &mut Builder<'_, '_, App>, app: &App) {
                 .named("Suggestions")
                 .on_dismiss(|app: &mut App| app.dismissed = true)
                 .children(|s| {
-                    s.div_id("Box", tw().flex().flex_col().bg(Color32::WHITE), |s| {
+                    s.div_with_key("Box", tw().flex().flex_col().bg(Color32::WHITE), |s| {
                         for city in CITIES {
-                            s.div_id(city, tw().h_px(24.0).sense_click(), |s| s.text(tw(), city))
-                                .role(Role::ListBoxOption)
-                                .named(city)
-                                .on_click(move |app: &mut App| app.city = city.into());
+                            s.div_with_key(city, tw().h_px(24.0).sense_click(), |s| {
+                                s.text(tw(), city)
+                            })
+                            .role(Role::ListBoxOption)
+                            .named(city)
+                            .on_click(move |app: &mut App| app.city = city.into());
                         }
                     });
                 });
@@ -157,7 +159,7 @@ fn a_closed_field_controls_nothing() {
 }
 
 fn select(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().p(2.0), |s| {
         s.select(
             "pick",
             app.pick,

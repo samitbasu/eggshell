@@ -55,7 +55,7 @@ fn the_subtree_is_laid_out_at_exactly_the_content_box() {
             "host",
             tw().w_px(200.0).h_px(120.0).p(2.5).border(2.0),
             |b, _| {
-                b.div_id("fill", tw().size_full(), |_| {});
+                b.div_with_key("fill", tw().size_full(), |_| {});
             },
         );
     });
@@ -74,10 +74,10 @@ fn a_regions_size_does_not_depend_on_its_contents() {
                 b.region("host", tw().w_px(100.0).h_px(50.0), move |b, region| {
                     assert_eq!(region.size, vec2(100.0, 50.0));
                     if filled {
-                        b.div_id("wide", tw().w_px(1000.0).h_px(1000.0), |_| {});
+                        b.div_with_key("wide", tw().w_px(1000.0).h_px(1000.0), |_| {});
                     }
                 });
-                b.div_id("next", tw().w_px(10.0).h_px(10.0), |_| {});
+                b.div_with_key("next", tw().w_px(10.0).h_px(10.0), |_| {});
             });
         })
     };
@@ -97,12 +97,12 @@ fn a_regions_size_does_not_depend_on_its_contents() {
 fn wide_or_narrow(placed_width: f32) -> Placed<()> {
     headless(vec2(placed_width, 100.0)).layout(&(), |b, _| {
         b.div(tw().flex().h_px(100.0), |b| {
-            b.div_id("side", tw().w_px(100.0).flex_none(), |_| {});
+            b.div_with_key("side", tw().w_px(100.0).flex_none(), |_| {});
             b.region("host", tw().flex_1().min_w_0(), |b, region| {
                 if region.size.x >= 300.0 {
-                    b.div_id("wide", tw().size_full(), |_| {});
+                    b.div_with_key("wide", tw().size_full(), |_| {});
                 } else {
-                    b.div_id("narrow", tw().size_full(), |_| {});
+                    b.div_with_key("narrow", tw().size_full(), |_| {});
                 }
             });
         });
@@ -133,7 +133,7 @@ fn nested_regions_run_outermost_first() {
                 order.borrow_mut().push(("first", region.size));
                 b.region("inner", tw().size_full(), move |b, region| {
                     order.borrow_mut().push(("inner", region.size));
-                    b.div_id("leaf", tw().size_full(), |_| {});
+                    b.div_with_key("leaf", tw().size_full(), |_| {});
                 });
             },
         );
@@ -167,7 +167,7 @@ fn a_scroll_area_inside_a_region_scrolls_the_regions_content() {
         b.region("host", tw().w_px(200.0).h_px(100.0), |b, _| {
             b.scroll("list", tw().size_full()).children(|s| {
                 for row in 0..10_u32 {
-                    s.div_id(row, tw().h_px(30.0), |_| {});
+                    s.div_with_key(row, tw().h_px(30.0), |_| {});
                 }
             });
         });
@@ -187,7 +187,7 @@ fn a_scroll_area_inside_a_region_scrolls_the_regions_content() {
 #[test]
 fn an_overlay_in_a_region_follows_its_anchor_outside_the_region() {
     let placed = headless(vec2(400.0, 300.0)).layout(&(), |b, _| {
-        b.div_id(
+        b.div_with_key(
             "trigger",
             tw().w_px(80.0).h_px(30.0).bg(Color32::GRAY),
             |_| {},
@@ -197,7 +197,7 @@ fn an_overlay_in_a_region_follows_its_anchor_outside_the_region() {
             b.overlay("pop")
                 .anchor(Anchor::Node(trigger))
                 .children(|s| {
-                    s.div_id("panel", tw().w_px(120.0).h_px(60.0), |_| {});
+                    s.div_with_key("panel", tw().w_px(120.0).h_px(60.0), |_| {});
                 });
         });
     });
@@ -236,7 +236,7 @@ fn an_overlay_in_a_region_is_bounded_by_the_regions_own_id() {
                             .boundary(Boundary::Node(region.id)),
                     )
                     .children(|s| {
-                        s.div_id("panel", tw().w_px(PANEL.x).h_px(PANEL.y), |_| {});
+                        s.div_with_key("panel", tw().w_px(PANEL.x).h_px(PANEL.y), |_| {});
                     });
             },
         );
@@ -268,7 +268,7 @@ fn a_region_in_an_overlay_is_laid_out_at_the_overlays_size() {
         b.overlay("pop")
             .anchor(Anchor::Point(pos2(20.0, 20.0)))
             .children(|s| {
-                s.div_id("box", tw().w_px(140.0).h_px(90.0), |b| {
+                s.div_with_key("box", tw().w_px(140.0).h_px(90.0), |b| {
                     b.region("host", tw().size_full(), move |_, region| {
                         seen.set(Some(region.size))
                     });
@@ -294,7 +294,7 @@ fn text_inheritance_continues_into_a_region() {
         };
         b.div(tw().text(Color32::RED).role(role), |b| {
             b.region("host", tw().w_px(100.0).h_px(50.0), |b, _| {
-                b.span("label", tw(), "hello");
+                b.text_with_key("label", tw(), "hello");
             });
         });
     });
@@ -316,14 +316,14 @@ fn a_region_closure_may_borrow_application_data() {
     };
     let placed = headless(vec2(400.0, 300.0)).layout(&app, |b, app| {
         b.region("host", tw().w_px(200.0).h_px(50.0), move |b, _| {
-            b.span("title", tw(), app.title.as_str());
+            b.text_with_key("title", tw(), app.title.as_str());
         });
     });
     assert!(placed.at("host").try_at("title").is_some());
 }
 
 fn candidate<A>(b: &mut Builder<'_, '_, A>) {
-    b.div_id("cand", tw().flex().gap(4.0), |b| {
+    b.div_with_key("cand", tw().flex().gap(4.0), |b| {
         b.text(tw(), "Alpha beta gamma");
         b.text(tw(), "delta");
     });
@@ -394,7 +394,7 @@ fn a_scratch_build_discards_its_closures() {
     headless(vec2(600.0, 200.0)).layout(&(), |b, _| {
         let width = f32::from(b.max_content_width(|b| {
             let held = held.clone();
-            b.span("probe", tw(), "hi")
+            b.text_with_key("probe", tw(), "hi")
                 .draw(move |(): &mut (), _| drop(held.clone()));
         }));
         assert!(width > 0.0);
@@ -406,14 +406,14 @@ fn a_scratch_build_discards_its_closures() {
 fn a_scratch_build_ignores_what_it_declares_besides_nodes() {
     let placed = headless(vec2(600.0, 200.0)).layout(&(), |b, _| {
         b.max_content_width(|b| {
-            b.span("anchor", tw(), "hi");
+            b.text_with_key("anchor", tw(), "hi");
             b.overlay("pop")
                 .anchor(Anchor::Point(Pos2::ZERO))
                 .children(|s| {
-                    s.span("inside", tw(), "x");
+                    s.text_with_key("inside", tw(), "x");
                 });
             b.region("host", tw().w_px(5.0).h_px(5.0), |b, _| {
-                b.span("never", tw(), "x");
+                b.text_with_key("never", tw(), "x");
             });
         });
     });
@@ -435,13 +435,13 @@ const PANEL: f32 = 200.0;
 fn canvas_view(b: &mut Builder<'_, '_, Canvas>, app: &Canvas) {
     b.div(tw().flex().w_full().h_full(), |b| {
         if app.panel_open {
-            b.div_id("panel", tw().w_px(PANEL).flex_none(), |_| {});
+            b.div_with_key("panel", tw().w_px(PANEL).flex_none(), |_| {});
         }
         b.region(
             "canvas",
             tw().relative().flex_1().min_w_0().overflow_hidden(),
             |b, region| {
-                b.div_id(
+                b.div_with_key(
                     "marker",
                     tw().absolute()
                         .left_px(region.size.x - MARKER.x)
@@ -565,7 +565,7 @@ fn two_layout_states_keep_their_regions_apart() {
                         .build(ui.ctx(), |b: &mut Builder<'_, '_, ()>| {
                             b.region("r", tw().size_full(), |b, region| {
                                 sink.borrow_mut().push(region.size);
-                                b.div_id("x", tw().size_full(), |_| {});
+                                b.div_with_key("x", tw().size_full(), |_| {});
                             });
                         })
                         .layout(area);

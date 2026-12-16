@@ -27,7 +27,7 @@ fn words() -> String {
 /// ```
 fn view(b: &mut Builder<'_, '_, ()>, (): &()) {
     b.div(tw().p(4.0).w_px(220.0), |b| {
-        b.div_id("para", tw(), |b| {
+        b.div_with_key("para", tw(), |b| {
             b.text(tw().text_size(15.0, LINE), words());
         })
         .draw(|_, _| {});

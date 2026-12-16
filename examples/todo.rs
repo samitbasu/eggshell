@@ -1,6 +1,6 @@
 //! A to-do list: a keyed list with row hover, actions revealed by group hover, and reordering.
 //!
-//! Every row is a `div_id` keyed by its item's data key, never its position,
+//! Every row is a `div_with_key` keyed by its item's data key, never its position,
 //! so a row's hover state and transition follow the item when it moves up or
 //! down. The text field sits outside the eggshell tree in a plain egui panel
 //! until M4 measures stock egui widgets in the same frame.
@@ -123,7 +123,7 @@ fn row(b: &mut B<'_, '_, State>, item: &Item, position: Position) {
             tw
         }
     };
-    b.div_id(
+    b.div_with_key(
         key,
         tw().flex()
             .items_center()
@@ -140,11 +140,11 @@ fn row(b: &mut B<'_, '_, State>, item: &Item, position: Position) {
             .animate_layout(FAST),
         |b| {
             b.text(tw().grow().truncate(), &item.title);
-            b.span("up", movable(action(&t), Position::First), "Up")
+            b.text_with_key("up", movable(action(&t), Position::First), "Up")
                 .on_click(move |state| state.shift(key, Direction::Up));
-            b.span("down", movable(action(&t), Position::Last), "Down")
+            b.text_with_key("down", movable(action(&t), Position::Last), "Down")
                 .on_click(move |state| state.shift(key, Direction::Down));
-            b.span(
+            b.text_with_key(
                 "remove",
                 action(&t)
                     .opacity(Opacity::TRANSPARENT)

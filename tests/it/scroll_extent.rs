@@ -77,7 +77,7 @@ impl Laid {
 fn slides(slide: Tw) -> impl Fn(&mut Builder<'_, '_, ()>) {
     move |s| {
         for i in 0..SLIDES {
-            s.div_id(("slide", i), slide.clone(), |_| {});
+            s.div_with_key(("slide", i), slide.clone(), |_| {});
         }
     }
 }
@@ -132,7 +132,7 @@ fn a_track_with_a_negative_margin_snaps_each_slides_content_to_the_viewport() {
     const GAP: f32 = 16.0;
     let padded = slides(tw().basis_full().shrink_0().pl(4.0).h_full());
     let laid = Laid::new(Axis::X, tw(), |s| {
-        s.div_id("track", tw().flex().ml(-4.0).h_full(), |t| padded(t));
+        s.div_with_key("track", tw().flex().ml(-4.0).h_full(), |t| padded(t));
     });
     assert_eq!(
         laid.rect("\"track\"").min.x,
@@ -195,7 +195,7 @@ fn the_childrens_end_margins_are_part_of_the_extent() {
 #[test]
 fn the_root_fills_the_viewport_so_a_child_can_fill_it_on_the_scrolled_axis() {
     let laid = Laid::new(Axis::X, tw(), |s| {
-        s.div_id("fill", tw().w_full().h_full(), |_| {});
+        s.div_with_key("fill", tw().w_full().h_full(), |_| {});
     });
     assert_eq!(laid.rect("\"fill\"").size(), Vec2::splat(VIEW));
     assert_eq!(laid.extent(), Vec2::splat(VIEW));
@@ -221,7 +221,7 @@ fn a_child_with_no_area_adds_no_extent() {
 fn text_in_a_horizontal_container_wraps_at_the_viewport() {
     let words = "word ".repeat(20);
     let laid = Laid::new(Axis::X, tw(), move |s| {
-        s.div_id("para", tw(), |s| s.text(tw(), words.clone()));
+        s.div_with_key("para", tw(), |s| s.text(tw(), words.clone()));
     });
     assert_eq!(laid.rect("\"para\"").width(), VIEW);
     assert!(laid.rect("\"para\"").height() > 20.0, "it wrapped");

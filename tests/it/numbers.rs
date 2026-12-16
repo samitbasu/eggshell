@@ -144,7 +144,7 @@ fn a_valid_range_and_value_report_nothing() {
 
 fn nan_lengths(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().flex().flex_col().p(2.0), |b| {
-        b.div_id(
+        b.div_with_key(
             "box",
             tw().w_px(40.0)
                 .w_px(f32::NAN)
@@ -177,7 +177,7 @@ fn a_length_that_is_not_finite_is_ignored_reported_and_drawn_without_a_panic() {
 fn headless_layout_ignores_an_infinite_length() {
     let mut headless = Headless::new(vec2(100.0, 100.0));
     let placed = headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-        b.div_id("box", tw().w_px(f32::INFINITY).h_px(10.0), |_| {});
+        b.div_with_key("box", tw().w_px(f32::INFINITY).h_px(10.0), |_| {});
     });
     let rect = placed.at("box").rect();
     assert_eq!(rect.size(), vec2(100.0, 10.0), "auto width fills the row");
@@ -205,7 +205,7 @@ fn unmeasurable(b: &mut Builder<'_, '_, App>, _: &App) {
         b.widget("w", tw(), Unmeasurable, |_, ui, _| {
             ui.label("drawn");
         });
-        b.div_id("after", tw().h_px(10.0), |_| {});
+        b.div_with_key("after", tw().h_px(10.0), |_| {});
     });
 }
 
@@ -227,7 +227,7 @@ fn a_node_laid_out_at_nan_is_placed_empty_and_drawn_without_a_panic() {
 }
 
 fn endless_transition(b: &mut Builder<'_, '_, App>, _: &App) {
-    b.div_id(
+    b.div_with_key(
         "hovered",
         tw().size_px(50.0)
             .bg(Color32::WHITE)

@@ -114,8 +114,8 @@ enum Target {
 ///
 /// let mut headless = Headless::new(vec2(100.0, 100.0));
 /// headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
-///     b.div_id("a", tw(), |_| {});
-///     b.div_id("a", tw(), |_| {});
+///     b.div_with_key("a", tw(), |_| {});
+///     b.div_with_key("a", tw(), |_| {});
 /// });
 /// for report in headless.reports() {
 ///     println!("{}x {:?} at {}: {}", report.count, report.problem, report.at, report.message);

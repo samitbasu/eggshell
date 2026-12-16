@@ -2,7 +2,7 @@
 //! one that counts clicks and a selectable one that toggles.
 //!
 //! After the demo in egui_taffy (https://github.com/PPakalns/egui_taffy, MIT),
-//! rebuilt with eggshell. A button is a `div_id` that senses clicks, with
+//! rebuilt with eggshell. A button is a `div_with_key` that senses clicks, with
 //! hover and active paint as variants; being selected is app state known at
 //! build time, so it is base paint. The reset button is a stock egui button in
 //! a leaf of the same tree.
@@ -141,11 +141,11 @@ pub fn demo(b: &mut B<'_, '_, State>, state: &State) {
             .max_w_full()
             .p(2.0),
         |b| {
-            b.div_id("button", button(&t), |b| content(b, "Button"))
+            b.div_with_key("button", button(&t), |b| content(b, "Button"))
                 .on_click(|state| state.clicks += 1);
             b.text(tw(), format!("Button clicked {} times", state.clicks));
             b.rule(tw().h_px(1.0).bg(t.border));
-            b.div_id("selectable", toggle(&t, state.selected), |b| {
+            b.div_with_key("selectable", toggle(&t, state.selected), |b| {
                 content(b, "Selectable button")
             })
             .on_click(|state| state.selected = !state.selected);

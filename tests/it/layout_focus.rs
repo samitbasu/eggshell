@@ -30,9 +30,9 @@ fn pass(layout: &mut LayoutState, ctx: &Context, with_y: bool, watch: Option<Id>
     ctx.run_ui(egui::RawInput::default(), |ui| {
         let placed = layout
             .build(ctx, |b: &mut Builder<'_, '_, ()>| {
-                b.div_id("x", tw().w_px(100.0).h_px(50.0).sense_click(), |b| {
+                b.div_with_key("x", tw().w_px(100.0).h_px(50.0).sense_click(), |b| {
                     if with_y {
-                        b.div_id("y", tw().w_px(40.0).h_px(20.0).sense_click(), |_| {});
+                        b.div_with_key("y", tw().w_px(40.0).h_px(20.0).sense_click(), |_| {});
                     }
                 });
             })

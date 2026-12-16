@@ -112,7 +112,7 @@ fn item_classes() -> eggshell_ui::Tw {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         Part::Page,
         tw().flex()
             .flex_col()
@@ -123,7 +123,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .sense_click()
             .focusable_none(),
         |s| {
-            s.div_id(Part::Top, tw().flex().gap(2.0).h_px(30.0), |s| {
+            s.div_with_key(Part::Top, tw().flex().gap(2.0).h_px(30.0), |s| {
                 if !app.hide_trigger {
                     s.button(Part::Trigger, "Trigger")
                         .on_click(|app: &mut App| app.popover = !app.popover);
@@ -145,8 +145,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     list(s);
                 }
             });
-            s.div_id(Part::Dnd, tw().flex().gap(4.0).mt(4.0), |s| {
-                s.div_id(
+            s.div_with_key(Part::Dnd, tw().flex().gap(4.0).mt(4.0), |s| {
+                s.div_with_key(
                     Part::Zone,
                     tw().w_px(120.0)
                         .h_px(80.0)
@@ -154,7 +154,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     |_| {},
                 )
                 .drop_target::<Card>(|app: &mut App, _| app.drops.push("zone"));
-                s.div_id(
+                s.div_with_key(
                     Part::Zone2,
                     tw().w_px(60.0)
                         .h_px(80.0)
@@ -162,7 +162,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     |_| {},
                 )
                 .drop_target::<Card>(|app: &mut App, _| app.drops.push("zone2"));
-                s.div_id(
+                s.div_with_key(
                     Part::Source,
                     tw().w_px(40.0)
                         .h_px(40.0)
@@ -194,10 +194,10 @@ fn popover(s: &mut Scope<'_, '_, App>, app: &App) {
         chain = chain.outside(outside);
     }
     chain.children(|s| {
-        s.div_id(Part::Box, box_classes().w_px(130.0), |s| {
+        s.div_with_key(Part::Box, box_classes().w_px(130.0), |s| {
             s.button(Part::A, "A").add();
             s.button(Part::B, "B").add();
-            s.div_id(
+            s.div_with_key(
                 Part::PopZone,
                 tw().w_px(60.0)
                     .h_px(30.0)
@@ -205,7 +205,7 @@ fn popover(s: &mut Scope<'_, '_, App>, app: &App) {
                 |_| {},
             )
             .drop_target::<Card>(|app: &mut App, _| app.drops.push("popover zone"));
-            s.div_id(
+            s.div_with_key(
                 Part::PopSource,
                 tw().w_px(30.0)
                     .h_px(30.0)
@@ -228,7 +228,7 @@ fn popover(s: &mut Scope<'_, '_, App>, app: &App) {
                         app.log.push("child dismissed".into());
                     })
                     .children(|s| {
-                        s.div_id(Part::Box, box_classes().w_px(60.0).h_px(40.0), |_| {});
+                        s.div_with_key(Part::Box, box_classes().w_px(60.0).h_px(40.0), |_| {});
                     });
             }
         });
@@ -241,7 +241,7 @@ fn menu_item(s: &mut Scope<'_, '_, App>, app: &App, index: u8, label: &'static s
     } else {
         item_classes()
     };
-    s.div_id(Part::Item(index), classes, |s| s.text(tw(), label))
+    s.div_with_key(Part::Item(index), classes, |s| s.text(tw(), label))
         .role(Role::MenuItem)
         .named(label)
         .on_click(move |app: &mut App| app.log.push(format!("{label} chosen")));
@@ -264,15 +264,15 @@ fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
         chain = chain.outside(outside);
     }
     chain.children(|s| {
-        s.div_id(Part::Box, box_classes(), |s| {
+        s.div_with_key(Part::Box, box_classes(), |s| {
             menu_item(s, app, 0, "One");
             menu_item(s, app, 1, "Two");
             menu_item(s, app, 2, "Three");
-            s.div_id(Part::More, item_classes(), |s| s.text(tw(), "More"))
+            s.div_with_key(Part::More, item_classes(), |s| s.text(tw(), "More"))
                 .role(Role::MenuItem)
                 .named("More")
                 .on_click(|app: &mut App| app.submenu = !app.submenu);
-            s.div_id(Part::Dialog, item_classes(), |s| {
+            s.div_with_key(Part::Dialog, item_classes(), |s| {
                 s.text(tw(), "Open dialog")
             })
             .role(Role::MenuItem)
@@ -292,9 +292,9 @@ fn menu(s: &mut Scope<'_, '_, App>, app: &App) {
                     app.log.push("submenu dismissed".into());
                 })
                 .children(|s| {
-                    s.div_id(Part::Box, box_classes(), |s| {
+                    s.div_with_key(Part::Box, box_classes(), |s| {
                         for index in 0..2 {
-                            s.div_id(Part::SubItem(index), item_classes(), |s| {
+                            s.div_with_key(Part::SubItem(index), item_classes(), |s| {
                                 s.text(tw(), "Sub");
                             })
                             .role(Role::MenuItem)
@@ -342,7 +342,7 @@ fn list(s: &mut Scope<'_, '_, App>) {
             app.log.push("list dismissed".into());
         })
         .children(|s| {
-            s.div_id(Part::Box, box_classes(), |s| {
+            s.div_with_key(Part::Box, box_classes(), |s| {
                 for index in 0..3 {
                     let disabled = index == 1;
                     let classes = if disabled {
@@ -350,7 +350,7 @@ fn list(s: &mut Scope<'_, '_, App>) {
                     } else {
                         item_classes()
                     };
-                    s.div_id(Part::Option(index), classes, |s| s.text(tw(), "Option"))
+                    s.div_with_key(Part::Option(index), classes, |s| s.text(tw(), "Option"))
                         .role(Role::ListBoxOption)
                         .named("Option")
                         .on_click(move |app: &mut App| {
@@ -371,7 +371,7 @@ fn dialog(s: &mut Scope<'_, '_, App>) {
             app.log.push("dialog dismissed".into());
         })
         .children(|s| {
-            s.div_id(Part::Box, box_classes().w_px(100.0).h_px(60.0), |_| {});
+            s.div_with_key(Part::Box, box_classes().w_px(100.0).h_px(60.0), |_| {});
         });
 }
 

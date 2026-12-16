@@ -7,7 +7,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Tokens;
-use eggshell_ui::{Builder, NodeUi as _, Span, Spans, TextStyle, Track, tw};
+use eggshell_ui::{Builder, Links, NodeUi as _, Span, Spans, TextStyle, Track, tw};
 use egui::{Color32, Theme, Vec2, vec2};
 
 use crate::support::{self, rest_for_tooltip};
@@ -26,15 +26,15 @@ fn table(b: &mut Builder<'_, '_, ()>, key: &'static str) {
         .add();
 }
 
-fn spans() -> Spans {
+fn spans() -> Spans<Links> {
     [
         Span::new("call "),
         Span::new("run()").code(),
         Span::new(" or "),
-        Span::new("read the guide").link("guide"),
     ]
     .into_iter()
-    .collect()
+    .collect::<Spans>()
+    .link("read the guide", "guide")
 }
 
 /// Notes the table rule width a draw closure's node is drawn with.
@@ -63,25 +63,25 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                 );
             },
         );
-        b.span("probe", tw(), "probe")
+        b.text_with_key("probe", tw(), "probe")
             .draw(|_, ui| seen(ui, "outside"));
         b.with_look(
             |look| {
                 look.scroll.width = PADDING;
             },
             |b| {
-                b.span("scoped probe", tw(), "probe")
+                b.text_with_key("scoped probe", tw(), "probe")
                     .draw(|_, ui| seen(ui, "inside"));
             },
         );
-        b.spans("outside", tw(), spans());
+        b.spans_with_key("outside", tw(), spans());
         b.with_look(
             |look| {
                 look.rich.code.padding_x = CODE_PADDING;
                 look.rich.link = LINK;
             },
             |b| {
-                b.spans("inside", tw(), spans());
+                b.spans_with_key("inside", tw(), spans());
             },
         );
     });
@@ -187,7 +187,7 @@ const TIP_OFFSET: f32 = 9.0;
 
 fn tooltips(b: &mut Builder<'_, '_, ()>, _: &()) {
     fn tip(b: &mut Builder<'_, '_, ()>) {
-        b.span("tip", tw(), "Tip").draw(|_, ui| {
+        b.text_with_key("tip", tw(), "Tip").draw(|_, ui| {
             let offset = f32::from(ui.node_look().tooltip.offset);
             ui.ctx()
                 .data_mut(|data| data.insert_temp(egui::Id::NULL.with("tip"), offset));

@@ -39,7 +39,7 @@ fn a_popup_opened_in_a_node_takes_the_global_style_not_the_nodes() {
                 LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()))
                     .with_base_text(base)
                     .build(ui.ctx(), |b| {
-                        b.div_id("host", tw().w_px(100.0).h_px(30.0).sense_click(), |_| {})
+                        b.div_with_key("host", tw().w_px(100.0).h_px(30.0).sense_click(), |_| {})
                             .draw(|probe: &mut Probe, ui| {
                                 ui.style_mut().spacing.item_spacing = MARKER;
                                 probe.scoped = Some(ui.spacing().item_spacing);

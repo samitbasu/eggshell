@@ -76,7 +76,7 @@ pub trait ShellExt {
     ///     let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(eggshell_ui::theme::Shadcn::themed(eggshell_ui::theme::ShadcnStyle::Vega, eggshell_ui::theme::Palette::new())));
     ///     let placed = layout
     ///         .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
-    ///             b.div_id("pad", tw(), |_| {}).draw(|_, ui| {
+    ///             b.div_with_key("pad", tw(), |_| {}).draw(|_, ui| {
     ///                 let Some(shell): Option<Shell> = ui.try_shell() else {
     ///                     return;
     ///                 };

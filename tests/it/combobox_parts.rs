@@ -43,7 +43,7 @@ fn palette(b: &mut Builder<'_, '_, App>, app: &App) {
         .role(Role::ListBox)
         .named("Commands")
         .children(|s| {
-            s.div_id(
+            s.div_with_key(
                 "Box",
                 tw().flex().flex_col().w_px(200.0).bg(Color32::WHITE),
                 |s| {
@@ -53,7 +53,7 @@ fn palette(b: &mut Builder<'_, '_, App>, app: &App) {
                         .classes(tw().w_full())
                         .on_change(|app: &mut App, query| app.query = query);
                     for item in ITEMS {
-                        s.div_id(item, tw().h_px(24.0).sense_click(), |s| s.text(tw(), item))
+                        s.div_with_key(item, tw().h_px(24.0).sense_click(), |s| s.text(tw(), item))
                             .role(Role::ListBoxOption)
                             .named(item)
                             .on_click(move |app: &mut App| app.picked.push(item));

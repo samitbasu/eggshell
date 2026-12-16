@@ -399,10 +399,10 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             let readout_edits = edits.clone();
             let track_node = |b: &mut Builder<'_, '_, A>| {
                 let track = b.id_of(Node::Track);
-                b.div_id(Node::Track, hit, |b| {
+                b.div_with_key(Node::Track, hit, |b| {
                     b.div(bar, |b| b.div(filled, |_| {}));
                     b.div(travel, |b| {
-                        b.div_id(Node::Thumb, knob, |_| {})
+                        b.div_with_key(Node::Thumb, knob, |_| {})
                             .open_focus(autofocus.open_focus())
                             .draw(move |app, ui| {
                                 let response = ui.node_response();
@@ -465,7 +465,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             match boxed {
                 None => track_node(b),
                 Some(boxed) => {
-                    b.div_id(Node::Box, boxed, |b| {
+                    b.div_with_key(Node::Box, boxed, |b| {
                         row.show(b, set_readout, readout_edits);
                         track_node(b);
                     });
@@ -516,11 +516,11 @@ impl Row {
         } else {
             row
         };
-        b.div_id(Node::Header, row, |b| {
+        b.div_with_key(Node::Header, row, |b| {
             match &header.label {
                 Some(label_text) => {
                     let classes = painted(text.clone(), label);
-                    b.div_id(Node::Label, classes, |b| b.text(tw(), label_text.clone()));
+                    b.div_with_key(Node::Label, classes, |b| b.text(tw(), label_text.clone()));
                 }
                 None => b.div(tw(), |_| {}),
             }

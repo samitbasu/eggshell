@@ -48,7 +48,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                 .size(size::ICON)
                 .children(|s| {
                     if active {
-                        s.div_id(
+                        s.div_with_key(
                             "accent",
                             tw().absolute()
                                 .inset_x(0.0)

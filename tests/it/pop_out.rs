@@ -141,13 +141,13 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                         .on_change(|app: &mut App, picked| app.select = Some(picked));
                 }
                 if app.tip {
-                    s.div_id("tip", tw().w_px(80.0).h_px(20.0).shrink_0(), |_| {})
+                    s.div_with_key("tip", tw().w_px(80.0).h_px(20.0).shrink_0(), |_| {})
                         .tooltip("About the pane");
                 }
                 s.scroll("list", tw().h_px(100.0).w_full().shrink_0())
                     .children(|s| {
                         for i in 0..20u32 {
-                            s.div_id(i, tw().h_px(30.0).w_full(), |_| {});
+                            s.div_with_key(i, tw().h_px(30.0).w_full(), |_| {});
                         }
                     });
             });

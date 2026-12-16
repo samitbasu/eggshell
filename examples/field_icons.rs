@@ -19,7 +19,7 @@ pub struct State {
 /// </div>
 /// ```
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(4.0).p(4.0).w_px(280.0),
         |s| {
@@ -28,7 +28,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 ("sm", size::SM),
                 ("xs", size::XS),
             ] {
-                s.div_id(name, tw().control_size(size), |s| {
+                s.div_with_key(name, tw().control_size(size), |s| {
                     s.text_field("search", state.query.clone())
                         .named("Search")
                         .hint("Search")

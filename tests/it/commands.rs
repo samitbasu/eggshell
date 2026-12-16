@@ -193,7 +193,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     if app.twice {
         b.commands(&table, app);
     }
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field_with("name", Field::singleline(&app.name).named("Name"))
             .classes(tw().w_px(160.0))
             .on_change(|app: &mut App, text| app.name = text);
@@ -214,7 +214,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                 m.command(Cmd::Save).enablement(Enablement::Enabled).add();
             });
         }
-        s.div_id("canvas", tw().w_px(160.0).h_px(60.0), |_| {})
+        s.div_with_key("canvas", tw().w_px(160.0).h_px(60.0), |_| {})
             .draw(|app: &mut App, ui| {
                 if ui.input(|input| input.key_pressed(Key::S)) {
                     app.canvas_saw_s += 1;
@@ -224,7 +224,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     if app.popover {
         b.overlay("popover").anchor(Anchor::Screen).children(|s| {
             s.commands(&popover_commands(), app);
-            s.div_id(
+            s.div_with_key(
                 "Pop",
                 tw().w_px(100.0).h_px(50.0).bg(Color32::WHITE),
                 |_| {},
@@ -237,7 +237,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
             .on_dismiss(|app: &mut App| app.dialog = false)
             .children(|s| {
                 s.commands(&dialog_commands(), app);
-                s.div_id(
+                s.div_with_key(
                     "Box",
                     tw().w_px(200.0).h_px(100.0).bg(Color32::WHITE),
                     |s| {

@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use egui::epaint::FontsView;
 use egui::epaint::text::{ByteIndex, LayoutJob, LayoutSection};
-use egui::{Align, Color32, FontId, FontSelection, Stroke, TextFormat, WidgetText};
+use egui::{Align, Color32, FontId, Stroke, TextFormat};
 use taffy::{AvailableSpace, Baselines, LayoutInput, LayoutOutput, Size};
 
 use crate::contract::RichTextLook;
@@ -101,7 +101,7 @@ pub(crate) struct TextLeaf<'a> {
 pub(crate) enum Shown<'a> {
     /// Text in the leaf's style.
     Plain(&'a str),
-    /// Text formatted by egui, laid out unwrapped.
+    /// Styled spans, laid out unwrapped.
     Rich(LayoutJob),
 }
 
@@ -138,7 +138,6 @@ impl<'a> TextLeaf<'a> {
     ) -> Option<Self> {
         match prim {
             Prim::Text(text) => Some(Self::plain(ctx, text, style)),
-            Prim::Rich(rich) => Some(Self::rich(ctx, rich, style)),
             Prim::Spans(spans) => {
                 let (job, marks) = spans.laid_out(ctx, style, rich);
                 Some(Self {
@@ -149,30 +148,6 @@ impl<'a> TextLeaf<'a> {
                 })
             }
             Prim::Icon(_) | Prim::Image(_) | Prim::Paint(_) => None,
-        }
-    }
-
-    /// A leaf showing `text` with egui's formatting, in `style`'s font and
-    /// colour where `text` does not set its own.
-    pub(crate) fn rich(ctx: &egui::Context, text: &WidgetText, style: &'a TextStyle) -> Self {
-        let font = style.spec.font_id(ctx);
-        let job = text.clone().into_layout_job(
-            &ink_style(ctx, style.color),
-            FontSelection::FontId(font.clone()),
-            Align::Min,
-        );
-        let mut job = Arc::unwrap_or_clone(job);
-        for section in &mut job.sections {
-            let format = &mut section.format;
-            format.line_height = format.line_height.or(Some(
-                style.spec.line_height * format.font_id.size / style.spec.size,
-            ));
-        }
-        Self {
-            text: Shown::Rich(job),
-            style,
-            marks: None,
-            font,
         }
     }
 
@@ -335,20 +310,6 @@ pub(crate) fn text_format(style: &TextStyle, font_id: FontId) -> TextFormat {
     }
 }
 
-/// An egui style in which egui's own text colours are `ink`: rich text's
-/// `strong` and `weak` would otherwise take egui's visuals, which a box with
-/// colours of its own (an inverted tooltip) does not follow.
-fn ink_style(ctx: &egui::Context, ink: Color32) -> egui::Style {
-    let mut style = (*ctx.global_style()).clone();
-    style.override_font_id = None;
-    style.override_text_style = None;
-    let visuals = &mut style.visuals;
-    visuals.override_text_color = Some(ink);
-    visuals.widgets.active.fg_stroke.color = ink;
-    visuals.weak_text_color = None;
-    style
-}
-
 /// Each whitespace-separated word of `job`, as a job of its own that keeps
 /// the formatting of the sections it spans.
 fn words(job: &LayoutJob) -> impl Iterator<Item = LayoutJob> + '_ {
@@ -442,7 +403,7 @@ fn display(prim: &Prim, text: &TextStyle, input: &LayoutInput) -> LayoutOutput {
                 height: texture.size.y,
             },
         ),
-        Prim::Text(_) | Prim::Rich(_) | Prim::Spans(_) | Prim::Image(_) | Prim::Paint(_) => {
+        Prim::Text(_) | Prim::Spans(_) | Prim::Image(_) | Prim::Paint(_) => {
             known_or(input, Size::ZERO)
         }
     }

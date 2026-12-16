@@ -210,11 +210,11 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
             tw(),
         );
         let mut legend_id = None;
-        let section = b.div_id(key, tw().flex().flex_col().sense_hover(), |b| {
+        let section = b.div_with_key(key, tw().flex().flex_col().sense_hover(), |b| {
             if let Some(title) = title {
                 legend_id = Some(b.keyed_text(LEGEND, legend, title).id());
             }
-            b.div_id("Box", frame, |b| {
+            b.div_with_key("Box", frame, |b| {
                 set_rules(b, rules);
                 rows(b);
             });
@@ -274,11 +274,11 @@ fn row<'f, A: 'static>(
     let key = ("eggshell-labeled", at);
     let mut label_id = None;
     let node = b
-        .div_id(key, classes, |b| {
+        .div_with_key(key, classes, |b| {
             b.div(content, |b| {
                 label_id = Some(b.keyed_text(LABEL, title, label).id())
             });
-            b.div_id("Value", actions, |b| value(b));
+            b.div_with_key("Value", actions, |b| value(b));
         })
         .role(Role::Group);
     if let Some(label) = label_id {

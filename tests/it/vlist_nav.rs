@@ -34,7 +34,7 @@ const LIST: &str = r#"/"Page"/"list""#;
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     app.active_seen.borrow_mut().clear();
     app.built.borrow_mut().clear();
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(2.0).p(2.0).w_px(240.0),
         |s| {
@@ -52,7 +52,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
                 .on_activate(|app: &mut App, row| app.activated.push(row));
             list.items(move |s, row| {
                 app.built.borrow_mut().insert(row);
-                if s.is_active() {
+                if s.is_highlighted() {
                     app.active_seen.borrow_mut().insert(row);
                 }
                 s.text(tw(), format!("row {}", row.0));

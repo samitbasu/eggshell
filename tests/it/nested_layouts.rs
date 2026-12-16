@@ -17,7 +17,7 @@ fn nested(after: impl Fn(&egui::Ui) + 'static) {
         let mut outer = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
         let placed = outer
             .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
-                b.div_id("host", tw().w_px(100.0).h_px(40.0), |_| {})
+                b.div_with_key("host", tw().w_px(100.0).h_px(40.0), |_| {})
                     .draw(|app, ui| {
                         let mut inner = LayoutState::new(&eggshell_ui::SharedLook::new(
                             crate::support::shadcn(),
@@ -32,7 +32,7 @@ fn nested(after: impl Fn(&egui::Ui) + 'static) {
                     });
                 b.button("outer", "Outer").on_click(|_| {});
                 let after = Rc::clone(&after);
-                b.div_id("after", tw().w_px(10.0).h_px(10.0), |_| {})
+                b.div_with_key("after", tw().w_px(10.0).h_px(10.0), |_| {})
                     .draw(move |_, ui| after(ui));
             })
             .layout(ui.max_rect());
@@ -77,7 +77,7 @@ fn walks_of_nested_layouts_draw_scroll_and_focus_within_without_reports() {
                 LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
             let placed = outer
                 .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
-                    b.div_id(
+                    b.div_with_key(
                         "host",
                         tw().w_px(100.0).h_px(60.0).focus_within(|p| p),
                         |_| {},
@@ -90,14 +90,18 @@ fn walks_of_nested_layouts_draw_scroll_and_focus_within_without_reports() {
                         let placed = inner
                             .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
                                 b.scroll("list", tw().w_px(80.0).h_px(40.0)).children(|s| {
-                                    s.div_id("rows", tw().h_px(200.0).focus_within(|p| p), |_| {});
+                                    s.div_with_key(
+                                        "rows",
+                                        tw().h_px(200.0).focus_within(|p| p),
+                                        |_| {},
+                                    );
                                 });
                             })
                             .layout(ui.max_rect());
                         placed.draw(app, ui);
                     });
                     b.scroll("after", tw().w_px(80.0).h_px(40.0)).children(|s| {
-                        s.div_id("rows", tw().h_px(200.0).focus_within(|p| p), |_| {});
+                        s.div_with_key("rows", tw().h_px(200.0).focus_within(|p| p), |_| {});
                     });
                 })
                 .layout(ui.max_rect());
@@ -123,7 +127,7 @@ fn a_nested_layouts_ring_is_not_covered_by_a_later_outer_sibling() {
             let placed = outer
                 .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
                     b.div(tw().flex().p(8.0), |b| {
-                        b.div_id("host", tw().w_px(100.0).h_px(40.0), |_| {})
+                        b.div_with_key("host", tw().w_px(100.0).h_px(40.0), |_| {})
                             .draw(|app, ui| {
                                 let mut inner = LayoutState::new(&eggshell_ui::SharedLook::new(
                                     crate::support::shadcn(),

@@ -114,7 +114,11 @@ enum Node {
 
 /// A heading's `spans` as one link to `href` that shows it only under the
 /// pointer, with the `#` after them.
-fn anchored<A>(spans: &Spans, href: &str, context: &Context<'_, '_, A>) -> Spans {
+fn anchored<A>(
+    spans: &Spans<crate::Links>,
+    href: &str,
+    context: &Context<'_, '_, A>,
+) -> Spans<crate::Links> {
     let anchor = &context.look.rich.anchor;
     let look = LinkLook::Quiet {
         underline_offset: anchor.underline_offset,
@@ -128,7 +132,8 @@ fn anchored<A>(spans: &Spans, href: &str, context: &Context<'_, '_, A>) -> Spans
         .cloned()
         .chain(std::iter::once(marker))
         .map(|span| span.link_in(href, look))
-        .collect()
+        .collect::<Spans>()
+        .into_links()
 }
 
 #[track_caller]
@@ -140,7 +145,7 @@ pub(super) fn document<'f, A: 'static, K: Key>(
 ) {
     let body = |b: &mut Builder<'_, 'f, A>| {
         let root = b.part(Part::Root, context.viewport.keys(), tw());
-        b.div_id(key, root, |s| {
+        b.div_with_key(key, root, |s| {
             emit(s, blocks, 0..blocks.len(), context, Depth::default());
         });
     };
@@ -163,7 +168,7 @@ pub(super) fn block<'f, A: 'static, K: Key>(
     }
     let body = |b: &mut Builder<'_, 'f, A>| {
         let root = b.part(Part::Root, context.viewport.keys(), tw());
-        b.div_id(key, root, |s| {
+        b.div_with_key(key, root, |s| {
             emit(s, blocks, index..index + 1, context, Depth::default());
         });
     };
@@ -242,7 +247,7 @@ fn emit<'f, A: 'static>(
             Block::List(list_) => list(s, key, at, list_, context, depth),
             Block::Quote(inner) => {
                 let at = s.part(Part::Blockquote, context.viewport.keys(), at);
-                s.div_id(key, at, |s| emit(s, inner, 0..inner.len(), context, depth));
+                s.div_with_key(key, at, |s| emit(s, inner, 0..inner.len(), context, depth));
             }
             Block::Code { info, text } => code(s, key, at, info, text, context),
             Block::Image { uri, alt } => image(s, key, at, uri, alt, context),
@@ -288,10 +293,10 @@ fn paragraph<'f, A: 'static>(
     s: &mut Builder<'_, 'f, A>,
     key: impl Key,
     at: Tw,
-    spans: &Spans,
+    spans: &Spans<crate::Links>,
     context: &Context<'_, 'f, A>,
 ) {
-    let node = s.spans(key, at, spans.clone());
+    let node = s.spans_with_key(key, at, spans.clone());
     if spans.iter().any(|span| span.href().is_some()) {
         let links = context.links.clone();
         node.on_link(move |app, href| links.follow(app, href));
@@ -312,7 +317,7 @@ fn table<'f, A: 'static>(
         .align
         .iter()
         .map(|align| Column::new(Track::auto()).align(*align));
-    let row = |cells: &mut Cells<'_, 'f, A>, row: &[Spans]| {
+    let row = |cells: &mut Cells<'_, 'f, A>, row: &[Spans<crate::Links>]| {
         for column in 0..width {
             let spans = row.get(column);
             cells.cell(|b| {
@@ -323,8 +328,8 @@ fn table<'f, A: 'static>(
             });
         }
     };
-    let rows: Vec<(usize, &Vec<Spans>)> = table.rows.iter().enumerate().collect();
-    s.div_id(key, at, |s| {
+    let rows: Vec<(usize, &Vec<Spans<crate::Links>>)> = table.rows.iter().enumerate().collect();
+    s.div_with_key(key, at, |s| {
         s.table(Node::Table)
             .attr(super::typeset::TABLE.0, super::typeset::TABLE.1)
             .when_some(context.viewport.attr(), |table, (name, value)| {
@@ -351,10 +356,10 @@ fn list<'f, A: 'static>(
 ) {
     let at = s.part(Part::List, context.viewport.keys(), at);
     let inner = depth.inside(list);
-    s.div_id(key, at, |s| {
+    s.div_with_key(key, at, |s| {
         for (index, item) in list.items.iter().enumerate() {
             let row = s.part(Part::ListItem, context.viewport.keys(), tw());
-            s.div_id(Node::Item(index), row, |s| {
+            s.div_with_key(Node::Item(index), row, |s| {
                 // A browser's `::marker` is neither selected nor copied.
                 let column = s.part(
                     Part::ListMarker,
@@ -371,16 +376,16 @@ fn list<'f, A: 'static>(
                             fonts.glyph_width(&text.spec.font_id(&context.ctx), ' ')
                         });
                         let column = column.whitespace_nowrap().pr_px(space);
-                        s.span(Node::Marker, column, format!("{number}."));
+                        s.text_with_key(Node::Marker, column, format!("{number}."));
                     }
                     Marker::Shape(shape) => {
                         let (em, color) = (text.spec.size, text.color);
-                        s.span(Node::Marker, column, " ")
+                        s.text_with_key(Node::Marker, column, " ")
                             .draw(move |_, ui| shape.paint(ui, em, color));
                     }
                 }
                 let content = tw().flex().flex_col().grow().min_w_0();
-                s.div_id(Node::Content, content, |s| {
+                s.div_with_key(Node::Content, content, |s| {
                     emit(s, &item.blocks, 0..item.blocks.len(), context, inner);
                 });
             });
@@ -483,7 +488,7 @@ fn code<'f, A: 'static>(
             arg: arg.trim(),
             body: text,
         };
-        s.div_id(key, at, |s| mount(s, app, &directive));
+        s.div_with_key(key, at, |s| mount(s, app, &directive));
         return;
     }
     let shown = text.trim_end_matches('\n');
@@ -493,7 +498,7 @@ fn code<'f, A: 'static>(
     let code = s.part(Part::Code, keys, tw());
     // The button's own sheet lays it out; this part only places it.
     let place = s.resolved_part(Part::CopyButton, keys);
-    s.div_id(key, at.relative().group().sense_hover(), |s| {
+    s.div_with_key(key, at.relative().group().sense_hover(), |s| {
         unwrapped(s, frame, code, spans);
         copy_button(s, place, shown, &context.ctx);
     });
@@ -523,8 +528,8 @@ fn unwrapped<'f, A: 'static>(s: &mut Scope<'_, 'f, A>, frame: Tw, text: Tw, span
     // the scroller cannot take its height from it: an unseen copy of the
     // text, no wider than nothing, gives the block its height, and the
     // scroller covers the block.
-    s.div_id(Node::Sizer, frame.clone().invisible(), |s| {
-        s.spans(
+    s.div_with_key(Node::Sizer, frame.clone().invisible(), |s| {
+        s.spans_with_key(
             Node::Source,
             text.clone().whitespace_nowrap().w_px(0.0),
             spans.clone(),
@@ -533,7 +538,7 @@ fn unwrapped<'f, A: 'static>(s: &mut Scope<'_, 'f, A>, frame: Tw, text: Tw, span
     s.scroll(Node::Scroll, frame.absolute().inset(0.0).flex())
         .axis(Axis::X)
         .children(|s| {
-            s.spans(Node::Source, text.whitespace_nowrap().shrink_0(), spans);
+            s.spans_with_key(Node::Source, text.whitespace_nowrap().shrink_0(), spans);
         });
 }
 
@@ -593,7 +598,7 @@ fn image<'f, A: 'static>(
     {
         Ok(TexturePoll::Ready { texture }) => {
             let aspect = texture.size.x / texture.size.y.max(1.0);
-            s.div_id(key, at, |s| {
+            s.div_with_key(key, at, |s| {
                 s.image(
                     tw().w_px(texture.size.x).max_w_full().aspect(aspect),
                     ImageSource::Texture(texture),
@@ -602,8 +607,8 @@ fn image<'f, A: 'static>(
         }
         Ok(TexturePoll::Pending { .. }) => {
             let pending = s.part(Part::UnsupportedLabel, context.viewport.keys(), tw());
-            s.div_id(key, at, |s| {
-                s.span(Node::Source, pending, alt.to_owned());
+            s.div_with_key(key, at, |s| {
+                s.text_with_key(Node::Source, pending, alt.to_owned());
             });
         }
         Err(error) => {
@@ -633,9 +638,9 @@ fn unsupported<'f, A: 'static>(
         s.part(Part::UnsupportedLabel, keys, tw()),
         s.part(Part::Code, keys, tw()),
     );
-    s.div_id(key, block, |s| {
+    s.div_with_key(key, block, |s| {
         s.text(named, label);
-        s.div_id(Node::Content, tw().relative(), |s| {
+        s.div_with_key(Node::Content, tw().relative(), |s| {
             unwrapped(s, tw(), code, Spans::from(source));
         });
     });

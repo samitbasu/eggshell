@@ -239,7 +239,7 @@ impl Face {
     /// Builds the icon and the label.
     fn content<A>(self, b: &mut Builder<'_, '_, A>) {
         if let Some(icon) = self.options.icon {
-            b.glyph(tw().shrink_0().attr("icon", "inline-start"), icon);
+            b.icon(tw().shrink_0().attr("icon", "inline-start"), icon);
         }
         b.text(tw(), self.label);
     }
@@ -286,6 +286,6 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
         let Self { b, key, mut face } = self;
         let badge = b.look().badge.clone();
         let classes = face.part(b, &badge, Root::Static, tw());
-        b.div_id(key, classes, |s| face.content(s));
+        b.div_with_key(key, classes, |s| face.content(s));
     }
 }

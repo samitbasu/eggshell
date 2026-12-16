@@ -592,7 +592,7 @@ fn status(state: &State, control: Control, muted: Color32) -> (String, Color32) 
 /// ```
 fn handle(b: &mut B<'_, '_>, control: Control) {
     let t = common::tokens(b.ctx());
-    b.div_id(
+    b.div_with_key(
         ("handle", control),
         tw().w_px(8.0)
             .rounded()
@@ -1442,7 +1442,7 @@ fn navigation_section(s: &mut S<'_, '_>, state: &State) {
             let tools = toggle_group::Group::new("tools", nav.tool)
                 .with_options(owned::button::Options::new().size(size::ICON))
                 .on_change(|s: &mut State, tool| s.navigation.tool = tool);
-            b.div_id("tools", tw().flex().items_center().gap(1.0), |b| {
+            b.div_with_key("tools", tw().flex().items_center().gap(1.0), |b| {
                 for (tool, glyph, name) in TOOLS {
                     let face = glyphs::icon(b.ctx(), glyph);
                     b.toggle_item(&tools, tool, (face, name))
@@ -1753,7 +1753,7 @@ fn dropdown_menu(b: &mut B<'_, '_>, o: &Overlays) {
 /// ```
 fn context_menu(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
-    b.div_id(
+    b.div_with_key(
         "context-menu",
         tw().flex()
             .h_px(64.0)
@@ -1820,7 +1820,7 @@ fn profile(b: &mut B<'_, '_>, handle: &str, bio: &str, joined: &str) {
             );
             b.text(tw().role(common::sized(14.0)), bio.to_owned());
             b.div(tw().flex().items_center().pt(2.0).gap(2.0), |b| {
-                b.glyph(tw().size_px(16.0).text(t.muted_foreground), calendar());
+                b.icon(tw().size_px(16.0).text(t.muted_foreground), calendar());
                 b.text(
                     tw().text(t.muted_foreground).role(common::sized(12.0)),
                     format!("Joined {joined}"),
@@ -2038,7 +2038,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                 let size = size.min_w_0().min_h_0();
                 match content {
                     PaneContent::Muted => {
-                        b.div_id(
+                        b.div_with_key(
                             key,
                             size.flex().items_center().justify_center().bg(fill),
                             |b| b.text(tw().font_medium(), key),
@@ -2055,7 +2055,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                         });
                     }
                     PaneContent::Colours => {
-                        b.div_id(key, size.bg(fill), |_| {});
+                        b.div_with_key(key, size.bg(fill), |_| {});
                     }
                 }
             };
@@ -2063,7 +2063,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                 PaneContent::Colours => PANE_COLOURS,
                 PaneContent::Muted | PaneContent::Text => [t.muted; 3],
             };
-            b.div_id(
+            b.div_with_key(
                 "group",
                 tw().flex()
                     .h_px(240.0)
@@ -2144,7 +2144,7 @@ fn data_section(s: &mut S<'_, '_>, state: &State) {
                 .add();
         });
         row_of(b, "separator", LABELS_COLUMN, |b| {
-            b.div_id("separator", tw().flex().flex_col().gap(2.0).w_full(), |b| {
+            b.div_with_key("separator", tw().flex().flex_col().gap(2.0).w_full(), |b| {
                 b.text(tw(), "Radix Primitives");
                 b.separator(Orientation::Horizontal);
                 b.div(tw().flex().h_px(20.0).items_center().gap(4.0), |b| {
@@ -2189,7 +2189,7 @@ fn data_section(s: &mut S<'_, '_>, state: &State) {
             b.div(tw().w_full(), |b| b.markdown("markdown", MARKDOWN).add());
         });
         row(b, "kbd", |b| {
-            b.div_id("kbd", tw().flex().items_center().gap(1.0), |b| {
+            b.div_with_key("kbd", tw().flex().items_center().gap(1.0), |b| {
                 b.kbd("Ctrl");
                 b.kbd("K");
             });

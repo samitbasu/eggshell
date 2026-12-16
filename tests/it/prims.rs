@@ -516,7 +516,7 @@ fn a_bare_field_is_as_tall_as_the_text_it_replaces() {
         .base_text(TextStyle::new(tokens.text_role(), tokens.foreground))
         .layout(&(), |b, _| {
             b.div(tw().flex().flex_col().w_px(120.0), |b| {
-                b.span("readout", tw(), "1.234");
+                b.text_with_key("readout", tw(), "1.234");
                 b.text_field("framed", "1.234").on_change(|_, _| {});
                 b.text_field_with("bare", Field::singleline("1.234").bare())
                     .on_change(|_, _| {});
@@ -532,7 +532,7 @@ fn a_bare_field_is_as_tall_as_the_text_it_replaces() {
 }
 
 fn bare_field_in_a_box(b: &mut Builder<'_, '_, String>, text: &String) {
-    b.div_id(
+    b.div_with_key(
         "box",
         tw().flex().flex_col().w_px(160.0).px(1.5).py(0.5),
         |b| {

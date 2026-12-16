@@ -211,8 +211,8 @@ fn controls(b: &mut Builder<'_, '_, State>, state: &State) {
 /// ```
 fn panes(b: &mut Builder<'_, '_, State>, state: &State) {
     let t = common::tokens(b.ctx());
-    b.div_id(Part::Group, tw().flex().h_px(420.0).shrink_0(), |b| {
-        b.div_id(
+    b.div_with_key(Part::Group, tw().flex().h_px(420.0).shrink_0(), |b| {
+        b.div_with_key(
             Part::Left,
             frame(state, &t).w_px(state.left.into()).min_w_0(),
             |b| b.div(tw().size_full().bg(t.muted), |_| {}),
@@ -223,11 +223,11 @@ fn panes(b: &mut Builder<'_, '_, State>, state: &State) {
             .reset_to(220.0)
             .named("Left pane")
             .on_resize(|state: &mut State, size| state.left = size);
-        b.div_id(
+        b.div_with_key(
             Part::Right,
             tw().flex().flex_col().flex_1().min_w_0(),
             |b| {
-                b.div_id(
+                b.div_with_key(
                     Part::Top,
                     frame(state, &t).h_px(state.top.into()).min_h_0(),
                     |b| {
@@ -243,7 +243,7 @@ fn panes(b: &mut Builder<'_, '_, State>, state: &State) {
                     .reset_to(160.0)
                     .named("Top pane")
                     .on_resize(|state: &mut State, size| state.top = size);
-                b.div_id(
+                b.div_with_key(
                     Part::Bottom,
                     tw().flex().flex_col().flex_1().min_h_0(),
                     |b| {

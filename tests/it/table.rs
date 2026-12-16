@@ -103,7 +103,7 @@ fn row(row: &mut eggshell_ui::owned::table::Cells<'_, '_, App>, invoice: &Invoic
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(Part::Page, tw().p(4.0).w_full(), |b| {
+    b.div_with_key(Part::Page, tw().p(4.0).w_full(), |b| {
         let table = b
             .table(Part::Invoices)
             .named("Invoices")
@@ -801,7 +801,7 @@ mod misuse {
 
     /// INV-7 has one cell and INV-1024 four, in a table of three columns.
     fn ragged(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(Part::Page, tw().p(4.0).w_full(), |b| {
+        b.div_with_key(Part::Page, tw().p(4.0).w_full(), |b| {
             b.table(Part::Invoices)
                 .columns(columns())
                 .rows(
@@ -1139,7 +1139,7 @@ mod groups {
     /// </table>
     /// ```
     fn grouped(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(Part::Page, tw().p(4.0).w_full(), |b| {
+        b.div_with_key(Part::Page, tw().p(4.0).w_full(), |b| {
             let sections: [(&str, &[u32]); 2] = [("Paid", &[7]), ("Open", &[1024, 31])];
             let table = b
                 .table("Grouped")
@@ -1398,7 +1398,7 @@ mod groups {
             app: &App,
             rows: impl FnOnce(&mut eggshell_ui::owned::table::Rows<'_, '_, App, u32>, &App),
         ) {
-            b.div_id(Part::Page, tw().p(4.0).w_full(), |b| {
+            b.div_with_key(Part::Page, tw().p(4.0).w_full(), |b| {
                 b.table("Grouped")
                     .named("Grouped")
                     .columns(columns())
@@ -1534,7 +1534,7 @@ mod groups {
         /// </table>
         /// ```
         fn flat(b: &mut Builder<'_, '_, App>, _: &App) {
-            b.div_id(Part::Page, tw().p(4.0).w_full(), |b| {
+            b.div_with_key(Part::Page, tw().p(4.0).w_full(), |b| {
                 b.table("Grouped")
                     .named("Grouped")
                     .columns(columns())

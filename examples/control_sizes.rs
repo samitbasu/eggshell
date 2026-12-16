@@ -15,13 +15,13 @@ use eggshell_ui::{Builder, tw};
 /// </div>
 /// ```
 pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("Page", tw().flex().gap(6.0).p(4.0), |s| {
+    b.div_with_key("Page", tw().flex().gap(6.0).p(4.0), |s| {
         for (name, size) in [
             ("default", eggshell_ui::contract::Size::DEFAULT),
             ("sm", size::SM),
             ("xs", size::XS),
         ] {
-            s.div_id(
+            s.div_with_key(
                 name,
                 tw().flex()
                     .flex_col()
@@ -30,7 +30,7 @@ pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                     .w_px(180.0)
                     .control_size(size),
                 |s| {
-                    s.span("title", tw().font_semibold(), name);
+                    s.text_with_key("title", tw().font_semibold(), name);
                     s.button("button", "Button")
                         .variant(eggshell_ui::theme::variant::OUTLINE)
                         .on_click(|_| {});

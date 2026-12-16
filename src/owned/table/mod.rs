@@ -668,7 +668,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone + PartialEq>
         );
         let table_id = slot.id;
         let mut built = Built::default();
-        let handle = b.div_id_with(&slot, classes, |b| {
+        let handle = b.div_in(&slot, classes, |b| {
             let mut rows = Rows {
                 b: b.reborrow(),
                 table,
@@ -831,7 +831,8 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
                 classes.h_px(0.0).border_t(width).border_t_color(color)
             }
         };
-        self.b.div_id(("group end", self.groups), classes, |_| {});
+        self.b
+            .div_with_key(("group end", self.groups), classes, |_| {});
         self.group = None;
         self.bodies = 0;
     }
@@ -957,7 +958,7 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
         let selectable = picking.as_ref().map(|_| state.selected);
         let row = self
             .b
-            .div_id_with(&slot, classes, |_| {})
+            .div_in(&slot, classes, |_| {})
             .role(Role::Row)
             .hover_by_rect();
         let band_node = row.node();
@@ -1028,7 +1029,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
                 b.keyed_text(CELL_TEXT, leaf, shown);
             }
             Overflow::Truncate => {
-                b.span(CELL_TEXT, leaf.truncate().min_w(0.0).flex_1(), shown)
+                b.text_with_key(CELL_TEXT, leaf.truncate().min_w(0.0).flex_1(), shown)
                     .tooltip_when_truncated();
             }
         });
@@ -1112,7 +1113,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
         // The cell senses nothing, so the row behind it keeps the clicks.
         let cell = self
             .b
-            .div_id_with(&slot, classes, |b| body(b))
+            .div_in(&slot, classes, |b| body(b))
             .accessibility_parent(self.band)
             .role(role);
         let cell = match named {

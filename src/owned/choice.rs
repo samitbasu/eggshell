@@ -3,8 +3,6 @@
 
 use std::fmt::Display;
 
-use egui::WidgetText;
-
 use super::options::Refused;
 use super::{Enablement, options::IntoTip};
 use crate::Icon;
@@ -29,13 +27,13 @@ pub struct Choice<T> {
     pub icon: Option<Icon>,
     /// Shown while the pointer hovers the option, also when it is disabled.
     /// It adds to the option's accessible name and does not replace it.
-    pub tooltip: Option<WidgetText>,
+    pub tooltip: Option<String>,
     /// Whether this option takes input, on top of its widget's own.
     pub enablement: Enablement,
     /// TODO(prose): why the option is disabled, shown in place of its
     /// tooltip and read as its accessible description; `None` while it is not
     /// refused.
-    pub refusal: Option<WidgetText>,
+    pub refusal: Option<String>,
     /// TODO(prose): shown under the label when the option is drawn as a card; the other widgets show none.
     pub description: Option<String>,
 }

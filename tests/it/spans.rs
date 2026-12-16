@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, FontStyle, Span, Spans, Weight, tw};
+use eggshell_ui::{Builder, FontStyle, Links, Span, Spans, Weight, tw};
 use egui::accesskit::Role as AccessRole;
 use egui::epaint::Shape;
 use egui::{
@@ -40,12 +40,12 @@ struct App {
     followed: Vec<String>,
 }
 
-fn sample() -> Spans {
-    Spans::from(vec![
-        Span::new("Read "),
-        Span::new(LINK).link(HREF),
-        Span::new(" or "),
-        Span::new(EXTERNAL).link(URL),
+fn sample() -> Spans<Links> {
+    let mut spans = Spans::from("Read ")
+        .link(LINK, HREF)
+        .then(" or ")
+        .link(EXTERNAL, URL);
+    for span in [
         Span::new(" with "),
         Span::new(BOLD).weight(Weight::Bold),
         Span::new(", "),
@@ -53,7 +53,10 @@ fn sample() -> Spans {
         Span::new(" and "),
         Span::new(CODE).code(),
         Span::new(" spans."),
-    ])
+    ] {
+        spans.push(span);
+    }
+    spans
 }
 
 fn sample_text() -> String {
@@ -72,14 +75,14 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         Select::None => tw().select_none(),
     };
     b.div(tw().flex().flex_col().gap(4.0).p(4.0), |b| {
-        b.spans("para", select, sample())
+        b.spans_with_key("para", select, sample())
             .on_link(|app: &mut App, href: &str| app.followed.push(href.to_owned()));
         b.div(tw().flex().flex_row().gap(4.0), |b| {
             b.div(tw().w_px(120.0), |b| {
-                b.spans("spans", tw(), vec![Span::new(LONG)]);
+                b.spans_with_key("spans", tw(), vec![Span::new(LONG)]);
             });
             b.div(tw().w_px(120.0), |b| {
-                b.span("plain", tw(), LONG);
+                b.text_with_key("plain", tw(), LONG);
             });
         });
     });
@@ -513,7 +516,7 @@ fn hovering_a_link_draws_its_underline_in_the_text_colour() {
                 |look| look.rich.link_underline = Some(FAINT),
                 |b| {
                     b.div(tw().p(4.0), |b| {
-                        b.spans("para", tw(), sample());
+                        b.spans_with_key("para", tw(), sample());
                     });
                 },
             );
@@ -569,15 +572,11 @@ fn skip_ink_driver() -> Driver<App> {
         App::default(),
         |b: &mut Builder<'_, '_, App>, _: &App| {
             b.div(tw().p(4.0), |b| {
-                b.spans(
-                    "para",
-                    tw(),
-                    vec![
-                        Span::new(DESCENDING).link(HREF),
-                        Span::new(" and "),
-                        Span::new(LEVEL).link(URL),
-                    ],
-                );
+                let para = Spans::new()
+                    .link(DESCENDING, HREF)
+                    .then(" and ")
+                    .link(LEVEL, URL);
+                b.spans_with_key("para", tw(), para);
             });
         },
     )

@@ -18,7 +18,7 @@ use crate::support::{self, box_at, ring_at};
 const ERROR: Option<&str> = Some("Required");
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(4.0).p(4.0).w_px(300.0),
         |s| {
@@ -50,7 +50,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                 .on_change(|_, _| {});
             for (key, error) in [("ok", None), ("bad", ERROR)] {
                 let container = if error.is_some() { "invalid" } else { "valid" };
-                s.div_id(container, tw().flex().flex_col().gap(2.0), |s| {
+                s.div_with_key(container, tw().flex().flex_col().gap(2.0), |s| {
                     s.number_field("age", 3.0, 0.0..=9.0)
                         .named(format!("{key} age"))
                         .invalid(error)
@@ -251,7 +251,7 @@ fn a_choices_field_label_turns_destructive_when_it_is_invalid() {
 fn hinted(b: &mut Builder<'_, '_, ()>, _: &()) {
     use eggshell_ui::owned::field;
     use eggshell_ui::sheet::Key;
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex().flex_col().gap(4.0).p(4.0).w_px(300.0),
         |s| {
@@ -260,7 +260,7 @@ fn hinted(b: &mut Builder<'_, '_, ()>, _: &()) {
                 .hint("Ada")
                 .on_change(|_, _| {});
             let field = s.part(field::Part::Root, &[Key::Attr("invalid", "true")], tw());
-            s.div_id("field", field, |s| {
+            s.div_with_key("field", field, |s| {
                 s.text_field("bad", "")
                     .named("Bad")
                     .hint("Lovelace")

@@ -646,14 +646,14 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             }
         };
         let labelled = !label.is_empty();
-        let node = b.div_id_with(&slot, classes, |b| {
+        let node = b.div_in(&slot, classes, |b| {
             if let Some(icon) = icon {
                 let classes = if labelled && !toggled {
                     tw().attr("icon", "inline-start")
                 } else {
                     tw()
                 };
-                b.glyph(classes, icon);
+                b.icon(classes, icon);
             }
             if labelled {
                 b.text(tw(), label);

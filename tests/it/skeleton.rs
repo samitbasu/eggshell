@@ -23,7 +23,7 @@ fn base() -> TextStyle {
 
 /// The skeleton in a box of its own, which the tests find by key.
 fn held(b: &mut Builder<'_, '_, App>) {
-    b.div_id("sk", tw().w_px(120.0).h_px(16.0), |b| {
+    b.div_with_key("sk", tw().w_px(120.0).h_px(16.0), |b| {
         b.skeleton(tw().w_full().h_full());
     });
 }

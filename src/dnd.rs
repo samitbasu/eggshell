@@ -17,10 +17,10 @@
 //! struct App { placed: Vec<(u32, egui::Vec2)> }
 //!
 //! fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-//!     b.div_id(Card(1), tw().w_px(80.0).h_px(24.0), |_| {})
+//!     b.div_with_key(Card(1), tw().w_px(80.0).h_px(24.0), |_| {})
 //!         .drag_source(Card(1))
 //!         .drag_image(DragImage::Live);
-//!     b.div_id("canvas", tw().w_px(200.0).h_px(200.0), |_| {})
+//!     b.div_with_key("canvas", tw().w_px(200.0).h_px(200.0), |_| {})
 //!         .drop_target::<Card>(|app, drop: Drop<Card>| {
 //!             app.placed.push((drop.payload.0, drop.position.unwrap_or_default()));
 //!         });
@@ -1344,8 +1344,8 @@ mod tests {
         }
 
         fn nested(b: &mut Builder<'_, '_, ()>, outer_takes_tags: bool) {
-            b.div_id("outer", tw().w_px(300.0).h_px(300.0).p(10.0), |b| {
-                b.div_id("inner", tw().w_px(100.0).h_px(100.0), |_| {})
+            b.div_with_key("outer", tw().w_px(300.0).h_px(300.0).p(10.0), |b| {
+                b.div_with_key("inner", tw().w_px(100.0).h_px(100.0), |_| {})
                     .drop_target::<Card>(|_, _| {});
             })
             .drop_target::<Card>(|_, _| {})
@@ -1379,11 +1379,11 @@ mod tests {
         #[test]
         fn a_target_is_only_reachable_inside_the_clips_above_it() {
             let placed = placed(|b, _| {
-                b.div_id(
+                b.div_with_key(
                     "window",
                     tw().w_px(100.0).h_px(100.0).overflow_hidden(),
                     |b| {
-                        b.div_id("tall", tw().w_px(100.0).h_px(300.0), |_| {})
+                        b.div_with_key("tall", tw().w_px(100.0).h_px(300.0), |_| {})
                             .drop_target::<Card>(|_, _| {});
                     },
                 );
@@ -1401,15 +1401,15 @@ mod tests {
             band: crate::overlay::Band,
         ) -> Placed<()> {
             placed(|b, _| {
-                b.div_id("zone", tw().w_px(100.0).h_px(100.0), |_| {})
+                b.div_with_key("zone", tw().w_px(100.0).h_px(100.0), |_| {})
                     .drop_target::<Card>(|_, _| {});
                 b.overlay("pop")
                     .anchor(crate::overlay::Anchor::Point(Pos2::new(50.0, 50.0)))
                     .nav(nav)
                     .band(band)
                     .children(|s| {
-                        s.div_id("box", tw().w_px(100.0).h_px(100.0), |s| {
-                            s.div_id("inner", tw().w_px(40.0).h_px(40.0), |_| {})
+                        s.div_with_key("box", tw().w_px(100.0).h_px(100.0), |s| {
+                            s.div_with_key("inner", tw().w_px(40.0).h_px(40.0), |_| {})
                                 .drop_target::<Card>(|_, _| {});
                         });
                     });
@@ -1484,7 +1484,7 @@ mod tests {
                     b.overlay(key)
                         .anchor(crate::overlay::Anchor::Point(Pos2::new(at, at)))
                         .children(|s| {
-                            s.div_id("box", tw().w_px(100.0).h_px(100.0), |_| {})
+                            s.div_with_key("box", tw().w_px(100.0).h_px(100.0), |_| {})
                                 .drop_target::<Card>(|_, _| {});
                         });
                 }
@@ -1502,10 +1502,10 @@ mod tests {
         #[test]
         fn the_index_hint_counts_sources_and_leaves_the_dragged_one_out() {
             let placed = placed(|b, _| {
-                b.div_id("list", tw().flex().flex_col().w_px(100.0), |b| {
+                b.div_with_key("list", tw().flex().flex_col().w_px(100.0), |b| {
                     for (key, source) in [("a", true), ("heading", false), ("b", true), ("c", true)]
                     {
-                        let node = b.div_id(key, tw().w_px(100.0).h_px(10.0), |_| {});
+                        let node = b.div_with_key(key, tw().w_px(100.0).h_px(10.0), |_| {});
                         if source {
                             node.drag_source(key);
                         }

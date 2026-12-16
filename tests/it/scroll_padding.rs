@@ -51,7 +51,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     .fixed_px(ROW)
     .on_activate(|app: &mut App, row| app.picked = Some(row))
     .items(|s, row| {
-        s.div_id(row, tw().w_full().h_px(ROW), |s| {
+        s.div_with_key(row, tw().w_full().h_px(ROW), |s| {
             s.text(tw(), row.to_string())
         });
     });

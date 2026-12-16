@@ -86,7 +86,7 @@ mod actions {
     }
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(
+        b.div_with_key(
             P::Page,
             tw().flex().flex_col().gap(2.0).w_full().h_full().p(2.0),
             |s| {
@@ -111,7 +111,7 @@ mod actions {
                     app.log.push("dismissed".into());
                 })
                 .children(|s| {
-                    s.div_id(
+                    s.div_with_key(
                         P::Box,
                         tw().flex()
                             .flex_col()
@@ -876,7 +876,7 @@ mod two_frames {
         shell
             .header
             .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
-                b.div_id("header", tw().w_full().h_px(10.0), |_| {});
+                b.div_with_key("header", tw().w_full().h_px(10.0), |_| {});
             })
             .layout(top)
             .draw(&mut (), ui);
@@ -935,7 +935,7 @@ mod keys_are_taken {
     }
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(P::Canvas, tw().w_full().h_full(), |_| {})
+        b.div_with_key(P::Canvas, tw().w_full().h_full(), |_| {})
             .draw(|app: &mut App, ui| {
                 let (escapes, enters) = ui.ctx().input(|input| {
                     let count = |wanted: Key| {
@@ -1042,7 +1042,7 @@ mod closers {
     }
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(P::Page, tw().w_full().h_full().p(2.0), |s| {
+        b.div_with_key(P::Page, tw().w_full().h_full().p(2.0), |s| {
             s.button(P::Plain, "Plain")
                 .dismisses()
                 .on_click(|app: &mut App| app.log.push("plain".into()));
@@ -1059,7 +1059,7 @@ mod closers {
                     app.log.push("dismissed".into());
                 })
                 .children(|s| {
-                    s.div_id(
+                    s.div_with_key(
                         P::Box,
                         tw().flex()
                             .flex_col()
@@ -1068,7 +1068,7 @@ mod closers {
                             .p(2.0)
                             .bg(Color32::WHITE),
                         |s| {
-                            s.div_id(P::Note, tw().sense_hover(), |_| {})
+                            s.div_with_key(P::Note, tw().sense_hover(), |_| {})
                                 .role(Role::Note)
                                 .named("Note")
                                 .description("Read me after the name.");

@@ -75,14 +75,14 @@ fn paths(d: &Driver<()>) -> Vec<String> {
 }
 
 fn nested(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("outer", tw().w_px(300.0).h_px(200.0).p(10.0), |b| {
-        b.div_id("inner", tw().flex().w_px(100.0).h_px(50.0), |b| {
-            b.span("label", tw(), "label");
+    b.div_with_key("outer", tw().w_px(300.0).h_px(200.0).p(10.0), |b| {
+        b.div_with_key("inner", tw().flex().w_px(100.0).h_px(50.0), |b| {
+            b.text_with_key("label", tw(), "label");
         });
         b.rule(tw().h_px(1.0));
         b.paint(tw().w_px(10.0).h_px(10.0), |_, _, _| {});
     });
-    b.div_id(
+    b.div_with_key(
         "overlay",
         tw().absolute().top_px(250.0).left_px(10.0),
         |b| {
@@ -149,27 +149,27 @@ fn outlines_one_hairline_per_node_at_its_rect() {
 
 fn overflowing(b: &mut Builder<'_, '_, ()>, _: &()) {
     let long = "a line of text much too long for the box it is in";
-    b.div_id("narrow", tw().w_px(40.0), |b| {
-        b.span("nowrap", tw().whitespace_nowrap(), long);
+    b.div_with_key("narrow", tw().w_px(40.0), |b| {
+        b.text_with_key("nowrap", tw().whitespace_nowrap(), long);
     });
-    b.div_id("roomy", tw().w_px(300.0), |b| {
-        b.span("fits", tw().whitespace_nowrap(), "short");
+    b.div_with_key("roomy", tw().w_px(300.0), |b| {
+        b.text_with_key("fits", tw().whitespace_nowrap(), "short");
     });
-    b.div_id("short box", tw().w_px(200.0), |b| {
-        b.span("too tall", tw().h_px(10.0), "one line");
+    b.div_with_key("short box", tw().w_px(200.0), |b| {
+        b.text_with_key("too tall", tw().h_px(10.0), "one line");
     });
-    b.div_id("spills", tw().w_px(50.0).h_px(20.0), |b| {
-        b.div_id("wide child", tw().w_px(80.0).h_px(10.0).shrink_0(), |_| {});
+    b.div_with_key("spills", tw().w_px(50.0).h_px(20.0), |b| {
+        b.div_with_key("wide child", tw().w_px(80.0).h_px(10.0).shrink_0(), |_| {});
     });
-    b.div_id("clips", tw().w_px(50.0).h_px(20.0).overflow_hidden(), |b| {
-        b.div_id(
+    b.div_with_key("clips", tw().w_px(50.0).h_px(20.0).overflow_hidden(), |b| {
+        b.div_with_key(
             "clipped child",
             tw().w_px(80.0).h_px(10.0).shrink_0(),
             |_| {},
         );
     });
-    b.div_id("wraps", tw().w_px(60.0), |b| {
-        b.span("wrapping", tw(), "several short words");
+    b.div_with_key("wraps", tw().w_px(60.0), |b| {
+        b.text_with_key("wrapping", tw(), "several short words");
     });
 }
 
@@ -348,8 +348,8 @@ fn the_readout_is_drawn_only_while_the_overlay_is_on() {
 }
 
 fn duplicated(b: &mut Builder<'_, '_, ()>, _: &()) {
-    b.div_id("twice", tw().w_px(10.0).h_px(10.0), |_| {});
-    b.div_id("twice", tw().w_px(10.0).h_px(10.0), |_| {});
+    b.div_with_key("twice", tw().w_px(10.0).h_px(10.0), |_| {});
+    b.div_with_key("twice", tw().w_px(10.0).h_px(10.0), |_| {});
 }
 
 #[test]
@@ -473,7 +473,7 @@ mod placement {
     fn page(size: Vec2) -> Driver<()> {
         fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             let size = b.ctx().content_rect().size();
-            b.div_id("page", tw().w_px(size.x).h_px(size.y), |_| {});
+            b.div_with_key("page", tw().w_px(size.x).h_px(size.y), |_| {});
         }
         let mut d = support::driver(size, base(), (), view).build();
         support::set_companion(&d, support::Companion::Alone);

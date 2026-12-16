@@ -173,7 +173,7 @@ fn button(
     label: &str,
     act: fn(&mut State),
 ) {
-    b.div_id(
+    b.div_with_key(
         key,
         paint
             .flex()

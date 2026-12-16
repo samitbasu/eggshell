@@ -20,6 +20,6 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     b.div(tw().flex().flex_row().items_center().gap(3.0), |b| {
         b.button(Part::Add, "Add one")
             .on_click(|state: &mut State| state.count += 1);
-        b.span(Part::Count, tw(), format!("Counted {}", state.count));
+        b.text_with_key(Part::Count, tw(), format!("Counted {}", state.count));
     });
 }

@@ -35,7 +35,7 @@ fn base_text() -> TextStyle {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
         s.text_field("name", app.draft.clone())
             .named("Name")
             .classes(tw().w_px(160.0))

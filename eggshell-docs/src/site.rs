@@ -546,7 +546,7 @@ fn bar<'s, 'f>(
         .px(columns.page_padding())
         .border_b(1.0)
         .border_color(tokens.border);
-    b.div_id(Part::Bar, look, |b| {
+    b.div_with_key(Part::Bar, look, |b| {
         if columns == Columns::One {
             let label = match state.menu {
                 Shown::Open => "Close",
@@ -561,7 +561,7 @@ fn bar<'s, 'f>(
                     };
                 });
         }
-        b.span(
+        b.text_with_key(
             Part::Title,
             tw().text_size(18.0, 28.0).font_semibold(),
             "eggshell",
@@ -660,7 +660,7 @@ fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav
             .font_medium()
             .text(tokens.muted_foreground);
         s.div(look, |s| {
-            s.kbd_with(|b| b.glyph(tw().size(3.0), Icon::new(icons::CORNER_DOWN_LEFT)));
+            s.kbd_with(|b| b.icon(tw().size(3.0), Icon::new(icons::CORNER_DOWN_LEFT)));
             s.text(tw(), "Go to Page");
         });
     })
@@ -724,7 +724,7 @@ fn shown(entry: &search::Entry, query: &str) -> String {
 fn page_row(title: &str, muted: Color32) -> impl Fn(&mut Scope<'_, '_, State>) + 'static {
     let text = one_line(title);
     move |s| {
-        s.glyph(
+        s.icon(
             tw().size(4.0).shrink_0().text(muted),
             Icon::new(icons::ARROW_RIGHT),
         );
@@ -840,7 +840,7 @@ fn entry(b: &mut Builder<'_, '_, State>, state: &State, nav: &Nav, index: usize,
     };
     let nav = nav.clone();
     let entry = b
-        .span(Part::Entry(index), look, title.to_owned())
+        .text_with_key(Part::Entry(index), look, title.to_owned())
         .link(Route::page(index).href())
         .named(title)
         .on_click(move |state: &mut State| state.navigate(&nav, Route::page(index)));
@@ -915,7 +915,7 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
     )
     .children(|s| {
         s.div(tw().flex().flex_col().gap(2.0), |b| {
-            b.span(
+            b.text_with_key(
                 Part::ContentsTitle,
                 tw().text_size(14.0, 20.0).font_semibold(),
                 "On this page",
@@ -955,9 +955,9 @@ fn contents<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav) {
                     .p_px(1.0)
                     .rounded_px(2.0)
                     .focus_within(|p| p.ring(2.0, Color32::WHITE));
-                b.div_id(Part::HeadingFocus(at), halo, |b| {
+                b.div_with_key(Part::HeadingFocus(at), halo, |b| {
                     let entry = b
-                        .span(Part::Heading(at), look, heading.text.clone())
+                        .text_with_key(Part::Heading(at), look, heading.text.clone())
                         .link(route.href())
                         .named(heading.text.clone())
                         .on_click(move |state: &mut State| state.go(&nav, route.clone(), block));

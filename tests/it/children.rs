@@ -51,33 +51,33 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().items_start().gap(4.0).p(4.0), |b| {
         b.button("abs", "Save")
             .children(|s| {
-                s.div_id("bar", bar(), |_| {});
+                s.div_with_key("bar", bar(), |_| {});
             })
             .on_click(|app: &mut App| app.clicks.push("abs"));
         b.button("flow", "Flow")
             .children(|s| {
-                s.div_id("tag", tw().w_px(24.0).h_px(8.0).bg(BAR), |_| {});
+                s.div_with_key("tag", tw().w_px(24.0).h_px(8.0).bg(BAR), |_| {});
             })
             .add();
         b.button("off", "Off")
             .enablement(Enablement::Disabled)
             .children(|s| {
-                s.div_id("bar", bar(), |_| {});
+                s.div_with_key("bar", bar(), |_| {});
             })
             .add();
         b.toggle("tog", "Tog", app.toggled)
             .children(|s| {
-                s.div_id("bar", bar(), |_| {});
+                s.div_with_key("bar", bar(), |_| {});
             })
             .on_change(|app: &mut App, on| app.toggled = on);
         b.button("card", Face::Empty("Card".into()))
             .children(|s| {
-                s.div_id("box", tw().w_px(32.0).h_px(20.0).bg(BAR), |_| {});
+                s.div_with_key("box", tw().w_px(32.0).h_px(20.0).bg(BAR), |_| {});
             })
             .on_click(|app: &mut App| app.clicks.push("card"));
         b.button("other", "Other")
             .children(|s| {
-                s.div_id("bar", bar(), |_| {});
+                s.div_with_key("bar", bar(), |_| {});
             })
             .add();
     });
@@ -212,7 +212,7 @@ fn a_child_is_clipped_where_the_button_is() {
             |b| {
                 b.button("abs", "Save")
                     .children(|s| {
-                        s.div_id(
+                        s.div_with_key(
                             "bar",
                             tw().absolute()
                                 .left_px(0.0)

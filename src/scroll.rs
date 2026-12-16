@@ -29,14 +29,14 @@
 //!         .axis(Axis::X)
 //!         .children(|s| {
 //!             for n in 0..6 {
-//!                 s.div_id(("kept", n), tw().w_px(120.0).shrink_0(), |_| {});
+//!                 s.div_with_key(("kept", n), tw().w_px(120.0).shrink_0(), |_| {});
 //!             }
 //!         });
 //!     b.scroll("squeezed", tw().flex().w_px(300.0).h_px(100.0).scrollbar_none())
 //!         .axis(Axis::X)
 //!         .children(|s| {
 //!             for n in 0..6 {
-//!                 s.div_id(n, tw().w_px(120.0), |_| {});
+//!                 s.div_with_key(n, tw().w_px(120.0), |_| {});
 //!             }
 //!         });
 //! });
@@ -120,7 +120,7 @@
 //! let placed = Headless::new(vec2(240.0, 300.0)).layout(&(), |b, _| {
 //!     b.scroll("list", tw().w_px(240.0).h_px(300.0).p(4.0)).children(|s| {
 //!         for row in 0..50 {
-//!             s.div_id(("row", row), tw().w_full().h_px(24.0), |_| {});
+//!             s.div_with_key(("row", row), tw().w_full().h_px(24.0), |_| {});
 //!         }
 //!     });
 //! });
@@ -315,7 +315,7 @@ pub(crate) fn holds_tab_stop(tree: &LayoutTree, nodes: &[taffy::NodeId]) -> bool
 ///         .axis(Axis::Y)
 ///         .children(|s| {
 ///             for (n, line) in lines.iter().enumerate() {
-///                 s.div_id(n, tw(), |s| s.text(tw(), line.clone()));
+///                 s.div_with_key(n, tw(), |s| s.text(tw(), line.clone()));
 ///             }
 ///         });
 /// }

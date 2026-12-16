@@ -287,21 +287,21 @@ fn a_segmented_label_is_centred_in_a_cell_taller_than_it_at_any_height_and_size(
 fn alignments(b: &mut Builder<'_, '_, App>, app: &App) {
     let h = app.height;
     b.div(tw().flex().flex_col().gap(2.0).role(spec(app.font)), |b| {
-        b.span("top", tw().h_px(h), "top");
-        b.span("middle", tw().flex().items_center().h_px(h), "middle");
-        b.span(
+        b.text_with_key("top", tw().h_px(h), "top");
+        b.text_with_key("middle", tw().flex().items_center().h_px(h), "middle");
+        b.text_with_key(
             "column",
             tw().flex().flex_col().justify_center().h_px(h),
             "column",
         );
-        b.span("bottom", tw().flex().items_end().h_px(h), "bottom");
-        b.span(
+        b.text_with_key("bottom", tw().flex().items_end().h_px(h), "bottom");
+        b.text_with_key(
             "reversed",
             tw().flex().flex_col_reverse().justify_end().h_px(h),
             "reversed",
         );
-        b.span("grid", tw().grid().items_center().h_px(h), "grid");
-        b.span("baseline", tw().flex().items_baseline().h_px(h), "baseline");
+        b.text_with_key("grid", tw().grid().items_center().h_px(h), "grid");
+        b.text_with_key("baseline", tw().flex().items_baseline().h_px(h), "baseline");
     });
 }
 

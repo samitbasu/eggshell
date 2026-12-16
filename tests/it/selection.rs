@@ -39,11 +39,11 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         Select::None => classes.select_none(),
     };
     b.div(tw().flex().flex_col().gap(4.0).p(4.0), |b| {
-        b.div_id("first", mode(tw()), |b| b.text(tw(), FIRST))
+        b.div_with_key("first", mode(tw()), |b| b.text(tw(), FIRST))
             .draw(|_, _| {});
-        b.div_id("second", mode(tw()), |b| b.text(tw(), SECOND))
+        b.div_with_key("second", mode(tw()), |b| b.text(tw(), SECOND))
             .draw(|_, _| {});
-        b.span("row", mode(tw().sense_click()), "Clickable row")
+        b.text_with_key("row", mode(tw().sense_click()), "Clickable row")
             .on_click(|app| {
                 app.row_clicks += 1;
             });
@@ -195,12 +195,12 @@ mod hover_only {
     /// ```
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.div(tw().flex().flex_col().items_start().gap(4.0).p(4.0), |b| {
-            b.div_id(
+            b.div_with_key(
                 "card",
                 tw().p(8.0).bg(Color32::GRAY).hover(|p| p.bg(LIT)),
                 |b| b.text(tw(), CARD),
             );
-            b.span("tipped", tw(), TIPPED).tooltip("A tip");
+            b.text_with_key("tipped", tw(), TIPPED).tooltip("A tip");
         });
     }
 

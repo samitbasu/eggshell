@@ -733,7 +733,7 @@ mod query {
             b.virtual_list("list", tw().w_px(200.0).h_px(100.0), rows)
                 .fixed_px(20.0)
                 .items(|s, _| {
-                    s.div_id("cell", tw().w_full().h_px(20.0), |_| {});
+                    s.div_with_key("cell", tw().w_full().h_px(20.0), |_| {});
                 });
         })
     }
@@ -758,7 +758,7 @@ mod query {
             b.virtual_list("list", tw().w_px(200.0).h_px(100.0), rows)
                 .fixed_px(20.0)
                 .items(|s, row| {
-                    s.div_id(row, tw().w_full().h_px(20.0), |_| {});
+                    s.div_with_key(row, tw().w_full().h_px(20.0), |_| {});
                 });
         });
         let row = placed.at("list").at(Row(2));
@@ -769,11 +769,11 @@ mod query {
     fn measured_rows_are_addressed_too() {
         let rows: Vec<Row> = (0..300).map(Row).collect();
         let placed = Headless::new(vec2(200.0, 100.0)).layout(&rows, |b, rows| {
-            b.div_id("panel", tw().w_px(200.0).h_px(100.0), |b| {
+            b.div_with_key("panel", tw().w_px(200.0).h_px(100.0), |b| {
                 b.virtual_list("list", tw().w_px(200.0).h_px(100.0), rows)
                     .estimate_px(20.0)
                     .items(|s, row| {
-                        s.div_id(row, tw().w_full().h_px(20.0), |_| {});
+                        s.div_with_key(row, tw().w_full().h_px(20.0), |_| {});
                     });
             });
         });

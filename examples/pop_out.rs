@@ -39,12 +39,12 @@ pub struct State {
 pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
     let t = common::tokens(b.ctx());
     b.div(tw().flex().flex_col().gap(3.0).p(4.0), |b| {
-        b.div_id(Part::Grid, tw().grid().grid_cols(2).gap(3.0), |s| {
+        b.div_with_key(Part::Grid, tw().grid().grid_cols(2).gap(3.0), |s| {
             for (at, title) in CARDS.iter().enumerate() {
                 card(s, state, at, title);
             }
         });
-        b.div_id(Part::Frames, tw().flex().flex_col().gap(1.0), |s| {
+        b.div_with_key(Part::Frames, tw().flex().flex_col().gap(1.0), |s| {
             for (title, frame) in CARDS.iter().zip(state.frames) {
                 let said = frame.map_or_else(
                     || format!("{title}: not opened"),

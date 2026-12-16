@@ -85,13 +85,13 @@ fn frame<'f>(b: &mut B<'_, 'f>, app: &'f App, panes: Panes) {
             .text(k[Tok::Ink]),
         |b| {
             if panes.shows(Pane::Sidebar) {
-                b.div_id(Part::Sidebar, sidebar_classes(k, app), |s| sidebar(s, app));
+                b.div_with_key(Part::Sidebar, sidebar_classes(k, app), |s| sidebar(s, app));
                 splitter(b, app, Pane::Sidebar);
             }
-            b.div_id(Part::Centre, centre_classes(k), |s| centre(s, app));
+            b.div_with_key(Part::Centre, centre_classes(k), |s| centre(s, app));
             if panes.shows(Pane::Details) {
                 splitter(b, app, Pane::Details);
-                b.div_id(Part::Details, details_classes(k, app), |s| details(s, app));
+                b.div_with_key(Part::Details, details_classes(k, app), |s| details(s, app));
             }
         },
     );

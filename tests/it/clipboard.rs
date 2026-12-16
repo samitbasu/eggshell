@@ -56,7 +56,7 @@ fn base_text() -> TextStyle {
 
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     b.commands(&commands(), app);
-    b.div_id("Page", tw().flex().flex_col().p(2.0), |s| {
+    b.div_with_key("Page", tw().flex().flex_col().p(2.0), |s| {
         s.dropdown_menu("file", "File")
             .items(|m| m.command(Cmd::Paste).add());
     });

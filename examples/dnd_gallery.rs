@@ -144,9 +144,9 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
         Image::Chip => face.drag_lifted(|p| p.opacity(Opacity::new(0.35))),
         Image::Live => face,
     };
-    b.div_id(key, outer, |b| {
+    b.div_with_key(key, outer, |b| {
         let source = b
-            .div_id("face", face, |b| {
+            .div_with_key("face", face, |b| {
                 b.div(
                     tw().flex().flex_col().gap(1.0).p(2.0).w_full().h_full(),
                     |b| {
@@ -186,7 +186,7 @@ fn cell(b: &mut B<'_, '_, State>, key: PanelKey, label: &str, state: &State, lif
 fn grip(b: &mut B<'_, '_, State>, label: &str) {
     let t = common::tokens(b.ctx());
     let icon = glyphs::icon(b.ctx(), Glyph::GripVertical);
-    b.div_id(
+    b.div_with_key(
         "grip",
         tw().flex()
             .items_center()
@@ -198,7 +198,7 @@ fn grip(b: &mut B<'_, '_, State>, label: &str) {
             .text(t.muted_foreground)
             .hover(|p| p.bg(t.border)),
         |b| {
-            b.icon("glyph", tw().w_px(16.0).h_px(16.0), icon);
+            b.icon_with_key("glyph", tw().w_px(16.0).h_px(16.0), icon);
         },
     )
     .named(format!("Move {label}"));
@@ -245,7 +245,7 @@ fn trace(b: &mut B<'_, '_, State>, key: PanelKey, line: egui::Color32, baseline:
 
 fn placeholder(b: &mut B<'_, '_, State>, cols: usize) {
     let t = common::tokens(b.ctx());
-    b.div_id(
+    b.div_with_key(
         "insert",
         tw().w_frac(1.0, cols as f32)
             .aspect_square()
@@ -283,7 +283,7 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
             }
             let gap = arriving.and_then(|files| files.index_hint_in(grid));
             let lifted = carried.as_ref().map(|drag| *drag.payload);
-            b.div_id(
+            b.div_with_key(
                 "grid",
                 tw().flex().flex_row().flex_wrap().w_full().p(2.0),
                 |b| {

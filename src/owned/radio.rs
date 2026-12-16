@@ -133,7 +133,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         let target = choice::focus_target(&options, &current, enablement);
         let group_id = slot.id;
         let outset = choice_hit_outset(&look);
-        b.div_id_with(&slot, group, |b| {
+        b.div_in(&slot, group, |b| {
             for (index, option) in options.into_iter().enumerate() {
                 let autofocus = if Some(index) == target {
                     autofocus
@@ -170,7 +170,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                 };
                 let validity = validity.clone();
                 let build_circle = move |b: &mut Builder<'_, '_, A>| {
-                    b.div_id(Node::Circle(index), circle, |b| {
+                    b.div_with_key(Node::Circle(index), circle, |b| {
                         // The dot of an unchosen circle is there, unseen, so
                         // choosing moves no node.
                         let shown = if chosen { tw() } else { tw().invisible() };

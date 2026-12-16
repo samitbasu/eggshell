@@ -536,11 +536,11 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             b.size_in_flight();
         }
         let node = b
-            .div_id_with(&slot, classes, |b| {
-                b.div_id("band", band, |b| {
-                    b.div_id("line", line, |b| {
+            .div_in(&slot, classes, |b| {
+                b.div_with_key("band", band, |b| {
+                    b.div_with_key("line", line, |b| {
                         if let Some(grip) = grip {
-                            b.div_id("grip", grip, |_| {});
+                            b.div_with_key("grip", grip, |_| {});
                         }
                     });
                 });

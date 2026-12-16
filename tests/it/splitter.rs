@@ -49,8 +49,8 @@ impl Default for App {
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id("frame", tw().flex().size_full(), |b| {
-        b.div_id("sidebar", tw().w_px(app.sidebar.into()), |_| {});
+    b.div_with_key("frame", tw().flex().size_full(), |b| {
+        b.div_with_key("sidebar", tw().w_px(app.sidebar.into()), |_| {});
         b.splitter("left")
             .before(app.sidebar)
             .range(160.0..=480.0)
@@ -60,7 +60,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 app.sidebar = size;
                 app.resizes += 1;
             });
-        b.div_id(
+        b.div_with_key(
             "editor",
             tw().flex()
                 .flex_col()
@@ -68,13 +68,13 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 .bg(EDITOR)
                 .animate_layout(Duration::from_millis(200)),
             |b| {
-                b.div_id("code", tw().flex_1(), |_| {});
+                b.div_with_key("code", tw().flex_1(), |_| {});
                 b.splitter("bottom")
                     .after(app.terminal)
                     .range(..=400.0)
                     .named("Terminal")
                     .on_resize(|app: &mut App, size| app.terminal = size);
-                b.div_id("terminal", tw().h_px(app.terminal.into()), |_| {});
+                b.div_with_key("terminal", tw().h_px(app.terminal.into()), |_| {});
             },
         );
         b.splitter("right")
@@ -82,7 +82,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .range(120.0..)
             .named("Inspector")
             .on_resize(|app: &mut App, size| app.inspector = size);
-        b.div_id("inspector", tw().w_px(app.inspector.into()), |_| {});
+        b.div_with_key("inspector", tw().w_px(app.inspector.into()), |_| {});
     });
 }
 
@@ -463,14 +463,14 @@ mod keys {
     fn a_callers_focus_ring_rings_the_hit_area() {
         const OWN: Color32 = Color32::from_rgb(220, 30, 60);
         fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-            b.div_id("frame", tw().flex().size_full(), |b| {
-                b.div_id("sidebar", tw().w_px(app.sidebar.into()), |_| {});
+            b.div_with_key("frame", tw().flex().size_full(), |b| {
+                b.div_with_key("sidebar", tw().w_px(app.sidebar.into()), |_| {});
                 b.splitter("left")
                     .before(app.sidebar)
                     .named("Sidebar")
                     .classes(tw().focus(|p| p.ring(2.0, OWN)))
                     .on_resize(|app: &mut App, size| app.sidebar = size);
-                b.div_id("editor", tw().flex_1().bg(EDITOR), |_| {});
+                b.div_with_key("editor", tw().flex_1().bg(EDITOR), |_| {});
             });
         }
         let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
@@ -705,21 +705,21 @@ mod grip {
     use super::*;
 
     fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id("frame", tw().flex().size_full(), |b| {
-            b.div_id("sidebar", tw().w_px(app.sidebar.into()), |_| {});
+        b.div_with_key("frame", tw().flex().size_full(), |b| {
+            b.div_with_key("sidebar", tw().w_px(app.sidebar.into()), |_| {});
             b.splitter("left")
                 .before(app.sidebar)
                 .with_handle()
                 .named("Sidebar")
                 .on_resize(|app: &mut App, size| app.sidebar = size);
-            b.div_id("editor", tw().flex().flex_col().flex_1(), |b| {
-                b.div_id("code", tw().flex_1(), |_| {});
+            b.div_with_key("editor", tw().flex().flex_col().flex_1(), |b| {
+                b.div_with_key("code", tw().flex_1(), |_| {});
                 b.splitter("bottom")
                     .after(app.terminal)
                     .with_handle()
                     .named("Terminal")
                     .on_resize(|app: &mut App, size| app.terminal = size);
-                b.div_id("terminal", tw().h_px(app.terminal.into()), |_| {});
+                b.div_with_key("terminal", tw().h_px(app.terminal.into()), |_| {});
             });
         });
     }

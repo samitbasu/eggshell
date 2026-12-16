@@ -45,7 +45,7 @@ struct App {
 }
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(P::Page, tw().w_full().h_full().p(4.0), |s| {
+    b.div_with_key(P::Page, tw().w_full().h_full().p(4.0), |s| {
         s.button(P::Trigger, "Open")
             .on_click(|app: &mut App| app.open = Shown::Open);
         if app.kind == Kind::Popover && app.open.is_open() {
@@ -290,7 +290,7 @@ fn an_alert_dialog_has_no_close_button_and_ignores_the_scrim() {
 #[test]
 fn an_alert_dialog_without_a_leading_button_enters_at_cancel() {
     fn alert(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(P::Page, tw().w_full().h_full().p(4.0), |s| {
+        b.div_with_key(P::Page, tw().w_full().h_full().p(4.0), |s| {
             s.button(P::Trigger, "Open")
                 .on_click(|app: &mut App| app.open = Shown::Open);
         });
@@ -330,7 +330,7 @@ fn an_alert_dialog_with_a_leading_button_and_a_field_enters_at_cancel() {
 #[test]
 fn an_alert_dialog_enters_at_a_field_marked_focus_on_open() {
     fn alert(b: &mut Builder<'_, '_, App>, app: &App) {
-        b.div_id(P::Page, tw().w_full().h_full().p(4.0), |s| {
+        b.div_with_key(P::Page, tw().w_full().h_full().p(4.0), |s| {
             s.button(P::Trigger, "Open")
                 .on_click(|app: &mut App| app.open = Shown::Open);
         });

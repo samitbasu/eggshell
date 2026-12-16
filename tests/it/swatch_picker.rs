@@ -131,7 +131,7 @@ struct Plain;
 
 fn grid_overlay(b: &mut Builder<'_, '_, Plain>, marked: &[u32]) {
     let marked = marked.to_vec();
-    b.div_id("anchor", tw().size_px(10.0), |_| {});
+    b.div_with_key("anchor", tw().size_px(10.0), |_| {});
     let anchor = b.id_of("anchor");
     b.overlay("grid")
         .anchor(Anchor::Node(anchor))
@@ -141,7 +141,7 @@ fn grid_overlay(b: &mut Builder<'_, '_, Plain>, marked: &[u32]) {
         .children(|s| {
             for cell in 0..3u32 {
                 let node = s
-                    .div_id(("cell", cell), tw().size_px(20.0).sense_click(), |_| {})
+                    .div_with_key(("cell", cell), tw().size_px(20.0).sense_click(), |_| {})
                     .role(Role::GridCell)
                     .named(format!("Cell {cell}"));
                 if marked.contains(&cell) {

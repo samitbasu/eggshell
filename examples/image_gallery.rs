@@ -127,7 +127,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
                         } else {
                             tile
                         };
-                        s.div_id(Part::Image(id), tile, |s| {
+                        s.div_with_key(Part::Image(id), tile, |s| {
                             s.rule(tw().w_full().aspect(ratio));
                             s.text(tw().absolute().left(2.0).bottom(2.0), id.to_string());
                         })

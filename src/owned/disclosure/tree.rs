@@ -157,7 +157,7 @@ impl<'f, A: 'static, K: Key> TreeChain<'_, '_, 'f, A, K> {
         let content = b.part(FileTreePart::Content, &[], tw().flex().flex_col());
         let count = Rc::new(Cell::new(0));
         let counted = Rc::clone(&count);
-        b.div_id_with(&slot, root, |b| {
+        b.div_in(&slot, root, |b| {
             b.div(content, |b| {
                 rows(&mut Tree {
                     b,
@@ -398,7 +398,7 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
         let row_id = crate::child_id(slot.id, &Node::Row);
         let look = b.look().disclosure.clone();
         let branch = Branch::Folder { shown, on_change };
-        b.div_id_with(&slot, tw().flex().flex_col(), |b| {
+        b.div_in(&slot, tw().flex().flex_col(), |b| {
             let chevron = b.part(FileTreePart::Chevron, &row_keys(Mark::Off, &branch), tw());
             let label = b.part(FileTreePart::Label, &[], tw());
             let icon = b.part_over(
@@ -412,9 +412,9 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
             let shown_name = row.name.clone();
             build_row(b, Node::Row, classes, (row, place, branch), |b| {
                 let open = turned(b.ctx(), row_id.with("chevron"), &chevron, shown);
-                b.glyph(chevron, look.tree.at(open));
+                b.icon(chevron, look.tree.at(open));
                 b.div(label, |b| {
-                    b.glyph(icon, look.folder.at(shown));
+                    b.icon(icon, look.folder.at(shown));
                     b.text(name, shown_name);
                 });
             });
@@ -423,7 +423,7 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
                 let count = Rc::new(Cell::new(0));
                 let counted = Rc::clone(&count);
                 let group_id = b.id_of(Node::Group);
-                b.div_id(Node::Group, group, |b| {
+                b.div_with_key(Node::Group, group, |b| {
                     rows(&mut Tree {
                         b,
                         level: level + 1,
@@ -466,7 +466,7 @@ impl<'f, A: 'static, K: Key> FileChain<'_, 'f, A, K> {
         let shown_name = row.name.clone();
         build_row(&mut b, key, classes, (row, place, branch), |b| {
             b.div(spacer, |_| {});
-            b.glyph(icon_classes, icon);
+            b.icon(icon_classes, icon);
             b.text(name, shown_name);
         });
     }
@@ -544,7 +544,7 @@ fn build_row<'f, A: 'static, K: Key>(
         Enablement::Disabled => tw().sense_click().inert(),
     };
     let handle = b
-        .div_id_with(&slot, sense.merge(classes).merge(own), face)
+        .div_in(&slot, sense.merge(classes).merge(own), face)
         .role(Role::TreeItem)
         .named(name.unwrap_or(shown_name))
         .open_focus(autofocus.open_focus());

@@ -105,7 +105,7 @@ fn vertical(b: &mut B<'_, '_>) {
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
                 for n in 0..ROWS {
-                    s.div_id(Part::Row(n), item(&t).sense_click(), |s| {
+                    s.div_with_key(Part::Row(n), item(&t).sense_click(), |s| {
                         s.text(tw(), format!("Row {n}"));
                     })
                     .on_click(move |app: &mut State| app.clicked = Some(n));
@@ -126,7 +126,7 @@ fn horizontal(b: &mut B<'_, '_>) {
         .children(|s| {
             s.div(tw().flex().gap(2.0).h_full(), |s| {
                 for n in 0..CARDS {
-                    s.div_id(
+                    s.div_with_key(
                         Part::Card(n),
                         item(&t).w_px(120.0).shrink_0().justify_center(),
                         |s| s.text(tw(), format!("Card {n}")),
@@ -148,9 +148,9 @@ fn both(b: &mut B<'_, '_>) {
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
                 for row in 0..24 {
-                    s.div_id(Part::Row(row), tw().flex().gap(1.0), |s| {
+                    s.div_with_key(Part::Row(row), tw().flex().gap(1.0), |s| {
                         for column in 0..COLUMNS {
-                            s.div_id(
+                            s.div_with_key(
                                 Part::Cell(row, column),
                                 item(&t).w_px(96.0).shrink_0().justify_center(),
                                 |s| s.text(tw(), format!("{row},{column}")),
@@ -181,7 +181,7 @@ fn custom_bar(b: &mut B<'_, '_>) {
         .children(|s| {
             s.div(tw().flex().flex_col().gap(1.0), |s| {
                 for n in 0..ROWS {
-                    s.div_id(Part::Row(n), item(&t), |s| {
+                    s.div_with_key(Part::Row(n), item(&t), |s| {
                         s.text(tw(), format!("Row {n}"));
                     });
                 }
@@ -217,7 +217,7 @@ fn nested(b: &mut B<'_, '_>) {
             .children(|s| {
                 s.div(tw().flex().gap(2.0).h_full(), |s| {
                     for n in 0..CARDS {
-                        s.div_id(
+                        s.div_with_key(
                             Part::Card(n),
                             tw().flex()
                                 .items_center()
@@ -239,7 +239,7 @@ fn nested(b: &mut B<'_, '_>) {
                 .children(|s| {
                     s.div(tw().flex().flex_col().gap(1.0), |s| {
                         for n in 0..ROWS {
-                            s.div_id(Part::Row(n), item(&t).bg(t.background), |s| {
+                            s.div_with_key(Part::Row(n), item(&t).bg(t.background), |s| {
                                 s.text(tw(), format!("Inner row {n}"));
                             });
                         }

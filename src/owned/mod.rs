@@ -8,7 +8,7 @@
 //! disabled colours when disabled. Each builder method names the role a test
 //! queries the control by; [`testing`](crate::testing) has the table.
 //!
-//! The owned controls, each shown under a key like [`div_id`](Builder::div_id)
+//! The owned controls, each shown under a key like [`div_with_key`](Builder::div_with_key)
 //! and [`widget`](Builder::widget).
 //!
 //! A control starts from the builder and ends in a terminating call that adds
@@ -539,7 +539,7 @@ impl BoxLook {
     ///         page.tokens.background,
     ///     ));
     ///     let classes = look.classes(&page, 6, b.enablement(), Duration::from_millis(150));
-    ///     b.div_id("tile", classes.p(2.0), |b| b.text(eggshell_ui::tw(), "Tile"))
+    ///     b.div_with_key("tile", classes.p(2.0), |b| b.text(eggshell_ui::tw(), "Tile"))
     ///         .role(egui::Role::Button)
     ///         .on_click(|_| {});
     /// }
@@ -580,7 +580,7 @@ impl Paint {
     ///         page.tokens.background,
     ///     ));
     ///     let classes = paint.classes(1.0, &page, 4, Enablement::Enabled, Duration::ZERO);
-    ///     b.div_id("cell", classes.size_px(16.0), |_| {});
+    ///     b.div_with_key("cell", classes.size_px(16.0), |_| {});
     /// }
     /// ```
     pub fn classes(
@@ -795,7 +795,7 @@ fn choice_label<A: 'static, K: crate::Key>(
         tw().sense_click().focusable_none(),
     );
     let name = text.clone();
-    b.span(key, classes, text).draw(move |app, ui| {
+    b.text_with_key(key, classes, text).draw(move |app, ui| {
         if ui.label_for(control, &name) {
             on_click(app, ui.ctx());
         }
@@ -860,7 +860,7 @@ fn choice_card<A: 'static, K: crate::Key>(
         own.focusable_none().merge(classes),
     );
     let name = title.clone();
-    b.div_id(key, label, |b| {
+    b.div_with_key(key, label, |b| {
         b.div(row, |b| {
             let content = b.part(field::Part::Content, &[], tw());
             let keys = field::Part::keys(enablement);
@@ -912,7 +912,7 @@ pub(crate) fn fitted_box_with<'f, A: 'static>(
     match fit {
         Fit::Short { natural, .. } => {
             let height = natural.y - crate::builder::block_insets(&s.layout_of(&classes));
-            s.div_id(key, classes.flex().flex_col().min_h_0(), |s| {
+            s.div_with_key(key, classes.flex().flex_col().min_h_0(), |s| {
                 let id = s.id_of(scroller);
                 let viewport = tw().h_px(height).min_h_0().focusable_none().merge(viewport);
                 s.scroll(scroller, viewport)
@@ -923,7 +923,7 @@ pub(crate) fn fitted_box_with<'f, A: 'static>(
             });
         }
         Fit::Measuring | Fit::Fits => {
-            s.div_id(key, classes, |s| {
+            s.div_with_key(key, classes, |s| {
                 rows(s, None);
                 ends(s, None);
             });

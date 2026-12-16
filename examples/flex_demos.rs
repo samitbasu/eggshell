@@ -160,7 +160,7 @@ fn label<A>(b: &mut Builder<'_, '_, A>, class: Tw, text: &str) {
 /// ```
 fn align_group(b: &mut B<'_, '_>, state: &State) {
     for align in ALIGNS {
-        b.div_id(
+        b.div_with_key(
             Part::Aligned(align),
             align.apply(spread(state, framed(b, tw()))),
             |b| b.text(tw(), align.name()),
@@ -181,7 +181,7 @@ fn align_group(b: &mut B<'_, '_>, state: &State) {
 /// ```
 fn grow_group(b: &mut B<'_, '_>) {
     for factor in 0..4u8 {
-        b.div_id(
+        b.div_with_key(
             Part::Growing(factor),
             framed(b, tw()).grow_by(f32::from(factor)),
             |b| b.text(tw(), factor.to_string()),
@@ -198,7 +198,7 @@ fn grow_group(b: &mut B<'_, '_>) {
 fn basis_group(b: &mut B<'_, '_>, state: &State) {
     for (index, basis) in [0.0, 50.0, 100.0, 200.0].into_iter().enumerate() {
         let index = u8::try_from(index).expect("four bases");
-        b.div_id(
+        b.div_with_key(
             Part::Based(index),
             spread(state, framed(b, tw())).basis_px(basis),
             |b| b.text(tw(), format!("{basis}")),
@@ -278,7 +278,7 @@ fn content_group(b: &mut B<'_, '_>, state: &State) {
         .on_change(|state: &mut State, anchor| state.anchor = anchor);
     let (_, place) = ANCHORS[state.anchor];
     for align in ALIGNS {
-        b.div_id(
+        b.div_with_key(
             Part::SelfContent(align),
             align.apply(spread(state, place(framed(b, tw()).flex()))),
             |b| b.text(tw(), align.name()),

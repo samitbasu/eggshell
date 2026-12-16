@@ -24,7 +24,7 @@ fn harness(scale: Scale, theme: Theme) -> Harness<'static, Scene> {
                 let placed = scene
                     .layout
                     .build(ui.ctx(), |b| {
-                        b.div_id("swatch", tw().w_px(40.0).h_px(30.0).bg(FILL), |_| {});
+                        b.div_with_key("swatch", tw().w_px(40.0).h_px(30.0).bg(FILL), |_| {});
                     })
                     .layout(page);
                 scene.swatch = Some(placed.at("swatch").rect());

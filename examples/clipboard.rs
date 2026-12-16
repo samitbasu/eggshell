@@ -102,7 +102,7 @@ fn thumbnail(image: &ColorImage) -> (usize, usize, Vec<Color32>) {
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     b.commands(&commands(), state);
     let t = common::tokens(b.ctx());
-    b.div_id(Part::Page, tw().flex().flex_col().gap(3.0).p(4.0), |s| {
+    b.div_with_key(Part::Page, tw().flex().flex_col().gap(3.0).p(4.0), |s| {
         s.div(tw().flex().gap(2.0).items_center(), |s| {
             s.dropdown_menu(Part::Menu, "Edit")
                 .variant(eggshell_ui::theme::variant::OUTLINE)
@@ -113,15 +113,15 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         });
         match &state.arrived {
             None => {
-                s.span(
+                s.text_with_key(
                     Part::Readout,
                     tw().text(t.muted_foreground),
                     "Nothing pasted yet.",
                 );
             }
             Some(Arrival { paste, via }) => {
-                s.span(Part::Readout, tw(), format!("Arrived: {}", describe(paste)));
-                s.span(Part::Via, tw(), format!("Via: {}", way(*via)));
+                s.text_with_key(Part::Readout, tw(), format!("Arrived: {}", describe(paste)));
+                s.text_with_key(Part::Via, tw(), format!("Via: {}", way(*via)));
                 if let Paste::Image(image) = paste {
                     let (w, h, cells) = thumbnail(image);
                     s.custom(
@@ -143,7 +143,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             }
         }
         if let Some(error) = &state.error {
-            s.span(Part::Error, tw().text(t.destructive), error.to_string());
+            s.text_with_key(Part::Error, tw().text(t.destructive), error.to_string());
         }
     });
 }

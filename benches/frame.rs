@@ -230,8 +230,8 @@ impl Styling {
             for at in 0..buttons {
                 b.div(tw().flex().items_center().gap(1.0).px(2.0), |b| {
                     match self {
-                        Self::Own => b.glyph(tw().size_px(16.0).shrink_0(), icon()),
-                        Self::Rule => b.glyph(tw(), icon()),
+                        Self::Own => b.icon(tw().size_px(16.0).shrink_0(), icon()),
+                        Self::Rule => b.icon(tw(), icon()),
                     }
                     b.text(tw(), WORDS[at % WORDS.len()]);
                 });

@@ -40,9 +40,9 @@ fn base_text() -> TextStyle {
 /// </div>
 /// ```
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
-    b.div_id("page", tw().flex().flex_col().w_px(200.0), |b| {
+    b.div_with_key("page", tw().flex().flex_col().w_px(200.0), |b| {
         let region = b.id_of("details");
-        b.div_id("head", tw().sense_click().h_px(30.0), |b| {
+        b.div_with_key("head", tw().sense_click().h_px(30.0), |b| {
             b.text(tw(), "Details");
         })
         .role(egui::Role::Button)

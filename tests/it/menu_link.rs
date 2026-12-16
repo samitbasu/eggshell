@@ -65,7 +65,7 @@ fn say(entry: &'static str) -> impl FnOnce(&mut App) + 'static {
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.div_id(
+    b.div_with_key(
         "Page",
         tw().flex()
             .flex_col()
@@ -76,7 +76,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .h_full(),
         |s| {
             let link = app.linked.then(|| s.menu_link("bar"));
-            s.div_id("Bar", tw().flex().gap(1.0).sense_hover(), |s| {
+            s.div_with_key("Bar", tw().flex().gap(1.0).sense_hover(), |s| {
                 dropdown(s, ("file", "File"), link).items(|m| {
                     m.item("new", "New").on_click(say("new"));
                     m.submenu("recent", "Open Recent", |m| {
@@ -99,13 +99,13 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     m.item("about", "About").on_click(say("about"));
                 });
                 if s.menu_open_with(s.id_of("file")) {
-                    s.div_id("file-open", tw(), |_| {});
+                    s.div_with_key("file-open", tw(), |_| {});
                 }
             })
             .role(Role::MenuBar)
             .named("Menu bar")
             .nav(Nav::Row);
-            s.div_id(
+            s.div_with_key(
                 "canvas",
                 tw().ml(40.0)
                     .mt(40.0)
@@ -471,7 +471,7 @@ fn the_builder_says_whether_a_menu_is_open_while_the_view_is_built() {
 #[test]
 fn align_shift_moves_the_menu_along_the_triggers_edge() {
     fn shifted(b: &mut Builder<'_, '_, App>, _: &App) {
-        b.div_id("Page", tw().p(20.0), |s| {
+        b.div_with_key("Page", tw().p(20.0), |s| {
             s.dropdown_menu("plain", "Plain")
                 .items(|m| m.item("a", "A").on_click(|_| {}));
             s.dropdown_menu("shifted", "Shifted")

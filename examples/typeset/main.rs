@@ -60,7 +60,7 @@ pub struct State {
 pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
     let tokens = common::tokens(b.ctx());
     b.div(tw().flex().flex_col().size_full(), |b| {
-        b.div_id(
+        b.div_with_key(
             Part::Bar,
             tw().flex()
                 .flex_row()

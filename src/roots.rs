@@ -395,7 +395,7 @@ impl PlacedFrame {
     ///
     /// let placed = Headless::new(vec2(200.0, 200.0)).layout(&(), |b: &mut Builder<'_, '_, ()>, _: &()| {
     ///     b.overlay("menu").anchor(Anchor::Point(pos2(10.0, 10.0))).children(|s| {
-    ///         s.div_id("item", tw().w_px(40.0).h_px(20.0), |_| {});
+    ///         s.div_with_key("item", tw().w_px(40.0).h_px(20.0), |_| {});
     ///     });
     /// });
     /// assert!(placed.overlay("menu").is_some());
@@ -546,7 +546,7 @@ mod tests {
                     .anchor(Anchor::Point(pos2(at, at)))
                     .band(band)
                     .children(|s| {
-                        s.div_id("box", tw().w_px(100.0).h_px(100.0), |_| {});
+                        s.div_with_key("box", tw().w_px(100.0).h_px(100.0), |_| {});
                     });
             }
         })
@@ -644,16 +644,16 @@ mod tests {
         use egui::Color32;
         let placed = Headless::new(vec2(100.0, 100.0)).layout(&(), |b, _| {
             let size = |classes: crate::Tw| classes.w_px(10.0).h_px(10.0);
-            b.div_id("bare", size(tw()), |_| {});
-            b.div_id("filled", size(tw().bg(Color32::RED)), |_| {});
-            b.div_id(
+            b.div_with_key("bare", size(tw()), |_| {});
+            b.div_with_key("filled", size(tw().bg(Color32::RED)), |_| {});
+            b.div_with_key(
                 "framed",
                 size(tw().border(1.0).border_color(Color32::RED)),
                 |_| {},
             );
-            b.div_id("colour_only", size(tw().border_color(Color32::RED)), |_| {});
-            b.div_id("width_only", size(tw().border(1.0)), |_| {});
-            b.div_id(
+            b.div_with_key("colour_only", size(tw().border_color(Color32::RED)), |_| {});
+            b.div_with_key("width_only", size(tw().border(1.0)), |_| {});
+            b.div_with_key(
                 "through",
                 size(tw().bg(Color32::RED).pointer_events_none()),
                 |_| {},
