@@ -919,7 +919,7 @@ fn overridden_names(b: &mut Builder<'_, '_, App>, app: &App) {
             .with_options(named())
             .add();
         b.toggle_item(
-            &eggshell_ui::owned::toggle_group::Group::new("group", 0u8),
+            &eggshell_ui::owned::toggle_group::Group::new("group", 0u8).on_change(|_, _| {}),
             1,
             "One",
         )
