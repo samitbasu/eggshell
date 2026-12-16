@@ -1023,7 +1023,7 @@ mod configure_only {
                 }
                 Chain::VirtualList => {
                     configured(b.virtual_list("target", tw(), &ROWS[..]), app.naming)
-                        .fixed_px(20.0)
+                        .row_height(eggshell_ui::vlist::RowHeight::fixed_px(20.0))
                         .items(|s, row| s.text(tw(), row.to_string()));
                 }
                 Chain::Notifications => {
