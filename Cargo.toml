@@ -43,6 +43,11 @@ default = [
 clipboard = ["dep:arboard"]
 # Bundles Geist (SIL OFL 1.1, src/fonts/OFL.txt), 165 KiB, as the tokens' font.
 fonts = []
+# Why a node has the values it has: which class set each property
+# (`Tw::why_of`, `PlacedFrame::why`, `computed_style`), the debug overlay's
+# pinned node and its Computed-style pane, and `Tw::taffy_style`. Records
+# where each class was written, so it costs time and memory in every profile.
+inspect = []
 # `testing::Driver`: drives a view through kittest's harness in tests. Enable
 # it in a dev-dependency.
 driver = ["dep:egui_kittest"]
@@ -90,6 +95,7 @@ tabs = []
 # docs.rs documents every style and widget.
 [package.metadata.docs.rs]
 features = [
+    "inspect",
     "style-vega",
     "style-nova",
     "style-maia",
@@ -151,6 +157,7 @@ eggshell-examples = { path = "eggshell-examples" }
 # eggshell's own tests drive views through `testing::Driver`.
 eggshell-ui = { path = ".", features = [
     "driver",
+    "inspect",
     "style-vega",
     "style-nova",
     "style-maia",

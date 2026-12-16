@@ -5,9 +5,9 @@ use crate::owned::progress;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const PROGRESS: &str = "registry/bases/radix/ui/progress.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static ROOT_1: Table = rule_table! {

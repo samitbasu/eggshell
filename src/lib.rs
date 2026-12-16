@@ -386,7 +386,7 @@ mod hover;
 pub mod icons;
 mod ink;
 mod input_trace;
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 mod inspect;
 mod intent;
 mod kept;
@@ -503,5 +503,5 @@ pub use tw::{
     Angle, Aria, BoxPaint, BoxState, Easing, Match, Mirror, Opacity, Origin, Paint, Progress,
     Reserve, Ring, RingPlacement, Sides, Source, Track, Tw, tw,
 };
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub use tw::{Property, Step, Why};

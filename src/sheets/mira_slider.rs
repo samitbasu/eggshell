@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
 
 static ROOT_1: Table = rule_table! {
@@ -68,7 +68,7 @@ static THUMB_1: Table = rule_table! {
     from(MIRA, 1243, "border-ring")
         .border_color(k.ring)
     from(MIRA, 1243, "ring-ring/30")
-        .ring_color(k.ring.gamma_multiply(0.3))
+        .ring_color(k.ring.gamma_multiply(Opacity::new(0.3)))
     from(MIRA, 1243, "relative")
         .relative()
     from(MIRA, 1243, "size-3")

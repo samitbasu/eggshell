@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Weight};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const FIELD: &str = "registry/bases/radix/ui/field.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NOVA: &str = "registry/styles/style-nova.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static ROOT_1: Table = rule_table! {
@@ -87,9 +87,9 @@ static LABEL_1_LIGHT: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(NOVA, 640, "has-data-checked:bg-primary/5")
-        .has(Match::aria(Aria::Checked), |b| b.bg(k.primary.gamma_multiply(0.05)))
+        .has(Match::aria(Aria::Checked), |b| b.bg(k.primary.gamma_multiply(Opacity::new(0.05))))
     from(NOVA, 640, "has-data-checked:border-primary/30")
-        .has(Match::aria(Aria::Checked), |b| b.border_color(k.primary.gamma_multiply(0.3)))
+        .has(Match::aria(Aria::Checked), |b| b.border_color(k.primary.gamma_multiply(Opacity::new(0.3))))
     from(NOVA, 640, "gap-2")
         .gap(2.0)
     from(NOVA, 640, "leading-snug")
@@ -106,9 +106,9 @@ static LABEL_1_DARK: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(NOVA, 640, "has-data-checked:bg-primary/5")
-        .has(Match::aria(Aria::Checked), |b| b.bg(k.primary.gamma_multiply(0.05)))
+        .has(Match::aria(Aria::Checked), |b| b.bg(k.primary.gamma_multiply(Opacity::new(0.05))))
     from(NOVA, 640, "has-data-checked:border-primary/30")
-        .has(Match::aria(Aria::Checked), |b| b.border_color(k.primary.gamma_multiply(0.3)))
+        .has(Match::aria(Aria::Checked), |b| b.border_color(k.primary.gamma_multiply(Opacity::new(0.3))))
     from(NOVA, 640, "gap-2")
         .gap(2.0)
     from(NOVA, 640, "leading-snug")
@@ -120,9 +120,9 @@ static LABEL_1_DARK: Table = rule_table! {
     from(FIELD, 101, "w-fit")
         .w_fit()
     from(NOVA, 640, "dark:has-data-checked:border-primary/20")
-        .has(Match::aria(Aria::Checked), |b| b.border_color(k.primary.gamma_multiply(0.2)))
+        .has(Match::aria(Aria::Checked), |b| b.border_color(k.primary.gamma_multiply(Opacity::new(0.2))))
     from(NOVA, 640, "dark:has-data-checked:bg-primary/10")
-        .has(Match::aria(Aria::Checked), |b| b.bg(k.primary.gamma_multiply(0.1)))
+        .has(Match::aria(Aria::Checked), |b| b.bg(k.primary.gamma_multiply(Opacity::new(0.1))))
 };
 
 static LABEL_2: Table = rule_table! {
@@ -138,7 +138,7 @@ static LABEL_3: Table = rule_table! {
     from(NOVA, 640, "has-[>[data-slot=field]]:has-[:focus-visible]:border-ring")
         .has(Match::focus_visible(), |b| b.border_color(k.ring))
     from(NOVA, 640, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50")
-        .has(Match::focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.5)))
+        .has(Match::focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 640, "has-[>[data-slot=field]]:has-[:focus-visible]:ring-3")
         .has(Match::focus_visible(), |b| b.ring(3.0))
     from(FIELD, 102, "has-[>[data-slot=field]]:w-full")
@@ -149,7 +149,7 @@ static LABEL_3: Table = rule_table! {
 
 static LABEL_4: Table = rule_table! {
     from(NOVA, 640, "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50")
-        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
 };
 
 static TITLE_1: Table = rule_table! {

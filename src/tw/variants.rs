@@ -741,7 +741,7 @@ impl Tw {
 
     /// Sets the variant `slot` selects to `paint` applied to it, unless that
     /// gives it a length that is not finite.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn variant(
         mut self,
         slot: fn(&mut VariantData) -> &mut Option<Paint>,
@@ -759,33 +759,33 @@ impl Tw {
     /// node above it, or over a sensing descendant, as `:hover` is in CSS.
     /// Implies [`sense_hover`](Self::sense_hover).
     /// `paint` receives the paint set so far, so calls accumulate.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn hover(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         let mut tw = self.variant(|variants| &mut variants.hover, paint);
         tw.sensing = tw.sensing.or(Sensing::Hover);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantHover);
         tw
     }
 
     /// `active:`. The primary button is held on the node. Implies at least
     /// [`sense_click`](Self::sense_click).
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn active(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         let mut tw = self.variant(|variants| &mut variants.active, paint);
         tw.sensing = tw.sensing.pressable();
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantActive);
         tw
     }
 
     /// `group-hover:`. The nearest ancestor marked [`group`](Self::group) is
     /// hovered.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn group_hover(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
-        #[cfg_attr(not(debug_assertions), allow(unused_mut))]
+        #[cfg_attr(not(feature = "inspect"), allow(unused_mut))]
         let mut tw = self.variant(|variants| &mut variants.group_hover, paint);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantGroupHover);
         tw
     }
@@ -794,11 +794,11 @@ impl Tw {
     /// [`sense_click`](Self::sense_click), which makes the node a Tab stop
     /// (see [`focusable_none`](Self::focusable_none)). egui does not give
     /// focus to a node on a click, so this is `focus-visible`, not `focus`.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn focus(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         let mut tw = self.variant(|variants| &mut variants.focus, paint);
         tw.sensing = tw.sensing.pressable();
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantFocus);
         tw
     }
@@ -807,11 +807,11 @@ impl Tw {
     /// a menu or listbox, whether the keyboard or the pointer made it
     /// current; never true of a node that is not an item. Implies
     /// [`sense_hover`](Self::sense_hover).
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn highlighted(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
         let mut tw = self.variant(|variants| &mut variants.highlighted, paint);
         tw.sensing = tw.sensing.or(Sensing::Hover);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantHighlighted);
         tw
     }
@@ -819,11 +819,11 @@ impl Tw {
     /// `focus-within:`. The node, or a widget its draw closure or a
     /// descendant's registered, has keyboard focus. Needs an identified node
     /// but no sense. Widgets that appear this frame count from the next one.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn focus_within(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
-        #[cfg_attr(not(debug_assertions), allow(unused_mut))]
+        #[cfg_attr(not(feature = "inspect"), allow(unused_mut))]
         let mut tw = self.variant(|variants| &mut variants.focus_within, paint);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantFocusWithin);
         tw
     }
@@ -833,11 +833,11 @@ impl Tw {
     /// a drag light up. Known for in-app drags and, for files dragged in from
     /// outside, from the moment they hover over the window. Needs an
     /// identified node.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn drag_accepts(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
-        #[cfg_attr(not(debug_assertions), allow(unused_mut))]
+        #[cfg_attr(not(feature = "inspect"), allow(unused_mut))]
         let mut tw = self.variant(|variants| &mut variants.drag_accepts, paint);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantDragAccepts);
         tw
     }
@@ -848,11 +848,11 @@ impl Tw {
     /// the platform gives no pointer position (winit 0.30): nothing is shown
     /// as targeted on a guess. Of nested targets, only the innermost one that
     /// takes the drag is over.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn drag_over(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
-        #[cfg_attr(not(debug_assertions), allow(unused_mut))]
+        #[cfg_attr(not(feature = "inspect"), allow(unused_mut))]
         let mut tw = self.variant(|variants| &mut variants.drag_over, paint);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantDragOver);
         tw
     }
@@ -863,11 +863,11 @@ impl Tw {
     /// is the look of the node in its slot. The slot of a live image is not
     /// painted by the node, since the node has left it: give a node around
     /// it from [`Builder::dragging`](crate::Builder::dragging).
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn drag_lifted(self, paint: impl FnOnce(Paint) -> Paint) -> Self {
-        #[cfg_attr(not(debug_assertions), allow(unused_mut))]
+        #[cfg_attr(not(feature = "inspect"), allow(unused_mut))]
         let mut tw = self.variant(|variants| &mut variants.drag_lifted, paint);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         tw.note(super::Property::VariantDragLifted);
         tw
     }

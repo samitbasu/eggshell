@@ -20,12 +20,12 @@ use super::{BoxPaint, Opacity, Sides, TextWidths, Tw};
 use crate::contract::Radius;
 
 /// A layout value as the Computed-style table writes it.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 trait Show {
     fn show(&self) -> String;
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 macro_rules! show_debug {
     ($($ty:ty),+ $(,)?) => {$(
         impl Show for $ty {
@@ -36,7 +36,7 @@ macro_rules! show_debug {
     )+};
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 show_debug!(
     Display,
     BoxSizing,
@@ -54,7 +54,7 @@ show_debug!(
     Line<GridPlacement<String>>,
 );
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 fn length_text(raw: taffy::style::CompactLength) -> String {
     use taffy::style::CompactLength;
     match raw.tag() {
@@ -65,7 +65,7 @@ fn length_text(raw: taffy::style::CompactLength) -> String {
     }
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 macro_rules! show_length {
     ($($ty:ty),+ $(,)?) => {$(
         impl Show for $ty {
@@ -76,7 +76,7 @@ macro_rules! show_length {
     )+};
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 show_length!(Dimension, LengthPercentage, LengthPercentageAuto);
 
 /// The properties a class list has set: a bit for each layout property that
@@ -123,8 +123,8 @@ macro_rules! layout_properties {
         /// TODO(prose): a property of a class list, named for the style field it sets.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
         #[expect(non_camel_case_types, reason = "named for the taffy field they stand for")]
-        #[cfg_attr(debug_assertions, expect(missing_docs, reason = "named for the taffy field they stand for"))]
-        #[cfg_attr(not(debug_assertions), allow(dead_code))]
+        #[cfg_attr(feature = "inspect", expect(missing_docs, reason = "named for the taffy field they stand for"))]
+        #[cfg_attr(not(feature = "inspect"), allow(dead_code))]
         pub enum Property {
             $($name,)+
             RadiusNw,
@@ -171,7 +171,7 @@ macro_rules! layout_properties {
 
         impl Property {
             /// The value layout `style` has for the property, written out.
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             fn layout_value(self, style: &Style) -> Option<String> {
                 match self {
                     $(Property::$name => Some(Show::show(&style.$($field).+)),)+
@@ -180,7 +180,7 @@ macro_rules! layout_properties {
             }
 
             /// Every property that [`Touched`] tracks.
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             const TOUCHED: &[Property] = &[
                 $(Property::$name,)+
                 Property::RadiusNw,
@@ -474,7 +474,7 @@ impl Shape<'_> {
     }
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 impl Tw {
     /// The value the classes have for `property`, written out.
     pub(super) fn value_of(&self, property: Property) -> String {
@@ -538,7 +538,7 @@ impl Tw {
 
 impl Tw {
     /// Writes layout with `set`, which records each property it writes.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub(super) fn write_layout(&mut self, given: Given, set: impl FnOnce(&mut Layout<'_>)) {
         let (style, ch, spaced) = (self.layout.clone(), self.ch.clone(), self.spaced);
         let mut written = Touched::default();
@@ -551,7 +551,7 @@ impl Tw {
         });
         if super::layout::is_finite(&self.layout, &self.ch) {
             self.touched = self.touched | written;
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             self.note_all(
                 Property::TOUCHED
                     .iter()
@@ -565,7 +565,7 @@ impl Tw {
     }
 
     /// Writes the box paint that merging tracks with `set`.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub(super) fn write_shape(&mut self, set: impl FnOnce(&mut Shape<'_>)) {
         let mut written = Touched::default();
         set(&mut Shape {
@@ -574,7 +574,7 @@ impl Tw {
             touched: &mut written,
         });
         self.touched = self.touched | written;
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         self.note_all(
             Property::TOUCHED
                 .iter()
@@ -689,7 +689,7 @@ impl Tw {
         self.spaced = Touched(self.spaced.0 & !other.touched.0 | other.spaced.0);
         self.touched = self.touched | other.touched;
         self.lengths = self.lengths.or(other.lengths);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         {
             self.origins = match (self.origins, other.origins) {
                 (Some(own), Some(later)) => Some(Box::new(own.over(*later))),

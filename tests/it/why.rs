@@ -5,7 +5,7 @@ use eggshell_ui::rule::k;
 use eggshell_ui::sheet::{Layer, Part};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{
-    Builder, DebugOverlay, Match, Property, Source, TextSpec, TextStyle, Weight, tw,
+    Builder, DebugOverlay, Match, Opacity, Property, Source, TextSpec, TextStyle, Weight, tw,
 };
 use egui::{Color32, FontFamily, Key, vec2};
 
@@ -40,7 +40,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             look.sheet.as_base().rule(Chip, |t| {
                 t.w_px(100.0)
                     .h_px(30.0)
-                    .bg(k::muted.gamma_multiply(0.5))
+                    .bg(k::muted.gamma_multiply(Opacity::new(0.5)))
                     .hover(|p| p.bg(Color32::RED))
             });
             look.sheet.as_app().rule(Chip, |t| t.w_px(80.0));

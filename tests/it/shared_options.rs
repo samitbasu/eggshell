@@ -909,6 +909,7 @@ mod configure_only {
     use super::*;
     use eggshell_ui::overlay::Modal;
     use eggshell_ui::owned::dialog::Dialog;
+    use eggshell_ui::owned::notify::Notice;
     use eggshell_ui::owned::separator::Orientation;
 
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -921,12 +922,15 @@ mod configure_only {
         Alert,
         FormSection,
         Separator,
+        VirtualList,
+        Notifications,
+        Markdown,
     }
 
     /// Taller than a dialog's header and body.
     const BOX: (f32, f32) = (173.0, 141.0);
 
-    const CHAINS: [Chain; 8] = [
+    const CHAINS: [Chain; 11] = [
         Chain::Table,
         Chain::Accordion,
         Chain::Dialog,
@@ -935,6 +939,9 @@ mod configure_only {
         Chain::Alert,
         Chain::FormSection,
         Chain::Separator,
+        Chain::VirtualList,
+        Chain::Notifications,
+        Chain::Markdown,
     ];
 
     impl Chain {
@@ -948,6 +955,9 @@ mod configure_only {
                 Self::Spinner | Self::Alert => Role::Status,
                 Self::FormSection => Role::Group,
                 Self::Separator => Role::Splitter,
+                Self::VirtualList => Role::ScrollView,
+                Self::Notifications => Role::Status,
+                Self::Markdown => Role::GenericContainer,
             }
         }
     }
@@ -961,7 +971,10 @@ mod configure_only {
     struct Page {
         chain: Chain,
         naming: Naming,
+        notices: Vec<Notice>,
     }
+
+    const ROWS: [u8; 3] = [1, 2, 3];
 
     fn configured<C: Configure>(chain: C, naming: Naming) -> C {
         chain
@@ -1008,6 +1021,17 @@ mod configure_only {
                         .title("Account")
                         .children(|b| b.labeled_text("name", "Name", "Ada"));
                 }
+                Chain::VirtualList => {
+                    configured(b.virtual_list("target", tw(), &ROWS[..]), app.naming)
+                        .row_height(eggshell_ui::vlist::RowHeight::fixed_px(20.0))
+                        .items(|s, row| s.text(tw(), row.to_string()));
+                }
+                Chain::Notifications => {
+                    configured(b.notifications("target", &app.notices), app.naming).add();
+                }
+                Chain::Markdown => {
+                    configured(b.markdown("target", "Some *text*."), app.naming).add();
+                }
                 Chain::Separator => {
                     configured(
                         b.separator_with_key("target", Orientation::Horizontal),
@@ -1020,7 +1044,15 @@ mod configure_only {
     }
 
     fn driver(chain: Chain, naming: Naming) -> Driver<Page> {
-        rig(Page { chain, naming }, view)
+        let notices = vec![Notice::new(1u64, "Saved")];
+        rig(
+            Page {
+                chain,
+                naming,
+                notices,
+            },
+            view,
+        )
     }
 
     /// The rect of the one node both `classes` calls sized.

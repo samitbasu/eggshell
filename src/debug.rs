@@ -79,7 +79,7 @@ impl DebugOverlay {
     pub const VIEWPORT: Color32 = Color32::from_rgb(0x3c, 0xb3, 0x71);
 
     /// The outline of the pinned node.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     pub const PINNED: Color32 = Color32::from_rgb(0xff, 0xb0, 0x20);
 
     /// The outline of a node whose content did not fit.
@@ -105,24 +105,24 @@ impl DebugOverlay {
         Self::set(ctx, flipped);
     }
 
-    /// TODO(prose): the node pinned with the overlay on, by its readable path: its Computed-style table is shown, and the classes it is built from keep every class that set a property, from the next frame. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): the node pinned with the overlay on, by its readable path: its Computed-style table is shown, and the classes it is built from keep every class that set a property, from the next frame. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn pinned(ctx: &Context) -> Option<String> {
         crate::inspect::pinned(ctx)
     }
 
-    /// TODO(prose): pins the node at `path`, or with `None` unpins. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): pins the node at `path`, or with `None` unpins. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn pin(ctx: &Context, path: Option<String>) {
         crate::inspect::pin(ctx, path);
     }
 
     /// [`toggle`](Self::toggle)s when `key` was pressed this pass, consuming it.
     /// With Shift it prints the pinned node's Computed-style table to stderr
-    /// instead (debug builds).
+    /// instead (with the `inspect` feature).
     pub fn toggle_on(ctx: &Context, key: Key) {
         if ctx.input_mut(|input| input.consume_key(egui::Modifiers::SHIFT, key)) {
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             crate::inspect::print_pinned(ctx);
             return;
         }
@@ -599,7 +599,7 @@ pub(crate) fn paint(ctx: &Context, nodes: &Nodes, overflows: &[bool]) {
             StrokeKind::Inside,
         ));
     }
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     let pane = pinned_pane(ctx, nodes, &painter, width);
     let label = ctx.pointer_hover_pos().and_then(|pointer| {
         let (index, node) = shown(nodes)
@@ -617,7 +617,7 @@ pub(crate) fn paint(ctx: &Context, nodes: &Nodes, overflows: &[bool]) {
             },
         ))
     });
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     let label = match (label, pane) {
         (Some(label), Some(pane)) => Some(Shape::Vec(vec![pane, label])),
         (label, pane) => label.or(pane),
@@ -627,7 +627,7 @@ pub(crate) fn paint(ctx: &Context, nodes: &Nodes, overflows: &[bool]) {
 
 /// Pins the node under a click, unpins on Escape, and for the pinned node
 /// of this tree outlines it and gives its Computed-style pane.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 fn pinned_pane(ctx: &Context, nodes: &Nodes, painter: &Painter, width: f32) -> Option<Shape> {
     use egui::Modifiers;
     if ctx.input(|input| input.pointer.primary_clicked()) {
