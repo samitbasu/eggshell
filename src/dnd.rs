@@ -114,6 +114,7 @@ pub struct Dropped<T> {
 }
 
 /// Why a drag ended without a drop.
+#[non_exhaustive]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cause {
     /// The user pressed Esc.
@@ -121,7 +122,7 @@ pub enum Cause {
     /// The button was released over no target that accepts the payload.
     Outside,
     /// The window lost focus; a release outside the window may never arrive.
-    FocusLost,
+    WindowBlur,
     /// The source node left the tree during the drag.
     SourceGone,
 }
@@ -945,7 +946,7 @@ pub(crate) fn begin<A>(
             .and_then(|&at| nodes.node(at))
             .is_some_and(PlacedNode::is_drag_source);
         let cause = if input.focus_lost {
-            Some(Cause::FocusLost)
+            Some(Cause::WindowBlur)
         } else if !DragAndDrop::has_payload_of_type::<Lifted>(ctx) && !input.released {
             Some(Cause::Esc)
         } else if !source_here || held.touched.saturating_add(1) < pass {

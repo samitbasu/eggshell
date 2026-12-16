@@ -6,7 +6,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::overlay::Modal;
-use eggshell_ui::owned::notify::{Dismissed, Lifetime, Notice, NoticeId, ScreenAnchor};
+use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeDismissed, NoticeId, ScreenAnchor};
 use eggshell_ui::testing::{Driver, Target, WindowFocus};
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Distance, TextStyle, tw};
@@ -31,7 +31,7 @@ struct App {
     closable: bool,
     inset: f32,
     dialog: bool,
-    dismissed: Vec<(NoticeId, Dismissed)>,
+    dismissed: Vec<(NoticeId, NoticeDismissed)>,
     acted: Vec<(NoticeId, Act)>,
 }
 
@@ -143,7 +143,10 @@ fn a_toast_expires_after_its_dwell_on_the_stepped_clock() {
     assert_eq!(shown(&d, TOAST), [card(TOAST, 1)], "not yet");
     assert!(d.app().dismissed.is_empty());
     d.advance(Duration::from_millis(400));
-    assert_eq!(d.app().dismissed, [(NoticeId::new(1), Dismissed::Expired)]);
+    assert_eq!(
+        d.app().dismissed,
+        [(NoticeId::new(1), NoticeDismissed::Expired)]
+    );
     assert!(shown(&d, TOAST).is_empty());
 }
 
@@ -180,7 +183,7 @@ fn the_dwell_holds_while_the_pointer_is_over_the_stack() {
     d.advance(DWELL);
     assert_eq!(
         d.app().dismissed,
-        [(NoticeId::new(1), Dismissed::Expired)],
+        [(NoticeId::new(1), NoticeDismissed::Expired)],
         "resumes once the pointer leaves"
     );
 }
@@ -210,7 +213,10 @@ fn the_dwell_holds_while_focus_is_inside_and_while_the_window_is_in_the_backgrou
     );
     d.window_focus(WindowFocus::Focused);
     d.advance(DWELL);
-    assert_eq!(d.app().dismissed, [(NoticeId::new(1), Dismissed::Expired)]);
+    assert_eq!(
+        d.app().dismissed,
+        [(NoticeId::new(1), NoticeDismissed::Expired)]
+    );
 }
 
 #[test]
@@ -232,7 +238,7 @@ fn a_replacement_keeps_one_toast_and_starts_its_own_dwell() {
     d.advance(DWELL / 2);
     assert_eq!(
         d.app().dismissed,
-        [(NoticeId::new(2), Dismissed::Expired)],
+        [(NoticeId::new(2), NoticeDismissed::Expired)],
         "only the toast on screen expires"
     );
 }
@@ -266,7 +272,10 @@ fn esc_dismisses_a_notice_only_while_focus_is_inside_it() {
         .focus();
     d.frames(2);
     d.press(Key::Escape).frames(1);
-    assert_eq!(d.app().dismissed, [(NoticeId::new(1), Dismissed::Escape)]);
+    assert_eq!(
+        d.app().dismissed,
+        [(NoticeId::new(1), NoticeDismissed::Esc)]
+    );
     assert_eq!(shown(&d, NOTICES), [card(NOTICES, 2)]);
 }
 
@@ -278,7 +287,10 @@ fn the_close_button_dismisses_its_notice() {
     });
     d.click(Target::suffix(&format!("{}/\"close\"", card(NOTICES, 2))));
     d.frames(2);
-    assert_eq!(d.app().dismissed, [(NoticeId::new(2), Dismissed::Closed)]);
+    assert_eq!(
+        d.app().dismissed,
+        [(NoticeId::new(2), NoticeDismissed::Closed)]
+    );
     assert_eq!(shown(&d, NOTICES), [card(NOTICES, 1)]);
 }
 
@@ -363,7 +375,10 @@ fn a_notice_floats_above_an_open_dialog_and_takes_the_pointer() {
     assert!(d.app().dialog, "precondition: the dialog is open");
     d.click(Target::suffix(&format!("{}/\"close\"", card(NOTICES, 1))));
     d.frames(2);
-    assert_eq!(d.app().dismissed, [(NoticeId::new(1), Dismissed::Closed)]);
+    assert_eq!(
+        d.app().dismissed,
+        [(NoticeId::new(1), NoticeDismissed::Closed)]
+    );
     assert!(d.app().dialog, "the press was the notice's");
 }
 
