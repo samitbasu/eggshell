@@ -296,10 +296,7 @@ impl<'f, A: 'static> Header<'_, 'f, A> {
             current,
             on_change,
         } = self;
-        let sense = match enablement {
-            Enablement::Enabled => tw().sense_click(),
-            Enablement::Disabled => tw().sense_click().inert(),
-        };
+        let sense = enablement.apply(tw().sense_click());
         let keys = keys_of(enablement);
         let box_classes = b.part(accordion::Part::Trigger, keys, sense);
         let glyph = look.section.at(current);

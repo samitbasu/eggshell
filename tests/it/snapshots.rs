@@ -1402,12 +1402,12 @@ fn controls_gallery_select_open_dark() {
 }
 
 /// One select, `top` points down a 360 by 320 window, opened over `chosen`
-/// among four options or twenty.
+/// among four options or twenty; with none chosen it shows its placeholder.
 struct SelectAt {
     top: f32,
     position: eggshell_ui::owned::select::Position,
     options: usize,
-    chosen: usize,
+    chosen: Option<usize>,
 }
 
 const FRUITS: [&str; 20] = [
@@ -1437,6 +1437,7 @@ fn select_at_view(b: &mut Builder<'_, '_, SelectAt>, app: &SelectAt) {
     b.div(tw().flex().flex_col().pl_px(90.0).pt_px(app.top), |s| {
         let options = FRUITS.into_iter().take(app.options).enumerate();
         s.select("pick", app.chosen, options)
+            .placeholder("Pick a fruit")
             .position(app.position)
             .named("Fruit")
             .classes(tw().w_px(180.0))
@@ -1445,12 +1446,7 @@ fn select_at_view(b: &mut Builder<'_, '_, SelectAt>, app: &SelectAt) {
 }
 
 fn select_at(name: &str, app: SelectAt) {
-    let mut harness = themed_harness(
-        ShadcnStyle::Vega,
-        Vec2::new(360.0, 320.0),
-        (app, select_at_view, common::base_text(egui::Theme::Light)),
-        (egui::Theme::Light, |_, _| {}),
-    );
+    let mut harness = select_harness(app, egui::Theme::Light);
     let trigger = harness
         .state()
         .nodes
@@ -1469,6 +1465,51 @@ fn select_at(name: &str, app: SelectAt) {
     harness.snapshot(name);
 }
 
+fn select_harness(app: SelectAt, theme: egui::Theme) -> Harness<'static, support::Rig<SelectAt>> {
+    themed_harness(
+        ShadcnStyle::Vega,
+        Vec2::new(360.0, 320.0),
+        (app, select_at_view, common::base_text(theme)),
+        (theme, |_, _| {}),
+    )
+}
+
+/// Nothing chosen: the trigger shows the placeholder in the muted colour.
+fn select_placeholder(name: &str, theme: egui::Theme) {
+    let app = SelectAt {
+        top: 140.0,
+        position: eggshell_ui::owned::select::Position::ItemAligned,
+        options: 4,
+        chosen: None,
+    };
+    let mut harness = select_harness(app, theme);
+    harness.snapshot(name);
+}
+
+#[test]
+fn select_placeholder_light() {
+    select_placeholder("select_placeholder_light", egui::Theme::Light);
+}
+
+#[test]
+fn select_placeholder_dark() {
+    select_placeholder("select_placeholder_dark", egui::Theme::Dark);
+}
+
+/// Item-aligned with nothing chosen: the first option over the placeholder.
+#[test]
+fn select_item_aligned_placeholder_light() {
+    select_at(
+        "select_item_aligned_placeholder_light",
+        SelectAt {
+            top: 140.0,
+            position: eggshell_ui::owned::select::Position::ItemAligned,
+            options: 4,
+            chosen: None,
+        },
+    );
+}
+
 /// Item-aligned, in the middle: the chosen option over the trigger's value.
 #[test]
 fn select_item_aligned_middle_light() {
@@ -1478,7 +1519,7 @@ fn select_item_aligned_middle_light() {
             top: 140.0,
             position: eggshell_ui::owned::select::Position::ItemAligned,
             options: 4,
-            chosen: 2,
+            chosen: Some(2),
         },
     );
 }
@@ -1493,7 +1534,7 @@ fn select_item_aligned_top_light() {
             top: 8.0,
             position: eggshell_ui::owned::select::Position::ItemAligned,
             options: 4,
-            chosen: 3,
+            chosen: Some(3),
         },
     );
 }
@@ -1508,7 +1549,7 @@ fn select_item_aligned_bottom_light() {
             top: 264.0,
             position: eggshell_ui::owned::select::Position::ItemAligned,
             options: 4,
-            chosen: 0,
+            chosen: Some(0),
         },
     );
 }
@@ -1523,7 +1564,7 @@ fn select_item_aligned_long_light() {
             top: 8.0,
             position: eggshell_ui::owned::select::Position::ItemAligned,
             options: 20,
-            chosen: 6,
+            chosen: Some(6),
         },
     );
 }
@@ -1537,7 +1578,7 @@ fn select_popper_top_light() {
             top: 8.0,
             position: eggshell_ui::owned::select::Position::Popper,
             options: 4,
-            chosen: 2,
+            chosen: Some(2),
         },
     );
 }
@@ -1551,7 +1592,7 @@ fn select_popper_bottom_light() {
             top: 264.0,
             position: eggshell_ui::owned::select::Position::Popper,
             options: 4,
-            chosen: 2,
+            chosen: Some(2),
         },
     );
 }
@@ -1566,7 +1607,7 @@ fn select_popper_long_light() {
             top: 120.0,
             position: eggshell_ui::owned::select::Position::Popper,
             options: 20,
-            chosen: 0,
+            chosen: Some(0),
         },
     );
 }
@@ -4250,7 +4291,7 @@ mod child_rules {
                     .on_change(|_, _| {});
                 s.text_field("search", "")
                     .named("Search")
-                    .hint("Search")
+                    .placeholder("Search")
                     .leading(Icon::new(icons::SEARCH))
                     .invalid(error)
                     .on_change(|_, _| {});

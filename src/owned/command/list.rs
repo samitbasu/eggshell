@@ -508,10 +508,7 @@ pub(crate) fn show<'f, A: 'static>(
         error: _,
     } = options;
     let name = shared.name().map(str::to_owned);
-    let classes = match shared.enablement_in(b) {
-        Enablement::Enabled => shared.take_classes(),
-        Enablement::Disabled => shared.take_classes().inert(),
-    };
+    let classes = shared.enablement_in(b).apply(shared.take_classes());
     let picker = b.ctx().clone();
     let listing = Rc::new(Listing::filtered(items, &query, filter.as_ref(), filtering));
     let looks = shape.looks;
@@ -707,7 +704,7 @@ fn search_field<A: 'static>(
                 .role(Role::ComboBox)
                 .classes(input);
             if let Some(placeholder) = placeholder {
-                chain = chain.hint(placeholder);
+                chain = chain.placeholder(placeholder);
             }
             let options = chain.options();
             *options = std::mem::take(options).merge(shared);

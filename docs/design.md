@@ -290,7 +290,7 @@ pub type B<'b, 'f> = Builder<'b, 'f, App>;      // application alias
 impl App {
     fn build<'f>(&'f self, b: &mut B<'_, 'f>) {
         let k = &self.theme;
-        b.div(tw().flex().flex_col().size_full().bg(k[Ground]).role(k[Body]).text(k[Ink]), |b| {
+        b.div(tw().flex().flex_col().size_full().bg(k[Ground]).role(k[Body]).text_color(k[Ink]), |b| {
             topbar::build(self, k, b);
             b.div(tw().flex().flex_1().min_h_0(), |b| {
                 activity::build(self, k, b);
@@ -445,7 +445,7 @@ The library also applies the node's resolved text style to the leaf's `Ui` (font
 ### 7.5 Variants and interaction (D23, D24)
 
 ```rust
-let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0).text(k[Ctl])
+let tap = tw().grid().items_center().justify_center().size(11.0).rounded_px(12.0).text_color(k[Ctl])
     .hover(|p| p.bg(k[Hover]))
     .transition(0.15);
 
@@ -835,7 +835,7 @@ impl Index<Role> for Theme { type Output = TextSpec; fn index(&self, r: Role) ->
 
 // usage in build
 let k = &self.theme;
-tw().bg(k[Bar]).text(k[InkMid]).role(k[Meta]).p(4.0)
+tw().bg(k[Bar]).text_color(k[InkMid]).role(k[Meta]).p(4.0)
 ```
 
 - Build the tables with an exhaustive `match (Tok, Mode)` so every token has every mode's value. Rebuild them when the mode or "viewing past" changes.

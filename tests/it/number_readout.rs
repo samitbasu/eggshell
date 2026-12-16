@@ -25,7 +25,7 @@ struct App {
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().flex_col().gap(4.0).p(4.0).text_color(INK), |b| {
-        b.number("gain", app.gain, -380.0..=380.0)
+        b.number_readout("gain", app.gain, -380.0..=380.0)
             .format(|value| format!("{value:.1} dB"))
             .editable(|text| text.trim_end_matches("dB").trim().parse().ok())
             .step(Step::new(0.5))
@@ -34,7 +34,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .when_some(app.refusal, |number, why| number.refused(why))
             .on_edit(|app: &mut App, edit| app.edits.push(edit))
             .on_change(|app: &mut App, value| app.gain = value);
-        b.number("shown", 7.0, 0.0..=10.0)
+        b.number_readout("shown", 7.0, 0.0..=10.0)
             .named("Shown")
             .editable(|text| text.parse().ok())
             .add();

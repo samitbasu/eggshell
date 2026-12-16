@@ -54,7 +54,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         );
         s.text_field(Part::Message, state.draft.clone())
             .named("Message")
-            .hint("Message, Enter sends")
+            .placeholder("Message, Enter sends")
             .on_enter(Enter::KeepFocus)
             .when_submitted(|state: &mut State| {
                 let sent = std::mem::take(&mut state.draft);
@@ -66,7 +66,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         s.div(tw().flex().gap(2.0).items_center(), |s| {
             s.text_field(Part::Name, state.name.clone())
                 .named("Name")
-                .hint("Name")
+                .placeholder("Name")
                 .focus_on_change(state.focus_name)
                 .select_on_focus(Select::All)
                 .classes(tw().w_px(160.0))

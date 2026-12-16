@@ -1,4 +1,4 @@
-//! A text field: single- or multi-line, with hint text, and a multi-line one
+//! A text field: single- or multi-line, with placeholder text, and a multi-line one
 //! that grows with its content up to a cap.
 //!
 //! This is [`widget::TextEdit`](crate::widget::TextEdit) under the
@@ -20,19 +20,19 @@ use crate::sheet::{Key as SheetKey, Part as _};
 use crate::widget::Stock as _;
 use crate::{Builder, Icon, Key, Measure, tw};
 
-pub use crate::widget::{Enter, Lines, TextEdit as Field};
+pub use crate::widget::{Enter, MultiLine, SingleLine, TextEdit as Field};
 
 /// What a placed field's leaf draws each frame, given the field it shows.
-pub(crate) type Draw<A> = Box<dyn FnOnce(&mut A, &mut Ui, &Field)>;
+pub(crate) type Draw<A, L = SingleLine> = Box<dyn FnOnce(&mut A, &mut Ui, &Field<L>)>;
 
 /// A leaf's measure for `field`: its width from the leaf, its height from
 /// its text at that width.
-pub fn measure(m: &Measure<'_>, field: &Field) -> Size<f32> {
+pub fn measure<L: 'static>(m: &Measure<'_>, field: &Field<L>) -> Size<f32> {
     field.measure(m)
 }
 
 /// Edits `text` in the leaf's content rect.
-pub fn show(ui: &mut Ui, text: &mut String, field: &Field) -> Response {
+pub fn show<L>(ui: &mut Ui, text: &mut String, field: &Field<L>) -> Response {
     field.show(ui, text)
 }
 
@@ -135,7 +135,11 @@ impl<'b, 'f, A: 'static> Builder<'b, 'f, A> {
 
     /// [`text_field`](Self::text_field) for a `field` configured elsewhere,
     /// which holds the text, for a helper that passes one on.
-    pub fn text_field_with<K: Key>(&mut self, key: K, field: Field) -> TextFieldChain<'_, 'f, A> {
+    pub fn text_field_with<K: Key, L: 'static>(
+        &mut self,
+        key: K,
+        field: Field<L>,
+    ) -> TextFieldChain<'_, 'f, A, L> {
         TextFieldChain {
             slot: self.slot(&key),
             b: self.reborrow(),
@@ -167,10 +171,10 @@ enum Node {
 /// [`Respond`]. A disabled field is inert, as an HTML `disabled` input is:
 /// it takes no focus, and its text cannot be selected.
 #[must_use = "a text field is not added until you call `.on_change(..)`"]
-pub struct TextFieldChain<'a, 'f, A> {
+pub struct TextFieldChain<'a, 'f, A, L = SingleLine> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
-    field: Field,
+    field: Field<L>,
     text: String,
     opts: Options,
     hooks: FieldHooks<A>,
@@ -180,22 +184,10 @@ pub struct TextFieldChain<'a, 'f, A> {
     validity: Validity,
 }
 
-impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
+impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
     /// Greyed text shown while the field is empty.
-    pub fn hint(mut self, hint: impl Into<String>) -> Self {
-        self.field = self.field.hint(hint);
-        self
-    }
-
-    /// Wraps the text over at least `min` rows, and grows with it.
-    pub fn multiline(mut self, min: usize) -> Self {
-        self.field = self.field.multiline_rows(min);
-        self
-    }
-
-    /// Stops a multi-line field growing at `max` rows. It scrolls instead.
-    pub fn max_rows(mut self, max: usize) -> Self {
-        self.field = self.field.max_rows(max);
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.field = self.field.placeholder(placeholder);
         self
     }
 
@@ -248,26 +240,6 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
     /// TODO(prose): draws at the style's size `size`, over the one the subtree inherits.
     pub fn size(mut self, size: ControlSize) -> Self {
         self.size = Some(size);
-        self
-    }
-
-    /// TODO(prose): what Enter does in this one-line field.
-    ///
-    /// ```
-    /// use eggshell_ui::Builder;
-    /// use eggshell_ui::owned::text_field::Enter;
-    ///
-    /// struct App { name: String }
-    ///
-    /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
-    ///     b.text_field("name", &app.name)
-    ///         .on_enter(Enter::KeepFocus)
-    ///         .when_submitted(|app| println!("wrote {}", app.name))
-    ///         .on_change(|app, name| app.name = name);
-    /// }
-    /// ```
-    pub fn on_enter(mut self, enter: Enter) -> Self {
-        self.field = self.field.on_enter(enter);
         self
     }
 
@@ -393,7 +365,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
     pub(crate) fn of(
         b: Builder<'a, 'f, A>,
         slot: Slot,
-        field: Field,
+        field: Field<L>,
         (opts, size, validity): (Options, Option<ControlSize>, Validity),
     ) -> Self {
         Self {
@@ -417,7 +389,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
     #[track_caller]
     pub(crate) fn place(
         self,
-        draw: impl FnOnce(&Resolved, String, FieldHooks<A>, Validity, egui::Id) -> Draw<A>,
+        draw: impl FnOnce(&Resolved, String, FieldHooks<A>, Validity, egui::Id) -> Draw<A, L>,
     ) {
         let Self {
             mut b,
@@ -460,10 +432,8 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
             });
         }
         let icons = leading.is_some() || trailing.is_some();
-        let mut control_keys = crate::owned::input::keys(
-            look.input.sizes.key_for(size),
-            enablement == Enablement::Disabled,
-        );
+        let mut control_keys =
+            crate::owned::input::keys(look.input.sizes.key_for(size), enablement);
         for (icon, side) in [(&leading, INLINE_START), (&trailing, INLINE_END)] {
             if icon.is_some() {
                 control_keys.push(SheetKey::Attr("addon", side));
@@ -537,15 +507,63 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A> {
     }
 }
 
-impl<A> Configure for TextFieldChain<'_, '_, A> {
+impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A, SingleLine> {
+    /// Wraps the text over at least `min` rows, and grows with it.
+    /// It returns the chain as [`MultiLine`], which alone takes
+    /// [`max_rows`](TextFieldChain::max_rows).
+    pub fn multiline(self, min: usize) -> TextFieldChain<'a, 'f, A, MultiLine> {
+        TextFieldChain {
+            field: self.field.into_multiline(min),
+            b: self.b,
+            slot: self.slot,
+            text: self.text,
+            opts: self.opts,
+            hooks: self.hooks,
+            size: self.size,
+            leading: self.leading,
+            trailing: self.trailing,
+            validity: self.validity,
+        }
+    }
+
+    /// TODO(prose): what Enter does in this one-line field.
+    ///
+    /// ```
+    /// use eggshell_ui::Builder;
+    /// use eggshell_ui::owned::text_field::Enter;
+    ///
+    /// struct App { name: String }
+    ///
+    /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+    ///     b.text_field("name", &app.name)
+    ///         .on_enter(Enter::KeepFocus)
+    ///         .when_submitted(|app| println!("wrote {}", app.name))
+    ///         .on_change(|app, name| app.name = name);
+    /// }
+    /// ```
+    pub fn on_enter(mut self, enter: Enter) -> Self {
+        self.field = self.field.on_enter(enter);
+        self
+    }
+}
+
+impl<A> TextFieldChain<'_, '_, A, MultiLine> {
+    /// Stops the field growing at `max` rows. It scrolls instead.
+    pub fn max_rows(mut self, max: usize) -> Self {
+        self.field = self.field.max_rows(max);
+        self
+    }
+}
+
+impl<A, L> Configure for TextFieldChain<'_, '_, A, L> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
-impl<A> Interactive for TextFieldChain<'_, '_, A> {}
+impl<A, L> Interactive for TextFieldChain<'_, '_, A, L> {}
 
-impl<A> Respond for TextFieldChain<'_, '_, A> {
+impl<A, L> Respond for TextFieldChain<'_, '_, A, L> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

@@ -196,7 +196,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
         eggshell_ui::contract::Size::DEFAULT,
         eggshell_ui::contract::InputMetrics { text: None },
     );
-    input.hint = Some(c(99));
+    input.placeholder = Some(c(99));
     look.input = input;
     look.sheet
         .as_app()

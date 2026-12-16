@@ -888,7 +888,7 @@ pub struct InputMetrics {
 /// | the part's focused border | approximated: egui draws the focus border in the colour of selected text, which in a field is the field's own text colour |
 /// | the part's shadow and focus ring | not drawn: egui's frame has no shadow and its ring is the 1 pt border |
 /// | the part's radius, padding and height | exact |
-/// | `hint` | exact when set; otherwise egui's own grey-out of the text colour |
+/// | `placeholder` | exact when set; otherwise egui's own grey-out of the text colour |
 /// | [`Look::selection`] fill | exact |
 ///
 /// The text cursor keeps the colour of the `Ui`'s visuals.
@@ -897,8 +897,8 @@ pub struct InputMetrics {
 pub struct InputLook {
     /// TODO(prose): the text and icons per size; the sheet gives the radius, padding and height.
     pub sizes: Keyed<Size, InputMetrics>,
-    /// The colour of hint text, or `None` for egui's grey-out of the text.
-    pub hint: Option<Color32>,
+    /// The colour of placeholder text, or `None` for egui's grey-out of the text.
+    pub placeholder: Option<Color32>,
 }
 
 /// Selected text, as a browser draws it: one look while the window has the
@@ -1504,7 +1504,7 @@ impl Look {
                     .with(size::SM, field_at(None))
                     .with(size::XS, field_at(xs_text)),
                 // input.tsx: `placeholder:text-muted-foreground`.
-                hint: Some(t.muted_foreground),
+                placeholder: Some(t.muted_foreground),
             }
         };
         // shadcn's `animate-in` (150 ms) for popovers, dropdown menus and
@@ -1786,7 +1786,7 @@ impl Look {
         let frame = self.input_frame_as(size, aria);
         let v = &mut egui.visuals;
         v.text_edit_bg_color = frame.fill;
-        v.weak_text_color = input.hint;
+        v.weak_text_color = input.placeholder;
         let radius = egui::CornerRadius::same(frame.radius);
         let clear = Color32::TRANSPARENT;
         let width = frame.border_width;
@@ -1825,7 +1825,7 @@ impl Look {
     ) -> crate::owned::input::Frame {
         use crate::owned::input::{self, Frame, keys as input_keys};
         let size = self.input.sizes.key_for(size);
-        let mut keys = input_keys(size, false);
+        let mut keys = input_keys(size, crate::owned::Enablement::Enabled);
         keys.extend(aria.map(crate::sheet::Key::Aria));
         let classes = self.sheet.resolve(input::Part::Root, &keys, &self.tokens);
         Frame::of(&classes, &self.tokens)

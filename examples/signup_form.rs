@@ -255,7 +255,7 @@ fn text(
             b,
             part,
             (label, Role::TextInput),
-            (field(state).hint(hint), state.visible_error(part)),
+            (field(state).placeholder(hint), state.visible_error(part)),
             lens,
         );
     });

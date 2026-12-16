@@ -112,6 +112,7 @@ pub mod navigation_menu;
 pub mod notify;
 pub mod number;
 pub mod number_field;
+pub mod number_readout;
 pub mod options;
 pub mod progress;
 pub mod radio;
@@ -131,6 +132,7 @@ pub mod text_field;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
+pub mod two_valued;
 
 use crate::overlay_input::Blur;
 use crate::widget::Enter;
@@ -143,7 +145,7 @@ use egui::{Context, Id, Response, Role, Ui, WidgetInfo};
 
 /// What `look` draws a text field of `size` with.
 pub(crate) fn input_frame(look: &Look, size: Size) -> Frame {
-    let keys = input_keys(look.input.sizes.key_for(size), false);
+    let keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     let classes = look.sheet.resolve(input::Part::Root, &keys, &look.tokens);
     Frame::of(&classes, &look.tokens)
 }
@@ -208,15 +210,14 @@ pub struct Unset;
 
 /// The state of a [`checkbox`](crate::Builder::checkbox) or
 /// [`switch`](crate::Builder::switch) chain drawn as a row: the control
-/// beside its label. [`card`](checkbox::Chain::card) leaves it for
+/// beside its label. [`card`](two_valued::TwoValued::card) leaves it for
 /// [`CardForm`].
 #[derive(Debug)]
 pub enum RowForm {}
 
 /// The state of a [`checkbox`](crate::Builder::checkbox) or
 /// [`switch`](crate::Builder::switch) chain drawn as a choice card, which
-/// alone takes a description: [`checkbox::Chain::description`],
-/// [`switch::Chain::description`].
+/// alone takes a description: [`TwoValued::description`](two_valued::TwoValued::description).
 ///
 /// ```
 /// use eggshell_ui::Builder;
@@ -263,16 +264,6 @@ pub enum RowForm {}
 /// ```
 #[derive(Debug)]
 pub enum CardForm {}
-
-/// The mark of `current` among the two `[off, on]` values of a checkbox,
-/// switch or toggle, and the value a click moves to.
-fn flip<T: Copy + PartialEq>([off, on]: [T; 2], current: T) -> (Mark, T) {
-    if current == on {
-        (Mark::On, off)
-    } else {
-        (Mark::Off, on)
-    }
-}
 
 /// Whether a control takes input.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -758,7 +749,7 @@ pub(crate) fn text_field_classes<A: 'static>(
     aria: Option<crate::Aria>,
 ) -> Tw {
     let look = b.look().clone();
-    let mut keys = input_keys(look.input.sizes.key_for(size), false);
+    let mut keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     keys.extend(aria.map(crate::sheet::Key::Aria));
     let root = b.resolved_part(input::Part::Root, &keys);
     let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
@@ -833,10 +824,7 @@ fn choice_row<A>(
         line_height: text.size,
         ..text.clone()
     });
-    let own = match enablement {
-        Enablement::Enabled => own,
-        Enablement::Disabled => own.inert(),
-    };
+    let own = enablement.apply(own);
     let mut keys = field::Part::keys(enablement);
     keys.extend(validity.field_key(enablement));
     b.part(field::Part::Root, &keys, own)

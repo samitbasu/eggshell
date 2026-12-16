@@ -257,13 +257,13 @@ fn hinted(b: &mut Builder<'_, '_, ()>, _: &()) {
         |s| {
             s.text_field("plain", "")
                 .named("Plain")
-                .hint("Ada")
+                .placeholder("Ada")
                 .on_change(|_, _| {});
             let field = s.part(field::Part::Root, &[Key::Attr("invalid", "true")], tw());
             s.div_with_key("field", field, |s| {
                 s.text_field("bad", "")
                     .named("Bad")
-                    .hint("Lovelace")
+                    .placeholder("Lovelace")
                     .invalid(ERROR)
                     .on_change(|_, _| {});
             });

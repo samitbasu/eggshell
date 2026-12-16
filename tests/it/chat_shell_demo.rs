@@ -607,7 +607,7 @@ mod composer_growth {
         let app = &d.app();
         let field = eggshell_ui::owned::text_field::Field::multiline(&app.draft, MIN_ROWS)
             .max_rows(MAX_ROWS)
-            .hint("Reply…")
+            .placeholder("Reply…")
             .bare();
         let width = d.rect(Target::suffix(FIELD)).width();
         field.size(
