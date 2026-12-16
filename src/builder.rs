@@ -2712,10 +2712,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     ///     b.div_with_key("pages", tw().flex(), |b| {
     ///         for (page, label) in ["One", "Two"].into_iter().enumerate() {
-    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), label))
+    ///             b.div_with_key(page, tw(), |b| b.text(tw(), label))
     ///                 .role(Role::Tab)
     ///                 .named(label)
     ///                 .selected(Mark::from(app.page == page))
+    ///                 .clickable()
     ///                 .on_click(move |app: &mut App| app.page = page);
     ///         }
     ///     })
@@ -2871,10 +2872,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///
     /// fn item<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     ///     let region = b.id_of("details");
-    ///     b.div_with_key("head", tw().sense_click(), |b| b.text(tw(), "Details"))
+    ///     b.div_with_key("head", tw(), |b| b.text(tw(), "Details"))
     ///         .role(egui::Role::Button)
     ///         .expanded(app.open)
     ///         .controls(region)
+    ///         .clickable()
     ///         .on_click(|app: &mut App| app.open = !app.open);
     ///     b.collapsible("details", Shown::from(app.open))
     ///         .classes(tw().sense_hover())

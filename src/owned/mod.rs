@@ -541,6 +541,7 @@ impl BoxLook {
     ///     let classes = look.classes(&page, 6, b.enablement(), Duration::from_millis(150));
     ///     b.div_with_key("tile", classes.p(2.0), |b| b.text(eggshell_ui::tw(), "Tile"))
     ///         .role(egui::Role::Button)
+    ///         .clickable()
     ///         .on_click(|_| {});
     /// }
     /// ```
