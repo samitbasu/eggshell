@@ -8,7 +8,7 @@ use crate::contract::{Variant};
 use crate::owned::badge;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Aria, Match};
+use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
 const BADGE: &str = "registry/bases/radix/ui/badge.tsx";
@@ -65,7 +65,7 @@ static ROOT_1: Table = rule_table! {
     from(BADGE, 7, "focus-visible:ring-[3px]")
         .focus(|p| p.ring(3.0))
     from(BADGE, 7, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(BADGE, 7, "[&>svg]:pointer-events-none")
         .children(Match::icon(), |t| t.pointer_events_none())
 };
@@ -74,16 +74,16 @@ static ROOT_2_LIGHT: Table = rule_table! {
     from(BADGE, 7, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(BADGE, 7, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
 };
 
 static ROOT_2_DARK: Table = rule_table! {
     from(BADGE, 7, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(BADGE, 7, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(BADGE, 7, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
 };
 
 static ROOT_3: Table = rule_table! {
@@ -95,7 +95,7 @@ static ROOT_3: Table = rule_table! {
 
 static ROOT_4: Table = rule_table! {
     from(MAIA, 100, "[a]:hover:bg-primary/80")
-        .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
+        .hover(|p| p.bg(k.primary.gamma_multiply(Opacity::new(0.8))))
 };
 
 static ROOT_5: Table = rule_table! {
@@ -107,34 +107,34 @@ static ROOT_5: Table = rule_table! {
 
 static ROOT_6: Table = rule_table! {
     from(MAIA, 104, "[a]:hover:bg-secondary/80")
-        .hover(|p| p.bg(k.secondary.gamma_multiply(0.8)))
+        .hover(|p| p.bg(k.secondary.gamma_multiply(Opacity::new(0.8))))
 };
 
 static ROOT_7_LIGHT: Table = rule_table! {
     from(MAIA, 112, "bg-destructive/10")
-        .bg(k.destructive.gamma_multiply(0.1))
+        .bg(k.destructive.gamma_multiply(Opacity::new(0.1)))
     from(MAIA, 112, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(MAIA, 112, "text-destructive")
         .text_color(k.destructive)
 };
 
 static ROOT_7_DARK: Table = rule_table! {
     from(MAIA, 112, "bg-destructive/10")
-        .bg(k.destructive.gamma_multiply(0.1))
+        .bg(k.destructive.gamma_multiply(Opacity::new(0.1)))
     from(MAIA, 112, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(MAIA, 112, "text-destructive")
         .text_color(k.destructive)
     from(MAIA, 112, "dark:focus-visible:ring-destructive/40")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.4)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
     from(MAIA, 112, "dark:bg-destructive/20")
-        .bg(k.destructive.gamma_multiply(0.2))
+        .bg(k.destructive.gamma_multiply(Opacity::new(0.2)))
 };
 
 static ROOT_8: Table = rule_table! {
     from(MAIA, 112, "[a]:hover:bg-destructive/20")
-        .hover(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .hover(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ROOT_9: Table = rule_table! {
@@ -143,7 +143,7 @@ static ROOT_9: Table = rule_table! {
     from(MAIA, 108, "text-foreground")
         .text_color(k.foreground)
     from(MAIA, 108, "bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
 };
 
 static ROOT_10: Table = rule_table! {
@@ -166,7 +166,7 @@ static ROOT_11_DARK: Table = rule_table! {
     from(MAIA, 116, "hover:text-muted-foreground")
         .hover(|p| p.text_color(k.muted_foreground))
     from(MAIA, 116, "dark:hover:bg-muted/50")
-        .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.muted.gamma_multiply(Opacity::new(0.5))))
 };
 
 static ROOT_12: Table = rule_table! {

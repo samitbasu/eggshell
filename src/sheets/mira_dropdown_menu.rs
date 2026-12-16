@@ -14,7 +14,7 @@ const MIRA: &str = "registry/styles/style-mira.css";
 
 static CONTENT_1: Table = rule_table! {
     from(MIRA, 538, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 538, "bg-popover")
         .bg(k.popover)
     from(MIRA, 538, "text-popover-foreground")
@@ -73,7 +73,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(MIRA, 546, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(MIRA, 546, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(MIRA, 546, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(MIRA, 546, "data-[variant=destructive]:*:[svg]:text-destructive")
@@ -84,13 +84,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(MIRA, 546, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(MIRA, 546, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(MIRA, 546, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(MIRA, 546, "data-[variant=destructive]:*:[svg]:text-destructive")
         .children(Match::icon(), |t| t.text_color(k.destructive))
     from(MIRA, 546, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -246,7 +246,7 @@ static LABEL_2: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(MIRA, 566, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(MIRA, 566, "-mx-1")
         .mx(-1.0)
     from(MIRA, 566, "my-1")
@@ -312,7 +312,7 @@ static SUB_TRIGGER_3: Table = rule_table! {
 
 static SUB_CONTENT_1: Table = rule_table! {
     from(MIRA, 578, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 578, "bg-popover")
         .bg(k.popover)
     from(MIRA, 578, "text-popover-foreground")

@@ -15,7 +15,7 @@ use crate::builder::Slot;
 use crate::draw::pane_rect;
 use crate::plane::Axis;
 use crate::sheet::{Key as SheetKey, Sheet, when};
-use crate::{Builder, NodeUi as _, tw};
+use crate::{Builder, NodeUi as _, Opacity, tw};
 
 /// TODO(prose): a splitter's anatomy for the style's sheet, after shadcn's
 /// `resizable` handle. The area's `hover:` holds while it is hovered or
@@ -79,7 +79,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
     // pass, so a translucent grip lets the line under it show through as a
     // stripe. Composited over the background, it looks as shadcn's does
     // there; a theme whose border is opaque is unchanged.
-    let grip = k::border.faded_over(1.0, k::background);
+    let grip = k::border.faded_over(Opacity::new(1.0), k::background);
     let across = 2.0 * OVERHANG + 1.0;
     let vertical = when().attr("orientation", "vertical");
     let horizontal = when().attr("orientation", "horizontal");
@@ -101,7 +101,7 @@ pub(crate) fn write_band(sheet: &mut Sheet) {
     use crate::rule::k;
     let fade = Duration::from_millis(150);
     let dragging = when().attr(DRAGGING.0, DRAGGING.1);
-    let band = || k::primary.gamma_multiply(0.15);
+    let band = || k::primary.gamma_multiply(Opacity::new(0.15));
     sheet
         .rule(Part::Area, |t| t.group())
         .rule(Part::Band, |t| {

@@ -35,7 +35,7 @@ static ROOT_1: Table = rule_table! {
 
 static ITEM_1: Table = rule_table! {
     from(RHEA, 468, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_1: Table = rule_table! {

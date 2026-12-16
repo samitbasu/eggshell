@@ -17,7 +17,7 @@ static TRIGGER_1: Table = rule_table! {
     from(SERA, 855, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(SERA, 855, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(SERA, 855, "rounded-none")
         .rounded_px(0.0)
     from(SERA, 855, "px-4.5")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(SERA, 855, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(SERA, 855, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 867, "p-2.5")
         .p(2.5)
     from(SERA, 867, "pr-3")
@@ -140,7 +140,7 @@ static CONTENT_1: Table = rule_table! {
 
 static LINK_1: Table = rule_table! {
     from(SERA, 859, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(SERA, 859, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(SERA, 859, "flex")
@@ -168,7 +168,7 @@ static LINK_2: Table = rule_table! {
     from(SERA, 859, "data-[active=true]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(SERA, 859, "data-[active=true]:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {

@@ -86,7 +86,7 @@ static TRIGGER_3_DARK: Table = rule_table! {
     from(SERA, 995, "aria-invalid:border-b-destructive")
         .border_b_color(k.destructive)
     from(SERA, 995, "dark:aria-invalid:border-b-destructive/50")
-        .border_b_color(k.destructive.gamma_multiply(0.5))
+        .border_b_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_4: Table = rule_table! {
@@ -119,7 +119,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 1011, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(SERA, 1011, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 1011, "min-w-36")
         .min_w(36.0)
     from(SERA, 1011, "rounded-none")

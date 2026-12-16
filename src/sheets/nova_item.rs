@@ -8,7 +8,7 @@ use crate::contract::{Size, Variant};
 use crate::owned::form;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Weight};
+use crate::{Opacity, Weight};
 
 #[cfg(debug_assertions)]
 const ITEM: &str = "registry/bases/radix/ui/item.tsx";
@@ -42,7 +42,7 @@ static ROOT_1: Table = rule_table! {
     from(ITEM, 37, "focus-visible:ring-[3px]")
         .focus(|p| p.ring(3.0))
     from(ITEM, 37, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
 };
 
 static ROOT_2: Table = rule_table! {
@@ -57,7 +57,7 @@ static ROOT_3: Table = rule_table! {
 
 static ROOT_4: Table = rule_table! {
     from(NOVA, 716, "bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
     from(NOVA, 716, "border-transparent")
         .border_color(Color32::TRANSPARENT)
 };

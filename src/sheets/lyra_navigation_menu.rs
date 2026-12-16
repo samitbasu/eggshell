@@ -17,7 +17,7 @@ static TRIGGER_1: Table = rule_table! {
     from(LYRA, 839, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 839, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(LYRA, 839, "rounded-none")
         .rounded_px(0.0)
     from(LYRA, 839, "px-2.5")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(LYRA, 839, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 839, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(LYRA, 851, "p-1")
         .p(1.0)
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:rounded-none")
@@ -136,7 +136,7 @@ static CONTENT_1: Table = rule_table! {
 
 static LINK_1: Table = rule_table! {
     from(LYRA, 843, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(LYRA, 843, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 843, "flex")
@@ -164,7 +164,7 @@ static LINK_2: Table = rule_table! {
     from(LYRA, 843, "data-active:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(LYRA, 843, "data-active:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {

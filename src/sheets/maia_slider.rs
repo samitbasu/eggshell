@@ -70,7 +70,7 @@ static THUMB_1: Table = rule_table! {
     from(MAIA, 1242, "border-primary")
         .border_color(k.primary)
     from(MAIA, 1242, "ring-ring/50")
-        .ring_color(k.ring.gamma_multiply(0.5))
+        .ring_color(k.ring.gamma_multiply(Opacity::new(0.5)))
     from(MAIA, 1242, "size-4")
         .size(4.0)
     from(MAIA, 1242, "rounded-4xl")

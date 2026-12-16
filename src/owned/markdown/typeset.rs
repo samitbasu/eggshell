@@ -354,7 +354,7 @@ impl Typeset {
                 .right(3.0)
                 .bg(k::background)
                 .ring(1.0)
-                .ring_color(k::foreground.gamma_multiply(0.1))
+                .ring_color(k::foreground.gamma_multiply(Opacity::new(0.1)))
                 .opacity(Opacity::TRANSPARENT)
                 .group_hover(|p| p.opacity(Opacity::OPAQUE))
                 .focus(|p| p.opacity(Opacity::OPAQUE))

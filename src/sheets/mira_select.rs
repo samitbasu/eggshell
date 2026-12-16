@@ -27,11 +27,11 @@ static TRIGGER_1_LIGHT: Table = rule_table! {
     from(MIRA, 1004, "border-input")
         .border_color(k.input)
     from(MIRA, 1004, "bg-input/20")
-        .bg(k.input.gamma_multiply(0.2))
+        .bg(k.input.gamma_multiply(Opacity::new(0.2)))
     from(MIRA, 1004, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MIRA, 1004, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(MIRA, 1004, "gap-1.5")
         .gap(1.5)
     from(MIRA, 1004, "rounded-md")
@@ -83,11 +83,11 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(MIRA, 1004, "border-input")
         .border_color(k.input)
     from(MIRA, 1004, "bg-input/20")
-        .bg(k.input.gamma_multiply(0.2))
+        .bg(k.input.gamma_multiply(Opacity::new(0.2)))
     from(MIRA, 1004, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MIRA, 1004, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(MIRA, 1004, "gap-1.5")
         .gap(1.5)
     from(MIRA, 1004, "rounded-md")
@@ -132,9 +132,9 @@ static TRIGGER_1_DARK: Table = rule_table! {
     from(SELECT, 47, "[&_svg]:shrink-0")
         .descendants(Match::icon(), |t| t.shrink_0())
     from(MIRA, 1004, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
     from(MIRA, 1004, "dark:hover:bg-input/50")
-        .hover(|p| p.bg(k.input.gamma_multiply(0.5)))
+        .hover(|p| p.bg(k.input.gamma_multiply(Opacity::new(0.5))))
 };
 
 static TRIGGER_2: Table = rule_table! {
@@ -144,7 +144,7 @@ static TRIGGER_2: Table = rule_table! {
 
 static TRIGGER_3_LIGHT: Table = rule_table! {
     from(MIRA, 1004, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MIRA, 1004, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MIRA, 1004, "aria-invalid:ring-2")
@@ -153,15 +153,15 @@ static TRIGGER_3_LIGHT: Table = rule_table! {
 
 static TRIGGER_3_DARK: Table = rule_table! {
     from(MIRA, 1004, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MIRA, 1004, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MIRA, 1004, "aria-invalid:ring-2")
         .ring(2.0)
     from(MIRA, 1004, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(MIRA, 1004, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_4: Table = rule_table! {
@@ -194,7 +194,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 1020, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MIRA, 1020, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 1020, "min-w-32")
         .min_w(32.0)
     from(MIRA, 1020, "rounded-lg")
