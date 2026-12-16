@@ -57,6 +57,19 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
 
     /// Sizes the node from its content. `measure` may borrow application
     /// data for the frame.
+    ///
+    /// ```
+    /// # use eggshell_ui::prelude::*;
+    /// use eggshell_ui::layout::Size;
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     b.custom("dial", tw())
+    ///         .measure(|m| Size { width: m.width().unwrap_or(96.0), height: 24.0 })
+    ///         .ui(|_, ui| {
+    ///             ui.label("dial");
+    ///         });
+    /// }
+    /// ```
     pub fn measure(mut self, measure: impl Fn(&Measure<'_>) -> Size<f32> + 'f) -> Self {
         self.measure = Some(Box::new(measure));
         self
