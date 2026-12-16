@@ -144,7 +144,6 @@ fn form_commands() -> Commands<Form> {
 pub fn menu<'f>(b: &mut Builder<'_, 'f, Menu>, menu: &'f Menu) {
     b.div(tw().flex().flex_row().items_center().gap(3.0), |b| {
         b.dropdown_menu(Part::Actions, "Actions")
-            .variant(variant::OUTLINE)
             .items(|m| {
                 m.checkbox_item(Part::Grid, "Show grid", Mark::from(menu.grid))
                     .on_change(|menu: &mut Menu, mark| menu.grid = mark == Mark::On);
