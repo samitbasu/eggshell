@@ -61,9 +61,9 @@ impl crate::sheet::Part for GroupPart {
 }
 
 /// The keys of a field or group of `size`, disabled or not.
-pub(crate) fn keys(size: Size, disabled: bool) -> Vec<Key> {
+pub(crate) fn keys(size: Size, enablement: super::Enablement) -> Vec<Key> {
     let mut keys = vec![Key::Size(size)];
-    if disabled {
+    if enablement == super::Enablement::Disabled {
         keys.push(Key::Aria(Aria::Disabled));
     }
     keys

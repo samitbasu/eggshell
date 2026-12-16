@@ -326,11 +326,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
         if current.is_none() {
             keys.push(SheetKey::Attr("placeholder", "true"));
         }
-        let own = tw().sense_click();
-        let own = match enablement {
-            Enablement::Enabled => own,
-            Enablement::Disabled => own.inert(),
-        };
+        let own = enablement.apply(tw().sense_click());
         let classes = b.part(Part::Trigger, &keys, own.merge(caller));
         let value_classes = b.part(Part::Value, &[], tw());
         let icon = b.part(Part::TriggerIcon, &[], tw());

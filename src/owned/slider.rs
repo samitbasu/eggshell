@@ -352,10 +352,7 @@ impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
             .h_px(thumb)
             .sense_click_drag()
             .focusable_none();
-        let own = match enablement {
-            Enablement::Enabled => own,
-            Enablement::Disabled => own.inert(),
-        };
+        let own = enablement.apply(own);
         let hit = b.part(Part::Root, keys, own);
         let bar = b.part(Part::Track, keys, tw().w_full().h_px(metrics.track_height));
         let filled = b.part(
