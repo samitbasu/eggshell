@@ -67,7 +67,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             Part::Article,
             tw().flex().flex_col().gap(4.0).w_px(state.width),
             |b| {
-                let mut intro = Spans::from(vec![
+                let intro = Spans::from(vec![
                     Span::new("Spans of "),
                     Span::new("bold").weight(Weight::Bold),
                     Span::new(", "),
@@ -78,21 +78,21 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                     Span::new("inline_code()").code(),
                     Span::new(" text, with an "),
                 ])
-                .link("internal link", "#links");
-                intro.push(" and an ");
-                let mut intro = intro.link("external one", "https://github.com/samitbasu/eggshell");
-                intro.push(".");
+                .link("internal link", "#links")
+                .then(" and an ")
+                .link("external one", "https://github.com/samitbasu/eggshell")
+                .then(".");
                 b.spans_with_key(Part::Intro, tw(), intro)
                     .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
-                let mut wrapping = Spans::from(vec![
+                let wrapping = Spans::from(vec![
                     Span::new(
                         "A longer paragraph wraps as one node: its spans flow across rows, and ",
                     ),
                     Span::new("a_long_function_name(with, arguments)").code(),
                     Span::new(" keeps its tint on every row it reaches, while "),
                 ])
-                .link("a link that wraps", "#wrapped");
-                wrapping.push(" stays one link.");
+                .link("a link that wraps", "#wrapped")
+                .then(" stays one link.");
                 b.spans_with_key(Part::Wrapping, tw(), wrapping)
                     .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
                 let followed = state.followed.as_deref().unwrap_or("nothing yet");

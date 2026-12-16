@@ -279,6 +279,25 @@ impl<L> Spans<L> {
         }
     }
 
+    /// `self` with `span` added at the end, as [`push`](Self::push) adds it,
+    /// for building in one expression.
+    ///
+    /// ```
+    /// use eggshell_ui::{Links, Spans};
+    ///
+    /// let spans: Spans<Links> = Spans::from("Read ")
+    ///     .link("the guide", "#guide")
+    ///     .then(" or ")
+    ///     .link("the source", "https://github.com/samitbasu/eggshell")
+    ///     .then(".");
+    /// assert_eq!(spans.text(), "Read the guide or the source.");
+    /// ```
+    #[must_use]
+    pub fn then(mut self, span: impl Into<Span>) -> Self {
+        self.push(span);
+        self
+    }
+
     /// `self` with `span` added as a link to `href`.
     ///
     /// ```

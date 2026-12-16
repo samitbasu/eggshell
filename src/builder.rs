@@ -1453,9 +1453,10 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// use eggshell_ui::{Builder, Span, Spans, Weight, tw};
     ///
     /// fn view(b: &mut Builder<'_, '_, Vec<String>>) {
-    ///     let mut intro = Spans::from("Read ").link("the guide", "#guide");
-    ///     intro.push(" or ");
-    ///     let intro = intro.link("the source", "https://github.com/samitbasu/eggshell");
+    ///     let intro = Spans::from("Read ")
+    ///         .link("the guide", "#guide")
+    ///         .then(" or ")
+    ///         .link("the source", "https://github.com/samitbasu/eggshell");
     ///     b.spans_with_key("intro", tw(), intro)
     ///         .on_link(|followed, href| followed.push(href.to_owned()));
     ///     b.spans_with_key("plain", tw(), vec![

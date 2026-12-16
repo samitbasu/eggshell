@@ -16,8 +16,7 @@ const PLAIN: &str = "underlined words";
 
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
     b.div(tw().flex().flex_col().items_start().p(4.0), |b| {
-        let mut spans = Spans::from("see ").link("the guide", "guide");
-        spans.push(" here");
+        let spans = Spans::from("see ").link("the guide", "guide").then(" here");
         b.spans_with_key("linked", tw(), spans);
         b.text(tw().underline(), PLAIN);
     });

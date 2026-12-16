@@ -41,9 +41,10 @@ struct App {
 }
 
 fn sample() -> Spans<Links> {
-    let mut spans = Spans::from("Read ").link(LINK, HREF);
-    spans.push(" or ");
-    let mut spans = spans.link(EXTERNAL, URL);
+    let mut spans = Spans::from("Read ")
+        .link(LINK, HREF)
+        .then(" or ")
+        .link(EXTERNAL, URL);
     for span in [
         Span::new(" with "),
         Span::new(BOLD).weight(Weight::Bold),
@@ -571,9 +572,11 @@ fn skip_ink_driver() -> Driver<App> {
         App::default(),
         |b: &mut Builder<'_, '_, App>, _: &App| {
             b.div(tw().p(4.0), |b| {
-                let mut para = Spans::new().link(DESCENDING, HREF);
-                para.push(" and ");
-                b.spans_with_key("para", tw(), para.link(LEVEL, URL));
+                let para = Spans::new()
+                    .link(DESCENDING, HREF)
+                    .then(" and ")
+                    .link(LEVEL, URL);
+                b.spans_with_key("para", tw(), para);
             });
         },
     )
