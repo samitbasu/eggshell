@@ -140,7 +140,7 @@ static ROOT_1: Table = rule_table! {
     from(VEGA, 358, "bg-popover")
         .bg(k.popover)
     from(VEGA, 358, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(VEGA, 358, "rounded-xl!")
         .rounded_px(k.radius.xl())
     from(VEGA, 358, "p-1")
@@ -205,9 +205,9 @@ static LIST_1: Table = rule_table! {
 
 static LIST_2: Table = rule_table! {
     from(VEGA, 390, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(VEGA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(VEGA, 390, "overflow-hidden")
         .overflow_hidden()
     from(VEGA, 390, "p-1")
@@ -233,9 +233,9 @@ static EMPTY_1: Table = rule_table! {
 
 static GROUP_1: Table = rule_table! {
     from(VEGA, 390, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(VEGA, 390, "**:[[cmdk-group-heading]]:text-muted-foreground")
-        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text(k.muted_foreground))
+        .descendants(Match::any().with_slot("command-group-heading"), |t| t.text_color(k.muted_foreground))
     from(VEGA, 390, "overflow-hidden")
         .overflow_hidden()
     from(VEGA, 390, "p-1")
@@ -265,7 +265,7 @@ static ITEM_1: Table = rule_table! {
     from(VEGA, 398, "data-selected:bg-muted")
         .highlighted(|p| p.bg(k.muted))
     from(VEGA, 398, "data-selected:text-foreground")
-        .highlighted(|p| p.text(k.foreground))
+        .highlighted(|p| p.text_color(k.foreground))
     from(VEGA, 398, "relative")
         .relative()
     from(VEGA, 398, "flex")
@@ -314,7 +314,7 @@ static ITEM_INDICATOR_2: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(VEGA, 406, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(VEGA, 406, "ml-auto")
         .ml_auto()
     from(VEGA, 406, "text-xs")

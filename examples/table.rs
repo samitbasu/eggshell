@@ -109,7 +109,7 @@ pub fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
             .p(6.0)
             .size_full()
             .bg(t.background)
-            .text(t.foreground),
+            .text_color(t.foreground),
         |b| {
             b.table(Part::Invoices)
                 .named("Invoices")
@@ -182,11 +182,11 @@ pub fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
                 .add();
             let selected = app.selected.unwrap_or("none");
             b.text(
-                tw().text(t.muted_foreground),
+                tw().text_color(t.muted_foreground),
                 format!("Selected: {selected}"),
             );
             if let Some(action) = &app.last_action {
-                b.text(tw().text(t.muted_foreground), action.clone());
+                b.text(tw().text_color(t.muted_foreground), action.clone());
             }
             by_status(b, app);
             summary(b, app);

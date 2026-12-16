@@ -18,7 +18,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 538, "bg-popover")
         .bg(k.popover)
     from(NOVA, 538, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 538, "min-w-32")
         .min_w(32.0)
     from(NOVA, 538, "rounded-lg")
@@ -39,7 +39,7 @@ static ITEM_1: Table = rule_table! {
     from(NOVA, 546, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(NOVA, 546, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(NOVA, 546, "gap-1.5")
         .gap(1.5)
     from(NOVA, 546, "rounded-md")
@@ -69,24 +69,24 @@ static ITEM_1: Table = rule_table! {
 
 static ITEM_2_LIGHT: Table = rule_table! {
     from(NOVA, 546, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(NOVA, 546, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(NOVA, 546, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(NOVA, 546, "data-[variant=destructive]:*:[svg]:text-destructive")
-        .children(Match::icon(), |t| t.text(k.destructive))
+        .children(Match::icon(), |t| t.text_color(k.destructive))
 };
 
 static ITEM_2_DARK: Table = rule_table! {
     from(NOVA, 546, "data-[variant=destructive]:text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(NOVA, 546, "data-[variant=destructive]:focus:bg-destructive/10")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
     from(NOVA, 546, "data-[variant=destructive]:focus:text-destructive")
-        .highlighted(|p| p.text(k.destructive))
+        .highlighted(|p| p.text_color(k.destructive))
     from(NOVA, 546, "data-[variant=destructive]:*:[svg]:text-destructive")
-        .children(Match::icon(), |t| t.text(k.destructive))
+        .children(Match::icon(), |t| t.text_color(k.destructive))
     from(NOVA, 546, "dark:data-[variant=destructive]:focus:bg-destructive/20")
         .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
 };
@@ -107,7 +107,7 @@ static CHECKBOX_ITEM_1: Table = rule_table! {
     from(NOVA, 550, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(NOVA, 550, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(NOVA, 550, "gap-1.5")
         .gap(1.5)
     from(NOVA, 550, "rounded-md")
@@ -180,7 +180,7 @@ static RADIO_ITEM_1: Table = rule_table! {
     from(NOVA, 554, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(NOVA, 554, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(NOVA, 554, "gap-1.5")
         .gap(1.5)
     from(NOVA, 554, "rounded-md")
@@ -224,7 +224,7 @@ static RADIO_ITEM_3: Table = rule_table! {
 
 static LABEL_1: Table = rule_table! {
     from(NOVA, 562, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 562, "px-1.5")
         .px(1.5)
     from(NOVA, 562, "py-1")
@@ -253,7 +253,7 @@ static SEPARATOR_1: Table = rule_table! {
 
 static SHORTCUT_1: Table = rule_table! {
     from(NOVA, 570, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(NOVA, 570, "ml-auto")
         .ml_auto()
     from(NOVA, 570, "text-xs")
@@ -266,7 +266,7 @@ static SUB_TRIGGER_1: Table = rule_table! {
     from(NOVA, 574, "focus:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(NOVA, 574, "focus:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(NOVA, 574, "gap-1.5")
         .gap(1.5)
     from(NOVA, 574, "rounded-md")
@@ -296,7 +296,7 @@ static SUB_TRIGGER_2: Table = rule_table! {
     from(NOVA, 574, "data-open:bg-accent")
         .bg(k.accent)
     from(NOVA, 574, "data-open:text-accent-foreground")
-        .text(k.accent_foreground)
+        .text_color(k.accent_foreground)
 };
 
 static SUB_TRIGGER_3: Table = rule_table! {
@@ -310,7 +310,7 @@ static SUB_CONTENT_1: Table = rule_table! {
     from(NOVA, 578, "bg-popover")
         .bg(k.popover)
     from(NOVA, 578, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(NOVA, 578, "min-w-[96px]")
         .min_w_px(96.0)
     from(NOVA, 578, "rounded-lg")

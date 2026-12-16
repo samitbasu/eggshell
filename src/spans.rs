@@ -19,7 +19,7 @@ use crate::text::{FontStyle, TextDecoration, TextSpec, TextStyle, Weight};
 /// ```
 /// use eggshell_ui::{Span, Weight};
 ///
-/// let span = Span::new("bold").weight(Weight::Bold);
+/// let span = Span::new("bold").font_weight(Weight::Bold);
 /// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct Span {
@@ -93,7 +93,7 @@ impl Span {
 
     /// TODO(prose)
     #[must_use]
-    pub fn weight(self, weight: Weight) -> Self {
+    pub fn font_weight(self, weight: Weight) -> Self {
         Self {
             weight: Some(weight),
             ..self
@@ -111,7 +111,7 @@ impl Span {
 
     /// TODO(prose)
     #[must_use]
-    pub fn color(self, color: Color32) -> Self {
+    pub fn text_color(self, color: Color32) -> Self {
         Self {
             color: Some(color),
             ..self
@@ -304,7 +304,7 @@ impl<L> Spans<L> {
     /// use eggshell_ui::{Links, Span, Spans, Weight};
     ///
     /// let spans: Spans<Links> = Spans::from("Read ")
-    ///     .link(Span::new("the guide").weight(Weight::Bold), "#guide")
+    ///     .link(Span::new("the guide").font_weight(Weight::Bold), "#guide")
     ///     .link("the source", "https://github.com/samitbasu/eggshell");
     /// assert_eq!(spans.iter().filter(|span| span.href().is_some()).count(), 2);
     /// ```

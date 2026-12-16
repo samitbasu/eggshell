@@ -54,7 +54,7 @@ static ROW_2: Table = rule_table! {
 
 static HEAD_1: Table = rule_table! {
     from(MAIA, 1297, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(MAIA, 1297, "h-12")
         .h(12.0)
     from(MAIA, 1297, "px-3")

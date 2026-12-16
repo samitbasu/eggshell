@@ -269,23 +269,26 @@ fn panes(b: &mut Builder<'_, '_, State>, state: &State) {
 
 pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
     let t = common::tokens(b.ctx());
-    b.scroll("page", tw().size_full().bg(t.background).text(t.foreground))
-        .children(|b| {
-            b.div(tw().flex().flex_col().gap(4.0).p(6.0), |b| {
-                controls(b, state);
-                table(
-                    b,
-                    (
-                        Part::Table,
-                        Part::Scroller,
-                        frame(state, &t).h_px(300.0).shrink_0(),
-                    ),
-                    state,
-                    (state.selected, |state, row| state.selected = Some(row)),
-                );
-                panes(b, state);
-            });
+    b.scroll(
+        "page",
+        tw().size_full().bg(t.background).text_color(t.foreground),
+    )
+    .children(|b| {
+        b.div(tw().flex().flex_col().gap(4.0).p(6.0), |b| {
+            controls(b, state);
+            table(
+                b,
+                (
+                    Part::Table,
+                    Part::Scroller,
+                    frame(state, &t).h_px(300.0).shrink_0(),
+                ),
+                state,
+                (state.selected, |state, row| state.selected = Some(row)),
+            );
+            panes(b, state);
         });
+    });
 }
 
 fn main() -> eframe::Result {

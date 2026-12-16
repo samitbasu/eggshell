@@ -135,7 +135,7 @@ static TRIGGER_1: Table = rule_table! {
 
 static TRIGGER_ICON_1: Table = rule_table! {
     from(MAIA, 341, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 341, "size-4")
         .size(4.0)
     from(COMBOBOX, 40, "pointer-events-none")
@@ -151,7 +151,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 297, "bg-popover")
         .bg(k.popover)
     from(MAIA, 297, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 297, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 297, "*:data-[slot=input-group]:bg-input/30")
@@ -196,7 +196,7 @@ static ITEM_1: Table = rule_table! {
     from(MAIA, 309, "data-highlighted:bg-accent")
         .highlighted(|p| p.bg(k.accent))
     from(MAIA, 309, "data-highlighted:text-accent-foreground")
-        .highlighted(|p| p.text(k.accent_foreground))
+        .highlighted(|p| p.text_color(k.accent_foreground))
     from(MAIA, 309, "gap-2.5")
         .gap(2.5)
     from(MAIA, 309, "rounded-xl")
@@ -259,7 +259,7 @@ static ITEM_INDICATOR_ICON_1: Table = rule_table! {
 
 static LABEL_1: Table = rule_table! {
     from(MAIA, 305, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 305, "px-3.5")
         .px(3.5)
     from(MAIA, 305, "py-2.5")
@@ -270,7 +270,7 @@ static LABEL_1: Table = rule_table! {
 
 static EMPTY_1: Table = rule_table! {
     from(MAIA, 321, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(MAIA, 321, "hidden")
         .hidden()
     from(MAIA, 321, "w-full")

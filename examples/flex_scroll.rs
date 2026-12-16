@@ -32,14 +32,17 @@ const ROWS: u32 = 50;
 pub fn view(b: &mut B<'_, '_>, state: &State) {
     let t = common::tokens(b.ctx());
     b.scroll("rows", tw().size_full().p(2.0)).children(|s| {
-        s.div(tw().flex().flex_col().gap(2.0).text(t.foreground), |s| {
-            for n in 0..ROWS {
-                s.scope(n, |s| {
-                    s.text(tw().text(t.muted_foreground), format!("Item {n}"));
-                    flex_example::row(s, state);
-                });
-            }
-        });
+        s.div(
+            tw().flex().flex_col().gap(2.0).text_color(t.foreground),
+            |s| {
+                for n in 0..ROWS {
+                    s.scope(n, |s| {
+                        s.text(tw().text_color(t.muted_foreground), format!("Item {n}"));
+                        flex_example::row(s, state);
+                    });
+                }
+            },
+        );
     });
 }
 

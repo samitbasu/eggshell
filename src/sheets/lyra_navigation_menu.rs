@@ -107,7 +107,7 @@ static CONTENT_1: Table = rule_table! {
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:bg-popover")
         .bg(k.popover)
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(LYRA, 851, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(LYRA, 851, "p-1")

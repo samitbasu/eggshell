@@ -107,7 +107,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:bg-popover")
         .bg(k.popover)
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(SERA, 867, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
         .ring_color(k.foreground.gamma_multiply(0.1))
     from(SERA, 867, "p-2.5")

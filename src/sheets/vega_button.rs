@@ -97,7 +97,7 @@ static ROOT_5: Table = rule_table! {
     from(VEGA, 150, "bg-primary")
         .bg(k.primary)
     from(VEGA, 150, "text-primary-foreground")
-        .text(k.primary_foreground)
+        .text_color(k.primary_foreground)
     from(VEGA, 150, "hover:bg-primary/80")
         .hover(|p| p.bg(k.primary.gamma_multiply(0.8)))
 };
@@ -110,7 +110,7 @@ static ROOT_6_LIGHT: Table = rule_table! {
     from(VEGA, 154, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 154, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
     from(VEGA, 154, "shadow-xs")
         .shadow(k.shadow_xs)
 };
@@ -123,7 +123,7 @@ static ROOT_6_DARK: Table = rule_table! {
     from(VEGA, 154, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 154, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
     from(VEGA, 154, "shadow-xs")
         .shadow(k.shadow_xs)
     from(VEGA, 154, "dark:bg-input/30")
@@ -138,14 +138,14 @@ static ROOT_7: Table = rule_table! {
     from(VEGA, 154, "aria-expanded:bg-muted")
         .bg(k.muted)
     from(VEGA, 154, "aria-expanded:text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static ROOT_8: Table = rule_table! {
     from(VEGA, 158, "bg-secondary")
         .bg(k.secondary)
     from(VEGA, 158, "text-secondary-foreground")
-        .text(k.secondary_foreground)
+        .text_color(k.secondary_foreground)
     from(VEGA, 158, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
         .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
 };
@@ -154,7 +154,7 @@ static ROOT_9: Table = rule_table! {
     from(VEGA, 158, "bg-secondary")
         .bg(k.secondary)
     from(VEGA, 158, "text-secondary-foreground")
-        .text(k.secondary_foreground)
+        .text_color(k.secondary_foreground)
     from(VEGA, 158, "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]")
         .hover(|p| p.bg(k.secondary.lerp_to_gamma(k.foreground, 0.05)))
 };
@@ -163,28 +163,28 @@ static ROOT_10: Table = rule_table! {
     from(VEGA, 158, "aria-expanded:bg-secondary")
         .bg(k.secondary)
     from(VEGA, 158, "aria-expanded:text-secondary-foreground")
-        .text(k.secondary_foreground)
+        .text_color(k.secondary_foreground)
 };
 
 static ROOT_11: Table = rule_table! {
     from(VEGA, 158, "aria-expanded:bg-secondary")
         .bg(k.secondary)
     from(VEGA, 158, "aria-expanded:text-secondary-foreground")
-        .text(k.secondary_foreground)
+        .text_color(k.secondary_foreground)
 };
 
 static ROOT_12_LIGHT: Table = rule_table! {
     from(VEGA, 162, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 162, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
 };
 
 static ROOT_12_DARK: Table = rule_table! {
     from(VEGA, 162, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(VEGA, 162, "hover:text-foreground")
-        .hover(|p| p.text(k.foreground))
+        .hover(|p| p.text_color(k.foreground))
     from(VEGA, 162, "dark:hover:bg-muted/50")
         .hover(|p| p.bg(k.muted.gamma_multiply(0.5)))
 };
@@ -193,7 +193,7 @@ static ROOT_13: Table = rule_table! {
     from(VEGA, 162, "aria-expanded:bg-muted")
         .bg(k.muted)
     from(VEGA, 162, "aria-expanded:text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
 };
 
 static ROOT_14_LIGHT: Table = rule_table! {
@@ -204,7 +204,7 @@ static ROOT_14_LIGHT: Table = rule_table! {
     from(VEGA, 166, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(VEGA, 166, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(VEGA, 166, "focus-visible:border-destructive/40")
         .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
 };
@@ -217,7 +217,7 @@ static ROOT_14_DARK: Table = rule_table! {
     from(VEGA, 166, "focus-visible:ring-destructive/20")
         .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
     from(VEGA, 166, "text-destructive")
-        .text(k.destructive)
+        .text_color(k.destructive)
     from(VEGA, 166, "focus-visible:border-destructive/40")
         .focus(|p| p.border_color(k.destructive.gamma_multiply(0.4)))
     from(VEGA, 166, "dark:focus-visible:ring-destructive/40")
@@ -230,7 +230,7 @@ static ROOT_14_DARK: Table = rule_table! {
 
 static ROOT_15: Table = rule_table! {
     from(VEGA, 170, "text-primary")
-        .text(k.primary)
+        .text_color(k.primary)
     from(VEGA, 170, "hover:underline")
         .hover(|p| p.underline())
 };

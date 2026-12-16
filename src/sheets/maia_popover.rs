@@ -14,7 +14,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 928, "bg-popover")
         .bg(k.popover)
     from(MAIA, 928, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(MAIA, 928, "ring-foreground/5")
         .ring_color(k.foreground.gamma_multiply(0.05))
     from(MAIA, 928, "flex")
