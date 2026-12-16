@@ -2153,7 +2153,7 @@ mod tests {
         assert_eq!(
             pairing(&sera),
             "Designed for the `noto-sans` font with `playfair-display` headings and \
-             the `taupe` base color (shadcn's `radix-sera` preset)."
+             the `taupe` base colour (shadcn's `radix-sera` preset)."
         );
     }
 
