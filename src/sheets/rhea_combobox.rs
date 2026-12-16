@@ -8,13 +8,13 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static INPUT_1_LIGHT: Table = rule_table! {

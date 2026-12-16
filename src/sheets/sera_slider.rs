@@ -8,9 +8,9 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SLIDER: &str = "registry/bases/radix/ui/slider.tsx";
 
 static ROOT_1: Table = rule_table! {

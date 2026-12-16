@@ -91,15 +91,15 @@ pub trait Kind: Copy + std::fmt::Debug + 'static {
     fn op(op: &Self::Op, k: &Tokens) -> Self;
     fn same(&self, other: &Self) -> bool;
     fn key<H: Hasher>(&self, state: &mut H);
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_literal(&self, out: &mut String) {
         out.push_str(&format!("{self:?}"));
     }
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn token_name(token: Self::Token) -> &'static str;
     /// Writes `op`, in brackets if it is an `operand` of an op written
     /// between its operands.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_op(op: &Self::Op, out: &mut String, operand: bool);
 }
 
@@ -137,7 +137,7 @@ impl<T: Kind> Value<T> {
     }
 
     /// Whether this is a literal, which names no token.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     pub(crate) fn is_literal(&self) -> bool {
         matches!(self.0, Spec::Lit(_))
     }
@@ -145,15 +145,15 @@ impl<T: Kind> Value<T> {
     /// The value as a rule wrote it, for the inspector: a token by its name
     /// in [`k`], such as `radius.md`, an op in short, such as `muted / 50%`
     /// or `mix(primary, background, 0.2)`, and a literal as the inspector
-    /// writes a resolved value. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// writes a resolved value. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn describe(&self) -> String {
         let mut out = String::new();
         self.write(&mut out, false);
         out
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn write(&self, out: &mut String, operand: bool) {
         match &self.0 {
             Spec::Lit(value) => value.describe_literal(out),
@@ -164,7 +164,7 @@ impl<T: Kind> Value<T> {
 }
 
 /// `x` to three places, without a trailing `.0`.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 fn number(x: f32) -> String {
     format!("{}", (x * 1000.0).round() / 1000.0)
 }
@@ -172,7 +172,7 @@ fn number(x: f32) -> String {
 /// Writes `parts` in turn, each a value or `[text]`. An `infix` op is in
 /// brackets if it is itself an operand, and brackets an `infix` operand, as
 /// a `postfix` op does; a `call` op's arguments need none.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 macro_rules! describe {
     (@infix $out:expr, $operand:expr; $($part:tt)*) => {{
         if $operand {
@@ -312,7 +312,7 @@ macro_rules! length_tokens {
                 }
             }
 
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             fn name(self) -> &'static str {
                 match self {
                     Self::Radius(step) => step_name(Scale::Theme, step),
@@ -342,7 +342,7 @@ macro_rules! colour_tokens {
                 }
             }
 
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             fn name(self) -> &'static str {
                 match self {
                     $(Self::$camel => stringify!($field),)*
@@ -452,7 +452,7 @@ colour_tokens! {
 length_tokens!(@each types);
 
 /// The name of `step` of `scale` in a rule's trace: `radius.md`.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 fn step_name(scale: Scale, step: RadiusStep) -> &'static str {
     macro_rules! names {
         ($($step:ident: $name:literal,)*) => {
@@ -593,12 +593,12 @@ impl Kind for Color32 {
         self.hash(state);
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn token_name(token: ColorToken) -> &'static str {
         token.name()
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_op(op: &ColorOp, out: &mut String, operand: bool) {
         match op {
             ColorOp::Alpha(color, alpha) => {
@@ -691,17 +691,17 @@ impl Kind for f32 {
         F32(*self).hash(state);
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_literal(&self, out: &mut String) {
         out.push_str(&number(*self));
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn token_name(token: LenToken) -> &'static str {
         token.name()
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_op(op: &LenOp, out: &mut String, operand: bool) {
         match op {
             LenOp::Scale(value, by) => {
@@ -822,7 +822,7 @@ impl Kind for TextSize {
         (F32(self.size), F32(self.line_height)).hash(state);
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn token_name(token: TextToken) -> &'static str {
         match token {
             TextToken::Xs => "text.xs",
@@ -833,7 +833,7 @@ impl Kind for TextSize {
         }
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_op(op: &NoOp, _: &mut String, _: bool) {
         match *op {}
     }
@@ -880,7 +880,7 @@ impl Kind for Shadow {
         (self.offset, self.blur, self.spread, self.color).hash(state);
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn token_name(token: ShadowToken) -> &'static str {
         match token {
             ShadowToken::Xs => "shadow_xs",
@@ -893,7 +893,7 @@ impl Kind for Shadow {
         }
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     fn describe_op(op: &NoOp, _: &mut String, _: bool) {
         match *op {}
     }

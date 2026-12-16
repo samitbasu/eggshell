@@ -1841,7 +1841,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             pane: None,
             group: None,
             selection: None,
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             origins: tw.origins.clone(),
             interaction: Interaction {
                 sensing: tw.sensing,
@@ -1861,7 +1861,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// `tw`'s taffy layout in points, at the look's spacing.
     pub(crate) fn layout_of(&self, tw: &Tw) -> taffy::Style {
-        tw.taffy_style_at(self.look.tokens.spacing)
+        tw.layout_at(self.look.tokens.spacing)
     }
 
     /// The node's taffy layout, its widths in `ch` and its reservation
@@ -1921,7 +1921,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         };
         node.paint = applied.paint_at(self.look.tokens.radius);
         node.text_valign = VAlign::of(&applied.layout);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         {
             node.origins = applied.origins.clone();
         }

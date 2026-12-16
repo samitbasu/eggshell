@@ -1381,7 +1381,7 @@ pub fn emit(
     for (constant, path) in &constants {
         let _ = writeln!(
             rust,
-            "#[cfg(debug_assertions)]\nconst {constant}: &str = {path:?};"
+            "#[cfg(feature = \"inspect\")]\nconst {constant}: &str = {path:?};"
         );
     }
     rust.push_str(&body);

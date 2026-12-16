@@ -3,7 +3,8 @@
 //! them in the `release-gates` profile, which has no debug assertions.
 //!
 //! A test of what release builds do belongs here, under `release::`, so the
-//! step's filter finds it.
+//! step's filter finds it. The `inspect` feature (on in these tests) is not
+//! gated on the profile, so its test runs in both.
 
 use eggshell_ui::testing::{Headless, assert_no_reports};
 use eggshell_ui::{Builder, LayoutState, tw};
@@ -64,4 +65,19 @@ fn two_unnamed_layouts_sharing_a_top_level_key_are_not_reported() {
             .layout(area);
     }
     assert_no_reports(&ctx);
+}
+
+#[test]
+fn inspect_records_where_a_class_was_written_in_every_profile() {
+    let line = line!() + 1;
+    let classes = tw().bg(egui::Color32::RED);
+    let source = classes
+        .origin_of(eggshell_ui::Property::Background)
+        .expect("`inspect` records the class that set the background")
+        .source;
+    assert!(
+        matches!(source, eggshell_ui::Source::Rust(at)
+            if at.line() == line && at.file().ends_with("release.rs")),
+        "{source:?}"
+    );
 }
