@@ -49,7 +49,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     .named("Rows")
     .row_name(|row| row.to_string())
     .fixed_px(ROW)
-    .on_activate(|app: &mut App, row| app.picked = Some(row))
+    .on_click(|app: &mut App, row| app.picked = Some(row))
     .items(|s, row| {
         s.div_with_key(row, tw().w_full().h_px(ROW), |s| {
             s.text(tw(), row.to_string())

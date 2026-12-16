@@ -152,7 +152,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                 items
                     .item(title, title)
                     .keywords(tags.iter().copied())
-                    .on_pick(move |state: &mut State| state.said = format!("Opened {title}"));
+                    .on_click(move |state: &mut State| state.said = format!("Opened {title}"));
             }
         });
         items.commands("Actions", &table, state);
