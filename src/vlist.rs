@@ -182,7 +182,7 @@ pub struct ListChain<'a, 'f, A, R: Clone> {
     nav: ListNav,
     row_classes: Tw,
     row_part: Option<RowPart<'f, A, R>>,
-    on_activate: Option<Activate<A, R>>,
+    on_click: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
     row_group: Option<RowGroup<R>>,
     keys: Keys,
@@ -259,7 +259,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             nav: ListNav::None,
             row_classes: tw(),
             row_part: None,
-            on_activate: None,
+            on_click: None,
             row_name: None,
             row_group: None,
             keys: Keys::Own,
@@ -284,7 +284,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     ///     b.virtual_list("results", tw().h_px(300.0), rows)
     ///         .keys_from(field)
     ///         .highlight_first()
-    ///         .on_activate(|app: &mut App, row| app.picked = Some(row))
+    ///         .on_click(|app: &mut App, row| app.picked = Some(row))
     ///         .items(|s, row| s.text(tw(), row.to_string()));
     /// }
     /// ```
@@ -318,9 +318,9 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         self
     }
 
-    /// TODO(prose): runs `then` with the row Enter, Space or a click activates; only for a listbox.
-    pub fn on_activate(mut self, then: impl Fn(&mut A, R) + 'static) -> Self {
-        self.on_activate = Some(std::rc::Rc::new(then));
+    /// TODO(prose): runs `then` with the row that is clicked, or that has the highlight when Enter or Space is pressed; only for a listbox.
+    pub fn on_click(mut self, then: impl Fn(&mut A, R) + 'static) -> Self {
+        self.on_click = Some(std::rc::Rc::new(then));
         self
     }
 
@@ -446,7 +446,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             nav,
             row_classes,
             row_part,
-            on_activate,
+            on_click,
             row_name,
             row_group,
             keys,
@@ -487,7 +487,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         let behavior = listbox.map(|keys| Listbox {
             list,
             kept: kept.clone(),
-            on_activate,
+            on_click,
             row_name,
             row_group,
             keys,
@@ -710,7 +710,7 @@ pub(crate) trait Rows<'f, A> {
 pub(crate) struct Listbox<A, R> {
     list: Id,
     kept: Handle,
-    on_activate: Option<Activate<A, R>>,
+    on_click: Option<Activate<A, R>>,
     row_name: Option<std::rc::Rc<dyn Fn(R) -> String>>,
     row_group: Option<RowGroup<R>>,
     keys: Keys,
@@ -836,7 +836,7 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Builder<'_, 'f, A>, R)> Rows<'
             });
             return Some((handle.id(), handle.node()));
         }
-        let on_activate = listbox.on_activate.clone();
+        let on_click = listbox.on_click.clone();
         let enablement = listbox.enablement(row);
         let (role, mark) = listbox.kind(row).announced();
         let handle = b
@@ -876,9 +876,9 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Builder<'_, 'f, A>, R)> Rows<'
                 keep_focus(ui, &kept, list, keys);
             }
             if (response.clicked() || crate::nav::take_activation(ui, id))
-                && let Some(on_activate) = &on_activate
+                && let Some(on_click) = &on_click
             {
-                on_activate(app, row);
+                on_click(app, row);
             }
         });
         Some((handle.id(), handle.node()))
