@@ -279,13 +279,14 @@ impl<'f, A: 'static, S> List<'_, '_, 'f, A, S> {
         self.options.empty = Some(Box::new(body));
         self
     }
-
 }
 
 impl<'f, A: 'static> List<'_, '_, 'f, A, Inline> {
     /// TODO(prose): adds the list, whose items `items` gives, in groups.
     pub fn items(self, items: impl FnOnce(&mut Items<A>)) {
-        let Self { b, key, options, .. } = self;
+        let Self {
+            b, key, options, ..
+        } = self;
         let mut given = Items::new(b);
         items(&mut given);
         list::show(b, key, given, options, ListOptions::palette(None));
@@ -368,9 +369,9 @@ impl<'f, A: 'static> List<'_, '_, 'f, A, InDialog> {
             return;
         }
         let name = options.shared.name().unwrap_or_default().to_owned();
-        let picked = on_dismiss.clone().map(|then| -> Rc<dyn Fn(&mut A)> {
-            Rc::new(move |app| then(app, Dismissed::Picked))
-        });
+        let picked = on_dismiss
+            .clone()
+            .map(|then| -> Rc<dyn Fn(&mut A)> { Rc::new(move |app| then(app, Dismissed::Picked)) });
         let mut overlay = b
             .overlay((key, Node::Dialog))
             .modal(Modal::Center)

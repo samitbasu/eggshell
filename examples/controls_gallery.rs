@@ -1926,18 +1926,18 @@ fn command_palette(b: &mut B<'_, '_>, o: &Overlays) {
     b.command_dialog("command-palette-content")
         .shown(o.palette)
         .on_dismiss(|s: &mut State| s.overlays.palette = false)
-    .placeholder("Type a command or search…")
-    .named("Command palette")
-    .items(|items| {
-        items.group("Pages", |items| {
-            for (title, tags) in PAGES {
-                items
-                    .item(title, title)
-                    .keywords(tags.iter().copied())
-                    .on_click(|_: &mut State| {});
-            }
+        .placeholder("Type a command or search…")
+        .named("Command palette")
+        .items(|items| {
+            items.group("Pages", |items| {
+                for (title, tags) in PAGES {
+                    items
+                        .item(title, title)
+                        .keywords(tags.iter().copied())
+                        .on_click(|_: &mut State| {});
+                }
+            });
         });
-    });
 }
 
 fn notifications(b: &mut B<'_, '_>, o: &Overlays) {
