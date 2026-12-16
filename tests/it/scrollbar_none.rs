@@ -162,7 +162,7 @@ fn it_still_scrolls_into_view() {
     harness.run_steps(4);
     let by = offset(&harness).y;
     assert!((by - 150.0).abs() < 1.0, "scroll_by: {by}");
-    support::shell(&harness).scroll_into_view(row, Some(egui::Align::Min));
+    support::shell(&harness).scroll_into_view(row, Some(eggshell_ui::Align::Start));
     harness.run_steps(4);
     assert!(
         offset(&harness).y < by,

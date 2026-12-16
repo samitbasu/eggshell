@@ -140,7 +140,7 @@ pub enum Anchor {
 
 ```rust
 pub enum Side { Top, Bottom, Left, Right }
-pub enum Align { Start, Center, End }
+pub enum Align { Start, Center, End }   // crate root, shared with table cells and scrolling
 pub enum Flip { Never, ToOpposite }
 
 pub struct Placement {

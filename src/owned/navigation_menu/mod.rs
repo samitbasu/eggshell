@@ -48,7 +48,8 @@ use core::time::Duration;
 
 use egui::{Painter, Pos2, Rect, Role, Shape, pos2};
 
-use crate::overlay::{Align, Distance, HoverIntent, Nav, Placement, TabStops, TriggerGroup, Wrap};
+use crate::Align;
+use crate::overlay::{Distance, HoverIntent, Nav, Placement, TabStops, TriggerGroup, Wrap};
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{Enablement, OnResponse, tipped, tipped_whole};
 use crate::sheet::{Key as SheetKey, Sheet};

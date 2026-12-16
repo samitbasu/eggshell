@@ -39,8 +39,9 @@
 
 use core::time::Duration;
 
+use crate::Align;
 use crate::contract::BoxLook;
-use crate::overlay::{Align, Distance, HoverIntent, Placement};
+use crate::overlay::{Distance, HoverIntent, Placement};
 
 use crate::{Builder, Key, Tw, tw};
 

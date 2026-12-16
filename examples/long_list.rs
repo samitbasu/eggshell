@@ -10,10 +10,10 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::Align;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Tw, tw};
-use egui::Align;
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
 
@@ -178,7 +178,7 @@ fn jumps(b: &mut B<'_, '_>, state: &State) {
             b.button(part, label)
                 .on_response(move |_, response| {
                     if response.clicked() {
-                        shell.scroll_to_row(list, row, Some(Align::Min));
+                        shell.scroll_to_row(list, row, Some(Align::Start));
                     }
                 })
                 .add();

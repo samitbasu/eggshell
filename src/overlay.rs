@@ -75,6 +75,7 @@
 
 use core::time::Duration;
 
+use crate::Align;
 use crate::tw::Sides;
 use egui::{Id, Order, Pos2, Rect, Vec2, pos2, vec2};
 
@@ -137,17 +138,6 @@ impl Side {
     fn is_vertical(self) -> bool {
         matches!(self, Self::Top | Self::Bottom)
     }
-}
-
-/// Where the overlay's edge sits along the edge it is placed against.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Align {
-    /// Starts where the edge starts (left or top).
-    Start,
-    /// Centred on the edge.
-    Center,
-    /// Ends where the edge ends (right or bottom).
-    End,
 }
 
 /// What to do when the preferred side has no room.

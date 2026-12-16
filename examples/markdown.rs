@@ -6,10 +6,11 @@ use eggshell_examples::common;
 use eggshell_ui::prelude::*;
 use std::sync::Arc;
 
+use eggshell_ui::Align;
 use eggshell_ui::owned::markdown::{Directive, Directives, Typeset, heading_id};
 use eggshell_ui::{Builder, Shell, Spans, tw};
 use egui::load::{ImageLoadResult, ImageLoader, ImagePoll, LoadError, SizeHint};
-use egui::{Align, Color32, ColorImage, Context, Id, Rect};
+use egui::{Color32, ColorImage, Context, Id, Rect};
 
 pub const SAMPLE: &str = r#"# Markdown in eggshell
 
@@ -172,10 +173,10 @@ impl Landing {
         match anchor {
             Some(anchor) => self
                 .shell
-                .scroll_into_view(heading_id(self.doc, anchor), Some(Align::Min)),
+                .scroll_into_view(heading_id(self.doc, anchor), Some(Align::Start)),
             None => self
                 .shell
-                .scroll_to_rect(self.page, Rect::ZERO, Some(Align::Min)),
+                .scroll_to_rect(self.page, Rect::ZERO, Some(Align::Start)),
         }
     }
 
