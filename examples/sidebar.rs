@@ -157,7 +157,7 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
                 b.text(tw(), "Examples");
                 for category in EXAMPLES {
                     b.text(
-                        tw().role(common::sized(11.0)).text(MUTED).pt(1.0),
+                        tw().role(common::sized(11.0)).text_color(MUTED).pt(1.0),
                         category.name,
                     );
                     for &name in category.examples {
@@ -175,10 +175,10 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
                     "github",
                     tw().mt_auto()
                         .self_center()
-                        .text(LINK)
+                        .text_color(LINK)
                         .underline()
                         .sense_click()
-                        .hover(|p| p.text(INK)),
+                        .hover(|p| p.text_color(INK)),
                     "GitHub: hello_egui",
                 )
                 .on_response(|_, response| {

@@ -39,7 +39,7 @@ fn card(t: &Tokens) -> Tw {
         .shrink_0()
         .rounded_md()
         .bg(t.muted)
-        .text(t.foreground)
+        .text_color(t.foreground)
 }
 
 fn strip(b: &mut B<'_, '_>, state: &State, n: u32) {
@@ -70,7 +70,7 @@ fn paragraphs(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
     for _ in 0..PARAGRAPHS {
         b.text(
-            tw().px(4.0).text(t.foreground),
+            tw().px(4.0).text_color(t.foreground),
             "Swipe up or down anywhere, the cards included, to scroll the page. \
              Swipe sideways on a strip to scroll its cards.",
         );
@@ -86,7 +86,7 @@ fn paragraphs(b: &mut B<'_, '_>) {
 /// ```
 pub fn view(b: &mut B<'_, '_>, state: &State) {
     let t = common::tokens(b.ctx());
-    b.scroll(Part::Page, tw().size_full().text(t.foreground))
+    b.scroll(Part::Page, tw().size_full().text_color(t.foreground))
         .named("Page")
         .children(|s| {
             s.div(tw().flex().flex_col().gap(4.0).py(4.0), |s| {

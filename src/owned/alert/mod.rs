@@ -23,11 +23,12 @@ use egui::accesskit::Live;
 
 use crate::contract::Variant;
 use crate::owned::button;
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::relation::NamedBy;
 use crate::rule::{Value, k};
 use crate::sheet::{Key as SheetKey, Part as _, Sheet, when};
 use crate::theme::{ShadcnStyle, size, variant};
-use crate::{Builder, Icon, Key, Match, Track, Tw, icons, tw};
+use crate::{Builder, Icon, Key, Match, Track, icons, tw};
 
 /// TODO(prose): an alert's anatomy for the style's sheet: shadcn's `alert`.
 /// Its icon is not a part: shadcn styles it from the root (`*:[svg]`).
@@ -132,10 +133,10 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
     write_sera_bar(sheet, style);
     for (tone, color) in TONES {
         sheet.rule_when(Part::Root, when().variant(tone), |t| {
-            t.text(&color)
+            t.text_color(&color)
                 .bg(k::card)
                 .children(Match::any().with_slot(Part::Description.slot()), |t| {
-                    t.text(color.gamma_multiply(0.9))
+                    t.text_color(color.gamma_multiply(0.9))
                 })
         });
     }
@@ -203,7 +204,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             lines: Lines::Wrap,
             action: None,
             announce: Announce::default(),
-            classes: tw(),
+            opts: Options::new(),
         }
     }
 }
@@ -242,7 +243,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     lines: Lines,
     action: Option<(String, ActionButton<'s, 'f, A>)>,
     announce: Announce,
-    classes: Tw,
+    opts: Options,
+}
+
+impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
+    }
 }
 
 impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
@@ -307,13 +314,6 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
         self
     }
 
-    /// TODO(prose): classes merged over the styled ones; the later class
-    /// wins ([`Tw::merge`]).
-    pub fn classes(mut self, classes: Tw) -> Self {
-        self.classes = std::mem::replace(&mut self.classes, tw()).merge(classes);
-        self
-    }
-
     /// TODO(prose): adds the alert.
     #[track_caller]
     pub fn add(self) {
@@ -327,8 +327,15 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             lines,
             action,
             announce,
-            classes,
+            opts,
         } = self;
+        let slot = b.slot(&key);
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(b, slot.id);
         let variant = variant.unwrap_or(Variant::DEFAULT);
         let icon = match icon {
             Glyph::Look => look_icon(variant),
@@ -347,7 +354,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             own.merge(classes),
         );
         let mut title_id = None;
-        let node = b.div_with_key(key, root, |b| {
+        let node = b.div_in(&slot, root, |b| {
             if let Some(icon) = icon {
                 b.icon(tw(), icon);
             }
@@ -382,8 +389,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             Announce::Assertive => node.role(Role::Alert).live(Live::Assertive),
             Announce::Off => node.role(Role::Group),
         };
-        if let Some(title) = title_id {
-            node.named_by(NamedBy::Text(title));
-        }
+        let node = node.tip_whole(tooltip);
+        node.named_else_by(name, title_id.map(NamedBy::Text));
     }
 }

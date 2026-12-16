@@ -19,7 +19,7 @@ static CONTENT_1: Table = rule_table! {
     from(SERA, 1077, "bg-popover")
         .bg(k.popover)
     from(SERA, 1077, "text-popover-foreground")
-        .text(k.popover_foreground)
+        .text_color(k.popover_foreground)
     from(SERA, 1077, "z-50")
         .z(50)
     from(SERA, 1077, "flex")
@@ -123,7 +123,7 @@ static FOOTER_1: Table = rule_table! {
 
 static TITLE_1: Table = rule_table! {
     from(SERA, 1093, "text-foreground")
-        .text(k.foreground)
+        .text_color(k.foreground)
     from(SERA, 1093, "text-lg")
         .text_lg()
     from(SERA, 1093, "font-semibold")
@@ -136,7 +136,7 @@ static TITLE_1: Table = rule_table! {
 
 static DESCRIPTION_1: Table = rule_table! {
     from(SERA, 1097, "text-muted-foreground")
-        .text(k.muted_foreground)
+        .text_color(k.muted_foreground)
     from(SERA, 1097, "text-sm")
         .text_sm()
     from(SERA, 1097, "leading-relaxed")
