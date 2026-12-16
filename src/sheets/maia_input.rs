@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::owned::input;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
 #[cfg(debug_assertions)]
@@ -37,11 +37,11 @@ static ROOT_1: Table = rule_table! {
     from(MAIA, 679, "py-1")
         .py(1.0)
     from(MAIA, 679, "text-base")
-        .text_step(k.text.base)
+        .text_base()
     from(MAIA, 679, "transition-colors")
         .transition(Duration::from_millis(150))
     from(MAIA, 679, "md:text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(INPUT, 10, "w-full")
         .w_full()
     from(INPUT, 10, "min-w-0")
@@ -75,9 +75,9 @@ static ROOT_3: Table = rule_table! {
 /// TODO(prose): shadcn's `input` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)
@@ -92,9 +92,9 @@ pub(crate) fn light(s: &mut Sheet) {
 /// TODO(prose): shadcn's `input` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
     // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
     // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)

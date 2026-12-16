@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eggshell_ui::contract::{Size, Themed, Variant};
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::button;
-use eggshell_ui::sheet::{Key as Keyed, When};
+use eggshell_ui::sheet::{Key as Keyed, when};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, Tokens, variant};
 use eggshell_ui::{Builder, TextStyle, tw};
@@ -537,7 +537,7 @@ fn an_app_rule_changes_the_drawing() {
     let red = Color32::from_rgb(200, 30, 30);
     look.sheet.as_app().rule_when(
         button::Part::Root,
-        When::always().variant(variant::PRIMARY),
+        when().variant(variant::PRIMARY),
         move |t| t.bg(red).rounded_px(0.0).h_px(40.0),
     );
     let mut d = harness(Theme::Light);
@@ -686,7 +686,7 @@ fn an_app_rule_can_take_the_press_shift_away() {
     let mut look = vega(Theme::Light);
     look.sheet
         .as_app()
-        .rule_when(button::Part::Root, When::always(), |t| {
+        .rule_when(button::Part::Root, when(), |t| {
             t.active(|p| p.translate_y(0.0))
         });
     let mut d = harness(Theme::Light);

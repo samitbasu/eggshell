@@ -3,7 +3,7 @@
 
 use crate::owned::separator;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const SEPARATOR: &str = "registry/bases/radix/ui/separator.tsx";
@@ -32,15 +32,15 @@ static ROOT_3: Table = rule_table! {
 /// TODO(prose): shadcn's `separator` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use separator::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().attr("orientation", "horizontal"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
 }
 
 /// TODO(prose): shadcn's `separator` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use separator::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().attr("orientation", "horizontal"), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().attr("orientation", "horizontal"), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
 }

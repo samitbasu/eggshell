@@ -7,7 +7,7 @@ use egui::Color32;
 use crate::contract::{Size, Variant};
 use crate::owned::toggle;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
 #[cfg(debug_assertions)]
@@ -31,7 +31,7 @@ static ROOT_1: Table = rule_table! {
     from(RHEA, 1323, "rounded-2xl")
         .rounded_px(k.radius.xl2())
     from(RHEA, 1323, "text-sm")
-        .text_step(k.text.sm)
+        .text_sm()
     from(RHEA, 1323, "font-medium")
         .font_medium()
     from(RHEA, 1323, "transition-colors")
@@ -125,25 +125,25 @@ static ROOT_8: Table = rule_table! {
 /// TODO(prose): shadcn's `toggle` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use toggle::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_8);
 }
 
 /// TODO(prose): shadcn's `toggle` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use toggle::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
-    s.set_static(Root, When::always().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
-    s.set_static(Root, When::always().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
-    s.set_static(Root, When::always().variant(Variant("default")), Replace::Keep, &ROOT_4);
-    s.set_static(Root, When::always().variant(Variant("outline")), Replace::Keep, &ROOT_5);
-    s.set_static(Root, When::always().size(Size("default")), Replace::Keep, &ROOT_6);
-    s.set_static(Root, When::always().size(Size("sm")), Replace::Keep, &ROOT_7);
-    s.set_static(Root, When::always().size(Size("lg")), Replace::Keep, &ROOT_8);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when().aria(Aria::Pressed), Replace::Keep, &ROOT_2);
+    s.set_static(Root, when().aria(Aria::Disabled), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("outline")), Replace::Keep, &ROOT_5);
+    s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_6);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_7);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_8);
 }

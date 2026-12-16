@@ -132,6 +132,7 @@ pub mod text_field;
 pub mod toggle;
 pub mod toggle_group;
 pub mod tooltip;
+pub mod two_valued;
 
 use crate::overlay_input::Blur;
 use crate::widget::Enter;
@@ -209,15 +210,14 @@ pub struct Unset;
 
 /// The state of a [`checkbox`](crate::Builder::checkbox) or
 /// [`switch`](crate::Builder::switch) chain drawn as a row: the control
-/// beside its label. [`card`](checkbox::Chain::card) leaves it for
+/// beside its label. [`card`](two_valued::TwoValued::card) leaves it for
 /// [`CardForm`].
 #[derive(Debug)]
 pub enum RowForm {}
 
 /// The state of a [`checkbox`](crate::Builder::checkbox) or
 /// [`switch`](crate::Builder::switch) chain drawn as a choice card, which
-/// alone takes a description: [`checkbox::Chain::description`],
-/// [`switch::Chain::description`].
+/// alone takes a description: [`TwoValued::description`](two_valued::TwoValued::description).
 ///
 /// ```
 /// use eggshell_ui::Builder;
@@ -264,16 +264,6 @@ pub enum RowForm {}
 /// ```
 #[derive(Debug)]
 pub enum CardForm {}
-
-/// The mark of `current` among the two `[off, on]` values of a checkbox,
-/// switch or toggle, and the value a click moves to.
-fn flip<T: Copy + PartialEq>([off, on]: [T; 2], current: T) -> (Mark, T) {
-    if current == on {
-        (Mark::On, off)
-    } else {
-        (Mark::Off, on)
-    }
-}
 
 /// Whether a control takes input.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -765,7 +755,11 @@ pub(crate) fn text_field_classes<A: 'static>(
     let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
     let own_text = look.input.sizes.get(look.input.sizes.key_for(size)).text;
     let leaf = match (own_text, root.text.size, root.text.line_height) {
-        (None, Some(size), Some(line_height)) => leaf.text_size(size, line_height.at(size)),
+        (None, Some(size), Some(line_height)) => {
+            let scale = &look.tokens.text;
+            let size = size.at(scale);
+            leaf.text_px(size).leading_px(line_height.at(size, scale))
+        }
         _ => leaf,
     };
     let leaf = match aria {

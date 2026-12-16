@@ -3,7 +3,7 @@
 
 use crate::owned::progress;
 use crate::rule::{Table, rule_table};
-use crate::sheet::{Replace, Sheet, When};
+use crate::sheet::{Replace, Sheet, when};
 
 #[cfg(debug_assertions)]
 const NOVA: &str = "registry/styles/style-nova.css";
@@ -32,11 +32,11 @@ static ROOT_1: Table = rule_table! {
 /// TODO(prose): shadcn's `progress` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
 }
 
 /// TODO(prose): shadcn's `progress` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
-    s.set_static(Root, When::always(), Replace::Below, &ROOT_1);
+    s.set_static(Root, when(), Replace::Below, &ROOT_1);
 }
