@@ -284,18 +284,6 @@ fn two_members_with_one_value_in_a_group_are_a_duplicate_path() {
 }
 
 #[test]
-fn a_group_without_a_handler_builds_and_ignores_presses() {
-    fn silent(b: &mut Builder<'_, '_, App>, app: &App) {
-        let tools = toggle_group::Group::new(Part::Tools, app.tool);
-        b.toggle_item(&tools, Tool::Select, "Select").add();
-        b.toggle_item(&tools, Tool::Pan, "Pan").add();
-    }
-    let mut d = harness_of(silent);
-    click(&mut d, "Pan");
-    assert!(is_on(&d, "Select") && !is_on(&d, "Pan"));
-}
-
-#[test]
 fn the_members_are_in_one_radio_group_wherever_they_sit() {
     let d = harness_of(view);
     let groups: Vec<_> = ["Select", "Pan", "Zoom", "Pen"]

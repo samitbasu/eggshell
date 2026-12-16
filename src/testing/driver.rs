@@ -15,7 +15,7 @@ use egui_kittest::kittest::{By, Queryable as _};
 use egui_kittest::{Harness, HarnessBuilder};
 
 use super::{PixelsPerPoint, PlacedFrame, list};
-pub use crate::contract::WindowFocus;
+use crate::contract::WindowFocus;
 use crate::key::{Key, child_id};
 use crate::{Builder, Chord, LayoutState, Problem, Report, Shell, TextStyle};
 

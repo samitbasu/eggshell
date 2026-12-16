@@ -34,7 +34,7 @@ use egui::cache::{ComputerMut, FrameCache};
 pub use eggshell_highlight::{Class, Highlights};
 use look::Look;
 pub use parse::{Heading, Level};
-pub use typeset::{Measure, Narrow, Typeset};
+pub use typeset::{LineLength, Narrow, Typeset};
 
 /// TODO(prose): a Markdown document's anatomy for the style's sheet. shadcn
 /// has no Markdown component: these are eggshell's, and [`Typeset`] writes

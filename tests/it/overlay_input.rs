@@ -2,10 +2,11 @@
 //! events dispatched by `egui_kittest::Harness`, build, layout, draw, and the
 //! judgement of the frame's input after the draw.
 
+use eggshell_ui::WindowFocus;
 use eggshell_ui::overlay::{
     Anchor, DismissOn, Dismissed, Focus, Nav, Outside, OverlayChain, Placement,
 };
-use eggshell_ui::testing::{Driver, Target, WindowFocus};
+use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, Event, FontFamily, Key, Pos2, Role, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
