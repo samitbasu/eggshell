@@ -57,39 +57,40 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
                 .title("Audio")
                 .divided()
                 .children(|b| {
-                    b.labeled("Gain", |b| {
+                    b.labeled("gain", "Gain", |b| {
                         b.div(tw().w_px(160.0), |b| {
                             b.slider("gain", settings.gain, 0.0..=100.0)
                                 .named("Gain")
                                 .on_change(|s: &mut Settings, v| s.gain = v);
                         });
                     });
-                    b.labeled("Mute", |b| {
+                    b.labeled("mute", "Mute", |b| {
                         b.switch_unlabelled("mute", settings.mute)
                             .named("Mute")
                             .on_change(|s: &mut Settings, on| s.mute = on);
                     });
-                    b.labeled("Sample rate", |b| {
+                    b.labeled("sample-rate", "Sample rate", |b| {
                         b.segmented("rate", settings.rate, [(44, "44.1 kHz"), (48, "48 kHz")])
                             .named("Sample rate")
                             .on_change(|s: &mut Settings, rate| s.rate = rate);
                     });
-                    b.labeled_text("Latency", "5.3 ms");
+                    b.labeled_text("latency", "Latency", "5.3 ms");
                 });
             b.form_section("device").title("Device").children(|b| {
-                b.labeled_text("Name", "Built-in Output");
-                b.labeled("Buffer", |b| {
+                b.labeled_text("name", "Name", "Built-in Output");
+                b.labeled("buffer", "Buffer", |b| {
                     b.progress("buffer", Progress::new(0.4))
                         .named("Buffer")
                         .classes(tw().w_px(160.0))
                         .add();
                 });
                 b.labeled_text(
+                    "long",
                     "A label too long for one line is cut short with an ellipsis",
                     "Value",
                 );
             });
-            b.labeled_text("Version", "0.1.0");
+            b.labeled_text("version", "Version", "0.1.0");
         },
     );
 }

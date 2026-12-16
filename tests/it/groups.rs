@@ -45,7 +45,7 @@ const DIRS: [(Dir, &str); 2] = [(Dir::North, "North"), (Dir::South, "South")];
 fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     b.div(tw().flex().flex_col().gap(2.0).p(2.0).w_px(380.0), |b| {
         b.form_section("audio").title("Audio").children(|b| {
-            b.labeled("Gain", |b| {
+            b.labeled("gain", "Gain", |b| {
                 b.button("reset", "Reset").on_click(|_: &mut App| {});
             });
         });
@@ -214,7 +214,7 @@ fn a_culled_groups_members_stay_in_it() {
                 s.div(tw().flex().flex_col(), |s| {
                     s.div(tw().h_px(600.0), |_| {});
                     s.form_section("below").title("Below").children(|b| {
-                        b.labeled("Far", |b| {
+                        b.labeled("far", "Far", |b| {
                             b.button("far", "Far away").on_click(|_: &mut App| {});
                         });
                     });
@@ -372,72 +372,72 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
     let mut name = move || names.next().expect("a name for each control");
     b.form_section("every").title("Every").children(|b| {
         let n = name();
-        b.labeled(n, |b| b.button("button", n).add());
+        b.labeled(n, n, |b| b.button("button", n).add());
         let n = name();
-        b.labeled(n, |b| b.toggle("toggle", n, false).on_change(|_, _| {}));
+        b.labeled(n, n, |b| b.toggle("toggle", n, false).on_change(|_, _| {}));
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             let group = toggle_group::Group::new("tools", 0u8).on_change(|_: &mut App, _| {});
             b.toggle_item(&group, 0, n).add();
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.checkbox_unlabelled("checkbox", false)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.checkbox("labelled-checkbox", n, false)
                 .on_change(|_, _| {})
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.switch_unlabelled("switch", false)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.switch("labelled-switch", n, false).on_change(|_, _| {})
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.radio_group("radio", 0u8, ABC)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.segmented("segmented", 0u8, ABC)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.select("select", 0u8, ABC).named(n).on_change(|_, _| {})
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.slider("slider", 4.0, 0.0..=10.0)
                 .named(n)
                 .classes(tw().w_px(120.0))
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.number_field("number-field", 4.0, 0.0..=10.0)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.text_field("text-field", "Text")
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.div(tw().flex().h_px(20.0).w_px(120.0), |b| {
                 b.div(tw().w_px(40.0), |_| {});
                 b.splitter("splitter")
@@ -448,78 +448,78 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
             });
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.custom("custom", tw().w_px(20.0).h_px(20.0).sense_click())
                 .named(n)
                 .ui(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.number("number", 4.0, 0.0..=10.0)
                 .named(n)
                 .editable(|text| text.parse().ok())
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.dropdown_menu("dropdown", n).items(|m| {
                 m.item("copy", "Copy").on_click(|_| {});
             });
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.disclosure("disclosure", Shown::Closed)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.section("section", n, Shown::Closed)
                 .on_change(|_, _| {})
                 .children(|_| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.accordion("accordion", Single::collapsible(None::<&str>))
                 .named(n)
                 .on_change(|_, _| {})
                 .items(|items| items.item("item", n).children(|_| {}));
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.tabs("tabs", 0u8, ABC)
                 .named(n)
                 .on_change(|_, _| {})
                 .panel(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.command_list("command-list").named(n).items(|items| {
                 items.item("alpha", "Alpha").on_pick(|_| {});
             });
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             let options = ABC.map(|(value, label)| (value, label.to_owned()));
             b.combobox("combobox", Some(0u8), options)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.autosuggest("autosuggest", "Text", ["Texts".to_owned()])
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
-        b.labeled(n, |b| {
+        b.labeled(n, n, |b| {
             b.progress("progress", eggshell_ui::Progress::new(0.4))
                 .named(n)
                 .classes(tw().w_px(120.0))
                 .add();
         });
         let n = name();
-        b.labeled(n, |b| b.spinner("spinner").named(n).add());
+        b.labeled(n, n, |b| b.spinner("spinner").named(n).add());
     });
 }
 
@@ -681,16 +681,16 @@ struct Choices {
 fn choices<'f>(b: &mut Builder<'_, 'f, Choices>, app: &'f Choices) {
     b.div(tw().flex().flex_col().gap(2.0).p(2.0).w_px(380.0), |b| {
         b.form_section("route").title("Route").children(|b| {
-            b.labeled("Heading", |b| {
+            b.labeled("heading", "Heading", |b| {
                 b.radio_group("heading", app.heading, DIRS)
                     .on_change(|app: &mut Choices, dir| app.heading = dir);
             });
-            b.labeled("Bearing", |b| {
+            b.labeled("bearing", "Bearing", |b| {
                 b.segmented("bearing", app.bearing, DIRS)
                     .named("Bearing")
                     .on_change(|app: &mut Choices, dir| app.bearing = dir);
             });
-            b.labeled("Course", |b| {
+            b.labeled("course", "Course", |b| {
                 b.segmented(
                     "course",
                     app.course,
