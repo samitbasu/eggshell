@@ -67,6 +67,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                                 })
                                 .role(Role::ListBoxOption)
                                 .named(city)
+                                .clickable()
                                 .on_click(move |app: &mut App| {
                                     app.city = city.into();
                                     app.log.push(format!("pick {city}"));

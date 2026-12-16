@@ -326,7 +326,9 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
         };
         let button = button.draw(hooked(tooltip, autofocus, on_response));
         if enablement == Enablement::Enabled {
-            button.on_click_with(move |app: &mut A, ctx| on_change(app, ctx, toggled(current)));
+            button
+                .clickable()
+                .on_click_with(move |app: &mut A, ctx| on_change(app, ctx, toggled(current)));
         }
     }
 }

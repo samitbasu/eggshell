@@ -2152,7 +2152,9 @@ impl<A: 'static> Builder<'_, '_, A> {
 /// # use eggshell_ui::tw;
 /// # struct App { saves: u32 }
 /// # fn demo(b: &mut eggshell_ui::Builder<'_, '_, App>) {
-/// b.text_with_key("save", tw(), "Save").on_click(|app| app.saves += 1);
+/// b.text_with_key("save", tw(), "Save")
+///     .clickable()
+///     .on_click(|app| app.saves += 1);
 /// # }
 /// ```
 ///
@@ -2207,6 +2209,58 @@ pub struct AnyNode;
 /// ```
 #[derive(Clone, Copy, Debug)]
 pub struct DragSource;
+
+/// The state of a [`NodeHandle`] on a node that senses clicks, which alone
+/// takes [`on_click`](NodeHandle::on_click) and
+/// [`on_click_with`](NodeHandle::on_click_with).
+/// [`clickable`](NodeHandle::clickable) puts a handle in it.
+///
+/// ```
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App {
+///     saves: u32,
+/// }
+///
+/// fn view(b: &mut Builder<'_, '_, App>) {
+///     b.text_with_key("save", tw(), "Save")
+///         .clickable()
+///         .on_click(|app| app.saves += 1);
+/// }
+/// ```
+///
+/// A handle on a node that does not sense clicks does not take `on_click`,
+/// which would never run:
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App {
+///     saves: u32,
+/// }
+///
+/// fn view(b: &mut Builder<'_, '_, App>) {
+///     b.text_with_key("save", tw(), "Save").on_click(|app| app.saves += 1);
+/// }
+/// ```
+///
+/// Nor does the handle of a node whose classes sense clicks: the handle does
+/// not know its classes, so it still goes through `clickable`.
+///
+/// ```compile_fail
+/// use eggshell_ui::{Builder, tw};
+///
+/// struct App {
+///     saves: u32,
+/// }
+///
+/// fn view(b: &mut Builder<'_, '_, App>) {
+///     b.div_with_key("save", tw().sense_click(), |_| {})
+///         .on_click_with(|app, _| app.saves += 1);
+/// }
+/// ```
+#[derive(Debug)]
+pub enum Clickable {}
 
 impl<'b, 'f, A, K> NodeHandle<'b, 'f, A, K> {
     pub(crate) fn node(&self) -> NodeId {
@@ -2687,10 +2741,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     ///     b.div_with_key("pages", tw().flex(), |b| {
     ///         for (page, label) in ["One", "Two"].into_iter().enumerate() {
-    ///             b.div_with_key(page, tw().sense_click(), |b| b.text(tw(), label))
+    ///             b.div_with_key(page, tw(), |b| b.text(tw(), label))
     ///                 .role(Role::Tab)
     ///                 .named(label)
     ///                 .selected(Mark::from(app.page == page))
+    ///                 .clickable()
     ///                 .on_click(move |app: &mut App| app.page = page);
     ///         }
     ///     })
@@ -2846,10 +2901,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     ///
     /// fn item<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     ///     let region = b.id_of("details");
-    ///     b.div_with_key("head", tw().sense_click(), |b| b.text(tw(), "Details"))
+    ///     b.div_with_key("head", tw(), |b| b.text(tw(), "Details"))
     ///         .role(egui::Role::Button)
     ///         .expanded(app.open)
     ///         .controls(region)
+    ///         .clickable()
     ///         .on_click(|app: &mut App| app.open = !app.open);
     ///     b.collapsible("details", Shown::from(app.open))
     ///         .classes(tw().sense_hover())
@@ -2923,7 +2979,30 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         self
     }
 
-    /// Runs `act` when the node is clicked. The node must sense clicks.
+    /// Makes the node sense clicks, as [`sense_click`](crate::Tw::sense_click)
+    /// does, which also makes it a Tab stop, and returns its handle as
+    /// [`Clickable`], which takes [`on_click`](NodeHandle::on_click).
+    pub fn clickable(mut self) -> NodeHandle<'b, 'f, A, Clickable> {
+        self.edit(|context| {
+            context.interaction.sensing = context.interaction.sensing.or(Sensing::Click);
+        });
+        let Self {
+            b,
+            node,
+            id,
+            kind: _,
+        } = self;
+        NodeHandle {
+            b,
+            node,
+            id,
+            kind: PhantomData,
+        }
+    }
+}
+
+impl<'f, A: 'static> NodeHandle<'_, 'f, A, Clickable> {
+    /// Runs `act` when the node is clicked, or activated from the keyboard.
     #[track_caller]
     pub fn on_click(self, act: impl FnOnce(&mut A) + 'static) -> Self {
         self.on_click_with(move |app, _| act(app))

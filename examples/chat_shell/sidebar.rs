@@ -139,6 +139,7 @@ fn recent(b: &mut B<'_, '_>, k: &Theme, session: &Session, selected: bool) {
             );
         }
     })
+    .clickable()
     .on_click(move |app: &mut App| {
         app.selected = key;
     });

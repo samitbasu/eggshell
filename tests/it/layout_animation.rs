@@ -52,6 +52,7 @@ fn rows(b: &mut Builder<'_, '_, App>, app: &App) {
             row
         };
         b.div_with_key(key, row, |_| {})
+            .clickable()
             .on_click(move |app: &mut App| {
                 app.clicked = Some(key);
             });

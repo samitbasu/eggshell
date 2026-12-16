@@ -115,6 +115,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     .sense_click(),
                 |_| {},
             )
+            .clickable()
             .on_click(|app: &mut App| app.canvas_presses += 1);
         },
     );
