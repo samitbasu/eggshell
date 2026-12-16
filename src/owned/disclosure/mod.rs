@@ -282,13 +282,10 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
         if current.is_open() {
             keys.push(crate::sheet::Key::Aria(crate::Aria::Expanded));
         }
-        let sense = match enablement {
-            Enablement::Enabled => tw().sense_click(),
-            Enablement::Disabled => {
-                keys.push(crate::sheet::Key::Aria(crate::Aria::Disabled));
-                tw().sense_click().inert()
-            }
-        };
+        if enablement == Enablement::Disabled {
+            keys.push(crate::sheet::Key::Aria(crate::Aria::Disabled));
+        }
+        let sense = enablement.apply(tw().sense_click());
         let box_classes = b.part_over(
             (crate::owned::button::Part::Root, &button_keys(enablement)),
             CollapsiblePart::Trigger,

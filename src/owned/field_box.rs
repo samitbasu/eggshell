@@ -6,7 +6,7 @@ use crate::contract::Size;
 use crate::{Builder, NodeUi as _, tw};
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
-use super::{Enablement, OnResponse, input, text_sized, tipped_whole};
+use super::{OnResponse, input, text_sized, tipped_whole};
 
 /// A box in the look's input look. Start one with [`Builder::field_box`] and
 /// finish it with [`children`](Self::children).
@@ -88,14 +88,8 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         } = opts.resolve(&mut b, slot.id);
         let look = b.look().clone();
         let metrics = *look.input.sizes.lookup(b.ctx(), size);
-        let keys = super::input::keys(
-            look.input.sizes.key_for(size),
-            enablement == Enablement::Disabled,
-        );
-        let own = match enablement {
-            Enablement::Enabled => tw(),
-            Enablement::Disabled => tw().inert(),
-        };
+        let keys = super::input::keys(look.input.sizes.key_for(size), enablement);
+        let own = enablement.apply(tw());
         let classes = b.part(
             input::GroupPart::Root,
             &keys,
