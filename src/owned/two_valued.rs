@@ -2,12 +2,16 @@
 //! control that shows one of two values, and for the checkbox and the
 //! switch, the state of a control beside its label or in a card.
 
+use std::marker::PhantomData;
 use std::rc::Rc;
 
 use egui::{Context, Id};
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
-use super::{Card, Enablement, Form, Mark, OnResponse, Tip, Unset, choice_card, choice_label};
+use super::{
+    Card, CardForm, Enablement, Form, Mark, OnResponse, RowForm, Tip, Unset, choice_card,
+    choice_label,
+};
 use crate::builder::Slot;
 use crate::contract::Size;
 use crate::focus::Autofocus;
@@ -17,7 +21,7 @@ use crate::{Builder, Tw};
 /// or `false` for a `bool`, or those of [`values`](Self::values). A click
 /// passes the other value to `on_change`. The checkbox, the switch and the
 /// toggle chains are this over their own control.
-#[must_use = "the control is not added until you call `.on_change(..)`"]
+#[must_use = "a checkbox, switch or toggle is not added until you call `.on_change(..)`"]
 pub struct TwoValued<C, T, V = Unset> {
     pub(super) control: C,
     pub(super) current: T,
@@ -104,7 +108,7 @@ pub(super) mod sealed {
     pub trait Sealed {}
 }
 
-impl<A, X> sealed::Sealed for Checkable<'_, '_, A, X> {}
+impl<A, X, F> sealed::Sealed for Checkable<'_, '_, A, X, F> {}
 
 impl<A> sealed::Sealed for super::button::Chain<'_, '_, A> {}
 
@@ -129,8 +133,9 @@ impl<C: Respond, T, V> Respond for TwoValued<C, T, V> {
 
 /// A checkbox or switch being configured: a control beside its label, or
 /// in a card. `own` holds what only one of them has: nothing for a
-/// checkbox, the [`Track`](super::switch::Track) for a switch.
-pub struct Checkable<'a, 'f, A, X> {
+/// checkbox, the [`Track`](super::switch::Track) for a switch. `F` is
+/// [`RowForm`] or, after [`card`](TwoValued::card), [`CardForm`].
+pub struct Checkable<'a, 'f, A, X, F = RowForm> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     label: Option<String>,
@@ -141,6 +146,7 @@ pub struct Checkable<'a, 'f, A, X> {
     size: Option<Size>,
     on_response: OnResponse<A>,
     pub(super) own: X,
+    shape: PhantomData<fn() -> F>,
 }
 
 impl<'a, 'f, A: 'static, X> Checkable<'a, 'f, A, X> {
@@ -161,9 +167,12 @@ impl<'a, 'f, A: 'static, X> Checkable<'a, 'f, A, X> {
             size: None,
             on_response: OnResponse::default(),
             own,
+            shape: PhantomData,
         }
     }
+}
 
+impl<'a, 'f, A: 'static, X, F> Checkable<'a, 'f, A, X, F> {
     /// Resolves the options, as the control is added.
     pub(super) fn settle(self) -> Settled<'a, 'f, A, X> {
         let Self {
@@ -177,6 +186,7 @@ impl<'a, 'f, A: 'static, X> Checkable<'a, 'f, A, X> {
             size,
             on_response,
             own,
+            shape: _,
         } = self;
         let Resolved {
             name,
@@ -213,26 +223,12 @@ impl<'a, 'f, A: 'static, X> Checkable<'a, 'f, A, X> {
     }
 }
 
-impl<A, T, V, X> TwoValued<Checkable<'_, '_, A, X>, T, V> {
+impl<A, T, V, X, F> TwoValued<Checkable<'_, '_, A, X, F>, T, V> {
     /// TODO(prose): marks the control invalid while `error` is `Some`, as
     /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
     /// does: its border and ring turn destructive, and so does its field's label.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.control.validity = Validity::of(error);
-        self
-    }
-
-    /// TODO(prose): draws the control as a choice card: the label holds it,
-    /// the control after the label and the description, and a click
-    /// anywhere on the card toggles it.
-    pub fn card(mut self) -> Self {
-        self.control.form = Form::Card;
-        self
-    }
-
-    /// TODO(prose): the text under a card's label.
-    pub fn description(mut self, text: impl Into<String>) -> Self {
-        self.control.description = Some(text.into());
         self
     }
 
@@ -243,15 +239,50 @@ impl<A, T, V, X> TwoValued<Checkable<'_, '_, A, X>, T, V> {
     }
 }
 
-impl<A, X> Configure for Checkable<'_, '_, A, X> {
+impl<'a, 'f, A, T, V, X> TwoValued<Checkable<'a, 'f, A, X>, T, V> {
+    /// TODO(prose): draws the control as a choice card: the label holds it,
+    /// the control after the label and the description, and a click
+    /// anywhere on the card toggles it. It returns the chain as
+    /// [`CardForm`], which alone takes [`description`](Self::description).
+    pub fn card(self) -> TwoValued<Checkable<'a, 'f, A, X, CardForm>, T, V> {
+        let c = self.control;
+        TwoValued {
+            control: Checkable {
+                b: c.b,
+                slot: c.slot,
+                label: c.label,
+                description: c.description,
+                form: Form::Card,
+                opts: c.opts,
+                validity: c.validity,
+                size: c.size,
+                on_response: c.on_response,
+                own: c.own,
+                shape: PhantomData,
+            },
+            current: self.current,
+            values: self.values,
+        }
+    }
+}
+
+impl<A, T, V, X> TwoValued<Checkable<'_, '_, A, X, CardForm>, T, V> {
+    /// TODO(prose): the text under a card's label.
+    pub fn description(mut self, text: impl Into<String>) -> Self {
+        self.control.description = Some(text.into());
+        self
+    }
+}
+
+impl<A, X, F> Configure for Checkable<'_, '_, A, X, F> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
-impl<A, X> Interactive for Checkable<'_, '_, A, X> {}
+impl<A, X, F> Interactive for Checkable<'_, '_, A, X, F> {}
 
-impl<A, X> Respond for Checkable<'_, '_, A, X> {
+impl<A, X, F> Respond for Checkable<'_, '_, A, X, F> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

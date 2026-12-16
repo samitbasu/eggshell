@@ -7,7 +7,7 @@ use std::hash::Hash;
 use egui::{Role, Vec2};
 
 use super::two_valued::{Checkable, Control, Settled, Toggle, TwoValued, place};
-use super::{Mark, Unset, choice_hit_outset, choice_row, described};
+use super::{Mark, RowForm, Unset, choice_hit_outset, choice_row, described};
 use crate::transition;
 use crate::{Builder, Easing, Progress, tw};
 
@@ -33,13 +33,14 @@ enum Node {
 /// [`Respond`](super::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its classes are the whole row's,
 /// and its response is the track's.
-pub type Chain<'a, 'f, A, T, V = Unset> = TwoValued<Checkable<'a, 'f, A, Track>, T, V>;
+pub type Chain<'a, 'f, A, T, V = Unset, F = RowForm> =
+    TwoValued<Checkable<'a, 'f, A, Track, F>, T, V>;
 
 /// A switch's own option: its track's width and height, if set.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Track(Option<Vec2>);
 
-impl<A, T, V> Chain<'_, '_, A, T, V> {
+impl<A, T, V, F> Chain<'_, '_, A, T, V, F> {
     /// Overrides the track's width and height, in points.
     pub fn track(mut self, track: Vec2) -> Self {
         self.control.own = Track(Some(track));
@@ -47,7 +48,7 @@ impl<A, T, V> Chain<'_, '_, A, T, V> {
     }
 }
 
-impl<'a, 'f, A: 'static> Control for Checkable<'a, 'f, A, Track> {
+impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, Track, F> {
     type App = A;
 
     #[track_caller]

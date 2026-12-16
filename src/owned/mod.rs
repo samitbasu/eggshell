@@ -207,6 +207,63 @@ impl From<bool> for Mark {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Unset;
 
+/// The state of a [`checkbox`](crate::Builder::checkbox) or
+/// [`switch`](crate::Builder::switch) chain drawn as a row: the control
+/// beside its label. [`card`](two_valued::TwoValued::card) leaves it for
+/// [`CardForm`].
+#[derive(Debug)]
+pub enum RowForm {}
+
+/// The state of a [`checkbox`](crate::Builder::checkbox) or
+/// [`switch`](crate::Builder::switch) chain drawn as a choice card, which
+/// alone takes a description: [`TwoValued::description`](two_valued::TwoValued::description).
+///
+/// ```
+/// use eggshell_ui::Builder;
+///
+/// struct App { backups: bool, focus: bool }
+///
+/// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+///     b.checkbox("backups", "Nightly backups", app.backups)
+///         .card()
+///         .description("Keep a snapshot of every volume for seven days.")
+///         .on_change(|app, on| app.backups = on);
+///     b.switch("focus", "Focus mode", app.focus)
+///         .card()
+///         .description("Shared across devices.")
+///         .on_change(|app, on| app.focus = on);
+/// }
+/// ```
+///
+/// A row shows no description, so neither control takes one without
+/// `card`:
+///
+/// ```compile_fail
+/// use eggshell_ui::Builder;
+///
+/// struct App { backups: bool }
+///
+/// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+///     b.checkbox("backups", "Nightly backups", app.backups)
+///         .description("Keep a snapshot of every volume for seven days.")
+///         .on_change(|app, on| app.backups = on);
+/// }
+/// ```
+///
+/// ```compile_fail
+/// use eggshell_ui::Builder;
+///
+/// struct App { focus: bool }
+///
+/// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+///     b.switch("focus", "Focus mode", app.focus)
+///         .description("Shared across devices.")
+///         .on_change(|app, on| app.focus = on);
+/// }
+/// ```
+#[derive(Debug)]
+pub enum CardForm {}
+
 /// Whether a control takes input.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Enablement {

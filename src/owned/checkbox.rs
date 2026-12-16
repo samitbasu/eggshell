@@ -7,7 +7,7 @@ use std::hash::Hash;
 use egui::Role;
 
 use super::two_valued::{Checkable, Control, Settled, Toggle, TwoValued, place};
-use super::{Mark, Unset, check, choice_hit_outset, choice_row, described};
+use super::{Mark, RowForm, Unset, check, choice_hit_outset, choice_row, described};
 use crate::{Builder, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]
@@ -43,9 +43,9 @@ enum Node {
 ///         .on_change(|app, news| app.news = news);
 /// }
 /// ```
-pub type Chain<'a, 'f, A, T, V = Unset> = TwoValued<Checkable<'a, 'f, A, ()>, T, V>;
+pub type Chain<'a, 'f, A, T, V = Unset, F = RowForm> = TwoValued<Checkable<'a, 'f, A, (), F>, T, V>;
 
-impl<'a, 'f, A: 'static> Control for Checkable<'a, 'f, A, ()> {
+impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, (), F> {
     type App = A;
 
     #[track_caller]
