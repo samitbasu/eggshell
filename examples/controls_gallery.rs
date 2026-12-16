@@ -2236,19 +2236,19 @@ fn forms_section(s: &mut S<'_, '_>, state: &State) {
                     .title("Audio")
                     .divided()
                     .children(|b| {
-                        b.labeled("Gain", |b| {
+                        b.labeled("gain", "Gain", |b| {
                             b.div(tw().w_px(120.0), |b| {
                                 b.slider("gain", f.gain, 0.0..=100.0)
                                     .named("Gain")
                                     .on_change(|s: &mut State, v| s.forms.gain = v);
                             });
                         });
-                        b.labeled("Mute", |b| {
+                        b.labeled("mute", "Mute", |b| {
                             b.switch_unlabelled("mute", f.mute)
                                 .named("Mute")
                                 .on_change(|s: &mut State, on| s.forms.mute = on);
                         });
-                        b.labeled_text("Latency", "5.3 ms");
+                        b.labeled_text("latency", "Latency", "5.3 ms");
                     });
             });
         });
