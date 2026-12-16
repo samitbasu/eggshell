@@ -39,7 +39,7 @@ struct App {
     dialog_whys: Vec<Dismissed>,
     popover_whys: Vec<Dismissed>,
     suggest_whys: Vec<Dismissed>,
-    noticed: Vec<(NoticeId, notify::Dismissed)>,
+    noticed: Vec<(NoticeId, notify::NoticeDismissed)>,
 }
 
 /// A text field whose suggestions are a listbox overlay anchored to it, open
@@ -211,7 +211,7 @@ fn with_focus_in_a_notice_above_a_dialog_esc_dismisses_the_notice() {
     d.press(Key::Escape).frames(3);
     assert_eq!(
         d.app().noticed,
-        [(NoticeId::new(1), notify::Dismissed::Escape)]
+        [(NoticeId::new(1), notify::NoticeDismissed::Esc)]
     );
     assert!(d.app().dialog, "the dialog stays open");
     assert!(d.app().dialog_whys.is_empty());
@@ -232,7 +232,7 @@ fn with_focus_in_a_notice_the_pages_cancel_button_is_not_pressed() {
     d.press(Key::Escape).frames(3);
     assert_eq!(
         d.app().noticed,
-        [(NoticeId::new(1), notify::Dismissed::Escape)]
+        [(NoticeId::new(1), notify::NoticeDismissed::Esc)]
     );
     assert_eq!(d.app().cancelled, 0, "the page's cancel is not pressed");
 }

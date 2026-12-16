@@ -168,7 +168,7 @@ fn losing_window_focus_cancels() {
     d.event(Event::WindowFocused(false)).frames(2);
     assert!(!carried(&d));
     assert_eq!(layout_order(&d), [0, 1, 2, 3]);
-    assert!(d.app().status.contains("FocusLost"), "{}", d.app().status);
+    assert!(d.app().status.contains("WindowBlur"), "{}", d.app().status);
     let at = row_rect(&d, 0).center();
     d.pointer_up(at).event(Event::PointerGone).frames(2);
     assert_eq!(order(&d), [0, 1, 2, 3]);
