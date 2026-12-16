@@ -3,11 +3,13 @@
 use std::rc::Rc;
 
 use crate::contract::{BoxLook, Variant};
-use crate::owned::Enablement;
+use crate::focus::Autofocus;
+use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::{Enablement, OnResponse, Tip, tip_describes};
 use crate::{Builder, Icon, Key, NodeUi as _, Tw, icons, tw};
 use egui::{Context, Modifiers, Role};
 
-use super::{Face, Look, Options};
+use super::{Face, Look};
 
 /// TODO(prose): a chip handler not yet given.
 pub struct Unset;
@@ -55,7 +57,9 @@ enum Stop {
 /// A clickable chip is a button and a Tab stop; a removable one ends in a ×,
 /// a button named "Remove \<label\>", and Backspace or Delete removes it
 /// while it has focus. A chip that is only removable has the × as its Tab
-/// stop. Either way the focus ring surrounds the whole chip.
+/// stop. Either way the focus ring surrounds the whole chip, and the
+/// chip's tooltip shows over all of it; its focus request and
+/// [`on_response`](Respond::on_response) are its Tab stop's.
 ///
 /// A chip with neither handler is not a chip, and cannot be added:
 ///
@@ -79,7 +83,24 @@ struct Parts<'s, 'b, 'f, A, K> {
     b: &'s mut Builder<'b, 'f, A>,
     key: K,
     face: Face,
-    name: Option<String>,
+    opts: Options,
+    on_response: OnResponse<A>,
+}
+
+impl<A, K, C, R> Configure for ChipChain<'_, '_, '_, A, K, C, R> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.parts.opts
+    }
+}
+
+impl<A, K, C, R> Interactive for ChipChain<'_, '_, '_, A, K, C, R> {}
+
+impl<A, K, C, R> Respond for ChipChain<'_, '_, '_, A, K, C, R> {
+    type App = A;
+
+    fn responses(&mut self) -> &mut OnResponse<A> {
+        &mut self.parts.on_response
+    }
 }
 
 impl<'s, 'b, 'f, A: 'static, K: Key> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
@@ -88,11 +109,9 @@ impl<'s, 'b, 'f, A: 'static, K: Key> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
             parts: Parts {
                 b,
                 key,
-                face: Face {
-                    label,
-                    options: Options::new(),
-                },
-                name: None,
+                face: Face::new(label),
+                opts: Options::new(),
+                on_response: OnResponse::default(),
             },
             click: Unset,
             remove: Unset,
@@ -103,28 +122,13 @@ impl<'s, 'b, 'f, A: 'static, K: Key> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
 impl<A: 'static, K: Key, C, R> ChipChain<'_, '_, '_, A, K, C, R> {
     /// TODO(prose): draws the chip as the style's variant `variant`.
     pub fn variant(mut self, variant: Variant) -> Self {
-        self.parts.face.options.variant = Some(variant);
+        self.parts.face.variant = Some(variant);
         self
     }
 
     /// TODO(prose): puts `icon` before the label, in the label's colour.
     pub fn icon(mut self, icon: Icon) -> Self {
-        self.parts.face.options.icon = Some(icon);
-        self
-    }
-
-    /// TODO(prose): classes merged over the styled ones; the later class
-    /// wins ([`Tw::merge`]). The style's state looks still apply over them.
-    pub fn classes(mut self, classes: Tw) -> Self {
-        let options = &mut self.parts.face.options;
-        options.classes = std::mem::replace(&mut options.classes, tw()).merge(classes);
-        self
-    }
-
-    /// TODO(prose): the accessible name, in place of the label, as
-    /// `aria-label` is. The × is named "Remove \<name\>".
-    pub fn named(mut self, name: impl Into<String>) -> Self {
-        self.parts.name = Some(name.into());
+        self.parts.face.icon = Some(icon);
         self
     }
 }
@@ -210,9 +214,19 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
         let Self {
             b,
             key,
-            mut face,
-            name,
+            face,
+            opts,
+            on_response,
         } = self;
+        let slot = b.slot(&key);
+        let Resolved {
+            name,
+            classes: caller,
+            enablement,
+            tooltip,
+            autofocus,
+            ..
+        } = opts.resolve(b, slot.id);
         let (badge, core) = (b.look().badge.clone(), b.look().clone());
         let look = face.look(&badge);
         let name = name.unwrap_or_else(|| face.label.clone());
@@ -225,7 +239,6 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
                 )
             });
         }
-        let enablement = b.enablement();
         let (click, remove) = actions.split();
         let stop = match click {
             Some(_) => Stop::Chip,
@@ -240,23 +253,67 @@ impl<A: 'static, K: Key> Parts<'_, '_, '_, A, K> {
             Stop::Chip => super::Root::Clickable,
             Stop::Remove => super::Root::Static,
         };
-        let classes = face.part(b, &badge, root, ring);
+        let classes = face.part(b, &badge, root, enablement.apply(ring).merge(caller));
         let removes = remove.map(|Handler(remove)| remove);
-        let node = b.div_with_key(key, classes, |s| {
+        let (chip_hook, remove_hook) = match stop {
+            Stop::Chip => (
+                Some(Hook {
+                    autofocus,
+                    on_response,
+                    described: None,
+                }),
+                None,
+            ),
+            Stop::Remove => (
+                None,
+                Some(Hook {
+                    autofocus,
+                    on_response,
+                    described: tooltip.clone(),
+                }),
+            ),
+        };
+        let node = b.div_in(&slot, classes, |s| {
             face.content(s);
             if let Some(remove) = &removes {
-                remove_button(s, &badge, &name, stop, remove.clone());
+                remove_button(s, &badge, &name, remove_hook, remove.clone());
             }
         });
+        let node = node.tip_whole(tooltip);
         if let Some(Handler(click)) = click {
             let node = node
                 .role(Role::Button)
                 .named(name)
                 .clickable()
                 .on_click_with(move |app, ctx| click(app, ctx));
+            let node = match chip_hook {
+                Some(hook) => node
+                    .open_focus(hook.autofocus.open_focus())
+                    .draw(hook.run()),
+                None => node,
+            };
             if let Some(remove) = removes {
                 let _ = node.draw(removes_on_key(remove));
             }
+        }
+    }
+}
+
+/// The focus request and response hook of a chip, for its Tab stop, which
+/// the chip's tooltip describes when the stop is not the chip itself.
+struct Hook<A> {
+    autofocus: Autofocus,
+    on_response: OnResponse<A>,
+    described: Tip,
+}
+
+impl<A: 'static> Hook<A> {
+    fn run(self) -> impl FnOnce(&mut A, &mut egui::Ui) + 'static {
+        move |app, ui| {
+            let response = ui.node_response();
+            tip_describes(&response, &self.described);
+            self.autofocus.apply(ui.ctx(), &response);
+            self.on_response.run(app, &response);
         }
     }
 }
@@ -273,12 +330,13 @@ fn focus_ring(look: BoxLook, core: &crate::Look, enablement: Enablement) -> Tw {
     }
 }
 
-/// The × of a removable chip named `name`.
+/// The × of a removable chip named `name`, with the chip's `hook` when it
+/// is the chip's Tab stop.
 fn remove_button<A: 'static>(
     b: &mut Builder<'_, '_, A>,
     badge: &Look,
     name: &str,
-    stop: Stop,
+    hook: Option<Hook<A>>,
     remove: Rc<ChipFn<A>>,
 ) {
     let classes = tw()
@@ -290,9 +348,9 @@ fn remove_button<A: 'static>(
         .transition(badge.transition)
         .attr("icon", "inline-end");
     let classes = b.part(super::Part::Remove, &[], classes);
-    let classes = match stop {
-        Stop::Chip => classes.focusable_none(),
-        Stop::Remove => classes,
+    let classes = match hook {
+        None => classes.focusable_none(),
+        Some(_) => classes,
     };
     let clicked = remove.clone();
     let node = b
@@ -303,8 +361,11 @@ fn remove_button<A: 'static>(
         .named(format!("Remove {name}"))
         .clickable()
         .on_click_with(move |app, ctx| clicked(app, ctx));
-    if stop == Stop::Remove {
-        let _ = node.draw(removes_on_key(remove));
+    if let Some(hook) = hook {
+        let _ = node
+            .open_focus(hook.autofocus.open_focus())
+            .draw(hook.run())
+            .draw(removes_on_key(remove));
     }
 }
 

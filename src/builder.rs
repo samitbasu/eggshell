@@ -2629,6 +2629,19 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
         })
     }
 
+    /// Shows `tip`, if there is one, while the pointer is over the node or
+    /// focus is inside it, as a widget's own tooltip is.
+    pub(crate) fn tip_whole(self, tip: crate::owned::Tip) -> Self {
+        match tip {
+            Some(tip) => {
+                let tip = Some(tip);
+                self.senses_for(&tip)
+                    .draw(move |_, ui| crate::owned::tipped_whole(ui, &tip))
+            }
+            None => self,
+        }
+    }
+
     /// The node, sensing hover if it senses nothing else while it shows a
     /// `tip`, as the node of every tooltip does.
     pub(crate) fn senses_for(mut self, tip: &crate::owned::Tip) -> Self {
@@ -2673,6 +2686,21 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     pub(crate) fn named_by(mut self, by: crate::relation::NamedBy) -> Self {
         self.edit(|context| context.description.get_or_insert_default().named_by = Some(by));
         self
+    }
+
+    /// Names the node `name` if it has one, else by what `by` shows, if
+    /// anything.
+    #[cfg(any(feature = "alert", feature = "form"))]
+    pub(crate) fn named_else_by(
+        self,
+        name: Option<String>,
+        by: Option<crate::relation::NamedBy>,
+    ) -> Self {
+        match (name, by) {
+            (Some(name), _) => self.named(name),
+            (None, Some(by)) => self.named_by(by),
+            (None, None) => self,
+        }
     }
 
     /// Names the first control among the node's members by what `by` shows,
