@@ -2412,16 +2412,21 @@ impl PlacedNode {
     }
 
     /// What the node's own hit test announces, and the role it is announced
-    /// as when it was given none: a scroll container's description, or the
-    /// one given with [`NodeHandle::role`](crate::NodeHandle::role).
+    /// as when it was given none: the one given with
+    /// [`NodeHandle::role`](crate::NodeHandle::role) to a node that senses,
+    /// else a scroll container's description.
     pub(crate) fn announcement(&self) -> Option<(&Description, Role)> {
-        match self.scroll().filter(|_| !self.senses()) {
-            Some(plan) => Some((&plan.description, Role::ScrollView)),
-            None => self
-                .description()
-                .filter(|description| description.is_set())
-                .map(|description| (description, Role::GenericContainer)),
+        let own = self
+            .description()
+            .filter(|description| description.is_set())
+            .map(|description| (description, Role::GenericContainer));
+        let scroll = self
+            .scroll()
+            .map(|plan| (&plan.description, Role::ScrollView));
+        if !self.senses() {
+            return scroll.or(own);
         }
+        own.or(scroll.filter(|(description, _)| description.is_set()))
     }
 
     /// The key the node answers, if it is a default or cancel button.
