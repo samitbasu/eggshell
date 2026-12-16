@@ -145,7 +145,7 @@ use egui::{Context, Id, Response, Role, Ui, WidgetInfo};
 
 /// What `look` draws a text field of `size` with.
 pub(crate) fn input_frame(look: &Look, size: Size) -> Frame {
-    let keys = input_keys(look.input.sizes.key_for(size), false);
+    let keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     let classes = look.sheet.resolve(input::Part::Root, &keys, &look.tokens);
     Frame::of(&classes, &look.tokens)
 }
@@ -749,7 +749,7 @@ pub(crate) fn text_field_classes<A: 'static>(
     aria: Option<crate::Aria>,
 ) -> Tw {
     let look = b.look().clone();
-    let mut keys = input_keys(look.input.sizes.key_for(size), false);
+    let mut keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     keys.extend(aria.map(crate::sheet::Key::Aria));
     let root = b.resolved_part(input::Part::Root, &keys);
     let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
@@ -824,10 +824,7 @@ fn choice_row<A>(
         line_height: text.size,
         ..text.clone()
     });
-    let own = match enablement {
-        Enablement::Enabled => own,
-        Enablement::Disabled => own.inert(),
-    };
+    let own = enablement.apply(own);
     let mut keys = field::Part::keys(enablement);
     keys.extend(validity.field_key(enablement));
     b.part(field::Part::Root, &keys, own)

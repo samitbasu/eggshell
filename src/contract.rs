@@ -1825,7 +1825,7 @@ impl Look {
     ) -> crate::owned::input::Frame {
         use crate::owned::input::{self, Frame, keys as input_keys};
         let size = self.input.sizes.key_for(size);
-        let mut keys = input_keys(size, false);
+        let mut keys = input_keys(size, crate::owned::Enablement::Enabled);
         keys.extend(aria.map(crate::sheet::Key::Aria));
         let classes = self.sheet.resolve(input::Part::Root, &keys, &self.tokens);
         Frame::of(&classes, &self.tokens)

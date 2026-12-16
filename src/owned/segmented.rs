@@ -193,13 +193,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                 slot,
                 group,
                 (track, tooltip),
-                |state, enablement| {
-                    let classes = cell(state);
-                    match enablement {
-                        Enablement::Enabled => classes,
-                        Enablement::Disabled => classes.inert(),
-                    }
-                },
+                |state, enablement: Enablement| enablement.apply(cell(state)),
                 tw().shrink_0(),
                 (select, on_response),
             );
@@ -211,12 +205,9 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             &tabs::Part::list_keys(size, rows, enablement),
             track,
         );
-        let mut trigger = |cell: Cell, enablement| {
+        let mut trigger = |cell: Cell, enablement: Enablement| {
             let keys = tabs::Part::trigger_keys(size, rows, cell, enablement);
-            let own = match enablement {
-                Enablement::Enabled => tw().text_center(),
-                Enablement::Disabled => tw().text_center().inert(),
-            };
+            let own = enablement.apply(tw().text_center());
             b.part(tabs::Part::Trigger, &keys, own.merge(caller.clone()))
         };
         let (released, pressed) = (

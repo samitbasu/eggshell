@@ -4,7 +4,7 @@ use egui::{Role, Ui, WidgetInfo};
 use taffy::Size;
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
-use super::{Enablement, OnResponse, tipped};
+use super::{OnResponse, tipped};
 use crate::builder::Slot;
 use crate::{Builder, Measure, NodeUi as _, Tw, fill};
 
@@ -92,10 +92,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             autofocus,
             ..
         } = opts.resolve(&mut b, slot.id);
-        let classes = match enablement {
-            Enablement::Enabled => classes,
-            Enablement::Disabled => classes.inert(),
-        };
+        let classes = enablement.apply(classes);
         let measure: MeasureFn<'f> = measure.unwrap_or_else(|| Box::new(fill));
         let mut node = b
             .leaf_with(&slot, classes, measure)
