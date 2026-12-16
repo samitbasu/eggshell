@@ -99,7 +99,7 @@ help: use `let _ = ...` to ignore the resulting value
 12 |     let _ = b.number_field("number_field", 1.0, 0.0..=9.0);
    |     +++++++
 
-error: unused `TextFieldChain` that must be used
+error: unused `eggshell_ui::owned::text_field::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:13:5
    |
 13 |     b.text_field("field", "");

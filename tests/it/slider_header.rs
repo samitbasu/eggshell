@@ -124,7 +124,7 @@ fn the_label_and_the_readout_share_a_row_above_the_track() {
 }
 
 #[test]
-fn the_readout_shows_the_value_as_the_format_writes_it_in_the_looks_colours() {
+fn the_readout_shows_the_value_as_the_format_writes_it_in_the_looks_colors() {
     let d = harness();
     let slider = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
         .build()

@@ -27,7 +27,7 @@ use crate::contract::Size;
 use crate::overlay::Nav;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
 use crate::owned::{
-    Mark, OnResponse,
+    Mark, NoHandler, OnResponse,
     choice::{self, Choice, WithIcon},
     segmented::{self, Cell},
     tabs::Part,
@@ -46,7 +46,7 @@ pub trait Ext<'b, 'f, A> {
         key: K,
         current: T,
         options: impl IntoIterator<Item = O>,
-    ) -> Chain<'s, 'b, 'f, A, K, T, Unset>;
+    ) -> Chain<'s, 'b, 'f, A, K, T, NoHandler>;
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
@@ -55,7 +55,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
         key: K,
         current: T,
         options: impl IntoIterator<Item = O>,
-    ) -> Chain<'s, 'b, 'f, A, K, T, Unset> {
+    ) -> Chain<'s, 'b, 'f, A, K, T, NoHandler> {
         Chain {
             b: self,
             key,
@@ -66,14 +66,11 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             activation: Activation::OnFocus,
             list: tw(),
             panel: tw(),
-            handler: Unset,
+            handler: NoHandler,
             on_response: OnResponse::default(),
         }
     }
 }
-
-/// TODO(prose): tabs that have no [`on_change`](Chain::on_change) yet.
-pub struct Unset;
 
 /// TODO(prose): what [`on_change`](Chain::on_change) gave the tabs.
 pub struct Changes<A, T>(OnChange<A, T>);
@@ -168,7 +165,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static, H>
 }
 
 impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
-    Chain<'s, 'b, 'f, A, K, T, Unset>
+    Chain<'s, 'b, 'f, A, K, T, NoHandler>
 {
     /// TODO(prose): runs `on_change` with the value of the tab that was
     /// selected, by a click or the keyboard.

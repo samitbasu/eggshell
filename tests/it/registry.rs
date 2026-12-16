@@ -120,18 +120,18 @@ fn by_name(t: &Tokens) -> BTreeMap<&'static str, Color32> {
 }
 
 #[test]
-fn the_enums_list_the_registry_s_base_and_theme_colours() {
+fn the_enums_list_the_registry_s_base_and_theme_colors() {
     let names = registry_names();
     let bases: Vec<String> = BaseColor::ALL
         .iter()
         .map(|b| b.name().to_lowercase())
         .collect();
-    let colours: Vec<String> = ThemeColor::ALL
+    let colors: Vec<String> = ThemeColor::ALL
         .iter()
         .filter(|c| **c != ThemeColor::Base)
         .map(|c| c.name().to_lowercase())
         .collect();
-    assert_eq!(names, [bases, colours].concat());
+    assert_eq!(names, [bases, colors].concat());
 }
 
 #[test]
@@ -148,10 +148,10 @@ fn every_pair_is_the_registry_s() {
                     Theme::Dark => dark.clone(),
                 };
                 let mut expected = pick(&registry[&registry_name(base, ThemeColor::Base)]);
-                let coloured = pick(&registry[&registry_name(base, theme_color)]);
+                let colored = pick(&registry[&registry_name(base, theme_color)]);
                 let charts = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
                 for key in charts.iter().chain(&["primary", "primary-foreground"]) {
-                    expected.insert((*key).to_owned(), coloured[*key].clone());
+                    expected.insert((*key).to_owned(), colored[*key].clone());
                 }
                 let want: BTreeMap<&str, Color32> = by_name(&tokens)
                     .keys()
@@ -166,7 +166,7 @@ fn every_pair_is_the_registry_s() {
 }
 
 #[test]
-fn the_charts_follow_the_theme_colour() {
+fn the_charts_follow_the_theme_color() {
     for theme in [Theme::Light, Theme::Dark] {
         let teal = Tokens::for_theme(theme, ShadcnStyle::Vega)
             .with_palette(Palette::new().theme_color(ThemeColor::Teal));

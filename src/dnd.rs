@@ -49,7 +49,7 @@
 //! The application's data does not change until the drop. While the pointer
 //! is over a target, [`Dragging::index_hint`] says where the payload would
 //! land among the target's items, and the view builds that order; the layout
-//! slides to it. Cancelling needs no undo.
+//! slides to it. Canceling needs no undo.
 //!
 //! # Outside drags
 //!
@@ -116,7 +116,7 @@ pub struct Dropped<T> {
 /// Why a drag ended without a drop.
 #[non_exhaustive]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DragCancelled {
+pub enum DragCanceled {
     /// The user pressed Esc.
     Esc,
     /// The button was released over no target that accepts the payload.
@@ -133,7 +133,7 @@ pub enum DragEnd {
     /// A target took the payload.
     Dropped,
     /// Nothing took it.
-    Cancelled(DragCancelled),
+    Canceled(DragCanceled),
 }
 
 /// One file of an outside drag: hovering over the window or dropped on it.
@@ -914,7 +914,7 @@ pub(crate) struct Tree<'a> {
 }
 
 /// Starts a draw: begins a gesture a source started, ends one that was
-/// cancelled, and resolves what the drag is over.
+/// canceled, and resolves what the drag is over.
 pub(crate) fn begin<A>(
     ctx: &Context,
     kept: &Handle,
@@ -946,17 +946,17 @@ pub(crate) fn begin<A>(
             .and_then(|&at| nodes.node(at))
             .is_some_and(PlacedNode::is_drag_source);
         let cause = if input.focus_lost {
-            Some(DragCancelled::WindowBlur)
+            Some(DragCanceled::WindowBlur)
         } else if !DragAndDrop::has_payload_of_type::<Lifted>(ctx) && !input.released {
-            Some(DragCancelled::Esc)
+            Some(DragCanceled::Esc)
         } else if !source_here || held.touched.saturating_add(1) < pass {
-            Some(DragCancelled::SourceGone)
+            Some(DragCanceled::SourceGone)
         } else {
             None
         };
         if let Some(cause) = cause {
             ctx.stop_dragging();
-            end_gesture(ctx, kept, held, DragEnd::Cancelled(cause), decls, app);
+            end_gesture(ctx, kept, held, DragEnd::Canceled(cause), decls, app);
             gesture = None;
         }
     }
@@ -1112,7 +1112,7 @@ fn lift(
 ) -> Option<Gesture> {
     // egui marks a widget that senses only drag as dragged from the press; a
     // click on a button inside it is no lift, so it waits for the threshold.
-    // The press that lifted once, and was cancelled, does not lift again.
+    // The press that lifted once, and was canceled, does not lift again.
     let press = ctx.input(|i| {
         i.pointer
             .is_decidedly_dragging()
@@ -1192,7 +1192,7 @@ impl Finish {
                         }
                         DragEnd::Dropped
                     }
-                    None => DragEnd::Cancelled(DragCancelled::Outside),
+                    None => DragEnd::Canceled(DragCanceled::Outside),
                 };
                 end_gesture(ctx, kept, &gesture, end, decls, app);
             }

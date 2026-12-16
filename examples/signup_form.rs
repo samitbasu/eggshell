@@ -200,7 +200,7 @@ fn error_line(b: &mut B<'_, '_>, error: Option<&'static str>) {
     });
 }
 
-fn labelled<'f>(
+fn labeled<'f>(
     b: &mut B<'_, 'f>,
     state: &State,
     part: Part,
@@ -250,7 +250,7 @@ fn text(
     lens: fn(&mut State) -> &mut String,
     field: fn(&State) -> Field,
 ) {
-    labelled(b, state, part, label, |b| {
+    labeled(b, state, part, label, |b| {
         common::text_box(
             b,
             part,

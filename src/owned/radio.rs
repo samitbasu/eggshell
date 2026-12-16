@@ -73,7 +73,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     }
 
     /// TODO(prose): marks the radio group invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its circles' borders and rings turn destructive, and so do their fields' labels.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.validity = Validity::of(error);

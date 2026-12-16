@@ -120,7 +120,7 @@ fn a_disabled_card_ignores_a_click() {
 }
 
 #[test]
-fn a_checked_card_is_tinted_with_the_primary_colour() {
+fn a_checked_card_is_tinted_with_the_primary_color() {
     for (theme, fill, border) in [(Theme::Light, 0.05, 0.3), (Theme::Dark, 0.1, 0.2)] {
         let d = driver(theme);
         let primary = Shadcn::for_theme(theme, ShadcnStyle::Vega)

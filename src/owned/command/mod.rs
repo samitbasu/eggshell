@@ -541,7 +541,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
     }
 
     /// TODO(prose): marks the combobox invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its box's border and ring turn destructive, because its field
     /// is invalid.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {

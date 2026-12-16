@@ -325,7 +325,7 @@ macro_rules! length_tokens {
 }
 
 /// The colour tokens: every colour of [`Tokens`].
-macro_rules! colour_tokens {
+macro_rules! color_tokens {
     ($($field:ident: $camel:ident,)*) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum ColorToken {
@@ -412,7 +412,7 @@ macro_rules! colour_tokens {
     };
 }
 
-colour_tokens! {
+color_tokens! {
     background: Background,
     foreground: Foreground,
     card: Card,

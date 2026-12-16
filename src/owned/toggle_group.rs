@@ -8,7 +8,7 @@ use std::rc::Rc;
 use egui::{Id, Role};
 
 use super::toggle::{self};
-use super::{Mark, button, button::Face};
+use super::{Mark, NoHandler, button, button::Face};
 use crate::key::child_id;
 use crate::{Builder, Key};
 
@@ -42,20 +42,14 @@ mod sealed {
     pub trait Sealed {}
     impl Sealed for super::Single {}
     impl Sealed for super::Multiple {}
-    impl Sealed for super::Unhandled {}
+    impl Sealed for super::NoHandler {}
     impl Sealed for super::Handled {}
 }
 
-/// Whether a [`Group`] has its `on_change` yet: [`Unhandled`] or
-/// [`Handled`]. Only a handled group places members.
-pub trait Handling: sealed::Sealed + 'static {
-    #[doc(hidden)]
-    type Handler<A, V>;
-}
-
-/// The state of a [`Group`] that [`Group::new`] and [`Group::multiple`]
-/// start: it has no `on_change`, so it places no members, whose presses
-/// would change nothing.
+/// Whether a [`Group`] has its `on_change` yet: [`NoHandler`] or
+/// [`Handled`]. Only a handled group places members: [`Group::new`] and
+/// [`Group::multiple`] start with no `on_change`, so they place no members,
+/// whose presses would change nothing.
 ///
 /// ```compile_fail
 /// use eggshell_ui::owned::toggle_group::Group;
@@ -66,15 +60,17 @@ pub trait Handling: sealed::Sealed + 'static {
 ///     b.toggle_item(&tools, 0, "Select").add();
 /// }
 /// ```
-#[derive(Debug)]
-pub enum Unhandled {}
+pub trait Handling: sealed::Sealed + 'static {
+    #[doc(hidden)]
+    type Handler<A, V>;
+}
 
 /// The state of a [`Group`] after [`on_change`](Group::on_change): it
 /// places members with [`Builder::toggle_item`].
 #[derive(Debug)]
 pub enum Handled {}
 
-impl Handling for Unhandled {
+impl Handling for NoHandler {
     type Handler<A, V> = ();
 }
 
@@ -201,21 +197,21 @@ pub struct Group<A, T: Copy + PartialEq + 'static, K: Kind = Single, H: Handling
     on_change: H::Handler<A, K::Value<T>>,
 }
 
-impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Single, Unhandled> {
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Single, NoHandler> {
     /// A group named `key` of which exactly the `current` member is on.
     pub fn new<K: Key>(key: K, current: T) -> Self {
         Self::of(key, current)
     }
 }
 
-impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Multiple, Unhandled> {
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Multiple, NoHandler> {
     /// A group named `key` whose members in `on` are on, any number of them.
     pub fn multiple<K: Key>(key: K, on: impl IntoIterator<Item = T>) -> Self {
         Self::of(key, on.into_iter().collect())
     }
 }
 
-impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K, Unhandled> {
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K, NoHandler> {
     fn of<Q: Key>(key: Q, current: K::Value<T>) -> Self {
         Self {
             id: child_id(Id::NULL, &key),
