@@ -27,6 +27,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use crate::owned::options::{Configure, Options};
 use crate::{Builder, Key, Problem};
 use egui::cache::{ComputerMut, FrameCache};
 
@@ -132,6 +133,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             directives: None,
             highlights: None,
             heading_href: None,
+            opts: Options::new(),
         }
     }
 }
@@ -146,6 +148,13 @@ pub struct Markdown<'s, 'b, 'f, A, K> {
     directives: Option<(&'s Directives<A>, &'f A)>,
     highlights: Option<&'s Highlights>,
     heading_href: Option<HeadingHref>,
+    opts: Options,
+}
+
+impl<A, K> Configure for Markdown<'_, '_, '_, A, K> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
+    }
 }
 
 type OnLink<A> = Rc<dyn Fn(&mut A, &str)>;
@@ -208,8 +217,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     /// TODO(prose)
     #[track_caller]
     pub fn add(self) {
-        let (b, key, parsed, context) = self.prepare(build::Fragments::Scroll);
-        build::document(b, key, &parsed.blocks, &context);
+        let (b, key, opts, parsed, context) = self.prepare(build::Fragments::Scroll);
+        build::document(b, key, opts, &parsed.blocks, &context);
     }
 
     /// Builds the document's top-level block `index` alone, spaced from the
@@ -234,8 +243,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     /// ```
     #[track_caller]
     pub fn block(self, index: usize) {
-        let (b, key, parsed, context) = self.prepare(build::Fragments::OnLink);
-        build::block(b, key, &parsed.blocks, index, &context);
+        let (b, key, opts, parsed, context) = self.prepare(build::Fragments::OnLink);
+        build::block(b, key, opts, &parsed.blocks, index, &context);
     }
 
     #[track_caller]
@@ -245,6 +254,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
     ) -> (
         &'s mut Builder<'b, 'f, A>,
         K,
+        Options,
         Arc<parse::Parsed>,
         build::Context<'s, 'f, A>,
     ) {
@@ -265,7 +275,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> Markdown<'s, 'b, 'f, A, K> {
             heading_href: self.heading_href,
             ctx,
         };
-        (self.b, self.key, parsed, context)
+        (self.b, self.key, self.opts, parsed, context)
     }
 }
 
