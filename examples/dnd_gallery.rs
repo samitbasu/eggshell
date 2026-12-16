@@ -18,7 +18,7 @@ use eggshell_ui::prelude::*;
 use common::glyphs::{self, Glyph};
 use eggshell_ui::owned::drag_chip::Chip as _;
 use eggshell_ui::testing::PlacedFrame;
-use eggshell_ui::{File, Files, LayoutState, Opacity, tw};
+use eggshell_ui::{DraggedFile, DraggedFiles, LayoutState, Opacity, tw};
 use egui::{Context, Key, Ui, vec2};
 
 type B<'b, 'f, A> = eggshell_ui::Builder<'b, 'f, A>;
@@ -88,7 +88,7 @@ impl State {
         }
     }
 
-    fn insert_files(&mut self, files: &Files, at: Option<usize>) {
+    fn insert_files(&mut self, files: &DraggedFiles, at: Option<usize>) {
         let mut at = at;
         for file in files.iter() {
             let name = file_name(file);
@@ -102,14 +102,14 @@ impl State {
     }
 }
 
-fn file_name(file: &File) -> String {
+fn file_name(file: &DraggedFile) -> String {
     file.path()
         .and_then(|path| path.file_name())
         .map_or(String::new(), |name| name.to_string_lossy().into())
 }
 
 /// Whether the gallery takes a file: images only.
-pub fn accepts(file: &File) -> bool {
+pub fn accepts(file: &DraggedFile) -> bool {
     matches!(file.extension().as_deref(), Some("png" | "jpg" | "jpeg"))
 }
 
@@ -269,7 +269,7 @@ pub const GRID: &str = "/\"page\"/\"grid\"";
 
 pub fn view(b: &mut B<'_, '_, State>, state: &State) {
     let carried = b.dragging::<PanelKey>();
-    let arriving = b.dragging::<Files>();
+    let arriving = b.dragging::<DraggedFiles>();
     b.on_drag_end::<PanelKey>(|app, key, end| app.status = format!("{key:?}: {end:?}"));
 
     b.scroll("page", tw().size_full())
@@ -302,13 +302,13 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
             .drop_target::<PanelKey>(|app, drop| {
                 app.move_panel(*drop.payload, drop.index_hint);
             })
-            .drop_target_if::<Files>(
+            .drop_target_if::<DraggedFiles>(
                 |files| files.iter().all(accepts),
                 |app, drop| app.insert_files(&drop.payload, drop.index_hint),
             )
             .drop_fallback();
         })
-        .drop_target::<Files>(|app, drop| {
+        .drop_target::<DraggedFiles>(|app, drop| {
             let names: Vec<String> = drop.payload.iter().map(file_name).collect();
             app.status = format!("refused {}", names.join(", "));
         })

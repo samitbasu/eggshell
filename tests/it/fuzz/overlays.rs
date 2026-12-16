@@ -11,7 +11,7 @@
 //! session must be continuous.
 
 use eggshell_ui::overlay::{
-    Anchor, Anchored, Band, Distance, Focus, Modal, Outside, Placement, Shown,
+    Anchor, AnchorVisibility, Band, Distance, Focus, Modal, Outside, Placement, Shown,
 };
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::{Enablement, Mark};
@@ -233,7 +233,7 @@ struct Open {
     focus: Focus,
     outside: Outside,
     bounds: Rect,
-    anchored: Anchored,
+    anchored: AnchorVisibility,
     anchor_ids: Vec<Id>,
 }
 
@@ -332,7 +332,7 @@ impl Seen {
     fn attached_open(&self) -> usize {
         self.open()
             .chain(self.text_menu_open())
-            .filter(|overlay| overlay.anchored == Anchored::Attached)
+            .filter(|overlay| overlay.anchored == AnchorVisibility::Attached)
             .count()
     }
 
@@ -604,7 +604,7 @@ impl Desk {
             .seen()
             .overlays
             .iter()
-            .filter(|overlay| overlay.anchored == Anchored::Attached)
+            .filter(|overlay| overlay.anchored == AnchorVisibility::Attached)
             .collect();
         for overlay in &drawn {
             ensure(rank(overlay.layer).is_some(), || {
@@ -633,7 +633,7 @@ impl Desk {
                     overlay.path, overlay.stack_index, parent.path, parent.stack_index
                 )
             })?;
-            if parent.anchored == Anchored::Attached && parent.band == overlay.band {
+            if parent.anchored == AnchorVisibility::Attached && parent.band == overlay.band {
                 ensure(rank(overlay.layer) > rank(parent.layer), || {
                     format!(
                         "egui draws overlay {} below its parent {}",
@@ -977,7 +977,7 @@ impl Desk {
             let top = overlays
                 .iter()
                 .filter(|overlay| {
-                    overlay.focus == Focus::Enter && overlay.anchored == Anchored::Attached
+                    overlay.focus == Focus::Enter && overlay.anchored == AnchorVisibility::Attached
                 })
                 .max_by_key(|overlay| overlay.stack_index)?;
             Some((top, overlays, shell.as_ref()?))
@@ -1093,7 +1093,7 @@ fn tab_while_a_menu_is_hidden_keeps_focus_out_of_the_page_it_comes_back_over() {
     }
     assert_eq!(
         context_menus_open(&desk),
-        [Anchored::Detached],
+        [AnchorVisibility::Detached],
         "precondition: the menu is open and hidden"
     );
     run(&[
@@ -1105,7 +1105,7 @@ fn tab_while_a_menu_is_hidden_keeps_focus_out_of_the_page_it_comes_back_over() {
     .expect("holds");
 }
 
-fn context_menus_open(desk: &Desk) -> Vec<Anchored> {
+fn context_menus_open(desk: &Desk) -> Vec<AnchorVisibility> {
     desk.seen()
         .open()
         .filter(|overlay| overlay.path.contains("ContextMenu("))
@@ -1129,7 +1129,7 @@ fn focusing_the_page_while_a_menu_is_hidden_dismisses_it() {
     }
     assert_eq!(
         context_menus_open(&desk),
-        [Anchored::Detached],
+        [AnchorVisibility::Detached],
         "precondition: the menu is open and hidden"
     );
     let (name, field) = desk.seen().node("\"name\"").expect("drawn");

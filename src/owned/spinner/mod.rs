@@ -14,7 +14,8 @@
 use std::time::Duration;
 
 use crate::contract::{Keyed, Size};
-use crate::{Angle, Builder, Icon, Key, NodeUi as _, Tw, cycle, tw};
+use crate::owned::options::{Configure, Options, Resolved};
+use crate::{Angle, Builder, Icon, Key, NodeUi as _, cycle, tw};
 use egui::{Context, ImageSource, Role, WidgetInfo, include_image};
 
 /// Lucide's `loader-circle` (ISC, `LUCIDE-LICENSE` beside it), the icon of
@@ -93,8 +94,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             b: self,
             key,
             size: None,
-            name: None,
-            classes: tw(),
+            opts: Options::new(),
         }
     }
 }
@@ -110,8 +110,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     b: &'s mut Builder<'b, 'f, A>,
     key: K,
     size: Option<Size>,
-    name: Option<String>,
-    classes: Tw,
+    opts: Options,
+}
+
+impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
+    }
 }
 
 impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
@@ -122,30 +127,17 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
         self
     }
 
-    /// TODO(prose): the accessible name, in place of "Loading", as
-    /// `aria-label` is.
-    pub fn named(mut self, name: impl Into<String>) -> Self {
-        self.name = Some(name.into());
-        self
-    }
-
-    /// TODO(prose): classes merged over the styled ones; the later class
-    /// wins ([`Tw::merge`]).
-    pub fn classes(mut self, classes: Tw) -> Self {
-        self.classes = self.classes.merge(classes);
-        self
-    }
-
     /// TODO(prose): adds the spinner.
     #[track_caller]
     pub fn add(self) {
-        let Self {
-            b,
-            key,
-            size,
+        let Self { b, key, size, opts } = self;
+        let slot = b.slot(&key);
+        let Resolved {
             name,
             classes,
-        } = self;
+            tooltip,
+            ..
+        } = opts.resolve(b, slot.id);
         let ctx = b.ctx().clone();
         let look = b.look().spinner.clone();
         let size = size.unwrap_or_else(|| b.control_size());
@@ -163,11 +155,14 @@ impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
                 .merge(classes),
         );
         let icon = Icon::new(LOADER).rotated(turned(&ctx, look.period));
-        let _ = b.icon_with_key(key, classes, icon).draw(move |_, ui| {
-            let enabled = ui.is_enabled();
-            ui.node_response()
-                .widget_info(|| WidgetInfo::labeled(Role::Status, enabled, &name));
-        });
+        let _ = b
+            .icon_with_key(key, classes, icon)
+            .draw(move |_, ui| {
+                let enabled = ui.is_enabled();
+                ui.node_response()
+                    .widget_info(|| WidgetInfo::labeled(Role::Status, enabled, &name));
+            })
+            .tip_whole(tooltip);
     }
 }
 

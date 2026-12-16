@@ -26,6 +26,7 @@ eggshell-highlight = { path = "eggshell-highlight", version = "0.1.0", optional 
 default = [
     "clipboard",
     "fonts",
+    "style-vega",
     # keep sorted
     "accordion",
     "alert",
@@ -56,9 +57,9 @@ window-shots = ["dep:egui-wgpu"]
 # Golden-image tests: kittest renders them on the screenshot path, so they need
 # Mesa lavapipe. `cargo xtask snapshots` selects it.
 snapshots = ["screenshots", "egui_kittest/snapshot"]
-# shadcn's styles (`theme::ShadcnStyle`), each its own feature and none on
-# by default: enable at least one. The font each was designed for is a
-# separate choice (`fonts`).
+# shadcn's styles (`theme::ShadcnStyle`), each its own feature. Vega, shadcn's
+# default style, is on by default; with `default-features = false`, enable at
+# least one. The font each was designed for is a separate choice (`fonts`).
 # keep in shadcn's order
 style-vega = []
 style-nova = []

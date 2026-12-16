@@ -13,6 +13,7 @@ use eggshell_examples::common;
 use eggshell_ui::Align;
 use eggshell_ui::prelude::*;
 use eggshell_ui::theme::Tokens;
+use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, Tw, tw};
 
 type B<'b, 'f> = Builder<'b, 'f, State>;
@@ -206,7 +207,7 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
                 .bg(t.card),
             &state.rows,
         )
-        .estimate_px(48.0)
+        .row_height(RowHeight::estimate_px(48.0))
         .items(move |s, entry| row(s, &t, state, entry));
     });
 }

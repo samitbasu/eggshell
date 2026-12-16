@@ -39,7 +39,7 @@ pub use parts::{AlertDialogPart, Part, PopoverPart, SheetPart};
 use crate::contract::{Size, Variant};
 use crate::focus::Autofocus;
 use crate::key::child_id;
-use crate::overlay::{DismissOn, Floating, Modal, Modally, OverlayChain, Side};
+use crate::overlay::{Anchored, DismissOn, Modal, Modally, OverlayChain, Side};
 use crate::owned::button::{self, Face};
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped;
@@ -488,7 +488,7 @@ fn buttons<'f, A: 'static>(s: &mut Builder<'_, 'f, A>, shape: Shape, footer: Foo
     });
 }
 
-/// The popover surface, ending a floating overlay chain.
+/// The popover surface, ending an anchored overlay chain.
 pub trait PopoverExt<'f, A> {
     /// TODO(prose): builds the overlay's content in the style's popover box
     /// (shadcn's `PopoverContent`). Sets no role: name the overlay by what it
@@ -496,7 +496,7 @@ pub trait PopoverExt<'f, A> {
     fn popover(self, body: impl FnOnce(&mut Builder<'_, 'f, A>));
 }
 
-impl<'f, A, M> PopoverExt<'f, A> for OverlayChain<'_, 'f, A, Floating, M> {
+impl<'f, A, M> PopoverExt<'f, A> for OverlayChain<'_, 'f, A, Anchored, M> {
     fn popover(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         self.children(|s| {
             let classes = s.part(PopoverPart::Content, &[], tw().flex().flex_col());
