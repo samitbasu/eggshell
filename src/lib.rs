@@ -461,8 +461,8 @@ pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand}
 pub use contract::{Look, Tone, WindowFocus};
 pub use debug::DebugOverlay;
 pub use dnd::{
-    Cause, DragEnd, DragImage, Dragging, Dropped, EdgeBand, EdgeScroll, File, Files, Over,
-    ScrollSpeed, insertion_index,
+    DragCancelled, DragEnd, DragImage, DragOver, DraggedFile, DraggedFiles, Dragging, Dropped,
+    EdgeBand, EdgeScroll, ScrollSpeed, insertion_index,
 };
 pub use draw::NodeUi;
 pub use key::{Key, child_id};
