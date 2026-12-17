@@ -153,8 +153,8 @@ impl Shadcn {
         notify.fill = t.popover;
         notify.border = t.border;
         notify.text = t.popover_foreground;
-        notify.border_width = 1.0;
-        notify.radius = match t.shadcn_style {
+        notify.border_width = contract::Points::new(1.0);
+        notify.radius = contract::Radius::Points(match t.shadcn_style {
             #[cfg(feature = "style-vega")]
             ShadcnStyle::Vega => contract::corner(t.radius.lg() * 1.8),
             #[cfg(feature = "style-nova")]
@@ -171,7 +171,7 @@ impl Shadcn {
             ShadcnStyle::Sera => 0,
             #[cfg(feature = "style-rhea")]
             ShadcnStyle::Rhea => contract::corner(t.radius.lg() * 1.8),
-        };
+        });
         notify.shadow = Some(egui::Shadow {
             offset: [0, 4],
             blur: 12,
