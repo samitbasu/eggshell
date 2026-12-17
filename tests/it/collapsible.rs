@@ -406,7 +406,7 @@ fn a_jump_is_caught_by_the_resize_check() {
 #[test]
 fn a_style_without_animation_time_opens_and_closes_at_once() {
     let mut d = harness();
-    d.set_motion(Animation::Reduced);
+    d.set_animation(Animation::Reduced);
     d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     open(&mut d, 0, true);
     d.frames(1);
@@ -625,7 +625,7 @@ mod header {
     #[test]
     fn a_style_without_animation_time_snaps_it() {
         let mut d = harness();
-        d.set_motion(Animation::Reduced);
+        d.set_animation(Animation::Reduced);
         d.ctx().global_style_mut(|style| style.animation_time = 0.0);
         d.app_mut().open = true;
         d.frames(1);

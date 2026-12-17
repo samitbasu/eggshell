@@ -119,7 +119,7 @@ fn a_toggle_in_the_middle_swaps_the_chevron_at_once() {
 #[test]
 fn a_style_without_animation_time_swaps_the_chevron() {
     let mut d = harness();
-    d.set_motion(Animation::Reduced);
+    d.set_animation(Animation::Reduced);
     d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     d.app_mut().toggle(0);
     d.frames(2);

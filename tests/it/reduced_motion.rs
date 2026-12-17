@@ -87,7 +87,7 @@ fn harness(reduced: Animation) -> Driver<App> {
         .step(Duration::from_millis(20))
         .settle_within(Duration::from_millis(80))
         .build();
-    d.set_motion(reduced);
+    d.set_animation(reduced);
     if reduced == Animation::Reduced {
         d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     }

@@ -39,7 +39,7 @@ fn sidebar(theme: Theme) -> (Vec<Rect>, Vec<Rect>) {
     .base_text(common::base_text(theme))
     .step(step)
     .settle_within(step * 4)
-    .motion(Animation::Reduced)
+    .animation(Animation::Reduced)
     .after(After::Frames(0))
     .build();
     d.frames(3);

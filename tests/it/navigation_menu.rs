@@ -647,7 +647,7 @@ fn the_chevron_turns_with_the_panel_as_it_opens_and_back_as_it_closes() {
 #[test]
 fn under_reduced_motion_the_chevron_snaps() {
     let mut d = moving();
-    d.set_motion(eggshell_ui::testing::Animation::Reduced);
+    d.set_animation(eggshell_ui::testing::Animation::Reduced);
     d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     d.click(trigger("start")).frames(2);
     assert_eq!(chevron_degrees(&d, "start"), 180.0);

@@ -238,7 +238,7 @@ fn reduced_motion_snaps_the_height_and_the_chevron() {
         view,
     )
     .step(std::time::Duration::from_millis(10))
-    .motion(Animation::Reduced)
+    .animation(Animation::Reduced)
     .build();
     d.frames(4);
     d.click(Target::role(AccessRole::Button, TITLE));
@@ -460,7 +460,7 @@ fn the_disclosure_buttons_chevron_turns_over_150_ms() {
         "it is part-way for several frames: {opening:?}"
     );
     assert_eq!(opening[20], 90.0, "and rests within 150 ms: {opening:?}");
-    d.set_motion(Animation::Reduced);
+    d.set_animation(Animation::Reduced);
     d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     d.click(Target::suffix(r#"/"fold""#)).frames(2);
     assert_eq!(fold_degrees(&d), 0.0, "under reduced motion it snaps back");
