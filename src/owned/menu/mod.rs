@@ -1217,7 +1217,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
 impl crate::testing::PlacedFrame {
     /// TODO(prose): whether the menu of the dropdown declared with `key` at the top of the view is open; false from the frame it closes, while it fades out.
     pub fn menu_open<K: crate::Key>(&self, key: K) -> bool {
-        self.menu_open_with(crate::child_id(self.root, &key))
+        self.menu_open_with(crate::child_id(self.root, key))
     }
 
     /// TODO(prose): whether the menu the node `id` opens is open, a dropdown's by its trigger or a context menu's by its node.

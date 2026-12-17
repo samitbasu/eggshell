@@ -248,9 +248,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     pub fn max_content_width(&mut self, f: impl FnOnce(&mut Builder<'_, 'f, A>)) -> Width;
 }
 
-/// Library helpers
-pub fn fill(_: &Measure) -> Size<f32>;            // leaves sized entirely by classes or by their parent
-
 /// What div_with_key, text_with_key and icon_with_key return; every method may be called any number of times, handlers run in call order
 impl NodeHandle<'_, '_, A> {
     pub fn draw(self, f: impl FnOnce(&mut A, &mut Ui) + 'static) -> Self;           // the node's own Ui at draw time

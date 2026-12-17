@@ -10,7 +10,7 @@ use egui::{Id, Role};
 use super::options::{self, Configure};
 use super::toggle::{self};
 use super::{Mark, NoHandler, button, button::Face};
-use crate::key::child_id;
+use crate::key::child_id_ref;
 use crate::{Builder, Key};
 
 type OnChange<A, V> = Rc<dyn Fn(&mut A, &egui::Context, V)>;
@@ -220,7 +220,7 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Multi
 impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K, NoHandler> {
     fn of<Q: Key>(key: Q, current: K::Value<T>) -> Self {
         Self {
-            id: child_id(Id::NULL, &key),
+            id: child_id_ref(Id::NULL, &key),
             label: format!("{key:?}").into(),
             current,
             name: None,
