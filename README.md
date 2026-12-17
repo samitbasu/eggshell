@@ -57,14 +57,14 @@ fn main() -> eframe::Result {
   grids).
 - Drag and drop, commands with keyboard shortcuts, and per-layout state
   (`Shell`).
-- A look contract (`eggshell_ui::Look`), filled by the
-  `eggshell-ui-shadcn` crate with shadcn/ui's styles and theme colours,
-  light and dark.
+- A look contract (`eggshell_ui::Look`), filled by the shadcn preset in
+  `eggshell_ui::theme` (`Shadcn`, `ShadcnStyle`) with shadcn/ui's styles
+  and theme colors, light and dark. Each style is a `style-*` feature.
 - Font weights as classes (`font_medium`, `font_semibold`, `font_bold`),
   each drawn by the face the look names for it, or the nearest lighter
-  one. The shadcn preset bundles Geist at every weight behind its default
-  `fonts` feature; eggshell itself bundles only a symbol face for ⌘, ⇧
-  and ⌥, last in every weight.
+  one. The default `fonts` feature bundles Geist, which the shadcn preset
+  registers at every weight; a symbol face for ⌘, ⇧ and ⌥ is always
+  bundled, last in every weight.
 - Testing support (`eggshell_ui::testing`): headless layout queries,
   continuity checks over recorded frames, a `Driver` that clicks, types and
   presses keys by the node they aim at (`driver` feature), and screenshots
@@ -211,4 +211,4 @@ MIT
 
 The symbol fallback face (`src/fonts/DejaVuSans-symbols.ttf`) is a subset of DejaVu Sans, under the licence in `src/fonts/DejaVuSans-LICENSE.txt` (Bitstream Vera with public-domain changes). `src/fonts/README.md` says how it was made.
 
-The `eggshell-ui-shadcn` crate's `fonts` feature bundles Geist (`src/fonts/Geist-Variable.ttf`), under the SIL Open Font License 1.1 in `src/fonts/OFL.txt`.
+The default `fonts` feature bundles Geist (`src/fonts/Geist-Variable.ttf`), under the SIL Open Font License 1.1 in `src/fonts/OFL.txt`.

@@ -194,7 +194,10 @@ fn radio_circles_and_dots_are_shadcns() {
                     assert_eq!(dot.fill, t.primary_foreground, "bg-primary-foreground");
                     // The dot snaps to the pixel grid; the circle need not.
                     let off = dot.rect.center() - rect.center();
-                    assert!(off.x.abs() <= 0.5 && off.y.abs() <= 0.5, "centred: {off:?}");
+                    assert!(
+                        off.x.abs() <= 0.5 && off.y.abs() <= 0.5,
+                        "centered: {off:?}"
+                    );
                 }
                 (false, None) => {}
                 (chosen, dot) => panic!("{unit:?} chosen {chosen}: dot {dot:?}"),
@@ -403,7 +406,7 @@ fn a_focused_switch_shows_the_looks_ring() {
         d.frames(12);
         let rect = d.rect(Target::suffix("/\"air\"/Track"));
         let ring = ring_at(&d, rect).expect("a focus ring");
-        assert_eq!(ring.stroke.width, look.tokens.focus().width);
+        assert_eq!(ring.stroke.width, f32::from(look.tokens.focus().width));
         assert_eq!(ring.stroke.color, look.tokens.focus().color);
     }
 }

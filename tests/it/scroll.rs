@@ -718,7 +718,7 @@ fn scroll_to_rect_aligns_a_rect_in_content_coordinates() {
         (d.rect(Target::suffix(&row_path(6))).center().y - d.rect(Target::suffix(LIST)).center().y)
             .abs()
             < 0.5,
-        "its centre in the middle"
+        "its center in the middle"
     );
 }
 
@@ -786,11 +786,11 @@ fn the_drag_scrolls_at_the_speed_of_the_edge_scroll_and_requests_frames() {
     let before = offset(&d).y;
     let steps = 12;
     d.frames(steps);
-    let travelled = offset(&d).y - before;
+    let traveled = offset(&d).y - before;
     let expected = 600.0 * steps as f32 * STEP_DT;
     assert!(
-        (travelled - expected).abs() < expected * 0.35,
-        "about 600 points per second at the edge: {travelled} vs {expected}"
+        (traveled - expected).abs() < expected * 0.35,
+        "about 600 points per second at the edge: {traveled} vs {expected}"
     );
     assert!(
         d.ctx().requested_repaint_last_pass(),
@@ -1244,7 +1244,7 @@ mod bars {
     fn a_container_look_changes_the_bar_and_the_thumb() {
         let own = |d: &H| {
             let mut look = d.shell().look().scroll;
-            look.width = 16.0;
+            look.width = eggshell_ui::contract::Points::new(16.0);
             look.thumb = Color32::from_rgb(200, 30, 30);
             look
         };
@@ -1272,7 +1272,7 @@ mod bars {
         );
         assert!(
             bar_shapes_with(&d, 16.0, Color32::from_rgb(200, 30, 30)) > 0,
-            "the thumb has the look's colour"
+            "the thumb has the look's color"
         );
     }
 
@@ -1296,15 +1296,15 @@ mod bars {
         let mut d = support::driver(SIZE, base(), App::default(), own_bars).build();
         d.frames(1);
         let mut look = d.shell().look().scroll;
-        look.min_thumb_length = 150.0;
+        look.min_thumb_length = eggshell_ui::contract::Points::new(150.0);
         d.app_mut().look = Some(look);
         d.frames(4);
         let list = d.rect(Target::suffix(LIST));
         assert!(
-            list.height() < look.min_thumb_length,
+            list.height() < f32::from(look.min_thumb_length),
             "precondition: the track is shorter than the shortest thumb"
         );
-        let bar = list.max.x - look.width / 2.0;
+        let bar = list.max.x - f32::from(look.width) / 2.0;
         press_and_release(&mut d, Pos2::new(bar, list.max.y - 2.0));
         d.frames(4);
         let bottom = offset(&d).y;
@@ -1341,7 +1341,7 @@ mod bars {
             let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
                 .tokens(theme);
             assert_eq!(look.thumb, tokens.border, "{theme:?}");
-            assert_eq!(look.width, 10.0);
+            assert_eq!(look.width, eggshell_ui::contract::Points::new(10.0));
             assert_eq!(look.track, Color32::TRANSPARENT);
         }
     }
@@ -1564,7 +1564,7 @@ mod container_layout {
             d.rect(Target::suffix(CONTENT)),
             d.rect(Target::suffix(&row_path(0))),
         );
-        assert_eq!(kid.center().x, content.center().x, "centred across");
+        assert_eq!(kid.center().x, content.center().x, "centered across");
         assert_eq!(content.height(), 100.0);
         assert_eq!(kid.max.y, content.max.y, "pushed to the end");
     }
@@ -1816,8 +1816,8 @@ mod reveal {
             "precondition: it overflows"
         );
         assert!(thumbs(&d).is_empty(), "hidden at rest");
-        let centre = list(&d).center();
-        d.hover(centre);
+        let center = list(&d).center();
+        d.hover(center);
         let thumb = opaque_thumb(&d);
         assert_eq!(thumb.width(), BAR, "the full width as soon as it shows");
         assert_eq!(thumb.max.x, list(&d).max.x, "over the viewport's edge");
@@ -1826,8 +1826,8 @@ mod reveal {
     #[test]
     fn the_bar_stays_the_delay_after_the_pointer_leaves_then_fades_out() {
         let mut d = driver();
-        let centre = list(&d).center();
-        d.hover(centre);
+        let center = list(&d).center();
+        d.hover(center);
         let away = away(&d);
         d.hover(away);
         d.advance(Duration::from_millis(400));

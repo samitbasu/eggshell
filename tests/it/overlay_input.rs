@@ -1122,7 +1122,7 @@ mod listbox {
 mod drag_and_drop {
     use super::*;
 
-    fn centre(d: &Driver<App>, path: &str) -> Pos2 {
+    fn center(d: &Driver<App>, path: &str) -> Pos2 {
         d.rect(Target::suffix(path)).center()
     }
 
@@ -1150,7 +1150,7 @@ mod drag_and_drop {
                     .contains(target),
             "precondition: the point is on the zone under the popover"
         );
-        let source = centre(&open, "/Page/Dnd/Source");
+        let source = center(&open, "/Page/Dnd/Source");
         assert!(
             !popover.contains(source),
             "precondition: the source is clear of the popover"
@@ -1170,8 +1170,8 @@ mod drag_and_drop {
     #[test]
     fn a_target_inside_a_popover_is_reachable() {
         let mut d = with_popover(DismissOn::Never);
-        let source = centre(&d, "/Page/Dnd/Source");
-        let target = centre(&d, "/Page/Top/Popover/Box/PopZone");
+        let source = center(&d, "/Page/Dnd/Source");
+        let target = center(&d, "/Page/Top/Popover/Box/PopZone");
         d.drag(source, target);
         assert_eq!(d.app().drops, ["popover zone"]);
     }
@@ -1179,8 +1179,8 @@ mod drag_and_drop {
     #[test]
     fn a_drag_from_a_popover_to_the_page_lands_and_dismisses_nothing() {
         let mut d = with_popover(DismissOn::Default);
-        let source = centre(&d, "/Page/Top/Popover/Box/PopSource");
-        let target = centre(&d, "/Page/Dnd/Zone2");
+        let source = center(&d, "/Page/Top/Popover/Box/PopSource");
+        let target = center(&d, "/Page/Dnd/Zone2");
         assert!(
             !d.rect(Target::suffix("/Page/Top/Popover/Box"))
                 .contains(target),

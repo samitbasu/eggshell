@@ -173,7 +173,7 @@ fn both(b: &mut B<'_, '_>) {
 fn custom_bar(b: &mut B<'_, '_>) {
     let t = common::tokens(b.ctx());
     let mut bar = b.look().scroll;
-    bar.width = 16.0;
+    bar.width = eggshell_ui::contract::Points::new(16.0);
     bar.thumb = t.primary;
     bar.thumb_hover = t.primary.gamma_multiply(0.8);
     bar.thumb_active = t.primary.gamma_multiply(0.6);
@@ -215,7 +215,10 @@ fn nested(b: &mut B<'_, '_>) {
                 tw().h_px(88.0).rounded_md().bg(t.muted).p(4.0),
             )
             .axis(Axis::X)
-            .fade_edges(EdgeFade::new(Opacity::new(0.5), 20.0))
+            .fade_edges(EdgeFade::new(
+                Opacity::new(0.5),
+                eggshell_ui::contract::Points::new(20.0),
+            ))
             .children(|s| {
                 s.div(tw().flex().gap(2.0).h_full(), |s| {
                     for n in 0..CARDS {

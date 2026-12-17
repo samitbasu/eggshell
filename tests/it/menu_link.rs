@@ -303,7 +303,7 @@ fn a_press_on_the_page_closes_the_menu_and_reaches_the_page() {
 }
 
 #[test]
-fn right_and_left_on_plain_items_open_the_neighbouring_menus_at_their_first_item() {
+fn right_and_left_on_plain_items_open_the_neighboring_menus_at_their_first_item() {
     let mut harness = harness();
     open_with_click(&mut harness, FILE);
     press(&mut harness, Key::ArrowRight);

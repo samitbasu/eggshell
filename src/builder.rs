@@ -1689,12 +1689,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             .items_center()
             .justify_center()
             .shrink_0()
-            .h_px(kbd.height)
-            .min_w_px(kbd.height)
-            .px_px(kbd.padding_x)
-            .border(kbd.border_width)
+            .h_px(kbd.height.into())
+            .min_w_px(kbd.height.into())
+            .px_px(kbd.padding_x.into())
+            .border(kbd.border_width.into())
             .border_color(colors.border)
-            .rounded_px(f32::from(kbd.radius))
+            .rounded_px(f32::from(kbd.radius.corner()))
             .bg(colors.fill)
             .text_color(colors.text)
             .whitespace_nowrap()
@@ -3346,7 +3346,7 @@ fn report_outgrown(ctx: &egui::Context, node: &Node, reserve: &crate::Reserve, r
         let templates: Vec<_> = reserve.templates().map(|t| format!("{t:?}")).collect();
         format!(
             "{}: {:?} is {width:.1} points wide, wider than the {reserved:.1} its node reserves \
-             for the widest of [{}]; the node grew, so its neighbours moved",
+             for the widest of [{}]; the node grew, so its neighbors moved",
             node.path,
             galley.text(),
             templates.join(", ")

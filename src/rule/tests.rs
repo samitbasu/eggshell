@@ -375,7 +375,7 @@ fn ops_compute_from_their_values() {
     assert_eq!(get(k::points(3.5)), k.points(Units::new(3.5)));
     assert_eq!(get(k::text.sm.size()), k.text.sm.size);
     assert_eq!(get(k::text.sm.line_height()), k.text.sm.line_height);
-    assert_eq!(get(k::focus.width), k.focus().width);
+    assert_eq!(get(k::focus.width), f32::from(k.focus().width));
     assert_eq!(k::focus.color.get(&k), k.focus().color);
     let faded = crate::contract::Colors {
         fill: k.input,

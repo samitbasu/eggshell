@@ -850,7 +850,7 @@ mod tests {
     }
 
     #[test]
-    fn behaviour_combines_because_no_class_takes_it_back() {
+    fn behavior_combines_because_no_class_takes_it_back() {
         let merged = tw().sense_click().merge(tw().sense_drag().inert().group());
         assert_eq!(merged.sensing, crate::tw::Sensing::ClickDrag);
         assert!(merged.inert);
