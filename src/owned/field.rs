@@ -28,6 +28,7 @@ use super::{Enablement, Mark};
 /// field, and `aria-disabled`. shadcn's title shares the label's slot; here it
 /// has its own, as the sheet keeps a part's rules by its slot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the field, holding a control and its label or content.
     Root,

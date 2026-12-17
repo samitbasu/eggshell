@@ -15,6 +15,7 @@ use crate::{Angle, Mirror, Progress};
 ///
 /// Applications define their icon set as functions returning `Icon`.
 #[derive(Clone, Debug)]
+// Exhaustive: an image and its transform.
 pub struct Icon {
     /// The image to draw.
     pub src: ImageSource<'static>,

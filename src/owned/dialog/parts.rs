@@ -4,6 +4,7 @@
 
 /// TODO(prose): a centred dialog's anatomy: shadcn's `dialog`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the box.
     Content,
@@ -36,6 +37,7 @@ impl crate::sheet::Part for Part {
 
 /// TODO(prose): an alert dialog's anatomy: shadcn's `alert-dialog`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum AlertDialogPart {
     /// TODO(prose): the box.
     Content,
@@ -65,6 +67,7 @@ impl crate::sheet::Part for AlertDialogPart {
 
 /// TODO(prose): a sheet's anatomy: shadcn's `sheet`, docked to a side.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum SheetPart {
     /// TODO(prose): the box.
     Content,
@@ -97,6 +100,7 @@ impl crate::sheet::Part for SheetPart {
 
 /// TODO(prose): a popover's anatomy: shadcn's `popover`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum PopoverPart {
     /// TODO(prose): the box.
     Content,

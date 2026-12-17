@@ -44,6 +44,7 @@ use crate::tw::{
 
 /// The kind of a node, for diagnostics.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum NodeKind {
     /// The root, as large as the area.
     Root,

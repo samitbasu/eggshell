@@ -365,6 +365,7 @@ Conventions:
   });
   ```
 - **Chain types are named for how they are read.** A module with one chain calls it `Chain`, read with its module: `button::Chain`, `select::Chain`, `text_field::Chain`, `form::Chain`. A module with several chains, or a chain of the library's own (not a widget's under `owned`), names each `XChain`: `badge::Chain` beside `ChipChain`; `ItemChain`, `SectionChain`, `ComboboxChain`, `FolderChain`/`FileChain`; `MountChain`, `CollapsibleChain`, `OverlayChain`, `PopOutChain`, `ScrollChain`, `ListChain`.
+- **Public types say whether they may grow.** A public enum, and a public struct with public fields, is `#[non_exhaustive]` unless it is closed by nature (an axis, on or off, a mirror of an ARIA or CSS token set, a plain pair of values), and then a `// Exhaustive: <why>` comment above it says so. A variant or field added after a release would break every downstream exhaustive `match` or struct literal. Start a non-exhaustive look or token set from its default or the theme's value and assign its fields. A unit test in `xtask/src/exhaustive.rs` checks every such type in `src`.
 
 State rules (D11):
 

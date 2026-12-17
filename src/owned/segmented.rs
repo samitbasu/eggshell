@@ -19,6 +19,7 @@ type Handler<A, T> = Rc<dyn Fn(&mut A, &Context, T)>;
 
 /// Whether a cell is the chosen one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: pressed or released.
 pub enum Cell {
     /// The cell showing the current value.
     Pressed,
@@ -28,6 +29,7 @@ pub enum Cell {
 
 /// TODO(prose): whether a segmented track keeps its cells on one row or wraps them onto more.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Rows {
     /// TODO(prose): one row, at the size's height.
     One,

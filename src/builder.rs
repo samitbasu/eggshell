@@ -3192,6 +3192,7 @@ impl<'f, A: 'static> NodeHandle<'_, 'f, A, Clickable> {
 /// What a node is the current one of, for
 /// [`NodeHandle::current`]: the values of the web's `aria-current`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: mirrors `aria-current`'s tokens.
 pub enum Current {
     /// The page on screen, among links to pages.
     Page,

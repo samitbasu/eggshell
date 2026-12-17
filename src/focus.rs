@@ -67,6 +67,7 @@ pub(crate) enum Autofocus {
 
 /// TODO(prose): what a field selects when the application focuses it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Select {
     /// TODO(prose): the whole text, so typing replaces it.
     All,

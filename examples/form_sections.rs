@@ -48,6 +48,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
         eggshell_ui::theme::ShadcnStyle::Luma => 7.0,
         eggshell_ui::theme::ShadcnStyle::Sera => 10.0,
         eggshell_ui::theme::ShadcnStyle::Rhea => 6.0,
+        _ => 6.0,
     };
     b.div_with_key(
         "Page",

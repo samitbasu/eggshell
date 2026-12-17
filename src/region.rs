@@ -23,6 +23,7 @@ use crate::vlist::ListRun;
 
 /// What a region's body is given besides a builder under the region's key.
 #[derive(Clone, Copy, Debug)]
+#[non_exhaustive]
 pub struct RegionInfo {
     /// The content-box size of the region's leaf, which its content is laid
     /// out at.

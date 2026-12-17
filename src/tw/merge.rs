@@ -125,6 +125,7 @@ macro_rules! layout_properties {
         #[expect(non_camel_case_types, reason = "named for the taffy field they stand for")]
         #[cfg_attr(feature = "inspect", expect(missing_docs, reason = "named for the taffy field they stand for"))]
         #[cfg_attr(not(feature = "inspect"), allow(dead_code))]
+        #[non_exhaustive]
         pub enum Property {
             $($name,)+
             RadiusNw,

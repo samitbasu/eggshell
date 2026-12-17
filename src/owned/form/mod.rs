@@ -42,6 +42,7 @@ use egui::Role;
 /// TODO(prose): the keys its rules see: the size, `data-[size=sm]` for the
 /// compact card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum CardPart {
     /// TODO(prose): the frame.
     Root,
@@ -58,6 +59,7 @@ impl Part for CardPart {
 /// TODO(prose): a form row's anatomy for the style's sheet: shadcn's
 /// `item`, its title leading and its actions trailing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum ItemPart {
     /// TODO(prose): the row.
     Root,
