@@ -66,6 +66,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
 ///
 /// TODO(prose): the keys its rules see: `aria-expanded` and `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum CollapsiblePart {
     /// TODO(prose): the button.
     Trigger,

@@ -47,6 +47,7 @@ pub struct Look {
 /// TODO(prose): a spinner for the style's sheet, as shadcn's `spinner.tsx`
 /// names it. Its turn is the widget's own motion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the icon.
     Root,

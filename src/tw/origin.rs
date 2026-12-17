@@ -10,6 +10,7 @@ use crate::sheet::Layer;
 
 /// TODO(prose): who wrote a class.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Source {
     /// TODO(prose): the Rust call that wrote it.
     Rust(&'static Location<'static>),
@@ -26,6 +27,7 @@ pub enum Source {
 
 /// TODO(prose): where the value a property has came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Origin {
     /// TODO(prose): the layer whose rule or call set it.
     pub layer: Layer,
@@ -36,6 +38,7 @@ pub struct Origin {
 /// TODO(prose): one class that set a property: its origin, and the value it gave while the node was traced.
 #[cfg(feature = "inspect")]
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Step {
     /// TODO(prose): who set it.
     pub origin: Origin,
@@ -62,6 +65,7 @@ impl Step {
 /// TODO(prose): why a node has the value it has for a property: the class that won it and, for a traced node, each it beat.
 #[cfg(feature = "inspect")]
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Why {
     /// TODO(prose): the class whose value the node has.
     pub winner: Step,

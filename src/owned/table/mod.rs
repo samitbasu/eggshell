@@ -28,6 +28,7 @@ pub(crate) use sheet::{write_exceptions, write_group_band};
 /// TODO(prose): whether a table fills every second body row with the
 /// style's stripe, counting afresh after each group row.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Stripes {
     /// TODO(prose): no stripes.
     #[default]

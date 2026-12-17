@@ -74,6 +74,7 @@ fn paint_fill(painter: &Painter, track: Rect, radius: f32, value: Progress, colo
 /// fill is painted, to end straight at the value and follow the track's
 /// rounded end, in the style's range colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the track.
     Root,

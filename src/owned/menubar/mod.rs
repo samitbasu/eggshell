@@ -37,6 +37,7 @@ use crate::{Builder, Key, NodeUi as _, tw};
 /// `menubar`. Its menus are dropdown menus drawn with these parts in place
 /// of [`menu::Part`]'s, each part for its namesake.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the bar's box.
     Root,

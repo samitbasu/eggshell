@@ -380,6 +380,7 @@ impl Typing {
 /// frame the blur is reported: Esc and Enter are told from the same input
 /// that decides who owns them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Blur {
     /// Esc took the focus: the user means to abandon the edit.
     Escaped,

@@ -1611,7 +1611,7 @@ mod groups {
             let d = harness();
             let gap = match table_look(&d).group_end {
                 eggshell_ui::contract::GroupEnd::Gap(points) => points,
-                eggshell_ui::contract::GroupEnd::Rule { .. } => 0.0,
+                _ => 0.0,
             };
             assert!(gap > 0.0, "precondition: the look ends a group with a gap");
             let (last, first) = (

@@ -36,6 +36,7 @@ pub use widget::{
 /// style's sheet, as shadcn's `accordion.tsx` names it: a section is an
 /// accordion's item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): an accordion's column of items.
     Root,

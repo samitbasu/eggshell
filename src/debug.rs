@@ -62,6 +62,7 @@ use crate::prim::Prim;
 /// did not when an in-flow child extends past its padding box on an axis it
 /// does not clip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DebugOverlay {
     /// No overlay.
     #[default]

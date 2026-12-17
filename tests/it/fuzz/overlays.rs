@@ -13,8 +13,8 @@
 use eggshell_ui::overlay::{
     Anchor, AnchorVisibility, Band, Distance, Focus, Modal, Outside, Placement, Shown,
 };
+use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::dialog::Dialog;
-use eggshell_ui::owned::{Enablement, Mark};
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::testing::{PlacedFrame, Points, leaves_bounds};
@@ -92,7 +92,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         .enablement(Enablement::Disabled)
                         .on_click(|_| {});
                     m.separator();
-                    m.checkbox_item(("item", 2), "Grid", Mark::Off)
+                    m.checkbox_item(("item", 2), "Grid", false)
                         .on_change(|app: &mut App, _| app.chosen += 1);
                     m.submenu("more", "More", |m| {
                         m.item(("item", 3), "Deep")

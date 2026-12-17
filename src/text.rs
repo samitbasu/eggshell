@@ -8,6 +8,7 @@ use crate::contract::{TextScale, TextStep};
 
 /// A text role: size, line height, font family and weight.
 #[derive(Clone, Debug, PartialEq)]
+// Exhaustive: a size, a line height, a family and a weight.
 pub struct TextSpec {
     /// Font size in points.
     pub size: f32,
@@ -53,6 +54,7 @@ impl TextSpec {
 /// A line height as a multiple of the size, as Tailwind's `leading-none`
 /// to `leading-loose` name them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: Tailwind's named `leading-*` scale.
 pub enum Leading {
     /// `leading-none`: a line as tall as the size.
     None,
@@ -137,6 +139,7 @@ impl LineHeight {
 /// A font weight, as Tailwind's `font-normal`, `font-medium`,
 /// `font-semibold` and `font-bold` name them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum Weight {
     /// 400.
     #[default]
@@ -167,6 +170,7 @@ impl Weight {
 /// One entry of [`Faces`]: the registered family that draws `family` at
 /// `weight`.
 #[derive(Clone, Debug, PartialEq)]
+// Exhaustive: a family at a weight, and its font.
 pub struct Face {
     /// The family a [`TextSpec`] names.
     pub family: FontFamily,
@@ -345,6 +349,7 @@ impl VAlign {
 
 /// How text wraps.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum WhiteSpace {
     /// Wrap at word boundaries.
     #[default]
@@ -360,6 +365,7 @@ pub enum WhiteSpace {
 
 /// Horizontal alignment of text within its box.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TextAlign {
     /// Aligned to the left edge.
     #[default]
@@ -372,6 +378,7 @@ pub enum TextAlign {
 
 /// Upright or slanted glyphs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: CSS `font-style` as egui draws it: normal or italic.
 pub enum FontStyle {
     /// Upright.
     #[default]
@@ -382,6 +389,7 @@ pub enum FontStyle {
 
 /// A line drawn with the text.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TextDecoration {
     /// No line.
     #[default]
@@ -392,6 +400,7 @@ pub enum TextDecoration {
 
 /// Capitalisation applied to text before it is measured and drawn.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TextCase {
     /// Text as given.
     #[default]
@@ -430,6 +439,7 @@ impl TextCase {
 
 /// Whether the pointer selects a node's text, like CSS `user-select`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum UserSelect {
     /// Selectable unless the node, or an ancestor, takes clicks or drags. A
     /// node that senses only hover leaves its text selectable.
@@ -460,6 +470,7 @@ impl UserSelect {
 
 /// How wide digits are, like CSS `font-variant-numeric`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: CSS `font-variant-numeric`'s spacing: proportional or tabular.
 pub enum Numerals {
     /// Each digit has the width the font gives it.
     #[default]
@@ -535,6 +546,7 @@ impl Tracking {
 
 /// Fully resolved text style: what a node's text is measured and drawn with.
 #[derive(Clone, Debug, PartialEq)]
+// Exhaustive: the CSS text properties egui draws.
 pub struct TextStyle {
     /// Size, line height and family.
     pub spec: TextSpec,

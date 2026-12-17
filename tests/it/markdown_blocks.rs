@@ -86,7 +86,7 @@ fn heading_top(d: &Driver<App>, anchor: &str) -> f32 {
 fn headings_are_found_with_the_top_level_block_they_are_in() {
     let found: Vec<(usize, Level, String)> = headings_by_block(SOURCE)
         .into_iter()
-        .map(|BlockHeading { block, heading }| (block, heading.level, heading.anchor))
+        .map(|BlockHeading { block, heading, .. }| (block, heading.level, heading.anchor))
         .collect();
     assert_eq!(
         found,

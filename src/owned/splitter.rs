@@ -28,6 +28,7 @@ use crate::{Builder, NodeUi as _, Opacity, tw};
 /// `data-[dragging=true]` on every part while it is dragged, and
 /// `data-[focus-visible=true]` while the area has keyboard focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the hit area, which takes the pointer and focus:
     /// shadcn's `after:` of the handle. It takes only the line's room in the

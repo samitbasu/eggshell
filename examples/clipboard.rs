@@ -69,6 +69,7 @@ pub fn describe(paste: &Paste) -> String {
         Paste::Text(text) => format!("text, {} characters: {text}", text.chars().count()),
         Paste::Image(image) => format!("image, {} x {}", image.width(), image.height()),
         Paste::Nothing => "nothing: the clipboard is empty".to_owned(),
+        _ => "something this readout does not show".to_owned(),
     }
 }
 
@@ -77,6 +78,7 @@ pub fn way(via: Via) -> &'static str {
     match via {
         Via::Event => "chord (the paste event)",
         Via::Read => "click (a read of the clipboard)",
+        _ => "another way",
     }
 }
 

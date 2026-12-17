@@ -19,6 +19,7 @@ use crate::shell::Shell;
 
 /// What the clipboard holds. Both are present when the clipboard holds both.
 #[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
 pub struct Clipboard {
     /// The text, if the clipboard holds any.
     pub text: Option<String>,
@@ -28,6 +29,7 @@ pub struct Clipboard {
 
 /// Why the clipboard could not be read or written.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ClipboardError {
     /// There is no clipboard to reach: no display, a build without the
     /// `clipboard` feature, or wasm.
@@ -75,6 +77,7 @@ pub trait ClipboardSource: Send + Sync {
 /// an image, as in egui-winit, which sends the image only when there is no
 /// text.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum Paste {
     /// The clipboard's text.
     Text(String),
@@ -86,6 +89,7 @@ pub enum Paste {
 
 /// What delivered a [`Paste`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Via {
     /// The paste event of the chord, which carried what the backend read.
     Event,

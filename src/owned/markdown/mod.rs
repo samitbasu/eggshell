@@ -43,6 +43,7 @@ pub use typeset::{LineLength, Narrow, Typeset};
 ///
 /// TODO(prose): the keys its rules see: a heading's `data-[level=1..6]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the document.
     Root,
@@ -295,6 +296,7 @@ fn report_malformed(ctx: &egui::Context, doc: egui::Id, malformed: &[parse::Malf
 }
 
 /// TODO(prose)
+#[non_exhaustive]
 pub struct Directive<'a> {
     /// The fence's first info word: the directive's name.
     pub name: &'a str,
@@ -390,6 +392,7 @@ pub fn block_texts(source: &str) -> Vec<String> {
 
 /// A heading, and the top-level block it is in.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct BlockHeading {
     /// The index of the top-level block, as [`Markdown::block`] takes it.
     pub block: usize,

@@ -29,6 +29,7 @@ pub(crate) const EASING: Easing = Easing::Accordion;
 
 /// The dimension that opens and closes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: an axis.
 pub enum CollapseAxis {
     /// The region is as tall as its content wants, or not there: an accordion.
     #[default]
@@ -43,6 +44,7 @@ pub enum CollapseAxis {
 /// contains a region by where the region is going, as a list that caches the
 /// heights of its rows does.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Flight {
     /// The dimension that is moving.
     pub axis: CollapseAxis,

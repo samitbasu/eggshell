@@ -111,6 +111,7 @@ impl From<Distance> for f32 {
 
 /// A side of a rect.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: a box's four sides.
 pub enum Side {
     /// The top edge.
     Top,
@@ -140,6 +141,7 @@ impl Side {
 
 /// What to do when the preferred side has no room.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Flip {
     /// Stay on the preferred side and be shifted into the bounds, over the
     /// anchor if need be: the overlay keeps its size, so
@@ -151,6 +153,7 @@ pub enum Flip {
 
 /// What an overlay is placed against.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum Anchor {
     /// An identified node's final rect this frame.
     Node(Id),
@@ -166,6 +169,7 @@ pub enum Anchor {
 
 /// How a modal overlay presents its box on the scrim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Modal {
     /// Centred on the screen: a dialog.
     Center,
@@ -176,6 +180,7 @@ pub enum Modal {
 /// The layer family an overlay is drawn in. Inside a band, overlays stack in
 /// the order they were opened, and a nested overlay is above its parent.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Band {
     /// Non-modal panels that sit with the page: sheets, docked flyouts.
     Floating,
@@ -213,6 +218,7 @@ impl Band {
 
 /// How the overlay's width relates to its anchor's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum MatchWidth {
     /// Sized to its content.
     #[default]
@@ -224,6 +230,7 @@ pub enum MatchWidth {
 /// What dismisses an overlay: the library calls its
 /// [`on_dismiss`](OverlayChain::on_dismiss) and the application closes it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum DismissOn {
     /// A press outside it, Esc, focus leaving it, and the window losing
     /// focus.
@@ -286,6 +293,7 @@ pub enum Dismissed {
 
 /// What becomes of the press that dismisses an overlay.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: a press outside passes through or is swallowed.
 pub enum Outside {
     /// It goes on to what is under the overlay: a popover.
     PassThrough,
@@ -317,6 +325,7 @@ impl Outside {
 /// Where keyboard focus goes when an overlay opens, and where it comes back
 /// to when it closes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Focus {
     /// Into the overlay: its first focusable. Menus, dialogs, popovers with
     /// fields.
@@ -350,6 +359,7 @@ pub enum Focus {
 /// assert_eq!(Nav::default(), Nav::None);
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Nav {
     /// The content handles its own keys.
     #[default]
@@ -421,6 +431,7 @@ impl Nav {
 /// assert_ne!(TabStops::One, TabStops::Every);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: one tab stop or every item.
 pub enum TabStops {
     /// One: the focused item, else the selected one, else the first enabled.
     /// A tab list, a radio group.
@@ -439,6 +450,7 @@ pub enum TabStops {
 /// assert_eq!(Wrap::default(), Wrap::Around);
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: wraps around or stops.
 pub enum Wrap {
     /// Goes on to the other end: menus, and most listboxes.
     #[default]
@@ -600,6 +612,7 @@ impl HoverIntent {
 
 /// The region an overlay is kept inside, besides the window.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[non_exhaustive]
 pub enum Boundary {
     /// The window.
     #[default]
@@ -802,6 +815,7 @@ impl Default for Placement {
 
 /// Whether the anchor can be seen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: the anchor is attached or not.
 pub enum AnchorVisibility {
     /// The anchor meets the bounds.
     Attached,

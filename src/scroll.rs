@@ -198,6 +198,7 @@ use crate::tw::{Focusability, Scrollbar, Sides, Tw};
 /// Along which axes a scroll container scrolls. The content's root is the
 /// viewport's size either way; what overflows it scrolls.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: vertical, horizontal or both.
 pub enum Axis {
     /// Vertically: the content scrolls over what overflows the viewport's
     /// height.
@@ -222,6 +223,7 @@ impl Axis {
 
 /// Whether a scroll container is a Tab stop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Focusable {
     /// Only when its content can scroll and nothing inside it is a Tab stop,
     /// as Chrome's keyboard-focusable scrollers: plain scrolling text is
@@ -486,6 +488,7 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
 /// Where a scroll container's viewport and content are in screen space, as
 /// the last layout of the container put them.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Viewport {
     /// The visible part: the inside of the container's border.
     pub rect: Rect,

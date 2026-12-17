@@ -206,6 +206,7 @@ impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, Track, F> {
 /// painted, sliding between its two places: its rules give the size and fill
 /// it is painted at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the track.
     Root,
