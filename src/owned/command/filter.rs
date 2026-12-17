@@ -25,6 +25,7 @@ impl From<Score> for u32 {
 
 /// TODO(prose): what a filter sees of an item: its label and its hidden keywords.
 #[derive(Clone, Copy, Debug)]
+// Exhaustive: a label and its keywords.
 pub struct Candidate<'a> {
     /// TODO(prose): the text the row shows.
     pub label: &'a str,

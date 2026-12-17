@@ -136,10 +136,8 @@ fn the_narrow_look_ends_at_48rem() {
 #[test]
 fn a_typeset_without_a_narrow_look_keeps_its_size_on_a_narrow_screen() {
     fn plain(look: &mut Look) {
-        let typeset = Typeset {
-            narrow: None,
-            ..Typeset::default()
-        };
+        let mut typeset = Typeset::default();
+        typeset.narrow = None;
         typeset.apply(look);
     }
     assert_near(body_line(NARROW, plain), BASE * 1.75, "one line");

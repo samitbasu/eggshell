@@ -21,7 +21,7 @@ const DARK: f32 = 22.0;
 
 fn padded(padding: f32) -> Arc<Look> {
     let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
-    look.scroll.width = padding;
+    look.scroll.width = eggshell_ui::contract::Points::new(padding);
     Arc::new(look)
 }
 
@@ -41,9 +41,9 @@ struct Scene {
 }
 
 fn view(b: &mut Builder<'_, '_, ()>, built: &mut Option<f32>) {
-    *built = Some(b.look().scroll.width);
+    *built = Some(b.look().scroll.width.into());
     b.text_with_key("probe", tw(), "probe").draw(|_, ui| {
-        let padding = ui.node_look().scroll.width;
+        let padding = f32::from(ui.node_look().scroll.width);
         ui.ctx()
             .data_mut(|data| data.insert_temp(egui::Id::NULL.with("drawn"), padding));
     });
@@ -82,6 +82,7 @@ fn derived() -> f32 {
         .build(egui::Theme::Light)
         .scroll
         .width
+        .into()
 }
 
 #[test]
@@ -127,7 +128,7 @@ fn every_layout_made_from_a_handle_follows_its_set() {
     ctx.run_ui(egui::RawInput::default(), |ui| {
         for layout in &mut layouts {
             let _ = layout.build(ui.ctx(), |b: &mut Builder<'_, '_, ()>| {
-                built.push(b.look().scroll.width);
+                built.push(f32::from(b.look().scroll.width));
             });
         }
     })
@@ -139,10 +140,13 @@ fn every_layout_made_from_a_handle_follows_its_set() {
 fn the_shell_reads_the_layout_s_look() {
     let harness = harness(LayoutState::new(&eggshell_ui::SharedLook::new(pair())));
     let shell = harness.state().layout.shell(&harness.ctx);
-    assert_eq!(shell.look().scroll.width, LIGHT);
+    assert_eq!(
+        shell.look().scroll.width,
+        eggshell_ui::contract::Points::new(LIGHT)
+    );
     let plain = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     assert_eq!(
-        plain.shell(&harness.ctx).look().scroll.width,
+        f32::from(plain.shell(&harness.ctx).look().scroll.width),
         derived(),
         "without a look of its own, the derived one"
     );
@@ -229,10 +233,9 @@ fn a_tooltip_waits_as_the_layout_s_look_says() {
 /// A look that declares a face for Proportional at Medium.
 /// The default look without the tokens' font, so it declares no weighted face.
 fn fontless() -> Look {
-    Look::new(&eggshell_ui::theme::Tokens {
-        font: None,
-        ..eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light)
-    })
+    let mut tokens = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
+    tokens.font = None;
+    Look::new(&tokens)
 }
 
 /// A look that declares no face for any weight.

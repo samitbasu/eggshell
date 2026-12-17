@@ -159,6 +159,7 @@ use options::Validity;
 /// Whether a checkbox is ticked, a radio button chosen or a selectable
 /// button selected.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: on or off.
 pub enum Mark {
     /// Unticked, unchosen or unselected.
     Off,
@@ -273,6 +274,7 @@ pub enum CardForm {}
 
 /// Whether a control takes input.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: enabled or disabled.
 pub enum Enablement {
     /// Responds to the pointer and the keyboard.
     #[default]
@@ -607,8 +609,13 @@ impl BoxLook {
         enablement: Enablement,
         transition: Duration,
     ) -> Tw {
-        self.paint
-            .classes(self.border_width, look, radius, enablement, transition)
+        self.paint.classes(
+            self.border_width.into(),
+            look,
+            radius,
+            enablement,
+            transition,
+        )
     }
 }
 
@@ -684,7 +691,7 @@ impl Paint {
                 let ring = self.focus.unwrap_or(focus);
                 let (rest, focused) = (states.rest, states.focused);
                 let halo = |p: crate::tw::Paint| match self.hover_ring {
-                    Some(ring) => p.ring(ring.width).ring_color(ring.color),
+                    Some(ring) => p.ring(ring.width.into()).ring_color(ring.color),
                     None => p,
                 };
                 let classes = painted(base, rest)
@@ -718,7 +725,7 @@ impl Paint {
                         } else {
                             p.text_color(focused.text)
                         };
-                        p.ring(ring.width).ring_color(ring.color)
+                        p.ring(ring.width.into()).ring_color(ring.color)
                     })
                     .transition(transition);
                 shadow(classes, 1.0)

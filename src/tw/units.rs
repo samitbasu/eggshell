@@ -134,6 +134,7 @@ impl From<Angle> for f32 {
 
 /// Mirroring of an image or icon.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: none, either axis, or both.
 pub enum Mirror {
     /// Not mirrored.
     #[default]

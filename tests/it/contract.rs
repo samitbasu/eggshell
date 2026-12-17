@@ -192,10 +192,9 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
     let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     let c = |n: u8| Color32::from_rgb(n, n, n);
     let mut input = look.input.clone();
-    input.sizes = eggshell_ui::contract::Keyed::new(
-        eggshell_ui::contract::Size::DEFAULT,
-        eggshell_ui::contract::InputMetrics { text: None },
-    );
+    let mut metrics = *input.sizes.default_entry_mut();
+    metrics.text = None;
+    input.sizes = eggshell_ui::contract::Keyed::new(eggshell_ui::contract::Size::DEFAULT, metrics);
     input.placeholder = Some(c(99));
     look.input = input;
     look.sheet

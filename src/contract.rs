@@ -148,6 +148,7 @@ impl<K: Ord + Copy + Debug, T> Keyed<K, T> {
 
 /// What a box draws in one state.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a fill, a border and a text colour.
 pub struct Colors {
     /// Background.
     pub fill: Color32,
@@ -211,6 +212,7 @@ impl Colors {
 /// changes: a channel equal to `rest` is left to the other states, so a
 /// focused, hovered control keeps its hover fill.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct States {
     /// At rest.
     pub rest: Colors,
@@ -260,9 +262,10 @@ impl States {
 
 /// The keyboard focus indicator: a ring outside the border box.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a ring's width and colour.
 pub struct Focus {
-    /// Ring width in points.
-    pub width: f32,
+    /// Ring width.
+    pub width: Points,
     /// Ring colour.
     pub color: Color32,
 }
@@ -270,7 +273,7 @@ pub struct Focus {
 impl Focus {
     /// TODO(prose): the inset that keeps this ring a ring's width clear of the box's edge.
     pub fn clearance(&self) -> f32 {
-        2.0 * self.width
+        2.0 * f32::from(self.width)
     }
 }
 
@@ -278,6 +281,7 @@ impl Focus {
 /// it changes the box's size, so the two [`Paint`]s of an on/off widget can
 /// differ freely without moving anything.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Paint {
     /// Colours per state.
     pub states: States,
@@ -301,9 +305,9 @@ impl Paint {
         }
     }
 
-    /// This paint with a border `width` points wide, making it a [`BoxLook`].
+    /// This paint with a border `width` wide, making it a [`BoxLook`].
     #[must_use]
-    pub fn bordered(self, width: f32) -> BoxLook {
+    pub fn bordered(self, width: Points) -> BoxLook {
         BoxLook {
             paint: self,
             border_width: width,
@@ -346,22 +350,23 @@ impl Paint {
 /// paints holds one border width and two [`Paint`]s, so that switching states
 /// cannot move anything.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct BoxLook {
     /// How the box is painted.
     pub paint: Paint,
-    /// Border width in points.
-    pub border_width: f32,
+    /// Border width.
+    pub border_width: Points,
 }
 
 impl BoxLook {
     /// A borderless, shadowless look with the look's focus ring.
     pub fn new(states: States) -> Self {
-        Paint::new(states).bordered(0.0)
+        Paint::new(states).bordered(Points::ZERO)
     }
 
-    /// This look with a border `width` points wide.
+    /// This look with a border `width` wide.
     #[must_use]
-    pub fn bordered(self, width: f32) -> Self {
+    pub fn bordered(self, width: Points) -> Self {
         Self {
             border_width: width,
             ..self
@@ -381,6 +386,7 @@ impl BoxLook {
 /// A text size and line height, laid over a section's text role at one
 /// control size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a size and a line height.
 pub struct TextSize {
     /// Font size in points.
     pub size: f32,
@@ -434,7 +440,7 @@ pub struct Units(f32);
 
 impl Units {
     /// `units` spacing units, at least zero.
-    pub fn new(units: f32) -> Self {
+    pub const fn new(units: f32) -> Self {
         Self(units.max(0.0))
     }
 }
@@ -452,9 +458,41 @@ impl From<Units> for f32 {
 pub struct Points(f32);
 
 impl Points {
+    /// No distance.
+    pub const ZERO: Self = Self(0.0);
+
     /// `value` points, at least zero.
-    pub fn new(value: f32) -> Self {
+    pub const fn new(value: f32) -> Self {
         Self(value.max(0.0))
+    }
+
+    /// The shorter of the two.
+    #[must_use]
+    pub fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+
+    /// The longer of the two.
+    #[must_use]
+    pub fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+}
+
+impl std::ops::Add for Points {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Self::new(self.0 + other.0)
+    }
+}
+
+/// Saturates at zero.
+impl std::ops::Sub for Points {
+    type Output = Self;
+
+    fn sub(self, other: Self) -> Self {
+        Self::new(self.0 - other.0)
     }
 }
 
@@ -464,24 +502,32 @@ impl From<Points> for f32 {
     }
 }
 
-/// Inline and block padding in spacing units: `px-4 py-2`.
+/// Inline and block padding, `px-4 py-2`, in [`Units`] or [`Points`].
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Padding {
+// Exhaustive: horizontal and vertical padding.
+pub struct Padding<L> {
     /// The left and right padding (`px-*`).
-    pub x: Units,
+    pub x: L,
     /// The top and bottom padding (`py-*`).
-    pub y: Units,
+    pub y: L,
 }
 
-impl Padding {
-    /// `x` units left and right and `y` units top and bottom.
-    pub fn new(x: Units, y: Units) -> Self {
+impl<L> Padding<L> {
+    /// `x` left and right and `y` top and bottom.
+    pub fn new(x: L, y: L) -> Self {
         Self { x, y }
+    }
+}
+
+impl From<Padding<Points>> for Vec2 {
+    fn from(padding: Padding<Points>) -> Vec2 {
+        Vec2::new(padding.x.into(), padding.y.into())
     }
 }
 
 /// A width and height in points.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+// Exhaustive: a width and a height.
 pub struct Extent {
     /// The width.
     pub width: Points,
@@ -504,6 +550,7 @@ impl From<Extent> for Vec2 {
 
 /// A corner radius.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: a length or full.
 pub enum Radius {
     /// This many points.
     Points(u8),
@@ -522,6 +569,12 @@ impl Radius {
     }
 }
 
+impl From<Radius> for egui::CornerRadius {
+    fn from(radius: Radius) -> Self {
+        Self::same(radius.corner())
+    }
+}
+
 /// A theme's corner radii: shadcn's `--radius` and the steps its
 /// `globals.css` derives from it, each a multiple of the base.
 ///
@@ -531,6 +584,7 @@ pub struct RadiusScale(f32);
 
 /// A step of the radius scale: the `md` of `rounded-md`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum RadiusStep {
     /// `--radius-sm`: 0.6 times the base.
     Sm,
@@ -629,6 +683,7 @@ impl Default for RadiusScale {
 
 /// TODO(prose): Tailwind's text sizes, each with the line height that goes with it.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: one size per `TextStep`.
 pub struct TextScale {
     /// TODO(prose): `text-xs`.
     pub xs: TextSize,
@@ -642,6 +697,7 @@ pub struct TextScale {
 
 /// TODO(prose): a step of the text scale, as a class names it: `text-sm` is [`TextStep::Sm`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: the four control text steps a style chooses between, as `TextScale` holds them.
 pub enum TextStep {
     /// `text-xs`.
     Xs,
@@ -677,17 +733,18 @@ impl Default for TextScale {
     }
 }
 
-/// Sizes of a button, in points.
+/// Sizes of a button.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Metrics {
     /// Height.
-    pub height: f32,
+    pub height: Points,
     /// Left and right padding.
-    pub padding_x: f32,
+    pub padding_x: Points,
     /// Gap between children.
-    pub gap: f32,
+    pub gap: Points,
     /// Corner radius.
-    pub radius: u8,
+    pub radius: Radius,
     /// The text size of the control's label at this size, or `None` for the
     /// text role's own.
     pub text: Option<TextSize>,
@@ -695,9 +752,10 @@ pub struct Metrics {
 
 /// A checkbox's box at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct CheckboxMetrics {
     /// Gap between the box and its label, or `None` for the field's.
-    pub gap: Option<f32>,
+    pub gap: Option<Points>,
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
@@ -714,9 +772,10 @@ pub struct CheckboxLook {
 
 /// A radio button's circle at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct RadioMetrics {
     /// Gap between the circle and its label, or `None` for the field's.
-    pub gap: Option<f32>,
+    pub gap: Option<Points>,
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
 }
@@ -733,6 +792,7 @@ pub struct RadioLook {
 
 /// A switch's track and thumb at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct SwitchMetrics {
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
@@ -745,7 +805,7 @@ pub struct SwitchLook {
     /// Track and thumb per size.
     pub sizes: Keyed<Size, SwitchMetrics>,
     /// Gap between the track and its label, or `None` for the field's.
-    pub gap: Option<f32>,
+    pub gap: Option<Points>,
     /// The text role of the label, or `None` for [`Look::text`].
     pub text: Option<TextSpec>,
     /// How long the thumb takes to slide.
@@ -754,19 +814,19 @@ pub struct SwitchLook {
 
 /// A slider's dimensions at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct SliderMetrics {
     /// Thickness of the track.
-    pub track_height: f32,
+    pub track_height: Points,
     /// Diameter of the thumb, which is also the slider's height.
-    pub thumb_size: f32,
-    /// Corner radius of the track, its range and the thumb; `u8::MAX` makes
-    /// them round.
-    pub radius: u8,
+    pub thumb_size: Points,
+    /// Corner radius of the track, its range and the thumb.
+    pub radius: Radius,
     /// The text of the label and the readout above the track, over the
     /// role the subtree inherits.
     pub text: Option<TextSize>,
     /// The space between the label row and the track.
-    pub header_gap: f32,
+    pub header_gap: Points,
 }
 
 /// Sliders. A track holds a range that ends under a thumb.
@@ -785,8 +845,8 @@ pub struct SliderLook {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct ProgressLook {
-    /// Corner radius of the track and its range; `u8::MAX` makes them round.
-    pub radius: u8,
+    /// Corner radius of the track and its range.
+    pub radius: Radius,
     /// The range's colours; only `fill` applies.
     pub range: Colors,
 }
@@ -801,7 +861,7 @@ pub struct SelectLook {
     pub sizes: Keyed<Size, Metrics>,
     // #497 stage 5: under the generated look neither chevron takes this size (their triggers size the svg); read by extras' disclosure and command list.
     /// Side of the chevron glyph.
-    pub chevron: f32,
+    pub chevron: Points,
     /// How much of the trigger's text colour the chevron keeps.
     pub chevron_opacity: Opacity,
 }
@@ -814,7 +874,7 @@ pub struct MenuLook {
     pub gap: Distance,
     // #497 stage 5: read only by the command list.
     /// Left-right and top-bottom padding of an item.
-    pub item_padding: Vec2,
+    pub item_padding: Padding<Points>,
     // #497 stage 5: read only by the command list.
     /// The text role of items and headings, or `None` for [`Look::text`].
     pub text: Option<TextSpec>,
@@ -826,10 +886,11 @@ pub struct MenuLook {
 /// A tooltip's arrow: a square turned 45 degrees, filled like the box, half
 /// of it outside the box and pointing at the trigger.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: an arrow's size.
 pub struct Arrow {
-    /// Side of the square, in points. The gap between the trigger and the
-    /// box grows by it, as Radix's does.
-    pub size: f32,
+    /// Side of the square. The gap between the trigger and the box grows
+    /// by it, as Radix's does.
+    pub size: Points,
 }
 
 /// TODO(prose): Tooltips: the optional arrow, where the box sits and the timing. The box's look is the sheet's [`tooltip::Part::Content`](crate::owned::tooltip::Part::Content); how one enters and leaves is [`MotionLook::tooltip`].
@@ -854,14 +915,14 @@ pub struct KbdLook {
     pub page: Colors,
     /// A chip inside a tooltip, which is drawn on the tooltip's box.
     pub tooltip: Colors,
-    /// Border width in points; zero for none.
-    pub border_width: f32,
+    /// Border width; zero for none.
+    pub border_width: Points,
     /// Corner radius.
-    pub radius: u8,
+    pub radius: Radius,
     /// Left-right padding.
-    pub padding_x: f32,
+    pub padding_x: Points,
     /// Height, and the least width, so one key is a square.
-    pub height: f32,
+    pub height: Points,
     /// The text role, or `None` for the text around the chip.
     pub text: Option<TextSpec>,
 }
@@ -875,17 +936,17 @@ pub struct MountLook {
     /// TODO(prose)
     pub caption_text: Option<TextSpec>,
     /// TODO(prose)
-    pub gap: f32,
+    pub gap: Points,
     /// TODO(prose)
     pub border: Color32,
     /// TODO(prose)
-    pub border_width: f32,
+    pub border_width: Points,
     /// TODO(prose)
-    pub radius: u8,
+    pub radius: Radius,
     /// TODO(prose)
-    pub padding: f32,
+    pub padding: Points,
     /// TODO(prose): the inset of an uncaptioned mount, which keeps its controls' focus rings clear of the selected ring.
-    pub bare_padding: f32,
+    pub bare_padding: Points,
     /// TODO(prose): the ring around the selected mount, drawn as the focus ring is.
     pub selected_ring: Color32,
 }
@@ -913,8 +974,9 @@ pub struct RichTextLook {
 pub struct LinkFocus {
     /// The ring's width and colour.
     pub ring: Focus,
-    /// The gap between the text's font box and the ring, in points.
-    pub offset: f32,
+    /// The gap between the text's font box and the ring; negative draws
+    /// the ring inside the box, as CSS `outline-offset` does.
+    pub offset: Distance,
     /// The corner radius of the ring's inner edge.
     pub radius: Em,
 }
@@ -926,11 +988,11 @@ pub struct InlineCode {
     /// The tint behind the code.
     pub fill: Color32,
     /// Corner radius of the tint.
-    pub radius: u8,
+    pub radius: Radius,
     /// Left-right padding of the tint, taken as layout space.
-    pub padding_x: f32,
+    pub padding_x: Points,
     /// Top-bottom padding of the tint around the font's box; not layout space.
-    pub padding_y: f32,
+    pub padding_y: Points,
     /// The monospace size, relative to the text around it.
     pub size: Em,
 }
@@ -963,6 +1025,7 @@ impl From<Em> for f32 {
 
 /// A text field's dimensions at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct InputMetrics {
     /// The text's size, or `None` for the text role's own.
     pub text: Option<TextSize>,
@@ -1056,6 +1119,7 @@ impl Highlight {
 
 /// Whether the window has the platform's focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: a window is focused or not.
 pub enum WindowFocus {
     /// The window is the one the user is in.
     Focused,
@@ -1085,8 +1149,8 @@ impl WindowFocus {
 #[non_exhaustive]
 pub struct ScrollLook {
     /// The bar's width: the width of the vertical bar and the height of the
-    /// horizontal one, in points.
-    pub width: f32,
+    /// horizontal one.
+    pub width: Points,
     /// When the bars show.
     pub reveal: BarReveal,
     /// The thumb at rest.
@@ -1098,9 +1162,9 @@ pub struct ScrollLook {
     /// The track behind the thumb.
     pub track: Color32,
     /// The corner radius of the thumb and the track.
-    pub radius: egui::CornerRadius,
-    /// The shortest the thumb gets, in points.
-    pub min_thumb_length: f32,
+    pub radius: Radius,
+    /// The shortest the thumb gets.
+    pub min_thumb_length: Points,
     /// Fades the content into the container's background at an edge it can
     /// still scroll past. [`EdgeFade::OFF`] unless a container opts in with
     /// [`ScrollChain::fade_edges`](crate::scroll::ScrollChain::fade_edges).
@@ -1110,23 +1174,24 @@ pub struct ScrollLook {
 /// The gradient egui paints over the edges of a scroll container that has
 /// more content beyond them.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a strength and a size.
 pub struct EdgeFade {
     /// The opacity of the background colour at the very edge.
     /// [`Opacity::TRANSPARENT`] draws no fade.
     pub strength: Opacity,
-    /// How far the fade reaches into the container, in points.
-    pub size: f32,
+    /// How far the fade reaches into the container.
+    pub size: Points,
 }
 
 impl EdgeFade {
     /// No fade.
     pub const OFF: Self = Self {
         strength: Opacity::TRANSPARENT,
-        size: 0.0,
+        size: Points::ZERO,
     };
 
-    /// A fade `size` points deep that reaches `strength` at the edge.
-    pub const fn new(strength: Opacity, size: f32) -> Self {
+    /// A fade `size` deep that reaches `strength` at the edge.
+    pub const fn new(strength: Opacity, size: Points) -> Self {
         Self { strength, size }
     }
 }
@@ -1138,15 +1203,15 @@ impl Default for EdgeFade {
 }
 
 impl ScrollLook {
-    /// The bar's width, never negative.
     pub(crate) fn bar_width(&self) -> f32 {
-        self.width.max(0.0)
+        self.width.into()
     }
 }
 
 /// When a scroll container's bars show, as the `type` of Radix's
 /// `ScrollArea`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BarReveal {
     /// While the pointer is over the container, while it scrolls (by the
     /// wheel, a drag, the keys or a request) and while its bar is held; then
@@ -1173,13 +1238,14 @@ impl BarReveal {
 /// TODO(prose): what a table shows where a group ends and rows in no group
 /// follow.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum GroupEnd {
-    /// TODO(prose): an empty band this many points tall.
-    Gap(f32),
-    /// TODO(prose): a rule `width` points wide in `color`.
+    /// TODO(prose): an empty band this tall.
+    Gap(Points),
+    /// TODO(prose): a rule `width` wide in `color`.
     Rule {
         /// TODO(prose)
-        width: f32,
+        width: Points,
         /// TODO(prose)
         color: Color32,
     },
@@ -1213,6 +1279,7 @@ pub struct TableLook {
 /// }
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Tone {
     /// TODO(prose): neutral news.
     Info,
@@ -1229,6 +1296,7 @@ impl Tone {
 
 /// TODO(prose): the colours of one tone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: a tone and the text on it.
 pub struct ToneColors {
     /// TODO(prose): the tone itself: its text or icon on the page, a solid
     /// fill, or the base of a tint.
@@ -1239,6 +1307,7 @@ pub struct ToneColors {
 
 /// TODO(prose): the colours of every tone, one entry each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Tones {
     /// TODO(prose)
     pub info: ToneColors,
@@ -1286,6 +1355,7 @@ impl Tones {
 /// assert_eq!(gaps.map(|gap| gap * 2.0).light, 8.0);
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: a light and a dark value.
 pub struct Themed<T> {
     /// TODO(prose): the value while the theme is light.
     pub light: T,
@@ -1469,27 +1539,28 @@ impl Look {
             text,
         };
 
+        let pts = |units: f32| Points::new(t.points(Units::new(units)));
         let control = Metrics {
-            height: t.control_height(),
-            padding_x: t.points(t.button_padding.x),
-            gap: t.points(t.control_gap),
-            radius: t.radius_control(),
+            height: Points::new(t.control_height()),
+            padding_x: Points::new(t.points(t.button_padding.x)),
+            gap: Points::new(t.points(t.control_gap)),
+            radius: Radius::Points(t.radius_control()),
             text: None,
         };
         let xs_text = Some(t.text.xs);
         let u = |units: f32| t.points(Units::new(units));
         let small = |m: Metrics| Metrics {
-            height: m.height - u(1.0),
-            padding_x: (m.padding_x - u(1.0)).max(0.0),
-            gap: m.gap.min(u(1.5)),
-            radius: t.radius_control_small(),
+            height: m.height - pts(1.0),
+            padding_x: m.padding_x - pts(1.0),
+            gap: m.gap.min(pts(1.5)),
+            radius: Radius::Points(t.radius_control_small()),
             ..m
         };
         let tiny = |m: Metrics| Metrics {
-            height: m.height - u(3.0),
-            padding_x: (m.padding_x - u(2.0)).max(0.0),
-            gap: m.gap.min(u(1.0)),
-            radius: t.radius_control_small(),
+            height: m.height - pts(3.0),
+            padding_x: m.padding_x - pts(2.0),
+            gap: m.gap.min(pts(1.0)),
+            radius: Radius::Points(t.radius_control_small()),
             text: xs_text,
         };
 
@@ -1508,20 +1579,20 @@ impl Look {
             label_text
         };
         let checkbox = {
-            let box_at = |gap: Option<f32>, text| CheckboxMetrics { gap, text };
+            let box_at = |gap: Option<Points>, text| CheckboxMetrics { gap, text };
             CheckboxLook {
                 sizes: Keyed::new(Size::DEFAULT, box_at(None, None))
-                    .with(size::SM, box_at(Some(u(1.5)), None))
-                    .with(size::XS, box_at(Some(u(1.5)), xs_text)),
+                    .with(size::SM, box_at(Some(pts(1.5)), None))
+                    .with(size::XS, box_at(Some(pts(1.5)), xs_text)),
                 text: Some(label_text.clone()),
             }
         };
         let radio = {
-            let circle = |gap: Option<f32>, text| RadioMetrics { gap, text };
+            let circle = |gap: Option<Points>, text| RadioMetrics { gap, text };
             RadioLook {
                 sizes: Keyed::new(Size::DEFAULT, circle(None, None))
-                    .with(size::SM, circle(Some(u(1.5)), None))
-                    .with(size::XS, circle(Some(u(1.5)), xs_text)),
+                    .with(size::SM, circle(Some(pts(1.5)), None))
+                    .with(size::XS, circle(Some(pts(1.5)), xs_text)),
                 text: Some(label_text.clone()),
             }
         };
@@ -1541,11 +1612,11 @@ impl Look {
                              thumb_size: f32,
                              text: Option<TextSize>,
                              header_gap: f32| SliderMetrics {
-                track_height,
-                thumb_size,
-                radius: t.slider_radius.corner(),
+                track_height: Points::new(track_height),
+                thumb_size: Points::new(thumb_size),
+                radius: t.slider_radius,
                 text,
-                header_gap,
+                header_gap: Points::new(header_gap),
             };
             SliderLook {
                 sizes: Keyed::new(
@@ -1624,13 +1695,16 @@ impl Look {
             sizes: Keyed::new(Size::DEFAULT, control)
                 .with(size::SM, small(control))
                 .with(size::XS, tiny(control)),
-            chevron: 16.0,
+            chevron: Points::new(16.0),
             chevron_opacity: Opacity::new(0.5),
         };
         // shadcn's DropdownMenu: items `px-2 py-1.5` and a `text-xs`
         // shortcut. The look is the generated sheet's.
         let menu = MenuLook {
-            item_padding: t.points_vec(t.item_padding),
+            item_padding: Padding::new(
+                Points::new(t.points(t.item_padding.x)),
+                Points::new(t.points(t.item_padding.y)),
+            ),
             gap: Distance::new(4.0),
             text: None,
             shortcut_text: TextSpec {
@@ -1648,14 +1722,14 @@ impl Look {
             link_weight: Weight::Medium,
             link_focus: LinkFocus {
                 ring: t.focus(),
-                offset: 0.0,
+                offset: Distance::ZERO,
                 radius: Em::new(0.125),
             },
             code: InlineCode {
                 fill: t.muted,
-                radius: t.radius_sm(),
-                padding_x: 4.8,
-                padding_y: 3.2,
+                radius: Radius::Points(t.radius_sm()),
+                padding_x: Points::new(4.8),
+                padding_y: Points::new(3.2),
                 size: Em::new(0.875),
             },
         };
@@ -1707,7 +1781,7 @@ impl Look {
             switch,
             slider,
             progress: ProgressLook {
-                radius: u8::MAX,
+                radius: Radius::Full,
                 range: flat(t.primary, t.primary_foreground),
             },
             select,
@@ -1717,7 +1791,9 @@ impl Look {
             // tooltips are rare (desktop apps use them densely); the grace is
             // Radix's `skipDelayDuration`.
             tooltip: TooltipLook {
-                arrow: Some(Arrow { size: 10.0 }),
+                arrow: Some(Arrow {
+                    size: Points::new(10.0),
+                }),
                 gap: Distance::new(0.0),
                 delay: Duration::from_millis(300),
                 grace: Duration::from_millis(300),
@@ -1735,10 +1811,10 @@ impl Look {
                     },
                     t.background,
                 ),
-                border_width: 0.0,
-                radius: t.radius_sm(),
-                padding_x: 4.0,
-                height: 20.0,
+                border_width: Points::ZERO,
+                radius: Radius::Points(t.radius_sm()),
+                padding_x: Points::new(4.0),
+                height: Points::new(20.0),
                 text: Some(TextSpec {
                     size: 12.0,
                     line_height: 16.0,
@@ -1751,12 +1827,12 @@ impl Look {
             mount: MountLook {
                 caption: t.muted_foreground,
                 caption_text: None,
-                gap: 6.0,
+                gap: Points::new(6.0),
                 border: t.border,
-                border_width: 1.0,
-                radius: t.radius_md(),
-                padding: 16.0,
-                bare_padding: 8.0,
+                border_width: Points::new(1.0),
+                radius: Radius::Points(t.radius_md()),
+                padding: Points::new(16.0),
+                bare_padding: Points::new(8.0),
                 selected_ring: t.primary,
             },
             rich,
@@ -1765,14 +1841,14 @@ impl Look {
             // shadcn's ScrollArea: `w-2.5` bar, `bg-border` `rounded-full` thumb;
             // Radix's keeps its thumb at least 18 px long.
             scroll: ScrollLook {
-                width: 10.0,
+                width: Points::new(10.0),
                 reveal: BarReveal::HOVER,
                 thumb: t.border,
                 thumb_hover: t.border,
                 thumb_active: t.border,
                 track: clear,
-                radius: egui::CornerRadius::same(u8::MAX),
-                min_thumb_length: 18.0,
+                radius: Radius::Full,
+                min_thumb_length: Points::new(18.0),
                 fade: EdgeFade::OFF,
             },
             // shadcn's Table: `border-b` rows, none under the last; the stripes
@@ -1783,7 +1859,7 @@ impl Look {
                     line_height: 16.0,
                 }),
                 group_weight: Weight::Medium,
-                group_end: GroupEnd::Gap(12.0),
+                group_end: GroupEnd::Gap(Points::new(12.0)),
             },
             // shadcn's overlays are `bg-black/50`; with no backdrop blur (#40) the
             // scrim alone separates a dialog from the page, so it is darker.

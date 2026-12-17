@@ -74,6 +74,7 @@ fn paint_fill(painter: &Painter, track: Rect, radius: f32, value: Progress, colo
 /// fill is painted, to end straight at the value and follow the track's
 /// rounded end, in the style's range colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the track.
     Root,
@@ -137,7 +138,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let look = b.look().clone();
         let bar = &look.progress;
         let track = b.part(Part::Root, &[], classes);
-        let (radius, fill) = (f32::from(bar.radius), bar.range.fill);
+        let (radius, fill) = (f32::from(bar.radius.corner()), bar.range.fill);
         let percent = f64::from(f32::from(progress) * 100.0);
         let name = name.unwrap_or_default();
         b.div_in(&slot, track, |b| {

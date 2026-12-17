@@ -551,7 +551,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
         );
         assert_eq!(
             height("/\"select\""),
-            look.select.sizes.get(Size::DEFAULT).height
+            f32::from(look.select.sizes.get(Size::DEFAULT).height)
         );
         assert_eq!(height("/\"number_field\""), look.tokens.control_height());
         assert_eq!(height("/\"segmented\""), tab_list_height(look));

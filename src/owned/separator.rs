@@ -10,6 +10,7 @@ use crate::{Builder, Key, NodeUi as _, tw};
 ///
 /// TODO(prose): the keys its rules see: `data-[orientation=…]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the line.
     Root,
@@ -25,6 +26,7 @@ impl crate::sheet::Part for Part {
 
 /// TODO(prose): which way a separator runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: horizontal or vertical.
 pub enum Orientation {
     /// TODO(prose): across, between blocks stacked down.
     Horizontal,

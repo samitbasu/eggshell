@@ -11,6 +11,7 @@ use super::{BoxTw, Opacity, Tw};
 
 /// A value for each side of a box.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: a box's four sides.
 pub struct Sides<T> {
     /// The top side.
     pub top: T,
@@ -36,6 +37,7 @@ impl<T: Copy> Sides<T> {
 
 /// A ring as it is drawn outside the border box; it does not affect layout.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a width and a colour.
 pub struct Ring {
     /// Width in points.
     pub width: f32,
@@ -45,6 +47,7 @@ pub struct Ring {
 
 /// Which side of the border box a ring is drawn on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: a ring is outside the border or inside it.
 pub enum RingPlacement {
     /// Outside the border box, as Tailwind's `ring`.
     #[default]
@@ -64,6 +67,7 @@ impl RingPlacement {
 
 /// Everything painted for a node's box.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[non_exhaustive]
 pub struct BoxPaint {
     /// Background fill.
     pub background: Option<Color32>,

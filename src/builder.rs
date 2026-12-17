@@ -1688,12 +1688,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             .items_center()
             .justify_center()
             .shrink_0()
-            .h_px(kbd.height)
-            .min_w_px(kbd.height)
-            .px_px(kbd.padding_x)
-            .border(kbd.border_width)
+            .h_px(kbd.height.into())
+            .min_w_px(kbd.height.into())
+            .px_px(kbd.padding_x.into())
+            .border(kbd.border_width.into())
             .border_color(colors.border)
-            .rounded_px(f32::from(kbd.radius))
+            .rounded_px(f32::from(kbd.radius.corner()))
             .bg(colors.fill)
             .text_color(colors.text)
             .whitespace_nowrap()
@@ -3192,6 +3192,7 @@ impl<'f, A: 'static> NodeHandle<'_, 'f, A, Clickable> {
 /// What a node is the current one of, for
 /// [`NodeHandle::current`]: the values of the web's `aria-current`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: mirrors `aria-current`'s tokens.
 pub enum Current {
     /// The page on screen, among links to pages.
     Page,

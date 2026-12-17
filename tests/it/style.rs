@@ -431,18 +431,16 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
                 assert_ne!(a.chart_1, b.chart_1, "the charts follow the theme color");
                 assert_eq!(a.ring, b.ring, "the ring is the base color's");
                 assert_eq!(b.switch_track_on, b.primary, "the switch follows");
-                let same = Tokens {
-                    primary: a.primary,
-                    primary_foreground: a.primary_foreground,
-                    switch_track_on: a.switch_track_on,
-                    switch_thumb_on: a.switch_thumb_on,
-                    chart_1: a.chart_1,
-                    chart_2: a.chart_2,
-                    chart_3: a.chart_3,
-                    chart_4: a.chart_4,
-                    chart_5: a.chart_5,
-                    ..b.clone()
-                };
+                let mut same = b.clone();
+                same.primary = a.primary;
+                same.primary_foreground = a.primary_foreground;
+                same.switch_track_on = a.switch_track_on;
+                same.switch_thumb_on = a.switch_thumb_on;
+                same.chart_1 = a.chart_1;
+                same.chart_2 = a.chart_2;
+                same.chart_3 = a.chart_3;
+                same.chart_4 = a.chart_4;
+                same.chart_5 = a.chart_5;
                 assert_eq!(&same, a, "{base:?} {accent:?} {theme:?}: only those change");
             }
         }

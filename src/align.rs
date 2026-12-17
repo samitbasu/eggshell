@@ -2,6 +2,7 @@
 /// placed against, a table cell's content in its column, or a row scrolled
 /// into a viewport.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: Radix's `align`: start, center or end.
 pub enum Align {
     /// At the start: left or top.
     #[default]

@@ -6,6 +6,7 @@
 ///
 /// TODO(prose): the keys its rules see: an item's `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum ComboboxPart {
     /// TODO(prose): the box of the field and its end button: shadcn's
     /// `ComboboxInput`, an input group, whose slot it says, so that the field
@@ -59,6 +60,7 @@ impl crate::sheet::Part for ComboboxPart {
 /// TODO(prose): a command palette's anatomy for the style's sheet, as
 /// shadcn's `command.tsx` names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the palette's panel.
     Root,

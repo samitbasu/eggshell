@@ -163,6 +163,7 @@ fn luminance(c: Color32) -> f32 {
 /// `None` is every base colour or every theme colour; `ratio` is the measured
 /// ratio, to 0.01. Public for the crate's contrast test.
 #[doc(hidden)]
+#[non_exhaustive]
 pub struct RegistryMiss {
     pub theme: Theme,
     pub base: Option<BaseColor>,

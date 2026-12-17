@@ -151,7 +151,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                     b,
                     &look.role_sized(&radio.text, metrics.text),
                     (enablement, &validity),
-                    metrics.gap,
+                    metrics.gap.map(f32::from),
                 );
                 // A card's label is drawn before the circle it holds, so the
                 // circle names itself by the card's title.
@@ -229,6 +229,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
 /// TODO(prose): the keys its rules see: an item's size, `aria-checked`
 /// (shadcn's `data-checked`) and `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the group, holding a field per option.
     Root,

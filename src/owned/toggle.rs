@@ -24,6 +24,7 @@ pub mod variant {
 /// its box, which carries its variant, its size, and `aria-pressed` while it
 /// is on. A member of a toggle group is a toggle too.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the toggle's box.
     Root,

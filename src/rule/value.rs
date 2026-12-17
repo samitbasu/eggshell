@@ -31,6 +31,7 @@ impl Hash for F32 {
 /// Data a recorded value shares: a `'static` table's, or one recorded at run
 /// time. Compared and hashed by what it holds.
 #[derive(Debug)]
+// Exhaustive: static or owned, as `Cow` is.
 pub enum Shared<T: ?Sized + 'static> {
     Static(&'static T),
     Owned(Arc<T>),
@@ -297,6 +298,7 @@ macro_rules! length_tokens {
         /// A length of [`Tokens`]: a number field, a component of a size, a
         /// step of the radius scale, or one derived from them.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[non_exhaustive]
         pub enum LenToken {
             Radius(RadiusStep),
             PartRadius(RadiusStep),
@@ -328,6 +330,7 @@ macro_rules! length_tokens {
 macro_rules! color_tokens {
     ($($field:ident: $camel:ident,)*) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[non_exhaustive]
         pub enum ColorToken {
             $($camel,)*
             /// The focus ring's colour: [`Tokens::focus`].
@@ -535,6 +538,7 @@ pub(crate) mod text_steps {
 
 /// `k.text`'s steps, as `k::text.sm`.
 #[derive(Debug)]
+// Exhaustive: one size per `TextStep`.
 pub struct Text {
     /// `k.text.xs`.
     pub xs: Value<TextSize>,
@@ -548,6 +552,7 @@ pub struct Text {
 
 /// `k.focus()`, as `k::focus.width` and `k::focus.color`.
 #[derive(Debug)]
+// Exhaustive: a ring's width and colour.
 pub struct Focus {
     /// `k.focus().width`.
     pub width: Value<f32>,
@@ -557,6 +562,7 @@ pub struct Focus {
 
 /// The ops that make a colour.
 #[derive(Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ColorOp {
     /// `color/<n>`: [`Color32::gamma_multiply`].
     Alpha(Value<Color32>, F32),
@@ -642,6 +648,7 @@ impl Value<Color32> {
 
 /// The ops that make a length.
 #[derive(Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum LenOp {
     Scale(Value<f32>, F32),
     Offset(Value<f32>, F32),
@@ -775,6 +782,7 @@ impl Value<f32> {
 
 /// A step of [`Tokens`]'s text scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TextToken {
     Xs,
     Sm,
@@ -841,6 +849,7 @@ impl Kind for TextSize {
 
 /// A shadow of [`Tokens`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ShadowToken {
     Xs,
     Sm,

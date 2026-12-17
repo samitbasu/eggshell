@@ -48,6 +48,7 @@ impl Look {
 /// TODO(prose): a skeleton for the style's sheet, as shadcn's
 /// `skeleton.tsx` names it. Its pulse is the widget's own motion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the box.
     Root,

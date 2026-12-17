@@ -28,6 +28,7 @@ use list::{First, ListOptions, Query};
 
 /// TODO(prose): who filters the items: the list, by its filter, or the app, which hears the query and gives back the items to show as they are.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: the list filters or the application does.
 pub enum Filtering {
     /// TODO(prose): the list filters and ranks the items it is given.
     #[default]
@@ -38,6 +39,7 @@ pub enum Filtering {
 
 /// TODO(prose): whether the app's results for the query are in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Pending {
     /// TODO(prose): the items given are the results.
     Settled,
@@ -711,7 +713,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         let on_change = Rc::new(on_change);
         let mut items = Items::new(b);
         for choice in choices {
-            let (enablement, _) = choice.gated(Enablement::Enabled, Refused::No);
+            let (enablement, tip) = choice.gated(Enablement::Enabled, Refused::No);
             let Choice {
                 value: picked,
                 label,
@@ -723,6 +725,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
                 .item(picked, label)
                 .state(CommandState::Checked(mark))
                 .enablement(enablement)
+                .tip(tip)
                 .on_click_with(move |app, ctx| on_change(app, ctx, picked));
         }
         let (close, dismiss) = (ctx.clone(), ctx.clone());

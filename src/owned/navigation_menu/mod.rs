@@ -58,6 +58,7 @@ use crate::{Angle, Builder, Current, Icon, Key, NodeUi as _, TurningIcon, icons,
 /// TODO(prose): a navigation menu's anatomy for the style's sheet: shadcn's
 /// `navigation-menu`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the menu: the `nav` landmark around the row.
     Root,

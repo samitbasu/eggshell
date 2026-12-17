@@ -168,16 +168,17 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
         (eggshell_ui::Property::height, 182, "h-9"),
         (eggshell_ui::Property::RadiusNw, 146, "rounded-md"),
     ] {
+        let origin = light.origin_of(property).expect("an origin");
         assert_eq!(
-            light.origin_of(property),
-            Some(eggshell_ui::Origin {
-                layer: eggshell_ui::sheet::Layer::Base,
-                source: eggshell_ui::Source::Shadcn {
+            (origin.layer, origin.source),
+            (
+                eggshell_ui::sheet::Layer::Base,
+                eggshell_ui::Source::Shadcn {
                     file: "registry/styles/style-vega.css",
                     line,
                     class,
                 },
-            }),
+            ),
             "{property:?}"
         );
     }

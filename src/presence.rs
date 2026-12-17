@@ -27,6 +27,7 @@ use crate::tw::{Easing, Opacity, Progress};
 /// accordion's item. It is declared either way; where it has motion, the
 /// library keeps it on screen until its exit has run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: open or closed.
 pub enum Shown {
     /// It is open: it enters, or has entered.
     Open,
@@ -55,6 +56,7 @@ impl Shown {
 /// per-shape fade lets the page show through the box mid-motion. The
 /// entrances move the box instead.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Entrance {
     /// No motion of the box; the scrim of a modal fades.
     Fade,
@@ -106,6 +108,7 @@ fn direction(side: Side) -> Vec2 {
 /// An [`Entrance`] without a side, as the look names one; the side of a
 /// sheet is its own edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Entry {
     /// [`Entrance::Fade`].
     #[default]
@@ -133,6 +136,7 @@ impl Entry {
 
 /// The motion of one kind of overlay.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct KindMotion {
     /// How the overlay arrives and leaves.
     pub entry: Entry,

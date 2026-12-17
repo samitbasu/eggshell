@@ -20,7 +20,7 @@ impl Classes {
     pub(super) fn stack(&self) -> Tw {
         tw().flex()
             .flex_col()
-            .gap_px(self.look.stack_gap)
+            .gap_px(self.look.stack_gap.into())
             .sense_hover()
     }
 
@@ -35,14 +35,14 @@ pub(super) fn card(t: RuleTw, look: &Look) -> RuleTw {
         .relative()
         .flex()
         .items_center()
-        .gap_px(look.gap)
-        .w_px(look.width)
-        .p_px(look.padding)
-        .border(look.border_width)
+        .gap_px(f32::from(look.gap))
+        .w_px(f32::from(look.width))
+        .p_px(f32::from(look.padding))
+        .border(f32::from(look.border_width))
         .border_color(look.border)
         .bg(look.fill)
         .text_color(look.text)
-        .rounded_px(f32::from(look.radius))
+        .rounded_px(f32::from(look.radius.corner()))
         .role(look.role.clone());
     match look.shadow {
         Some(shadow) => card.shadow(shadow),

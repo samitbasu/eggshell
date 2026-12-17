@@ -89,6 +89,7 @@ pub(crate) struct Table {
 
 /// TODO(prose)
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Heading {
     /// TODO(prose)
     pub level: Level,
@@ -106,6 +107,7 @@ impl Heading {
 
 /// TODO(prose)
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+// Exhaustive: HTML's six heading levels.
 pub enum Level {
     /// `#`
     H1,
