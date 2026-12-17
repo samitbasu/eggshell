@@ -135,11 +135,11 @@ fn title_bar<A: 'static>(b: &mut B<'_, '_, A>, pane: &Pane, form: Form) {
                         .add();
                 }
                 Form::Compact | Form::Icons => {
-                    b.button("add", Face::Icon(add, "Add".into()))
+                    b.button("add", Face::icon(add, "Add"))
                         .variant(variant::GHOST)
                         .size(size::ICON)
                         .add();
-                    b.button("close", Face::Icon(close, "Close".into()))
+                    b.button("close", Face::icon(close, "Close"))
                         .variant(variant::GHOST)
                         .size(size::ICON)
                         .add();

@@ -31,7 +31,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().gap(8.0).p(8.0), |b| {
         let mut dropdown = b.dropdown_menu("file", "File");
         if let Some(offset) = app.per_call {
-            dropdown = dropdown.offset(offset);
+            dropdown = dropdown.gap(offset);
         }
         dropdown.items(|m| {
             m.item("copy", "Copy").on_click(|_: &mut App| {});
@@ -43,7 +43,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
             .position(eggshell_ui::owned::select::Position::Popper)
             .named("Pick");
         if let Some(offset) = app.per_call {
-            select = select.offset(offset);
+            select = select.gap(offset);
         }
         select.on_change(|_: &mut App, _| {});
     });
@@ -51,7 +51,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 
 fn offset_12(look: &mut Look) {
     let mut menu = look.menu.clone();
-    menu.offset = Distance::new(12.0);
+    menu.gap = Distance::new(12.0);
     look.menu = menu;
 }
 

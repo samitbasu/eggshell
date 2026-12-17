@@ -191,7 +191,7 @@ pub struct Chain<'a, 'f, A, T> {
     current: T,
     options: Vec<Choice<T>>,
     opts: Options,
-    offset: Option<Distance>,
+    gap: Option<Distance>,
     position: Position,
     size: Option<Size>,
     placeholder: String,
@@ -214,7 +214,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             current,
             options: choice::collect(options),
             opts: Options::new(),
-            offset: None,
+            gap: None,
             position: Position::default(),
             size: None,
             placeholder: String::new(),
@@ -256,10 +256,10 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     }
 
     /// The gap between the trigger and its list, in place of the look's
-    /// [`MenuLook::offset`](crate::contract::MenuLook::offset), when the list
+    /// [`MenuLook::gap`](crate::contract::MenuLook::gap), when the list
     /// opens as [`Position::Popper`].
-    pub fn offset(mut self, offset: Distance) -> Self {
-        self.offset = Some(offset);
+    pub fn gap(mut self, gap: Distance) -> Self {
+        self.gap = Some(gap);
         self
     }
 
@@ -292,7 +292,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             current: chosen,
             options,
             opts,
-            offset,
+            gap,
             position,
             size,
             placeholder,
@@ -313,7 +313,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             Listing::Closed.store(&ctx, trigger);
         }
         let look = b.look().clone();
-        let offset = offset.unwrap_or(look.menu.offset);
+        let gap = gap.unwrap_or(look.menu.gap);
         let mut keys = vec![SheetKey::Size(b.size_of(size))];
         if enablement == Enablement::Disabled {
             keys.push(SheetKey::Aria(Aria::Disabled));
@@ -389,7 +389,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                 aligned,
                 trigger,
                 list: list.id,
-                offset,
+                gap,
             };
             let choose: Choose<A, T> = Rc::new(choose);
             let close = ctx.clone();
@@ -446,7 +446,7 @@ struct List<T> {
     aligned: Option<usize>,
     trigger: Id,
     list: Id,
-    offset: Distance,
+    gap: Distance,
 }
 
 impl<T: Copy + 'static> List<T> {
@@ -454,7 +454,7 @@ impl<T: Copy + 'static> List<T> {
     /// room, unless it is laid over it.
     fn placement(&self) -> Placement {
         Placement::below()
-            .gap(self.offset)
+            .gap(self.gap)
             .margin(Distance::new(CONTENT_MARGIN))
     }
 
