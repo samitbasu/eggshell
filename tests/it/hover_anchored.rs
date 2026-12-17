@@ -4,10 +4,10 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 
 use eggshell_ui::overlay::{Distance, HoverIntent, Placement};
 use eggshell_ui::testing::{Animation, Driver, Target};
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Look, Problem, TextStyle, tw};
 use egui::{Event, Key, Pos2, Rect, Theme, pos2, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -86,7 +86,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness_with(app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

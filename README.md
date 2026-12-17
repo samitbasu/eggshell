@@ -9,7 +9,7 @@ input. Each identified node has a key path, which is also its egui id, so
 egui's state for a widget follows the data it shows.
 
 ```rust,no_run
-use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use eggshell_ui::{Builder, LayoutState, SharedLook, tw};
 
 struct App {
@@ -24,7 +24,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn main() -> eframe::Result {
-    let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+    let look = SharedLook::new(Shadcn::new(ShadcnStyle::Vega));
     let mut layout = LayoutState::new(&look);
     let mut app = App { count: 0 };
     eframe::run_ui_native("counter", Default::default(), move |ui, _| {
@@ -160,9 +160,21 @@ eggshell-ui = { version = "0.1", default-features = false, features = ["style-ly
 The features are `style-vega`, `style-nova`, `style-maia`, `style-lyra`,
 `style-mira`, `style-luma`, `style-sera` and `style-rhea`. With none enabled
 the build stops with an error asking for one.
-`ShadcnStyle::ALL` lists the enabled styles, and every constructor of the preset (`Shadcn::themed`,
-`Shadcn::light`, `Tokens::for_theme`, …) takes the style to draw in. A style
-does not bring its font: each `ShadcnStyle` variant names the font shadcn
+`ShadcnStyle::ALL` lists the enabled styles. The preset is one call that
+names the style and its settings and builds the light and dark looks from
+them, so the two cannot drift apart:
+
+```rust,ignore
+let look: SharedLook = Shadcn::new(ShadcnStyle::Vega)
+    .palette(Palette::new().theme_color(ThemeColor::Blue))
+    .refinements(Refinements::eggshell())
+    .into();
+let layout = LayoutState::new(&look);
+```
+
+`Shadcn::build(theme)` builds one half, for a single-theme application or a
+test, and `Shadcn::tokens(theme)` gives its tokens to change before
+`Look::new`. A style does not bring its font: each `ShadcnStyle` variant names the font shadcn
 designed it for, and the font is chosen separately (below).
 
 ## Fonts

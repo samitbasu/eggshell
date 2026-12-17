@@ -73,7 +73,7 @@ pub trait ShellExt {
     /// let ctx = egui::Context::default();
     /// ctx.run_ui(Default::default(), |ui| {
     ///     assert!(ui.try_shell().is_none());
-    ///     let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(eggshell_ui::theme::Shadcn::themed(eggshell_ui::theme::ShadcnStyle::Vega, eggshell_ui::theme::Palette::new())));
+    ///     let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)));
     ///     let placed = layout
     ///         .build(&ctx, |b: &mut Builder<'_, '_, ()>| {
     ///             b.div_with_key("pad", tw(), |_| {}).draw(|_, ui| {

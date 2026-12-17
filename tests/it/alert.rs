@@ -7,7 +7,7 @@ use eggshell_ui::owned::alert::Announce;
 use eggshell_ui::owned::{alert, button};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Tokens, size};
+use eggshell_ui::theme::{Shadcn, size};
 use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::accesskit::Live;
 use egui::{Role, Shape, Theme, vec2};
@@ -31,7 +31,7 @@ fn timed(look: &mut Look) {
 }
 
 fn harness(view: support::View<App>) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(480.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

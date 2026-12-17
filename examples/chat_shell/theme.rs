@@ -5,7 +5,7 @@
 
 use core::ops::Index;
 
-use eggshell_ui::theme::Shadcn;
+use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{TextSpec, TextStyle, Weight};
 use egui::{Color32, Context, FontFamily};
 
@@ -61,8 +61,7 @@ impl Tok {
     ];
 
     /// The preset colour this token stands for.
-    fn resolve(self, preset: &Shadcn) -> Color32 {
-        let t = &preset.tokens;
+    fn resolve(self, t: &Tokens) -> Color32 {
         match self {
             Self::Ground => t.background,
             Self::Panel => t.card,
@@ -129,20 +128,15 @@ impl Theme {
     /// The palette of the preset applied to `ctx` for its current theme, or
     /// the preset's own if none was.
     pub fn of(ctx: &Context) -> Self {
-        Self::from_preset(&Shadcn {
-            tokens: super::common::tokens(ctx),
-        })
+        Self::from_preset(&super::common::tokens(ctx))
     }
 
     /// The palette of the preset for `theme`.
     pub fn new(theme: egui::Theme) -> Self {
-        Self::from_preset(&Shadcn::for_theme(
-            theme,
-            eggshell_ui::theme::ShadcnStyle::Vega,
-        ))
+        Self::from_preset(&Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(theme))
     }
 
-    fn from_preset(preset: &Shadcn) -> Self {
+    fn from_preset(preset: &Tokens) -> Self {
         Self {
             colors: Tok::ALL.map(|token| token.resolve(preset)),
             roles: Role::ALL.map(Role::spec),

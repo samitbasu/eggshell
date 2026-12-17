@@ -13,7 +13,7 @@ pub mod menu;
 mod without_taffy {
     use eggshell_ui::layout::Size;
     use eggshell_ui::prelude::*;
-    use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
+    use eggshell_ui::theme::{Shadcn, ShadcnStyle};
     use eggshell_ui::{LayoutState, SharedLook};
 
     #[derive(Default)]
@@ -34,7 +34,7 @@ mod without_taffy {
 
     #[test]
     fn a_custom_measure_sizes_its_node() {
-        let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+        let look = SharedLook::new(Shadcn::new(ShadcnStyle::Vega));
         let mut layout = LayoutState::new(&look);
         let mut app = App::default();
         let ctx = egui::Context::default();
