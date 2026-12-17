@@ -596,7 +596,7 @@ fn a_widget_section_has_its_own_text_role_that_defaults_to_the_looks() {
         // Sera's select trigger and checkbox label are `text-sm` beside its
         // `text-xs` controls (`style-sera.css` 995, 781).
         let sm = if shadcn == ShadcnStyle::Sera {
-            plain.app().look.tokens.text.sm.size
+            f32::from(plain.app().look.tokens.text.sm.size)
         } else {
             base
         };

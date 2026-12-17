@@ -198,7 +198,7 @@ impl Tw {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::contract::{TextScale, TextSize};
+    use crate::contract::{Points, TextScale, TextSize};
     use crate::text::TextStyle;
     use crate::tw::tw;
     use taffy::Overflow;
@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn a_step_of_the_scale_is_its_size_and_line_height_on_the_theme_s_scale() {
-        let at = |size, line_height| TextSize { size, line_height };
+        let at = |size, line_height| TextSize::new(Points::new(size), Points::new(line_height));
         let scale = TextScale {
             xs: at(11.0, 15.0),
             sm: at(13.0, 17.0),
@@ -311,7 +311,10 @@ mod tests {
             (tw().text_lg(), scale.lg),
         ] {
             let got = classes.text.over(&base(), &scale).spec;
-            assert_eq!((got.size, got.line_height), (want.size, want.line_height));
+            assert_eq!(
+                (got.size, got.line_height),
+                (f32::from(want.size), f32::from(want.line_height))
+            );
         }
         let got = resolved(tw().text_sm());
         assert_eq!(

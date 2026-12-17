@@ -165,7 +165,7 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_changes_it() {
     assert_eq!(shape.fill, page.popover, "bg-popover");
     assert_eq!(
         shape.corner_radius,
-        egui::CornerRadius::same(page.radius_lg()),
+        egui::CornerRadius::from(page.radius_lg()),
         "rounded-lg"
     );
     let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);

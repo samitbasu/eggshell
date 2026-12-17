@@ -149,7 +149,7 @@ impl ShadcnStyle {
                 t.checkbox_radius = Radius::Points(4);
                 t.slider_track = Units::new(1.0);
                 t.slider_thumb = Units::new(3.0);
-                t.slider_radius = Radius::Points(t.radius_md());
+                t.slider_radius = t.radius_md();
                 t.slider_halo = Points::new(2.0);
                 t.list_padding = Points::new(3.0);
                 t.cell_padding = padding(1.5, 0.5);

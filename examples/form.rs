@@ -276,7 +276,7 @@ fn swatch(b: &mut B<'_, '_>, state: &State, swatch: Swatch) {
     b.div_with_key(
         Preferences::Accent(swatch.name),
         tw().h_px(32.0)
-            .rounded_px(f32::from(t.radius_control()))
+            .rounded_px(f32::from(t.radius_control().corner()))
             .bg(swatch.color)
             .border(2.0)
             .border_color(edge)

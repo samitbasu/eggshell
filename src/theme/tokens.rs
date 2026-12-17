@@ -1,6 +1,6 @@
 use crate::contract::{
     Extent, Focus, Padding, Points, Radius, RadiusScale, RadiusStep, Spacing, TextScale, TextSize,
-    TextStep, Units, corner,
+    TextStep, Units,
 };
 use crate::{TextSpec, Weight};
 use egui::epaint::FontColorTransferFunction;
@@ -383,23 +383,23 @@ impl Tokens {
     }
 
     /// `rounded-md` on one of the style's own parts.
-    pub fn radius_md(&self) -> u8 {
-        corner(self.part_radius(RadiusStep::Md))
+    pub fn radius_md(&self) -> Radius {
+        Radius::of(self.part_radius(RadiusStep::Md))
     }
 
     /// The radius of buttons, toggles, inputs and selects of the default
     /// size: [`control_radius`](Self::control_radius)'s step.
-    pub fn radius_control(&self) -> u8 {
+    pub fn radius_control(&self) -> Radius {
         match self.control_radius {
             ControlRadius::Md => self.radius_md(),
             ControlRadius::Lg => self.radius_lg(),
-            ControlRadius::Xl2 => corner(self.part_radius(RadiusStep::Xl2)),
-            ControlRadius::Xl4 => corner(self.part_radius(RadiusStep::Xl4)),
+            ControlRadius::Xl2 => Radius::of(self.part_radius(RadiusStep::Xl2)),
+            ControlRadius::Xl4 => Radius::of(self.part_radius(RadiusStep::Xl4)),
         }
     }
 
     /// The radius of buttons and toggles smaller than the default.
-    pub fn radius_control_small(&self) -> u8 {
+    pub fn radius_control_small(&self) -> Radius {
         match self.control_radius {
             ControlRadius::Md | ControlRadius::Lg => self.radius_md(),
             ControlRadius::Xl2 | ControlRadius::Xl4 => self.radius_control(),
@@ -407,13 +407,13 @@ impl Tokens {
     }
 
     /// `rounded-sm` on one of the style's own parts.
-    pub fn radius_sm(&self) -> u8 {
-        corner(self.part_radius(RadiusStep::Sm))
+    pub fn radius_sm(&self) -> Radius {
+        Radius::of(self.part_radius(RadiusStep::Sm))
     }
 
     /// `rounded-lg`, the base radius, on one of the style's own parts.
-    pub fn radius_lg(&self) -> u8 {
-        corner(self.part_radius(RadiusStep::Lg))
+    pub fn radius_lg(&self) -> Radius {
+        Radius::of(self.part_radius(RadiusStep::Lg))
     }
 
     /// `accent/50`: the hover fill of a row on the page background, a step
@@ -565,8 +565,8 @@ impl Tokens {
     pub fn text_role(&self) -> TextSpec {
         let TextSize { size, line_height } = self.control_text_size();
         TextSpec {
-            size,
-            line_height,
+            size: size.into(),
+            line_height: line_height.into(),
             family: egui::FontFamily::Proportional,
             weight: Weight::Normal,
         }

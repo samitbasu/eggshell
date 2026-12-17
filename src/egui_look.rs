@@ -2,7 +2,7 @@
 //! sizes egui's widgets are drawn with outside eggshell's.
 
 use egui::{
-    Color32, CornerRadius, Margin, Shadow, Stroke, TextStyle, Theme,
+    Color32, Margin, Shadow, Stroke, TextStyle, Theme,
     style::{HandleShape, WidgetVisuals},
     vec2,
 };
@@ -22,7 +22,7 @@ impl Tokens {
             weak_bg_fill,
             bg_fill,
             bg_stroke,
-            corner_radius: CornerRadius::same(self.radius_control()),
+            corner_radius: self.radius_control().into(),
             fg_stroke: Stroke::new(1.0, fg),
             expansion: 0.0,
         }
@@ -92,8 +92,8 @@ impl Look {
         v.panel_fill = t.background;
         v.window_fill = t.popover;
         v.window_stroke = Stroke::new(1.0, t.border);
-        v.window_corner_radius = CornerRadius::same(t.radius_lg());
-        v.menu_corner_radius = CornerRadius::same(t.radius_md());
+        v.window_corner_radius = t.radius_lg().into();
+        v.menu_corner_radius = t.radius_md().into();
         v.text_cursor.stroke = Stroke::new(1.0, t.foreground);
         v.disabled_alpha = 0.5;
         let overlay = Shadow {
@@ -120,7 +120,7 @@ impl Look {
         let text_size = t.control_text_size().size;
         for text_style in [TextStyle::Body, TextStyle::Button, TextStyle::Monospace] {
             if let Some(font) = style.text_styles.get_mut(&text_style) {
-                font.size = text_size;
+                font.size = text_size.into();
             }
         }
     }
