@@ -651,7 +651,7 @@ mod tests {
                 size(tw().border(1.0).border_color(Color32::RED)),
                 |_| {},
             );
-            b.div_with_key("colour_only", size(tw().border_color(Color32::RED)), |_| {});
+            b.div_with_key("color_only", size(tw().border_color(Color32::RED)), |_| {});
             b.div_with_key("width_only", size(tw().border(1.0)), |_| {});
             b.div_with_key(
                 "through",
@@ -664,12 +664,12 @@ mod tests {
         assert!(blocks("filled"));
         assert!(blocks("framed"));
         assert!(
-            !blocks("colour_only"),
-            "a colour with no width paints nothing"
+            !blocks("color_only"),
+            "a color with no width paints nothing"
         );
         assert!(
             !blocks("width_only"),
-            "a width with no colour paints nothing"
+            "a width with no color paints nothing"
         );
         assert!(!blocks("through"));
     }

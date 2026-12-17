@@ -71,7 +71,7 @@ fn a_focused_field_is_ringed_and_bordered_in_the_ring_color() {
             matches!(shape, Shape::Rect(r)
                 if rect.expand(0.5).contains_rect(r.rect) && r.stroke.color == tokens.ring)
         });
-        assert!(bordered, "{theme:?}: the border is the ring colour");
+        assert!(bordered, "{theme:?}: the border is the ring color");
     }
 }
 

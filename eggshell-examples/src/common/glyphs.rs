@@ -31,7 +31,7 @@ fn distance_to_segment(p: Vec2, a: Vec2, b: Vec2) -> f32 {
 fn dots<const X: usize, const Y: usize>(p: Vec2, xs: [f32; X], ys: [f32; Y]) -> f32 {
     xs.iter()
         .flat_map(|x| ys.iter().map(move |y| vec2(*x, *y) / 24.0))
-        .map(|centre| 2.0 / 24.0 - (p - centre).length())
+        .map(|center| 2.0 / 24.0 - (p - center).length())
         .fold(f32::NEG_INFINITY, f32::max)
 }
 
@@ -39,14 +39,14 @@ fn dots<const X: usize, const Y: usize>(p: Vec2, xs: [f32; X], ys: [f32; Y]) -> 
 fn coverage(glyph: Glyph, p: Vec2) -> f32 {
     let stroke = 0.075;
     let line = |a: Vec2, b: Vec2| stroke / 2.0 - distance_to_segment(p, a, b);
-    let disc = |centre: Vec2, radius: f32| radius - (p - centre).length();
+    let disc = |center: Vec2, radius: f32| radius - (p - center).length();
     let sdf = match glyph {
         Glyph::Sun => {
-            let centre = vec2(0.5, 0.5);
-            (0..8).fold(disc(centre, 0.19), |best, ray| {
+            let center = vec2(0.5, 0.5);
+            (0..8).fold(disc(center, 0.19), |best, ray| {
                 let angle = ray as f32 * std::f32::consts::FRAC_PI_4;
                 let dir = vec2(angle.cos(), angle.sin());
-                best.max(line(centre + dir * 0.31, centre + dir * 0.43))
+                best.max(line(center + dir * 0.31, center + dir * 0.43))
             })
         }
         Glyph::Moon => disc(vec2(0.5, 0.5), 0.36).min(-disc(vec2(0.66, 0.38), 0.3)),

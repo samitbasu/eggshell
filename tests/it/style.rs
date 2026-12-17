@@ -354,7 +354,7 @@ fn the_shadcn_segmented_look_raises_exactly_the_selected_cell() {
     assert_eq!(
         metric.top() - track.top(),
         3.5,
-        "p-[3px], and the trigger's h-[calc(100%-1px)] centred"
+        "p-[3px], and the trigger's h-[calc(100%-1px)] centered"
     );
     assert_eq!(metric.height(), 29.0, "h-[calc(100%-1px)]");
     assert_eq!(
@@ -428,8 +428,8 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
                 let (a, b) = (&plain, &tinted);
                 assert_ne!(a.primary, b.primary, "{base:?} {accent:?} {theme:?}");
                 assert_ne!(a.primary_foreground, b.primary_foreground);
-                assert_ne!(a.chart_1, b.chart_1, "the charts follow the theme colour");
-                assert_eq!(a.ring, b.ring, "the ring is the base colour's");
+                assert_ne!(a.chart_1, b.chart_1, "the charts follow the theme color");
+                assert_eq!(a.ring, b.ring, "the ring is the base color's");
                 assert_eq!(b.switch_track_on, b.primary, "the switch follows");
                 let mut same = b.clone();
                 same.primary = a.primary;

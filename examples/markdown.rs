@@ -60,7 +60,7 @@ fn main() {
 
 ###### Tables
 
-| Left | Centred | Right |
+| Left | Centered | Right |
 |:-----|:-------:|------:|
 | *emphasis* and `code` | [a relative link](table.md) | 1 |
 | a longer cell, whose text wraps when the table is wider than the page, as a paragraph's does | two | 22 |
@@ -101,11 +101,11 @@ A row with fewer cells than the header is padded with empty ones; a row with mor
 
 ## Alignments
 
-| Left | Centred | Right |
+| Left | Centered | Right |
 |:-----|:-------:|------:|
 | `:---` | `:---:` | `---:` |
 
-A colon on the left of the delimiter aligns its column left, on the right aligns it right, and on both centres it; without one, the column takes the default, left.
+A colon on the left of the delimiter aligns its column left, on the right aligns it right, and on both centers it; without one, the column takes the default, left.
 
 ## Where next
 

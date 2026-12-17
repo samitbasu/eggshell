@@ -592,7 +592,7 @@ mod long_grid_slide {
         d.app_mut().columns = 1;
         d.frames(14);
         let timeline = timeline(&d);
-        let travelled: f32 = (0..timeline.len())
+        let traveled: f32 = (0..timeline.len())
             .filter_map(|k| {
                 timeline
                     .frame(k)
@@ -606,8 +606,8 @@ mod long_grid_slide {
             .map(|pair| (pair[1] - pair[0]).abs())
             .fold(0.0, f32::max);
         assert!(
-            travelled > 100.0,
-            "precondition: panels move far in one frame: {travelled}"
+            traveled > 100.0,
+            "precondition: panels move far in one frame: {traveled}"
         );
         timeline.assert_continuous();
     }

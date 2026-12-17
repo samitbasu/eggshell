@@ -66,8 +66,8 @@ impl Canvas {
                 );
                 for y in y0.max(0)..y1 {
                     for x in x0.max(0)..x1 {
-                        let centre = pos2((x as f32 + 0.5) / ppp, (y as f32 + 0.5) / ppp);
-                        if !clip_rect.contains(centre) {
+                        let center = pos2((x as f32 + 0.5) / ppp, (y as f32 + 0.5) / ppp);
+                        if !clip_rect.contains(center) {
                             continue;
                         }
                         let p = [x as f64 + 0.5, y as f64 + 0.5];

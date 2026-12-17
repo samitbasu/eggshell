@@ -1570,7 +1570,7 @@ mod groups {
         }
 
         #[test]
-        fn a_heading_each_time_the_label_changes_and_neighbours_share_one() {
+        fn a_heading_each_time_the_label_changes_and_neighbors_share_one() {
             let d = harness();
             let headings: Vec<_> = d
                 .harness()

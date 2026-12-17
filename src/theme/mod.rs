@@ -10,10 +10,10 @@
 //! from which it builds both egui themes, light and dark. TODO(prose): a layout given a preset's style gives
 //! egui its look; nothing here changes egui's style on its own.
 //!
-//! The crate only fills the contract. `eggshell` defines what its widgets
-//! need and has no shadcn names or values; a style is data, so changing
-//! [`ShadcnStyle`] at run time changes sizes, radii, text size and ring width
-//! with no code change in the application.
+//! The preset only fills the contract: [`Look`](crate::Look) names what the
+//! widgets need and holds no shadcn names or values of its own. A style is
+//! data, so changing [`ShadcnStyle`] at run time changes sizes, radii, text
+//! size and ring width with no code change in the application.
 //!
 //! TODO(prose): applying a preset is now giving a layout its style. It fills the [`Style`](crate::Look)
 //! contract with the tokens ([`Shadcn::build`]) and installs it for the

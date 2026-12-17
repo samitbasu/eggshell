@@ -101,11 +101,11 @@ fn resting_on_the_trigger_opens_the_box_below_it_and_its_button_clicks() {
     );
     assert!(
         trigger.center().x >= 140.0,
-        "precondition: there is room to centre it"
+        "precondition: there is room to center it"
     );
     assert!(
         (card.center().x - trigger.center().x).abs() < 0.5,
-        "centred: {card:?} {trigger:?}"
+        "centered: {card:?} {trigger:?}"
     );
     d.click(Target::suffix(FOLLOW)).frames(2);
     assert_eq!(d.app().follows, 1);

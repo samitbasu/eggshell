@@ -533,7 +533,7 @@ fn cell(row: &str, column: usize) -> String {
 fn a_gfm_table_is_a_table_not_a_degrade_box() {
     let d = driver();
     d.rect(Target::suffix(TABLE));
-    for heading in ["Left", "Centred", "Right"] {
+    for heading in ["Left", "Centered", "Right"] {
         d.painted().expect(heading);
     }
     let degraded = support::shapes(&d).into_iter().any(
@@ -613,14 +613,14 @@ fn every_row_lines_up_with_the_header_and_its_alignment() {
     }
     let content =
         |row: &str, column| d.rect(Target::suffix(&format!("{}/Cell", cell(row, column))));
-    let (left, centred, right) = (
+    let (left, centered, right) = (
         d.rect(Target::suffix(&cell("Row(0)", 0))),
         d.rect(Target::suffix(&cell("Row(0)", 1))),
         d.rect(Target::suffix(&cell("Row(0)", 2))),
     );
     let inset = right.right() - content("Row(0)", 2).right();
     assert!(inset > 0.0, "precondition: cells are padded");
-    assert!((content("Row(1)", 1).center().x - centred.center().x).abs() < 0.6);
+    assert!((content("Row(1)", 1).center().x - centered.center().x).abs() < 0.6);
     assert!(
         (content("Row(0)", 0).left() - left.left()).abs() < 0.6,
         "typeset's first column is flush"
