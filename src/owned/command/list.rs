@@ -69,7 +69,7 @@ impl<A: 'static> Items<A> {
 
     /// TODO(prose): an item labelled `label`, under its own key `key` in its group.
     pub fn item<K: Key>(&mut self, key: K, label: impl Into<String>) -> ItemChain<'_, A> {
-        let row = Row(child_id(Id::NULL.with(self.group), &key));
+        let row = Row(child_id(Id::NULL.with(self.group), key));
         self.entries.push(Entry {
             row,
             group: self.group,

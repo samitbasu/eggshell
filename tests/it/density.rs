@@ -4,7 +4,7 @@
 use eggshell_ui::prelude::*;
 use std::sync::Arc;
 
-use eggshell_ui::contract::{Radius, Spacing, TextSize, Themed};
+use eggshell_ui::contract::{RadiusScale, Spacing, TextSize, Themed};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens, size};
 use eggshell_ui::{Builder, Icon, Match, TextStyle, icons, tw};
@@ -20,7 +20,7 @@ const DENSE_TEXT: TextSize = TextSize {
 
 fn dense(tokens: &mut Tokens) {
     tokens.spacing = Spacing::new(3.5);
-    tokens.radius = Radius::new(8.0);
+    tokens.radius = RadiusScale::new(8.0);
     tokens.text.xs = DENSE_TEXT;
     tokens.text.sm = DENSE_TEXT;
 }
@@ -210,7 +210,7 @@ fn new_tokens_on_the_same_sheet_lay_out_again() {
     let mut edited = (*d.shell().look()).clone();
     let shared = edited.sheet.clone();
     edited.tokens.spacing = Spacing::new(3.5);
-    edited.tokens.radius = Radius::new(8.0);
+    edited.tokens.radius = RadiusScale::new(8.0);
     let edited = Arc::new(edited);
     d.set_look(&eggshell_ui::SharedLook::new(Themed {
         light: Arc::clone(&edited),

@@ -454,7 +454,7 @@ fn panel_item<'f, A: 'static, K: Key>(
             autofocus,
             ..
         } = opts.resolve(b, trigger);
-        let content = crate::child_id(b.id_of(Node::Panel), &Node::Content);
+        let content = crate::child_id(b.id_of(Node::Panel), Node::Content);
         let open = crate::hover::is_open(b, menu.group.id, trigger);
         let mut keys: Vec<SheetKey> = crate::owned::expanded_key(open).into_iter().collect();
         if enablement == Enablement::Disabled {

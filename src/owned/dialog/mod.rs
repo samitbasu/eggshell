@@ -435,8 +435,8 @@ impl Shape {
 /// The id of the title [`header`] builds in the box of the overlay
 /// `overlay`.
 fn title_id(overlay: egui::Id) -> egui::Id {
-    let header = child_id(child_id(overlay, &Node::Box), &Node::Header);
-    child_id(header, &Node::Title)
+    let header = child_id(child_id(overlay, Node::Box), Node::Header);
+    child_id(header, Node::Title)
 }
 
 fn header<A>(s: &mut Builder<'_, '_, A>, shape: Shape, dialog: &Dialog) {

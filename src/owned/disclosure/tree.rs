@@ -397,7 +397,7 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
         let place = tree.place();
         let mut b = tree.builder();
         let slot = b.slot(&key);
-        let row_id = crate::child_id(slot.id, &Node::Row);
+        let row_id = crate::child_id(slot.id, Node::Row);
         let look = b.look().disclosure.clone();
         let branch = Branch::Folder { shown, on_change };
         b.div_in(&slot, tw().flex().flex_col(), |b| {

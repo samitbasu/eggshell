@@ -4,6 +4,7 @@ use egui::{Color32, FontFamily};
 
 use super::value::{ColorOp, ColorToken, Shared, Spec, k};
 use super::*;
+use crate::contract::Units;
 use crate::theme::ShadcnStyle;
 use crate::tw::tw;
 use crate::{Opacity, Progress};
@@ -323,7 +324,7 @@ fn a_token_is_read_when_the_rule_is_applied() {
     let mut tokens = tokens();
     tokens.input = Color32::from_rgb(1, 2, 3);
     tokens.ring = Color32::from_rgb(4, 5, 6);
-    tokens.radius = crate::contract::Radius::new(4.0);
+    tokens.radius = crate::contract::RadiusScale::new(4.0);
     let applied = rule.apply(tw(), &tokens);
     let direct = tw()
         .bg(Color32::from_rgb(1, 2, 3).gamma_multiply(0.5))
@@ -354,7 +355,7 @@ fn ops_compute_from_their_values() {
     assert_eq!(get(Value::from(7.6).corner()), 8.0);
     assert_eq!(get(k::radius_control), f32::from(k.radius_control()));
     assert_eq!(get(k::control_height), k.control_height());
-    assert_eq!(get(k::button_padding_y), k.button_padding.y);
+    assert_eq!(get(k::button_padding_y), f32::from(k.button_padding.y));
     assert_eq!(
         k::accent
             .towards(k::foreground, Progress::new(0.05))
@@ -366,9 +367,12 @@ fn ops_compute_from_their_values() {
     let (lg, sm) = (k.radius.lg(), k.radius.sm());
     assert_eq!(get(k::radius.lg().add(k::radius.sm())), lg + sm);
     assert_eq!(get(k::radius.lg().sub(k::radius.sm())), lg - sm);
-    assert_eq!(get(k::radius.lg().mul(k::spacing)), lg * k.points(1.0));
+    assert_eq!(
+        get(k::radius.lg().mul(k::spacing)),
+        lg * k.points(Units::new(1.0))
+    );
     assert_eq!(get(k::radius.lg().div(k::radius.sm())), lg / sm);
-    assert_eq!(get(k::points(3.5)), k.points(3.5));
+    assert_eq!(get(k::points(3.5)), k.points(Units::new(3.5)));
     assert_eq!(get(k::text.sm.size()), k.text.sm.size);
     assert_eq!(get(k::text.sm.line_height()), k.text.sm.line_height);
     assert_eq!(get(k::focus.width), k.focus().width);

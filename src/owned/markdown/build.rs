@@ -92,7 +92,7 @@ pub(super) enum Fragments {
 /// keyed under the document, however deep they sit, so that this needs no
 /// layout.
 pub(super) fn heading_id(doc: Id, anchor: &str) -> Id {
-    child_id(doc, &Node::Heading(anchor.to_owned()))
+    child_id(doc, Node::Heading(anchor.to_owned()))
 }
 
 /// The keys of a document's nodes. A heading is keyed by its anchor, so that
