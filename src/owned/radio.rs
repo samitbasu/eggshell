@@ -151,7 +151,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
                     b,
                     &look.role_sized(&radio.text, metrics.text),
                     (enablement, &validity),
-                    metrics.gap,
+                    metrics.gap.map(f32::from),
                 );
                 // A card's label is drawn before the circle it holds, so the
                 // circle names itself by the card's title.

@@ -99,9 +99,9 @@ pub struct Tokens {
     /// TODO(prose): the height of buttons, inputs and selects in spacing units (`h-9`).
     pub control_units: Units,
     /// TODO(prose): a button's padding in spacing units (`px-4 py-2`).
-    pub button_padding: Padding,
+    pub button_padding: Padding<Units>,
     /// TODO(prose): an input's and a select's padding in spacing units (`px-2.5 py-1`).
-    pub input_padding: Padding,
+    pub input_padding: Padding<Units>,
     /// TODO(prose): the inline padding of eggshell's own smaller fields, which
     /// shadcn does not name, in spacing units: a `sm` field's and a number field's
     /// value's, and one unit more than an `xs` field's.
@@ -124,11 +124,11 @@ pub struct Tokens {
     /// with focus (`hover:ring-4`).
     pub slider_halo: Points,
     /// TODO(prose): the padding of a tab list cell in spacing units.
-    pub cell_padding: Padding,
+    pub cell_padding: Padding<Units>,
     /// TODO(prose): the padding between a popup and its items in spacing units (`p-1`).
     pub popup_padding: Units,
     /// TODO(prose): the padding of an item in a popup in spacing units (`px-2 py-1.5`).
-    pub item_padding: Padding,
+    pub item_padding: Padding<Units>,
     /// Whether controls are shadowed.
     pub elevation: Elevation,
     /// The step of [`radius`](Self::radius) controls of the default size
@@ -360,7 +360,7 @@ impl Tokens {
     }
 
     /// TODO(prose): [`points`](Self::points) of both sides of `padding`.
-    pub fn points_vec(&self, padding: Padding) -> Vec2 {
+    pub fn points_vec(&self, padding: Padding<Units>) -> Vec2 {
         Vec2::new(self.points(padding.x), self.points(padding.y))
     }
 
@@ -368,7 +368,7 @@ impl Tokens {
     /// look names its own: `ring-[3px] ring-ring/50` at the style's ring width.
     pub fn focus(&self) -> Focus {
         Focus {
-            width: self.ring_width.into(),
+            width: self.ring_width,
             color: self.ring.gamma_multiply(0.5),
         }
     }

@@ -337,7 +337,7 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
         }
         let tooltip = &look.tooltip;
         let arrow = tooltip.arrow;
-        let gap = f32::from(tooltip.gap) + arrow.map_or(0.0, |arrow| arrow.size);
+        let gap = f32::from(tooltip.gap) + arrow.map_or(0.0, |arrow| f32::from(arrow.size));
         let trigger = tip.trigger;
         b.in_look(look, |b| {
             let classes = b.part(Part::Content, &[], tw());
@@ -360,7 +360,7 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
                         if let Some(arrow) = arrow {
                             s.paint(
                                 tw().absolute().inset_px(0.0),
-                                arrow_painter(trigger, arrow.size, fill, border),
+                                arrow_painter(trigger, arrow.size.into(), fill, border),
                             );
                         }
                     });
@@ -410,12 +410,12 @@ fn paint_arrow(painter: &Painter, rect: Rect, trigger: Id, size: f32, fill: egui
         rect.min.x + reach,
         (rect.max.x - reach).max(rect.min.x + reach),
     );
-    let centre: Pos2 = pos2(x, edge - toward * ARROW_SINK);
+    let center: Pos2 = pos2(x, edge - toward * ARROW_SINK);
     let points = vec![
-        pos2(centre.x - reach, centre.y),
-        pos2(centre.x, centre.y - reach),
-        pos2(centre.x + reach, centre.y),
-        pos2(centre.x, centre.y + reach),
+        pos2(center.x - reach, center.y),
+        pos2(center.x, center.y - reach),
+        pos2(center.x + reach, center.y),
+        pos2(center.x, center.y + reach),
     ];
     painter.add(Shape::convex_polygon(points, fill, egui::Stroke::NONE));
 }

@@ -14,7 +14,7 @@ use eggshell_ui::sheet::Key;
 use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor};
 use egui::{Color32, Theme, vec2};
 
-fn padding(x: f32, y: f32) -> Padding {
+fn padding(x: f32, y: f32) -> Padding<Units> {
     Padding::new(Units::new(x), Units::new(y))
 }
 
@@ -117,10 +117,13 @@ fn lyra_values_are_style_lyra_css() {
             (Some(32.0), 0),
             "h-8 rounded-none"
         );
-        assert_eq!(look.tokens.focus().width, 1.0);
+        assert_eq!(look.tokens.focus().width, Points::new(1.0));
         assert_eq!(look.text.size, 12.0);
         assert_eq!(look.tokens.checkbox_radius, Radius::Points(0));
-        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, 0);
+        assert_eq!(
+            look.slider.sizes.get(Size::DEFAULT).radius,
+            Radius::Points(0)
+        );
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 0),
@@ -169,14 +172,14 @@ fn nova_values_are_style_nova_css() {
             (Some(32.0), 10),
             "h-8 rounded-lg"
         );
-        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.tokens.focus().width, Points::new(3.0));
         assert_eq!(look.text.size, 14.0);
         assert_eq!(
             look.tokens.checkbox_radius,
             Radius::Points(4),
             "rounded-[4px]"
         );
-        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, Radius::Full);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 10),
@@ -259,14 +262,14 @@ fn maia_values_are_style_maia_css() {
             (Some(32.0), 26),
             "h-8, the base's rounded-4xl"
         );
-        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.tokens.focus().width, Points::new(3.0));
         assert_eq!(look.text.size, 14.0);
         assert_eq!(
             look.tokens.checkbox_radius,
             Radius::Points(6),
             "rounded-[6px]"
         );
-        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, Radius::Full);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (36.0, vec2(12.0, 4.0), 26),
@@ -346,7 +349,7 @@ fn mira_values_are_style_mira_css() {
             (Some(20.0), 6),
             "h-5 rounded-sm, style-mira.css:178"
         );
-        assert_eq!(look.tokens.focus().width, 2.0);
+        assert_eq!(look.tokens.focus().width, Points::new(2.0));
         assert_eq!(look.text.size, 12.0);
         assert_eq!(
             look.tokens.checkbox_radius,
@@ -430,14 +433,14 @@ fn luma_values_are_style_luma_css() {
             (Some(32.0), 26),
             "h-8, the base's rounded-4xl"
         );
-        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.tokens.focus().width, Points::new(3.0));
         assert_eq!(look.text.size, 14.0);
         assert_eq!(
             look.tokens.checkbox_radius,
             Radius::Points(5),
             "rounded-[5px]"
         );
-        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, Radius::Full);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (36.0, vec2(12.0, 4.0), 22),
@@ -538,7 +541,7 @@ fn sera_values_are_style_sera_css() {
             (Some(28.0), 0),
             "h-7, style-sera.css:174"
         );
-        assert_eq!(look.tokens.focus().width, 2.0);
+        assert_eq!(look.tokens.focus().width, Points::new(2.0));
         assert_eq!(look.text.size, 12.0);
         assert_eq!(
             look.tokens.checkbox_radius,
@@ -617,14 +620,14 @@ fn rhea_values_are_style_rhea_css() {
             (Some(28.0), 18),
             "h-7, the base's rounded-2xl"
         );
-        assert_eq!(look.tokens.focus().width, 3.0);
+        assert_eq!(look.tokens.focus().width, Points::new(3.0));
         assert_eq!(look.text.size, 14.0);
         assert_eq!(
             look.tokens.checkbox_radius,
             Radius::Points(5),
             "rounded-[5px]"
         );
-        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
+        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, Radius::Full);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 18),
@@ -722,7 +725,7 @@ fn the_ring_is_the_neutral_ring_under_every_theme_color() {
                 .tokens(theme);
             assert_eq!(
                 preset.ring, neutral.ring,
-                "{theme:?} {color:?}: the registry's coloured themes leave `ring` to the base colour"
+                "{theme:?} {color:?}: the registry's colored themes leave `ring` to the base color"
             );
             let ring = eggshell_ui::Look::new(&preset).tokens.focus().color;
             assert_eq!(

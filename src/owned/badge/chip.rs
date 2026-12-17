@@ -325,7 +325,7 @@ fn focus_ring(look: BoxLook, core: &crate::Look, enablement: Enablement) -> Tw {
             let border = look.paint.states.focused.border;
             tw().focus_within(|p| {
                 p.border_color(border)
-                    .ring(ring.width)
+                    .ring(ring.width.into())
                     .ring_color(ring.color)
             })
         }

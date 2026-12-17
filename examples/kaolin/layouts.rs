@@ -26,7 +26,7 @@ pub const BODY: TextSpec = TextSpec {
 /// The greys of the README's layouts, as the theme's surfaces. The colours
 /// that are the subject of a demo (the blues, the dark grey footer, the black
 /// embedded stage) are not here: they are the same in both themes.
-struct Greys {
+struct Grays {
     /// The stage a layout sits on: kaolin's white, with black text.
     stage: Color32,
     ink: Color32,
@@ -38,7 +38,7 @@ struct Greys {
     card: Color32,
 }
 
-impl Greys {
+impl Grays {
     fn of(tokens: &Tokens) -> Self {
         Self {
             stage: tokens.background,
@@ -50,8 +50,8 @@ impl Greys {
     }
 }
 
-fn greys<A>(b: &B<'_, '_, A>) -> Greys {
-    Greys::of(&b.look().tokens)
+fn grays<A>(b: &B<'_, '_, A>) -> Grays {
+    Grays::of(&b.look().tokens)
 }
 
 /// A proportional text role of `size` points.
@@ -80,16 +80,16 @@ pub fn mono(size: f32) -> TextSpec {
 /// </div>
 /// ```
 pub fn hello_world<A>(b: &mut B<'_, '_, A>) {
-    let greys = greys(b);
+    let grays = grays(b);
     b.div(
         tw().flex()
             .size_full()
             .items_center()
             .justify_center()
-            .bg(greys.stage),
+            .bg(grays.stage),
         |b| {
             b.text(
-                tw().role(sized(48.0)).text_color(greys.ink),
+                tw().role(sized(48.0)).text_color(grays.ink),
                 "Hello, World!",
             );
         },
@@ -132,7 +132,7 @@ pub fn three_boxes<A>(b: &mut B<'_, '_, A>) {
 /// </div>
 /// ```
 pub fn directions<A>(b: &mut B<'_, '_, A>) {
-    let panel = greys(b).panel;
+    let panel = grays(b).panel;
     let container = || direction_and_alignment().w_px(300.0).h_px(100.0).bg(panel);
     b.div(tw().flex().flex_col().gap(2.0).p(2.0), |b| {
         for direction in [
@@ -185,7 +185,7 @@ pub const LONG: &str = "This is a long text that will automatically wrap to mult
 /// </div>
 /// ```
 pub fn sized_child<A>(b: &mut B<'_, '_, A>, classes: Tw, content: &'static str) {
-    let panel = greys(b).panel;
+    let panel = grays(b).panel;
     b.div(tw().flex().w_px(600.0).items_start().bg(panel), |b| {
         b.div(
             classes
@@ -246,7 +246,7 @@ pub fn styling<A>(b: &mut B<'_, '_, A>) {
 /// </div>
 /// ```
 pub fn responsive<A>(b: &mut B<'_, '_, A>) {
-    let panel = greys(b).panel;
+    let panel = grays(b).panel;
     b.div(tw().flex().flex_col().size_full(), |b| {
         b.div(
             tw().w_full()
@@ -275,12 +275,12 @@ pub fn responsive<A>(b: &mut B<'_, '_, A>) {
 /// </div>
 /// ```
 pub fn multi_column<A>(b: &mut B<'_, '_, A>) {
-    let greys = greys(b);
+    let grays = grays(b);
     b.div(tw().flex().flex_row().gap(5.0).size_full(), |b| {
-        b.div(tw().w_px(200.0).flex_none().bg(greys.deep), |b| {
+        b.div(tw().w_px(200.0).flex_none().bg(grays.deep), |b| {
             b.text(tw(), "Sidebar")
         });
-        b.div(tw().flex_1().bg(greys.stage), |b| {
+        b.div(tw().flex_1().bg(grays.stage), |b| {
             b.text(tw(), "Main Content")
         });
     });
@@ -303,10 +303,10 @@ pub fn text_wrapping<A>(b: &mut B<'_, '_, A>) {
 /// </div>
 /// ```
 pub fn proportional_growth<A>(b: &mut B<'_, '_, A>) {
-    let greys = greys(b);
+    let grays = grays(b);
     b.div(tw().flex().flex_row().size_full(), |b| {
-        b.div(tw().grow_by(1.0).bg(greys.panel), |_| {});
-        b.div(tw().grow_by(3.0).bg(greys.deep), |_| {});
+        b.div(tw().grow_by(1.0).bg(grays.panel), |_| {});
+        b.div(tw().grow_by(3.0).bg(grays.deep), |_| {});
     });
 }
 
@@ -314,13 +314,13 @@ pub fn proportional_growth<A>(b: &mut B<'_, '_, A>) {
 /// <div class="p-2 rounded-md bg-card border border-ring">label</div>
 /// ```
 pub fn card<A>(b: &mut B<'_, '_, A>, label: &str) {
-    let greys = greys(b);
+    let grays = grays(b);
     b.div(
         tw().p(2.0)
             .rounded_md()
-            .bg(greys.card)
+            .bg(grays.card)
             .border(1.0)
-            .border_color(greys.deep),
+            .border_color(grays.deep),
         |b| b.text(tw(), label),
     );
 }
@@ -334,7 +334,7 @@ pub fn card<A>(b: &mut B<'_, '_, A>, label: &str) {
 /// </div>
 /// ```
 pub fn nested<A>(b: &mut B<'_, '_, A>) {
-    let panel = greys(b).panel;
+    let panel = grays(b).panel;
     b.div(tw().flex().flex_col().gap(2.0).p(4.0), |b| {
         b.div(tw().p(2.0).bg(panel), |b| b.text(tw(), "Content 1"));
         b.div(tw().p(2.0).bg(panel), |b| {
@@ -374,12 +374,12 @@ pub fn embedded_layout<A>(b: &mut B<'_, '_, A>, logo: ImageSource<'static>) {
 /// A 16 point bullseye.
 pub fn logo_image() -> egui::ColorImage {
     const SIZE: usize = 16;
-    let centre = (SIZE as f32 - 1.0) / 2.0;
+    let center = (SIZE as f32 - 1.0) / 2.0;
     let pixels = (0..SIZE * SIZE)
         .map(|index| {
             let (x, y) = (
-                (index % SIZE) as f32 - centre,
-                (index / SIZE) as f32 - centre,
+                (index % SIZE) as f32 - center,
+                (index / SIZE) as f32 - center,
             );
             match (x.hypot(y) / 2.0) as usize {
                 0 | 2 | 4 => Color32::RED,

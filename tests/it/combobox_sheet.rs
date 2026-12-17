@@ -77,7 +77,7 @@ fn without_a_preset_the_highlighted_option_takes_the_accent_token() {
     let accent = look.tokens.accent;
     assert_ne!(
         accent, look.selection.focused.fill,
-        "precondition: the accent is not the selection's colour"
+        "precondition: the accent is not the selection's color"
     );
     let d = opened(Some(look));
     assert_eq!(drawn_in(&d, accent), 1, "one highlighted option");

@@ -817,10 +817,11 @@ impl<'f, A: 'static, K: crate::Key + Clone + PartialEq> Rows<'_, 'f, A, K> {
         self.spacers += 1;
         let classes = tw().col_span_full().row_start(line);
         let classes = match self.table.group_end {
-            GroupEnd::Gap(points) => classes.h_px(points),
-            GroupEnd::Rule { width, color } => {
-                classes.h_px(0.0).border_t(width).border_t_color(color)
-            }
+            GroupEnd::Gap(points) => classes.h_px(points.into()),
+            GroupEnd::Rule { width, color } => classes
+                .h_px(0.0)
+                .border_t(width.into())
+                .border_t_color(color),
         };
         self.b
             .div_with_key(("group end", self.groups), classes, |_| {});

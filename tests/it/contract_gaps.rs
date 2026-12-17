@@ -239,7 +239,7 @@ fn a_wrapping_lists_cells_keep_their_content_width_in_a_wide_track() {
 ///   <span class="grow flex items-center justify-center text-center h-full">Light</span> …
 /// </div>
 /// ```
-fn centred_cells(b: &mut Builder<'_, '_, App>, app: &App) {
+fn centered_cells(b: &mut Builder<'_, '_, App>, app: &App) {
     b.segmented("seg", app.mode, MODES)
         .classes(tw().h_px(app.height))
         .cells(tw().role(spec(app.font)))
@@ -247,9 +247,9 @@ fn centred_cells(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 #[test]
-fn a_segmented_label_is_centred_in_a_cell_taller_than_it_at_any_height_and_size() {
+fn a_segmented_label_is_centered_in_a_cell_taller_than_it_at_any_height_and_size() {
     for (theme, shadcn) in COMBINATIONS {
-        let mut d = harness_with(theme, shadcn, |_| {}, centred_cells);
+        let mut d = harness_with(theme, shadcn, |_| {}, centered_cells);
         for height in [64.0, 77.0, 120.0] {
             for font in [11.0, 14.0, 20.0, 28.0] {
                 d.app_mut().height = height;
@@ -265,7 +265,7 @@ fn a_segmented_label_is_centred_in_a_cell_taller_than_it_at_any_height_and_size(
                     assert!(
                         (text.center().y - cell.center().y).abs() <= 0.75,
                         "{theme:?} {shadcn:?} height {height} font {font} {label}: \
-                         text centre {}, cell centre {}",
+                         text center {}, cell center {}",
                         text.center().y,
                         cell.center().y,
                     );
@@ -403,7 +403,7 @@ fn an_icon_cell_has_the_looks_icon_gap_label_and_the_cells_text_color() {
             assert_eq!(tint, ink, "{theme:?} {shadcn:?} {label}: tint");
             assert!(
                 (icon.center().y - cell.center().y).abs() <= 0.75,
-                "the icon is centred in the cell"
+                "the icon is centered in the cell"
             );
         }
         let (_, unselected_before) = icon_in(&d, cells[1]);
@@ -486,7 +486,7 @@ fn track_and_cell_classes_merge_over_the_sheets_and_keep_the_look() {
             let text = text_box(&d, cell, label);
             assert!(
                 (text.center().x - cell.center().x).abs() <= 0.75,
-                "{theme:?} {shadcn:?} {label}: centred across a wide cell"
+                "{theme:?} {shadcn:?} {label}: centered across a wide cell"
             );
         }
         d.click(Target::suffix(&cell_path(Mode::System)));
@@ -551,7 +551,7 @@ fn every_owned_widget_takes_caller_classes_over_its_own() {
         );
         assert_eq!(
             height("/\"select\""),
-            look.select.sizes.get(Size::DEFAULT).height
+            f32::from(look.select.sizes.get(Size::DEFAULT).height)
         );
         assert_eq!(height("/\"number_field\""), look.tokens.control_height());
         assert_eq!(height("/\"segmented\""), tab_list_height(look));
@@ -717,7 +717,7 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
         assert_eq!(
             text_color(&d, tool, "Tool"),
             Color32::WHITE,
-            "the variant's text colour"
+            "the variant's text color"
         );
         for name in ["Plain", "Tool"] {
             assert_eq!(
@@ -774,7 +774,7 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
             vec2(glyph_side, glyph_side),
             "[&_svg]:size-4, size-3.5 in Mira and Sera (style-mira.css:202, style-sera.css:146)"
         );
-        assert!(glyph.center().distance(button.center()) <= 0.75, "centred");
+        assert!(glyph.center().distance(button.center()) <= 0.75, "centered");
         let ghost = support::button::look(theme, eggshell_ui::owned::button::variant::GHOST);
         assert_eq!(tint, ghost.text);
 
@@ -815,11 +815,11 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
 
 /// The name assistive technology reads for the button drawn at `path`.
 fn read_name(d: &Harn, path: &str) -> String {
-    let centre = d.rect(Target::suffix(path)).center();
+    let center = d.rect(Target::suffix(path)).center();
     let mut found = d
         .harness()
         .query_all_by_role(Role::Button)
-        .filter(|node| node.rect().contains(centre));
+        .filter(|node| node.rect().contains(center));
     let node = found.next();
     assert!(node.is_some(), "an accessible button at {path}");
     assert!(found.next().is_none(), "one accessible button at {path}");

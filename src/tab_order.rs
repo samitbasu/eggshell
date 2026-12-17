@@ -221,7 +221,7 @@ pub(crate) fn route(ctx: &Context, focused: Id, direction: FocusDirection) {
         leave_to_egui(ctx, direction);
         return;
     };
-    let neighbour = |order: &[Id]| {
+    let neighbor = |order: &[Id]| {
         let at = order.iter().position(|&id| id == focused)?;
         match direction {
             FocusDirection::Next => order.get(at.checked_add(1)?).copied(),
@@ -233,8 +233,8 @@ pub(crate) fn route(ctx: &Context, focused: Id, direction: FocusDirection) {
         leave_to_egui(ctx, direction);
         return;
     }
-    match neighbour(&laid_out) {
-        Some(target) if Some(target) == neighbour(&registered) => leave_to_egui(ctx, direction),
+    match neighbor(&laid_out) {
+        Some(target) if Some(target) == neighbor(&registered) => leave_to_egui(ctx, direction),
         Some(target) => {
             let modifiers = match direction {
                 FocusDirection::Previous => Modifiers::SHIFT,

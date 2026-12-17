@@ -134,8 +134,14 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
         assert_eq!(radius(&vega_look), vega_tokens.radius_md());
         assert_eq!(radius(&lyra_look), 0, "Lyra is square");
         assert!(radius(&vega_look) > 0, "precondition: Vega is rounded");
-        assert_eq!(vega_look.tokens.focus().width, 3.0);
-        assert_eq!(lyra_look.tokens.focus().width, 1.0);
+        assert_eq!(
+            vega_look.tokens.focus().width,
+            eggshell_ui::contract::Points::new(3.0)
+        );
+        assert_eq!(
+            lyra_look.tokens.focus().width,
+            eggshell_ui::contract::Points::new(1.0)
+        );
         let field = |look| crate::support::field_box(look, eggshell_ui::contract::Size::DEFAULT);
         assert_eq!(field(&vega_look).height, 36.0);
         assert_eq!(field(&lyra_look).height, 32.0);
@@ -173,7 +179,7 @@ fn style_and_theme_color_are_chosen_independently() {
         assert_ne!(
             primary(&neutral(style)),
             primary(&blue(style)),
-            "{style:?} takes a theme colour"
+            "{style:?} takes a theme color"
         );
     }
     assert_ne!(
@@ -183,7 +189,7 @@ fn style_and_theme_color_are_chosen_independently() {
     assert_eq!(
         default_button(&blue(ShadcnStyle::Lyra)).taffy_style(),
         default_button(&neutral(ShadcnStyle::Lyra)).taffy_style(),
-        "the theme colour does not change sizes"
+        "the theme color does not change sizes"
     );
 }
 

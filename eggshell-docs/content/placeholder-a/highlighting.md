@@ -1,6 +1,6 @@
 # Placeholder: highlighted code
 
-Placeholder page for code highlighting: the prose is to be written. The fences below show Rust, TOML and shell, coloured when the site is built, and a language the highlighter does not know.
+Placeholder page for code highlighting: the prose is to be written. The fences below show Rust, TOML and shell, colored when the site is built, and a language the highlighter does not know.
 
 ## Rust
 

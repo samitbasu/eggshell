@@ -64,7 +64,7 @@ mod demos {
         assert_eq!(end.max.y, stretch.max.y, "end at the bottom");
         assert!(
             center.center().y > start.center().y && center.center().y < end.center().y,
-            "centre between them: {start:?} {center:?} {end:?}"
+            "center between them: {start:?} {center:?} {end:?}"
         );
     }
 
