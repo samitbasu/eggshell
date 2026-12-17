@@ -337,7 +337,7 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
         }
         let tooltip = &look.tooltip;
         let arrow = tooltip.arrow;
-        let gap = f32::from(tooltip.offset) + arrow.map_or(0.0, |arrow| arrow.size);
+        let gap = f32::from(tooltip.gap) + arrow.map_or(0.0, |arrow| arrow.size);
         let trigger = tip.trigger;
         b.in_look(look, |b| {
             let classes = b.part(Part::Content, &[], tw());

@@ -1008,7 +1008,7 @@ const SELECT: [emit::Assumed; 5] = {
     use emit::{Assumed, Fact::*};
     const ALIGNED: &str = "the select's `Position` places the list, and an item-aligned \
                            list opens without motion in code";
-    const OFFSET: &str = "the overlay keeps the list off its trigger by `MenuLook::offset`";
+    const OFFSET: &str = "the overlay keeps the list off its trigger by `MenuLook::gap`";
     [
         Assumed {
             variant: "data-[align-trigger=true]",

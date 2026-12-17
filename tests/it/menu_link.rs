@@ -470,13 +470,13 @@ fn the_builder_says_whether_a_menu_is_open_while_the_view_is_built() {
 }
 
 #[test]
-fn align_shift_moves_the_menu_along_the_triggers_edge() {
+fn shift_moves_the_menu_along_the_triggers_edge() {
     fn shifted(b: &mut Builder<'_, '_, App>, _: &App) {
         b.div_with_key("Page", tw().p(20.0), |s| {
             s.dropdown_menu("plain", "Plain")
                 .items(|m| m.item("a", "A").on_click(|_| {}));
             s.dropdown_menu("shifted", "Shifted")
-                .align_shift(Distance::new(-4.0))
+                .shift(Distance::new(-4.0))
                 .items(|m| m.item("a", "A").on_click(|_| {}));
         });
     }

@@ -714,7 +714,7 @@ pub struct SelectLook {
 #[non_exhaustive]
 pub struct MenuLook {
     /// The gap between a trigger and its dropdown menu or select list.
-    pub offset: Distance,
+    pub gap: Distance,
     // #497 stage 5: read only by the command list.
     /// Left-right and top-bottom padding of an item.
     pub item_padding: Vec2,
@@ -742,7 +742,7 @@ pub struct TooltipLook {
     /// The arrow, if there is one.
     pub arrow: Option<Arrow>,
     /// The space between the trigger and the box (or its arrow).
-    pub offset: Distance,
+    pub gap: Distance,
     /// How long the pointer rests on a trigger before its tooltip opens.
     pub delay: Duration,
     /// How long after a tooltip closes the next one opens at once.
@@ -1533,7 +1533,7 @@ impl Look {
         // shortcut. The look is the generated sheet's.
         let menu = MenuLook {
             item_padding: t.points_vec(t.item_padding),
-            offset: Distance::new(4.0),
+            gap: Distance::new(4.0),
             text: None,
             shortcut_text: TextSpec {
                 size: 12.0,
@@ -1620,7 +1620,7 @@ impl Look {
             // Radix's `skipDelayDuration`.
             tooltip: TooltipLook {
                 arrow: Some(Arrow { size: 10.0 }),
-                offset: Distance::new(0.0),
+                gap: Distance::new(0.0),
                 delay: Duration::from_millis(300),
                 grace: Duration::from_millis(300),
             },

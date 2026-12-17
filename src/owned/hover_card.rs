@@ -77,24 +77,24 @@ pub struct Look {
     /// card is hovered.
     pub close_delay: Duration,
     /// TODO(prose): the gap between the trigger and the box.
-    pub offset: Distance,
+    pub gap: Distance,
     /// TODO(prose): how long the card takes to enter and to leave.
     pub transition: Duration,
 }
 
 impl Look {
-    /// TODO(prose): Radix's delays, and the menus' offset and enter time.
+    /// TODO(prose): Radix's delays, and the menus' gap and enter time.
     pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
         Self {
             open_delay: Duration::from_millis(700),
             close_delay: Duration::from_millis(300),
-            offset: base.menu.offset,
+            gap: base.menu.gap,
             transition: base.motion.popover.enter,
         }
     }
 
     fn placement(&self) -> Placement {
-        Placement::below().align(Align::Center).gap(self.offset)
+        Placement::below().align(Align::Center).gap(self.gap)
     }
 }
 
@@ -130,7 +130,7 @@ pub struct HoverCard<'s, 'b, 'f, A, K> {
 
 impl<'s, 'b, 'f, A, K: Key + Clone> HoverCard<'s, 'b, 'f, A, K> {
     /// TODO(prose): where the card goes against the trigger: below it,
-    /// centred, the style's `offset` apart, unless set.
+    /// centred, the look's `gap` apart, unless set.
     pub fn placement(self, placement: Placement) -> Self {
         Self {
             placement: Some(placement),

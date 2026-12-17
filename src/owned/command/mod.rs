@@ -729,7 +729,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         let after: Rc<dyn Fn(&mut A)> = Rc::new(move |_| Typing::CLOSED.store(&close, key));
         b.overlay((key, Node::Popover))
             .anchor(Anchor::Node(group_id))
-            .placement(Placement::below().gap(list::list_offset()))
+            .placement(Placement::below().gap(list::list_gap()))
             .match_width(MatchWidth::Anchor)
             .focus(Focus::Stay)
             .on_dismiss(move |_| Typing::CLOSED.store(&dismiss, key))
@@ -898,7 +898,7 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
         options.empty = Some(Box::new(|_| {}));
         b.overlay((key, Node::Suggestions))
             .anchor(Anchor::Node(field_id))
-            .placement(Placement::below().gap(look.menu.offset))
+            .placement(Placement::below().gap(look.menu.gap))
             .match_width(MatchWidth::Anchor)
             .focus(Focus::Stay)
             .on_dismiss_with(move |_, why| {
