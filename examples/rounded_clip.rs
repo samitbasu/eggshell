@@ -292,5 +292,5 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("rounded_clip", State::default(), view)
+    common::run("rounded_clip", State::default(), view)
 }

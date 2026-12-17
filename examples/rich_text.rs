@@ -108,5 +108,5 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 
 #[allow(dead_code, reason = "the snapshot tests include this file for `view`")]
 fn main() -> eframe::Result {
-    common::run_app("rich_text", State::default(), view)
+    common::run("rich_text", State::default(), view)
 }

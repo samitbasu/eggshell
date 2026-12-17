@@ -59,7 +59,7 @@ fn wheel(harness: &mut Harness<'_>, at: egui::Pos2, dy: f32) {
 fn a_view_taller_than_the_window_scrolls_to_its_bottom() {
     let mut harness = Harness::builder()
         .with_size(PHONE)
-        .build_ui(common::app_frame((), |_, _| {}, rows));
+        .build_ui(common::Run::new().frame((), rows));
     harness.ctx.set_theme(Theme::Light);
     harness.run_steps(4);
     let last = format!("Row {}", ROWS - 1);
@@ -84,7 +84,7 @@ fn a_view_taller_than_the_window_scrolls_to_its_bottom() {
 fn a_view_that_fits_fills_the_window() {
     let mut harness = Harness::builder()
         .with_size(PHONE)
-        .build_ui(common::unit_frame((), fills));
+        .build_ui(common::Run::new().frame((), fills));
     harness.ctx.set_theme(Theme::Light);
     harness.run_steps(4);
     let [top, wide, bottom] = ["Top", "Wide", "Bottom"].map(|label| rect(&harness, label));

@@ -75,5 +75,5 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("choice_cards", State::default(), view)
+    common::run("choice_cards", State::default(), view)
 }

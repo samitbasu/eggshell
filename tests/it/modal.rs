@@ -461,7 +461,7 @@ mod example {
             common::base_text(egui::Theme::Light),
             state,
             view,
-            common::use_accent,
+            |ctx, _| common::use_accent(ctx),
         )
         .build();
         support::set_page(&d, support::Page::Themed);

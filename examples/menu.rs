@@ -5,5 +5,5 @@
 use eggshell_examples::{common, menu};
 
 fn main() -> eframe::Result {
-    common::run_app("menu", menu::State::default(), menu::view)
+    common::run("menu", menu::State::default(), menu::view)
 }

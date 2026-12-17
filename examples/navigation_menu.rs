@@ -142,5 +142,5 @@ fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("navigation menu", State::default(), view)
+    common::run("navigation menu", State::default(), view)
 }

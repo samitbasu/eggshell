@@ -106,5 +106,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("notify", State::default(), view)
+    common::run("notify", State::default(), view)
 }

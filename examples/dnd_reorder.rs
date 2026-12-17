@@ -175,7 +175,6 @@ fn main() -> eframe::Result {
         let ctx = ui.ctx().clone();
         theme_bar.show(ui);
         common::adopt(&ctx, &shared);
-        layout_state.set_base_text(Some(common::base_text_in(&ctx)));
         shortcuts(&ctx, &mut state);
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(common::tokens(&ctx).background))
