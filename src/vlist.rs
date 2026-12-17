@@ -627,6 +627,10 @@ impl Shell {
     /// The next layout of the list builds the row and the rows around it
     /// where its running offsets put it, and corrects once the row is
     /// measured. A request for a row the list does not have is dropped.
+    ///
+    /// `list` is an `Id`, not a key, as for
+    /// [`scroll_by`](Shell::scroll_by): a handler runs after the build, where
+    /// a key means nothing.
     pub fn scroll_to_row(&self, list: Id, row: impl Key, align: Option<Align>) {
         self.kept.with(|kept| {
             kept.scrolls.rows.insert(
