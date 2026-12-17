@@ -357,7 +357,7 @@ fn a_given_frame_wins_over_the_inline_size() {
 }
 
 #[test]
-fn a_frame_without_a_position_lays_out_its_first_frame_at_its_size_centred_on_the_page() {
+fn a_frame_without_a_position_lays_out_its_first_frame_at_its_size_centered_on_the_page() {
     let mut h = harness(App {
         frame: Some(SIZED),
         ..App::default()

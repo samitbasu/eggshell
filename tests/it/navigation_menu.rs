@@ -200,7 +200,7 @@ fn a_menus_own_open_delay_overrides_the_look() {
 }
 
 #[test]
-fn while_one_is_open_the_pointer_on_a_neighbour_switches_at_once() {
+fn while_one_is_open_the_pointer_on_a_neighbor_switches_at_once() {
     let mut d = harness();
     open_by_pointer(&mut d, "start");
     d.hover(trigger("more")).frames(2);
@@ -449,7 +449,7 @@ fn enter_toggles_and_the_arrows_switch_the_open_panel_along_the_row() {
         "{}",
         focused(&d)
     );
-    assert!(is_open(&d, "more"), "the neighbour's opens");
+    assert!(is_open(&d, "more"), "the neighbor's opens");
     assert!(!is_open(&d, "start"), "one at a time");
     press(&mut d, Key::ArrowRight);
     assert!(focused(&d).ends_with(DOCS), "{}", focused(&d));

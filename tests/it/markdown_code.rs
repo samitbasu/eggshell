@@ -111,7 +111,7 @@ fn a_fence_the_highlights_hold_is_colored_by_class() {
     assert_eq!(
         plain,
         d.shell().look().tokens.foreground,
-        "the rest is in the text's colour"
+        "the rest is in the text's color"
     );
 }
 

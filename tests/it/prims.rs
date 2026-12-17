@@ -397,22 +397,26 @@ fn an_inert_segmented_control_does_not_change() {
 }
 
 #[derive(Default)]
-struct Centred {
+struct Centered {
     height: f32,
     text: String,
     multi: bool,
     bare: bool,
 }
 
-fn centred(b: &mut Builder<'_, '_, Centred>, app: &Centred) {
+fn centered(b: &mut Builder<'_, '_, Centered>, app: &Centered) {
     if app.multi {
-        centred_field(b, app, TextEdit::multiline(&app.text, 1));
+        centered_field(b, app, TextEdit::multiline(&app.text, 1));
     } else {
-        centred_field(b, app, TextEdit::singleline(&app.text));
+        centered_field(b, app, TextEdit::singleline(&app.text));
     }
 }
 
-fn centred_field<L: 'static>(b: &mut Builder<'_, '_, Centred>, app: &Centred, field: TextEdit<L>) {
+fn centered_field<L: 'static>(
+    b: &mut Builder<'_, '_, Centered>,
+    app: &Centered,
+    field: TextEdit<L>,
+) {
     let field = if app.bare { field.bare() } else { field };
     b.widget(
         "field",
@@ -425,7 +429,7 @@ fn centred_field<L: 'static>(b: &mut Builder<'_, '_, Centred>, app: &Centred, fi
 }
 
 /// The vertical extent of the text the field painted.
-fn painted_text(d: &Driver<Centred>) -> (f32, f32) {
+fn painted_text(d: &Driver<Centered>) -> (f32, f32) {
     d.harness()
         .output()
         .shapes
@@ -441,24 +445,29 @@ fn painted_text(d: &Driver<Centred>) -> (f32, f32) {
 }
 
 #[test]
-fn a_single_line_field_centres_its_line_in_a_taller_leaf() {
+fn a_single_line_field_centers_its_line_in_a_taller_leaf() {
     for ppp in [1.0, 1.7, 2.0] {
         for size in [12.0, 16.0, 24.0] {
             for height in [60.0, 80.0, 110.0] {
                 for bare in [false, true] {
-                    let app = Centred {
+                    let app = Centered {
                         height,
                         text: "Hxg".to_owned(),
                         bare,
-                        ..Centred::default()
+                        ..Centered::default()
                     };
                     let mut base = base_text();
                     base.spec.size = size;
                     base.spec.line_height = size * 1.25;
-                    let mut d =
-                        support::prepared_driver(vec2(300.0, 200.0), base, app, centred, |_, _| {})
-                            .pixels_per_point(PixelsPerPoint::new(ppp))
-                            .build();
+                    let mut d = support::prepared_driver(
+                        vec2(300.0, 200.0),
+                        base,
+                        app,
+                        centered,
+                        |_, _| {},
+                    )
+                    .pixels_per_point(PixelsPerPoint::new(ppp))
+                    .build();
                     d.frames(3);
                     let leaf = d.rect(Target::suffix("/\"field\""));
                     let (top, bottom) = painted_text(&d);
@@ -466,11 +475,11 @@ fn a_single_line_field_centres_its_line_in_a_taller_leaf() {
                         leaf.height() > bottom - top + 12.0,
                         "precondition: the leaf is taller than the line ({leaf:?}, {top}..{bottom})"
                     );
-                    let centre = (top + bottom) / 2.0;
+                    let center = (top + bottom) / 2.0;
                     assert!(
-                        (centre - leaf.center().y).abs() <= 1.0,
+                        (center - leaf.center().y).abs() <= 1.0,
                         "ppp {ppp}, size {size}, height {height}, bare {bare}: \
-                         text centre {centre}, leaf centre {}",
+                         text center {center}, leaf center {}",
                         leaf.center().y
                     );
                 }
@@ -482,14 +491,14 @@ fn a_single_line_field_centres_its_line_in_a_taller_leaf() {
 #[test]
 fn a_multi_line_field_keeps_its_text_at_the_top() {
     for ppp in [1.0, 2.0] {
-        let app = Centred {
+        let app = Centered {
             height: 90.0,
             text: "Hxg".to_owned(),
             multi: true,
-            ..Centred::default()
+            ..Centered::default()
         };
         let mut d =
-            support::prepared_driver(vec2(300.0, 200.0), base_text(), app, centred, |_, _| {})
+            support::prepared_driver(vec2(300.0, 200.0), base_text(), app, centered, |_, _| {})
                 .pixels_per_point(PixelsPerPoint::new(ppp))
                 .build();
         d.frames(3);

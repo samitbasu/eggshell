@@ -88,7 +88,7 @@ pub fn page(artifact: Artifact, profile: Profile, title: &str, out: &Path) -> Re
 /// in `out`, whose files it lists with their sizes.
 pub fn hostable(artifact: Artifact, title: &str, out: &Path) -> Result<()> {
     page(artifact, Profile::Web, title, out)?;
-    optimise(&out.join(WASM_FILE))?;
+    optimize(&out.join(WASM_FILE))?;
     for name in ["index.html", JS_FILE, WASM_FILE] {
         compress(&out.join(name))?;
     }
@@ -178,10 +178,10 @@ const WASM_FEATURES: &[&str] = &[
 ];
 
 /// Shrinks `wasm` in place with `wasm-opt -Oz`, or says how to install it.
-fn optimise(wasm: &Path) -> Result<()> {
+fn optimize(wasm: &Path) -> Result<()> {
     if process::tool_version("wasm-opt").is_none() {
         eprintln!(
-            "warning: `wasm-opt` is not installed, so the wasm is not optimised; \
+            "warning: `wasm-opt` is not installed, so the wasm is not optimized; \
              install binaryen (`cargo install wasm-opt --locked`, or a package manager's `binaryen`)"
         );
         return Ok(());

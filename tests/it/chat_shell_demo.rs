@@ -74,19 +74,19 @@ fn the_three_panes_and_two_splitters_fill_the_window() {
     let columns = [
         rect(&d, Part::Sidebar),
         line(Pane::Sidebar),
-        rect(&d, Part::Centre),
+        rect(&d, Part::Center),
         line(Pane::Details),
         rect(&d, Part::Details),
     ];
 
     assert!(
         columns[2].width() > 300.0,
-        "precondition: a real centre pane"
+        "precondition: a real center pane"
     );
     assert_eq!(columns[0].min.x, root.min.x);
     assert_eq!(columns[4].max.x, root.max.x);
     for pair in columns.windows(2) {
-        assert_eq!(pair[0].max.x, pair[1].min.x, "no gap between neighbours");
+        assert_eq!(pair[0].max.x, pair[1].min.x, "no gap between neighbors");
     }
     for column in columns {
         assert_eq!((column.min.y, column.max.y), (root.min.y, root.max.y));
@@ -105,16 +105,16 @@ fn the_three_panes_and_two_splitters_fill_the_window() {
 }
 
 #[test]
-fn the_composer_is_pinned_to_the_bottom_of_the_centre_pane() {
+fn the_composer_is_pinned_to_the_bottom_of_the_center_pane() {
     let pinned = |d: &Driver<App>| {
-        rect(d, Part::Centre).max.y - d.rect(Target::suffix("/Frame/Centre/Composer")).max.y
+        rect(d, Part::Center).max.y - d.rect(Target::suffix("/Frame/Center/Composer")).max.y
     };
     let mut d = driver();
     let full = pinned(&d);
     assert_eq!(full, 16.0, "the pane's bottom padding");
     assert!(
-        d.rect(Target::suffix("/Frame/Centre/Conversation")).max.y
-            <= d.rect(Target::suffix("/Frame/Centre/Composer")).min.y,
+        d.rect(Target::suffix("/Frame/Center/Conversation")).max.y
+            <= d.rect(Target::suffix("/Frame/Center/Composer")).min.y,
         "precondition: the conversation sits above the composer"
     );
 
@@ -200,7 +200,7 @@ fn the_splitter_shows_a_resize_cursor_and_lights_its_line_under_the_pointer() {
         "lit once its transition has run"
     );
 
-    d.hover(Target::suffix(&path(Part::Centre)));
+    d.hover(Target::suffix(&path(Part::Center)));
     assert_ne!(
         d.harness().output().platform_output.cursor_icon,
         CursorIcon::ResizeColumn
@@ -273,7 +273,7 @@ fn user_messages(d: &Driver<App>) -> Vec<String> {
 
 /// Focuses the reply field by clicking it and types `text` into it.
 fn type_reply(d: &mut Driver<App>, text: &str) {
-    d.click(Target::suffix("/Frame/Centre/Composer/Field"));
+    d.click(Target::suffix("/Frame/Center/Composer/Field"));
     d.frames(2);
     d.harness().get_by_label("Message").type_text(text);
     d.frames(3);
@@ -299,7 +299,7 @@ fn clicking_send_appends_the_trimmed_draft_and_clears_it() {
     type_reply(&mut d, "  a question \n");
     assert_eq!(d.app().draft, "  a question \n");
 
-    d.click(Target::suffix("/Frame/Centre/Composer/Send"));
+    d.click(Target::suffix("/Frame/Center/Composer/Send"));
     d.frames(3);
     let mut expected = before;
     expected.push("a question".into());
@@ -327,16 +327,16 @@ fn ctrl_enter_in_the_field_sends() {
 fn send_is_inert_while_the_draft_is_empty() {
     let mut d = driver();
     let before = user_messages(&d);
-    let dimmed = |d: &Driver<App>| fill_of(d, "/Frame/Centre/Composer/Send").map(|fill| fill.a());
+    let dimmed = |d: &Driver<App>| fill_of(d, "/Frame/Center/Composer/Send").map(|fill| fill.a());
     let empty = dimmed(&d);
 
-    d.click(Target::suffix("/Frame/Centre/Composer/Send"));
+    d.click(Target::suffix("/Frame/Center/Composer/Send"));
     d.frames(3);
     assert_eq!(user_messages(&d), before, "nothing to send");
 
     d.app_mut().draft = "   ".into();
     d.frames(2);
-    d.click(Target::suffix("/Frame/Centre/Composer/Send"));
+    d.click(Target::suffix("/Frame/Center/Composer/Send"));
     d.frames(3);
     assert_eq!(user_messages(&d), before, "whitespace is empty");
 
@@ -379,7 +379,7 @@ fn tab_walks_the_sidebar_in_order_then_its_splitter() {
     assert_eq!(
         order.first().map(String::as_str),
         Some(sessions[0].as_str()),
-        "the sidebar paints before the centre: {order:?}"
+        "the sidebar paints before the center: {order:?}"
     );
     let after_sidebar = order
         .iter()
@@ -400,9 +400,9 @@ fn composer_heights(d: &mut Driver<App>, lines: usize) -> (f32, f32) {
     d.app_mut().draft = vec!["line"; lines].join("\n");
     d.frames(3);
     (
-        d.rect(Target::suffix("/Frame/Centre/Composer/Field"))
+        d.rect(Target::suffix("/Frame/Center/Composer/Field"))
             .height(),
-        d.rect(Target::suffix("/Frame/Centre/Composer")).height(),
+        d.rect(Target::suffix("/Frame/Center/Composer")).height(),
     )
 }
 
@@ -428,11 +428,11 @@ fn the_composer_grows_with_its_text_up_to_a_cap_and_stays_at_the_bottom() {
         "the composer grows by what the field does"
     );
 
-    let centre = rect(&d, Part::Centre);
-    let composer = d.rect(Target::suffix("/Frame/Centre/Composer"));
-    assert_eq!(centre.max.y - composer.max.y, 16.0, "still pinned");
+    let center = rect(&d, Part::Center);
+    let composer = d.rect(Target::suffix("/Frame/Center/Composer"));
+    assert_eq!(center.max.y - composer.max.y, 16.0, "still pinned");
     assert!(
-        d.rect(Target::suffix("/Frame/Centre/Conversation")).max.y <= composer.min.y,
+        d.rect(Target::suffix("/Frame/Center/Conversation")).max.y <= composer.min.y,
         "the conversation gave way"
     );
 }
@@ -442,12 +442,12 @@ fn a_capped_field_still_edits_and_enter_makes_a_row() {
     let mut d = driver();
     let (_, _) = composer_heights(&mut d, 12);
     let capped = d
-        .rect(Target::suffix("/Frame/Centre/Composer/Field"))
+        .rect(Target::suffix("/Frame/Center/Composer/Field"))
         .height();
     type_reply(&mut d, "tail");
     assert!(d.app().draft.contains("tail"));
     assert_eq!(
-        d.rect(Target::suffix("/Frame/Centre/Composer/Field"))
+        d.rect(Target::suffix("/Frame/Center/Composer/Field"))
             .height(),
         capped
     );
@@ -455,15 +455,15 @@ fn a_capped_field_still_edits_and_enter_makes_a_row() {
     d.app_mut().draft.clear();
     d.frames(3);
     let resting = d
-        .rect(Target::suffix("/Frame/Centre/Composer/Field"))
+        .rect(Target::suffix("/Frame/Center/Composer/Field"))
         .height();
-    d.click(Target::suffix("/Frame/Centre/Composer/Field"));
+    d.click(Target::suffix("/Frame/Center/Composer/Field"));
     d.frames(2);
     for _ in 0..4 {
         d.press(egui::Key::Enter).frames(1);
     }
     assert!(
-        d.rect(Target::suffix("/Frame/Centre/Composer/Field"))
+        d.rect(Target::suffix("/Frame/Center/Composer/Field"))
             .height()
             > resting,
         "four newlines make a fifth row"
@@ -473,15 +473,15 @@ fn a_capped_field_still_edits_and_enter_makes_a_row() {
 #[test]
 fn the_model_select_changes_the_model_and_the_details_follow() {
     let mut d = driver();
-    let before = rect(&d, Part::Centre);
+    let before = rect(&d, Part::Center);
     assert_eq!(d.app().model, 0, "precondition");
 
-    d.click(Target::suffix("/Frame/Centre/TopBar/Model"));
+    d.click(Target::suffix("/Frame/Center/TopBar/Model"));
     d.frames(3);
     d.harness().get_by_label(MODELS[2]).click();
     d.frames(12);
     assert_eq!(d.app().model, 2);
-    assert_eq!(rect(&d, Part::Centre), before, "nothing moved");
+    assert_eq!(rect(&d, Part::Center), before, "nothing moved");
 
     let painted = d
         .harness()
@@ -500,7 +500,7 @@ fn the_model_select_changes_the_model_and_the_details_follow() {
 fn the_mode_control_has_one_pressed_cell_and_a_click_changes_it() {
     let mut d = driver();
     assert_eq!(d.app().mode, Mode::Standard);
-    d.click(Target::suffix("/Frame/Centre/Composer/Mode/2"));
+    d.click(Target::suffix("/Frame/Center/Composer/Mode/2"));
     d.frames(3);
     assert_eq!(d.app().mode, Mode::Thorough);
 
@@ -509,7 +509,7 @@ fn the_mode_control_has_one_pressed_cell_and_a_click_changes_it() {
         .iter()
         .enumerate()
         .filter(|(at, _)| {
-            fill_of(&d, &format!("/Frame/Centre/Composer/Mode/{at}")) == Some(selected)
+            fill_of(&d, &format!("/Frame/Center/Composer/Mode/{at}")) == Some(selected)
         })
         .map(|(_, (mode, _))| *mode)
         .collect();
@@ -531,20 +531,20 @@ fn tab_reaches_the_model_then_the_composer_in_order_and_skips_an_inert_send() {
         }
         order.push(stop);
     }
-    let centre: Vec<&str> = order
+    let center: Vec<&str> = order
         .iter()
         .map(String::as_str)
-        .filter(|stop| stop.starts_with("/Frame/Centre/"))
+        .filter(|stop| stop.starts_with("/Frame/Center/"))
         .collect();
     assert_eq!(
-        centre,
+        center,
         [
-            "/Frame/Centre/TopBar/Model",
-            "/Frame/Centre/Conversation",
-            "/Frame/Centre/Composer/Field",
-            "/Frame/Centre/Composer/Mode/0",
-            "/Frame/Centre/Composer/Mode/1",
-            "/Frame/Centre/Composer/Mode/2",
+            "/Frame/Center/TopBar/Model",
+            "/Frame/Center/Conversation",
+            "/Frame/Center/Composer/Field",
+            "/Frame/Center/Composer/Mode/0",
+            "/Frame/Center/Composer/Mode/1",
+            "/Frame/Center/Composer/Mode/2",
         ],
         "the conversation is a stop, Send is inert while the draft is empty: {order:?}"
     );
@@ -566,7 +566,7 @@ fn tab_reaches_the_model_then_the_composer_in_order_and_skips_an_inert_send() {
     assert!(
         with_send
             .iter()
-            .any(|stop| stop == "/Frame/Centre/Composer/Send")
+            .any(|stop| stop == "/Frame/Center/Composer/Send")
     );
 }
 
@@ -578,7 +578,7 @@ mod composer_growth {
 
     const MIN_ROWS: usize = 3;
     const MAX_ROWS: usize = 8;
-    const FIELD: &str = "/Frame/Centre/Composer/Field";
+    const FIELD: &str = "/Frame/Center/Composer/Field";
 
     fn scaled_harness(pixels_per_point: f32) -> Driver<App> {
         let mut d = support::prepared_driver(
@@ -592,7 +592,7 @@ mod composer_growth {
         .build();
         d.ctx().set_theme(egui::Theme::Dark);
         d.harness_mut().run();
-        d.click(Target::suffix("/Frame/Centre/Composer/Field"));
+        d.click(Target::suffix("/Frame/Center/Composer/Field"));
         d.harness_mut().run();
         d
     }
@@ -683,7 +683,7 @@ mod appearance {
     const DARK: &str = "/Frame/Sidebar/Account/Appearance/2";
     const SYSTEM: &str = "/Frame/Sidebar/Account/Appearance/0";
     const NAV_ROW: &str = "/Frame/Sidebar/Link(Projects)";
-    const MODEL: &str = "/Frame/Centre/TopBar/Model";
+    const MODEL: &str = "/Frame/Center/TopBar/Model";
 
     fn settle(d: &mut Driver<App>) {
         d.frames(10);
@@ -719,7 +719,7 @@ mod appearance {
     fn switching_recolors_the_next_frame_and_back() {
         let mut d = driver();
         let sidebar = "/Frame/Sidebar";
-        let composer = "/Frame/Centre/Composer";
+        let composer = "/Frame/Center/Composer";
         let dark = Theme::new(egui::Theme::Dark);
         let light = Theme::new(egui::Theme::Light);
         assert_ne!(dark[Tok::Panel], light[Tok::Panel], "precondition");
@@ -960,9 +960,9 @@ mod scrolling {
     /// Where the part is in the tree.
     fn at(part: Part) -> &'static str {
         match part {
-            Part::TopBar => "/Frame/Centre/TopBar",
-            Part::Conversation => "/Frame/Centre/Conversation",
-            Part::Composer => "/Frame/Centre/Composer",
+            Part::TopBar => "/Frame/Center/TopBar",
+            Part::Conversation => "/Frame/Center/Conversation",
+            Part::Composer => "/Frame/Center/Composer",
             Part::Recents => "/Frame/Sidebar/Recents",
             Part::Account => "/Frame/Sidebar/Account",
             other => unreachable!("{other:?}"),
@@ -1087,7 +1087,7 @@ mod collapsing {
         assert_eq!(at(1000.0), Panes::All);
         assert_eq!(at(999.0), Panes::WithoutDetails);
         assert_eq!(at(720.0), Panes::WithoutDetails);
-        assert_eq!(at(719.0), Panes::CentreOnly);
+        assert_eq!(at(719.0), Panes::CenterOnly);
     }
 
     #[test]
@@ -1101,19 +1101,19 @@ mod collapsing {
         let wide = resized(vec2(1200.0, 760.0));
         let d = resized(vec2(900.0, 760.0));
         assert_eq!(panes_shown(&d), [true, true, false, false]);
-        let (centre, window) = (rect(&d, Part::Centre), d.rect(Target::suffix("/Frame")));
+        let (center, window) = (rect(&d, Part::Center), d.rect(Target::suffix("/Frame")));
         assert_eq!(
-            centre.max.x, window.max.x,
+            center.max.x, window.max.x,
             "the conversation takes the room the panel leaves"
         );
-        assert!(centre.width() > rect(&wide, Part::Centre).width() - 400.0);
+        assert!(center.width() > rect(&wide, Part::Center).width() - 400.0);
     }
 
     #[test]
     fn a_narrow_window_leaves_only_the_conversation() {
         let d = resized(vec2(600.0, 760.0));
         assert_eq!(panes_shown(&d), [false; 4]);
-        assert_eq!(rect(&d, Part::Centre), d.rect(Target::suffix("/Frame")));
+        assert_eq!(rect(&d, Part::Center), d.rect(Target::suffix("/Frame")));
     }
 
     #[test]
@@ -1173,7 +1173,7 @@ mod long_conversation {
     }
 
     fn viewport(d: &Driver<App>) -> egui::Rect {
-        let id = support::id_of(d, "/Frame/Centre/Conversation");
+        let id = support::id_of(d, "/Frame/Center/Conversation");
         d.shell()
             .viewport(id)
             .expect("the conversation was laid out")

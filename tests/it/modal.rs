@@ -512,14 +512,14 @@ mod example {
     }
 
     #[test]
-    fn a_dialog_covers_the_screen_with_the_scrim_and_centres_its_box() {
+    fn a_dialog_covers_the_screen_with_the_scrim_and_centers_its_box() {
         let d = dialog();
         let screen = egui::Rect::from_min_size(Pos2::ZERO, SCREEN);
         assert_eq!(d.rect(Target::suffix("/Dialog")), screen);
         let boxed = d.rect(Target::suffix("/Dialog/Box"));
         assert!(
             (boxed.center() - screen.center()).length() < 1.0,
-            "{boxed:?} is centred"
+            "{boxed:?} is centered"
         );
         assert!(
             boxed.width() <= 512.0 + 0.5 && boxed.width() > 400.0,

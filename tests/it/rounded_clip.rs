@@ -62,7 +62,7 @@ fn a_band_across_the_top_takes_the_inner_radius() {
     let band = Rect::from_min_max(pos2(1.0, 1.0), pos2(99.0, 31.0));
     assert!(
         band.contains(pos2(1.0, 1.0)) && band.contains(pos2(10.0, 10.0)),
-        "precondition: the band covers the top corners and their arcs' centres"
+        "precondition: the band covers the top corners and their arcs' centers"
     );
     let fill = one_fill(&shapes);
     assert_eq!(fill.rect, band);
@@ -368,10 +368,10 @@ fn a_scrolled_row_under_the_top_corners_is_rounded() {
     harness.run_steps(6);
     let after = row(&harness);
     let laid_out = after.rect.with_min_y(padding.min.y - above);
-    let arc_centre = padding.min + vec2(7.0, 7.0);
+    let arc_center = padding.min + vec2(7.0, 7.0);
     assert!(
-        laid_out.contains(padding.min) && laid_out.contains(arc_centre),
-        "precondition: the row covers the top-left corner and its arc's centre"
+        laid_out.contains(padding.min) && laid_out.contains(arc_center),
+        "precondition: the row covers the top-left corner and its arc's center"
     );
     assert_eq!(after.rect.min, Pos2::new(padding.min.x, padding.min.y));
     assert_eq!(

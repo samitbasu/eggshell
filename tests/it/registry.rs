@@ -52,7 +52,7 @@ fn srgb(oklch: &str) -> Color32 {
     let inner = oklch
         .strip_prefix("oklch(")
         .and_then(|s| s.strip_suffix(')'))
-        .expect("an oklch colour");
+        .expect("an oklch color");
     if let Some(percent) = inner.strip_prefix("1 0 0 / ") {
         let percent: f64 = percent.trim_end_matches('%').parse().expect("a percentage");
         return Color32::from_white_alpha((percent * 2.55).round() as u8);
@@ -184,7 +184,7 @@ fn the_charts_follow_the_theme_color() {
         assert_eq!(
             neutral.chart_2,
             Color32::from_rgb(0x73, 0x73, 0x73),
-            "grey charts"
+            "gray charts"
         );
     }
 }

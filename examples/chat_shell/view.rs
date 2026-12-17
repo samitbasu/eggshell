@@ -4,7 +4,7 @@ use super::common;
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, tw};
 
-use super::centre::{centre, centre_classes};
+use super::center::{center, center_classes};
 use super::details::{details, details_classes};
 use super::sidebar::{Link, sidebar, sidebar_classes};
 use super::state::{App, Pane, Panes};
@@ -17,7 +17,7 @@ type B<'b, 'f> = Builder<'b, 'f, App>;
 pub enum Part {
     Frame,
     Sidebar,
-    Centre,
+    Center,
     Details,
     Splitter(Pane),
     Link(Link),
@@ -88,7 +88,7 @@ fn frame<'f>(b: &mut B<'_, 'f>, app: &'f App, panes: Panes) {
                 b.div_with_key(Part::Sidebar, sidebar_classes(k, app), |s| sidebar(s, app));
                 splitter(b, app, Pane::Sidebar);
             }
-            b.div_with_key(Part::Centre, centre_classes(k), |s| centre(s, app));
+            b.div_with_key(Part::Center, center_classes(k), |s| center(s, app));
             if panes.shows(Pane::Details) {
                 splitter(b, app, Pane::Details);
                 b.div_with_key(Part::Details, details_classes(k, app), |s| details(s, app));

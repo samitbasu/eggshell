@@ -44,7 +44,7 @@ fn widest_alone(headless: &mut Headless, templates: &[&str]) -> f32 {
 }
 
 #[test]
-fn a_neighbour_stays_put_whichever_template_shows() {
+fn a_neighbor_stays_put_whichever_template_shows() {
     let mut headless = headless();
     let natural: Vec<f32> = LINK
         .iter()
@@ -67,7 +67,7 @@ fn a_neighbour_stays_put_whichever_template_shows() {
         .collect();
     assert!(
         after.iter().all(|&x| x == after[0]),
-        "the neighbour moved: {after:?}"
+        "the neighbor moved: {after:?}"
     );
     assert_no_reports(headless.ctx());
 }
