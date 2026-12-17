@@ -1840,7 +1840,6 @@ impl Look {
         look
     }
 
-    /// What an opt-in widget's look is built from, from this look.
     /// Writes the widgets' look: the generated sheets of the tokens' style
     /// and theme, eggshell's own rules around them, the recorded exceptions
     /// over them, and the tokens' refinements over all of those.

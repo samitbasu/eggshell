@@ -660,9 +660,9 @@ impl SharedLook {
 
 /// Owns the state a frame is built in; reuse one across frames.
 ///
-/// The root's text style defaults to the layout's own [`Look`](crate::Look)'s
-/// text, else [`TextStyle::from_egui`], recomputed on every build so theme
-/// changes apply. [`with_base_text`](Self::with_base_text)
+/// The root's text style defaults to the text of the layout's own
+/// [`Look`](crate::Look) for the context's theme, in egui's text color,
+/// recomputed on every build so theme changes apply. [`with_base_text`](Self::with_base_text)
 /// replaces it, and [`set_base_text`](Self::set_base_text) changes or clears
 /// that between builds. Any subtree can still override fields with text classes on a
 /// div.
@@ -781,7 +781,7 @@ impl LayoutState {
     }
 
     /// Uses `base` as the root text style of every build instead of the
-    /// egui-derived default.
+    /// look's text.
     pub fn with_base_text(mut self, base: TextStyle) -> Self {
         self.base_text = Some(base);
         self
@@ -812,7 +812,7 @@ impl LayoutState {
     }
 
     /// Sets, or with `None` clears, the root text style of the builds that
-    /// follow. Without one each build follows egui's style.
+    /// follow. Without one each build takes the look's text.
     pub fn set_base_text(&mut self, base: Option<TextStyle>) {
         self.base_text = base;
     }
@@ -821,8 +821,7 @@ impl LayoutState {
     ///
     /// The root inherits the override from
     /// [`with_base_text`](Self::with_base_text) if set, else the text of the
-    /// layout's own [`Look`](crate::Look), else
-    /// [`TextStyle::from_egui`] of `ctx`. `ctx` is also used by
+    /// layout's own [`Look`](crate::Look). `ctx` is also used by
     /// [`Built::layout`] to measure text. `'f` covers this borrow, `ctx`, and
     /// the application data that the frame's measure closures capture.
     #[track_caller]

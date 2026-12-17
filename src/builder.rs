@@ -126,8 +126,10 @@ impl Slot {
 /// type**: variants of different enums, or `1u32` and a `BlockKey(1)` newtype,
 /// never collide. Lists must use data keys, never indices.
 ///
-/// In debug builds, two identified nodes with the same path in one frame
-/// panic, naming the readable path.
+/// In debug builds, a path declared twice in one frame is reported as
+/// [`Problem::DuplicateKey`](crate::Problem::DuplicateKey), naming the
+/// readable path, and the second node is given an id of its own so egui's
+/// state under the two cannot mix. Release builds do not check.
 pub struct Builder<'b, 'f, A: 'f> {
     st: &'b mut BuildState,
     frame: &'b mut dyn Sink<'f, A>,
@@ -509,7 +511,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.st.names.pop_to(mark);
     }
 
-    /// The same builder, borrowed for the life of a chain.
     /// How many children this builder has added.
     pub(crate) fn added(&self) -> usize {
         self.kids.len()
@@ -546,6 +547,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         }
     }
 
+    /// The same builder, borrowed for the life of a chain.
     pub(crate) fn reborrow(&mut self) -> Builder<'_, 'f, A> {
         Builder::new(
             self.st,
@@ -952,7 +954,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             })
     }
 
-    /// Declares `region` in the root whose body is being built.
     /// A region: a leaf that only layout sizes, whose content `body` builds
     /// after the layout around it, in the same frame.
     ///
@@ -1808,8 +1809,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 Some(subject),
                 || {
                     format!(
-                        "{}: only identified nodes (div_with_key, leaf, text_with_key, icon_with_key) may sense, group or \
-                         have hover, active, focus, drag, transition or animate_layout variants; \
+                        "{}: only identified nodes (those built with a key) may sense, group or have \
+                          hover, active, focus, drag, transition or animate_layout variants; \
                          they are ignored",
                         parts.path
                     )
