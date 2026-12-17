@@ -55,7 +55,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                         .bare()
                         .on_change(|_: &mut App, _| {});
                     s.button("addon", "Go")
-                        .variant(eggshell_ui::theme::variant::GHOST)
+                        .variant(eggshell_ui::owned::button::variant::GHOST)
                         .size(size::SM)
                         .on_click(|_: &mut App| {});
                 });

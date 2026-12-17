@@ -1799,7 +1799,7 @@ fn form_dark() {
 /// ```
 fn toggle_variants(b: &mut Builder<'_, '_, ()>, _: &()) {
     use eggshell_ui::contract::Variant;
-    use eggshell_ui::theme::variant;
+    use eggshell_ui::owned::toggle::variant;
     let t = common::tokens(b.ctx());
     b.div(
         tw().flex()
@@ -4371,7 +4371,7 @@ mod child_rules {
 mod alert {
     use super::*;
     use eggshell_ui::contract::Variant;
-    use eggshell_ui::theme::variant;
+    use eggshell_ui::owned::alert::variant;
 
     const LOOKS: [(&str, Variant); 5] = [
         ("default", Variant::DEFAULT),

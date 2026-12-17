@@ -46,8 +46,9 @@ use std::rc::Rc;
 use crate::Align;
 use crate::contract::{Size, Variant};
 use crate::overlay::{Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
+use crate::owned::button;
 use crate::owned::options::{Configure, Options, Resolved};
-use crate::theme::{size, variant};
+use crate::theme::size;
 use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Sides, icons, tw};
 use egui::accesskit::Live;
 use egui::{Context, Id, Modifiers, Role};
@@ -77,9 +78,9 @@ impl crate::sheet::Part for Part {
 }
 
 /// An action's button: shadcn's default button at sonner's 24 points.
-const ACTION: (Variant, Size) = (variant::PRIMARY, size::XS);
+const ACTION: (Variant, Size) = (button::variant::DEFAULT, size::XS);
 /// The ×: a ghost icon button, as a dialog's.
-const CLOSE: (Variant, Size) = (variant::GHOST, size::ICON_XS);
+const CLOSE: (Variant, Size) = (button::variant::GHOST, size::ICON_XS);
 
 /// TODO(prose): the application's name for a notice. A notice with a new id
 /// is a new notice: its dwell starts afresh.

@@ -4,7 +4,7 @@
 //! ```
 //! use eggshell_ui::Builder;
 //! use eggshell_ui::prelude::*;
-//! use eggshell_ui::theme::variant::DESTRUCTIVE;
+//! use eggshell_ui::owned::alert::variant::DESTRUCTIVE;
 //!
 //! struct App { armed: bool }
 //!
@@ -27,7 +27,7 @@ use crate::owned::options::{Configure, Options, Resolved};
 use crate::relation::NamedBy;
 use crate::rule::{Value, k};
 use crate::sheet::{Key as SheetKey, Part as _, Sheet, when};
-use crate::theme::{ShadcnStyle, size, variant};
+use crate::theme::{ShadcnStyle, size};
 use crate::{Builder, Icon, Key, Match, Opacity, Track, icons, tw};
 
 /// TODO(prose): an alert's anatomy for the style's sheet: shadcn's `alert`.
@@ -55,6 +55,23 @@ impl crate::sheet::Part for Part {
             Self::Action => "alert-action",
         }
     }
+}
+
+/// An alert's looks: shadcn's two, and three tones shadcn's alert does not
+/// have. An alert that names none is [`DEFAULT`](variant::DEFAULT).
+pub mod variant {
+    use crate::contract::Variant;
+
+    /// `default`: the card's colours.
+    pub const DEFAULT: Variant = Variant::DEFAULT;
+    /// `destructive`: in the destructive colour.
+    pub const DESTRUCTIVE: Variant = Variant("destructive");
+    /// TODO(prose): `info`: the destructive look in the info tone.
+    pub const INFO: Variant = Variant("info");
+    /// TODO(prose): `success`: the destructive look in the success tone.
+    pub const SUCCESS: Variant = Variant("success");
+    /// TODO(prose): `warning`: the destructive look in the warning tone.
+    pub const WARNING: Variant = Variant("warning");
 }
 
 /// The tones' looks, which shadcn's alert does not have: each is the
@@ -145,7 +162,7 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet, style: ShadcnStyle) {
 #[cfg(feature = "style-sera")]
 fn write_sera_bar(sheet: &mut Sheet, style: ShadcnStyle) {
     let looks = [
-        (Variant::DEFAULT, k::foreground),
+        (variant::DEFAULT, k::foreground),
         (variant::DESTRUCTIVE, k::destructive),
     ];
     for (look, color) in looks.into_iter().chain(TONES) {
@@ -336,7 +353,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
             tooltip,
             ..
         } = opts.resolve(b, slot.id);
-        let variant = variant.unwrap_or(Variant::DEFAULT);
+        let variant = variant.unwrap_or(variant::DEFAULT);
         let icon = match icon {
             Glyph::Look => look_icon(variant),
             Glyph::Set(icon) => Some(icon),
@@ -378,7 +395,7 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
                 b.div_with_key("action", classes, |b| {
                     button(
                         b.button("button", label)
-                            .variant(variant::OUTLINE)
+                            .variant(button::variant::OUTLINE)
                             .size(size::XS),
                     );
                 });

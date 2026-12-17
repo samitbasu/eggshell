@@ -8,6 +8,7 @@
 use eggshell_examples::{common, counter};
 
 use eggshell_ui::owned::Mark;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::markdown::{Directive, Directives, Typeset};
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
@@ -152,6 +153,7 @@ pub fn menu<'f>(b: &mut Builder<'_, 'f, Menu>, menu: &'f Menu) {
             }
         });
         b.button(Part::Hint, "Hover me")
+            .variant(variant::OUTLINE)
             .tooltip("Lorem ipsum dolor sit amet")
             .on_click(|_: &mut Menu| {});
         let chosen = menu.chosen.unwrap_or("nothing");

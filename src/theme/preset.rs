@@ -9,9 +9,9 @@ use egui::Theme;
 #[cfg(any(feature = "badge", feature = "hover-card"))]
 use std::time::Duration;
 
-use crate::theme::ShadcnStyle;
 #[cfg(feature = "badge")]
-use crate::theme::variant;
+use crate::owned::badge::variant;
+use crate::theme::ShadcnStyle;
 use crate::theme::{ContrastPair, FontSet, Palette, Tokens};
 
 /// The shadcn/ui preset: [`Tokens`] for one egui theme.
@@ -215,13 +215,14 @@ impl Shadcn {
     /// TODO(prose)
     ///
     /// ```
-    /// use eggshell_ui::theme::{Shadcn, variant};
+    /// use eggshell_ui::owned::badge::variant;
+    /// use eggshell_ui::theme::Shadcn;
     ///
     /// let shadcn = Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega);
     /// let badge = shadcn
     ///     .build()
     ///     .badge;
-    /// assert_eq!(badge.variants.default_key(), variant::PRIMARY);
+    /// assert_eq!(badge.variants.default_key(), variant::DEFAULT);
     /// ```
     #[cfg(feature = "badge")]
     pub(crate) fn badge(t: &Tokens, base: &contract::Base<'_>) -> crate::owned::badge::Look {
@@ -252,7 +253,7 @@ impl Shadcn {
         };
         let mut badge = crate::owned::badge::Look::from_base(base);
         badge.variants = Keyed::new(
-            variant::PRIMARY,
+            variant::DEFAULT,
             look(
                 flat(t.primary, t.primary_foreground),
                 flat(t.primary.gamma_multiply(0.8), t.primary_foreground),
