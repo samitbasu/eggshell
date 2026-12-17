@@ -7,7 +7,6 @@
 
 use eggshell_examples::{common, counter};
 
-use eggshell_ui::owned::Mark;
 use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::markdown::{Directive, Directives, Typeset};
 use eggshell_ui::owned::text_field::Field;
@@ -144,8 +143,8 @@ fn form_commands() -> Commands<Form> {
 pub fn menu<'f>(b: &mut Builder<'_, 'f, Menu>, menu: &'f Menu) {
     b.div(tw().flex().flex_row().items_center().gap(3.0), |b| {
         b.dropdown_menu(Part::Actions, "Actions").items(|m| {
-            m.checkbox_item(Part::Grid, "Show grid", Mark::from(menu.grid))
-                .on_change(|menu: &mut Menu, mark| menu.grid = mark == Mark::On);
+            m.checkbox_item(Part::Grid, "Show grid", menu.grid)
+                .on_change(|menu: &mut Menu, grid| menu.grid = grid);
             m.separator();
             for name in ["Copy", "Paste", "Delete"] {
                 m.item(Part::Choose(name), name)

@@ -1,7 +1,7 @@
 //! A menu's parts are drawn from the look's sheet, so a rule on a part
 //! changes every menu that builds it.
 
-use eggshell_ui::owned::{Mark, menu};
+use eggshell_ui::owned::menu;
 use eggshell_ui::testing::Target;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, vec2};
@@ -14,7 +14,7 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().p(8.0), |b| {
         b.dropdown_menu("file", "File").items(|m| {
             m.item("copy", "Copy").on_click(|_: &mut App| {});
-            m.checkbox_item("grid", "Grid", Mark::Off)
+            m.checkbox_item("grid", "Grid", false)
                 .on_change(|_: &mut App, _| {});
         });
     });

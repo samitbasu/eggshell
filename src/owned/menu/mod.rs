@@ -15,7 +15,8 @@ use super::button::{self, Face};
 mod sheet;
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
-use super::{Chevron, Enablement, Mark, OnResponse, check, describe, tipped};
+use super::two_valued::flip;
+use super::{BoolValues, Chevron, Enablement, Mark, OnResponse, check, describe, tipped};
 use crate::builder::Slot;
 use crate::commands::Bound;
 use crate::contract::{Look, MenuLook, Variant};
@@ -398,38 +399,92 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
         item
     }
 
-    /// An item with a check mark where `current` is on, for a setting that
-    /// is on or off. Finish it with [`on_change`](ItemChain::on_change).
-    pub fn checkbox_item<K: crate::Key>(
+    /// An item with a check mark, for a setting that is on or off, as
+    /// [`Builder::checkbox`] is on the page. It shows `current`, a `bool`, or
+    /// with [`values`](ItemChain::values) any two-valued type, and is checked
+    /// when that is its `on` value. Finish it with
+    /// [`on_change`](ItemChain::on_change), which gets the other value.
+    ///
+    /// ```
+    /// use eggshell_ui::Builder;
+    /// use eggshell_ui::owned::menu::Menu;
+    ///
+    /// #[derive(Clone, Copy, PartialEq)]
+    /// enum Wrap { Off, Words }
+    /// struct App { grid: bool, wrap: Wrap }
+    ///
+    /// fn items(m: &mut Menu<'_, '_, App>, app: &App) {
+    ///     m.checkbox_item("grid", "Show grid", app.grid)
+    ///         .on_change(|app, grid| app.grid = grid);
+    ///     m.checkbox_item("wrap", "Wrap lines", app.wrap)
+    ///         .values(Wrap::Off, Wrap::Words)
+    ///         .on_change(|app, wrap| app.wrap = wrap);
+    /// }
+    /// ```
+    ///
+    /// A value that is not a `bool` needs its two values:
+    ///
+    /// ```compile_fail
+    /// use eggshell_ui::owned::menu::Menu;
+    ///
+    /// #[derive(Clone, Copy, PartialEq)]
+    /// enum Wrap { Off, Words }
+    ///
+    /// fn items(m: &mut Menu<'_, '_, Wrap>, wrap: Wrap) {
+    ///     m.checkbox_item("wrap", "Wrap lines", wrap).on_change(|app, wrap| *app = wrap);
+    /// }
+    /// ```
+    pub fn checkbox_item<K: crate::Key, T: Copy + PartialEq + 'static>(
         &mut self,
         key: K,
         label: impl Into<String>,
-        current: impl Into<Mark>,
-    ) -> ItemChain<'_, 'f, A, Checkbox> {
-        let mark = current.into();
+        current: T,
+    ) -> ItemChain<'_, 'f, A, Checkbox<T>> {
+        let kind = Checkbox {
+            current,
+            values: BoolValues,
+        };
+        // The mark is known once the values are: `on_change` sets it.
         self.chain(
             key,
             label.into(),
-            Checkbox(mark),
+            kind,
             Role::MenuItemCheckBox,
-            Lead::Check(mark),
+            Lead::Check(Mark::Off),
         )
     }
 
-    /// An item with a dot where `current` is on, for one choice among
-    /// several. Finish it with [`on_click`](ItemChain::on_click).
-    pub fn radio_item<K: crate::Key>(
+    /// An item with a dot, for the choice `value` among several, as an
+    /// option of [`Builder::radio_group`] is on the page. It is chosen when
+    /// `value` is `current`. Finish it with
+    /// [`on_change`](ItemChain::on_change), which gets `value`.
+    ///
+    /// ```
+    /// use eggshell_ui::owned::menu::Menu;
+    ///
+    /// #[derive(Clone, Copy, PartialEq, Hash, Debug)]
+    /// enum Size { Small, Large }
+    ///
+    /// fn items(m: &mut Menu<'_, '_, Size>, size: Size) {
+    ///     for (each, label) in [(Size::Small, "Small"), (Size::Large, "Large")] {
+    ///         m.radio_item(each, label, each, size).on_change(|app, size| *app = size);
+    ///     }
+    /// }
+    /// ```
+    pub fn radio_item<K: crate::Key, T: Copy + PartialEq + 'static>(
         &mut self,
         key: K,
         label: impl Into<String>,
-        current: impl Into<Mark>,
-    ) -> ItemChain<'_, 'f, A, Radio> {
+        value: T,
+        current: T,
+    ) -> ItemChain<'_, 'f, A, Radio<T>> {
+        let mark = Mark::from(value == current);
         self.chain(
             key,
             label.into(),
-            Radio,
+            Radio { value },
             Role::MenuItemRadio,
-            Lead::Dot(current.into()),
+            Lead::Dot(mark),
         )
     }
 
@@ -740,10 +795,17 @@ type Act<A> = Box<dyn FnOnce(&mut A, &Context)>;
 
 /// The kind of an item that runs a handler.
 pub struct Action;
-/// The kind of an item with a check mark, on or off as it was built.
-pub struct Checkbox(Mark);
-/// The kind of an item with a dot.
-pub struct Radio;
+/// The kind of an item with a check mark, showing `current`: one of the
+/// two values `V`, [`BoolValues`] until [`values`](ItemChain::values) sets
+/// them.
+pub struct Checkbox<T, V = BoolValues> {
+    current: T,
+    values: V,
+}
+/// The kind of an item with a dot, for the choice it holds.
+pub struct Radio<T> {
+    value: T,
+}
 /// TODO(prose): the kind of an item for a command, which runs the command.
 pub struct CommandItem<A>(Box<dyn FnOnce(&mut A)>);
 
@@ -771,7 +833,7 @@ impl<A: 'static> ItemChain<'_, '_, A, Action> {
     }
 }
 
-impl<A: 'static> ItemChain<'_, '_, A, Checkbox> {
+impl<A: 'static, T, V> ItemChain<'_, '_, A, Checkbox<T, V>> {
     /// The keys that do the same thing, as [`ItemChain::shortcut`] of an
     /// action item.
     pub fn shortcut(self, keys: impl Into<String>) -> Self {
@@ -779,7 +841,19 @@ impl<A: 'static> ItemChain<'_, '_, A, Checkbox> {
     }
 }
 
-impl<A: 'static> ItemChain<'_, '_, A, Radio> {
+impl<'m, 'f, A: 'static, T> ItemChain<'m, 'f, A, Checkbox<T>> {
+    /// The values the item moves between: `off` when unchecked and `on`
+    /// when checked, as [`TwoValued::values`](super::two_valued::TwoValued::values)
+    /// of a checkbox.
+    pub fn values(self, off: T, on: T) -> ItemChain<'m, 'f, A, Checkbox<T, [T; 2]>> {
+        self.map_kind(|Checkbox { current, .. }| Checkbox {
+            current,
+            values: [off, on],
+        })
+    }
+}
+
+impl<A: 'static, T> ItemChain<'_, '_, A, Radio<T>> {
     /// The keys that do the same thing, as [`ItemChain::shortcut`] of an
     /// action item.
     pub fn shortcut(self, keys: impl Into<String>) -> Self {
@@ -805,7 +879,7 @@ impl<A: 'static> ItemChain<'_, '_, A, CommandItem<A>> {
     }
 }
 
-impl<A: 'static, Kind> ItemChain<'_, '_, A, Kind> {
+impl<'m, 'f, A: 'static, Kind> ItemChain<'m, 'f, A, Kind> {
     fn lead_unless_marked(mut self, lead: Lead) -> Self {
         if !matches!(self.lead, Lead::Check(_) | Lead::Dot(_)) {
             self.lead = lead;
@@ -816,6 +890,24 @@ impl<A: 'static, Kind> ItemChain<'_, '_, A, Kind> {
     fn keys(mut self, keys: String) -> Self {
         self.shortcut = Some(keys);
         self
+    }
+
+    fn map_kind<New>(self, map: impl FnOnce(Kind) -> New) -> ItemChain<'m, 'f, A, New> {
+        ItemChain {
+            b: self.b,
+            shared: self.shared,
+            depth: self.depth,
+            slot: self.slot,
+            label: self.label,
+            role: self.role,
+            lead: self.lead,
+            shortcut: self.shortcut,
+            tone: self.tone,
+            opts: self.opts,
+            on_response: self.on_response,
+            allowed: self.allowed,
+            kind: map(self.kind),
+        }
     }
 
     fn allowed(mut self, allowed: Enablement) -> Self {
@@ -885,39 +977,53 @@ impl<A: 'static> ItemChain<'_, '_, A, Action> {
     }
 }
 
-impl<A: 'static> ItemChain<'_, '_, A, Radio> {
-    /// Adds the item. `act` runs when it is activated, and then the menu
-    /// closes.
+impl<A: 'static, T: Copy + 'static> ItemChain<'_, '_, A, Radio<T>> {
+    /// Adds the item. `change` runs with the item's value when it is
+    /// activated, and then the menu closes.
     #[track_caller]
-    pub fn on_click(self, act: impl FnOnce(&mut A) + 'static) {
-        self.finish(move |app, _| act(app));
-    }
-
-    /// Like [`on_click`](Self::on_click), with a handler that also gets the
-    /// egui context, for an effect the context performs, such as copying
-    /// text.
-    #[track_caller]
-    pub fn on_click_with(self, act: impl FnOnce(&mut A, &Context) + 'static) {
-        self.finish(act);
-    }
-}
-
-impl<A: 'static> ItemChain<'_, '_, A, Checkbox> {
-    /// Adds the item. `change` runs with the value the item moves to when it
-    /// is activated, and then the menu closes.
-    #[track_caller]
-    pub fn on_change(self, change: impl FnOnce(&mut A, Mark) + 'static) {
-        self.on_change_with(move |app, _, mark| change(app, mark));
+    pub fn on_change(self, change: impl FnOnce(&mut A, T) + 'static) {
+        self.on_change_with(move |app, _, value| change(app, value));
     }
 
     /// Like [`on_change`](Self::on_change), with a handler that also gets
     /// the egui context, for an effect the context performs.
     #[track_caller]
-    pub fn on_change_with(self, change: impl FnOnce(&mut A, &Context, Mark) + 'static) {
-        let moves_to = match self.kind.0 {
-            Mark::On => Mark::Off,
-            Mark::Off => Mark::On,
-        };
+    pub fn on_change_with(self, change: impl FnOnce(&mut A, &Context, T) + 'static) {
+        let value = self.kind.value;
+        self.finish(move |app, ctx| change(app, ctx, value));
+    }
+}
+
+impl<A: 'static> ItemChain<'_, '_, A, Checkbox<bool>> {
+    /// Adds the item. `change` runs with the value the item moves to when it
+    /// is activated, and then the menu closes.
+    #[track_caller]
+    pub fn on_change(self, change: impl FnOnce(&mut A, bool) + 'static) {
+        self.values(false, true).on_change(change);
+    }
+
+    /// Like [`on_change`](Self::on_change), with a handler that also gets
+    /// the egui context, for an effect the context performs.
+    #[track_caller]
+    pub fn on_change_with(self, change: impl FnOnce(&mut A, &Context, bool) + 'static) {
+        self.values(false, true).on_change_with(change);
+    }
+}
+
+impl<A: 'static, T: Copy + PartialEq + 'static> ItemChain<'_, '_, A, Checkbox<T, [T; 2]>> {
+    /// Adds the item. `change` runs with the value the item moves to when it
+    /// is activated, and then the menu closes.
+    #[track_caller]
+    pub fn on_change(self, change: impl FnOnce(&mut A, T) + 'static) {
+        self.on_change_with(move |app, _, value| change(app, value));
+    }
+
+    /// Like [`on_change`](Self::on_change), with a handler that also gets
+    /// the egui context, for an effect the context performs.
+    #[track_caller]
+    pub fn on_change_with(mut self, change: impl FnOnce(&mut A, &Context, T) + 'static) {
+        let (mark, moves_to) = flip(self.kind.values, self.kind.current);
+        self.lead = Lead::Check(mark);
         self.finish(move |app, ctx| change(app, ctx, moves_to));
     }
 }

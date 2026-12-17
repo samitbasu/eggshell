@@ -2,7 +2,7 @@
 //! build, layout, draw and the judgement of the frame's input.
 
 use eggshell_ui::overlay::{Anchor, Nav, Placement};
-use eggshell_ui::owned::{Enablement, Mark};
+use eggshell_ui::owned::Enablement;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::Shadcn;
@@ -69,15 +69,16 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                             .on_click(say("paste"));
                         m.separator();
                         m.label("View");
-                        m.checkbox_item("grid", "Show grid", Mark::from(grid))
-                            .on_change(|app: &mut App, mark| app.grid = mark == Mark::On);
+                        m.checkbox_item("grid", "Show grid", grid)
+                            .on_change(|app: &mut App, grid| app.grid = grid);
                         for each in 0..2u8 {
                             m.radio_item(
                                 ("size", each),
                                 if each == 0 { "Small" } else { "Large" },
-                                Mark::from(each == size),
+                                each,
+                                size,
                             )
-                            .on_click(move |app: &mut App| app.size = each);
+                            .on_change(|app: &mut App, size| app.size = size);
                         }
                         m.submenu("more", "More", |m| {
                             m.item("deep", "Deep").on_click(say("deep"));
@@ -449,17 +450,13 @@ fn a_menu_opens_on_the_item_marked_focus_on_open() {
         b.div_with_key("Page", tw().p(2.0), |s| {
             s.dropdown_menu("file", "File").items(|m| {
                 for each in 0..3u8 {
-                    let item = m.radio_item(
-                        ("size", each),
-                        format!("Size {each}"),
-                        Mark::from(each == size),
-                    );
+                    let item = m.radio_item(("size", each), format!("Size {each}"), each, size);
                     let item = if each == size {
                         item.focus_on_open()
                     } else {
                         item
                     };
-                    item.on_click(move |app: &mut App| app.size = each);
+                    item.on_change(|app: &mut App, size| app.size = size);
                 }
             });
         });
