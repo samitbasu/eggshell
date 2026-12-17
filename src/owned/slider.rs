@@ -354,7 +354,11 @@ impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
             .focusable_none();
         let own = enablement.apply(own);
         let hit = b.part(Part::Root, keys, own);
-        let bar = b.part(Part::Track, keys, tw().w_full().h_px(metrics.track_height.into()));
+        let bar = b.part(
+            Part::Track,
+            keys,
+            tw().w_full().h_px(metrics.track_height.into()),
+        );
         let filled = b.part(
             Part::Range,
             keys,

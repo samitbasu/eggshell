@@ -665,7 +665,10 @@ fn ring_shapes(h: &H, rect: Rect) -> Vec<(usize, Rect, RectShape)> {
 fn the_focus_ring_is_painted_after_all_content_bars_and_fade_inside_the_border_box() {
     let mut h = harness_with(App {
         focusable: Focusable::Always,
-        fade: Some(EdgeFade::new(Opacity::new(0.5), eggshell_ui::contract::Points::new(20.0))),
+        fade: Some(EdgeFade::new(
+            Opacity::new(0.5),
+            eggshell_ui::contract::Points::new(20.0),
+        )),
         ..App::new(Content::Painted)
     });
     press(&mut h, Key::Tab);
@@ -849,7 +852,10 @@ fn a_default_container_paints_no_fade_and_an_opted_in_one_does() {
     let plain = scrolled_halfway(None);
     let area = plain.rect(Target::suffix(LIST));
     assert_eq!(gradients_in(&plain, area), 0, "no fade by default");
-    let faded = scrolled_halfway(Some(EdgeFade::new(Opacity::new(0.5), eggshell_ui::contract::Points::new(20.0))));
+    let faded = scrolled_halfway(Some(EdgeFade::new(
+        Opacity::new(0.5),
+        eggshell_ui::contract::Points::new(20.0),
+    )));
     assert!(
         gradients_in(&faded, faded.rect(Target::suffix(LIST))) >= 2,
         "a fade at the top and one at the bottom"

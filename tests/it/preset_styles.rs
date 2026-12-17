@@ -120,7 +120,10 @@ fn lyra_values_are_style_lyra_css() {
         assert_eq!(look.tokens.focus().width, Points::new(1.0));
         assert_eq!(look.text.size, 12.0);
         assert_eq!(look.tokens.checkbox_radius, Radius::Points(0));
-        assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, Radius::Points(0));
+        assert_eq!(
+            look.slider.sizes.get(Size::DEFAULT).radius,
+            Radius::Points(0)
+        );
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (32.0, vec2(10.0, 4.0), 0),

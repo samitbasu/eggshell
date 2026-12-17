@@ -607,8 +607,13 @@ impl BoxLook {
         enablement: Enablement,
         transition: Duration,
     ) -> Tw {
-        self.paint
-            .classes(self.border_width.into(), look, radius, enablement, transition)
+        self.paint.classes(
+            self.border_width.into(),
+            look,
+            radius,
+            enablement,
+            transition,
+        )
     }
 }
 

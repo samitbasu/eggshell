@@ -140,7 +140,10 @@ fn every_layout_made_from_a_handle_follows_its_set() {
 fn the_shell_reads_the_layout_s_look() {
     let harness = harness(LayoutState::new(&eggshell_ui::SharedLook::new(pair())));
     let shell = harness.state().layout.shell(&harness.ctx);
-    assert_eq!(shell.look().scroll.width, eggshell_ui::contract::Points::new(LIGHT));
+    assert_eq!(
+        shell.look().scroll.width,
+        eggshell_ui::contract::Points::new(LIGHT)
+    );
     let plain = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
     assert_eq!(
         f32::from(plain.shell(&harness.ctx).look().scroll.width),
