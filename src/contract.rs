@@ -2046,7 +2046,8 @@ mod metric_tokens {
     #[test]
     fn the_text_scale_is_tailwinds() {
         let t = TextScale::default();
-        let pairs = [t.xs, t.sm, t.base, t.lg].map(|s| (f32::from(s.size), f32::from(s.line_height)));
+        let pairs =
+            [t.xs, t.sm, t.base, t.lg].map(|s| (f32::from(s.size), f32::from(s.line_height)));
         assert_eq!(
             pairs,
             [(12.0, 16.0), (14.0, 20.0), (16.0, 24.0), (18.0, 28.0)]
