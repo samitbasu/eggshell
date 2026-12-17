@@ -492,7 +492,7 @@ fn segmented_track_and_cells_are_the_looks() {
         );
         assert_eq!(
             selected.corner_radius,
-            egui::CornerRadius::same(tokens.radius_md())
+            egui::CornerRadius::from(tokens.radius_md())
         );
         assert_eq!(selected.stroke.width, 1.0, "shadcn's `border`");
         let imperial = d.rect(Target::suffix(&cell_path(Unit::Imperial)));

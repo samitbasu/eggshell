@@ -4,7 +4,7 @@ use egui::{Color32, FontFamily};
 
 use super::value::{ColorOp, ColorToken, Shared, Spec, k};
 use super::*;
-use crate::contract::Units;
+use crate::contract::{Points, Units};
 use crate::theme::ShadcnStyle;
 use crate::tw::tw;
 use crate::{Opacity, Progress};
@@ -353,7 +353,7 @@ fn ops_compute_from_their_values() {
     assert_eq!(get(k::radius.md().min(3.0)), md.min(3.0));
     assert_eq!(get(k::radius.md().max(100.0)), 100.0);
     assert_eq!(get(Value::from(7.6).corner()), 8.0);
-    assert_eq!(get(k::radius_control), f32::from(k.radius_control()));
+    assert_eq!(get(k::radius_control), f32::from(k.radius_control().corner()));
     assert_eq!(get(k::control_height), k.control_height());
     assert_eq!(get(k::button_padding_y), f32::from(k.button_padding.y));
     assert_eq!(
@@ -373,8 +373,8 @@ fn ops_compute_from_their_values() {
     );
     assert_eq!(get(k::radius.lg().div(k::radius.sm())), lg / sm);
     assert_eq!(get(k::points(3.5)), k.points(Units::new(3.5)));
-    assert_eq!(get(k::text.sm.size()), k.text.sm.size);
-    assert_eq!(get(k::text.sm.line_height()), k.text.sm.line_height);
+    assert_eq!(get(k::text.sm.size()), f32::from(k.text.sm.size));
+    assert_eq!(get(k::text.sm.line_height()), f32::from(k.text.sm.line_height));
     assert_eq!(get(k::focus.width), f32::from(k.focus().width));
     assert_eq!(k::focus.color.get(&k), k.focus().color);
     let faded = crate::contract::Colors {
@@ -632,17 +632,11 @@ fn a_value_describes_itself_by_its_tokens() {
     assert_eq!(len(8.0.into()), "8");
     assert_eq!(Value::from(Color32::RED).describe(), "#FF_00_00_FF");
     assert_eq!(
-        Value::from(TextSize {
-            size: 12.0,
-            line_height: 16.0
-        })
+        Value::from(TextSize::new(Points::new(12.0), Points::new(16.0)))
         .describe(),
         format!(
             "{:?}",
-            TextSize {
-                size: 12.0,
-                line_height: 16.0
-            }
+            TextSize::new(Points::new(12.0), Points::new(16.0))
         )
     );
     // Tokens, by their name in `k`.

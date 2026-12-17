@@ -125,7 +125,7 @@ impl BubbleLook {
             text: tokens.primary_foreground,
             radius: tokens.part_radius(crate::contract::RadiusStep::Md),
             font: crate::TextSpec {
-                size: tokens.text.xs.size,
+                size: tokens.text.xs.size.into(),
                 ..look.text.clone()
             }
             .font_id(ctx),

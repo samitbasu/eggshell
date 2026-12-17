@@ -6,7 +6,7 @@
 //! divides some margins by the element's size ratio; each length here is
 //! that `em` resolved to points.
 
-use crate::contract::{Em, Focus, LinkFocus};
+use crate::contract::{Em, Focus, LinkFocus, Points};
 use crate::rule::{RuleTw, k};
 use crate::{Opacity, TextSpec, Tracking, Weight};
 use egui::FontFamily;
@@ -23,12 +23,13 @@ use crate::theme::Tokens;
 /// document's look is derived. The defaults are shadcn's.
 ///
 /// ```
+/// use eggshell_ui::contract::{Em, Points};
 /// use eggshell_ui::owned::markdown::{LineLength, Typeset};
 ///
 /// let mut reading = Typeset::default();
-/// reading.size = 18.0;
-/// reading.leading = 1.9;
-/// reading.flow = 2.0;
+/// reading.size = Points::new(18.0);
+/// reading.leading = Em::new(1.9);
+/// reading.flow = Em::new(2.0);
 /// reading.line_length = LineLength::Ch70;
 /// assert_eq!(reading.line_width(), 33.0 * 18.0);
 /// ```
@@ -41,12 +42,12 @@ pub struct Typeset {
     pub heading: Option<FontFamily>,
     /// TODO(prose): the family of code.
     pub mono: FontFamily,
-    /// TODO(prose): the size of body text, in points.
-    pub size: f32,
-    /// TODO(prose): the line height of body text, as a multiple of its size.
-    pub leading: f32,
+    /// TODO(prose): the size of body text.
+    pub size: Points,
+    /// TODO(prose): the line height of body text, in `em` of its size.
+    pub leading: Em,
     /// TODO(prose): the space between blocks, in `em` of the body size.
-    pub flow: f32,
+    pub flow: Em,
     /// TODO(prose): the line length.
     pub line_length: LineLength,
     /// TODO(prose): larger text on a narrow screen; `None` keeps `size`
@@ -62,9 +63,8 @@ pub struct Typeset {
 #[derive(Clone, Copy, Debug, PartialEq)]
 // Exhaustive: a breakpoint and a scale.
 pub struct Narrow {
-    /// TODO(prose): the viewport width, in points, below which the text is
-    /// larger.
-    pub below: f32,
+    /// TODO(prose): the viewport width below which the text is larger.
+    pub below: Points,
     /// TODO(prose): the body size there, as a multiple of `size`.
     pub scale: f32,
 }
@@ -72,7 +72,7 @@ pub struct Narrow {
 impl Narrow {
     /// shadcn's: ×1.125 below 48rem (768 points).
     pub const SHADCN: Self = Self {
-        below: 768.0,
+        below: Points::new(768.0),
         scale: 1.125,
     };
 }
@@ -83,9 +83,9 @@ impl Default for Typeset {
             body: FontFamily::Proportional,
             heading: None,
             mono: FontFamily::Monospace,
-            size: 15.0,
-            leading: 1.75,
-            flow: 1.25,
+            size: Points::new(15.0),
+            leading: Em::new(1.75),
+            flow: Em::new(1.25),
             line_length: LineLength::Ch80,
             narrow: Some(Narrow::SHADCN),
         }
@@ -239,7 +239,7 @@ impl Typeset {
     /// TODO(prose): the width of the line, in points, for the layout around
     /// the document to cap it at: typeset leaves the width to the layout.
     pub fn line_width(&self) -> f32 {
-        self.line_length.ems() * self.size
+        self.line_length.ems() * f32::from(self.size)
     }
 
     /// TODO(prose): the Markdown widget's look in `style`: its parts' rules
@@ -254,14 +254,14 @@ impl Typeset {
 
     /// One `em` of an element `ratio` times the body's size, in units.
     fn em(&self, ratio: f32) -> f32 {
-        ratio * self.size / UNIT
+        ratio * f32::from(self.size) / UNIT
     }
 
     /// The text of an element `ratio` times the body's size.
     fn text(&self, ratio: f32, leading: f32, family: &FontFamily, weight: Weight) -> TextSpec {
         TextSpec {
-            size: ratio * self.size,
-            line_height: leading * ratio * self.size,
+            size: ratio * f32::from(self.size),
+            line_height: leading * ratio * f32::from(self.size),
             family: family.clone(),
             weight,
         }
@@ -283,7 +283,7 @@ impl Typeset {
     /// own.
     fn scaled(&self, scale: f32) -> Self {
         Self {
-            size: scale * self.size,
+            size: Points::new(scale * f32::from(self.size)),
             narrow: None,
             ..self.clone()
         }
@@ -293,7 +293,7 @@ impl Typeset {
     /// the nodes that viewport's key picks out.
     fn write_set(&self, sheet: &mut Sheet, viewport: Viewport) {
         let on = viewport.when(when());
-        let body = self.text(1.0, self.leading, &self.body, Weight::Normal);
+        let body = self.text(1.0, self.leading.into(), &self.body, Weight::Normal);
         let em = |ratio: f32| self.em(ratio);
         sheet.replace_when(Part::Root, on, |t| t.flex().flex_col());
         let text = body.clone();
@@ -368,7 +368,7 @@ impl Typeset {
     /// `td { padding: 0.75em 1em }`, `th:first-child, td:first-child {
     /// padding-inline-start: 0 }` and `table { line-height: 1.5 }`.
     fn write_tables(&self, sheet: &mut Sheet, viewport: Viewport) {
-        let base = self.size;
+        let base = f32::from(self.size);
         let ours = viewport.when(when()).attr(TABLE.0, TABLE.1);
         let ruled = |t: RuleTw| t.border_b(1.0).border_b_color(k::border);
         sheet.replace_when(table::Part::Root, ours, |t| t.grid().w_full());
@@ -402,7 +402,7 @@ impl Typeset {
             let text = self.text(h.size, h.leading, family, h.weight);
             let minor = h.minor;
             let tracking = match minor {
-                Minor::Small => Tracking::points(0.08 * h.size * self.size),
+                Minor::Small => Tracking::points(0.08 * h.size * f32::from(self.size)),
                 Minor::No | Minor::Muted => Tracking::points(0.0),
             };
             sheet.rule_when(Part::Heading, on.attr("level", level.attr()), move |t| {
@@ -420,7 +420,7 @@ impl Typeset {
     /// wide, in `t`'s colours, and which of the parts' rule sets is for it.
     pub(super) fn at(&self, width: f32, t: &Tokens) -> (Look, Viewport) {
         match self.narrow {
-            Some(narrow) if width < narrow.below => {
+            Some(narrow) if width < f32::from(narrow.below) => {
                 (self.scaled(narrow.scale).flow(t), Viewport::Narrow)
             }
             _ => (self.flow(t), Viewport::Any),
@@ -430,17 +430,17 @@ impl Typeset {
     /// The space between a document's blocks, and its rich text in `t`'s
     /// colours.
     fn flow(&self, t: &Tokens) -> Look {
-        let base = self.size;
+        let base = f32::from(self.size);
         let em = |ratio: f32| self.em(ratio);
-        let flow = |ratio: f32| self.flow * em(ratio);
+        let flow = |ratio: f32| f32::from(self.flow) * em(ratio);
         let headings = HEADINGS.map(|h| HeadingFlow {
-            margin_top: self.flow * h.flows * em(h.size),
+            margin_top: f32::from(self.flow) * h.flows * em(h.size),
             // `h1 + *, … { margin-block-start: 1em }`
             after_heading: em(h.size),
             // `hr + h1, … hr + h4 { margin-block-start: var(--typeset-flow) }`
             after_rule: match h.minor {
                 Minor::No => flow(h.size),
-                Minor::Muted | Minor::Small => self.flow * h.flows * em(h.size),
+                Minor::Muted | Minor::Small => f32::from(self.flow) * h.flows * em(h.size),
             },
         });
         Look {
@@ -581,7 +581,7 @@ mod tests {
         let block = sheet.resolve(Part::CodeBlock, &[], &tokens);
         let expected = crate::tw()
             .bg(tokens.muted)
-            .rounded_px(f32::from(tokens.radius_lg()))
+            .rounded_px(f32::from(tokens.radius_lg().corner()))
             .px(13.125 / UNIT)
             .py(0.75 * 13.125 / UNIT);
         assert_eq!(block.taffy_style(), expected.taffy_style());

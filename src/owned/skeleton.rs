@@ -14,16 +14,12 @@
 use std::time::Duration;
 
 use crate::{Builder, Easing, Opacity, Progress, Tw, cycle, tw};
-use egui::Color32;
 
-/// TODO(prose): how skeletons look: their fill, corners and pulse.
+/// TODO(prose): how skeletons pulse. Their fill and corners are the sheet's
+/// [`Part::Root`].
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Look {
-    /// TODO(prose): the fill at full opacity.
-    pub fill: Color32,
-    /// TODO(prose): the corner radius.
-    pub radius: u8,
     /// TODO(prose): how long one pulse takes: down to [`low`](Self::low) and
     /// back.
     pub period: Duration,
@@ -32,13 +28,9 @@ pub struct Look {
 }
 
 impl Look {
-    /// TODO(prose): a translucent grey over any ground, `rounded-md` of the
-    /// style's menus, and Tailwind's `animate-pulse`: two seconds down to
-    /// half.
-    pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
+    /// TODO(prose): Tailwind's `animate-pulse`: two seconds down to half.
+    pub(crate) fn shadcn() -> Self {
         Self {
-            fill: Color32::from_gray(128).gamma_multiply(0.2),
-            radius: crate::owned::looks::radius(base.tokens),
             period: Duration::from_secs(2),
             low: Opacity::new(0.5),
         }

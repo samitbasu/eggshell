@@ -97,7 +97,7 @@ impl FontSize {
     pub(crate) fn at(self, scale: &TextScale) -> f32 {
         match self {
             Self::Points(points) => points,
-            Self::Step(step) => scale.step(step).size,
+            Self::Step(step) => scale.step(step).size.into(),
         }
     }
 
@@ -124,7 +124,7 @@ impl LineHeight {
         match self {
             Self::Points(points) => points,
             Self::Ratio(ratio) => ratio * size,
-            Self::Step(step) => scale.step(step).line_height,
+            Self::Step(step) => scale.step(step).line_height.into(),
         }
     }
 

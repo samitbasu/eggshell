@@ -77,26 +77,24 @@ fn the_preset_gives_the_skeleton_shadcns_look() {
     let light = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
     let look = eggshell_ui::Look::new(&light);
     let skeleton = look.skeleton.clone();
-    assert_eq!(skeleton.fill, light.muted, "bg-muted");
-    assert_eq!(skeleton.radius, light.radius_md(), "rounded-md");
+    let root = |look: &eggshell_ui::Look| {
+        support::part(look, eggshell_ui::owned::skeleton::Part::Root).paint_at(look.tokens.radius)
+    };
+    assert_eq!(root(&look).background, Some(light.muted), "bg-muted");
+    assert_eq!(
+        root(&look).radius,
+        egui::CornerRadius::from(light.radius_md()),
+        "rounded-md"
+    );
     assert_eq!(skeleton.period, Duration::from_secs(2), "animate-pulse");
     assert_eq!(f32::from(skeleton.low), 0.5);
-    let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
-    assert_eq!(
-        eggshell_ui::Look::new(&lyra).skeleton.radius,
-        0,
-        "rounded-none"
-    );
+    let lyra = eggshell_ui::Look::new(&Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light));
+    assert_eq!(root(&lyra).radius, egui::CornerRadius::ZERO, "rounded-none");
 }
 
 #[test]
 fn a_skeleton_pulses_from_full_fill_down_to_half() {
     let mut d = harness(App, Animation::Full);
-    assert_eq!(
-        d.shell().look().skeleton.fill,
-        muted(),
-        "precondition: the preset's"
-    );
     step_to_phase(&mut d, 0.0);
     let full = painted_alpha(&d);
     assert_eq!(full, muted().a(), "at the start of a pulse");

@@ -388,10 +388,17 @@ impl BoxLook {
 #[derive(Clone, Copy, Debug, PartialEq)]
 // Exhaustive: a size and a line height.
 pub struct TextSize {
-    /// Font size in points.
-    pub size: f32,
-    /// Height of one line in points.
-    pub line_height: f32,
+    /// Font size.
+    pub size: Points,
+    /// Height of one line.
+    pub line_height: Points,
+}
+
+impl TextSize {
+    /// `size` on lines `line_height` tall.
+    pub const fn new(size: Points, line_height: Points) -> Self {
+        Self { size, line_height }
+    }
 }
 
 /// TODO(prose): the points one spacing unit is, Tailwind's `--spacing`: `p-4` is four of them.
@@ -559,6 +566,11 @@ pub enum Radius {
 }
 
 impl Radius {
+    /// `points`, rounded to a whole point and capped at 255.
+    pub fn of(points: f32) -> Self {
+        Self::Points(corner(points))
+    }
+
     /// The radius as one of egui's corner radii, which round a corner
     /// fully at 255.
     pub fn corner(self) -> u8 {
@@ -723,7 +735,7 @@ impl TextScale {
 
 impl Default for TextScale {
     fn default() -> Self {
-        let at = |size, line_height| TextSize { size, line_height };
+        let at = |size, line_height| TextSize::new(Points::new(size), Points::new(line_height));
         Self {
             xs: at(12.0, 16.0),
             sm: at(14.0, 20.0),
@@ -1403,7 +1415,6 @@ impl<T> Themed<T> {
     feature = "badge",
     feature = "hover-card",
     feature = "notify",
-    feature = "skeleton",
     feature = "spinner"
 ))]
 pub(crate) struct Base<'a> {
@@ -1501,8 +1512,8 @@ impl Look {
         let role = self.role(section).clone();
         match size {
             Some(TextSize { size, line_height }) => TextSpec {
-                size,
-                line_height,
+                size: size.into(),
+                line_height: line_height.into(),
                 ..role
             },
             None => role,
@@ -1544,7 +1555,7 @@ impl Look {
             height: Points::new(t.control_height()),
             padding_x: Points::new(t.points(t.button_padding.x)),
             gap: Points::new(t.points(t.control_gap)),
-            radius: Radius::Points(t.radius_control()),
+            radius: t.radius_control(),
             text: None,
         };
         let xs_text = Some(t.text.xs);
@@ -1553,14 +1564,14 @@ impl Look {
             height: m.height - pts(1.0),
             padding_x: m.padding_x - pts(1.0),
             gap: m.gap.min(pts(1.5)),
-            radius: Radius::Points(t.radius_control_small()),
+            radius: t.radius_control_small(),
             ..m
         };
         let tiny = |m: Metrics| Metrics {
             height: m.height - pts(3.0),
             padding_x: m.padding_x - pts(2.0),
             gap: m.gap.min(pts(1.0)),
-            radius: Radius::Points(t.radius_control_small()),
+            radius: t.radius_control_small(),
             text: xs_text,
         };
 
@@ -1571,8 +1582,8 @@ impl Look {
         #[cfg(feature = "style-sera")]
         let label_text = if t.shadcn_style == crate::theme::ShadcnStyle::Sera {
             TextSpec {
-                size: t.text.sm.size,
-                line_height: t.text.sm.line_height,
+                size: t.text.sm.size.into(),
+                line_height: t.text.sm.line_height.into(),
                 ..label_text
             }
         } else {
@@ -1727,7 +1738,7 @@ impl Look {
             },
             code: InlineCode {
                 fill: t.muted,
-                radius: Radius::Points(t.radius_sm()),
+                radius: t.radius_sm(),
                 padding_x: Points::new(4.8),
                 padding_y: Points::new(3.2),
                 size: Em::new(0.875),
@@ -1737,7 +1748,6 @@ impl Look {
             feature = "badge",
             feature = "hover-card",
             feature = "notify",
-            feature = "skeleton",
             feature = "spinner"
         ))]
         let base = Base {
@@ -1767,7 +1777,7 @@ impl Look {
         #[cfg(feature = "notify")]
         let notify = crate::theme::Shadcn::notify(t, &base);
         #[cfg(feature = "skeleton")]
-        let skeleton = crate::theme::Shadcn::skeleton(t, &base);
+        let skeleton = crate::owned::skeleton::Look::shadcn();
         #[cfg(feature = "spinner")]
         let spinner = crate::owned::spinner::Look::from_base(&base);
         let mut look = Self {
@@ -1812,7 +1822,7 @@ impl Look {
                     t.background,
                 ),
                 border_width: Points::ZERO,
-                radius: Radius::Points(t.radius_sm()),
+                radius: t.radius_sm(),
                 padding_x: Points::new(4.0),
                 height: Points::new(20.0),
                 text: Some(TextSpec {
@@ -1830,7 +1840,7 @@ impl Look {
                 gap: Points::new(6.0),
                 border: t.border,
                 border_width: Points::new(1.0),
-                radius: Radius::Points(t.radius_md()),
+                radius: t.radius_md(),
                 padding: Points::new(16.0),
                 bare_padding: Points::new(8.0),
                 selected_ring: t.primary,
@@ -1854,10 +1864,7 @@ impl Look {
             // shadcn's Table: `border-b` rows, none under the last; the stripes
             // and groups are eggshell's own.
             table: TableLook {
-                group_text_size: Some(TextSize {
-                    size: 12.0,
-                    line_height: 16.0,
-                }),
+                group_text_size: Some(TextSize::new(Points::new(12.0), Points::new(16.0))),
                 group_weight: Weight::Medium,
                 group_end: GroupEnd::Gap(Points::new(12.0)),
             },
@@ -2039,7 +2046,7 @@ mod metric_tokens {
     #[test]
     fn the_text_scale_is_tailwinds() {
         let t = TextScale::default();
-        let pairs = [t.xs, t.sm, t.base, t.lg].map(|s| (s.size, s.line_height));
+        let pairs = [t.xs, t.sm, t.base, t.lg].map(|s| (f32::from(s.size), f32::from(s.line_height)));
         assert_eq!(
             pairs,
             [(12.0, 16.0), (14.0, 20.0), (16.0, 24.0), (18.0, 28.0)]

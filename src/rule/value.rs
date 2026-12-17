@@ -284,8 +284,8 @@ macro_rules! length_tokens {
             switch_track_x: SwitchTrackX => |k| k.switch_track.width.into(),
             switch_track_y: SwitchTrackY => |k| k.switch_track.height.into(),
             control_height: ControlHeight => |k| k.control_height(),
-            radius_control: RadiusControl => |k| f32::from(k.radius_control()),
-            radius_control_small: RadiusControlSmall => |k| f32::from(k.radius_control_small()),
+            radius_control: RadiusControl => |k| f32::from(k.radius_control().corner()),
+            radius_control_small: RadiusControlSmall => |k| f32::from(k.radius_control_small().corner()),
         }
     };
     (consts $($name:ident: $camel:ident => |$k:ident| $get:expr,)*) => {
@@ -685,8 +685,8 @@ impl Kind for f32 {
             LenOp::Sub(a, b) => a.get(k) - b.get(k),
             LenOp::Mul(a, b) => a.get(k) * b.get(k),
             LenOp::Div(a, b) => a.get(k) / b.get(k),
-            LenOp::TextSize(text) => text.get(k).size,
-            LenOp::LineHeight(text) => text.get(k).line_height,
+            LenOp::TextSize(text) => text.get(k).size.into(),
+            LenOp::LineHeight(text) => text.get(k).line_height.into(),
         }
     }
 
@@ -823,11 +823,12 @@ impl Kind for TextSize {
     }
 
     fn same(&self, other: &Self) -> bool {
-        F32(self.size) == F32(other.size) && F32(self.line_height) == F32(other.line_height)
+        F32(self.size.into()) == F32(other.size.into())
+            && F32(self.line_height.into()) == F32(other.line_height.into())
     }
 
     fn key<H: Hasher>(&self, state: &mut H) {
-        (F32(self.size), F32(self.line_height)).hash(state);
+        (F32(self.size.into()), F32(self.line_height.into())).hash(state);
     }
 
     #[cfg(feature = "inspect")]

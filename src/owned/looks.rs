@@ -28,8 +28,8 @@ pub(crate) fn entry<'k, K: Ord + Copy + std::fmt::Debug, T>(
 #[derive(Clone, Copy)]
 pub(crate) struct Popover {
     pub colors: crate::contract::Colors,
-    pub border_width: f32,
-    pub radius: u8,
+    pub border_width: crate::contract::Points,
+    pub radius: crate::contract::Radius,
     pub shadow: egui::Shadow,
 }
 
@@ -44,11 +44,13 @@ impl Popover {
                 border: k.border,
                 text: k.popover_foreground,
             },
-            border_width: 1.0,
-            radius: menu_part(look, crate::owned::menu::Part::Content, &[])
-                .paint_at(k.radius)
-                .radius
-                .nw,
+            border_width: crate::contract::Points::new(1.0),
+            radius: crate::contract::Radius::Points(
+                menu_part(look, crate::owned::menu::Part::Content, &[])
+                    .paint_at(k.radius)
+                    .radius
+                    .nw,
+            ),
             shadow: k.shadow_md,
         }
     }
@@ -62,7 +64,7 @@ impl Popover {
                 border: k.border,
                 text: k.popover_foreground,
             },
-            border_width: 1.0,
+            border_width: crate::contract::Points::new(1.0),
             radius: radius(k),
             shadow: k.shadow_md,
         }
@@ -84,24 +86,24 @@ pub(crate) fn menu_part(
 /// 538), `rounded-none` in Lyra and Sera (`style-sera.css` 529),
 /// `rounded-2xl` in Maia and Rhea (`style-maia.css` 539, `style-rhea.css`
 /// 790) and `rounded-3xl` in Luma (`style-luma.css` 790).
-#[cfg(any(feature = "hover-card", feature = "notify", feature = "skeleton"))]
-pub(crate) fn radius(k: &crate::theme::Tokens) -> u8 {
+#[cfg(any(feature = "hover-card", feature = "notify"))]
+pub(crate) fn radius(k: &crate::theme::Tokens) -> crate::contract::Radius {
     match k.shadcn_style {
         #[cfg(feature = "style-vega")]
         crate::theme::ShadcnStyle::Vega => k.radius_md(),
         #[cfg(feature = "style-nova")]
         crate::theme::ShadcnStyle::Nova => k.radius_lg(),
         #[cfg(feature = "style-maia")]
-        crate::theme::ShadcnStyle::Maia => crate::contract::corner(k.radius.xl2()),
+        crate::theme::ShadcnStyle::Maia => crate::contract::Radius::of(k.radius.xl2()),
         #[cfg(feature = "style-lyra")]
-        crate::theme::ShadcnStyle::Lyra => 0,
+        crate::theme::ShadcnStyle::Lyra => crate::contract::Radius::Points(0),
         #[cfg(feature = "style-mira")]
         crate::theme::ShadcnStyle::Mira => k.radius_lg(),
         #[cfg(feature = "style-luma")]
-        crate::theme::ShadcnStyle::Luma => crate::contract::corner(k.radius.xl3()),
+        crate::theme::ShadcnStyle::Luma => crate::contract::Radius::of(k.radius.xl3()),
         #[cfg(feature = "style-sera")]
-        crate::theme::ShadcnStyle::Sera => 0,
+        crate::theme::ShadcnStyle::Sera => crate::contract::Radius::Points(0),
         #[cfg(feature = "style-rhea")]
-        crate::theme::ShadcnStyle::Rhea => crate::contract::corner(k.radius.xl2()),
+        crate::theme::ShadcnStyle::Rhea => crate::contract::Radius::of(k.radius.xl2()),
     }
 }

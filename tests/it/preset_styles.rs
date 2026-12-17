@@ -92,8 +92,8 @@ fn vega_is_the_default_and_the_tokens_of_before() {
 fn lyra_values_are_style_lyra_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Lyra).tokens(theme);
-        assert_eq!(t.radius_md(), 0, "rounded-none");
-        assert_eq!(t.radius_sm(), 0);
+        assert_eq!(t.radius_md(), Radius::Points(0), "rounded-none");
+        assert_eq!(t.radius_sm(), Radius::Points(0));
         assert_eq!(t.part_corners, PartCorners::Square);
         assert_eq!(
             t.radius.md(),
@@ -144,7 +144,7 @@ fn nova_values_are_style_nova_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Nova).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
-        assert_eq!(t.radius_control(), 10, "rounded-lg, style-nova.css:150");
+        assert_eq!(t.radius_control(), Radius::Points(10), "rounded-lg, style-nova.css:150");
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
         assert_eq!(t.control_height(), 32.0, "h-8, style-nova.css:186");
         assert_eq!(t.button_padding.x, Units::new(2.5), "px-2.5");
@@ -220,10 +220,10 @@ fn maia_values_are_style_maia_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Maia).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
-        assert_eq!(t.radius_control(), 26, "rounded-4xl, style-maia.css:150");
+        assert_eq!(t.radius_control(), Radius::Points(26), "rounded-4xl, style-maia.css:150");
         assert_eq!(
             t.radius_control_small(),
-            26,
+            Radius::Points(26),
             "no cap, style-maia.css:178-182"
         );
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
@@ -300,8 +300,8 @@ fn mira_values_are_style_mira_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Mira).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
-        assert_eq!(t.radius_control(), 8, "rounded-md, style-mira.css:150");
-        assert_eq!(t.radius_control_small(), 8, "style-mira.css:182");
+        assert_eq!(t.radius_control(), Radius::Points(8), "rounded-md, style-mira.css:150");
+        assert_eq!(t.radius_control_small(), Radius::Points(8), "style-mira.css:182");
         assert_eq!(t.control_text, TextStep::Xs, "text-xs/relaxed");
         assert_eq!(t.control_height(), 28.0, "h-7, style-mira.css:186");
         assert_eq!(
@@ -381,10 +381,10 @@ fn luma_values_are_style_luma_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Luma).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
-        assert_eq!(t.radius_control(), 26, "rounded-4xl, style-luma.css:72");
+        assert_eq!(t.radius_control(), Radius::Points(26), "rounded-4xl, style-luma.css:72");
         assert_eq!(
             t.radius_control_small(),
-            26,
+            Radius::Points(26),
             "no cap, style-luma.css:100-104"
         );
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
@@ -465,15 +465,15 @@ fn luma_values_are_style_luma_css() {
 fn sera_values_are_style_sera_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Sera).tokens(theme);
-        assert_eq!(t.radius_lg(), 0, "rounded-none throughout");
+        assert_eq!(t.radius_lg(), Radius::Points(0), "rounded-none throughout");
         assert_eq!(t.part_corners, PartCorners::Square);
         assert_eq!(
             t.radius.lg(),
             10.0,
             "an app's rounded-lg, at the preset's --radius"
         );
-        assert_eq!(t.radius_control(), 0, "rounded-none, style-sera.css:146");
-        assert_eq!(t.radius_control_small(), 0, "style-sera.css:146");
+        assert_eq!(t.radius_control(), Radius::Points(0), "rounded-none, style-sera.css:146");
+        assert_eq!(t.radius_control_small(), Radius::Points(0), "style-sera.css:146");
         assert_eq!(t.control_text, TextStep::Xs, "text-xs, style-sera.css:146");
         assert_eq!(t.control_height(), 40.0, "h-10, style-sera.css:182");
         assert_eq!(
@@ -578,10 +578,10 @@ fn rhea_values_are_style_rhea_css() {
     for theme in [Theme::Light, Theme::Dark] {
         let t = Shadcn::new(ShadcnStyle::Rhea).tokens(theme);
         assert_eq!(t.radius.lg(), 10.0, "--radius");
-        assert_eq!(t.radius_control(), 18, "rounded-2xl, style-rhea.css:72");
+        assert_eq!(t.radius_control(), Radius::Points(18), "rounded-2xl, style-rhea.css:72");
         assert_eq!(
             t.radius_control_small(),
-            18,
+            Radius::Points(18),
             "no cap, style-rhea.css:100-104"
         );
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
@@ -789,7 +789,7 @@ fn each_themed_half_is_the_preset_s_look_with_its_fonts() {
 
 #[test]
 fn a_presets_control_text_is_the_step_its_generated_classes_name() {
-    let at = |size, line_height| TextSize { size, line_height };
+    let at = |size, line_height| TextSize::new(Points::new(size), Points::new(line_height));
     let distinct = TextScale {
         xs: at(11.0, 15.0),
         sm: at(13.0, 17.0),
@@ -800,7 +800,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
         let mut preset = Shadcn::new(shadcn).tokens(egui::Theme::Light);
         preset.text = distinct;
         let look = eggshell_ui::Look::new(&preset);
-        let want = preset.control_text_size().size;
+        let want = f32::from(preset.control_text_size().size);
         let page = eggshell_ui::TextStyle::new(
             eggshell_ui::TextSpec {
                 size: 99.0,
@@ -815,7 +815,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
         // Sera's field is `md:text-sm` (`style-sera.css` 669) beside its
         // `text-xs` buttons.
         let field = if shadcn == ShadcnStyle::Sera {
-            distinct.sm.size
+            f32::from(distinct.sm.size)
         } else {
             want
         };

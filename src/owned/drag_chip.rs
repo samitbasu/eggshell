@@ -32,7 +32,7 @@ pub fn drag_chip<A>(b: &mut Builder<'_, '_, A>, text: impl Into<String>) {
             .top_px(at.y)
             .px(3.0)
             .py(1.5)
-            .rounded_px(f32::from(t.radius_md()))
+            .rounded_px(f32::from(t.radius_md().corner()))
             .bg(t.primary)
             .text_color(t.primary_foreground)
             .whitespace_nowrap(),
