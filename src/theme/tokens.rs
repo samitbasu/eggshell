@@ -1,7 +1,10 @@
-use crate::contract::{Focus, Radius, RadiusStep, Spacing, TextScale, TextSize, TextStep, corner};
+use crate::contract::{
+    Extent, Focus, Padding, Points, Radius, RadiusScale, RadiusStep, Spacing, TextScale, TextSize,
+    TextStep, Units, corner,
+};
 use crate::{TextSpec, Weight};
 use egui::epaint::FontColorTransferFunction;
-use egui::{Color32, Shadow, Theme, Vec2, vec2};
+use egui::{Color32, Shadow, Theme, Vec2};
 
 use super::palette::{Palette, Scheme};
 use super::styles::{ControlRadius, Elevation, PartCorners, ShadcnStyle};
@@ -16,7 +19,7 @@ pub(crate) const fn rgb(hex: u32) -> Color32 {
 /// [`Tokens::light`] or [`Tokens::dark`] and override what the application
 /// does differently.
 ///
-/// Colour names are shadcn's CSS variables. Lengths are points.
+/// Colour names are shadcn's CSS variables.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tokens {
     /// `--background`.
@@ -86,44 +89,44 @@ pub struct Tokens {
     pub spacing: Spacing,
     /// `--radius` and the steps derived from it: `rounded-lg` is the base,
     /// `rounded-md` 0.8 times it and `rounded-sm` 0.6 times.
-    pub radius: Radius,
+    pub radius: RadiusScale,
     /// TODO(prose): Tailwind's text sizes, `text-xs` to `text-lg`.
     pub text: TextScale,
     /// TODO(prose): the step of `text` every control's text is: `text-sm`, or `text-xs`.
     pub control_text: TextStep,
     /// TODO(prose): the height of buttons, inputs and selects in spacing units (`h-9`).
-    pub control_units: f32,
+    pub control_units: Units,
     /// TODO(prose): a button's padding in spacing units (`px-4 py-2`).
-    pub button_padding: Vec2,
+    pub button_padding: Padding,
     /// TODO(prose): an input's and a select's padding in spacing units (`px-2.5 py-1`).
-    pub input_padding: Vec2,
+    pub input_padding: Padding,
     /// TODO(prose): the inline padding of eggshell's own smaller fields, which
     /// shadcn does not name, in spacing units: a `sm` field's and a number field's
     /// value's, and one unit more than an `xs` field's.
-    pub own_input_padding_x: f32,
+    pub own_input_padding_x: Units,
     /// TODO(prose): the gap between a control's children in spacing units (`gap-2`).
-    pub control_gap: f32,
+    pub control_gap: Units,
     /// TODO(prose): the side of an icon in a button or a segmented cell in spacing units (`size-4`).
-    pub icon_size: f32,
+    pub icon_size: Units,
     /// TODO(prose): the left and right padding of a toggle in spacing units.
-    pub toggle_padding_x: f32,
+    pub toggle_padding_x: Units,
     /// The width of the focus ring (`ring-[3px]`).
-    pub ring_width: f32,
+    pub ring_width: Points,
     /// The corner radius of a checkbox.
-    pub checkbox_radius: u8,
+    pub checkbox_radius: Radius,
     /// TODO(prose): the thickness of the slider's track in spacing units (`h-1.5`).
-    pub slider_track: f32,
-    /// The corner radius of the slider's track and thumb; `u8::MAX` is round.
-    pub slider_radius: u8,
+    pub slider_track: Units,
+    /// The corner radius of the slider's track and thumb.
+    pub slider_radius: Radius,
     /// The width of the ring around the slider thumb under the pointer and
     /// with focus (`hover:ring-4`).
-    pub slider_halo: f32,
+    pub slider_halo: Points,
     /// TODO(prose): the padding of a tab list cell in spacing units.
-    pub cell_padding: Vec2,
+    pub cell_padding: Padding,
     /// TODO(prose): the padding between a popup and its items in spacing units (`p-1`).
-    pub popup_padding: f32,
+    pub popup_padding: Units,
     /// TODO(prose): the padding of an item in a popup in spacing units (`px-2 py-1.5`).
-    pub item_padding: Vec2,
+    pub item_padding: Padding,
     /// Whether controls are shadowed.
     pub elevation: Elevation,
     /// The step of [`radius`](Self::radius) controls of the default size
@@ -133,12 +136,12 @@ pub struct Tokens {
     /// steps or square.
     pub part_corners: PartCorners,
     /// A switch's track (`h-[1.15rem] w-8`).
-    pub switch_track: Vec2,
+    pub switch_track: Extent,
     /// TODO(prose): a switch's thumb diameter at the default track in spacing units (`size-4`).
-    pub switch_thumb: f32,
+    pub switch_thumb: Units,
     /// TODO(prose): the slider thumb's height in spacing units: shadcn's `size-4`. Its
     /// width keeps the sheet's ratio, so Luma's `h-4 w-6` thumb is a pill.
-    pub slider_thumb: f32,
+    pub slider_thumb: Units,
     /// The track of a checked switch.
     pub switch_track_on: Color32,
     /// The track of an unchecked switch.
@@ -148,7 +151,7 @@ pub struct Tokens {
     /// The thumb of an unchecked switch.
     pub switch_thumb_off: Color32,
     /// The padding of a tab list or toggle group around its cells (`p-[3px]`).
-    pub list_padding: f32,
+    pub list_padding: Points,
     /// `shadow-xs`.
     pub shadow_xs: Shadow,
     /// `shadow-sm`.
@@ -267,35 +270,35 @@ impl Tokens {
             chart_5: none,
             shadcn_style: style,
             spacing: Spacing::DEFAULT,
-            radius: Radius::new(0.0),
+            radius: RadiusScale::new(0.0),
             text: TextScale::default(),
             control_text: TextStep::Sm,
-            control_units: 0.0,
-            button_padding: Vec2::ZERO,
-            input_padding: Vec2::ZERO,
-            own_input_padding_x: 0.0,
-            control_gap: 0.0,
-            icon_size: 0.0,
-            toggle_padding_x: 0.0,
-            ring_width: 0.0,
-            checkbox_radius: 0,
-            slider_track: 0.0,
-            slider_radius: 0,
-            slider_halo: 0.0,
-            cell_padding: Vec2::ZERO,
-            popup_padding: 0.0,
-            item_padding: Vec2::ZERO,
+            control_units: Units::default(),
+            button_padding: Padding::default(),
+            input_padding: Padding::default(),
+            own_input_padding_x: Units::default(),
+            control_gap: Units::default(),
+            icon_size: Units::default(),
+            toggle_padding_x: Units::default(),
+            ring_width: Points::default(),
+            checkbox_radius: Radius::Points(0),
+            slider_track: Units::default(),
+            slider_radius: Radius::Points(0),
+            slider_halo: Points::default(),
+            cell_padding: Padding::default(),
+            popup_padding: Units::default(),
+            item_padding: Padding::default(),
             elevation: Elevation::Raised,
             control_radius: ControlRadius::Md,
             part_corners: PartCorners::Scaled,
-            switch_track: vec2(32.0, 18.4),
-            switch_thumb: 4.0,
-            slider_thumb: 0.0,
+            switch_track: Extent::new(Points::new(32.0), Points::new(18.4)),
+            switch_thumb: Units::new(4.0),
+            slider_thumb: Units::default(),
             switch_track_on: none,
             switch_track_off: none,
             switch_thumb_on: none,
             switch_thumb_off: none,
-            list_padding: 0.0,
+            list_padding: Points::default(),
             shadow_xs: Shadow {
                 offset: [0, 1],
                 blur: 2,
@@ -357,20 +360,20 @@ impl Tokens {
     }
 
     /// TODO(prose): `units` spacing units in points at the tokens' spacing.
-    pub fn points(&self, units: f32) -> f32 {
-        self.spacing.points(units)
+    pub fn points(&self, units: Units) -> f32 {
+        self.spacing.points(units.into())
     }
 
-    /// TODO(prose): [`points`](Self::points) of both of `units`.
-    pub fn points_vec(&self, units: Vec2) -> Vec2 {
-        Vec2::new(self.points(units.x), self.points(units.y))
+    /// TODO(prose): [`points`](Self::points) of both sides of `padding`.
+    pub fn points_vec(&self, padding: Padding) -> Vec2 {
+        Vec2::new(self.points(padding.x), self.points(padding.y))
     }
 
     /// TODO(prose): the keyboard focus ring every control draws unless its
     /// look names its own: `ring-[3px] ring-ring/50` at the style's ring width.
     pub fn focus(&self) -> Focus {
         Focus {
-            width: self.ring_width,
+            width: self.ring_width.into(),
             color: self.ring.gamma_multiply(0.5),
         }
     }
@@ -577,6 +580,6 @@ impl Tokens {
     /// The thumb of a switch whose track is `track`: the default thumb's
     /// proportion of the track's height.
     pub fn switch_thumb_for(&self, track: Vec2) -> f32 {
-        track.y * self.points(self.switch_thumb) / self.switch_track.y
+        track.y * self.points(self.switch_thumb) / f32::from(self.switch_track.height)
     }
 }

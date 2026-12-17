@@ -66,7 +66,7 @@ impl Look {
         use crate::theme::size;
         let t = base.tokens;
         let icon = t.points(t.icon_size);
-        let tiny = t.points(3.0);
+        let tiny = t.points(crate::contract::Units::new(3.0));
         let sizes = Keyed::new(Size::DEFAULT, icon)
             .with(size::ICON, icon)
             .with(size::SM, icon)

@@ -163,8 +163,8 @@ fn each_token_lands_where_egui_reads_it() {
     ] {
         *color = next();
     }
-    t.radius = eggshell_ui::contract::Radius::new(9.0);
-    t.control_units = 10.25;
+    t.radius = eggshell_ui::contract::RadiusScale::new(9.0);
+    t.control_units = eggshell_ui::contract::Units::new(10.25);
     t.text.sm.size = 17.0;
     let t = look.tokens.clone();
     let mut egui = egui::Style::default();

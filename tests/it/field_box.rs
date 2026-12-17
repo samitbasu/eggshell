@@ -108,7 +108,7 @@ fn spacing(size: Size) -> (f32, f32) {
         let look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
         (
             support::field_box(&look, size).padding.x,
-            look.tokens.points(1.5),
+            look.tokens.points(eggshell_ui::contract::Units::new(1.5)),
         )
     }
 }
@@ -184,11 +184,11 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
     ] {
         let d = driver(size);
         let tokens = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).tokens;
-        let icon_side = tokens.points(match size {
+        let icon_side = tokens.points(eggshell_ui::contract::Units::new(match size {
             s if s == size::SM => 3.5,
             s if s == size::XS => 3.0,
             _ => 4.0,
-        });
+        }));
         let border =
             support::input_border(&Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build()).0;
         let (boxed, icon, field) = (

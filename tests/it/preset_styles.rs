@@ -5,12 +5,18 @@
 //! and all fill the same contract.
 
 use eggshell_ui::Tw;
-use eggshell_ui::contract::{Look, Size, TextScale, TextSize, TextStep, Variant};
+use eggshell_ui::contract::{
+    Look, Padding, Points, Radius, Size, TextScale, TextSize, TextStep, Units, Variant,
+};
 use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
 use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens};
 use egui::{Color32, Theme, vec2};
+
+fn padding(x: f32, y: f32) -> Padding {
+    Padding::new(Units::new(x), Units::new(y))
+}
 
 fn look_of(theme: Theme, shadcn: ShadcnStyle) -> Look {
     Shadcn::for_theme(theme, shadcn).build()
@@ -79,7 +85,7 @@ fn vega_is_the_default_and_the_tokens_of_before() {
         vec2(10.0, 4.0),
         "px-2.5 py-1, style-vega.css:678"
     );
-    assert_eq!(t.ring_width, 3.0);
+    assert_eq!(t.ring_width, Points::new(3.0));
 }
 
 #[test]
@@ -96,10 +102,14 @@ fn lyra_values_are_style_lyra_css() {
         );
         assert_eq!(t.control_text, TextStep::Xs, "text-xs");
         assert_eq!(t.control_height(), 32.0, "h-8");
-        assert_eq!(t.button_padding.x, 2.5, "px-2.5");
-        assert_eq!(t.control_gap, 1.5, "gap-1.5");
-        assert_eq!(t.ring_width, 1.0, "ring-1");
-        assert_eq!((t.slider_track, t.slider_thumb), (1.0, 3.0), "h-1, size-3");
+        assert_eq!(t.button_padding.x, Units::new(2.5), "px-2.5");
+        assert_eq!(t.control_gap, Units::new(1.5), "gap-1.5");
+        assert_eq!(t.ring_width, Points::new(1.0), "ring-1");
+        assert_eq!(
+            (t.slider_track, t.slider_thumb),
+            (Units::new(1.0), Units::new(3.0)),
+            "h-1, size-3"
+        );
 
         let look = look_of(theme, ShadcnStyle::Lyra);
         assert_eq!(
@@ -109,7 +119,7 @@ fn lyra_values_are_style_lyra_css() {
         );
         assert_eq!(look.tokens.focus().width, 1.0);
         assert_eq!(look.text.size, 12.0);
-        assert_eq!(look.tokens.checkbox_radius, 0);
+        assert_eq!(look.tokens.checkbox_radius, Radius::Points(0));
         assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, 0);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
@@ -134,22 +144,22 @@ fn nova_values_are_style_nova_css() {
         assert_eq!(t.radius_control(), 10, "rounded-lg, style-nova.css:150");
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
         assert_eq!(t.control_height(), 32.0, "h-8, style-nova.css:186");
-        assert_eq!(t.button_padding.x, 2.5, "px-2.5");
-        assert_eq!(t.control_gap, 1.5, "gap-1.5");
-        assert_eq!(t.ring_width, 3.0, "ring-3");
+        assert_eq!(t.button_padding.x, Units::new(2.5), "px-2.5");
+        assert_eq!(t.control_gap, Units::new(1.5), "gap-1.5");
+        assert_eq!(t.ring_width, Points::new(3.0), "ring-3");
         assert_eq!(
             (t.slider_track, t.slider_thumb),
-            (1.0, 3.0),
+            (Units::new(1.0), Units::new(3.0)),
             "h-1, size-3, style-nova.css:1233-1241"
         );
         assert_eq!(
             t.item_padding,
-            vec2(1.5, 1.0),
+            padding(1.5, 1.0),
             "px-1.5 py-1, style-nova.css:546"
         );
         assert_eq!(
             t.cell_padding,
-            vec2(1.5, 0.5),
+            padding(1.5, 0.5),
             "px-1.5 py-0.5, style-nova.css:1325"
         );
 
@@ -161,7 +171,11 @@ fn nova_values_are_style_nova_css() {
         );
         assert_eq!(look.tokens.focus().width, 3.0);
         assert_eq!(look.text.size, 14.0);
-        assert_eq!(look.tokens.checkbox_radius, 4, "rounded-[4px]");
+        assert_eq!(
+            look.tokens.checkbox_radius,
+            Radius::Points(4),
+            "rounded-[4px]"
+        );
         assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
@@ -211,22 +225,26 @@ fn maia_values_are_style_maia_css() {
         );
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
         assert_eq!(t.control_height(), 36.0, "h-9, style-maia.css:186");
-        assert_eq!(t.button_padding.x, 3.0, "px-3, style-maia.css:186");
-        assert_eq!(t.control_gap, 1.5, "gap-1.5");
-        assert_eq!(t.ring_width, 3.0, "ring-[3px]");
+        assert_eq!(
+            t.button_padding.x,
+            Units::new(3.0),
+            "px-3, style-maia.css:186"
+        );
+        assert_eq!(t.control_gap, Units::new(1.5), "gap-1.5");
+        assert_eq!(t.ring_width, Points::new(3.0), "ring-[3px]");
         assert_eq!(
             (t.slider_track, t.slider_thumb, t.slider_halo),
-            (3.0, 4.0, 4.0),
+            (Units::new(3.0), Units::new(4.0), Points::new(4.0)),
             "h-3, size-4, ring-4, style-maia.css:1234-1242"
         );
         assert_eq!(
             t.item_padding,
-            vec2(3.0, 2.0),
+            padding(3.0, 2.0),
             "px-3 py-2, style-maia.css:547"
         );
         assert_eq!(
             t.cell_padding,
-            vec2(2.0, 1.0),
+            padding(2.0, 1.0),
             "px-2 py-1, style-maia.css:1326"
         );
 
@@ -243,7 +261,11 @@ fn maia_values_are_style_maia_css() {
         );
         assert_eq!(look.tokens.focus().width, 3.0);
         assert_eq!(look.text.size, 14.0);
-        assert_eq!(look.tokens.checkbox_radius, 6, "rounded-[6px]");
+        assert_eq!(
+            look.tokens.checkbox_radius,
+            Radius::Points(6),
+            "rounded-[6px]"
+        );
         assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
@@ -279,24 +301,32 @@ fn mira_values_are_style_mira_css() {
         assert_eq!(t.radius_control_small(), 8, "style-mira.css:182");
         assert_eq!(t.control_text, TextStep::Xs, "text-xs/relaxed");
         assert_eq!(t.control_height(), 28.0, "h-7, style-mira.css:186");
-        assert_eq!(t.button_padding.x, 2.0, "px-2, style-mira.css:186");
-        assert_eq!(t.control_gap, 1.0, "gap-1, style-mira.css:186");
-        assert_eq!(t.icon_size, 3.5, "size-3.5, style-mira.css:186");
-        assert_eq!(t.ring_width, 2.0, "ring-2, style-mira.css:150");
+        assert_eq!(
+            t.button_padding.x,
+            Units::new(2.0),
+            "px-2, style-mira.css:186"
+        );
+        assert_eq!(t.control_gap, Units::new(1.0), "gap-1, style-mira.css:186");
+        assert_eq!(t.icon_size, Units::new(3.5), "size-3.5, style-mira.css:186");
+        assert_eq!(t.ring_width, Points::new(2.0), "ring-2, style-mira.css:150");
         assert_eq!(
             (t.slider_track, t.slider_thumb, t.slider_halo),
-            (1.0, 3.0, 2.0),
+            (Units::new(1.0), Units::new(3.0), Points::new(2.0)),
             "h-1, size-3, ring-2, style-mira.css:1235-1243"
         );
-        assert_eq!(t.slider_radius, 8, "rounded-md, style-mira.css:1235-1243");
+        assert_eq!(
+            t.slider_radius,
+            Radius::Points(8),
+            "rounded-md, style-mira.css:1235-1243"
+        );
         assert_eq!(
             t.item_padding,
-            vec2(2.0, 1.0),
+            padding(2.0, 1.0),
             "px-2 py-1, style-mira.css:546"
         );
         assert_eq!(
             t.cell_padding,
-            vec2(1.5, 0.5),
+            padding(1.5, 0.5),
             "px-1.5 py-0.5, style-mira.css:1327"
         );
 
@@ -318,7 +348,11 @@ fn mira_values_are_style_mira_css() {
         );
         assert_eq!(look.tokens.focus().width, 2.0);
         assert_eq!(look.text.size, 12.0);
-        assert_eq!(look.tokens.checkbox_radius, 4, "rounded-[4px]");
+        assert_eq!(
+            look.tokens.checkbox_radius,
+            Radius::Points(4),
+            "rounded-[4px]"
+        );
         assert_eq!(
             field_of(&look, Size::DEFAULT),
             (28.0, vec2(8.0, 2.0), 8),
@@ -352,24 +386,36 @@ fn luma_values_are_style_luma_css() {
         );
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
         assert_eq!(t.control_height(), 36.0, "h-9, style-luma.css:108");
-        assert_eq!(t.button_padding.x, 3.0, "px-3, style-luma.css:108");
-        assert_eq!(t.control_gap, 1.5, "gap-1.5, style-luma.css:108");
-        assert_eq!(t.ring_width, 3.0, "ring-3");
+        assert_eq!(
+            t.button_padding.x,
+            Units::new(3.0),
+            "px-3, style-luma.css:108"
+        );
+        assert_eq!(
+            t.control_gap,
+            Units::new(1.5),
+            "gap-1.5, style-luma.css:108"
+        );
+        assert_eq!(t.ring_width, Points::new(3.0), "ring-3");
         assert_eq!(
             (t.slider_track, t.slider_thumb, t.slider_halo),
-            (2.0, 4.0, 4.0),
+            (Units::new(2.0), Units::new(4.0), Points::new(4.0)),
             "h-2, h-4, ring-4, style-luma.css:8-16"
         );
-        assert_eq!(t.list_padding, 4.0, "p-1, style-luma.css:426");
-        assert_eq!(t.popup_padding, 1.5, "p-1.5, style-luma.css:790");
+        assert_eq!(t.list_padding, Points::new(4.0), "p-1, style-luma.css:426");
+        assert_eq!(
+            t.popup_padding,
+            Units::new(1.5),
+            "p-1.5, style-luma.css:790"
+        );
         assert_eq!(
             t.item_padding,
-            vec2(3.0, 2.0),
+            padding(3.0, 2.0),
             "px-3 py-2, style-luma.css:798"
         );
         assert_eq!(
             t.cell_padding,
-            vec2(3.0, 1.0),
+            padding(3.0, 1.0),
             "px-3 py-1, style-luma.css:430"
         );
 
@@ -386,7 +432,11 @@ fn luma_values_are_style_luma_css() {
         );
         assert_eq!(look.tokens.focus().width, 3.0);
         assert_eq!(look.text.size, 14.0);
-        assert_eq!(look.tokens.checkbox_radius, 5, "rounded-[5px]");
+        assert_eq!(
+            look.tokens.checkbox_radius,
+            Radius::Points(5),
+            "rounded-[5px]"
+        );
         assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
             field_of(&look, Size::DEFAULT),
@@ -423,26 +473,42 @@ fn sera_values_are_style_sera_css() {
         assert_eq!(t.radius_control_small(), 0, "style-sera.css:146");
         assert_eq!(t.control_text, TextStep::Xs, "text-xs, style-sera.css:146");
         assert_eq!(t.control_height(), 40.0, "h-10, style-sera.css:182");
-        assert_eq!(t.button_padding.x, 6.0, "px-6, style-sera.css:182");
-        assert_eq!(t.control_gap, 1.5, "gap-1.5, style-sera.css:182");
-        assert_eq!(t.icon_size, 3.5, "size-3.5, style-sera.css:146");
-        assert_eq!(t.ring_width, 2.0, "ring-2, style-sera.css:146");
+        assert_eq!(
+            t.button_padding.x,
+            Units::new(6.0),
+            "px-6, style-sera.css:182"
+        );
+        assert_eq!(
+            t.control_gap,
+            Units::new(1.5),
+            "gap-1.5, style-sera.css:182"
+        );
+        assert_eq!(t.icon_size, Units::new(3.5), "size-3.5, style-sera.css:146");
+        assert_eq!(t.ring_width, Points::new(2.0), "ring-2, style-sera.css:146");
         assert_eq!(
             (t.slider_track, t.slider_thumb, t.slider_halo),
-            (0.5, 3.0, 2.0),
+            (Units::new(0.5), Units::new(3.0), Points::new(2.0)),
             "h-0.5, size-3, ring-2, style-sera.css:1224-1232"
         );
-        assert_eq!(t.slider_radius, 0, "no rounding, style-sera.css:1224-1232");
-        assert_eq!(t.list_padding, 4.0, "p-1, style-sera.css:1312");
-        assert_eq!(t.popup_padding, 1.5, "p-1.5, style-sera.css:529");
+        assert_eq!(
+            t.slider_radius,
+            Radius::Points(0),
+            "no rounding, style-sera.css:1224-1232"
+        );
+        assert_eq!(t.list_padding, Points::new(4.0), "p-1, style-sera.css:1312");
+        assert_eq!(
+            t.popup_padding,
+            Units::new(1.5),
+            "p-1.5, style-sera.css:529"
+        );
         assert_eq!(
             t.item_padding,
-            vec2(3.0, 2.0),
+            padding(3.0, 2.0),
             "px-3 py-2, style-sera.css:537"
         );
         assert_eq!(
             t.cell_padding,
-            vec2(4.0, 1.5),
+            padding(4.0, 1.5),
             "px-4 py-1.5, style-sera.css:1316"
         );
         assert_eq!(
@@ -474,7 +540,11 @@ fn sera_values_are_style_sera_css() {
         );
         assert_eq!(look.tokens.focus().width, 2.0);
         assert_eq!(look.text.size, 12.0);
-        assert_eq!(look.tokens.checkbox_radius, 0, "rounded-none");
+        assert_eq!(
+            look.tokens.checkbox_radius,
+            Radius::Points(0),
+            "rounded-none"
+        );
         assert_eq!(
             look.checkbox.text.as_ref().map(|text| text.size),
             Some(14.0),
@@ -513,22 +583,26 @@ fn rhea_values_are_style_rhea_css() {
         );
         assert_eq!(t.control_text, TextStep::Sm, "text-sm");
         assert_eq!(t.control_height(), 32.0, "h-8, style-rhea.css:108");
-        assert_eq!(t.button_padding.x, 3.0, "px-3, style-rhea.css:108");
-        assert_eq!(t.control_gap, 1.5, "gap-1.5");
-        assert_eq!(t.ring_width, 3.0, "ring-3");
+        assert_eq!(
+            t.button_padding.x,
+            Units::new(3.0),
+            "px-3, style-rhea.css:108"
+        );
+        assert_eq!(t.control_gap, Units::new(1.5), "gap-1.5");
+        assert_eq!(t.ring_width, Points::new(3.0), "ring-3");
         assert_eq!(
             (t.slider_track, t.slider_thumb, t.slider_halo),
-            (1.0, 4.0, 4.0),
+            (Units::new(1.0), Units::new(4.0), Points::new(4.0)),
             "h-1, size-4, ring-4, style-rhea.css:8-16"
         );
         assert_eq!(
             t.item_padding,
-            vec2(2.0, 1.5),
+            padding(2.0, 1.5),
             "px-2 py-1.5, style-rhea.css:798"
         );
         assert_eq!(
             t.cell_padding,
-            vec2(1.5, 0.5),
+            padding(1.5, 0.5),
             "px-1.5 py-0.5, style-rhea.css:430"
         );
 
@@ -545,7 +619,11 @@ fn rhea_values_are_style_rhea_css() {
         );
         assert_eq!(look.tokens.focus().width, 3.0);
         assert_eq!(look.text.size, 14.0);
-        assert_eq!(look.tokens.checkbox_radius, 5, "rounded-[5px]");
+        assert_eq!(
+            look.tokens.checkbox_radius,
+            Radius::Points(5),
+            "rounded-[5px]"
+        );
         assert_eq!(look.slider.sizes.get(Size::DEFAULT).radius, u8::MAX);
         assert_eq!(
             field_of(&look, Size::DEFAULT),

@@ -280,7 +280,7 @@ fn swatch(b: &mut B<'_, '_>, state: &State, swatch: Swatch) {
             .bg(swatch.color)
             .border(2.0)
             .border_color(edge)
-            .focus(|p| p.ring(t.ring_width).ring_color(common::ring(&t))),
+            .focus(|p| p.ring(t.ring_width.into()).ring_color(common::ring(&t))),
         |_| {},
     )
     .draw(move |state: &mut State, ui| {
