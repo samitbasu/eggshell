@@ -303,7 +303,7 @@ fn a_focused_thumb_shows_the_ring_and_the_slider_is_one_tab_stop() {
         d.frames(12);
         let ring = ring_at(&d, d.rect(Target::suffix(THUMB))).expect("a ring on the thumb");
         // shadcn's thumb: `hover:ring-4 focus-visible:ring-4 ring-ring/50`.
-        assert_eq!(ring.stroke.width, look.tokens.slider_halo);
+        assert_eq!(ring.stroke.width, f32::from(look.tokens.slider_halo));
         assert_eq!(ring.stroke.color, look.tokens.ring.gamma_multiply(0.5));
         d.press(Key::Tab).frames(1);
         assert_ne!(
@@ -319,7 +319,10 @@ fn the_thumb_shows_its_halo_under_the_pointer_and_not_at_rest() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
         let tokens = vega(theme).tokens;
-        let halo = (tokens.slider_halo, tokens.ring.gamma_multiply(0.5));
+        let halo = (
+            f32::from(tokens.slider_halo),
+            tokens.ring.gamma_multiply(0.5),
+        );
         let thumb = d.rect(Target::suffix(THUMB));
         assert!(ring_at(&d, thumb).is_none(), "{theme:?}: no ring at rest");
         d.carry_to(thumb.center()).frames(11);
@@ -347,7 +350,11 @@ fn the_halo_is_shadcns_per_style_in_the_ring_color_at_half() {
     ] {
         let preset = Shadcn::new(style).tokens(Theme::Light);
         // The halo a thumb draws is the tokens' (see the test above).
-        assert_eq!(preset.slider_halo, width, "{style:?}: hover:ring-{width}");
+        assert_eq!(
+            f32::from(preset.slider_halo),
+            width,
+            "{style:?}: hover:ring-{width}"
+        );
     }
 }
 

@@ -2,7 +2,7 @@
 
 use egui::{Color32, CornerRadius, Shadow};
 
-use crate::contract::{Radius, RadiusStep};
+use crate::contract::{RadiusScale, RadiusStep};
 
 #[cfg(feature = "inspect")]
 use super::Property;
@@ -316,7 +316,7 @@ impl Tw {
     /// The box paint at the theme's `radius`: [`paint_classes`](Self::paint_classes)
     /// with the corners rounded at a step of the scale, as by `rounded-md`,
     /// in its points.
-    pub fn paint_at(&self, radius: Radius) -> BoxPaint {
+    pub fn paint_at(&self, radius: RadiusScale) -> BoxPaint {
         let steps = self.radius_steps;
         let at = |step: Option<RadiusStep>, points: u8| {
             step.map_or(points, |step| crate::contract::corner(radius.step(step)))
@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn the_radius_steps_follow_the_themes_radius() {
-        let steps = |r: Radius| {
+        let steps = |r: RadiusScale| {
             [
                 tw().rounded_sm(),
                 tw().rounded_md(),
@@ -476,11 +476,14 @@ mod tests {
             ]
             .map(|classes| classes.paint_at(r).radius.nw)
         };
-        assert_eq!(steps(Radius::DEFAULT), [6, 8, 10, 14, 18, 22, 26]);
-        assert_eq!(steps(Radius::new(5.0)), [3, 4, 5, 7, 9, 11, 13]);
-        assert_eq!(steps(Radius::new(0.0)), [0; 7]);
+        assert_eq!(steps(RadiusScale::DEFAULT), [6, 8, 10, 14, 18, 22, 26]);
+        assert_eq!(steps(RadiusScale::new(5.0)), [3, 4, 5, 7, 9, 11, 13]);
+        assert_eq!(steps(RadiusScale::new(0.0)), [0; 7]);
         assert_eq!(paint(tw().rounded_md()).radius, radius(8));
-        assert_eq!(tw().rounded().paint_at(Radius::new(0.0)).radius, radius(4));
+        assert_eq!(
+            tw().rounded().paint_at(RadiusScale::new(0.0)).radius,
+            radius(4)
+        );
     }
 
     #[test]
@@ -489,7 +492,7 @@ mod tests {
             .rounded_lg()
             .rounded_tl_px(0.0)
             .rounded_bl_px(2.6)
-            .paint_at(Radius::new(20.0))
+            .paint_at(RadiusScale::new(20.0))
             .radius;
         assert_eq!(
             (corners.ne, corners.se, corners.nw, corners.sw),
@@ -499,13 +502,13 @@ mod tests {
             .rounded_px(3.0)
             .merge(tw().rounded_tr_px(1.0))
             .merge(tw().rounded_xl().merge(tw().rounded_tl_px(2.0)));
-        let corners = merged.paint_at(Radius::new(5.0)).radius;
+        let corners = merged.paint_at(RadiusScale::new(5.0)).radius;
         assert_eq!(
             (corners.ne, corners.se, corners.nw, corners.sw),
             (7, 7, 2, 7)
         );
         let kept = tw().rounded_md().merge(tw().bg(Color32::RED));
-        assert_eq!(kept.paint_at(Radius::new(5.0)).radius, radius(4));
+        assert_eq!(kept.paint_at(RadiusScale::new(5.0)).radius, radius(4));
     }
 
     #[test]

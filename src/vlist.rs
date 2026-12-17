@@ -44,7 +44,7 @@ use crate::dnd::EdgeScroll;
 use crate::draw::NodeUi as _;
 use crate::finite::clamp;
 use crate::kept::Handle;
-use crate::key::{Key, child_id};
+use crate::key::{Key, child_id_ref};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
 use crate::owned::options::{Configure, Options};
@@ -874,7 +874,7 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Builder<'_, 'f, A>, R)> Rows<'
     }
 
     fn id(&self, base: Id, at: usize) -> Option<Id> {
-        self.rows.get(at).map(|row| child_id(base, row))
+        self.rows.get(at).map(|row| child_id_ref(base, row))
     }
 
     fn enabled(&self, at: usize) -> bool {
@@ -1037,7 +1037,7 @@ fn highlight_first<R: Key + Copy>(
     match rows.iter().find(|row| selectable(**row)) {
         Some(first) => {
             let key = row_key(first);
-            select(kept, list, key, child_id(list, first), keys);
+            select(kept, list, key, child_id_ref(list, first), keys);
             kept.with(|kept| {
                 kept.scrolls.rows.insert(
                     list,

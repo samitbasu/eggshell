@@ -197,7 +197,7 @@ pub use crate::continuity::{
     Timeline, Violation, ViolationKind, laid_out_rect, leaves_bounds, record,
 };
 use crate::contract::Themed;
-use crate::key::{Key, child_id};
+use crate::key::{Key, child_id_ref};
 use crate::nodes::Nodes;
 use crate::pipeline::{LayoutState, PlacedNode};
 pub use crate::pipeline::{Placed, PlacedFrame};
@@ -586,7 +586,7 @@ impl PlacedFrame {
     #[expect(clippy::panic, reason = "a test lookup fails the test")]
     pub fn expect_overlay<K: Key>(&self, key: K) -> OverlayRef<'_> {
         let open = || list(self.overlays().iter().map(OverlayRef::path));
-        self.overlay_with(child_id(self.root, &key))
+        self.overlay_with(child_id_ref(self.root, &key))
             .unwrap_or_else(|| panic!("no overlay {key:?}; the open overlays are: {}", open()))
     }
 
@@ -829,7 +829,7 @@ impl<'p> Query<'p> {
 
 /// The id `key` hashes to below `parent`, if the parent has one.
 fn child_id_of<K: Key>(parent: Option<Id>, key: &K) -> Option<Id> {
-    Some(child_id(parent?, key))
+    Some(child_id_ref(parent?, key))
 }
 
 fn list<S: AsRef<str>>(items: impl Iterator<Item = S>) -> String {

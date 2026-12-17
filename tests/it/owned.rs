@@ -196,7 +196,10 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
         ),
         "dark:bg-input/30"
     );
-    assert_eq!(vega(Theme::Light).tokens.checkbox_radius, 4);
+    assert_eq!(
+        vega(Theme::Light).tokens.checkbox_radius,
+        eggshell_ui::contract::Radius::Points(4)
+    );
 }
 
 #[test]

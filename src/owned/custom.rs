@@ -6,7 +6,8 @@ use taffy::Size;
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
 use super::{OnResponse, tipped};
 use crate::builder::Slot;
-use crate::{Builder, Measure, NodeUi as _, Tw, fill};
+use crate::measure::fill;
+use crate::{Builder, Measure, NodeUi as _, Tw};
 
 type MeasureFn<'f> = Box<dyn Fn(&Measure<'_>) -> Size<f32> + 'f>;
 

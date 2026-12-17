@@ -1027,11 +1027,13 @@ fn a_toggle_paints_its_icon_before_its_label_in_its_on_and_off_looks() {
             .into_raw()
             .value();
         // `size-4`, Sera's `size-3.5` (style-sera.css:1330).
-        let glyph_side = look.tokens.points(if shadcn == ShadcnStyle::Sera {
-            3.5
-        } else {
-            4.0
-        });
+        let glyph_side = look.tokens.points(eggshell_ui::contract::Units::new(
+            if shadcn == ShadcnStyle::Sera {
+                3.5
+            } else {
+                4.0
+            },
+        ));
         let (tint, glyph) = icon_in(&d, toggle);
         assert_eq!(glyph.size(), vec2(glyph_side, glyph_side));
         let text = text_box(&d, toggle, "Pin");

@@ -146,8 +146,8 @@ fn every_token_can_be_overridden() {
     let ctx = context(Theme::Light);
     let mut preset = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
     preset.primary = rgb(0x12, 0x34, 0x56);
-    preset.radius = eggshell_ui::contract::Radius::new(6.0);
-    preset.control_units = 10.0;
+    preset.radius = eggshell_ui::contract::RadiusScale::new(6.0);
+    preset.control_units = eggshell_ui::contract::Units::new(10.0);
     let layout = given(&ctx, &preset);
     let style = ctx.style_of(Theme::Light);
     assert_eq!(style.visuals.hyperlink_color, rgb(0x12, 0x34, 0x56));
