@@ -5,7 +5,7 @@
 
 use eggshell_ui::contract::Variant;
 use eggshell_ui::owned::button::variant;
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use egui::{Color32, Theme};
 
 /// A variant's colours at rest and under the pointer. Text a variant does
@@ -22,7 +22,7 @@ pub struct Look {
 /// `variant`'s look in `theme`; a button that names no variant is
 /// `default`.
 pub fn look(theme: Theme, name: Variant) -> Look {
-    let k = Tokens::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega);
+    let k = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(theme);
     let dark = theme == Theme::Dark;
     let clear = Color32::TRANSPARENT;
     let flat = |fill, text, hover_fill, hover_text| Look {

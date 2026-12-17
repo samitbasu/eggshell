@@ -4,7 +4,7 @@
 //! `look.select` alone, which the second test pins.
 
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use eggshell_ui::{LayoutState, NodeUi as _, TextSpec, TextStyle, Weight, tw};
 use egui::{Color32, FontFamily, Popup, SetOpenCommand, Vec2, vec2};
 use egui_kittest::Harness;
@@ -82,9 +82,8 @@ impl Default for Pick {
     fn default() -> Self {
         Self(
             0,
-            LayoutState::new(&eggshell_ui::SharedLook::new(Shadcn::themed(
+            LayoutState::new(&eggshell_ui::SharedLook::new(Shadcn::new(
                 ShadcnStyle::Lyra,
-                Palette::new(),
             ))),
         )
     }

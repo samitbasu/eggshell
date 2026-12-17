@@ -3,13 +3,12 @@
 
 use core::time::Duration;
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::ShadcnStyle;
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 
 use eggshell_ui::WindowFocus;
 use eggshell_ui::overlay::Modal;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeDismissed, NoticeId, ScreenAnchor};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Distance, TextStyle, tw};
 use egui::accesskit::{Live, Role};
 use egui::{Key, Theme, vec2};
@@ -93,7 +92,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 /// A driver that settles with no notices, then posts `app`'s and draws one
 /// frame, so that a dwell starts at a known time.
 fn harness(mut app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let (toast, notices) = (app.toast.take(), std::mem::take(&mut app.notices));
     let mut d = support::driver(
         SIZE,
@@ -386,12 +385,11 @@ fn a_notice_floats_above_an_open_dialog_and_takes_the_pointer() {
 #[test]
 fn the_preset_gives_sonners_notification_look() {
     use eggshell_ui::Weight;
-    use eggshell_ui::theme::{Shadcn, ShadcnStyle};
-    let vega = Shadcn::light(ShadcnStyle::Vega);
-    let notify = vega.build().notify;
-    assert_eq!(notify.fill, vega.tokens.popover, "--normal-bg");
-    assert_eq!(notify.border, vega.tokens.border, "--normal-border");
-    assert_eq!(notify.text, vega.tokens.popover_foreground, "--normal-text");
+    let vega = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
+    let notify = eggshell_ui::Look::new(&vega).notify;
+    assert_eq!(notify.fill, vega.popover, "--normal-bg");
+    assert_eq!(notify.border, vega.border, "--normal-border");
+    assert_eq!(notify.text, vega.popover_foreground, "--normal-text");
     assert_eq!(notify.border_width, 1.0);
     assert_eq!(notify.width, 356.0, "TOAST_WIDTH");
     assert_eq!(notify.padding, 16.0);
@@ -408,8 +406,12 @@ fn the_preset_gives_sonners_notification_look() {
     );
     assert_eq!((notify.role.size, notify.role.line_height), (13.0, 19.5));
     assert_eq!(notify.role.weight, Weight::Medium, "data-title: 500");
-    let lyra = Shadcn::light(ShadcnStyle::Lyra);
-    assert_eq!(lyra.build().notify.radius, 0, "rounded-none");
+    let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
+    assert_eq!(
+        eggshell_ui::Look::new(&lyra).notify.radius,
+        0,
+        "rounded-none"
+    );
 }
 
 #[test]
@@ -494,7 +496,7 @@ fn the_close_button_draws_the_focus_ring_on_keyboard_focus() {
 
 #[test]
 fn a_notice_card_draws_from_the_sheet() {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         SIZE,
         TextStyle::new(tokens.text_role(), tokens.foreground),

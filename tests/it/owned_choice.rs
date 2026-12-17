@@ -13,7 +13,7 @@ use eggshell_ui::owned::{
     segmented::{self, Cell},
     switch, tabs,
 };
-use eggshell_ui::theme::{Shadcn, Tokens};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::epaint::{CircleShape, Shape};
 use egui::{Key, KeyboardShortcut, Rect, Role, Theme, vec2};
@@ -93,7 +93,7 @@ fn harness(theme: Theme) -> Driver<App> {
 }
 
 fn harness_stepping(theme: Theme, step_dt: f32) -> Driver<App> {
-    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
     let mut d = support::driver(
         vec2(500.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -109,7 +109,7 @@ fn harness_stepping(theme: Theme, step_dt: f32) -> Driver<App> {
 }
 
 fn vega(theme: Theme) -> Look {
-    Shadcn::for_theme(theme, ShadcnStyle::Vega).build()
+    Shadcn::new(ShadcnStyle::Vega).build(theme)
 }
 
 /// The fills `look` gives an enabled switch's track and thumb, `on` or not.
@@ -173,7 +173,7 @@ fn radio_circles_and_dots_are_shadcns() {
     // style-vega.css `.cn-radio-group-item`, `.cn-radio-group-indicator-icon`.
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let t = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         for (unit, _) in UNITS {
             let rect = d.rect(Target::suffix(&circle_path(unit)));
             assert_eq!(rect.size(), vec2(16.0, 16.0), "size-4");
@@ -414,7 +414,7 @@ fn a_focused_switch_shows_the_looks_ring() {
 #[test]
 fn a_muted_panel_gives_its_segmented_tracks_the_input_fill() {
     for theme in [Theme::Light, Theme::Dark] {
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let mut d = support::driver(
             vec2(500.0, 200.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -702,7 +702,7 @@ mod tiling {
 
     #[test]
     fn a_click_in_the_gap_between_cells_chooses_the_nearer() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(500.0, 200.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -773,7 +773,7 @@ mod app_rules {
 
     #[test]
     fn an_app_rule_on_a_choice_part_changes_it() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(500.0, 400.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -815,7 +815,7 @@ mod app_rules {
 fn a_switch_is_shadcns() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let t = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let (track, knob) = thumb(&d, "/\"air\"/Track");
         assert!(
             (track.size() - vec2(32.0, 18.4)).length() < 0.01,

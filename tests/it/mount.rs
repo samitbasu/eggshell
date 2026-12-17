@@ -1,5 +1,5 @@
-//! Mounts: a view over part of the application data, built into the page's
-//! layout. What a mount declares reaches its data through the lens; two
+//! Mounts and lenses: a view over part of the application data, built into
+//! the page's layout. What a mount declares reaches its data through the lens; two
 //! mounts over one field share it; a mount's commands are live while focus is
 //! within it, ahead of the page's.
 
@@ -1111,5 +1111,47 @@ mod selection {
             !selected_ring.intersects(caption),
             "the selected ring {selected_ring:?} stays clear of the caption {caption:?}"
         );
+    }
+}
+
+/// A lens narrows the data and adds nothing: its view's nodes are the
+/// page's, and its commands are live as the page's are.
+mod lens {
+    use super::*;
+
+    #[derive(Default)]
+    struct Page {
+        counter: Counter,
+        notes: Notes,
+    }
+
+    fn view<'f>(b: &mut Builder<'_, 'f, Page>, page: &'f Page) {
+        b.div_with_key(Part::Page, tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+            s.lens(&page.counter, |page: &mut Page| &mut page.counter, counter);
+            s.lens(&page.notes, |page: &mut Page| &mut page.notes, notes);
+        });
+    }
+
+    fn harness() -> Driver<Page> {
+        let mut d = support::driver(vec2(480.0, 320.0), base_text(), Page::default(), view).build();
+        d.frames(4);
+        d
+    }
+
+    #[test]
+    fn a_lensed_control_is_the_page_s_child_and_changes_the_data_the_lens_reaches() {
+        let mut d = harness();
+        d.click(Target::suffix(&path(&["Page", "Add"])));
+        d.frames(2);
+        assert_eq!(d.app().counter.count, 1);
+        assert!(d.harness().query_by_label("Count 1").is_some());
+    }
+
+    #[test]
+    fn a_lensed_chord_runs_with_no_mount_selected() {
+        let mut d = harness();
+        d.harness().key_press_modifiers(Modifiers::COMMAND, Key::K);
+        d.frames(4);
+        assert_eq!(d.app().notes.log, ["notes k"]);
     }
 }

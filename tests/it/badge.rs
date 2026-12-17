@@ -5,7 +5,7 @@ use eggshell_ui::contract::Variant;
 use eggshell_ui::owned::badge::variant;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Animation, Driver, Target};
-use eggshell_ui::theme::{Tokens, size};
+use eggshell_ui::theme::{Shadcn, size};
 use eggshell_ui::{Builder, Problem, TextStyle, tw};
 use egui::{Key, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -20,7 +20,7 @@ struct App {
 }
 
 fn base() -> TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -192,7 +192,7 @@ fn ghost_and_link_badges_draw_their_generated_variants() {
         });
     }
     let d = harness(view, App::default());
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let link = d.rect(Target::suffix("/\"link\""));
     assert_eq!(
         support::text_color(&d, link, "Link"),
@@ -280,7 +280,7 @@ fn a_spinner_turns_unless_motion_is_reduced() {
     assert_ne!(spinner_turn(&d), before, "it turns");
 
     let mut d = builder(spinners, App::default())
-        .motion(Animation::Reduced)
+        .animation(Animation::Reduced)
         .build();
     support::set_companion(&d, support::Companion::Alone);
     d.frames(4);

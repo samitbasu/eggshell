@@ -11,7 +11,7 @@ use eggshell_ui::owned::{
     toggle_group,
 };
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, Tokens, size};
+use eggshell_ui::theme::{Shadcn, size};
 use eggshell_ui::{Builder, Look, Problem, TextStyle, tw};
 use egui::{Rect, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -87,7 +87,7 @@ fn harness_of(view: support::View<App>) -> Driver<App> {
 }
 
 fn harness_with_look(view: support::View<App>, look: Themed<Arc<Look>>) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(500.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -204,7 +204,7 @@ const TALL: f32 = 50.0;
 
 #[test]
 fn group_options_apply_to_every_member_and_a_members_own_override_it_alone() {
-    let mut look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
+    let mut look = Shadcn::new(ShadcnStyle::Vega).build(Theme::Light);
     look.sheet.as_app().rule_when(
         eggshell_ui::owned::toggle::Part::Root,
         eggshell_ui::sheet::when().size(Size::DEFAULT),
@@ -469,7 +469,7 @@ fn pressed(d: &Driver<Marks>) -> (Role, Vec<(String, egui::accesskit::Toggled)>)
 #[test]
 fn a_multiple_groups_members_toggle_on_their_own_and_report_the_whole_value() {
     use egui::accesskit::Toggled::{False, True};
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(500.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

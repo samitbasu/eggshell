@@ -1,9 +1,6 @@
 //! `Tw::text_px` and `Tw::leading_px` through the real path: the text is
 //! painted at its size, and its node is one line of its line height tall.
 
-use std::sync::Arc;
-
-use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::badge::Ext as _;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, size};
@@ -86,11 +83,7 @@ fn badge_and_small_button(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn styled_driver(style: ShadcnStyle) -> Driver<()> {
-    let half = |preset: Shadcn| Arc::new(preset.build());
-    let themed = Themed {
-        light: half(Shadcn::light(style)),
-        dark: half(Shadcn::dark(style)),
-    };
+    let themed = Shadcn::new(style).themed();
     let mut d = support::driver(
         Vec2::new(300.0, 200.0),
         common::base_text(Theme::Light),

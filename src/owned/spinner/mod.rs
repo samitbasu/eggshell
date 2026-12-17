@@ -28,7 +28,7 @@ const LOADER: ImageSource<'static> = include_image!("loader-circle.svg");
 /// use std::time::Duration;
 /// use eggshell_ui::owned::spinner::Look;
 ///
-/// let mut page = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+/// let mut page = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
 /// let mut look: Look = page.spinner.clone();
 /// look.period = Duration::from_secs(2);
 /// page.spinner = look;

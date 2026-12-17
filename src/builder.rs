@@ -674,30 +674,66 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.handle(node, slot.id)
     }
 
-    /// TODO(prose): a view of the part of the application data `lens`
-    /// reaches, built here from `data` once the chain is added.
-    pub fn mount<K: Key, S: 'static, L, V>(
+    /// Builds `view` here over the part of the application data `lens`
+    /// reaches, which is `data` now: a component written for that part,
+    /// whose handlers `lens` hands it. It adds no node, so `view`'s nodes
+    /// are this builder's children.
+    ///
+    /// ```
+    /// use eggshell_ui::prelude::*;
+    ///
+    /// struct Settings { dark: bool }
+    /// struct App { settings: Settings }
+    ///
+    /// fn settings<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
+    ///     b.switch("dark", "Dark mode", settings.dark)
+    ///         .on_change(|settings, dark| settings.dark = dark);
+    /// }
+    ///
+    /// fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
+    ///     b.lens(&app.settings, |app: &mut App| &mut app.settings, settings);
+    /// }
+    /// ```
+    pub fn lens<S: 'static, T>(
         &mut self,
+        data: &'f S,
+        lens: impl Fn(&mut A) -> &mut S + 'static,
+        view: impl FnOnce(&mut Builder<'_, 'f, S>, &'f S) -> T,
+    ) -> T
+    where
+        A: 'static,
+    {
+        let mount = Mount::new(std::rc::Rc::new(lens), self.frame.within());
+        self.within(&mount, |b| view(b, data))
+    }
+
+    /// A framed, selectable panel over the part of the application data
+    /// `lens` reaches, built here from `data` once the chain is added: the
+    /// docs site's embedded examples. Its commands run while it is selected.
+    /// To only narrow the data, use [`lens`](Self::lens).
+    pub fn mount<'s, K: Key, S: 'static>(
+        &'s mut self,
         key: K,
         tw: Tw,
         data: &'f S,
-        lens: L,
-        view: V,
-    ) -> MountChain<'_, 'f, A, S, L, V>
+        lens: impl Fn(&mut A) -> &mut S + 'static,
+        view: impl FnOnce(&mut Builder<'_, 'f, S>, &'f S) + 's,
+    ) -> MountChain<'s, 'f, A, S>
     where
         A: 'static,
-        L: Fn(&mut A) -> &mut S + 'static,
-        V: FnOnce(&mut Builder<'_, 'f, S>, &'f S),
     {
-        MountChain::new(self.reborrow(), key, tw, (data, lens, view))
+        MountChain::new(
+            self.reborrow(),
+            key,
+            tw,
+            (data, std::rc::Rc::new(lens), Box::new(view)),
+        )
     }
 
-    /// Where a mount keyed `slot` and built here is: its id and how deeply
-    /// it is nested in other mounts.
     /// Declares the mount keyed `slot`, built here, and says whether it is
     /// selected.
     pub(crate) fn declare_mount(&mut self, slot: &Slot) -> crate::mount::Selected {
-        let parent = self.frame.mount();
+        let parent = self.frame.within().map(|within| within.mount);
         self.frame.mounts.push(crate::mount::MountDecl {
             id: slot.id,
             parent,
@@ -709,10 +745,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         }
     }
 
+    /// The mount keyed `slot`, built here, and how many mounts it is in.
     pub(crate) fn mount_within(&self, slot: &Slot) -> Within {
         Within {
             mount: slot.id,
-            depth: self.frame.depth(),
+            depth: self.frame.within().map_or(0, |within| within.depth + 1),
         }
     }
 
@@ -722,13 +759,9 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     where
         A: 'static,
     {
-        let within = Within {
-            mount: self.path,
-            depth: self.frame.depth(),
-        };
         // A `()` is never allocated, so leaking one leaks nothing.
         let lens: crate::mount::Lens<A, ()> = std::rc::Rc::new(|_| Box::leak(Box::new(())));
-        self.within(&Mount::new(lens, within), body)
+        self.within(&Mount::new(lens, self.frame.within()), body)
     }
 
     /// Builds `body` here with a builder of `mount`'s data.
@@ -1296,7 +1329,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let text = node.text.clone();
         let root = self.st.tree.new_node(style, &[], node);
         let at = self.frame.roots.len();
-        let mount = self.frame.mount();
+        let mount = self.frame.within().map(|within| within.mount);
         self.frame.roots.push(RootDecl {
             mount,
             ..RootDecl::layer(Layer {

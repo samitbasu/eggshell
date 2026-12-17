@@ -5,7 +5,7 @@
 
 use eggshell_ui::Align;
 use eggshell_ui::testing::Driver;
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{TextStyle, scroll};
 use egui::{Rect, Theme, vec2};
 
@@ -32,7 +32,7 @@ mod stargazers;
 mod chat;
 
 fn driver<A>(app: A, view: View<A>) -> Driver<A> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(640.0, 480.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

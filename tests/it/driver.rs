@@ -52,7 +52,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver() -> Driver<App> {
-    Driver::new(App::default(), view)
+    Driver::builder(App::default(), view)
         .size(vec2(400.0, 300.0))
         .build()
 }
@@ -184,7 +184,8 @@ fn a_tooltip_opens_after_its_delay_and_not_after_a_settle() {
 
 /// Both halves of a look whose tooltips wait `delay`.
 fn waiting(delay: Duration) -> Themed<Arc<Look>> {
-    let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+        .build(egui::Theme::Light);
     let mut tooltip = look.tooltip.clone();
     tooltip.delay = delay;
     look.tooltip = tooltip;
@@ -203,7 +204,7 @@ fn shows_after(d: &mut Driver<App>, wait: Duration) -> bool {
 
 #[test]
 fn a_driver_builds_with_the_look_it_is_given() {
-    let mut d = Driver::new(App::default(), view)
+    let mut d = Driver::builder(App::default(), view)
         .size(vec2(400.0, 300.0))
         .look(&eggshell_ui::SharedLook::new(waiting(Duration::from_secs(
             3,
@@ -219,7 +220,7 @@ fn a_driver_builds_with_the_look_it_is_given() {
 
 #[test]
 fn set_look_gives_the_layout_a_new_look_from_the_next_frame() {
-    let mut d = Driver::new(App::default(), view)
+    let mut d = Driver::builder(App::default(), view)
         .size(vec2(400.0, 300.0))
         .look(&eggshell_ui::SharedLook::new(waiting(Duration::from_secs(
             3,
@@ -239,7 +240,7 @@ fn set_look_gives_the_layout_a_new_look_from_the_next_frame() {
 
 #[test]
 fn the_clock_moves_one_step_a_frame() {
-    let mut d = Driver::new(App::default(), view)
+    let mut d = Driver::builder(App::default(), view)
         .step(Duration::from_millis(50))
         .build();
     let start = d.now();
@@ -275,7 +276,7 @@ fn a_drag_moves_a_splitter() {
         sidebar: 150.0,
         ..App::default()
     };
-    let mut d = Driver::new(app, split).size(vec2(400.0, 300.0)).build();
+    let mut d = Driver::builder(app, split).size(vec2(400.0, 300.0)).build();
     let handle = d.rect(d.path(Part::Page).at(Part::Split)).center();
     d.drag(handle, handle + vec2(40.0, 0.0));
     assert!(
@@ -293,7 +294,7 @@ fn spinning(b: &mut Builder<'_, '_, ()>, _: &()) {
 
 #[test]
 fn a_view_that_never_settles_names_its_repaint() {
-    let mut d = Driver::new((), spinning)
+    let mut d = Driver::builder((), spinning)
         .after(After::Frames(0))
         .settle_within(Duration::from_millis(200))
         .build();
@@ -311,7 +312,7 @@ fn a_view_that_never_settles_names_its_repaint() {
 #[test]
 #[should_panic(expected = "did not settle within")]
 fn settle_fails_on_a_view_that_never_settles() {
-    let _ = Driver::new((), spinning)
+    let _ = Driver::builder((), spinning)
         .settle_within(Duration::from_millis(200))
         .build();
 }
@@ -325,13 +326,13 @@ fn duplicated(b: &mut Builder<'_, '_, ()>, _: &()) {
 #[test]
 #[should_panic(expected = "did not claim with expect_reported")]
 fn an_unclaimed_report_fails_the_test_when_the_driver_drops() {
-    let _d = Driver::new((), duplicated).build();
+    let _d = Driver::builder((), duplicated).build();
 }
 
 #[cfg(debug_assertions)]
 #[test]
 fn a_claimed_report_passes() {
-    let mut d = Driver::new((), duplicated).build();
+    let mut d = Driver::builder((), duplicated).build();
     let report = d.expect_reported(Problem::DuplicateKey);
     assert!(report.message.contains("twice"));
     d.frames(2);
@@ -340,7 +341,7 @@ fn a_claimed_report_passes() {
 #[cfg(debug_assertions)]
 #[test]
 fn an_unchecked_driver_leaves_reports_to_the_test() {
-    let d = Driver::new((), duplicated)
+    let d = Driver::builder((), duplicated)
         .reports(Reports::Unchecked)
         .build();
     assert!(!d.reports().is_empty());
@@ -348,8 +349,8 @@ fn an_unchecked_driver_leaves_reports_to_the_test() {
 
 #[test]
 fn reduced_motion_jumps_to_the_end() {
-    let d = Driver::new(App::default(), view)
-        .motion(Animation::Reduced)
+    let d = Driver::builder(App::default(), view)
+        .animation(Animation::Reduced)
         .build();
     assert_eq!(d.ctx().global_style().animation_time, 0.0);
     let full = driver();
@@ -367,7 +368,7 @@ fn narrow(b: &mut Builder<'_, '_, ()>, _: &()) {
 
 #[test]
 fn text_findings_name_the_text_that_wraps() {
-    let d = Driver::new((), narrow).size(vec2(400.0, 300.0)).build();
+    let d = Driver::builder((), narrow).size(vec2(400.0, 300.0)).build();
     let wrapped = d.painted().expect("A label far too long for its box");
     assert!(wrapped.rows() > 1, "precondition: the long label wraps");
     assert!(d.painted().expect("Fits").fits());
@@ -402,7 +403,7 @@ fn a_held_drag_may_leave_the_window() {
         sidebar: 150.0,
         ..App::default()
     };
-    let mut d = Driver::new(app, split).size(vec2(400.0, 300.0)).build();
+    let mut d = Driver::builder(app, split).size(vec2(400.0, 300.0)).build();
     let handle = d.rect(d.path(Part::Page).at(Part::Split)).center();
     d.drag(handle, egui::pos2(-200.0, handle.y));
     assert_eq!(d.app().sidebar, 100.0, "the sidebar stops at its least");
