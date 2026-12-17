@@ -19,7 +19,7 @@ fn harness<A: 'static>(app: A, view: View<A>) -> Driver<A> {
 }
 
 fn harness_stepping<A: 'static>(app: A, view: View<A>, step: Duration) -> Driver<A> {
-    Driver::new(app, view)
+    Driver::builder(app, view)
         .size(vec2(400.0, 300.0))
         .base_text(TextStyle::new(
             TextSpec {
