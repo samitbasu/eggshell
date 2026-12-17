@@ -205,9 +205,9 @@ fn screenshot_of_a_pop_out_is_its_native_window_at_both_scales() {
             ),
             "{scale:?}"
         );
-        let centre = window / 2.0;
+        let center = window / 2.0;
         assert_eq!(
-            pixel(image, centre.to_pos2(), scale),
+            pixel(image, center.to_pos2(), scale),
             FILL.to_array(),
             "{scale:?}"
         );

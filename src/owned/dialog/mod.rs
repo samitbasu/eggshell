@@ -98,11 +98,13 @@ pub struct Dialog {
     close: CloseButton,
 }
 
-impl Configure for Dialog {
+impl crate::owned::options::sealed::HasOptions for Dialog {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl crate::owned::options::Configure for Dialog {}
 
 impl Dialog {
     /// A dialog titled `title`, which is also its accessible name.

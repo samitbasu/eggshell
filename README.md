@@ -45,23 +45,30 @@ fn main() -> eframe::Result {
   transitions and layout slides.
 - Controls drawn by the library: button, toggle and toggle group,
   checkbox, switch, radio group, segmented control, slider, select,
-  number field, progress bar, text field, dropdown and context menus, tooltips.
+  number field, progress bar, text field, separator, splitter, table,
+  dropdown and context menus, tooltips. Each of the others is a feature of
+  its own, some on by default: dialog, alert dialog, sheet and popover;
+  menubar; navigation menu; hover card; command palette, combobox and
+  autosuggest; notifications; tabs; accordion; tree and disclosure
+  sections; alert; badge and chip; skeleton; spinner; markdown; and forms.
 - Scroll containers, virtual lists, regions and collapsibles.
 - Overlays: popovers, menus, selects, tooltips, modal dialogs and sheets,
   with dismissal, focus handling and arrow-key navigation (menus, listboxes,
   grids).
 - Drag and drop, commands with keyboard shortcuts, and per-layout state
   (`Shell`).
-- A look contract (`eggshell_ui::Look`), filled by the
-  `eggshell-ui-shadcn` crate with shadcn/ui's styles and theme colours,
-  light and dark.
+- A look contract (`eggshell_ui::Look`), filled by the shadcn preset in
+  `eggshell_ui::theme` (`Shadcn`, `ShadcnStyle`) with shadcn/ui's styles
+  and theme colors, light and dark. Each style is a `style-*` feature.
 - Font weights as classes (`font_medium`, `font_semibold`, `font_bold`),
   each drawn by the face the look names for it, or the nearest lighter
-  one. The shadcn preset bundles Geist at every weight behind its default
-  `fonts` feature; eggshell itself bundles only a symbol face for ⌘, ⇧
-  and ⌥, last in every weight.
-- Testing support: headless layout queries, and continuity checks over
-  recorded frames (`eggshell_ui::testing`).
+  one. The default `fonts` feature bundles Geist, which the shadcn preset
+  registers at every weight; a symbol face for ⌘, ⇧ and ⌥ is always
+  bundled, last in every weight.
+- Testing support (`eggshell_ui::testing`): headless layout queries,
+  continuity checks over recorded frames, a `Driver` that clicks, types and
+  presses keys by the node they aim at (`driver` feature), and screenshots
+  rendered in software (`screenshots` feature).
 - The library and every example also build for the browser (wasm32).
 
 The crate documentation (`cargo doc --open`) is the reference, with a
@@ -204,4 +211,4 @@ MIT
 
 The symbol fallback face (`src/fonts/DejaVuSans-symbols.ttf`) is a subset of DejaVu Sans, under the licence in `src/fonts/DejaVuSans-LICENSE.txt` (Bitstream Vera with public-domain changes). `src/fonts/README.md` says how it was made.
 
-The `eggshell-ui-shadcn` crate's `fonts` feature bundles Geist (`src/fonts/Geist-Variable.ttf`), under the SIL Open Font License 1.1 in `src/fonts/OFL.txt`.
+The default `fonts` feature bundles Geist (`src/fonts/Geist-Variable.ttf`), under the SIL Open Font License 1.1 in `src/fonts/OFL.txt`.

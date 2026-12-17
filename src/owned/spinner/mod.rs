@@ -14,8 +14,9 @@
 use std::time::Duration;
 
 use crate::contract::{Keyed, Size};
-use crate::owned::options::{Configure, Options, Resolved};
-use crate::{Angle, Builder, Icon, Key, NodeUi as _, cycle, tw};
+use crate::owned::options::{Options, Resolved};
+use crate::transition::cycle;
+use crate::{Angle, Builder, Icon, Key, NodeUi as _, tw};
 use egui::{Context, ImageSource, Role, WidgetInfo, include_image};
 
 /// Lucide's `loader-circle` (ISC, `LUCIDE-LICENSE` beside it), the icon of
@@ -114,11 +115,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     /// TODO(prose): draws the spinner at the style's size `size`, in place of

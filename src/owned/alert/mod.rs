@@ -23,7 +23,7 @@ use egui::accesskit::Live;
 
 use crate::contract::Variant;
 use crate::owned::button;
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::relation::NamedBy;
 use crate::rule::{Value, k};
 use crate::sheet::{Key as SheetKey, Part as _, Sheet, when};
@@ -265,11 +265,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
     /// TODO(prose): draws the alert as the style's look `variant`:

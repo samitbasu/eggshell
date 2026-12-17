@@ -16,7 +16,7 @@ use taffy::Overflow;
 use crate::draw::{PixelGrid, add, inset};
 use crate::measure::Content;
 use crate::nodes::Nodes;
-use crate::pipeline::{Flow, NodeKind, PlacedNode};
+use crate::pipeline::{Flow, PlacedNode, TreeKind};
 use crate::prim::Prim;
 
 /// Whether frames are drawn with the layout debug overlay.
@@ -455,8 +455,8 @@ fn readout(ctx: &Context, painter: &Painter) -> Shape {
 /// The corner of `screen` farthest from the pointer, or the last one picked
 /// while there is no pointer: the top right until the pointer is seen.
 fn readout_corner(ctx: &Context, screen: Rect) -> Align2 {
-    let away = |pointer: f32, centre: f32| {
-        if pointer < centre {
+    let away = |pointer: f32, center: f32| {
+        if pointer < center {
             Align::Max
         } else {
             Align::Min
@@ -541,7 +541,7 @@ fn overflows(ctx: &Context, nodes: &Nodes, prims: &[Option<Prim>], index: usize)
 fn scrolled_axes(nodes: &Nodes, index: usize) -> egui::Vec2b {
     let is_content = nodes
         .node(index)
-        .is_some_and(|node| node.kind() == NodeKind::ScrollContent);
+        .is_some_and(|node| node.tree_kind() == TreeKind::ScrollContent);
     nodes
         .ancestors(index)
         .next()

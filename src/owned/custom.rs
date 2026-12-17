@@ -3,7 +3,7 @@
 use egui::{Role, Ui, WidgetInfo};
 use taffy::Size;
 
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved};
 use super::{OnResponse, tipped};
 use crate::builder::Slot;
 use crate::measure::fill;
@@ -17,8 +17,8 @@ type MeasureFn<'f> = Box<dyn Fn(&Measure<'_>) -> Size<f32> + 'f>;
 /// Its size comes from its classes unless [`measure`](Self::measure) gives
 /// the size of its content.
 ///
-/// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`]. A disabled node's `Ui` is disabled: its draw closure sees
+/// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`] and
+/// [`Respond`](crate::owned::options::Respond). A disabled node's `Ui` is disabled: its draw closure sees
 /// `ui.is_enabled()` false, and egui's widgets in it take no input. Focus
 /// goes to the node, which must sense to take it.
 ///
@@ -80,7 +80,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     /// [`NodeHandle::role`](crate::NodeHandle::role): a node with an item role
     /// (`MenuItem`, `MenuItemCheckBox`, `MenuItemRadio`, `ListBoxOption`) is
     /// an item of the menu or listbox it is in, found by the arrow keys. The
-    /// node must sense, and needs a [`named`](Self::named) name.
+    /// node must sense, and needs a [`named`](crate::owned::options::Configure::named) name.
     pub fn role(mut self, role: Role) -> Self {
         self.role = role;
         self
@@ -130,15 +130,17 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
+
 impl<A> Interactive for Chain<'_, '_, A> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

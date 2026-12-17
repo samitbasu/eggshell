@@ -765,7 +765,7 @@ mod beside_another_frame {
     }
 
     #[test]
-    fn the_highlight_survives_the_other_frames_judgement() {
+    fn the_highlight_survives_the_other_frames_judgment() {
         let mut d = harness();
         d.harness()
             .get_by_role_and_label(Role::ComboBox, "Pick")

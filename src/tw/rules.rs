@@ -4,7 +4,7 @@
 use std::ops::Not;
 
 use super::{BoxTw, Tw};
-use crate::pipeline::NodeKind;
+use crate::pipeline::TreeKind;
 use crate::sheet::Layer;
 
 /// An ARIA state a node can say of itself and a [`Match`] can ask for.
@@ -124,7 +124,7 @@ pub(crate) struct HasRule {
 /// rules.
 #[derive(Clone, Debug)]
 pub(crate) struct Observed {
-    pub(crate) kind: NodeKind,
+    pub(crate) kind: TreeKind,
     pub(crate) facts: Facts,
     pub(crate) focused: bool,
 }
@@ -167,10 +167,10 @@ enum Kind {
 }
 
 impl Kind {
-    fn of(kind: NodeKind) -> Option<Self> {
+    fn of(kind: TreeKind) -> Option<Self> {
         match kind {
-            NodeKind::Icon | NodeKind::KeyedIcon => Some(Self::Icon),
-            NodeKind::Text | NodeKind::KeyedText => Some(Self::Text),
+            TreeKind::Icon | TreeKind::KeyedIcon => Some(Self::Icon),
+            TreeKind::Text | TreeKind::KeyedText => Some(Self::Text),
             _ => None,
         }
     }
@@ -294,7 +294,7 @@ impl Match {
         self
     }
 
-    fn matches(&self, kind: NodeKind, facts: &Facts, focused: bool) -> bool {
+    fn matches(&self, kind: TreeKind, facts: &Facts, focused: bool) -> bool {
         let holds = self.kind.is_none_or(|want| Kind::of(kind) == Some(want))
             && self.slot.is_none_or(|want| facts.slot == Some(want))
             && self.attr.is_none_or(|(name, value)| {
@@ -413,7 +413,7 @@ impl Rules {
 
     /// The rules that match a node of `kind` with `facts`, the farthest
     /// container's first.
-    fn matching<'a>(&self, links: &'a [Link], facts: &Facts, kind: NodeKind) -> Vec<&'a Rule> {
+    fn matching<'a>(&self, links: &'a [Link], facts: &Facts, kind: TreeKind) -> Vec<&'a Rule> {
         let mut chain = Vec::new();
         let mut at = self.top;
         while let Some(link) = at.and_then(|at| links.get(at as usize)) {
@@ -438,7 +438,7 @@ impl Rules {
     /// the farthest container's first, under `own`; the `important` ones
     /// over it.
     #[inline(never)]
-    pub(crate) fn apply(&self, links: &[Link], own: &Tw, kind: NodeKind) -> Tw {
+    pub(crate) fn apply(&self, links: &[Link], own: &Tw, kind: TreeKind) -> Tw {
         let matching = self.matching(links, own.facts(), kind);
         let mut under = Tw::blank();
         for rule in matching.iter().filter(|rule| !rule.body.is_important()) {
@@ -454,7 +454,7 @@ impl Rules {
     /// [`apply`](Self::apply) for a node with a sheet's classes: the rules
     /// that match go over those and under the node's own.
     #[inline(never)]
-    pub(crate) fn apply_layered(&self, links: &[Link], own: Tw, kind: NodeKind) -> Tw {
+    pub(crate) fn apply_layered(&self, links: &[Link], own: Tw, kind: TreeKind) -> Tw {
         let (sheet, own) = own.split_sheet();
         let sheet = sheet.map(|mut sheet| {
             sheet.sensing = sheet.sensing.looks_only();
@@ -660,7 +660,7 @@ mod tests {
 
     fn glyph_size(rules: &Rules, links: &[Link], own: Tw) -> taffy::Dimension {
         rules
-            .apply_layered(links, own, NodeKind::Icon)
+            .apply_layered(links, own, TreeKind::Icon)
             .layout
             .size
             .width
@@ -698,7 +698,7 @@ mod tests {
 
     #[test]
     fn the_applied_classes_keep_no_sheet() {
-        let applied = Rules::NONE.apply_layered(&[], Tw::over_sheet(tw().px(1.0)), NodeKind::Div);
+        let applied = Rules::NONE.apply_layered(&[], Tw::over_sheet(tw().px(1.0)), TreeKind::Div);
         assert!(!applied.is_layered());
     }
 
@@ -713,7 +713,7 @@ mod tests {
         let rules = Rules::NONE.within(&above, &mut links);
         let sheet = tw().size_px(16.0).m(1.0).gap(1.0).staged(Layer::Base);
         let own = Tw::over_sheet(sheet).merge(tw().p(3.0));
-        let applied = rules.apply_layered(&links, own, NodeKind::Icon);
+        let applied = rules.apply_layered(&links, own, TreeKind::Icon);
         let layer = |property| applied.origin_of(property).map(|origin| origin.layer);
         assert_eq!(layer(Property::width), Some(Layer::Ancestor));
         assert_eq!(layer(Property::margin_left), Some(Layer::Base));

@@ -718,7 +718,7 @@ fn scroll_to_rect_aligns_a_rect_in_content_coordinates() {
         (d.rect(Target::suffix(&row_path(6))).center().y - d.rect(Target::suffix(LIST)).center().y)
             .abs()
             < 0.5,
-        "its centre in the middle"
+        "its center in the middle"
     );
 }
 
@@ -786,11 +786,11 @@ fn the_drag_scrolls_at_the_speed_of_the_edge_scroll_and_requests_frames() {
     let before = offset(&d).y;
     let steps = 12;
     d.frames(steps);
-    let travelled = offset(&d).y - before;
+    let traveled = offset(&d).y - before;
     let expected = 600.0 * steps as f32 * STEP_DT;
     assert!(
-        (travelled - expected).abs() < expected * 0.35,
-        "about 600 points per second at the edge: {travelled} vs {expected}"
+        (traveled - expected).abs() < expected * 0.35,
+        "about 600 points per second at the edge: {traveled} vs {expected}"
     );
     assert!(
         d.ctx().requested_repaint_last_pass(),
@@ -1272,7 +1272,7 @@ mod bars {
         );
         assert!(
             bar_shapes_with(&d, 16.0, Color32::from_rgb(200, 30, 30)) > 0,
-            "the thumb has the look's colour"
+            "the thumb has the look's color"
         );
     }
 
@@ -1564,7 +1564,7 @@ mod container_layout {
             d.rect(Target::suffix(CONTENT)),
             d.rect(Target::suffix(&row_path(0))),
         );
-        assert_eq!(kid.center().x, content.center().x, "centred across");
+        assert_eq!(kid.center().x, content.center().x, "centered across");
         assert_eq!(content.height(), 100.0);
         assert_eq!(kid.max.y, content.max.y, "pushed to the end");
     }
@@ -1816,8 +1816,8 @@ mod reveal {
             "precondition: it overflows"
         );
         assert!(thumbs(&d).is_empty(), "hidden at rest");
-        let centre = list(&d).center();
-        d.hover(centre);
+        let center = list(&d).center();
+        d.hover(center);
         let thumb = opaque_thumb(&d);
         assert_eq!(thumb.width(), BAR, "the full width as soon as it shows");
         assert_eq!(thumb.max.x, list(&d).max.x, "over the viewport's edge");
@@ -1826,8 +1826,8 @@ mod reveal {
     #[test]
     fn the_bar_stays_the_delay_after_the_pointer_leaves_then_fades_out() {
         let mut d = driver();
-        let centre = list(&d).center();
-        d.hover(centre);
+        let center = list(&d).center();
+        d.hover(center);
         let away = away(&d);
         d.hover(away);
         d.advance(Duration::from_millis(400));

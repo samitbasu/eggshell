@@ -13,7 +13,8 @@
 
 use std::time::Duration;
 
-use crate::{Builder, Easing, Opacity, Progress, Tw, cycle, tw};
+use crate::transition::cycle;
+use crate::{Builder, Easing, Opacity, Progress, Tw, tw};
 
 /// TODO(prose): how skeletons pulse. Their fill and corners are the sheet's
 /// [`Part::Root`].

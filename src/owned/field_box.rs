@@ -5,18 +5,18 @@ use crate::builder::Slot;
 use crate::contract::Size;
 use crate::{Builder, NodeUi as _, tw};
 
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved};
 use super::{OnResponse, input, text_sized, tipped_whole};
 
 /// A box in the look's input look. Start one with [`Builder::field_box`] and
 /// finish it with [`children`](Self::children).
 ///
-/// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`]. Its [`enablement`](Interactive::enablement) is that of the
+/// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`] and
+/// [`Respond`](crate::owned::options::Respond). Its [`enablement`](crate::owned::options::Interactive::enablement) is that of the
 /// box and what is inside it, and its tooltip shows while the pointer is
-/// anywhere over it. [`focus_on_open`](Interactive::focus_on_open) gives the
+/// anywhere over it. [`focus_on_open`](crate::owned::options::Interactive::focus_on_open) gives the
 /// overlay's opening focus to the first control inside it; the box itself
-/// takes no focus, so [`focus_now`](Interactive::focus_now) does nothing.
+/// takes no focus, so [`focus_now`](crate::owned::options::Interactive::focus_now) does nothing.
 #[must_use = "a field box is not added until you call `.children(..)`"]
 pub struct Chain<'a, 'f, A> {
     b: Builder<'a, 'f, A>,
@@ -34,15 +34,17 @@ impl<'b, 'f, A: 'static> Builder<'b, 'f, A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
+
 impl<A> Interactive for Chain<'_, '_, A> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

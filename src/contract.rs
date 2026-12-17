@@ -1,6 +1,7 @@
 //! [`Look`]: everything the owned widgets draw with.
 //!
-//! Core defines what its widgets need and a preset (such as the `eggshell-ui-shadcn` crate) fills it, so a design
+//! It defines what the widgets need and a preset (such as
+//! [`theme::Shadcn`](crate::theme::Shadcn)) fills it, so a design
 //! system is data: an app gives a layout its [`Look`] with
 //! [`LayoutState::new`](crate::LayoutState::new) and the widgets
 //! follow, with no code change.
@@ -1896,7 +1897,6 @@ impl Look {
         look
     }
 
-    /// What an opt-in widget's look is built from, from this look.
     /// Writes the widgets' look: the generated sheets of the tokens' style
     /// and theme, eggshell's own rules around them, the recorded exceptions
     /// over them, and the tokens' refinements over all of those.

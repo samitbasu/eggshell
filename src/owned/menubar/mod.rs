@@ -26,7 +26,7 @@ use crate::contract::Variant;
 use crate::overlay::{Distance, Nav};
 use crate::owned::button::Face;
 use crate::owned::menu::{self, MenuLink};
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::owned::tipped;
 use crate::rule::k;
 use crate::sheet::{Sheet, when};
@@ -172,11 +172,11 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
 /// item. While a menu is open, the pointer on another trigger opens that
 /// one, and Left and Right open the neighbouring menus; Esc closes the menu
 /// and focuses its trigger. Assistive technology sees a `Role::MenuBar`,
-/// named "Menu bar" unless [`named`](Configure::named), and each trigger as
+/// named "Menu bar" unless [`named`](crate::owned::options::Configure::named), and each trigger as
 /// a `Role::MenuItem`.
 ///
 /// The bar takes no input of its own, so of the shared options it has only
-/// [`Configure`]'s, which are the bar's box's; each menu's are its trigger's,
+/// [`Configure`](crate::owned::options::Configure)'s, which are the bar's box's; each menu's are its trigger's,
 /// set on the chain [`Bar::menu`] returns.
 ///
 /// ```html
@@ -194,11 +194,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 /// The parts of a menu bar that are not nodes.
 #[derive(Hash, Debug)]

@@ -42,10 +42,10 @@ use crate::tw::{
     Visibility,
 };
 
-/// The kind of a node, for diagnostics.
+/// The kind of a node in the tree, the library's own roots and leaves among
+/// them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum NodeKind {
+pub(crate) enum TreeKind {
     /// The root, as large as the area.
     Root,
     /// An anonymous container: [`div`](crate::Builder::div).
@@ -85,6 +85,65 @@ pub enum NodeKind {
     RegionContent,
 }
 
+impl TreeKind {
+    /// The kind an application sees, or `None` for a root of the library's
+    /// own.
+    fn public(self) -> Option<NodeKind> {
+        Some(match self {
+            Self::Root | Self::ScrollContent | Self::RegionContent => return None,
+            Self::Leaf => NodeKind::Leaf,
+            Self::Div => NodeKind::Div,
+            Self::KeyedDiv => NodeKind::KeyedDiv,
+            Self::Text => NodeKind::Text,
+            Self::KeyedText => NodeKind::KeyedText,
+            Self::Icon => NodeKind::Icon,
+            Self::KeyedIcon => NodeKind::KeyedIcon,
+            Self::Image => NodeKind::Image,
+            Self::Rule => NodeKind::Rule,
+            Self::Paint => NodeKind::Paint,
+            Self::Scroll => NodeKind::Scroll,
+            Self::Overlay => NodeKind::Overlay,
+            Self::Window => NodeKind::Window,
+            Self::Region => NodeKind::Region,
+        })
+    }
+}
+
+/// The kind of a node an application declared, for diagnostics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum NodeKind {
+    /// An anonymous container: [`div`](crate::Builder::div).
+    Div,
+    /// An identified container: [`div_with_key`](crate::Builder::div_with_key).
+    KeyedDiv,
+    /// An application's own leaf, such as [`custom`](crate::Builder::custom).
+    Leaf,
+    /// Anonymous text: [`text`](crate::Builder::text).
+    Text,
+    /// An identified text leaf: [`text_with_key`](crate::Builder::text_with_key).
+    KeyedText,
+    /// An anonymous icon: [`icon`](crate::Builder::icon).
+    Icon,
+    /// An identified icon: [`icon_with_key`](crate::Builder::icon_with_key).
+    KeyedIcon,
+    /// An anonymous image.
+    Image,
+    /// An anonymous empty box, typically a separator.
+    Rule,
+    /// Anonymous custom paint.
+    Paint,
+    /// An identified scroll container.
+    Scroll,
+    /// The root of an overlay, placed against its anchor.
+    Overlay,
+    /// The root of a popped-out subtree, laid out in its window.
+    Window,
+    /// An identified region: a leaf that only layout sizes, its content built
+    /// after the layout around it.
+    Region,
+}
+
 /// Whether focus goes to a node as the overlay it is in opens.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum OpenFocus {
@@ -102,7 +161,7 @@ pub(crate) enum OpenFocus {
 pub(crate) struct Node {
     pub identity: Identity<ScrollNode>,
     pub path: String,
-    pub kind: NodeKind,
+    pub kind: TreeKind,
     pub paint: BoxPaint,
     pub text: TextStyle,
     /// The look the node is built, measured and drawn with: the context's,
@@ -143,7 +202,7 @@ pub(crate) struct Node {
 impl Node {
     /// A node with no identity, paint or behaviour.
     pub(crate) fn bare(
-        kind: NodeKind,
+        kind: TreeKind,
         path: String,
         (text, look): (TextStyle, Arc<crate::Look>),
     ) -> Self {
@@ -660,9 +719,9 @@ impl SharedLook {
 
 /// Owns the state a frame is built in; reuse one across frames.
 ///
-/// The root's text style defaults to the layout's own [`Look`](crate::Look)'s
-/// text, else [`TextStyle::from_egui`], recomputed on every build so theme
-/// changes apply. [`with_base_text`](Self::with_base_text)
+/// The root's text style defaults to the text of the layout's own
+/// [`Look`](crate::Look) for the context's theme, in egui's text color,
+/// recomputed on every build so theme changes apply. [`with_base_text`](Self::with_base_text)
 /// replaces it, and [`set_base_text`](Self::set_base_text) changes or clears
 /// that between builds. Any subtree can still override fields with text classes on a
 /// div.
@@ -781,7 +840,7 @@ impl LayoutState {
     }
 
     /// Uses `base` as the root text style of every build instead of the
-    /// egui-derived default.
+    /// look's text.
     pub fn with_base_text(mut self, base: TextStyle) -> Self {
         self.base_text = Some(base);
         self
@@ -812,7 +871,7 @@ impl LayoutState {
     }
 
     /// Sets, or with `None` clears, the root text style of the builds that
-    /// follow. Without one each build follows egui's style.
+    /// follow. Without one each build takes the look's text.
     pub fn set_base_text(&mut self, base: Option<TextStyle>) {
         self.base_text = base;
     }
@@ -821,8 +880,7 @@ impl LayoutState {
     ///
     /// The root inherits the override from
     /// [`with_base_text`](Self::with_base_text) if set, else the text of the
-    /// layout's own [`Look`](crate::Look), else
-    /// [`TextStyle::from_egui`] of `ctx`. `ctx` is also used by
+    /// layout's own [`Look`](crate::Look). `ctx` is also used by
     /// [`Built::layout`] to measure text. `'f` covers this borrow, `ctx`, and
     /// the application data that the frame's measure closures capture.
     #[track_caller]
@@ -867,7 +925,7 @@ impl LayoutState {
         let root = st.tree.new_node(
             Style::default(),
             &kids,
-            Node::bare(NodeKind::Root, "<root>".to_owned(), (base, look)),
+            Node::bare(TreeKind::Root, "<root>".to_owned(), (base, look)),
         );
         Built {
             st,
@@ -2126,7 +2184,7 @@ pub(crate) struct ScrollMut<'a> {
 pub struct PlacedNode {
     identity: Identity<ScrollPlan>,
     path: String,
-    kind: NodeKind,
+    kind: TreeKind,
     depth: usize,
     /// One past the last descendant's index.
     pub(crate) end: usize,
@@ -2176,7 +2234,7 @@ impl PlacedNode {
         Self {
             identity: Identity::Anonymous,
             path: String::new(),
-            kind: NodeKind::Div,
+            kind: TreeKind::Div,
             depth,
             end: 0,
             rect: Rect::NOTHING,
@@ -2280,7 +2338,7 @@ impl PlacedNode {
     /// [`Placed::root_at`] asks it of the roots.
     pub(crate) fn blocks_pointer(&self) -> bool {
         self.pointer_events == PointerEvents::Auto
-            && (matches!(self.kind, NodeKind::Overlay | NodeKind::Window) || self.paints_box())
+            && (matches!(self.kind, TreeKind::Overlay | TreeKind::Window) || self.paints_box())
     }
 
     /// The node as a scroll container, if it is one.
@@ -2345,8 +2403,13 @@ impl PlacedNode {
         &self.path
     }
 
-    /// What kind of node this is.
-    pub fn kind(&self) -> NodeKind {
+    /// What kind of node the application declared this as, or `None` for
+    /// a root the library adds.
+    pub fn kind(&self) -> Option<NodeKind> {
+        self.kind.public()
+    }
+
+    pub(crate) fn tree_kind(&self) -> TreeKind {
         self.kind
     }
 
@@ -2719,7 +2782,7 @@ mod tests {
         assert!(scroll.is_some_and(|scroll| scroll.viewport.height() <= 50.0));
         let others: Vec<&PlacedNode> = placed
             .nodes()
-            .filter(|node| node.kind() != NodeKind::Scroll)
+            .filter(|node| node.tree_kind() != TreeKind::Scroll)
             .collect();
         assert!(!others.is_empty(), "precondition: other nodes");
         assert!(others.iter().all(|node| node.as_scroll().is_none()));

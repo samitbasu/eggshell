@@ -26,7 +26,7 @@ mod look;
 
 use crate::contract::{BoxLook, Variant};
 use crate::owned::NoHandler;
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, Tw, tw};
 
@@ -264,11 +264,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     face: Face,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     /// TODO(prose): draws the badge as the style's variant `variant`.

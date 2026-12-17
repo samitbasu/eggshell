@@ -427,7 +427,7 @@ fn a_fade_leaves_the_box_opaque_and_fades_only_the_scrim() {
 }
 
 #[test]
-fn a_zoom_scales_the_box_about_its_centre() {
+fn a_zoom_scales_the_box_about_its_center() {
     let mut d = harness(zoom_view);
     open(&mut d);
     d.frames(3);
@@ -439,7 +439,7 @@ fn a_zoom_scales_the_box_about_its_centre() {
     );
     assert!(
         (part_way.center() - layout.center()).length() < 1.0,
-        "about the centre"
+        "about the center"
     );
     d.frames(12);
     let settled = painted_box(&d).expect("painted").rect;

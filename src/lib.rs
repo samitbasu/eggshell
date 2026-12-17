@@ -84,7 +84,13 @@
 //!   ([`Tw::transition`]) and layout slides ([`Tw::animate_layout`]).
 //! - **Controls** ([`owned`]): button, toggle and toggle group, checkbox,
 //!   switch, radio group, segmented control, slider, select, number field,
-//!   progress bar, text field, dropdown and context menus, and tooltips.
+//!   progress bar, text field, separator, splitter, table, dropdown and
+//!   context menus, and tooltips. Each of the others is a feature of its
+//!   own, some on by default: dialog, alert dialog, sheet and popover
+//!   (`dialog`); menubar; navigation menu; hover card; command palette,
+//!   combobox and autosuggest (`command`); notifications (`notify`); tabs;
+//!   accordion; tree and disclosure sections (`disclosure`); alert; badge
+//!   and chip; skeleton; spinner; markdown; and forms.
 //!   [`Builder::widget`] and [`Builder::custom`] host egui widgets
 //!   and custom egui content.
 //! - **Scroll containers** ([`scroll`], [`Builder::scroll`]): keyboard
@@ -110,12 +116,15 @@
 //! - **Commands** ([`Commands`]): actions with titles, shortcuts and
 //!   enablement, run from keys or menus.
 //! - **The look** ([`Look`], [`contract`]): what every control is drawn from.
-//!   The `eggshell-ui-shadcn` crate fills it with shadcn/ui's styles and
-//!   theme colours, light and dark.
+//!   The shadcn preset in [`theme`] ([`Shadcn`](theme::Shadcn),
+//!   [`ShadcnStyle`](theme::ShadcnStyle)) fills it with shadcn/ui's styles
+//!   and theme colors, light and dark; each style is a `style-*` feature.
 //! - **Per-layout state** ([`Shell`]): scroll offsets, requests and the
 //!   like of one [`LayoutState`], reached from a context or a draw closure.
-//! - **Testing** ([`testing`]): headless layout queries, and continuity
-//!   checks of recorded frames.
+//! - **Testing** ([`testing`]): headless layout queries, continuity checks
+//!   of recorded frames, a `Driver` that clicks, types and presses keys by
+//!   the node they aim at (the `driver` feature), and screenshots rendered
+//!   in software (the `screenshots` feature).
 //! - **The debug overlay** ([`DebugOverlay`](enum@DebugOverlay)): node outlines and frame timing.
 //! - **The web**: the library and the examples build for
 //!   `wasm32-unknown-unknown`.
@@ -128,8 +137,9 @@
 //!
 //! # Fonts and weights
 //!
-//! Text is drawn in the fonts registered with egui; eggshell bundles only a
-//! symbol face. A weight is a class, as in Tailwind: [`Tw::font_normal`],
+//! Text is drawn in the fonts registered with egui. eggshell always bundles
+//! a symbol face, and its default `fonts` feature bundles Geist for the
+//! shadcn preset. A weight is a class, as in Tailwind: [`Tw::font_normal`],
 //! [`Tw::font_medium`], [`Tw::font_semibold`], [`Tw::font_bold`], or
 //! [`Tw::font_weight`] with a [`Weight`]. It is inherited like the other
 //! text classes.
@@ -161,8 +171,8 @@
 //! lowest priority, to the proportional family and to every family the
 //! look's faces name, so those glyphs draw in every weight.
 //!
-//! The `eggshell-ui-shadcn` preset fills the faces itself: with its default
-//! `fonts` feature it bundles Geist and registers it at every weight.
+//! The shadcn preset ([`theme::Shadcn`]) fills the faces itself: with the
+//! default `fonts` feature it registers the bundled Geist at every weight.
 //!
 //! # Named classes and merge
 //!
@@ -500,8 +510,6 @@ pub use text::{
     Face, Faces, FontStyle, Leading, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec,
     TextStyle, Tracking, Weight, WhiteSpace,
 };
-#[doc(hidden)]
-pub use transition::{cycle, tracked_layout_nodes};
 pub use tw::{
     Angle, Aria, BoxPaint, BoxState, Easing, Match, Mirror, Opacity, Origin, Paint, Progress,
     Reserve, Ring, RingPlacement, Sides, Source, Track, Tw, tw,

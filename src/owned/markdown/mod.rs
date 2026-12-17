@@ -27,7 +27,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::owned::options::{Configure, Options};
+use crate::owned::options::Options;
 use crate::{Builder, Key, Problem};
 use egui::cache::{ComputerMut, FrameCache};
 
@@ -152,11 +152,13 @@ pub struct Markdown<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for Markdown<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Markdown<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Markdown<'_, '_, '_, A, K> {}
 
 type OnLink<A> = Rc<dyn Fn(&mut A, &str)>;
 type HeadingHref = Rc<dyn Fn(&str) -> String>;
