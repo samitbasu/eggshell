@@ -43,7 +43,7 @@ struct Scene {
 fn view(b: &mut Builder<'_, '_, ()>, built: &mut Option<f32>) {
     *built = Some(b.look().scroll.width.into());
     b.text_with_key("probe", tw(), "probe").draw(|_, ui| {
-        let padding = ui.node_look().scroll.width;
+        let padding = f32::from(ui.node_look().scroll.width);
         ui.ctx()
             .data_mut(|data| data.insert_temp(egui::Id::NULL.with("drawn"), padding));
     });

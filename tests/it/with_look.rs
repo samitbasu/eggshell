@@ -39,7 +39,7 @@ fn spans() -> Spans<Links> {
 
 /// Notes the table rule width a draw closure's node is drawn with.
 fn seen(ui: &egui::Ui, at: &'static str) {
-    let padding = ui.node_look().scroll.width;
+    let padding = f32::from(ui.node_look().scroll.width);
     ui.ctx()
         .data_mut(|data| data.insert_temp(egui::Id::NULL.with(at), padding));
 }
