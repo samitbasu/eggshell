@@ -103,7 +103,7 @@
 //!   Dropdown menus, context menus and the menubar keep their open state
 //!   themselves, as Radix's uncontrolled menus do; read it with
 //!   [`Builder::menu_open`]. Dialogs, popovers and the other overlays are
-//!   open as the application's [`Shown`] says.
+//!   open as the application's [`Shown`](overlay::Shown) says.
 //! - **Drag and drop** ([`NodeHandle::drag_source`],
 //!   [`NodeHandle::drop_target`]), with drag previews, edge scrolling and
 //!   files dragged in from outside the app.
