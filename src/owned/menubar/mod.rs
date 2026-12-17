@@ -256,7 +256,7 @@ impl<'f, A: 'static> Bar<'_, '_, 'f, A> {
             .dropdown_menu(key, face)
             .linked(self.link)
             .trigger_of(Part::Trigger)
-            .offset(Distance::new(SIDE_OFFSET))
-            .align_shift(Distance::new(ALIGN_OFFSET))
+            .gap(Distance::new(SIDE_OFFSET))
+            .shift(Distance::new(ALIGN_OFFSET))
     }
 }
