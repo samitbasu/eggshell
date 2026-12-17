@@ -277,5 +277,5 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("custom_background", State::default(), view)
+    common::run("custom_background", State::default(), view)
 }

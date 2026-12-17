@@ -436,7 +436,6 @@ pub fn window(
         .frame(egui::Frame::NONE.fill(common::tokens(&ctx).background))
         .show(ui, |ui| {
             let area = ui.max_rect();
-            toolbar_layout.set_base_text(Some(common::base_text_in(&ctx)));
             toolbar_layout
                 .build(&ctx, |b| toolbar(b, state))
                 .layout(area)
@@ -458,7 +457,6 @@ fn main() -> eframe::Result {
         let ctx = ui.ctx().clone();
         theme_bar.show(ui);
         common::adopt(&ctx, &shared);
-        layout_state.set_base_text(Some(common::base_text_in(&ctx)));
         window(ui, &mut state, &mut layout_state, &mut toolbar_state);
     })
 }

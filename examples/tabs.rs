@@ -234,5 +234,5 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("tabs", State::default(), view)
+    common::run("tabs", State::default(), view)
 }

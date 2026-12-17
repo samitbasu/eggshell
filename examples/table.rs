@@ -298,11 +298,7 @@ fn summary_table(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app_sized(
-        "table",
-        egui::vec2(820.0, 1160.0),
-        Invoices::default(),
-        |_, _| {},
-        view,
-    )
+    common::Run::new()
+        .size(egui::vec2(820.0, 1160.0))
+        .run("table", Invoices::default(), view)
 }

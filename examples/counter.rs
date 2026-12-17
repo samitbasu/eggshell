@@ -6,5 +6,5 @@
 use eggshell_examples::{common, counter};
 
 fn main() -> eframe::Result {
-    common::run_app("counter", counter::State::default(), counter::view)
+    common::run("counter", counter::State::default(), counter::view)
 }

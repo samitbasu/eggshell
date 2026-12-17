@@ -100,5 +100,5 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("touch_axes", State { value: 50.0 }, view)
+    common::run("touch_axes", State { value: 50.0 }, view)
 }

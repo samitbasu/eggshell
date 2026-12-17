@@ -190,5 +190,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("menubar", State::default(), view)
+    common::run("menubar", State::default(), view)
 }

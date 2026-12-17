@@ -171,5 +171,5 @@ pub fn view(b: &mut Builder<'_, '_, Panes>, panes: &Panes) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("split_panes", Panes::default(), view)
+    common::run("split_panes", Panes::default(), view)
 }

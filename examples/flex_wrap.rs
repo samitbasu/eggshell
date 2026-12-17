@@ -166,5 +166,5 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("flex_wrap", State::default(), view)
+    common::run("flex_wrap", State::default(), view)
 }

@@ -503,10 +503,12 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 /// Tints the primary button and the focus with the examples' accent.
-pub fn prepare(ctx: &egui::Context, state: &State) {
-    common::use_accent(ctx, state);
+pub fn prepare(ctx: &egui::Context, _: &State) {
+    common::use_accent(ctx);
 }
 
 fn main() -> eframe::Result {
-    common::run_app_prepared("form", State::default(), prepare, view)
+    common::Run::new()
+        .prepare(prepare)
+        .run("form", State::default(), view)
 }

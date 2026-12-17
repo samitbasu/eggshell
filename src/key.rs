@@ -240,18 +240,29 @@ impl ReadablePath {
     }
 }
 
-/// TODO(prose)
+/// The id a node declared with `key` directly under the node `parent` has.
+///
+/// Code that has a [`Builder`](crate::Builder) uses
+/// [`Builder::id_of`](crate::Builder::id_of), which is this with the scope
+/// being built as `parent`. `child_id` is for code without one: tests, and
+/// ids worked out ahead of the frame. The id depends on the key's type as well
+/// as its value, so `1u32` and `1u64` name different nodes.
 ///
 /// ```
 /// # use eggshell_ui::{Builder, child_id, tw};
 /// fn list(b: &mut Builder<'_, '_, ()>) {
 ///     let list = b.id_of("list");
 ///     b.div_with_key("list", tw(), |s| {
-///         assert_eq!(s.id_of("row"), child_id(list, &"row"));
+///         assert_eq!(s.id_of("row"), child_id(list, "row"));
 ///     });
 /// }
 /// ```
-pub fn child_id<K: Key>(parent: Id, key: &K) -> Id {
+pub fn child_id<K: Key>(parent: Id, key: K) -> Id {
+    child_id_ref(parent, &key)
+}
+
+/// [`child_id`] for a key held by reference.
+pub(crate) fn child_id_ref<K: Key>(parent: Id, key: &K) -> Id {
     parent.with((std::any::type_name::<K>(), key))
 }
 
@@ -345,10 +356,10 @@ mod tests {
 
     #[test]
     fn child_ids_depend_on_the_whole_path() {
-        let a = child_id(child_id(root_id(), &"x"), &"y");
-        let b = child_id(child_id(root_id(), &"y"), &"x");
+        let a = child_id(child_id(root_id(), "x"), "y");
+        let b = child_id(child_id(root_id(), "y"), "x");
         assert_ne!(a, b);
-        assert_eq!(a, child_id(child_id(root_id(), &"x"), &"y"));
+        assert_eq!(a, child_id(child_id(root_id(), "x"), "y"));
     }
 
     #[test]
@@ -364,8 +375,8 @@ mod tests {
             "precondition: derive(Hash) alone does not hash the enum type"
         );
         assert_ne!(
-            child_id(root_id(), &Appearance::Light),
-            child_id(root_id(), &Lettering::Basic)
+            child_id(root_id(), Appearance::Light),
+            child_id(root_id(), Lettering::Basic)
         );
     }
 
@@ -373,18 +384,15 @@ mod tests {
     fn integers_and_newtypes_of_them_do_not_collide() {
         #[derive(Hash, Debug)]
         struct BlockKey(u32);
-        assert_ne!(
-            child_id(root_id(), &1u32),
-            child_id(root_id(), &BlockKey(1))
-        );
-        assert_ne!(child_id(root_id(), &1u32), child_id(root_id(), &1u64));
+        assert_ne!(child_id(root_id(), 1u32), child_id(root_id(), BlockKey(1)));
+        assert_ne!(child_id(root_id(), 1u32), child_id(root_id(), 1u64));
     }
 
     #[test]
     fn same_type_and_value_gives_the_same_id() {
         assert_eq!(
-            child_id(root_id(), &Appearance::Light),
-            child_id(root_id(), &Appearance::Light)
+            child_id(root_id(), Appearance::Light),
+            child_id(root_id(), Appearance::Light)
         );
     }
 
@@ -404,7 +412,7 @@ mod tests {
     #[test]
     fn a_repeated_path_is_a_duplicate_with_an_id_of_its_own() {
         let mut seen = Seen::default();
-        let declared = child_id(root_id(), &"a");
+        let declared = child_id(root_id(), "a");
         assert_eq!(seen.vacant(declared), declared);
         assert_eq!(seen.register(declared, declared, "/\"a\""), None);
         let second = seen.vacant(declared);
@@ -425,7 +433,7 @@ mod tests {
     #[test]
     fn colliding_distinct_paths_name_the_first() {
         let mut seen = Seen::default();
-        let id = child_id(root_id(), &Appearance::Light);
+        let id = child_id(root_id(), Appearance::Light);
         seen.register(id, id, "/Light");
         assert_eq!(
             seen.register(id, seen.vacant(id), "/Basic"),
@@ -438,7 +446,7 @@ mod tests {
     #[test]
     fn a_new_frame_forgets_the_paths() {
         let mut seen = Seen::default();
-        let id = child_id(root_id(), &"a");
+        let id = child_id(root_id(), "a");
         seen.register(id, id, "/\"a\"");
         seen.clear();
         assert_eq!(seen.vacant(id), id);

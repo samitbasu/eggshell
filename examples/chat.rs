@@ -191,5 +191,5 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("chat", State::default(), view)
+    common::run("chat", State::default(), view)
 }

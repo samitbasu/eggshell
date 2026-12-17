@@ -214,7 +214,7 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
         } = self;
         let look = b.look().disclosure.clone();
         let slot = b.slot(&key);
-        let trigger = child_id(slot.id, &Node::Header);
+        let trigger = child_id(slot.id, Node::Header);
         let Resolved {
             name,
             classes,

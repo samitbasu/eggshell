@@ -1106,7 +1106,7 @@ impl<'f, A: 'static> Cells<'_, 'f, A> {
             .role(role);
         let cell = match named {
             Named::ByText => cell.named_by(crate::relation::NamedBy::Text(crate::key::child_id(
-                slot.id, &CELL_TEXT,
+                slot.id, CELL_TEXT,
             ))),
             Named::Unnamed => cell,
         };

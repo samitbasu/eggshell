@@ -260,7 +260,6 @@
 //!
 //! ```
 //! use eggshell_ui::prelude::*;
-//! use eggshell_ui::Builder;
 //!
 //! #[derive(Hash, Debug)]
 //! enum Part { Save, Terms, Volume }
@@ -477,7 +476,7 @@ pub use dnd::{
 };
 pub use draw::NodeUi;
 pub use key::{Key, child_id};
-pub use measure::{Measure, fill};
+pub use measure::Measure;
 pub use mount::MountChain;
 pub use overlay::{Boundary, Distance, InsetBoundary};
 pub use overlay_input::Blur;

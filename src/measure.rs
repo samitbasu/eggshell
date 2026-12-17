@@ -84,7 +84,7 @@ impl<'a> Measure<'a> {
 }
 
 /// A measure for leaves sized entirely by classes or by their parent.
-pub fn fill(_: &Measure<'_>) -> Size<f32> {
+pub(crate) fn fill(_: &Measure<'_>) -> Size<f32> {
     Size::ZERO
 }
 

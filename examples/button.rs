@@ -162,5 +162,5 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("button", State::default(), view)
+    common::run("button", State::default(), view)
 }

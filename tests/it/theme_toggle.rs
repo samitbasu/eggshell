@@ -89,10 +89,7 @@ fn every_example_shows_the_toggle_and_none_pins_a_theme() {
         examples.len()
     );
     for (file, text) in examples {
-        let shared_runner = text.contains("common::run(")
-            || text.contains("common::run_app(")
-            || text.contains("common::run_app_prepared(")
-            || text.contains("common::run_app_sized(");
+        let shared_runner = text.contains("common::run(") || text.contains("common::Run::new()");
         let own_bar = text.contains("ThemeBar::new(") || text.contains("common::theme_toggle(");
         assert!(
             shared_runner || own_bar,
@@ -126,7 +123,7 @@ fn the_shared_runner_shows_the_bar() {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("eggshell-examples/src/common/mod.rs"),
     )
     .unwrap();
-    let from = text.find("fn shell<").unwrap();
+    let from = text.find("pub fn frame(").unwrap();
     let shell = &text[from..from + text[from..].find("\n}\n").unwrap()];
     assert!(shell.contains("theme_bar.show(ui)"));
     assert!(
