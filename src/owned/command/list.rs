@@ -485,11 +485,11 @@ fn dialog_box(t: RuleTw, popover: &Popover) -> RuleTw {
         .flex_col()
         .w_px(512.0)
         .max_w_full()
-        .border(popover.border_width)
+        .border(f32::from(popover.border_width))
         .border_color(rest.border)
         .bg(rest.fill)
         .text_color(rest.text)
-        .rounded_px(f32::from(popover.radius) + 2.0)
+        .rounded_px(f32::from(popover.radius.corner()) + 2.0)
         .overflow_hidden()
         .shadow(popover.shadow)
 }

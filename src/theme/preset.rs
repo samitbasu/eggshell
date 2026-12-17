@@ -154,24 +154,24 @@ impl Shadcn {
         notify.border = t.border;
         notify.text = t.popover_foreground;
         notify.border_width = contract::Points::new(1.0);
-        notify.radius = contract::Radius::Points(match t.shadcn_style {
+        notify.radius = match t.shadcn_style {
             #[cfg(feature = "style-vega")]
-            ShadcnStyle::Vega => contract::corner(t.radius.lg() * 1.8),
+            ShadcnStyle::Vega => contract::Radius::of(t.radius.lg() * 1.8),
             #[cfg(feature = "style-nova")]
-            ShadcnStyle::Nova => contract::corner(t.radius.lg() * 1.8),
+            ShadcnStyle::Nova => contract::Radius::of(t.radius.lg() * 1.8),
             #[cfg(feature = "style-maia")]
-            ShadcnStyle::Maia => contract::corner(t.radius.lg() * 1.8),
+            ShadcnStyle::Maia => contract::Radius::of(t.radius.lg() * 1.8),
             #[cfg(feature = "style-lyra")]
-            ShadcnStyle::Lyra => 0,
+            ShadcnStyle::Lyra => contract::Radius::Points(0),
             #[cfg(feature = "style-mira")]
             ShadcnStyle::Mira => t.radius_md(),
             #[cfg(feature = "style-luma")]
-            ShadcnStyle::Luma => contract::corner(t.radius.lg() * 1.8),
+            ShadcnStyle::Luma => contract::Radius::of(t.radius.lg() * 1.8),
             #[cfg(feature = "style-sera")]
-            ShadcnStyle::Sera => 0,
+            ShadcnStyle::Sera => contract::Radius::Points(0),
             #[cfg(feature = "style-rhea")]
-            ShadcnStyle::Rhea => contract::corner(t.radius.lg() * 1.8),
-        });
+            ShadcnStyle::Rhea => contract::Radius::of(t.radius.lg() * 1.8),
+        };
         notify.shadow = Some(egui::Shadow {
             offset: [0, 4],
             blur: 12,
@@ -184,17 +184,6 @@ impl Shadcn {
             ..t.text_role_at(Weight::Medium)
         };
         notify
-    }
-
-    /// TODO(prose): the skeleton's look: shadcn's `Skeleton`, `bg-muted
-    /// rounded-md animate-pulse`: the muted fill, the radius of its style
-    /// (square in Lyra) and Tailwind's two-second pulse down to half.
-    #[cfg(feature = "skeleton")]
-    pub(crate) fn skeleton(t: &Tokens, base: &contract::Base<'_>) -> crate::owned::skeleton::Look {
-        let mut skeleton = crate::owned::skeleton::Look::from_base(base);
-        skeleton.fill = t.muted;
-        skeleton.radius = t.radius_md();
-        skeleton
     }
 
     /// The badge and chip look, after shadcn/ui's Badge in the preset's

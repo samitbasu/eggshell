@@ -576,7 +576,7 @@ pub fn menu_item(t: &Tokens, cell: Cell) -> Tw {
     let look = tw()
         .px(2.0)
         .py(1.0)
-        .rounded_px(f32::from(t.radius_md()))
+        .rounded_px(f32::from(t.radius_md().corner()))
         .focus(|p| p.ring(t.ring_width.into()).ring_color(ring(t)));
     match cell {
         Cell::Pressed => look.bg(t.accent).text_color(t.accent_foreground),

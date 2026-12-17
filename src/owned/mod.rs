@@ -738,8 +738,8 @@ impl Paint {
 pub(crate) fn text_sized<A>(b: &Builder<'_, '_, A>, size: Option<crate::contract::TextSize>) -> Tw {
     match size {
         Some(crate::contract::TextSize { size, line_height }) => tw().role(TextSpec {
-            size,
-            line_height,
+            size: size.into(),
+            line_height: line_height.into(),
             ..b.text_style().spec.clone()
         }),
         None => tw(),

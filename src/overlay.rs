@@ -1003,8 +1003,6 @@ pub(crate) fn keep_inside(rect: Rect, area: Rect) -> Rect {
     Rect::from_min_size(min, rect.size())
 }
 
-/// Where an overlay of `size` goes.
-///
 /// What the last layout found of the room an open anchored overlay had,
 /// for content that scrolls only when it is cut short.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1031,6 +1029,9 @@ pub(crate) enum Showing {
     Measuring,
 }
 
+/// Where an overlay of `size` goes, placed against `anchor` as `placement`
+/// says.
+///
 /// `size` is the overlay's natural, unclamped size: the choice of side
 /// depends on it alone, so clamping the overlay to [`Spot::available`] cannot
 /// change the side next frame. `anchor` is already resolved to a rect (a

@@ -131,7 +131,7 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
         assert_eq!(vega_look.text.size, 14.0);
         assert_eq!(lyra_look.text.size, 12.0);
         let radius = |look: &Look| default_button(look).paint_classes().radius.nw;
-        assert_eq!(radius(&vega_look), vega_tokens.radius_md());
+        assert_eq!(radius(&vega_look), vega_tokens.radius_md().corner());
         assert_eq!(radius(&lyra_look), 0, "Lyra is square");
         assert!(radius(&vega_look) > 0, "precondition: Vega is rounded");
         assert_eq!(

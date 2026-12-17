@@ -84,7 +84,13 @@
 //!   ([`Tw::transition`]) and layout slides ([`Tw::animate_layout`]).
 //! - **Controls** ([`owned`]): button, toggle and toggle group, checkbox,
 //!   switch, radio group, segmented control, slider, select, number field,
-//!   progress bar, text field, dropdown and context menus, and tooltips.
+//!   progress bar, text field, separator, splitter, table, dropdown and
+//!   context menus, and tooltips. Each of the others is a feature of its
+//!   own, some on by default: dialog, alert dialog, sheet and popover
+//!   (`dialog`); menubar; navigation menu; hover card; command palette,
+//!   combobox and autosuggest (`command`); notifications (`notify`); tabs;
+//!   accordion; tree and disclosure sections (`disclosure`); alert; badge
+//!   and chip; skeleton; spinner; markdown; and forms.
 //!   [`Builder::widget`] and [`Builder::custom`] host egui widgets
 //!   and custom egui content.
 //! - **Scroll containers** ([`scroll`], [`Builder::scroll`]): keyboard
@@ -115,8 +121,10 @@
 //!   and theme colors, light and dark; each style is a `style-*` feature.
 //! - **Per-layout state** ([`Shell`]): scroll offsets, requests and the
 //!   like of one [`LayoutState`], reached from a context or a draw closure.
-//! - **Testing** ([`testing`]): headless layout queries, and continuity
-//!   checks of recorded frames.
+//! - **Testing** ([`testing`]): headless layout queries, continuity checks
+//!   of recorded frames, a `Driver` that clicks, types and presses keys by
+//!   the node they aim at (the `driver` feature), and screenshots rendered
+//!   in software (the `screenshots` feature).
 //! - **The debug overlay** ([`DebugOverlay`](enum@DebugOverlay)): node outlines and frame timing.
 //! - **The web**: the library and the examples build for
 //!   `wasm32-unknown-unknown`.

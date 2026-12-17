@@ -97,7 +97,7 @@ impl FontSize {
     pub(crate) fn at(self, scale: &TextScale) -> f32 {
         match self {
             Self::Points(points) => points,
-            Self::Step(step) => scale.step(step).size,
+            Self::Step(step) => scale.step(step).size.into(),
         }
     }
 
@@ -124,7 +124,7 @@ impl LineHeight {
         match self {
             Self::Points(points) => points,
             Self::Ratio(ratio) => ratio * size,
-            Self::Step(step) => scale.step(step).line_height,
+            Self::Step(step) => scale.step(step).line_height.into(),
         }
     }
 
@@ -596,9 +596,9 @@ impl TextStyle {
     /// font, the visuals' text colour, and egui's row height for that font as
     /// the line height.
     ///
-    /// This is the default base of a [`LayoutState`](crate::LayoutState)
-    /// build in a context with no [`Look`](crate::Look) installed. It reads the context's current style, so a theme change is
-    /// reflected on the next call. Fonts must be available: run at least one
+    /// It is not a [`LayoutState`](crate::LayoutState)'s default, which is its
+    /// [`Look`](crate::Look)'s text. It reads the context's current style, so
+    /// a theme change is reflected on the next call. Fonts must be available: run at least one
     /// egui pass on `ctx` first.
     pub fn from_egui(ctx: &egui::Context) -> Self {
         let style = ctx.global_style();
