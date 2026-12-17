@@ -1654,16 +1654,12 @@ fn overlays_section(s: &mut S<'_, '_>, state: &State) {
                 .on_click(|s: &mut State| s.overlays.palette = true);
         });
         row_of(b, "combobox", LABELS_COLUMN, |b| {
-            b.combobox(
-                "combobox",
-                o.framework,
-                FRAMEWORKS.map(|(value, label)| (value, label.to_owned())),
-            )
-            .placeholder("Select framework…")
-            .named("Framework")
-            .classes(tw().w_px(200.0))
-            .on_clear(|s: &mut State| s.overlays.framework = None)
-            .on_change(|s: &mut State, value| s.overlays.framework = Some(value));
+            b.combobox("combobox", o.framework, FRAMEWORKS)
+                .placeholder("Select framework…")
+                .named("Framework")
+                .classes(tw().w_px(200.0))
+                .on_clear(|s: &mut State| s.overlays.framework = None)
+                .on_change(|s: &mut State, value| s.overlays.framework = Some(value));
         });
         row_of(b, "autosuggest", LABELS_COLUMN, |b| {
             b.autosuggest("autosuggest", &o.city, CITIES.map(str::to_owned))

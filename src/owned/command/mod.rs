@@ -10,7 +10,10 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::overlay::{Anchor, DismissOn, Dismissed, Focus, MatchWidth, Modal, Placement, Shown};
-use crate::owned::options::{Configure, Interactive, Options as Shared, Resolved, Respond};
+use crate::owned::choice::{self, Choice, IntoChoice};
+use crate::owned::options::{
+    Configure, Interactive, Options as Shared, Refused, Resolved, Respond,
+};
 use crate::owned::{Enablement, Mark, OnResponse, tip_describes, tipped_whole};
 
 use crate::sheet::Key as SheetKey;
@@ -58,12 +61,12 @@ pub trait Ext<'b, 'f, A> {
     /// [`on_dismiss`](List::on_dismiss).
     fn command_dialog<K: Key>(&mut self, key: K) -> List<'_, 'b, 'f, A, InDialog>;
 
-    /// TODO(prose): a combobox: a trigger showing `value`'s label that opens a searchable list of `options`; a pick runs `on_change`.
-    fn combobox<K: Key, V: Key + Copy + PartialEq>(
+    /// TODO(prose): a combobox: a trigger showing `value`'s label that opens a searchable list of `options` (anything [`IntoChoice`], as a select's are); a pick runs `on_change`. A disabled option is shown disabled, and the arrows and picks pass it by.
+    fn combobox<K: Key, V: Key + Copy + PartialEq, O: IntoChoice<V>>(
         &mut self,
         key: K,
         value: Option<V>,
-        options: impl IntoIterator<Item = (V, String)>,
+        options: impl IntoIterator<Item = O>,
     ) -> ComboboxChain<'_, 'b, 'f, A, V>;
 
     /// TODO(prose): a text field that suggests `suggestions` matching what is typed; the text is the value.
@@ -417,17 +420,17 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
         List::new(self, key)
     }
 
-    fn combobox<K: Key, V: Key + Copy + PartialEq>(
+    fn combobox<K: Key, V: Key + Copy + PartialEq, O: IntoChoice<V>>(
         &mut self,
         key: K,
         value: Option<V>,
-        options: impl IntoIterator<Item = (V, String)>,
+        options: impl IntoIterator<Item = O>,
     ) -> ComboboxChain<'_, 'b, 'f, A, V> {
         ComboboxChain {
             key: self.id_of(key),
             b: self,
             value,
-            choices: options.into_iter().collect(),
+            choices: choice::collect(options),
             clear: None,
             options: Options::default(),
         }
@@ -510,7 +513,7 @@ pub struct ComboboxChain<'s, 'b, 'f, A, V> {
     b: &'s mut Builder<'b, 'f, A>,
     key: Id,
     value: Option<V>,
-    choices: Vec<(V, String)>,
+    choices: Vec<Choice<V>>,
     options: Options<'f, A>,
     clear: Option<Cleared<A>>,
 }
@@ -572,8 +575,8 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         let ctx = b.ctx().clone();
         let state = Typing::load(&ctx, key);
         let chosen = value
-            .and_then(|value| choices.iter().find(|(v, _)| *v == value))
-            .map(|(_, label)| label.clone());
+            .and_then(|value| choices.iter().find(|choice| choice.value == value))
+            .map(|choice| choice.label.clone());
         let text = state
             .query
             .clone()
@@ -707,13 +710,20 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         }
         let on_change = Rc::new(on_change);
         let mut items = Items::new(b);
-        for (choice, label) in choices {
+        for choice in choices {
+            let (enablement, _) = choice.gated(Enablement::Enabled, Refused::No);
+            let Choice {
+                value: picked,
+                label,
+                ..
+            } = choice;
             let on_change = Rc::clone(&on_change);
-            let mark = Mark::from(Some(choice) == value);
+            let mark = Mark::from(Some(picked) == value);
             items
-                .item(choice, label)
+                .item(picked, label)
                 .state(CommandState::Checked(mark))
-                .on_click_with(move |app, ctx| on_change(app, ctx, choice));
+                .enablement(enablement)
+                .on_click_with(move |app, ctx| on_change(app, ctx, picked));
         }
         let (close, dismiss) = (ctx.clone(), ctx.clone());
         let after: Rc<dyn Fn(&mut A)> = Rc::new(move |_| Typing::CLOSED.store(&close, key));
