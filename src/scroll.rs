@@ -75,8 +75,8 @@
 //! A container is a Tab stop, as Chrome's keyboard-focusable scrollers, when
 //! its content can scroll (it is larger than the viewport on an axis it
 //! scrolls) and nothing inside it is focusable, or always with
-//! [`Focusable::Always`]; [`ScrollChain::role`] and [`ScrollChain::named`]
-//! describe it to assistive technology. Whether something inside is
+//! [`Focusable::Always`]; [`ScrollChain::role`] and
+//! [`named`](crate::owned::options::Configure::named) describe it to assistive technology. Whether something inside is
 //! focusable follows from the classes of what is inside, when the container
 //! is built (a widget added by a draw closure counts only if it was added
 //! with [`NodeHandle::draw_widgets`](crate::NodeHandle::draw_widgets)); the
@@ -189,6 +189,7 @@ use crate::finite::clamp_vec2;
 use crate::key::Key;
 use crate::layout_tree::LayoutTree;
 use crate::nodes::Nodes;
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::pipeline::{ScrollMut, takes_tab};
 use crate::shell::Shell;
 use crate::touch_path::TouchPath;
@@ -282,6 +283,9 @@ pub(crate) fn holds_tab_stop(tree: &LayoutTree, nodes: &[taffy::NodeId]) -> bool
 /// A scroll container, started with [`Builder::scroll`] and finished with
 /// [`children`](Self::children).
 ///
+/// The shared options of [`Configure`] are the container's: its classes, its
+/// accessible name and a tooltip over it.
+///
 /// The container is a leaf of the tree it sits in: give it a size with its
 /// classes (`h_full`, `grow`, `h_px(200.0)`). Its children are scoped under
 /// its key.
@@ -325,25 +329,18 @@ pub(crate) fn holds_tab_stop(tree: &LayoutTree, nodes: &[taffy::NodeId]) -> bool
 pub struct ScrollChain<'a, 'f, A> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
-    classes: Tw,
+    opts: Options,
     axis: Axis,
     edge: Option<EdgeScroll>,
     bars: Option<ScrollLook>,
     fade: Option<EdgeFade>,
     focusable: Focusable,
     role: Option<Role>,
-    name: Option<String>,
 }
 
-impl<'a, 'f, A> ScrollChain<'a, 'f, A> {
-    /// TODO(prose): the chain through `then`, when `condition` holds.
-    pub fn when(self, condition: bool, then: impl FnOnce(Self) -> Self) -> Self {
-        crate::owned::options::when(self, condition, then)
-    }
-
-    /// TODO(prose): the chain through `then` with the value, when there is one.
-    pub fn when_some<U>(self, value: Option<U>, then: impl FnOnce(Self, U) -> Self) -> Self {
-        crate::owned::options::when_some(self, value, then)
+impl<A> Configure for ScrollChain<'_, '_, A> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
     }
 }
 
@@ -362,28 +359,17 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
         &self.b
     }
 
-    pub(crate) fn builder_mut(&mut self) -> &mut Builder<'a, 'f, A> {
-        &mut self.b
-    }
-
-    /// Classes merged over the container's own; the later class wins.
-    pub(crate) fn merge_classes(mut self, classes: Tw) -> Self {
-        self.classes = std::mem::replace(&mut self.classes, crate::tw()).merge(classes);
-        self
-    }
-
     pub(crate) fn with_slot(b: Builder<'a, 'f, A>, slot: Slot, classes: Tw) -> Self {
         Self {
             slot,
             b,
-            classes,
+            opts: Options::with_classes(classes),
             axis: Axis::default(),
             edge: Some(EdgeScroll::default()),
             bars: None,
             fade: None,
             focusable: Focusable::default(),
             role: None,
-            name: None,
         }
     }
 
@@ -399,12 +385,6 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
     /// transcript. [`Role::ScrollView`] unless set.
     pub fn role(mut self, role: Role) -> Self {
         self.role = Some(role);
-        self
-    }
-
-    /// The container's accessible name, the `aria-label` of the web.
-    pub fn named(mut self, name: impl Into<String>) -> Self {
-        self.name = Some(name.into());
         self
     }
 
@@ -456,17 +436,22 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
         body: impl FnOnce(&mut Builder<'_, 'f, A>) -> R,
     ) -> (NodeHandle<'a, 'f, A>, R) {
         let Self {
-            b,
+            mut b,
             slot,
-            classes,
+            opts,
             axis,
             edge,
             bars,
             fade,
             focusable,
             role,
-            name,
         } = self;
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(&mut b, slot.id);
         let mut look = bars.unwrap_or_else(|| b.look().clone().scroll);
         if let Some(fade) = fade {
             look.fade = fade;
@@ -491,7 +476,8 @@ impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
                 tree: None,
             },
         };
-        b.scroll_with(&slot, classes, options, body)
+        let (handle, built) = b.scroll_with(&slot, classes, options, body);
+        (handle.tip_whole(tooltip), built)
     }
 }
 
