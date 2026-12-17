@@ -2,7 +2,6 @@
 //! value, overridable per call.
 
 use eggshell_ui::overlay::Distance;
-use eggshell_ui::owned::Mark;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, Look, TextSpec, TextStyle, Weight, tw};
@@ -35,7 +34,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         }
         dropdown.items(|m| {
             m.item("copy", "Copy").on_click(|_: &mut App| {});
-            m.checkbox_item("grid", "Grid", Mark::Off)
+            m.checkbox_item("grid", "Grid", false)
                 .on_change(|_: &mut App, _| {});
         });
         let mut select = b
