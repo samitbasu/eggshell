@@ -9,7 +9,7 @@ use eggshell_ui::owned::text_field::Select;
 use eggshell_ui::owned::{splitter::PaneSize, toggle_group};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{assert_no_reports, assert_reported};
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Event, Theme, vec2};
 use egui_kittest::Harness;
@@ -272,7 +272,7 @@ fn on_page(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(view: support::View<App>, app: App) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut harness = support::harness(
         vec2(500.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

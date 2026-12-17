@@ -49,7 +49,7 @@
 //! }
 //!
 //! // Kept across frames: what eggshell remembers between them.
-//! let look = SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+//! let look = SharedLook::new(Shadcn::new(ShadcnStyle::Vega));
 //! let mut layout = LayoutState::new(&look);
 //! let mut app = App { count: 0 };
 //! let ctx = egui::Context::default();

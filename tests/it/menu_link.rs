@@ -6,8 +6,8 @@ use eggshell_ui::overlay::{Distance, Nav};
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::menu::{Chain, MenuLink};
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Color32, Key, Role, Theme, vec2};
 use egui_kittest::Harness;
@@ -134,7 +134,7 @@ fn dropdown<'a, 'f>(
 }
 
 fn harness_with(app: App) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut harness = support::harness(
         vec2(520.0, 360.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -480,7 +480,7 @@ fn shift_moves_the_menu_along_the_triggers_edge() {
                 .items(|m| m.item("a", "A").on_click(|_| {}));
         });
     }
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut harness = support::harness(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

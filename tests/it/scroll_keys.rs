@@ -859,14 +859,14 @@ fn a_default_container_paints_no_fade_and_an_opted_in_one_does() {
 #[test]
 fn neither_the_default_look_nor_the_shadcn_preset_fades() {
     assert_eq!(
-        eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-            .build()
+        eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega)
+            .build(egui::Theme::Light)
             .scroll
             .fade,
         EdgeFade::OFF
     );
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
-        let look = eggshell_ui::theme::Shadcn::for_theme(theme, ShadcnStyle::Vega).build();
+        let look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(theme);
         assert_eq!(look.scroll.fade, EdgeFade::OFF, "{theme:?}");
     }
 }

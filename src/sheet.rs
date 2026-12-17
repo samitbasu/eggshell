@@ -210,7 +210,7 @@ type Rules = HashMap<PartKey, Vec<Stored>>;
 ///
 /// ```
 /// use eggshell_ui::contract::Variant;
-/// use eggshell_ui::theme::Tokens;
+/// use eggshell_ui::theme::Shadcn;
 /// use eggshell_ui::sheet::{Key, Part, Sheet, when};
 /// use eggshell_ui::tw;
 ///
@@ -225,7 +225,7 @@ type Rules = HashMap<PartKey, Vec<Stored>>;
 ///     }
 /// }
 ///
-/// let tokens = Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
+/// let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(egui::Theme::Light);
 /// let mut sheet = Sheet::new();
 /// sheet
 ///     .rule(Chip, |t| t.px(2.0).rounded_md())
@@ -316,7 +316,7 @@ impl Sheet {
     /// TODO(prose): [`rule`](Self::rule), but the part's classes start empty under it: every rule below that holds with it is dropped.
     ///
     /// ```
-    /// use eggshell_ui::theme::Tokens;
+    /// use eggshell_ui::theme::Shadcn;
     /// use eggshell_ui::sheet::{Part, Sheet};
     /// use eggshell_ui::tw;
     ///
@@ -331,7 +331,7 @@ impl Sheet {
     ///     }
     /// }
     ///
-    /// let tokens = Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
+    /// let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(egui::Theme::Light);
     /// let mut sheet = Sheet::new();
     /// sheet.rule(Chip, |t| t.px(2.0).gap(1.0));
     /// sheet.as_app().replace(Chip, |t| t.px(4.0));
@@ -1119,11 +1119,9 @@ mod tests {
     #[ignore = "timing report, not a correctness test"]
     fn scope_cost() {
         use std::time::Instant;
-        let look = crate::theme::Shadcn::themed(
-            crate::theme::ShadcnStyle::Vega,
-            crate::theme::Palette::new(),
-        )
-        .light;
+        let look = crate::theme::Shadcn::new(crate::theme::ShadcnStyle::Vega)
+            .themed()
+            .light;
         let sheet = &look.sheet;
         let rules: usize = sheet.maps().flat_map(|m| m.values()).map(Vec::len).sum();
         let runs = 2000;

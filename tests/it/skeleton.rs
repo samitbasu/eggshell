@@ -5,7 +5,7 @@ use eggshell_ui::prelude::*;
 use std::time::Duration;
 
 use eggshell_ui::testing::{Animation, Driver, Target};
-use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Color32, Theme, vec2};
@@ -17,7 +17,7 @@ const FRAME: Duration = Duration::from_secs(1);
 struct App;
 
 fn base() -> TextStyle {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -59,7 +59,7 @@ fn painted_alpha(d: &Driver<App>) -> u8 {
 }
 
 fn muted() -> Color32 {
-    Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).muted
+    Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light).muted
 }
 
 fn step_to_phase(d: &mut Driver<App>, phase: f64) {
@@ -74,15 +74,19 @@ fn step_to_phase(d: &mut Driver<App>, phase: f64) {
 
 #[test]
 fn the_preset_gives_the_skeleton_shadcns_look() {
-    let light = Shadcn::light(ShadcnStyle::Vega);
-    let look = light.build();
+    let light = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
+    let look = eggshell_ui::Look::new(&light);
     let skeleton = look.skeleton.clone();
-    assert_eq!(skeleton.fill, light.tokens.muted, "bg-muted");
-    assert_eq!(skeleton.radius, light.tokens.radius_md(), "rounded-md");
+    assert_eq!(skeleton.fill, light.muted, "bg-muted");
+    assert_eq!(skeleton.radius, light.radius_md(), "rounded-md");
     assert_eq!(skeleton.period, Duration::from_secs(2), "animate-pulse");
     assert_eq!(f32::from(skeleton.low), 0.5);
-    let lyra = Shadcn::light(ShadcnStyle::Lyra);
-    assert_eq!(lyra.build().skeleton.radius, 0, "rounded-none");
+    let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
+    assert_eq!(
+        eggshell_ui::Look::new(&lyra).skeleton.radius,
+        0,
+        "rounded-none"
+    );
 }
 
 #[test]

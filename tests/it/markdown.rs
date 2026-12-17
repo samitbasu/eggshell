@@ -387,11 +387,9 @@ fn a_registered_directive_mounts_a_live_example() {
 #[test]
 fn the_shadcn_preset_fills_the_markdown_typeset() {
     let d = driver();
-    let tokens = common::tokens(d.ctx());
-    let preset = eggshell_ui::theme::Shadcn { tokens };
-    let tokens = &preset.tokens;
+    let tokens = &common::tokens(d.ctx());
     let installed = typeset(&d);
-    let look = preset.build();
+    let look = eggshell_ui::Look::new(tokens);
     assert_eq!(installed, look.markdown);
     let rule = support::part_at(
         &look,

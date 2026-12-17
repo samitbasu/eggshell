@@ -15,7 +15,7 @@ use eggshell_ui::owned::{
     tabs,
 };
 use eggshell_ui::sheet::when;
-use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens, size};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle, size};
 use eggshell_ui::{Aria, Builder, Icon, Look, TextSpec, TextStyle, Weight, tw};
 use egui::TextureId;
 use egui::epaint::Shape;
@@ -82,7 +82,7 @@ fn harness_with(
     edit: impl FnOnce(&mut Look),
     view: support::View<App>,
 ) -> Harn {
-    let look = Shadcn::for_theme(theme, shadcn).build();
+    let look = Shadcn::new(shadcn).build(theme);
     drive(theme, shadcn, look, edit, view)
 }
 
@@ -94,7 +94,7 @@ fn sections_with(
     edit: impl FnOnce(&mut Look),
     view: support::View<App>,
 ) -> Harn {
-    let look = support::sections_of(Shadcn::for_theme(theme, shadcn).build());
+    let look = support::sections_of(Shadcn::new(shadcn).build(theme));
     drive(theme, shadcn, look, edit, view)
 }
 
@@ -106,7 +106,7 @@ fn drive(
     view: support::View<App>,
 ) -> Harn {
     edit(&mut look);
-    let tokens = Tokens::for_theme(theme, shadcn);
+    let tokens = Shadcn::new(shadcn).tokens(theme);
     let app = App {
         look: look.clone(),
         mode: Mode::default(),

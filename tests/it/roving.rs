@@ -6,8 +6,8 @@
 use eggshell_ui::overlay::{Nav, Wrap};
 use eggshell_ui::owned::Mark;
 use eggshell_ui::testing::Driver;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, Problem, TextStyle, tw};
 use egui::{Key, KeyboardShortcut, Modifiers, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -91,7 +91,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver(app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -356,7 +356,7 @@ mod in_a_menu {
 
     #[test]
     fn the_menus_arrows_pass_over_a_group_inside_it() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             vec2(400.0, 300.0),
             TextStyle::new(tokens.text_role(), tokens.foreground),

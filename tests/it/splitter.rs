@@ -92,12 +92,12 @@ fn harness() -> Driver<App> {
 
 /// The harness in a look that draws `refinements`.
 fn harness_with(refinements: Refinements) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let preset = |theme| {
         std::sync::Arc::new(
-            Shadcn::for_theme(theme, ShadcnStyle::Vega)
+            Shadcn::new(ShadcnStyle::Vega)
                 .refinements(refinements.clone())
-                .build(),
+                .build(theme),
         )
     };
     let look = eggshell_ui::contract::Themed {
@@ -195,8 +195,8 @@ fn line_fill(d: &Driver<App>, path: &str) -> Option<Color32> {
 }
 
 fn tokens() -> Tokens {
-    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega)
-        .build()
+    Shadcn::new(ShadcnStyle::Vega)
+        .build(Theme::Light)
         .tokens
         .clone()
 }
@@ -473,7 +473,7 @@ mod keys {
                 b.div_with_key("editor", tw().flex_1().bg(EDITOR), |_| {});
             });
         }
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -613,7 +613,7 @@ mod misuse {
 
     #[test]
     fn a_splitter_outside_a_flex_container_is_still_drawn() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -639,7 +639,7 @@ mod misuse {
 
     #[test]
     fn a_range_that_ends_before_it_starts_ends_at_its_start() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -674,7 +674,7 @@ mod example {
 
     #[test]
     fn the_example_resizes_all_three_panes_and_says_their_sizes() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -732,7 +732,7 @@ mod grip {
     }
 
     fn driver_in(theme: Theme) -> Driver<App> {
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let mut d = support::driver(
             WINDOW,
             TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -750,7 +750,7 @@ mod grip {
     /// line: the line does not show under it.
     #[test]
     fn in_dark_the_grip_is_opaque_and_hides_its_line() {
-        let tokens = Tokens::for_theme(Theme::Dark, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Dark);
         assert!(
             tokens.border.a() < 255,
             "precondition: a translucent border"
@@ -793,7 +793,7 @@ mod grip {
     /// centre.
     #[test]
     fn a_splitter_with_a_handle_draws_shadcns_grip_on_its_line() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let d = driver();
         for (line, size) in [(LEFT_LINE, vec2(5.0, 24.0)), (BOTTOM_LINE, vec2(24.0, 5.0))] {
             let grip = d.rect(Target::suffix(&format!("{line}/\"grip\"")));
@@ -818,7 +818,7 @@ mod grip {
     /// 1, on a half pixel.
     #[test]
     fn the_grip_and_its_line_share_one_centre_in_physical_pixels() {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         for (pixels_per_point, lines_px, side_px) in [
             (1.0, [1.0, 1.0], 2.0),
             (1.5, [2.0, 1.0], 2.0),
