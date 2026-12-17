@@ -126,7 +126,6 @@ fn rows<'f>(b: &mut Builder<'_, 'f, Rows>, rows: &'f Rows) {
 fn nest<'f>(b: &mut Builder<'_, 'f, Nest>, nest: &'f Nest) {
     b.mount(
         Part::Inner,
-        tw(),
         &nest.inner,
         |nest: &mut Nest| &mut nest.inner,
         counter,
@@ -140,7 +139,6 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         s.button(Part::Before, "Before").on_click(|_: &mut App| {});
         s.mount(
             Part::Left,
-            tw(),
             &app.shared,
             |app: &mut App| &mut app.shared,
             counter,
@@ -148,7 +146,6 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         .add();
         s.mount(
             Part::Right,
-            tw(),
             &app.shared,
             |app: &mut App| &mut app.shared,
             counter,
@@ -156,7 +153,6 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         .add();
         s.mount(
             Part::Other,
-            tw(),
             &app.other,
             |app: &mut App| &mut app.other,
             counter,
@@ -164,36 +160,23 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         .add();
         s.mount(
             Part::Fixed,
-            tw().h_px(48.0),
             &app.other,
             |app: &mut App| &mut app.other,
             counter,
         )
+        .classes(tw().h_px(48.0))
         .add();
         s.mount(
             Part::Notes,
-            tw(),
             &app.notes,
             |app: &mut App| &mut app.notes,
             notes,
         )
         .add();
-        s.mount(
-            Part::Rows,
-            tw(),
-            &app.rows,
-            |app: &mut App| &mut app.rows,
-            rows,
-        )
-        .add();
-        s.mount(
-            Part::Nest,
-            tw(),
-            &app.nest,
-            |app: &mut App| &mut app.nest,
-            nest,
-        )
-        .add();
+        s.mount(Part::Rows, &app.rows, |app: &mut App| &mut app.rows, rows)
+            .add();
+        s.mount(Part::Nest, &app.nest, |app: &mut App| &mut app.nest, nest)
+            .add();
         s.button(Part::After, "After").on_click(|_: &mut App| {});
     });
 }
@@ -332,7 +315,6 @@ mod in_a_list {
                 if let Some(counter) = page.counters.get(at) {
                     s.mount(
                         Part::Row(block),
-                        tw(),
                         counter,
                         move |page: &mut Page| &mut page.counters[at],
                         super::counter,
@@ -459,16 +441,10 @@ mod misuse {
     }
 
     fn twice<'f>(b: &mut Builder<'_, 'f, Two>, two: &'f Two) {
-        b.mount("m", tw(), &two.first, |two: &mut Two| &mut two.first, notes)
+        b.mount("m", &two.first, |two: &mut Two| &mut two.first, notes)
             .add();
-        b.mount(
-            "m",
-            tw(),
-            &two.second,
-            |two: &mut Two| &mut two.second,
-            notes,
-        )
-        .add();
+        b.mount("m", &two.second, |two: &mut Two| &mut two.second, notes)
+            .add();
     }
 
     #[test]
@@ -499,14 +475,8 @@ mod misuse {
         let mut headless = Headless::new(vec2(200.0, 100.0));
         let page = Nest::default();
         headless.layout(&page, |b, page| {
-            b.mount(
-                "m",
-                tw(),
-                &page.inner,
-                |page: &mut Nest| &mut page.inner,
-                repeats,
-            )
-            .add();
+            b.mount("m", &page.inner, |page: &mut Nest| &mut page.inner, repeats)
+                .add();
         });
         let report = assert_reported(headless.ctx(), Problem::DuplicateKey);
         assert!(
@@ -531,7 +501,7 @@ mod misuse {
     #[test]
     fn commands_declared_twice_in_a_mount_are_reported_and_the_first_runs() {
         fn view<'f>(b: &mut Builder<'_, 'f, Notes>, notes: &'f Notes) {
-            b.mount("m", tw(), notes, |notes: &mut Notes| notes, notes_twice)
+            b.mount("m", notes, |notes: &mut Notes| notes, notes_twice)
                 .add();
         }
         let mut d =
@@ -583,14 +553,8 @@ mod paste {
     }
 
     fn view<'f>(b: &mut Builder<'_, 'f, Page>, page: &'f Page) {
-        b.mount(
-            "m",
-            tw(),
-            &page.clip,
-            |page: &mut Page| &mut page.clip,
-            clip,
-        )
-        .add();
+        b.mount("m", &page.clip, |page: &mut Page| &mut page.clip, clip)
+            .add();
     }
 
     fn harness() -> (Driver<Page>, FakeClipboard) {
@@ -656,7 +620,6 @@ mod caption {
         b.div_with_key(Part::Page, tw().flex().flex_col().gap(4.0).p(2.0), |b| {
             b.mount(
                 Part::Left,
-                tw(),
                 &page.counter,
                 |page: &mut Page| &mut page.counter,
                 counter,
@@ -665,7 +628,6 @@ mod caption {
             .add();
             b.mount(
                 Part::Right,
-                tw(),
                 &page.counter,
                 |page: &mut Page| &mut page.counter,
                 counter,
@@ -798,18 +760,11 @@ mod selection {
             .children(|s| {
                 s.div(tw().flex().flex_col().gap(2.0).p(2.0), |s| {
                     s.button(Part::Before, "Before").on_click(|_: &mut Page| {});
-                    s.mount(
-                        Part::Left,
-                        tw(),
-                        &page.a,
-                        |page: &mut Page| &mut page.a,
-                        counter,
-                    )
-                    .with_caption("Example A")
-                    .add();
+                    s.mount(Part::Left, &page.a, |page: &mut Page| &mut page.a, counter)
+                        .with_caption("Example A")
+                        .add();
                     s.mount(
                         Part::Notes,
-                        tw(),
                         &page.notes,
                         |page: &mut Page| &mut page.notes,
                         notes,
@@ -818,7 +773,6 @@ mod selection {
                     .add();
                     s.mount(
                         Part::Rows,
-                        tw(),
                         &page.rows,
                         |page: &mut Page| &mut page.rows,
                         rows,
@@ -827,7 +781,6 @@ mod selection {
                     .add();
                     s.mount(
                         Part::Nest,
-                        tw(),
                         &page.nest,
                         |page: &mut Page| &mut page.nest,
                         nest,

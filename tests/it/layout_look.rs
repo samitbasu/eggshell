@@ -233,10 +233,9 @@ fn a_tooltip_waits_as_the_layout_s_look_says() {
 /// A look that declares a face for Proportional at Medium.
 /// The default look without the tokens' font, so it declares no weighted face.
 fn fontless() -> Look {
-    Look::new(&eggshell_ui::theme::Tokens {
-        font: None,
-        ..eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light)
-    })
+    let mut tokens = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
+    tokens.font = None;
+    Look::new(&tokens)
 }
 
 /// A look that declares no face for any weight.

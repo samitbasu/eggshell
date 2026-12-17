@@ -18,6 +18,7 @@ use crate::{Builder, Icon, tw};
 /// the icons inside it from the box (`[&_svg]:size-4`), so an icon is not a
 /// part of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the button's box.
     Root,
@@ -112,6 +113,7 @@ enum Press {
 /// }
 /// ```
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum Face {
     /// Text, with no icon unless [`icon`](Chain::icon) adds one.
     Label(String),

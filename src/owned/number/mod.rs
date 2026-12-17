@@ -21,6 +21,7 @@ use crate::report::report;
 /// one key press, which begins and ends at once; for a number field, the
 /// typing from the first change to the field losing focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: an edit begins or ends.
 pub enum Edit {
     /// The edit starts, before the first value it sets.
     Began,

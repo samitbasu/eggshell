@@ -164,17 +164,13 @@ fn actions(b: &mut Builder<'_, '_, State>, state: &State) {
             m.separator();
             m.label("View");
             m.command(Part::Item(Item::Grid)).add();
-            m.checkbox_item(Part::Item(Item::Snap), "Snap to guides", Mark::from(snap))
-                .on_change(|state: &mut State, mark| state.snap = mark == Mark::On);
+            m.checkbox_item(Part::Item(Item::Snap), "Snap to guides", snap)
+                .on_change(|state: &mut State, snap| state.snap = snap);
             m.separator();
             m.label("Size");
             for each in Size::ALL {
-                m.radio_item(
-                    Part::Item(Item::Size(each)),
-                    each.label(),
-                    Mark::from(each == size),
-                )
-                .on_click(move |state: &mut State| state.size = each);
+                m.radio_item(Part::Item(Item::Size(each)), each.label(), each, size)
+                    .on_change(|state: &mut State, size| state.size = size);
             }
             m.separator();
             m.submenu(Part::Item(Item::Arrange), "Arrange", |m| {
@@ -215,12 +211,8 @@ fn accent(b: &mut Builder<'_, '_, State>, state: &State) {
         .menu_classes(tw().min_w_px(200.0))
         .items(|m| {
             for (at, (name, _)) in ACCENTS.iter().enumerate() {
-                m.radio_item(
-                    Part::Item(Item::Accent(at)),
-                    *name,
-                    Mark::from(at == chosen),
-                )
-                .on_click(move |state: &mut State| state.accent = at);
+                m.radio_item(Part::Item(Item::Accent(at)), *name, at, chosen)
+                    .on_change(|state: &mut State, accent| state.accent = accent);
             }
         });
 }

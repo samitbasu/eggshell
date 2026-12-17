@@ -659,7 +659,6 @@ fn mount_view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
             b.button("page", "Page").tooltip_with(shortcut).add();
             b.mount(
                 "mount",
-                tw(),
                 &app.mounted,
                 |app: &mut App| &mut app.mounted,
                 mounted_view,
@@ -674,7 +673,6 @@ fn mount_only_view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
     b.div(tw().p(4.0).pt(10.0), |b| {
         b.mount(
             "mount",
-            tw(),
             &app.mounted,
             |app: &mut App| &mut app.mounted,
             mounted_view,

@@ -62,6 +62,7 @@ pub use look::Look;
 /// stylesheet, which is the notice's look here. An action and the × are the
 /// library's own buttons, styled as `button`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): a notice's card.
     Toast,
@@ -113,6 +114,7 @@ pub enum NoAction {}
 /// TODO(prose): one notification, held by the application: an `Option` of
 /// them is a slot a new one replaces, a `Vec` a stack.
 #[derive(Clone, Debug, PartialEq)]
+// Exhaustive: an id, its text and its actions.
 pub struct Notice<Act = NoAction> {
     /// TODO(prose)
     pub id: NoticeId,
@@ -124,6 +126,7 @@ pub struct Notice<Act = NoAction> {
 
 /// TODO(prose)
 #[derive(Clone, Debug, PartialEq)]
+// Exhaustive: a label and what it does.
 pub struct NoticeAction<Act> {
     /// TODO(prose): the button's label.
     pub label: String,
@@ -154,6 +157,7 @@ impl<Act> Notice<Act> {
 
 /// TODO(prose): how long the notices of a stack stay up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Lifetime {
     /// TODO(prose): each for this long on screen, on egui's clock, not
     /// counting the time the stack is hovered or focused or the window is
@@ -177,6 +181,7 @@ pub enum NoticeDismissed {
 
 /// TODO(prose): the corner or edge of the window a stack sits at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: sonner's six positions.
 pub enum ScreenAnchor {
     /// TODO(prose)
     TopLeft,

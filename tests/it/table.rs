@@ -1610,8 +1610,8 @@ mod groups {
         fn a_group_ends_before_the_first_unlabeled_row() {
             let d = harness();
             let gap = match table_look(&d).group_end {
-                eggshell_ui::contract::GroupEnd::Gap(points) => points.into(),
-                eggshell_ui::contract::GroupEnd::Rule { .. } => 0.0,
+                eggshell_ui::contract::GroupEnd::Gap(points) => f32::from(points),
+                _ => 0.0,
             };
             assert!(gap > 0.0, "precondition: the look ends a group with a gap");
             let (last, first) = (

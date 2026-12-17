@@ -43,6 +43,7 @@ pub trait Part: Copy + Eq + Ord + Debug + Send + Sync + 'static {
 
 /// TODO(prose): who wrote a rule, which decides whose wins. A later layer's classes win per property over an earlier one's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum Layer {
     /// TODO(prose): the widgets' look: the generated sheets and the recorded
     /// exceptions.
@@ -70,6 +71,7 @@ pub enum Layer {
 /// assert_eq!(keys.len(), 2);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Key {
     /// TODO(prose): the node's variant.
     Variant(Variant),

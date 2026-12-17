@@ -1201,6 +1201,7 @@ fn style_enum(styles: &[Style]) -> String {
          /// Each style is compiled only with its `style-*` cargo feature, and at least\n\
          /// one must be enabled; `style-vega` is on by default.\n\
          #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         #[non_exhaustive]\n\
          pub enum ShadcnStyle {\n",
     );
     for style in styles {

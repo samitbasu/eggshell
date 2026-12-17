@@ -115,6 +115,7 @@ impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, (), F> {
 /// TODO(prose): the keys its rules see: the size, `aria-checked` (shadcn's
 /// `data-checked`) and `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the box.
     Root,

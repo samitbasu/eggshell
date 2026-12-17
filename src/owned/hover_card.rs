@@ -47,6 +47,7 @@ use crate::{Builder, Key, Tw, tw};
 /// TODO(prose): the anatomy of a hover card for the style's sheet: shadcn's
 /// `hover-card`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): what the pointer or the focus rests on to open the card.
     Trigger,

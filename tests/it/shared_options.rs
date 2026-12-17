@@ -13,7 +13,7 @@ use eggshell_ui::owned::accordion::Single;
 use eggshell_ui::owned::options::{Configure, Interactive, Respond};
 use eggshell_ui::owned::splitter::PaneSize;
 use eggshell_ui::owned::table::Column;
-use eggshell_ui::owned::{Enablement, Mark, toggle_group};
+use eggshell_ui::owned::{Enablement, toggle_group};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Look, TextStyle, Track};
@@ -566,7 +566,7 @@ mod with {
                 }
                 Terminator::MenuCheckbox => {
                     b.dropdown_menu("menu", "More").items(|m| {
-                        m.checkbox_item("target", "Wrap", Mark::Off)
+                        m.checkbox_item("target", "Wrap", false)
                             .on_change_with(|app, ctx, _| ran(app, ctx));
                     });
                 }
@@ -903,8 +903,8 @@ mod parts {
 }
 
 /// The chains that take no input of their own, which have only
-/// `Configure`'s options: a table, an accordion's column, a dialog and the
-/// display widgets.
+/// `Configure`'s options: a table, an accordion's column, a dialog, a
+/// mount and the display widgets.
 mod configure_only {
     use super::*;
     use eggshell_ui::overlay::Modal;
@@ -927,12 +927,13 @@ mod configure_only {
         Markdown,
         ToggleGroup,
         Scroll,
+        Mount,
     }
 
     /// Taller than a dialog's header and body.
     const BOX: (f32, f32) = (173.0, 141.0);
 
-    const CHAINS: [Chain; 13] = [
+    const CHAINS: [Chain; 14] = [
         Chain::Table,
         Chain::Accordion,
         Chain::Dialog,
@@ -946,6 +947,7 @@ mod configure_only {
         Chain::Markdown,
         Chain::ToggleGroup,
         Chain::Scroll,
+        Chain::Mount,
     ];
 
     impl Chain {
@@ -964,6 +966,7 @@ mod configure_only {
                 Self::Markdown => Role::GenericContainer,
                 Self::ToggleGroup => Role::RadioGroup,
                 Self::Scroll => Role::ScrollView,
+                Self::Mount => Role::Group,
             }
         }
     }
@@ -991,7 +994,7 @@ mod configure_only {
             .when_some(None::<&str>, |chain, tip| chain.tooltip(tip))
     }
 
-    fn view(b: &mut Builder<'_, '_, Page>, app: &Page) {
+    fn view<'f>(b: &mut Builder<'_, 'f, Page>, app: &'f Page) {
         b.div(tw().flex().flex_col().items_start().p(8.0), |b| {
             match app.chain {
                 Chain::Table => {
@@ -1046,6 +1049,20 @@ mod configure_only {
                 Chain::Scroll => {
                     configured(b.scroll("target", tw()), app.naming)
                         .children(|s| s.text(tw(), "Content"));
+                }
+                Chain::Mount => {
+                    configured(
+                        b.mount(
+                            "target",
+                            &app.notices,
+                            |page: &mut Page| &mut page.notices,
+                            |s, _| {
+                                s.text(tw(), "Mounted");
+                            },
+                        ),
+                        app.naming,
+                    )
+                    .add();
                 }
                 Chain::Separator => {
                     configured(

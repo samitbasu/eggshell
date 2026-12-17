@@ -16,6 +16,7 @@ const WAIT: Duration = Duration::from_secs(10);
 
 /// Why a window's screenshot was not taken.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum WindowShotError {
     /// The layout has no wgpu render state to paint with: give it one with
     /// [`LayoutState::set_render_state`](crate::LayoutState::set_render_state).

@@ -18,7 +18,7 @@ use egui::{Id, Pos2};
 use crate::NodeUi as _;
 use crate::builder::{Builder, NodeHandle, Slot};
 use crate::commands::{Commands, Declared, Table, Within, look_up};
-use crate::owned::options::{when, when_some};
+use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tooltip::{BuildBuilt, build_built};
 use crate::pipeline::{AppFn, DismissFn, DrawFn, FrameCore, Sink, Twice};
 use crate::region::RegionDecl;
@@ -39,23 +39,18 @@ type View<'a, 'f, S> = Box<dyn FnOnce(&mut Builder<'_, 'f, S>, &'f S) + 'a>;
 pub struct MountChain<'a, 'f, A, S> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
-    classes: crate::Tw,
+    opts: Options,
     data: &'f S,
     lens: Lens<A, S>,
     view: View<'a, 'f, S>,
     caption: Option<String>,
-    name: Option<String>,
 }
 
-impl<A, S> MountChain<'_, '_, A, S> {
-    /// TODO(prose): the chain through `then`, when `condition` holds.
-    pub fn when(self, condition: bool, then: impl FnOnce(Self) -> Self) -> Self {
-        when(self, condition, then)
-    }
-
-    /// TODO(prose): the chain through `then` with the value, when there is one.
-    pub fn when_some<U>(self, value: Option<U>, then: impl FnOnce(Self, U) -> Self) -> Self {
-        when_some(self, value, then)
+/// The shared options are the panel's box's: its classes, its tooltip, and
+/// its name where it has no caption.
+impl<A, S> Configure for MountChain<'_, '_, A, S> {
+    fn options(&mut self) -> &mut Options {
+        &mut self.opts
     }
 }
 
@@ -63,25 +58,17 @@ impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
     pub(crate) fn new<K: crate::Key>(
         b: Builder<'a, 'f, A>,
         key: K,
-        classes: crate::Tw,
         (data, lens, view): (&'f S, Lens<A, S>, View<'a, 'f, S>),
     ) -> Self {
         Self {
             slot: b.slot(&key),
             b,
-            classes,
+            opts: Options::new(),
             data,
             lens,
             view,
             caption: None,
-            name: None,
         }
-    }
-
-    /// TODO(prose): names the mount to assistive technology, where it has no caption.
-    pub fn named(mut self, name: impl Into<String>) -> Self {
-        self.name = Some(name.into());
-        self
     }
 
     /// TODO(prose): shows `caption` above the mount, which is framed.
@@ -95,13 +82,18 @@ impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
         let Self {
             mut b,
             slot,
-            classes,
+            opts,
             data,
             lens,
             view,
             caption,
-            name,
         } = self;
+        let Resolved {
+            name,
+            classes,
+            tooltip,
+            ..
+        } = opts.resolve(&mut b, slot.id);
         let mount = Mount::new(lens, Some(b.mount_within(&slot)));
         let selected = b.declare_mount(&slot);
         let page = b.look().clone();
@@ -157,6 +149,7 @@ impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
                         .accesskit_node_builder(id, |node| node.set_selected(true));
                 }
             })
+            .tip_whole(tooltip)
             .node();
         b.into_handle(node, slot.id)
     }

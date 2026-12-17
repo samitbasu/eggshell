@@ -19,6 +19,7 @@ pub use crate::window_shot::{WindowShot, WindowShotError};
 
 /// TODO(prose): where a pop-out's subtree is shown.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: a window is in the page or out of it.
 pub enum Popped {
     /// TODO(prose): at its place in the layout.
     #[default]
@@ -29,6 +30,7 @@ pub enum Popped {
 
 /// TODO(prose): a window's outer position and inner size, in points.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a position and a size.
 pub struct PopOutFrame {
     /// TODO(prose): the outer top-left corner, on the screen; `None` where it
     /// is not known (Wayland) or left to the platform.
@@ -39,6 +41,7 @@ pub struct PopOutFrame {
 
 /// TODO(prose): the smallest a pop-out window can be made.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[non_exhaustive]
 pub enum MinSize {
     /// TODO(prose): the subtree's min-content size.
     #[default]

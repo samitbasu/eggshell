@@ -16,6 +16,7 @@ use crate::owned::Enablement;
 /// TODO(prose): the keys its rules see: an item's variant (shadcn's
 /// `data-variant`, `default` or `destructive`) and `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the box that holds the items.
     Content,

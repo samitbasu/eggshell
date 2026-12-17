@@ -50,6 +50,7 @@ impl SlideId {
 
 /// The slide a new slide interrupted, as the retarget found it.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Interrupted {
     /// The interrupted slide's start offset.
     pub start: Vec2,
@@ -59,6 +60,7 @@ pub struct Interrupted {
 
 /// Where a sliding node is on its slide in one frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Slide {
     /// Which slide this is.
     pub id: SlideId,
@@ -75,6 +77,7 @@ pub struct Slide {
 
 /// One identified node as one frame drew it.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct NodeFrame {
     /// The node's egui id.
     pub id: Id,
@@ -108,6 +111,7 @@ pub struct NodeFrame {
 
 /// Where an overlay is in its entrance or exit in one frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: an overlay is shown, entering or exiting.
 pub enum OverlayStage {
     /// There, with no motion running.
     Shown,
@@ -127,6 +131,7 @@ pub enum OverlayStage {
 /// [`Reflip`](ViolationKind::Reflip)) and for [`gaps`](Timeline::gaps).
 /// Overlays whose anchor cannot be seen are not drawn and are not recorded.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct OverlayFrame {
     /// The overlay root's egui id: the id of its [`NodeFrame`].
     pub id: Id,
@@ -227,6 +232,7 @@ pub fn laid_out_rect(ctx: &Context, path: &str) -> Option<Rect> {
 
 /// A node an [`allow_jump`](Timeline::allow_jump) names.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum NodeRef {
     /// The node at this path and everything below it.
     Path(String),
@@ -263,6 +269,7 @@ impl NodeRef {
 
 /// What a [`Violation`] found.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum ViolationKind {
     /// The painted rect jumped between two frames.
     Teleport {
@@ -336,6 +343,7 @@ pub enum ViolationKind {
 /// One broken invariant: which node, in which frame (an index into the
 /// timeline), and what happened.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Violation {
     /// The readable key path of the node.
     pub path: String,

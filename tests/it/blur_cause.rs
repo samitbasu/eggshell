@@ -51,7 +51,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 if app.revert_on_escape {
                     match cause {
                         Blur::Escaped => app.draft = app.saved.clone(),
-                        Blur::Submitted | Blur::Elsewhere => app.saved = app.draft.clone(),
+                        _ => app.saved = app.draft.clone(),
                     }
                 }
             })

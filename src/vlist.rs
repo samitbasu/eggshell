@@ -282,6 +282,7 @@ type RowGroup<R> = std::rc::Rc<dyn Fn(R) -> Option<crate::members::VirtualGroup>
 /// option: it is not announced as one or counted among them, and the keys,
 /// the pointer and activation pass it by.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RowKind {
     /// TODO(prose): an option.
     Option,

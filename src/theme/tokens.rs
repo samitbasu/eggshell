@@ -22,6 +22,7 @@ pub(crate) const fn rgb(hex: u32) -> Color32 {
 ///
 /// Colour names are shadcn's CSS variables.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Tokens {
     /// `--background`.
     pub background: Color32,

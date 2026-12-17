@@ -44,8 +44,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
         b.dropdown_menu("menu", "Menu").items(|m| {
             m.item("plain", "Plain")
                 .on_click(|app: &mut App| app.ran.push("Plain"));
-            m.radio_item("radio", "Radio", false)
-                .on_click(|app: &mut App| app.ran.push("Radio"));
+            m.radio_item("radio", "Radio", true, false)
+                .on_change(|app: &mut App, _| app.ran.push("Radio"));
             m.checkbox_item("check", "Check", false)
                 .on_change(|app: &mut App, _| app.ran.push("Check"));
         });

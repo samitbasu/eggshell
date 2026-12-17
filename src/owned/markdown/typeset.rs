@@ -25,16 +25,15 @@ use crate::theme::Tokens;
 /// ```
 /// use eggshell_ui::owned::markdown::{LineLength, Typeset};
 ///
-/// let reading = Typeset {
-///     size: 18.0,
-///     leading: 1.9,
-///     flow: 2.0,
-///     line_length: LineLength::Ch70,
-///     ..Typeset::default()
-/// };
+/// let mut reading = Typeset::default();
+/// reading.size = 18.0;
+/// reading.leading = 1.9;
+/// reading.flow = 2.0;
+/// reading.line_length = LineLength::Ch70;
 /// assert_eq!(reading.line_width(), 33.0 * 18.0);
 /// ```
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Typeset {
     /// TODO(prose): the family of body text.
     pub body: FontFamily,
@@ -61,6 +60,7 @@ pub struct Typeset {
 /// is in `em`, so it follows. The width is the viewport's, as a media query
 /// measures it, not the document's.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a breakpoint and a scale.
 pub struct Narrow {
     /// TODO(prose): the viewport width, in points, below which the text is
     /// larger.
@@ -95,6 +95,7 @@ impl Default for Typeset {
 /// TODO(prose): shadcn's line lengths. Each is a width in `em` of the body
 /// size, as shadcn's builder sets it, not a count of characters measured.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LineLength {
     /// TODO(prose)
     Ch60,
