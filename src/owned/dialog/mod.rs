@@ -316,8 +316,7 @@ fn surface<'c, 'f, A: 'static, M>(
                 // over what its caller gives it.
                 let place = shape.part(s, Slot::Close, tw());
                 s.div(place, |s| {
-                    s.button(Node::Close, Icon::new(icons::CLOSE))
-                        .named("Close")
+                    s.button(Node::Close, Face::icon(Icon::new(icons::CLOSE), "Close"))
                         .variant(CLOSE)
                         .size(CLOSE_SIZE)
                         .dismisses()

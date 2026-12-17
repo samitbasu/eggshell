@@ -105,21 +105,23 @@ fn tool_cluster(b: &mut Builder<'_, '_, State>, state: &State) {
     b.div(tw().flex().items_center().gap(1.0), |b| {
         for tool in [Tool::Select, Tool::Pan, Tool::Zoom] {
             let (face, name) = icon(b, tool);
-            b.toggle_item(&tools, tool, (face, name))
+            b.toggle_item(&tools, tool, Face::icon(face, name))
                 .tooltip(name)
                 .add();
         }
         b.div(tw().w_px(1.0).h_px(20.0).bg(border), |_| {});
         b.div(tw().flex(), |b| {
-            b.toggle_item(&tools, Tool::AddPort, icon(b, Tool::AddPort))
+            let (face, name) = icon(b, Tool::AddPort);
+            b.toggle_item(&tools, Tool::AddPort, Face::icon(face, name))
                 .add();
             let caret = glyphs::icon(b.ctx(), Glyph::Caret);
-            b.button(Part::PortOptions, (caret, "Port options"))
+            b.button(Part::PortOptions, Face::icon(caret, "Port options"))
                 .variant(variant::GHOST)
                 .size(size::ICON)
                 .on_click(|state: &mut State| state.port_options_opened += 1);
         });
-        b.toggle_item(&tools, Tool::Delete, icon(b, Tool::Delete))
+        let (face, name) = icon(b, Tool::Delete);
+        b.toggle_item(&tools, Tool::Delete, Face::icon(face, name))
             .add();
     });
 }

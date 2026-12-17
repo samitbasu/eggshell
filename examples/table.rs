@@ -162,7 +162,7 @@ pub fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
                         row.cell_text(dollars(invoice.cents));
                         row.cell(|b| {
                             let more = glyphs::icon(b.ctx(), Glyph::Ellipsis);
-                            b.dropdown_menu(Part::Menu, (more, format!("Actions for {id}")))
+                            b.dropdown_menu(Part::Menu, eggshell_ui::owned::button::Face::icon(more, format!("Actions for {id}")))
                                 .variant(variant::GHOST)
                                 .items(|m| {
                                     m.item(Part::Copy, "Copy invoice ID").on_click(

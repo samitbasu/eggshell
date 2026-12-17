@@ -905,15 +905,22 @@ fn buttons_section(s: &mut S<'_, '_>, state: &State) {
             let plus = glyphs::icon(b.ctx(), Glyph::Plus);
             b.div(tw().flex().gap(2.0), |b| {
                 for (key, variant) in [("outline", variant::OUTLINE), ("ghost", variant::GHOST)] {
-                    b.button(("icon-only", key), (plus.clone(), "Add"))
-                        .size(size::ICON)
-                        .variant(variant)
-                        .on_click(|s: &mut State| s.owned_clicks += 1);
+                    b.button(
+                        ("icon-only", key),
+                        owned::button::Face::icon(plus.clone(), "Add"),
+                    )
+                    .size(size::ICON)
+                    .variant(variant)
+                    .on_click(|s: &mut State| s.owned_clicks += 1);
                 }
                 let sun = glyphs::icon(b.ctx(), Glyph::Sun);
-                b.toggle("icon-toggle", (sun, "Bright"), state.owned_toggled)
-                    .size(size::ICON)
-                    .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
+                b.toggle(
+                    "icon-toggle",
+                    owned::button::Face::icon(sun, "Bright"),
+                    state.owned_toggled,
+                )
+                .size(size::ICON)
+                .on_change(|s: &mut State, toggled| s.owned_toggled = toggled);
             });
         });
         tooltip_row(b, "Default tooltip");
@@ -1463,7 +1470,7 @@ fn navigation_section(s: &mut S<'_, '_>, state: &State) {
             b.div_with_key("tools", tw().flex().items_center().gap(1.0), |b| {
                 for (tool, glyph, name) in TOOLS {
                     let face = glyphs::icon(b.ctx(), glyph);
-                    b.toggle_item(&tools, tool, (face, name))
+                    b.toggle_item(&tools, tool, owned::button::Face::icon(face, name))
                         .tooltip(name)
                         .add();
                 }

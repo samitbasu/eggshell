@@ -738,14 +738,14 @@ fn a_toggle_takes_its_off_and_on_looks_from_its_variant_and_keeps_toggling() {
 
 fn icon_buttons(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().gap(2.0).items_center(), |b| {
-        b.button("icon", (app.icon(), "Search"))
+        b.button("icon", Face::icon(app.icon(), "Search"))
             .size(size::ICON)
             .variant(eggshell_ui::theme::variant::GHOST)
             .on_click(|app: &mut App| app.clicks += 1);
         b.button("labeled", "Add")
             .icon(app.icon())
             .on_click(|app: &mut App| app.clicks += 10);
-        b.toggle("toggle", (app.icon(), "Pin"), app.on)
+        b.toggle("toggle", Face::icon(app.icon(), "Pin"), app.on)
             .size(size::ICON)
             .on_change(|app: &mut App, on| app.on = on);
     });
@@ -836,10 +836,11 @@ fn an_icon_faces_name_is_what_assistive_technology_reads() {
 }
 
 fn icon_dropdown(b: &mut Builder<'_, '_, App>, app: &App) {
-    b.dropdown_menu("more", (app.icon(), "More")).items(|m| {
-        m.item("copy", "Copy")
-            .on_click(|app: &mut App| app.clicks += 1)
-    });
+    b.dropdown_menu("more", Face::icon(app.icon(), "More"))
+        .items(|m| {
+            m.item("copy", "Copy")
+                .on_click(|app: &mut App| app.clicks += 1)
+        });
 }
 
 #[test]
@@ -906,7 +907,9 @@ fn a_renamed_dropdown_names_its_trigger_and_its_menu() {
 fn overridden_names(b: &mut Builder<'_, '_, App>, app: &App) {
     let named = || eggshell_ui::owned::button::Options::new().named("From options");
     b.div(tw().flex().gap(2.0).items_center(), |b| {
-        b.button("icon", (app.icon(), "Search")).named("Find").add();
+        b.button("icon", Face::icon(app.icon(), "Search"))
+            .named("Find")
+            .add();
         b.button("empty", Face::Empty("Card".into()))
             .named("Open the card")
             .add();
@@ -957,37 +960,16 @@ fn named_overrides_whatever_name_the_face_gives() {
     );
 }
 
-fn texture_icon() -> Icon {
-    Icon::new(egui::ImageSource::Texture(egui::load::SizedTexture::new(
-        egui::TextureId::default(),
-        vec2(4.0, 4.0),
-    )))
-}
-
 fn named_icons(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().gap(2.0), |b| {
-        b.button("tuple", (app.icon(), "Search")).add();
-        b.button("named", app.icon()).named("Search").add();
-        b.toggle("toggle", app.icon(), app.on)
-            .named("Pin")
+        b.button("named", Face::icon(app.icon(), "Search")).add();
+        b.toggle("toggle", Face::icon(app.icon(), "Pin"), app.on)
             .on_change(|app: &mut App, on| app.on = on);
     });
 }
 
-#[cfg(debug_assertions)]
 #[test]
-fn a_bare_icon_face_is_reported_unnamed() {
-    let mut headless = eggshell_ui::testing::Headless::new(vec2(200.0, 100.0));
-    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _| {
-        b.button("bare", texture_icon()).add();
-    });
-    let report =
-        eggshell_ui::testing::assert_reported(headless.ctx(), eggshell_ui::Problem::Unnamed);
-    assert!(report.message.contains("\"bare\""), "{}", report.message);
-}
-
-#[test]
-fn an_icon_named_by_its_tuple_or_by_named_is_not_reported() {
+fn an_icon_face_is_named_by_its_name_and_not_reported() {
     let d = harness(Theme::Light, named_icons);
     assert_eq!(read_name(&d, "/\"named\""), "Search");
 }

@@ -61,8 +61,8 @@ enum Press {
 
 /// What a button shows: a label, or only an icon.
 ///
-/// A `&str` or `String` is a label, read by its text. An [`Icon`] with a
-/// name is an icon-only face, which assistive technology reads by the name.
+/// A `&str` or `String` is a label, read by its text. [`Face::icon`] is an
+/// icon-only face, which assistive technology reads by the name it takes.
 /// [`Face::Empty`] shows nothing, for a button whose content is all
 /// [`children`](Chain::children), and is named too. The button's
 /// [`named`](Configure::named) overrides any of these.
@@ -73,23 +73,31 @@ enum Press {
 /// use eggshell_ui::Icon;
 ///
 /// fn view(b: &mut Builder<'_, '_, ()>, close: Icon) {
-///     b.button("save", "Save").add();
-///     b.button("close", (close.clone(), "Close")).add();
-///     b.button("shut", close).named("Close").add();
+///     b.button("save", "Save").icon(close.clone()).add();
+///     b.button("close", Face::icon(close, "Close")).add();
 ///     b.button("card", Face::Empty("Open the card".into()))
 ///         .children(|_| {})
 ///         .add();
 /// }
 /// ```
 ///
-/// TODO(prose): an icon alone has no name, and a button showing one is
-/// reported as [`Unnamed`](crate::Problem::Unnamed) in debug builds unless
-/// it is [`named`](Configure::named).
+/// An icon alone has no name, so an icon-only face is made with
+/// [`Face::icon`], which takes one; an icon is not a face by itself:
+///
+/// ```compile_fail
+/// use eggshell_ui::prelude::*;
+/// use eggshell_ui::Icon;
+///
+/// fn view(b: &mut Builder<'_, '_, ()>, close: Icon) {
+///     b.button("x", close).add();
+/// }
+/// ```
 #[derive(Clone, Debug)]
 pub enum Face {
     /// Text, with no icon unless [`icon`](Chain::icon) adds one.
     Label(String),
-    /// An icon and no text, and the accessible name, empty for none.
+    /// An icon and no text, and the accessible name: made with
+    /// [`Face::icon`].
     Icon(Icon, String),
     /// Nothing: the content is the button's [`children`](Chain::children).
     /// Holds the accessible name.
@@ -97,6 +105,12 @@ pub enum Face {
 }
 
 impl Face {
+    /// An icon and no text, named `name` for assistive technology: the
+    /// icon alone has no name.
+    pub fn icon(icon: Icon, name: impl Into<String>) -> Self {
+        Self::Icon(icon, name.into())
+    }
+
     /// What assistive technology reads, unless the button is
     /// [`named`](Configure::named).
     pub(crate) fn name(&self) -> &str {
@@ -115,18 +129,6 @@ impl From<&str> for Face {
 impl From<String> for Face {
     fn from(label: String) -> Self {
         Self::Label(label)
-    }
-}
-
-impl From<Icon> for Face {
-    fn from(icon: Icon) -> Self {
-        Self::Icon(icon, String::new())
-    }
-}
-
-impl<S: Into<String>> From<(Icon, S)> for Face {
-    fn from((icon, name): (Icon, S)) -> Self {
-        Self::Icon(icon, name.into())
     }
 }
 
@@ -482,13 +484,14 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     /// button is added.
     ///
     /// ```
+    /// use eggshell_ui::owned::button::Face;
     /// use eggshell_ui::{Builder, Icon, tw};
     ///
     /// struct App { active: bool }
     ///
     /// fn tool(b: &mut Builder<'_, '_, App>, app: &App, icon: Icon) {
     ///     let active = app.active;
-    ///     b.button("tool", (icon, "Tool"))
+    ///     b.button("tool", Face::icon(icon, "Tool"))
     ///         .children(|s| {
     ///             if active {
     ///                 s.div(

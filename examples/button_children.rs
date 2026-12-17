@@ -44,7 +44,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
         for (tool, glyph, name) in TOOLS {
             let icon = glyphs::icon(b.ctx(), glyph);
             let active = state.active == tool;
-            b.toggle(tool, (icon, name), active)
+            b.toggle(tool, eggshell_ui::owned::button::Face::icon(icon, name), active)
                 .size(size::ICON)
                 .children(|s| {
                     if active {

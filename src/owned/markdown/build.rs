@@ -598,15 +598,18 @@ fn copy_button<'f, A: 'static>(
         place
     };
     let text = text.to_owned();
-    s.button(Node::Copy, (Icon::new(icon), name))
-        .variant(variant::GHOST)
-        .size(size::ICON_XS)
-        .classes(place)
-        .on_click_with(move |_, ctx| {
-            ctx.copy_text(text);
-            let now = ctx.input(|input| input.time);
-            ctx.data_mut(|data| data.insert_temp(id, now));
-        });
+    s.button(
+        Node::Copy,
+        crate::owned::button::Face::icon(Icon::new(icon), name),
+    )
+    .variant(variant::GHOST)
+    .size(size::ICON_XS)
+    .classes(place)
+    .on_click_with(move |_, ctx| {
+        ctx.copy_text(text);
+        let now = ctx.input(|input| input.time);
+        ctx.data_mut(|data| data.insert_temp(id, now));
+    });
 }
 
 fn image<'f, A: 'static>(

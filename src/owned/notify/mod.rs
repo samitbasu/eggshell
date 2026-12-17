@@ -480,15 +480,18 @@ fn card<A: 'static, Act: Clone + 'static>(
         if close == CloseButton::Shown {
             let on_dismiss = handlers.on_dismiss.clone();
             let (variant, size) = CLOSE;
-            s.button("close", Icon::new(icons::CLOSE))
-                .named(format!("Dismiss: {}", notice.text))
-                .variant(variant)
-                .size(size)
-                .on_click(move |app| {
-                    if let Some(on_dismiss) = on_dismiss {
-                        on_dismiss(app, id, NoticeDismissed::Closed);
-                    }
-                });
+            let name = format!("Dismiss: {}", notice.text);
+            s.button(
+                "close",
+                super::button::Face::icon(Icon::new(icons::CLOSE), name),
+            )
+            .variant(variant)
+            .size(size)
+            .on_click(move |app| {
+                if let Some(on_dismiss) = on_dismiss {
+                    on_dismiss(app, id, NoticeDismissed::Closed);
+                }
+            });
         }
     });
     if let Some(on_dismiss) = handlers.on_dismiss.clone() {
