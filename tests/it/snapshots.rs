@@ -3560,7 +3560,7 @@ mod kbd_candidates {
             border: tokens.background.gamma_multiply(0.4),
             text: tokens.background,
         };
-        look.kbd.border_width = 1.0;
+        look.kbd.border_width = eggshell_ui::contract::Points::new(1.0);
     }
 
     /// (c) the page's chip as it is: `bg-muted text-muted-foreground`.
