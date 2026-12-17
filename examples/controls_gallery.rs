@@ -36,7 +36,7 @@ use eggshell_ui::owned::separator::Orientation;
 use eggshell_ui::owned::splitter::PaneSize;
 use eggshell_ui::owned::table::Column;
 use eggshell_ui::owned::text_field::{self, Field};
-use eggshell_ui::owned::{Mark, toggle_group};
+use eggshell_ui::owned::toggle_group;
 use eggshell_ui::rule::k;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::when;
@@ -1532,8 +1532,8 @@ fn menubar(b: &mut B<'_, '_>, nav: &Navigation) {
             m.item("paste", "Paste").shortcut("Ctrl+V").on_click(said);
         });
         bar.menu("view", "View").items(|m| {
-            m.checkbox_item("grid", "Show Grid", Mark::from(grid))
-                .on_change(|s: &mut State, mark| s.navigation.grid = mark == Mark::On);
+            m.checkbox_item("grid", "Show Grid", grid)
+                .on_change(|s: &mut State, grid| s.navigation.grid = grid);
         });
         bar.menu("help", "Help")
             .enablement(owned::Enablement::Disabled)
@@ -1748,13 +1748,13 @@ fn dropdown_menu(b: &mut B<'_, '_>, o: &Overlays) {
                 .on_click(|_: &mut State| {});
             m.separator();
             m.label("View");
-            m.checkbox_item("snap", "Snap to guides", Mark::from(snap))
-                .on_change(|s: &mut State, mark| s.overlays.snap = mark == Mark::On);
+            m.checkbox_item("snap", "Snap to guides", snap)
+                .on_change(|s: &mut State, snap| s.overlays.snap = snap);
             m.separator();
             m.label("Size");
             for (each, label) in MenuSize::ALL {
-                m.radio_item(("size", label), label, Mark::from(each == size))
-                    .on_click(move |s: &mut State| s.overlays.size = each);
+                m.radio_item(("size", label), label, each, size)
+                    .on_change(|s: &mut State, size| s.overlays.size = size);
             }
             m.separator();
             m.submenu("arrange", "Arrange", |m| {

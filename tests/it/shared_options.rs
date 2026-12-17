@@ -13,7 +13,7 @@ use eggshell_ui::owned::accordion::Single;
 use eggshell_ui::owned::options::{Configure, Interactive, Respond};
 use eggshell_ui::owned::splitter::PaneSize;
 use eggshell_ui::owned::table::Column;
-use eggshell_ui::owned::{Enablement, Mark, toggle_group};
+use eggshell_ui::owned::{Enablement, toggle_group};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Look, TextStyle, Track};
@@ -566,7 +566,7 @@ mod with {
                 }
                 Terminator::MenuCheckbox => {
                     b.dropdown_menu("menu", "More").items(|m| {
-                        m.checkbox_item("target", "Wrap", Mark::Off)
+                        m.checkbox_item("target", "Wrap", false)
                             .on_change_with(|app, ctx, _| ran(app, ctx));
                     });
                 }
