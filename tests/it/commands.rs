@@ -368,7 +368,10 @@ fn a_command_shows_only_its_shortcut_and_runs_on_its_alternates() {
         help.shortcut_text(d.ctx()),
         Some(d.ctx().format_shortcut(&h))
     );
-    assert_eq!(help.get_shortcuts().collect::<Vec<_>>(), [h, HELP_TOO.into()]);
+    assert_eq!(
+        help.get_shortcuts().collect::<Vec<_>>(),
+        [h, HELP_TOO.into()]
+    );
 }
 
 #[test]
