@@ -199,7 +199,7 @@ static CONTENT_1: Table = rule_table! {
     // registry/bases/radix/ui/tabs.tsx:83  outline-none: nothing to do
 };
 
-/// TODO(prose): shadcn's `tabs` in `style-mira.css`, light.
+/// The rules of shadcn's `tabs` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tabs::Part::*;
     s.set_static(List, when(), Replace::Below, &LIST_1);
@@ -221,7 +221,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/tabs.tsx:68  group-data-horizontal/tabs:after:inset-x-0 (variant `after:`)
 }
 
-/// TODO(prose): shadcn's `tabs` in `style-mira.css`, dark.
+/// The rules of shadcn's `tabs` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tabs::Part::*;
     s.set_static(List, when(), Replace::Below, &LIST_1);

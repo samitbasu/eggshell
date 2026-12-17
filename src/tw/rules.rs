@@ -4,6 +4,7 @@
 use std::ops::Not;
 
 use super::{BoxTw, Tw};
+use crate::Sides;
 use crate::pipeline::TreeKind;
 use crate::sheet::Layer;
 
@@ -159,6 +160,61 @@ impl Tw {
     }
 }
 
+/// What a container's rules by where its children sit give one of them.
+pub(crate) struct Placed {
+    /// The child's classes, with the rules' over its own.
+    pub(crate) tw: Tw,
+    /// The sides whose border the rules took away, for a control that
+    /// draws its own frame.
+    pub(crate) open: Sides<bool>,
+}
+
+impl Tw {
+    /// What `kid`, built with `classes` as the `at`th of `count` children of
+    /// a container with these classes, gets from the container's rules over
+    /// its children by where they sit; `None` if none match.
+    pub(crate) fn placed(
+        &self,
+        kid: &Tw,
+        kind: TreeKind,
+        at: usize,
+        count: usize,
+    ) -> Option<Placed> {
+        let ruled = self.rules.as_ref()?;
+        let siblings = Siblings {
+            first: at == 0,
+            last: at + 1 == count,
+        };
+        let bodies: Vec<Tw> = ruled
+            .rules
+            .iter()
+            .filter(|rule| {
+                rule.reach == Reach::Children
+                    && rule.when.is_placed()
+                    && rule
+                        .when
+                        .matches_among(kind, kid.facts(), false, Some(siblings))
+            })
+            .map(|rule| rule.body.clone().staged(Layer::Important))
+            .collect();
+        if bodies.is_empty() {
+            return None;
+        }
+        let over = |base: Tw| bodies.iter().cloned().fold(base, Tw::merge);
+        let probe = over(crate::tw().border(1.0)).layout.border;
+        let open = |side: taffy::LengthPercentage| side.into_raw().value() == 0.0;
+        Some(Placed {
+            tw: over(kid.clone()),
+            open: Sides {
+                top: open(probe.top),
+                right: open(probe.right),
+                bottom: open(probe.bottom),
+                left: open(probe.left),
+            },
+        })
+    }
+}
+
 /// What a node is, for [`Match`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Kind {
@@ -192,7 +248,24 @@ pub struct Match {
     attr: Option<(&'static str, &'static str)>,
     aria: Option<Aria>,
     focus: bool,
+    place: Option<Place>,
     negated: bool,
+}
+
+/// Where a node sits among its siblings, for [`Match::first_child`] and
+/// [`Match::last_child`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Place {
+    First,
+    Last,
+}
+
+/// Where a child sits among the children of its container, once they are
+/// all built.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Siblings {
+    pub(crate) first: bool,
+    pub(crate) last: bool,
 }
 
 impl Match {
@@ -204,7 +277,39 @@ impl Match {
             attr: None,
             aria: None,
             focus: false,
+            place: None,
             negated: false,
+        }
+    }
+
+    /// The first of its container's children: CSS's `:first-child`. Only a
+    /// [`children`](Tw::children) rule sees it, once the container's children
+    /// are all built, and its body is drawn over the child's own classes,
+    /// as the selector's specificity wins in CSS. It may change the child's
+    /// box and paint, not its text or behavior.
+    ///
+    /// ```
+    /// use eggshell_ui::{Match, tw};
+    /// let row = tw().flex().children(!Match::first_child(), |t| t.border_l(0.0));
+    /// ```
+    pub const fn first_child() -> Self {
+        Self {
+            place: Some(Place::First),
+            ..Self::any()
+        }
+    }
+
+    /// The last of its container's children: CSS's `:last-child`, as
+    /// [`first_child`](Self::first_child) says.
+    ///
+    /// ```
+    /// use eggshell_ui::{Match, tw};
+    /// let row = tw().flex().children(!Match::last_child(), |t| t.rounded_tr_px(0.0));
+    /// ```
+    pub const fn last_child() -> Self {
+        Self {
+            place: Some(Place::Last),
+            ..Self::any()
         }
     }
 
@@ -295,7 +400,29 @@ impl Match {
     }
 
     fn matches(&self, kind: TreeKind, facts: &Facts, focused: bool) -> bool {
-        let holds = self.kind.is_none_or(|want| Kind::of(kind) == Some(want))
+        self.matches_among(kind, facts, focused, None)
+    }
+
+    /// Whether the match asks where the node sits among its siblings.
+    fn is_placed(&self) -> bool {
+        self.place.is_some()
+    }
+
+    fn matches_among(
+        &self,
+        kind: TreeKind,
+        facts: &Facts,
+        focused: bool,
+        siblings: Option<Siblings>,
+    ) -> bool {
+        let placed = match (self.place, siblings) {
+            (None, _) => true,
+            (Some(_), None) => return false,
+            (Some(Place::First), Some(at)) => at.first,
+            (Some(Place::Last), Some(at)) => at.last,
+        };
+        let holds = placed
+            && self.kind.is_none_or(|want| Kind::of(kind) == Some(want))
             && self.slot.is_none_or(|want| facts.slot == Some(want))
             && self.attr.is_none_or(|(name, value)| {
                 facts
@@ -309,12 +436,26 @@ impl Match {
     }
 }
 
+impl Match {
+    /// The nodes this does not match, as `!` gives, in a `const` or a
+    /// `static`.
+    ///
+    /// ```
+    /// use eggshell_ui::Match;
+    /// const LATER: Match = Match::first_child().inverted();
+    /// assert_eq!(LATER, !Match::first_child());
+    /// ```
+    pub const fn inverted(mut self) -> Self {
+        self.negated = !self.negated;
+        self
+    }
+}
+
 impl Not for Match {
     type Output = Self;
 
-    fn not(mut self) -> Self {
-        self.negated = !self.negated;
-        self
+    fn not(self) -> Self {
+        self.inverted()
     }
 }
 
@@ -358,6 +499,10 @@ pub(crate) struct Rules {
     /// Whether a container the nodes are built in, at any depth, has `has`
     /// rules, and so needs to know what they are.
     pub(crate) observed: bool,
+    /// Whether the container the nodes are built in has rules over its
+    /// children by where they sit, and so needs their classes kept until
+    /// it closes.
+    pub(crate) placing: bool,
 }
 
 impl Rules {
@@ -365,6 +510,7 @@ impl Rules {
         top: None,
         depth: 0,
         observed: false,
+        placing: false,
     };
 
     /// The rules for the children of a container with `classes`; a
@@ -377,6 +523,7 @@ impl Rules {
                 top: self.top,
                 depth,
                 observed: self.observed,
+                placing: false,
             },
             Some(ruled) => self.declared(ruled, depth, links),
         }
@@ -385,11 +532,13 @@ impl Rules {
     #[inline(never)]
     fn declared(&self, ruled: &Ruled, depth: u32, links: &mut Vec<Link>) -> Self {
         let observed = self.observed || !ruled.has.is_empty();
+        let placing = ruled.rules.iter().any(|rule| rule.when.is_placed());
         if ruled.rules.is_empty() {
             return Self {
                 top: self.top,
                 depth,
                 observed,
+                placing,
             };
         }
         let at = u32::try_from(links.len()).ok();
@@ -403,6 +552,7 @@ impl Rules {
             top: at.or(self.top),
             depth,
             observed,
+            placing,
         }
     }
 
@@ -428,6 +578,7 @@ impl Rules {
                 let direct = link.depth == depth;
                 link.rules.iter().filter(move |rule| {
                     (direct || rule.reach == Reach::Descendants)
+                        && !rule.when.is_placed()
                         && rule.when.matches(kind, facts, false)
                 })
             })

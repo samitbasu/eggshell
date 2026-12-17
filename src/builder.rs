@@ -1876,6 +1876,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             pane: None,
             group: None,
             selection: None,
+            joined: None,
             #[cfg(feature = "inspect")]
             origins: tw.origins.clone(),
             interaction: Interaction {
@@ -1938,7 +1939,50 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let id = self.st.tree.new_node(style, &[], node);
         self.kids.push(id);
         self.observe(id, observed, Vec::new());
+        self.keep_placed(id, tw);
         id
+    }
+
+    /// Keeps the classes of `node` for the container it is built in, if it
+    /// has rules over its children by where they sit.
+    fn keep_placed(&mut self, node: NodeId, tw: Tw) {
+        if self.ambient.rules.placing {
+            self.st.placed.insert(node, tw);
+        }
+    }
+
+    /// Gives the children `kids` of a container with `classes` what its
+    /// rules over them by where they sit say, now that they are all built.
+    fn place(&mut self, classes: &Tw, kids: &[NodeId]) {
+        for (at, &kid) in kids.iter().enumerate() {
+            let Some(own) = self.st.placed.remove(&kid) else {
+                continue;
+            };
+            let Some(kind) = self.st.tree.node(kid).map(|node| node.kind) else {
+                continue;
+            };
+            let Some(crate::tw::Placed { tw: placed, open }) =
+                classes.placed(&own, kind, at, kids.len())
+            else {
+                continue;
+            };
+            let radius = self.look.tokens.radius;
+            let Some(node) = self.st.tree.node_mut(kid) else {
+                continue;
+            };
+            node.paint = placed.paint_at(radius);
+            node.interaction.variants = placed.variants.clone();
+            node.joined = Some(open);
+            #[cfg(feature = "inspect")]
+            {
+                node.origins = placed.origins.clone();
+            }
+            let style = match self.st.tree.node(kid) {
+                Some(node) => self.resolved_style(&placed, node),
+                None => continue,
+            };
+            self.st.tree.set_style(kid, style);
+        }
     }
 
     /// `tw` as its `has` rules make it once the children `kids` are built,
@@ -2148,6 +2192,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     ) -> NodeId {
         self.apply_rules(&mut tw, parts.kind);
         let ambient = self.ambient_in(&tw);
+        let placing = ambient.rules.placing;
         let observed = self.observation(&tw, &parts);
         let mut node = self.node(&tw, parts);
         let text = node.text.clone();
@@ -2160,11 +2205,15 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 .ambient(ambient)
                 .builder(),
         );
+        if placing {
+            self.place(&tw, &kids);
+        }
         let (tw, below) = self.closed(tw, &mut node, &kids);
         let style = self.resolved_style(&tw, &node);
         let id = self.st.tree.new_node(style, &kids, node);
         self.kids.push(id);
         self.observe(id, observed, below);
+        self.keep_placed(id, tw);
         id
     }
 }
@@ -2727,7 +2776,6 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
 
     /// Names the node `name` if it has one, else by what `by` shows, if
     /// anything.
-    #[cfg(any(feature = "alert", feature = "form"))]
     pub(crate) fn named_else_by(
         self,
         name: Option<String>,

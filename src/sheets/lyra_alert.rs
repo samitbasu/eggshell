@@ -78,7 +78,7 @@ static ACTION_1: Table = rule_table! {
         .absolute()
 };
 
-/// TODO(prose): shadcn's `alert` in `style-lyra.css`, light.
+/// The rules of shadcn's `alert` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -107,7 +107,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:41  top-[calc(--spacing(1.25))] (arbitrary value `top-[calc(--spacing(1.25))]`)
 }
 
-/// TODO(prose): shadcn's `alert` in `style-lyra.css`, dark.
+/// The rules of shadcn's `alert` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

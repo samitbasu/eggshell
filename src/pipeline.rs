@@ -205,6 +205,9 @@ pub(crate) struct Node {
     pub group: Option<crate::roving::Group>,
     /// For an item of a group, whether it is the chosen one.
     pub selection: Option<crate::owned::Mark>,
+    /// For a child its container's rules by where it sits reached, the
+    /// sides whose border they took away.
+    pub joined: Option<Sides<bool>>,
     /// The class that set each of the node's properties, with `inspect`.
     #[cfg(feature = "inspect")]
     pub origins: Option<Box<crate::tw::Origins>>,
@@ -244,6 +247,7 @@ impl Node {
             pane: None,
             group: None,
             selection: None,
+            joined: None,
             #[cfg(feature = "inspect")]
             origins: None,
         }
@@ -429,6 +433,9 @@ pub(crate) struct BuildState {
     /// What the nodes built under a container with `has` rules say of
     /// themselves, until it closes.
     pub observed: std::collections::HashMap<NodeId, Vec<crate::tw::Observed>>,
+    /// The classes of the nodes built as children of a container with rules
+    /// over its children by where they sit, until it closes.
+    pub placed: std::collections::HashMap<NodeId, crate::Tw>,
     /// The rules containers declared this frame, by the index `Rules` holds.
     pub links: Vec<crate::tw::Link>,
     /// What the look's sheet gave the parts built so far.
@@ -460,6 +467,7 @@ impl BuildState {
             tree: self.tree.scratch(),
             seen: Seen::default(),
             observed: std::collections::HashMap::new(),
+            placed: std::collections::HashMap::new(),
             links: Vec::new(),
             sheets: crate::sheet::Memo::default(),
             names: ReadablePath::default(),
@@ -841,6 +849,7 @@ impl LayoutState {
                 tree: LayoutTree::new(),
                 seen: Seen::default(),
                 observed: std::collections::HashMap::new(),
+                placed: std::collections::HashMap::new(),
                 links: Vec::new(),
                 sheets: crate::sheet::Memo::default(),
                 names: ReadablePath::default(),
@@ -922,6 +931,7 @@ impl LayoutState {
         st.tree.reset(ctx);
         st.seen.clear();
         st.links.clear();
+        st.placed.clear();
         st.names.clear();
         let mut frame = Frame::new(ctx);
         let mut kids = Vec::new();
@@ -2089,6 +2099,7 @@ fn collect(
         pane: node.pane,
         group: node.group,
         selection: node.selection,
+        joined: node.joined,
         measured,
         #[cfg(feature = "inspect")]
         origins: node.origins.take(),
@@ -2232,6 +2243,7 @@ pub struct PlacedNode {
     pub(crate) pane: Option<Side>,
     group: Option<crate::roving::Group>,
     selection: Option<crate::owned::Mark>,
+    pub(crate) joined: Option<Sides<bool>>,
     /// What the content of an application-measured leaf wants at its final
     /// width; recorded only while [`DebugOverlay::Outlines`] is set. The library's
     /// own leaves are measured when asked ([`PlacedFrame::overflowing`](crate::testing::PlacedFrame::overflowing)).
@@ -2281,6 +2293,7 @@ impl PlacedNode {
             pane: None,
             group: None,
             selection: None,
+            joined: None,
             measured: None,
             #[cfg(feature = "inspect")]
             origins: None,
@@ -2441,6 +2454,11 @@ impl PlacedNode {
     /// The node's box paint.
     pub fn paint(&self) -> &BoxPaint {
         &self.paint
+    }
+
+    /// The widths of the node's border, side by side, in points.
+    pub fn border(&self) -> Sides<f32> {
+        self.border
     }
 
     /// Where the node's own text sits in a box taller than it.

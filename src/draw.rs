@@ -423,7 +423,10 @@ fn paint_box(
         ));
     }
     if uniform.is_none() {
-        paint_side_borders(painter, boxes, paint.border_colors, corners);
+        match open_border(declared_border, paint.border_colors, paint.radius, grid) {
+            Some(open) => paint_open_border(painter, border, paint.radius, open, corners),
+            None => paint_side_borders(painter, boxes, paint.border_colors, corners),
+        }
     }
     if let Some(ring) = paint
         .ring(current)
@@ -581,6 +584,74 @@ fn paint_shadow(painter: &Painter, shadow: egui::Shadow, border: Rect, paint: &B
             painter.add(cut_out);
         }
     }
+}
+
+/// A rounded border with some sides open, as a grouped button's is: every
+/// side that has one is the same width and colour, and the box has a
+/// rounded corner for straight strips to cut off.
+struct OpenBorder {
+    stroke: Stroke,
+    open: Sides<bool>,
+}
+
+fn open_border(
+    declared: Sides<f32>,
+    colors: Sides<Option<Color32>>,
+    radius: CornerRadius,
+    grid: PixelGrid,
+) -> Option<OpenBorder> {
+    if radius == CornerRadius::ZERO {
+        return None;
+    }
+    let sides = [
+        (declared.top, colors.top),
+        (declared.right, colors.right),
+        (declared.bottom, colors.bottom),
+        (declared.left, colors.left),
+    ];
+    let mut drawn = sides
+        .iter()
+        .filter(|(width, _)| *width > 0.0)
+        .map(|&(width, color)| color.map(|color| (width, color)));
+    let first = drawn.next()??;
+    if !drawn.all(|side| side == Some(first)) {
+        return None;
+    }
+    let open = |width: f32| width <= 0.0;
+    Some(OpenBorder {
+        stroke: Stroke::new(grid.line_width(first.0), first.1),
+        open: Sides {
+            top: open(declared.top),
+            right: open(declared.right),
+            bottom: open(declared.bottom),
+            left: open(declared.left),
+        },
+    })
+}
+
+/// Strokes `border` rounded at `radius` but for its open sides, by stroking
+/// past each open side and clipping to the box. The corners beside an open
+/// side are square in a group, so nothing of them is lost.
+fn paint_open_border(
+    painter: &Painter,
+    border: Rect,
+    radius: CornerRadius,
+    OpenBorder { stroke, open }: OpenBorder,
+    corners: ClipCorners,
+) {
+    let past = |is_open: bool| if is_open { stroke.width } else { 0.0 };
+    let stroked = Rect::from_min_max(
+        border.min - vec2(past(open.left), past(open.top)),
+        border.max + vec2(past(open.right), past(open.bottom)),
+    );
+    let clip = corners.round(border, radius).painter(painter);
+    let clip = clip.with_clip_rect(clip.clip_rect().intersect(border));
+    clip.add(RectShape::stroke(
+        stroked,
+        radius,
+        stroke,
+        StrokeKind::Inside,
+    ));
 }
 
 fn paint_side_borders(
@@ -1716,6 +1787,11 @@ impl<A> Walk<'_, A> {
                     data.insert_temp(scope, PaddingTag(boxes.padding));
                     data.insert_temp(scope, DragsTag(inherited.drags));
                     data.insert_temp(scope, LookTag(node.look.clone()));
+                    if let Some(open) = node.joined {
+                        data.insert_temp(scope, JoinedTag(node.paint().radius, open));
+                    } else {
+                        data.remove::<JoinedTag>(scope);
+                    }
                     if let Some(response) = response {
                         data.insert_temp(scope, ResponseTag(response.clone()));
                     } else {
@@ -3050,6 +3126,21 @@ pub(crate) fn padding_box(ui: &Ui) -> Rect {
 
 #[derive(Clone, Copy)]
 struct DragsTag(Drags);
+
+/// The corners and the open sides of a node its container's rules by where
+/// it sits reached.
+#[derive(Clone, Copy)]
+struct JoinedTag(egui::CornerRadius, Sides<bool>);
+
+/// The corners of the node whose draw closure is running, and the sides
+/// whose border its container's rules by where it sits took away, if they
+/// reached it: for a control that draws its own frame, such as a text
+/// field, to join its neighbours as the node's own box would.
+pub(crate) fn joined(ui: &Ui) -> Option<(egui::CornerRadius, Sides<bool>)> {
+    let scope = ui.unique_id();
+    ui.data(|data| data.get_temp::<JoinedTag>(scope))
+        .map(|tag| (tag.0, tag.1))
+}
 
 /// Where the drags of the draw closure's widgets go.
 pub(crate) fn drags(ui: &Ui) -> Drags {

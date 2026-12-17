@@ -583,7 +583,7 @@ static TEXT_1: Table = rule_table! {
         .descendants(Match::icon(), |t| t.pointer_events_none())
 };
 
-/// TODO(prose): shadcn's `input-group` in `style-nova.css`, light.
+/// The rules of shadcn's `input-group` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::GroupPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
@@ -642,7 +642,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:678  file:text-sm (variant `file:`)
 }
 
-/// TODO(prose): shadcn's `input-group` in `style-nova.css`, dark.
+/// The rules of shadcn's `input-group` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::GroupPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);

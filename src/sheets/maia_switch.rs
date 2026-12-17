@@ -145,7 +145,7 @@ static THUMB_5: Table = rule_table! {
         .size(3.0)
 };
 
-/// TODO(prose): shadcn's `switch` in `style-maia.css`, light.
+/// The rules of shadcn's `switch` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use switch::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -170,7 +170,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-maia.css:1260  group-data-[size=sm]/switch:data-unchecked:translate-x-0 (no value of `translate-x-0` for its `Tw` method)
 }
 
-/// TODO(prose): shadcn's `switch` in `style-maia.css`, dark.
+/// The rules of shadcn's `switch` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use switch::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

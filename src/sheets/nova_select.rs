@@ -321,7 +321,7 @@ static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
         .descendants(Match::icon(), |t| t.size(4.0))
 };
 
-/// TODO(prose): shadcn's `select` in `style-nova.css`, light.
+/// The rules of shadcn's `select` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
     s.set_static(Group, when(), Replace::Below, &GROUP_1);
@@ -361,7 +361,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:1060  cursor-default (no `Tw` method for `cursor-default`)
 }
 
-/// TODO(prose): shadcn's `select` in `style-nova.css`, dark.
+/// The rules of shadcn's `select` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
     s.set_static(Group, when(), Replace::Below, &GROUP_1);

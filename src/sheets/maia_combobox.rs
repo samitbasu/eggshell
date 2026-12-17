@@ -287,7 +287,7 @@ static EMPTY_1: Table = rule_table! {
         .flex()
 };
 
-/// TODO(prose): shadcn's `combobox` in `style-maia.css`, light.
+/// The rules of shadcn's `combobox` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
@@ -313,10 +313,10 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/combobox.tsx:145  overscroll-contain (no `Tw` method for `overscroll-contain`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:162  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-end]]:[&>input]:pt-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-start]]:[&>input]:pb-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (variant `[&>input]:`)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-maia.css:1395  has-[textarea]:rounded-xl (variant `has-[textarea]:`)
     // unmapped: registry/styles/style-maia.css:1395  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-maia.css:1395  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
@@ -340,7 +340,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-maia.css:325  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)
 }
 
-/// TODO(prose): shadcn's `combobox` in `style-maia.css`, dark.
+/// The rules of shadcn's `combobox` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
@@ -366,10 +366,10 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/combobox.tsx:145  overscroll-contain (no `Tw` method for `overscroll-contain`)
     // unmapped: registry/bases/radix/ui/combobox.tsx:162  cursor-default (no `Tw` method for `cursor-default`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-end]]:[&>input]:pt-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-start]]:[&>input]:pb-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (variant `[&>input]:`)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-maia.css:1395  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-maia.css:1395  has-[textarea]:rounded-xl (variant `has-[textarea]:`)
     // unmapped: registry/styles/style-maia.css:1395  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-maia.css:1395  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)

@@ -132,7 +132,7 @@ static ROOT_3_DARK: Table = rule_table! {
         .bg(k.input.gamma_multiply(Opacity::new(0.8)))
 };
 
-/// TODO(prose): shadcn's `input` in `style-nova.css`, light.
+/// The rules of shadcn's `input` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
@@ -149,7 +149,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:678  file:text-sm (variant `file:`)
 }
 
-/// TODO(prose): shadcn's `input` in `style-nova.css`, dark.
+/// The rules of shadcn's `input` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);

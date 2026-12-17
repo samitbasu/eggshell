@@ -145,7 +145,7 @@ static ACTIONS_1: Table = rule_table! {
         .items_center()
 };
 
-/// TODO(prose): shadcn's `item` in `style-sera.css`, light.
+/// The rules of shadcn's `item` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -171,7 +171,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:743  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }
 
-/// TODO(prose): shadcn's `item` in `style-sera.css`, dark.
+/// The rules of shadcn's `item` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

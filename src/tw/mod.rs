@@ -50,7 +50,7 @@ pub(crate) use paint::paint_table;
 pub use paint::{BoxPaint, Ring, RingPlacement, Sides};
 pub(crate) use rules::facts_table;
 pub use rules::{Aria, Match};
-pub(crate) use rules::{Link, Observed, Ruled, Rules};
+pub(crate) use rules::{Link, Observed, Placed, Ruled, Rules};
 pub(crate) use text::text_table;
 pub use units::{Angle, Mirror, Opacity, Progress};
 pub use variants::{BoxState, Paint};

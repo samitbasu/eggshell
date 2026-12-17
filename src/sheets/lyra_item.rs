@@ -139,7 +139,7 @@ static ACTIONS_1: Table = rule_table! {
         .items_center()
 };
 
-/// TODO(prose): shadcn's `item` in `style-lyra.css`, light.
+/// The rules of shadcn's `item` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -166,7 +166,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:731  group-data-[size=xs]/item:text-xs/relaxed (variant `group-data-[size=xs]/item:`)
 }
 
-/// TODO(prose): shadcn's `item` in `style-lyra.css`, dark.
+/// The rules of shadcn's `item` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

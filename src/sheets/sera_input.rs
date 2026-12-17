@@ -63,7 +63,7 @@ static ROOT_3: Table = rule_table! {
         .opacity(Opacity::new(0.5))
 };
 
-/// TODO(prose): shadcn's `input` in `style-sera.css`, light.
+/// The rules of shadcn's `input` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -81,7 +81,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:669  transition-[color,border-color] (arbitrary value `transition-[color,border-color]`)
 }
 
-/// TODO(prose): shadcn's `input` in `style-sera.css`, dark.
+/// The rules of shadcn's `input` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

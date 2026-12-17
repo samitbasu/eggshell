@@ -118,7 +118,7 @@ static ROOT_3: Table = rule_table! {
         .opacity(Opacity::new(0.5))
 };
 
-/// TODO(prose): shadcn's `input` in `style-mira.css`, light.
+/// The rules of shadcn's `input` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
@@ -135,7 +135,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:678  file:text-xs/relaxed (variant `file:`)
 }
 
-/// TODO(prose): shadcn's `input` in `style-mira.css`, dark.
+/// The rules of shadcn's `input` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);

@@ -355,7 +355,7 @@ static SUB_CONTENT_1: Table = rule_table! {
         .overflow_hidden()
 };
 
-/// TODO(prose): shadcn's `menubar` in `style-maia.css`, light.
+/// The rules of shadcn's `menubar` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menubar::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -412,7 +412,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-maia.css:852  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `menubar` in `style-maia.css`, dark.
+/// The rules of shadcn's `menubar` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menubar::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

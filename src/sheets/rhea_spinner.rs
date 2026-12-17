@@ -13,14 +13,14 @@ static ROOT_1: Table = rule_table! {
         .size(4.0)
 };
 
-/// TODO(prose): shadcn's `spinner` in `style-rhea.css`, light.
+/// The rules of shadcn's `spinner` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use spinner::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/spinner.tsx:16  animate-spin (no `Tw` method for `animate-spin`)
 }
 
-/// TODO(prose): shadcn's `spinner` in `style-rhea.css`, dark.
+/// The rules of shadcn's `spinner` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use spinner::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

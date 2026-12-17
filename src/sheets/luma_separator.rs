@@ -29,7 +29,7 @@ static ROOT_3: Table = rule_table! {
         .self_stretch()
 };
 
-/// TODO(prose): shadcn's `separator` in `style-luma.css`, light.
+/// The rules of shadcn's `separator` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use separator::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -37,7 +37,7 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, when().attr("orientation", "vertical"), Replace::Keep, &ROOT_3);
 }
 
-/// TODO(prose): shadcn's `separator` in `style-luma.css`, dark.
+/// The rules of shadcn's `separator` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use separator::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

@@ -46,7 +46,7 @@ static CONTENT_1: Table = rule_table! {
         .text_color(k.background)
 };
 
-/// TODO(prose): shadcn's `tooltip` in `style-vega.css`, light.
+/// The rules of shadcn's `tooltip` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use tooltip::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -67,7 +67,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:1381  data-open:zoom-in-95 (no `Tw` method for `zoom-in-95`)
 }
 
-/// TODO(prose): shadcn's `tooltip` in `style-vega.css`, dark.
+/// The rules of shadcn's `tooltip` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use tooltip::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

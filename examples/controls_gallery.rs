@@ -28,7 +28,7 @@ use eggshell_ui::contract::{Look, Variant};
 use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
 use eggshell_ui::owned::accordion::Single;
-use eggshell_ui::owned::button::variant;
+use eggshell_ui::owned::button::{Face, variant};
 use eggshell_ui::owned::choice::Choice;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
@@ -269,6 +269,7 @@ pub struct State {
     pub data: Data,
     pub splitters: Splitters,
     pub forms: Forms,
+    pub groups: Groups,
 }
 
 /// The size of the window the example opens with.
@@ -301,10 +302,12 @@ pub enum Section {
     Cards,
     /// Splitters between filled panes, with or without the grip.
     Splitters,
+    /// Button groups: shadcn's examples, a split button and icon toggles.
+    ButtonGroups,
 }
 
 impl Section {
-    pub const ALL: [(Self, &'static str); 12] = [
+    pub const ALL: [(Self, &'static str); 13] = [
         (Self::Cells, "text"),
         (Self::Buttons, "button"),
         (Self::Choices, "choice"),
@@ -317,6 +320,7 @@ impl Section {
         (Self::Forms, "form"),
         (Self::Cards, "card"),
         (Self::Splitters, "splitter"),
+        (Self::ButtonGroups, "button group"),
     ];
 }
 
@@ -359,6 +363,7 @@ impl Default for State {
             data: Data::default(),
             splitters: Splitters::default(),
             forms: Forms::default(),
+            groups: Groups::default(),
         }
     }
 }
@@ -812,6 +817,9 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             Section::Forms => b.scope(Section::Forms, |s| forms_section(s, state)),
             Section::Cards => b.scope(Section::Cards, |s| cards_section(s, state)),
             Section::Splitters => b.scope(Section::Splitters, |s| splitters_section(s, state)),
+            Section::ButtonGroups => {
+                b.scope(Section::ButtonGroups, |s| button_groups_section(s, state))
+            }
         },
     );
 }
@@ -2346,4 +2354,354 @@ fn main() -> eframe::Result {
         .size(WINDOW)
         .prepare(prepare)
         .run("controls_gallery", State::default(), view)
+}
+
+/// What the button group section's controls hold.
+pub struct Groups {
+    pub query: String,
+    pub amount: String,
+    pub currency: Currency,
+    pub label: MailLabel,
+    pub popover: bool,
+    pub follow: bool,
+    pub themes: [bool; 3],
+    pub snap: bool,
+}
+
+impl Default for Groups {
+    fn default() -> Self {
+        Self {
+            query: String::new(),
+            amount: String::new(),
+            currency: Currency::default(),
+            label: MailLabel::default(),
+            popover: false,
+            follow: false,
+            themes: [true, false, false],
+            snap: false,
+        }
+    }
+}
+
+/// The currencies of shadcn's select example.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Currency {
+    #[default]
+    Dollar,
+    Euro,
+    Pound,
+}
+
+impl Currency {
+    const ALL: [(Self, &'static str); 3] =
+        [(Self::Dollar, "$"), (Self::Euro, "€"), (Self::Pound, "£")];
+}
+
+/// The labels of shadcn's demo's "Label As..." submenu.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum MailLabel {
+    #[default]
+    Personal,
+    Work,
+    Other,
+}
+
+impl MailLabel {
+    const ALL: [(Self, &'static str); 3] = [
+        (Self::Personal, "Personal"),
+        (Self::Work, "Work"),
+        (Self::Other, "Other"),
+    ];
+}
+
+const GROUP_COLUMN: f32 = 800.0;
+
+/// shadcn's button group examples, a split button with a dropdown menu and
+/// a cluster of outline icon toggles divided by their shared borders.
+fn button_groups_section(s: &mut S<'_, '_>, state: &State) {
+    let g = &state.groups;
+    let outline = |b: &mut B<'_, '_>, key: &'static str, label: &'static str| {
+        b.button(key, label)
+            .variant(variant::OUTLINE)
+            .on_click(|s: &mut State| s.owned_clicks += 1);
+    };
+    rows(s, |b| {
+        row_of(b, "demo", GROUP_COLUMN, |b| {
+            b.button_group("demo", Orientation::Horizontal, |b| {
+                b.button_group("back", Orientation::Horizontal, |b| {
+                    b.button(
+                        "back",
+                        Face::icon(Icon::new(icons::CHEVRON_LEFT), "Go Back"),
+                    )
+                    .variant(variant::OUTLINE)
+                    .size(size::ICON)
+                    .on_click(|_: &mut State| {});
+                })
+                .add();
+                b.button_group("file", Orientation::Horizontal, |b| {
+                    outline(b, "archive", "Archive");
+                    outline(b, "report", "Report");
+                })
+                .add();
+                b.button_group("snooze", Orientation::Horizontal, |b| {
+                    outline(b, "snooze", "Snooze");
+                    let more = glyphs::icon(b.ctx(), Glyph::Ellipsis);
+                    b.dropdown_menu("more", Face::icon(more, "More Options"))
+                        .variant(variant::OUTLINE)
+                        .with_options(owned::button::Options::new().size(size::ICON))
+                        .items(|m| {
+                            m.item("read", "Mark as Read").on_click(|_: &mut State| {});
+                            m.item("archive", "Archive").on_click(|_: &mut State| {});
+                            m.separator();
+                            m.item("snooze", "Snooze").on_click(|_: &mut State| {});
+                            m.submenu("label", "Label As...", |m| {
+                                for (label, name) in MailLabel::ALL {
+                                    m.radio_item(("label", name), name, label, g.label)
+                                        .on_change(|s: &mut State, label| s.groups.label = label);
+                                }
+                            });
+                            m.separator();
+                            m.item("trash", "Trash")
+                                .destructive()
+                                .on_click(|_: &mut State| {});
+                        });
+                })
+                .add();
+            })
+            .named("Mail")
+            .add();
+        });
+        row_of(b, "orientation", GROUP_COLUMN, |b| {
+            b.div(tw().flex().items_start().gap(3.0), |b| {
+                b.button_group("media", Orientation::Vertical, |b| {
+                    for (key, icon, name) in [
+                        ("plus", icons::PLUS, "Louder"),
+                        ("minus", icons::MINUS, "Quieter"),
+                    ] {
+                        b.button(key, Face::icon(Icon::new(icon), name))
+                            .variant(variant::OUTLINE)
+                            .size(size::ICON)
+                            .on_click(|_: &mut State| {});
+                    }
+                })
+                .named("Media controls")
+                .add();
+                b.button_group("tools", Orientation::Vertical, |b| {
+                    icon_toggles(b, g);
+                })
+                .named("Tools")
+                .add();
+            });
+        });
+        row_of(b, "size", GROUP_COLUMN, |b| {
+            b.div(tw().flex().flex_wrap().items_center().gap(3.0), |b| {
+                for (key, label, text, icon) in [
+                    ("sm", "Small", size::SM, size::ICON_SM),
+                    (
+                        "default",
+                        "Default",
+                        eggshell_ui::contract::Size::DEFAULT,
+                        size::ICON,
+                    ),
+                    ("lg", "Large", size::LG, size::ICON_LG),
+                ] {
+                    b.button_group(("size", key), Orientation::Horizontal, |b| {
+                        for word in [label, "Button", "Group"] {
+                            b.button(word, word)
+                                .variant(variant::OUTLINE)
+                                .size(text)
+                                .on_click(|_: &mut State| {});
+                        }
+                        b.button("add", Face::icon(Icon::new(icons::PLUS), "Add"))
+                            .variant(variant::OUTLINE)
+                            .size(icon)
+                            .on_click(|_: &mut State| {});
+                    })
+                    .add();
+                }
+            });
+        });
+        row_of(b, "nested", GROUP_COLUMN, |b| {
+            b.button_group("pages", Orientation::Horizontal, |b| {
+                b.button_group("numbers", Orientation::Horizontal, |b| {
+                    for page in ["1", "2", "3", "4", "5"] {
+                        b.button(page, page)
+                            .variant(variant::OUTLINE)
+                            .size(size::SM)
+                            .on_click(|_: &mut State| {});
+                    }
+                })
+                .add();
+                b.button_group("steps", Orientation::Horizontal, |b| {
+                    for (key, icon, name) in [
+                        ("previous", icons::CHEVRON_LEFT, "Previous"),
+                        ("next", icons::CHEVRON_RIGHT, "Next"),
+                    ] {
+                        b.button(key, Face::icon(Icon::new(icon), name))
+                            .variant(variant::OUTLINE)
+                            .size(size::ICON_SM)
+                            .on_click(|_: &mut State| {});
+                    }
+                })
+                .add();
+            })
+            .named("Pages")
+            .add();
+        });
+        row_of(b, "separator", GROUP_COLUMN, |b| {
+            b.button_group("clipboard", Orientation::Horizontal, |b| {
+                for (at, word) in ["Copy", "Paste"].into_iter().enumerate() {
+                    if at > 0 {
+                        owned::button_group::separator(b);
+                    }
+                    b.button(word, word)
+                        .variant(variant::SECONDARY)
+                        .size(size::SM)
+                        .on_click(|_: &mut State| {});
+                }
+            })
+            .add();
+        });
+        row_of(b, "split", GROUP_COLUMN, |b| {
+            b.div(tw().flex().items_center().gap(3.0), |b| {
+                b.button_group("split", Orientation::Horizontal, |b| {
+                    b.button("button", "Button")
+                        .variant(variant::SECONDARY)
+                        .on_click(|_: &mut State| {});
+                    owned::button_group::separator(b);
+                    b.button("add", Face::icon(Icon::new(icons::PLUS), "Add"))
+                        .variant(variant::SECONDARY)
+                        .size(size::ICON)
+                        .on_click(|_: &mut State| {});
+                })
+                .add();
+                b.button_group("follow", Orientation::Horizontal, |b| {
+                    b.button("follow", if g.follow { "Following" } else { "Follow" })
+                        .variant(variant::OUTLINE)
+                        .on_click(|s: &mut State| s.groups.follow = !s.groups.follow);
+                    b.dropdown_menu(
+                        "follow-menu",
+                        Face::icon(Icon::new(icons::CHEVRON_DOWN), "More follow options"),
+                    )
+                    .variant(variant::OUTLINE)
+                    .with_options(owned::button::Options::new().size(size::ICON))
+                    .items(|m| {
+                        m.item("mute", "Mute Conversation")
+                            .on_click(|_: &mut State| {});
+                        m.item("read", "Mark as Read").on_click(|_: &mut State| {});
+                        m.item("block", "Block User").on_click(|_: &mut State| {});
+                        m.separator();
+                        m.item("delete", "Delete Conversation")
+                            .destructive()
+                            .on_click(|_: &mut State| {});
+                    });
+                })
+                .add();
+            });
+        });
+        row_of(b, "input", GROUP_COLUMN, |b| {
+            b.button_group("search", Orientation::Horizontal, |b| {
+                b.text_field("query", g.query.clone())
+                    .named("Search")
+                    .placeholder("Search...")
+                    .on_change(|s: &mut State, query| s.groups.query = query);
+                b.button("go", Face::icon(Icon::new(icons::SEARCH), "Search"))
+                    .variant(variant::OUTLINE)
+                    .size(size::ICON)
+                    .on_click(|_: &mut State| {});
+            })
+            .add();
+        });
+        row_of(b, "text", GROUP_COLUMN, |b| {
+            b.button_group("url", Orientation::Horizontal, |b| {
+                owned::button_group::text(b, "https://");
+                b.text_field("host", "example.com")
+                    .named("URL")
+                    .on_change(|_: &mut State, _| {});
+            })
+            .add();
+        });
+        row_of(b, "select", GROUP_COLUMN, |b| {
+            b.button_group("payment", Orientation::Horizontal, |b| {
+                b.button_group("amount", Orientation::Horizontal, |b| {
+                    b.select("currency", g.currency, Currency::ALL)
+                        .named("Currency")
+                        .on_change(|s: &mut State, currency| s.groups.currency = currency);
+                    b.text_field("amount", g.amount.clone())
+                        .named("Amount")
+                        .placeholder("10.00")
+                        .on_change(|s: &mut State, amount| s.groups.amount = amount);
+                })
+                .add();
+                b.button_group("send", Orientation::Horizontal, |b| {
+                    b.button("send", Face::icon(Icon::new(icons::ARROW_RIGHT), "Send"))
+                        .variant(variant::OUTLINE)
+                        .size(size::ICON)
+                        .on_click(|_: &mut State| {});
+                })
+                .add();
+            })
+            .add();
+        });
+        row_of(b, "popover", GROUP_COLUMN, |b| {
+            b.button_group("copilot", Orientation::Horizontal, |b| {
+                b.button("copilot", "Copilot")
+                    .variant(variant::OUTLINE)
+                    .on_click(|_: &mut State| {});
+                b.button(
+                    "copilot-popover",
+                    Face::icon(Icon::new(icons::CHEVRON_DOWN), "Open Popover"),
+                )
+                .variant(variant::OUTLINE)
+                .size(size::ICON)
+                .on_click(|s: &mut State| s.groups.popover = !s.groups.popover);
+                if g.popover {
+                    let trigger = b.id_of("copilot-popover");
+                    b.overlay("copilot-content")
+                        .anchor(Anchor::Node(trigger))
+                        .placement(Placement::below().gap(Distance::new(4.0)))
+                        .named("Agent Tasks")
+                        .on_dismiss(|s: &mut State| s.groups.popover = false)
+                        .popover(|s| {
+                            s.text(tw().font_medium(), "Agent Tasks");
+                            s.text(tw(), "Describe your task in natural language.");
+                        });
+                }
+            })
+            .add();
+        });
+        row_of(b, "icon toggles", GROUP_COLUMN, |b| {
+            b.button_group("themes", Orientation::Horizontal, |b| {
+                icon_toggles(b, g);
+            })
+            .named("Themes")
+            .add();
+        });
+    });
+}
+
+/// Outline icon toggles whose shared borders divide them, the first on and
+/// the last refused with a reason, then a "more" menu.
+fn icon_toggles(b: &mut B<'_, '_>, g: &Groups) {
+    for (at, glyph, name) in [
+        (0, Glyph::Sun, "Light"),
+        (1, Glyph::Moon, "Dark"),
+        (2, Glyph::Monitor, "System"),
+    ] {
+        let icon = glyphs::icon(b.ctx(), glyph);
+        b.toggle(name, Face::icon(icon, name), g.themes[at])
+            .variant(variant::OUTLINE)
+            .size(size::ICON)
+            .tooltip(name)
+            .when(at == 2, |toggle| toggle.refused("Follows the system"))
+            .on_change(move |s: &mut State, on| s.groups.themes[at] = on);
+    }
+    let more = glyphs::icon(b.ctx(), Glyph::Ellipsis);
+    b.dropdown_menu("more", Face::icon(more, "More"))
+        .variant(variant::OUTLINE)
+        .with_options(owned::button::Options::new().size(size::ICON))
+        .items(|m| {
+            m.checkbox_item("snap", "Snap to guides", g.snap)
+                .on_change(|s: &mut State, snap| s.groups.snap = snap);
+        });
 }

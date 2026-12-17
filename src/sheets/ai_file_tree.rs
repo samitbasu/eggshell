@@ -167,7 +167,7 @@ static FILE_ICON_1: Table = rule_table! {
         .text_color(k.muted_foreground)
 };
 
-/// TODO(prose): AI Elements' `file-tree`, light.
+/// The rules of AI Elements' `file-tree`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use disclosure::FileTreePart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -188,7 +188,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: xtask/ai-elements/file-tree.tsx:192  border-none (no `Tw` method for `border-none`)
 }
 
-/// TODO(prose): AI Elements' `file-tree`, dark.
+/// The rules of AI Elements' `file-tree`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use disclosure::FileTreePart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

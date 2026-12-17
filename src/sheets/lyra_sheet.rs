@@ -135,7 +135,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_xs().leading(Leading::Relaxed)
 };
 
-/// TODO(prose): shadcn's `sheet` in `style-lyra.css`, light.
+/// The rules of shadcn's `sheet` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -166,7 +166,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:1061  transition (no `Tw` method for `transition`)
 }
 
-/// TODO(prose): shadcn's `sheet` in `style-lyra.css`, dark.
+/// The rules of shadcn's `sheet` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

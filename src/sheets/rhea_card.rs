@@ -75,7 +75,7 @@ static ROOT_2: Table = rule_table! {
         .py(4.0)
 };
 
-/// TODO(prose): shadcn's `card` in `style-rhea.css`, light.
+/// The rules of shadcn's `card` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
@@ -85,7 +85,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:439  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
 }
 
-/// TODO(prose): shadcn's `card` in `style-rhea.css`, dark.
+/// The rules of shadcn's `card` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);

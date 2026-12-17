@@ -174,7 +174,7 @@ static ROOT_12: Table = rule_table! {
         .hover(|p| p.underline())
 };
 
-/// TODO(prose): shadcn's `badge` in `style-luma.css`, light.
+/// The rules of shadcn's `badge` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use badge::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -192,7 +192,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:580  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }
 
-/// TODO(prose): shadcn's `badge` in `style-luma.css`, dark.
+/// The rules of shadcn's `badge` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use badge::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

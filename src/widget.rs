@@ -339,6 +339,13 @@ impl<L> TextEdit<L> {
         let focus = crate::contract::WindowFocus::of(ui.ctx());
         ui.node_look()
             .map_input_as(ui.style_mut(), (self.size, focus), self.aria);
+        let joined = match self.framing {
+            Framing::Framed => crate::draw::joined(ui),
+            Framing::Bare | Framing::Inset => None,
+        };
+        if let Some((radius, open)) = joined {
+            join_frame(ui.style_mut(), radius, open);
+        }
         if self.framing != Framing::Framed {
             // egui floors a single-line field at interact_size.y, which
             // map_input set to input.height; a bare field is its leaf's height.
@@ -436,6 +443,8 @@ impl<L> TextEdit<L> {
             let frame = ui.node_look().input_frame_as(self.size, self.aria);
             if frame.sided() {
                 frame.paint_sides(ui.painter(), placed.rect, &response);
+            } else if let Some((radius, open)) = joined {
+                frame.paint_open(ui.painter(), (placed.rect, radius), open, &response);
             }
         }
         crate::draw::drags(ui).claim_first_touch(ui.ctx(), &response);
@@ -535,6 +544,24 @@ impl<L> TextEdit<L> {
             _ => natural,
         };
         Fit { natural, size }
+    }
+}
+
+/// egui's frame for a field joined to its neighbours: their corners, and
+/// no stroke where a side is open, which
+/// [`paint_open`](crate::owned::input::Frame::paint_open) strokes instead.
+fn join_frame(style: &mut egui::Style, radius: egui::CornerRadius, open: crate::Sides<bool>) {
+    let any_open = open.top || open.right || open.bottom || open.left;
+    let widgets = &mut style.visuals.widgets;
+    for widget in [
+        &mut widgets.inactive,
+        &mut widgets.hovered,
+        &mut widgets.active,
+    ] {
+        widget.corner_radius = radius;
+        if any_open {
+            widget.bg_stroke.color = egui::Color32::TRANSPARENT;
+        }
     }
 }
 

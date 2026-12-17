@@ -315,7 +315,7 @@ static EMPTY_1: Table = rule_table! {
         .flex()
 };
 
-/// TODO(prose): shadcn's `combobox` in `style-rhea.css`, light.
+/// The rules of shadcn's `combobox` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::ComboboxPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
@@ -359,16 +359,16 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:266  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/styles/style-rhea.css:266  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)
     // unmapped: registry/styles/style-rhea.css:299  duration-200 (no `Tw` method for `duration-200`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-end]]:[&>input]:pt-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-start]]:[&>input]:pb-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (variant `[&>input]:`)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-rhea.css:299  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-rhea.css:299  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-rhea.css:299  transition-[color,box-shadow] (arbitrary value `transition-[color,box-shadow]`)
 }
 
-/// TODO(prose): shadcn's `combobox` in `style-rhea.css`, dark.
+/// The rules of shadcn's `combobox` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::ComboboxPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);
@@ -412,10 +412,10 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:266  overflow-y-auto (no `Tw` method for `overflow-y-auto`)
     // unmapped: registry/styles/style-rhea.css:266  scroll-py-1 (no value of `scroll-py-1` for its `Tw` method)
     // unmapped: registry/styles/style-rhea.css:299  duration-200 (no `Tw` method for `duration-200`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-end]]:[&>input]:pt-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-start]]:[&>input]:pb-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (variant `[&>input]:`)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-rhea.css:299  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-rhea.css:299  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-rhea.css:299  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-rhea.css:299  transition-[color,box-shadow] (arbitrary value `transition-[color,box-shadow]`)
