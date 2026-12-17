@@ -9,6 +9,7 @@ mod examples;
 mod exhaustive;
 mod loc;
 mod process;
+mod prose;
 mod shadcn_import;
 mod snapshots;
 mod steps;

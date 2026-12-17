@@ -334,6 +334,7 @@ pub fn ci_steps() -> Vec<Step> {
         fmt(FmtMode::Check),
         Step::internal("clock", clock::check_library),
         Step::internal("spacing-units", crate::units::check_sources),
+        Step::internal("prose", crate::prose::check),
         Step::cargo(
             "clippy",
             &[
@@ -451,6 +452,7 @@ mod tests {
                 "cargo fmt --all --check",
                 "built-in clock check",
                 "built-in spacing-units check",
+                "built-in prose check",
                 "cargo clippy --workspace --all-targets --features eggshell-ui/snapshots -- -D warnings",
                 "cargo clippy -p eggshell-ui --no-default-features --features style-vega -- -D warnings",
                 "cargo clippy -p eggshell-ui --no-default-features --features style-lyra -- -D warnings",
@@ -512,6 +514,7 @@ mod tests {
                 "fmt",
                 "clock",
                 "spacing-units",
+                "prose",
                 "clippy",
                 "features",
                 "lyra-alone",
