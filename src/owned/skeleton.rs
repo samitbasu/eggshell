@@ -13,7 +13,8 @@
 
 use std::time::Duration;
 
-use crate::{Builder, Easing, Opacity, Progress, Tw, cycle, tw};
+use crate::transition::cycle;
+use crate::{Builder, Easing, Opacity, Progress, Tw, tw};
 use egui::Color32;
 
 /// TODO(prose): how skeletons look: their fill, corners and pulse.

@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use crate::focus::Autofocus;
 use crate::overlay::Shown;
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{Enablement, OnResponse, Tip, button::Face, hooked};
 use crate::{Builder, Key, NodeUi as _, Progress, Tw, child_id, tw};
 use egui::{Context, Role};
@@ -62,10 +62,10 @@ type HeaderChildren<'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + '
 /// animation time. The chevron points down while closed and up while open,
 /// swapped as the state changes, before the height has moved.
 ///
-/// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`], in scope through the [`prelude`](crate::prelude), and are
-/// the header's: [`named`](Configure::named) names the header and the
-/// region in place of the face, and [`classes`](Configure::classes) are
+/// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`](crate::owned::options::Interactive) and
+/// [`Respond`](crate::owned::options::Respond), in scope through the [`prelude`](crate::prelude), and are
+/// the header's: [`named`](crate::owned::options::Configure::named) names the header and the
+/// region in place of the face, and [`classes`](crate::owned::options::Configure::classes) are
 /// merged over the header's sheet classes.
 #[must_use = "a section is built by `.children(..)`"]
 pub struct SectionChain<'s, 'b, 'f, A, K, H> {
@@ -134,15 +134,17 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K, NoHandler> {
     }
 }
 
-impl<A, K, H> Configure for SectionChain<'_, '_, '_, A, K, H> {
+impl<A, K, H> crate::owned::options::sealed::HasOptions for SectionChain<'_, '_, '_, A, K, H> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, K, H> crate::owned::options::Configure for SectionChain<'_, '_, '_, A, K, H> {}
+
 impl<A, K, H> Interactive for SectionChain<'_, '_, '_, A, K, H> {}
 
-impl<A, K, H> Respond for SectionChain<'_, '_, '_, A, K, H> {
+impl<A, K, H> crate::owned::options::sealed::HasResponses for SectionChain<'_, '_, '_, A, K, H> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

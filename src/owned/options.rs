@@ -90,8 +90,8 @@ impl IntoTip for Option<&Box<str>> {
 
 /// The options every owned control's chain holds, which [`Configure`] and
 /// [`Interactive`] set: its accessible name, classes, tooltip, refusal,
-/// enablement and focus. A chain hands its own to the traits through
-/// [`Configure::options`]; nothing else reads it.
+/// enablement and focus. Only the library's chains hold one; an
+/// application sets it through the traits.
 #[derive(Clone)]
 pub struct Options {
     name: Option<String>,
@@ -244,11 +244,7 @@ impl Options {
 ///         .add();
 /// }
 /// ```
-pub trait Configure: Sized {
-    /// The chain's options, which the other methods set. A chain returns
-    /// its own; an application has no reason to call it.
-    fn options(&mut self) -> &mut Options;
-
+pub trait Configure: sealed::HasOptions + Sized {
     /// TODO(prose): the accessible name, as `aria-label` is, in place of
     /// what the control's face or label says.
     fn named(mut self, name: impl Into<String>) -> Self {
@@ -349,21 +345,36 @@ pub trait Interactive: Configure {
 
 /// The escape hatch of an owned control: its response each frame. In scope
 /// through [`prelude`](crate::prelude).
-pub trait Respond: Sized {
-    /// The application the control's handlers change.
-    type App;
-
-    /// The chain's response hook, which [`on_response`](Self::on_response)
-    /// sets. A chain returns its own; an application has no reason to call
-    /// it.
-    fn responses(&mut self) -> &mut OnResponse<Self::App>;
-
+pub trait Respond: sealed::HasResponses + Sized {
     /// Runs `then` with the response of the control's focusable part each
     /// frame (each option's, for a group): the escape hatch for what the
     /// builder does not offer, such as hover.
     fn on_response(mut self, then: impl Fn(&mut Self::App, &Response) + 'static) -> Self {
         self.responses().set(then);
         self
+    }
+}
+
+impl<T: sealed::HasResponses> Respond for T {}
+
+/// What the owned chains hand the shared option traits, which only the
+/// library's chains implement.
+pub(crate) mod sealed {
+    use super::{OnResponse, Options};
+
+    /// A chain's [`Options`], which [`Configure`](super::Configure) and
+    /// [`Interactive`](super::Interactive) set.
+    pub trait HasOptions {
+        fn options(&mut self) -> &mut Options;
+    }
+
+    /// A chain's response hook, which
+    /// [`on_response`](super::Respond::on_response) sets.
+    pub trait HasResponses {
+        /// The application the control's handlers change.
+        type App;
+
+        fn responses(&mut self) -> &mut OnResponse<Self::App>;
     }
 }
 

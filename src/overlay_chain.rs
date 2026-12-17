@@ -690,7 +690,11 @@ impl<'f, A, M, K> OverlayChain<'_, 'f, A, Anchored, M, K> {
 
 impl<A, M, K> OverlayChain<'_, '_, A, Modally, M, K> {
     /// How the modal is presented: centred, or docked to which side.
-    pub fn presentation(&self) -> Modal {
+    #[cfg_attr(
+        not(feature = "dialog"),
+        expect(dead_code, reason = "only the dialogs read it")
+    )]
+    pub(crate) fn presentation(&self) -> Modal {
         self.state.modal
     }
 }

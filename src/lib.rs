@@ -510,8 +510,6 @@ pub use text::{
     Face, Faces, FontStyle, Leading, TextAlign, TextCase, TextClasses, TextDecoration, TextSpec,
     TextStyle, Tracking, Weight, WhiteSpace,
 };
-#[doc(hidden)]
-pub use transition::{cycle, tracked_layout_nodes};
 pub use tw::{
     Angle, Aria, BoxPaint, BoxState, Easing, Match, Mirror, Opacity, Origin, Paint, Progress,
     Reserve, Ring, RingPlacement, Sides, Source, Track, Tw, tw,

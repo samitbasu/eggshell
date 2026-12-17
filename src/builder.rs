@@ -23,7 +23,7 @@ use crate::owned::Enablement;
 use crate::owned::tooltip::{Content, Tooltip};
 use crate::pipeline::{
     AppFn, BuildState, ColorSource, DismissFn, DrawKind, Frame, Identified, Identity, Interaction,
-    MeasureFn, Node, NodeKind, Pass, ScrollNode, Sink, solve,
+    MeasureFn, Node, Pass, ScrollNode, Sink, TreeKind, solve,
 };
 use crate::presence::{self, Entrance, Motion, Phase as Presence, Shown, Step};
 use crate::prim::{Icon, Prim};
@@ -38,7 +38,7 @@ use crate::widget::Stock;
 
 /// What a node is made of, besides its classes.
 struct Parts {
-    kind: NodeKind,
+    kind: TreeKind,
     id: Option<Id>,
     path: String,
     prim: Option<Prim>,
@@ -55,7 +55,7 @@ impl Node {
 }
 
 impl Parts {
-    fn anonymous(kind: NodeKind, path: String) -> Self {
+    fn anonymous(kind: TreeKind, path: String) -> Self {
         Self {
             kind,
             id: None,
@@ -635,10 +635,10 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// An anonymous container. Its text classes are inherited by `body`.
     pub fn div(&mut self, tw: Tw, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
-        let path = self.anonymous_path(NodeKind::Div);
+        let path = self.anonymous_path(TreeKind::Div);
         self.container(
             tw,
-            Parts::anonymous(NodeKind::Div, path),
+            Parts::anonymous(TreeKind::Div, path),
             self.path,
             |mut b| body(&mut b),
         );
@@ -668,7 +668,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let path = self.identify(slot);
         let parts = Parts {
             id: Some(slot.id),
-            ..Parts::anonymous(NodeKind::KeyedDiv, path)
+            ..Parts::anonymous(TreeKind::KeyedDiv, path)
         };
         let mark = self.st.names.push(&slot.label);
         let node = self.container(tw, parts, slot.id, |mut b| body(&mut b));
@@ -884,7 +884,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             tw,
             Parts {
                 id: Some(id),
-                ..Parts::anonymous(NodeKind::Region, readable.clone())
+                ..Parts::anonymous(TreeKind::Region, readable.clone())
             },
         );
         let text = self.leaf_text(leaf);
@@ -1006,7 +1006,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let ambient = self.ambient_in(&tw);
         let parts = Parts {
             id: Some(id),
-            ..Parts::anonymous(NodeKind::Region, readable.clone())
+            ..Parts::anonymous(TreeKind::Region, readable.clone())
         };
         let leaf = self.leaf_node(tw, parts);
         let text = self.leaf_text(leaf);
@@ -1112,7 +1112,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             overlay_layout(),
             &kids,
             Node::bare(
-                NodeKind::Root,
+                TreeKind::Root,
                 String::new(),
                 (self.inherited.clone(), self.look.clone()),
             ),
@@ -1195,7 +1195,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let parts = |collapse| Parts {
             id: Some(slot.id),
             collapse,
-            ..Parts::anonymous(NodeKind::KeyedDiv, path.clone())
+            ..Parts::anonymous(TreeKind::KeyedDiv, path.clone())
         };
         let node = match step {
             Step::Closed { exited } => {
@@ -1236,11 +1236,11 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                     wrapper
                 };
                 self.container(wrapper, parts(Some(collapse)), slot.id, |mut b| {
-                    let inner = b.anonymous_path(NodeKind::Div);
+                    let inner = b.anonymous_path(TreeKind::Div);
                     let at = b.path;
                     b.container(
                         content.shrink_0(),
-                        Parts::anonymous(NodeKind::Div, inner),
+                        Parts::anonymous(TreeKind::Div, inner),
                         at,
                         |mut b| body(&mut b),
                     );
@@ -1302,7 +1302,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             &classes,
             Parts {
                 id: Some(slot.id),
-                ..Parts::anonymous(NodeKind::Window, path)
+                ..Parts::anonymous(TreeKind::Window, path)
             },
         );
         let style = self.resolved_style(&classes, &node);
@@ -1398,7 +1398,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             &classes,
             Parts {
                 id: Some(slot.id),
-                ..Parts::anonymous(NodeKind::Overlay, path)
+                ..Parts::anonymous(TreeKind::Overlay, path)
             },
         );
         if band == Band::Tooltip {
@@ -1427,15 +1427,15 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             description,
         } = options;
         let path = self.identify(slot);
-        self.apply_rules(&mut classes, NodeKind::Scroll);
+        self.apply_rules(&mut classes, TreeKind::Scroll);
         let bars = bars.settled(classes.scrollbar);
         let parts = Parts {
             id: Some(slot.id),
-            ..Parts::anonymous(NodeKind::Scroll, path)
+            ..Parts::anonymous(TreeKind::Scroll, path)
         };
         let mut leaf = self.node(&classes, parts);
         let mark = self.st.names.push(&slot.label);
-        let content_path = self.anonymous_path(NodeKind::ScrollContent);
+        let content_path = self.anonymous_path(TreeKind::ScrollContent);
         let mut kids = Vec::new();
         let ambient = self.ambient_in(&classes);
         let built = self
@@ -1448,7 +1448,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         self.st.names.pop_to(mark);
         let mut content_node = self.node(
             &tw(),
-            Parts::anonymous(NodeKind::ScrollContent, content_path),
+            Parts::anonymous(TreeKind::ScrollContent, content_path),
         );
         content_node.text = leaf.text.clone();
         let mut style = self.resolved_style(&classes, &leaf);
@@ -1514,7 +1514,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         let parts = Parts {
             id: Some(slot.id),
             measure: Some(at),
-            ..Parts::anonymous(NodeKind::Leaf, path)
+            ..Parts::anonymous(TreeKind::Leaf, path)
         };
         let node = self.leaf_node(tw, parts);
         self.handle(node, slot.id)
@@ -1547,7 +1547,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         tw: Tw,
         text: impl Into<String>,
     ) -> NodeHandle<'_, 'f, A> {
-        self.identified_leaf(key, tw, NodeKind::KeyedText, Prim::Text(text.into()))
+        self.identified_leaf(key, tw, TreeKind::KeyedText, Prim::Text(text.into()))
     }
 
     /// An identified text leaf of styled spans, which may hold links
@@ -1577,7 +1577,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         spans: impl Into<crate::Spans<L>>,
     ) -> SpansHandle<'_, 'f, A> {
         let spans = spans.into().into_links();
-        SpansHandle(self.identified_leaf(key, tw, NodeKind::KeyedText, Prim::Spans(spans)))
+        SpansHandle(self.identified_leaf(key, tw, TreeKind::KeyedText, Prim::Spans(spans)))
     }
 
     #[track_caller]
@@ -1585,7 +1585,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         &mut self,
         key: K,
         tw: Tw,
-        kind: NodeKind,
+        kind: TreeKind,
         prim: Prim,
     ) -> NodeHandle<'_, 'f, A> {
         let slot = self.slot(&key);
@@ -1597,7 +1597,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         &mut self,
         slot: &Slot,
         tw: Tw,
-        kind: NodeKind,
+        kind: TreeKind,
         prim: Prim,
     ) -> NodeHandle<'_, 'f, A> {
         let path = self.identify(slot);
@@ -1612,13 +1612,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// Text in `slot`, laid out and drawn as [`text`](Self::text) is.
     #[track_caller]
     pub(crate) fn text_in(&mut self, slot: &Slot, tw: Tw, text: impl Into<String>) {
-        self.identified_leaf_with(slot, tw, NodeKind::KeyedText, Prim::Text(text.into()));
+        self.identified_leaf_with(slot, tw, TreeKind::KeyedText, Prim::Text(text.into()));
     }
 
     /// An identified icon, measured and painted by the library.
     #[track_caller]
     pub fn icon_with_key<K: Key>(&mut self, key: K, tw: Tw, icon: Icon) -> NodeHandle<'_, 'f, A> {
-        self.identified_leaf(key, tw, NodeKind::KeyedIcon, Prim::Icon(icon))
+        self.identified_leaf(key, tw, TreeKind::KeyedIcon, Prim::Icon(icon))
     }
 
     /// Text under `key`, which a group it titles can be named by
@@ -1630,12 +1630,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         tw: Tw,
         text: impl Into<String>,
     ) -> NodeHandle<'_, 'f, A> {
-        self.identified_leaf(key, tw, NodeKind::KeyedText, Prim::Text(text.into()))
+        self.identified_leaf(key, tw, TreeKind::KeyedText, Prim::Text(text.into()))
     }
 
     /// Anonymous text.
     pub fn text(&mut self, tw: Tw, text: impl Into<String>) {
-        self.display(tw, NodeKind::Text, Prim::Text(text.into()));
+        self.display(tw, TreeKind::Text, Prim::Text(text.into()));
     }
 
     /// Anonymous text of styled spans. It has no key to follow a link by, so
@@ -1664,7 +1664,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// }
     /// ```
     pub fn spans(&mut self, tw: Tw, spans: impl Into<crate::Spans>) {
-        self.display(tw, NodeKind::Text, Prim::Spans(spans.into().into_links()));
+        self.display(tw, TreeKind::Text, Prim::Spans(spans.into().into_links()));
     }
 
     /// A key chip: `keys`, a key or a chord, in a small box, as HTML's
@@ -1708,29 +1708,29 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// An anonymous icon, one em square unless sized by classes.
     pub fn icon(&mut self, tw: Tw, icon: Icon) {
-        self.display(tw, NodeKind::Icon, Prim::Icon(icon));
+        self.display(tw, TreeKind::Icon, Prim::Icon(icon));
     }
 
     /// An anonymous image. Its size is its texture's when egui knows it, and
     /// otherwise comes from classes.
     pub fn image(&mut self, tw: Tw, src: ImageSource<'static>) {
-        self.display(tw, NodeKind::Image, Prim::Image(src));
+        self.display(tw, TreeKind::Image, Prim::Image(src));
     }
 
     /// An empty anonymous box. Orientation and colour come from `tw`.
     pub fn rule(&mut self, tw: Tw) {
-        let path = self.anonymous_path(NodeKind::Rule);
-        self.leaf_node(tw, Parts::anonymous(NodeKind::Rule, path));
+        let path = self.anonymous_path(TreeKind::Rule);
+        self.leaf_node(tw, Parts::anonymous(TreeKind::Rule, path));
     }
 
     /// Custom painting, run at draw time with the node's content rect and its
     /// text colour, which a `hover:` or `focus:` variant of the node or an
     /// ancestor may have changed.
     pub fn paint(&mut self, tw: Tw, paint: impl Fn(&Painter, Rect, Color32) + 'static) {
-        self.display(tw, NodeKind::Paint, Prim::Paint(Box::new(paint)));
+        self.display(tw, TreeKind::Paint, Prim::Paint(Box::new(paint)));
     }
 
-    fn display(&mut self, tw: Tw, kind: NodeKind, prim: Prim) {
+    fn display(&mut self, tw: Tw, kind: TreeKind, prim: Prim) {
         let path = self.anonymous_path(kind);
         self.leaf_node(tw, Parts::anonymous(kind, path).with_prim(prim));
     }
@@ -1780,7 +1780,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         path
     }
 
-    fn anonymous_path(&mut self, kind: NodeKind) -> String {
+    fn anonymous_path(&mut self, kind: TreeKind) -> String {
         let mark = self
             .st
             .names
@@ -1992,7 +1992,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// Gives `tw` the classes the rules of the containers above make it.
     #[inline(always)]
-    fn apply_rules(&self, tw: &mut Tw, kind: NodeKind) {
+    fn apply_rules(&self, tw: &mut Tw, kind: TreeKind) {
         if tw.is_layered() {
             let own = std::mem::replace(tw, Tw::blank());
             *tw = self.ambient.rules.apply_layered(&self.st.links, own, kind);

@@ -1,8 +1,8 @@
-//! WCAG 2 contrast of the token pairs the components draw, for every base
-//! colour with every theme colour in light and dark. A text pair under 4.5:1
-//! fails unless the preset's `REGISTRY_MISSES` lists it; borders are
-//! reported, not checked. Then the warning `Shadcn::apply` gives in a debug
-//! build for other colours.
+//! WCAG 2 contrast of the borders the components draw, for every base
+//! colour with every theme colour in light and dark, reported, not checked
+//! (the text pairs are checked in the crate, against the preset's registry
+//! misses). Then the warning `Shadcn::apply` gives in a debug build for
+//! other colours.
 
 use eggshell_ui::theme::ShadcnStyle;
 use std::sync::Arc;
@@ -10,7 +10,7 @@ use std::sync::Arc;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::testing::{assert_no_reports, assert_reported, reports};
 use eggshell_ui::theme::{
-    BaseColor, ContrastPair, ContrastRatio, Palette, REGISTRY_MISSES, Shadcn, ThemeColor, Tokens,
+    BaseColor, ContrastPair, ContrastRatio, Palette, Shadcn, ThemeColor, Tokens,
 };
 use eggshell_ui::{Builder, LayoutState, Problem};
 use egui::{Color32, Context, Theme};
@@ -29,65 +29,6 @@ fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
                 .map(move |color| (theme, base, color))
         })
     })
-}
-
-#[test]
-fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
-    let mut used = [false; REGISTRY_MISSES.len()];
-    let mut unlisted = Vec::new();
-    let mut worst: Vec<(ContrastPair, f32, String)> = ContrastPair::ALL
-        .iter()
-        .map(|pair| (*pair, f32::INFINITY, String::new()))
-        .collect();
-    for (theme, base, color) in every_combination() {
-        let t = tokens(theme, base, color);
-        for (pair, lowest, at) in &mut worst {
-            let (_, surface) = pair.colors(&t);
-            assert_eq!(
-                surface.a(),
-                255,
-                "{pair:?}: precondition: an opaque surface"
-            );
-            let ratio = f32::from(pair.ratio(&t));
-            if ratio < *lowest {
-                *lowest = ratio;
-                *at = format!("{theme:?} {base:?} {color:?}");
-            }
-            if pair.ratio(&t) >= ContrastRatio::AA_TEXT {
-                continue;
-            }
-            let listed = REGISTRY_MISSES.iter().position(|m| {
-                m.theme == theme
-                    && m.pair == *pair
-                    && m.base.is_none_or(|b| b == base)
-                    && m.color.is_none_or(|c| c == color)
-            });
-            match listed {
-                Some(i) => {
-                    used[i] = true;
-                    assert!(
-                        (REGISTRY_MISSES[i].ratio - ratio).abs() < 0.006,
-                        "{theme:?} {base:?} {color:?} {pair:?}: {ratio:.3}, listed {}",
-                        REGISTRY_MISSES[i].ratio
-                    );
-                }
-                None => unlisted.push(format!("{theme:?} {base:?} {color:?} {pair:?}: {ratio:.2}")),
-            }
-        }
-    }
-    println!("worst ratio per pair:");
-    for (pair, lowest, at) in &worst {
-        println!("  {}: {lowest:.2}:1 ({at})", pair.name());
-    }
-    assert!(
-        unlisted.is_empty(),
-        "under 4.5:1 and not listed: {unlisted:#?}"
-    );
-    let stale: Vec<usize> = (0..REGISTRY_MISSES.len()).filter(|i| !used[*i]).collect();
-    assert!(
-        stale.is_empty(),
-        "listed misses that no longer occur: {stale:?}"
-    );
 }
 
 #[test]

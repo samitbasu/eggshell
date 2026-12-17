@@ -5,7 +5,7 @@ use std::fmt::Debug;
 use egui::{Context, Role};
 
 use super::Mark;
-use super::options::{self, Configure, Interactive, Resolved, Respond};
+use super::options::{self, Interactive, Resolved};
 use super::{Enablement, OnResponse, described};
 use crate::Aria;
 use crate::actions::Action;
@@ -85,7 +85,7 @@ enum Press {
 /// icon-only face, which assistive technology reads by the name it takes.
 /// [`Face::Empty`] shows nothing, for a button whose content is all
 /// [`children`](Chain::children), and is named too. The button's
-/// [`named`](Configure::named) overrides any of these.
+/// [`named`](crate::owned::options::Configure::named) overrides any of these.
 ///
 /// ```
 /// use eggshell_ui::owned::button::Face;
@@ -133,7 +133,7 @@ impl Face {
     }
 
     /// What assistive technology reads, unless the button is
-    /// [`named`](Configure::named).
+    /// [`named`](crate::owned::options::Configure::named).
     pub(crate) fn name(&self) -> &str {
         match self {
             Self::Label(name) | Self::Icon(_, name) | Self::Empty(name) => name,
@@ -160,14 +160,14 @@ impl From<String> for Face {
 ///
 /// A button without a visible label has nothing for assistive technology to
 /// read but its name: an icon-only or empty [`Face`] holds one, and
-/// [`named`](Configure::named) overrides it. In debug builds, a button whose name
+/// [`named`](crate::owned::options::Configure::named) overrides it. In debug builds, a button whose name
 /// is empty is reported as [`Unnamed`](crate::Problem::Unnamed).
 ///
-/// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`], through the [`prelude`](crate::prelude). A
+/// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`] and
+/// [`Respond`](crate::owned::options::Respond), through the [`prelude`](crate::prelude). A
 /// [`command`](Self::command)'s button is disabled while its command is,
-/// whatever its [`enablement`](Interactive::enablement) or
-/// [`refused`](Interactive::refused) say.
+/// whatever its [`enablement`](crate::owned::options::Interactive::enablement) or
+/// [`refused`](crate::owned::options::Interactive::refused) say.
 ///
 /// TODO(prose)
 ///
@@ -228,7 +228,7 @@ type Children<'a, 'f, A> = Box<dyn for<'s> FnOnce(&mut Builder<'s, 'f, A>) + 'a>
 /// place. When two sets of options meet in [`merge`](Self::merge), a setting
 /// the second one has set wins, and classes merge as [`Tw::merge`](crate::Tw::merge) does.
 ///
-/// It has the options of [`Configure`] and [`Interactive`] as a chain does.
+/// It has the options of [`Configure`](crate::owned::options::Configure) and [`Interactive`] as a chain does.
 ///
 /// ```
 /// use eggshell_ui::owned::button::Options;
@@ -325,11 +325,13 @@ impl Options {
     }
 }
 
-impl Configure for Options {
+impl crate::owned::options::sealed::HasOptions for Options {
     fn options(&mut self) -> &mut options::Options {
         &mut self.common
     }
 }
+
+impl crate::owned::options::Configure for Options {}
 
 impl Interactive for Options {}
 
@@ -713,15 +715,17 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut options::Options {
         &mut self.opts.common
     }
 }
 
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
+
 impl<A> Interactive for Chain<'_, '_, A> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

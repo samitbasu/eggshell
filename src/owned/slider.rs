@@ -10,7 +10,7 @@ use egui::{Context, Key, Rect, Ui, WidgetInfo};
 
 use super::number::readout::{Format, Parse, Readout, Set};
 use super::number::{self, Edit, Edits, Step, ValueRange};
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved};
 use super::{Enablement, OnResponse, painted, text_sized, tip_describes, tipped_whole};
 use crate::builder::Slot;
 use crate::contract::{Colors, Size};
@@ -45,9 +45,9 @@ enum Node {
 /// </span>
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its classes are the whole
 /// slider's, and its response is the thumb's.
 #[must_use = "a slider is not added until you call `.on_change(..)`"]
@@ -669,15 +669,17 @@ fn typed_within(
     typed.union(range)
 }
 
-impl<A, E> Configure for Chain<'_, '_, A, E> {
+impl<A, E> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, E> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, E> crate::owned::options::Configure for Chain<'_, '_, A, E> {}
+
 impl<A, E> Interactive for Chain<'_, '_, A, E> {}
 
-impl<A, E> Respond for Chain<'_, '_, A, E> {
+impl<A, E> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A, E> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

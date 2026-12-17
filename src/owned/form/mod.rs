@@ -29,7 +29,7 @@
 use crate::builder::Dividers;
 use crate::contract::Size;
 use crate::owned::field;
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::relation::NamedBy;
 use crate::sheet::{Key as SheetKey, Part};
 use crate::{Builder, Key, tw};
@@ -122,11 +122,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 /// Writes the form section's recorded exceptions over the card's generated
 /// look: the card's default size keeps the generated look; naming it says

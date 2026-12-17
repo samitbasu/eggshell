@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use super::number::readout::{Format, Parse, Readout, Set};
 use super::number::{Edit, Edits, Step, ValueRange};
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved};
 use super::{OnResponse, tipped_whole};
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -33,9 +33,9 @@ use crate::{Builder, tw};
 /// }
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its focus and response are those
 /// of the button that opens it, or of the field while it is open.
 #[must_use = "a number readout is not added until you call `.on_change(..)` or `.add()`"]
@@ -177,15 +177,17 @@ impl<A: 'static> Chain<'_, '_, A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
+
 impl<A> Interactive for Chain<'_, '_, A> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
