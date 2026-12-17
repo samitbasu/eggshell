@@ -2342,9 +2342,8 @@ pub fn base_text() -> TextStyle {
 }
 
 fn main() -> eframe::Result {
-    common::Run::new().size(WINDOW).prepare(prepare).run(
-        "controls_gallery",
-        State::default(),
-        view,
-    )
+    common::Run::new()
+        .size(WINDOW)
+        .prepare(prepare)
+        .run("controls_gallery", State::default(), view)
 }
