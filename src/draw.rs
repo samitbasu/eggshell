@@ -3179,8 +3179,6 @@ fn nearest_clicker(nodes: &Nodes, index: usize) -> Option<usize> {
     })
 }
 
-/// Why a field in the draw closure's `Ui` that lost focus in this pass did,
-/// as its layout's `claim_keys` decided.
 /// The text style of the node whose draw closure is running, or the egui
 /// style's for a `Ui` that is not a draw closure's.
 pub(crate) fn node_text(ui: &Ui) -> TextStyle {
@@ -3189,6 +3187,8 @@ pub(crate) fn node_text(ui: &Ui) -> TextStyle {
         .map_or_else(|| TextStyle::from_egui(ui.ctx()), |tag| tag.0)
 }
 
+/// Why a field in the draw closure's `Ui` that lost focus in this pass did,
+/// as its layout's `claim_keys` decided.
 pub(crate) fn blur_cause(ui: &Ui) -> Blur {
     let scope = ui.unique_id();
     ui.data(|data| data.get_temp::<BlurTag>(scope))

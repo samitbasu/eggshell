@@ -72,7 +72,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         }
     }
 
-    /// The distance one button press moves the value.
+    /// The distance one press of ArrowUp or ArrowDown moves the value.
     pub fn step(mut self, step: Step) -> Self {
         self.step = step;
         self
@@ -92,7 +92,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 
     /// Runs `then` as each edit begins and ends (see [`Edit`]): once for each
-    /// press of a button or of an arrow key, and once for typing in the
+    /// press of ArrowUp or ArrowDown, and once for typing in the
     /// field, from its first change until it loses focus.
     pub fn on_edit(mut self, then: impl Fn(&mut A, Edit) + 'static) -> Self {
         self.edits.set(then);
