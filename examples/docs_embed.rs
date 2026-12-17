@@ -335,5 +335,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 
 #[allow(dead_code, reason = "the tests mount the page without running it")]
 fn main() -> eframe::Result {
-    common::run_app("docs_embed", State::default(), view)
+    common::run("docs_embed", State::default(), view)
 }

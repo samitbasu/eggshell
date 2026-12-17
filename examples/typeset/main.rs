@@ -84,5 +84,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("typeset", State::default(), view)
+    common::run("typeset", State::default(), view)
 }

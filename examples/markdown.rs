@@ -317,5 +317,5 @@ impl ImageLoader for Swatches {
 
 #[allow(dead_code, reason = "the tests include this file for `view`")]
 fn main() -> eframe::Result {
-    common::run_app("markdown", State::default(), view)
+    common::run("markdown", State::default(), view)
 }

@@ -2,6 +2,10 @@
 //! controls panel the demos put beside their layout, built from eggshell
 //! widgets inside the same tree.
 //!
+//! An example over its own state names its builder once, as
+//! `type B<'b, 'f> = Builder<'b, 'f, State>;`, and writes its view's
+//! functions over `B`.
+//!
 //! F12 toggles the layout debug overlay and its frame-timing readout
 //! ([`eggshell_ui::DebugOverlay`]) in every example
 //! that shows a [`ThemeBar`] or calls [`toggle_debug`].
@@ -56,19 +60,13 @@ pub fn tokens(ctx: &Context) -> Tokens {
     look(ctx).get(ctx.theme()).tokens.clone()
 }
 
-/// The shadcn style, palette and refinements the examples are drawn in, kept
-/// in the context so that [`style_select`] can change the style while they
-/// run. Stored as a tuple of the preset crate's types so that every copy of
-/// this module (each example includes it) shares one entry.
-#[derive(Clone)]
+/// The shadcn style, palette and refinements the examples are drawn in.
+#[derive(Clone, PartialEq)]
 struct Chosen {
     style: ShadcnStyle,
     palette: Palette,
     refinements: Refinements,
 }
-
-/// What [`Chosen`] is kept as.
-type ChosenTuple = (ShadcnStyle, Palette, Refinements);
 
 /// The style the examples open in.
 const INITIAL_STYLE: ShadcnStyle = ShadcnStyle::Vega;
@@ -83,80 +81,71 @@ impl Default for Chosen {
     }
 }
 
-fn chosen_id() -> egui::Id {
-    egui::Id::NULL.with("examples-chosen")
+/// What the style and palette pickers switch, kept in the context so that a
+/// picker in any layout reaches it: the choice, its look, and the handle
+/// the example's layouts are made from, once [`adopt`] has named it.
+#[derive(Clone)]
+struct Styling {
+    chosen: Chosen,
+    look: Themed<Arc<eggshell_ui::Look>>,
+    adopted: Option<SharedLook>,
 }
 
-fn chosen(ctx: &Context) -> Chosen {
-    ctx.data(|data| data.get_temp::<ChosenTuple>(chosen_id()))
-        .map(|(style, palette, refinements)| Chosen {
-            style,
-            palette,
-            refinements,
-        })
-        .unwrap_or_default()
+impl Default for Styling {
+    fn default() -> Self {
+        let chosen = Chosen::default();
+        Self {
+            look: themed(&chosen),
+            chosen,
+            adopted: None,
+        }
+    }
 }
 
-fn choose(ctx: &Context, chosen: Chosen) {
-    let Chosen {
-        style,
-        palette,
-        refinements,
-    } = chosen;
-    ctx.data_mut(|data| {
-        data.insert_temp::<ChosenTuple>(chosen_id(), (style, palette, refinements))
+fn styling<T>(ctx: &Context, read: impl FnOnce(&mut Styling) -> T) -> T {
+    let id = egui::Id::NULL.with("examples-styling");
+    ctx.data_mut(|data| read(data.get_temp_mut_or_default::<Styling>(id)))
+}
+
+/// Changes the choice by `change` and gives the adopted handle its look.
+fn choose(ctx: &Context, change: impl FnOnce(&mut Chosen)) {
+    styling(ctx, |styling| {
+        let mut chosen = styling.chosen.clone();
+        change(&mut chosen);
+        if chosen == styling.chosen {
+            return;
+        }
+        styling.look = themed(&chosen);
+        styling.chosen = chosen;
+        if let Some(shared) = &styling.adopted {
+            shared.set(styling.look.clone());
+        }
     });
-    sync(ctx);
-}
-
-fn adopted_id() -> egui::Id {
-    egui::Id::NULL.with("examples-shared-look")
 }
 
 /// The handle an example's layouts are made from, in the default style and
-/// palette until [`adopt`] has the choice follow it.
+/// palette until [`adopt`] has it follow the choice.
 pub fn shared_look() -> SharedLook {
-    SharedLook::new(initial_look())
+    SharedLook::new(themed(&Chosen::default()))
 }
 
 /// Makes `shared` the handle the style and palette pickers switch on `ctx`,
 /// in the style already chosen. Safe to call every frame.
 pub fn adopt(ctx: &Context, shared: &SharedLook) {
-    ctx.data_mut(|data| data.insert_temp(adopted_id(), shared.clone()));
-    sync(ctx);
-}
-
-/// Gives the adopted handle the look of the chosen style, unless it has it.
-fn sync(ctx: &Context) {
-    let Some(shared) = ctx.data(|data| data.get_temp::<SharedLook>(adopted_id())) else {
-        return;
-    };
-    let want = look(ctx);
-    let have = shared.get();
-    if !(Arc::ptr_eq(&have.light, &want.light) && Arc::ptr_eq(&have.dark, &want.dark)) {
-        shared.set(want);
-    }
+    styling(ctx, |styling| {
+        shared.set(styling.look.clone());
+        styling.adopted = Some(shared.clone());
+    });
 }
 
 /// Draws the examples in `style` from the next frame on.
 pub fn set_style(ctx: &Context, style: ShadcnStyle) {
-    choose(
-        ctx,
-        Chosen {
-            style,
-            ..chosen(ctx)
-        },
-    );
+    choose(ctx, |chosen| chosen.style = style);
 }
 
 /// The shadcn style the examples are drawn in.
 pub fn style_of(ctx: &Context) -> ShadcnStyle {
-    chosen(ctx).style
-}
-
-/// The preset's look in its default style and palette.
-fn initial_look() -> Themed<Arc<eggshell_ui::Look>> {
-    themed(&Chosen::default())
+    styling(ctx, |styling| styling.chosen.style)
 }
 
 /// The look of the preset `chosen` names, light and dark.
@@ -179,41 +168,18 @@ fn themed(chosen: &Chosen) -> Themed<Arc<eggshell_ui::Look>> {
 /// and palette. The same look is handed back until the choice changes, so a
 /// layout given it every frame keeps it without rebuilding it.
 pub fn look(ctx: &Context) -> Themed<Arc<eggshell_ui::Look>> {
-    type Kept = (ChosenTuple, Themed<Arc<eggshell_ui::Look>>);
-    let chosen = chosen(ctx);
-    let key = (chosen.style, chosen.palette, chosen.refinements.clone());
-    let id = egui::Id::NULL.with("examples-look");
-    if let Some((kept, look)) = ctx.data(|data| data.get_temp::<Kept>(id))
-        && kept == key
-    {
-        return look;
-    }
-    let look = themed(&chosen);
-    ctx.data_mut(|data| data.insert_temp::<Kept>(id, (key, look.clone())));
-    look
+    styling(ctx, |styling| styling.look.clone())
 }
 
 /// Draws the examples in `palette` from the next frame on.
 pub fn use_palette(ctx: &Context, palette: Palette) {
-    choose(
-        ctx,
-        Chosen {
-            palette,
-            ..chosen(ctx)
-        },
-    );
+    choose(ctx, |chosen| chosen.palette = palette);
 }
 
 /// Draws the examples with `refinements` from the next frame on: an app-like
 /// example opts into eggshell's own look.
 pub fn use_refinements(ctx: &Context, refinements: Refinements) {
-    choose(
-        ctx,
-        Chosen {
-            refinements,
-            ..chosen(ctx)
-        },
-    );
+    choose(ctx, |chosen| chosen.refinements = refinements);
 }
 
 /// [`use_palette`] with `theme_color` on the neutral base.
@@ -221,8 +187,8 @@ pub fn use_theme_color(ctx: &Context, theme_color: ThemeColor) {
     use_palette(ctx, Palette::new().theme_color(theme_color));
 }
 
-/// [`use_theme_color`] with [`ACCENT`], for an example's `prepare`.
-pub fn use_accent<S>(ctx: &Context, _: &S) {
+/// [`use_theme_color`] with [`ACCENT`].
+pub fn use_accent(ctx: &Context) {
     use_theme_color(ctx, ACCENT);
 }
 
@@ -273,13 +239,11 @@ pub fn base_text_in(ctx: &Context) -> TextStyle {
     TextStyle::new(body(&tokens), tokens.foreground)
 }
 
-/// An example's view: builds one frame from the example's state.
-pub type View<S> = for<'b, 'f> fn(&mut Builder<'b, 'f, ()>, &S);
-
 /// An example's view of its state, which is also the application its draw
 /// closures act on. The state is borrowed for the frame (`'f`), so a view may
-/// hand it to a region or a virtual list.
-pub type AppView<S> = for<'b, 'f> fn(&mut Builder<'b, 'f, S>, &'f S);
+/// hand it to a region or a virtual list. A view that keeps no state takes
+/// `()`.
+pub type View<S> = for<'b, 'f> fn(&mut Builder<'b, 'f, S>, &'f S);
 
 /// The page every example's view is shown on: a vertical scroll the size of
 /// the window, so a view taller than the window (on a phone) scrolls. Its bar
@@ -295,88 +259,76 @@ pub fn page<'f, A: 'static>(
         .children(|s| view(s));
 }
 
-/// Runs `view` over the whole window.
+/// Runs `view` over the whole window, under the theme bar: [`Run`] with
+/// nothing set.
 pub fn run<S: 'static>(title: &str, state: S, view: View<S>) -> eframe::Result {
-    launch(title, None, unit_frame(state, view))
+    Run::new().run(title, state, view)
 }
 
-/// One frame of [`run`]'s window: the theme bar and `view` on the page.
-pub fn unit_frame<S: 'static>(state: S, view: View<S>) -> impl FnMut(&mut egui::Ui) + 'static {
-    shell(
-        state,
-        |_, _| {},
-        move |state, built_in, area, ui| {
-            built_in
-                .build(ui.ctx(), |b| page(b, |b| view(b, state)))
-                .layout(area)
-                .draw(&mut (), ui);
-        },
-    )
+/// How [`run`] runs an example: the window's size, and what is done before
+/// every frame is built.
+pub struct Run<S> {
+    size: Option<egui::Vec2>,
+    prepare: fn(&Context, &S),
 }
 
-/// [`run`] for examples whose state is the application: their nodes sense
-/// pointer events and their draw closures change the state.
-pub fn run_app<S: 'static>(title: &str, state: S, view: AppView<S>) -> eframe::Result {
-    run_app_prepared(title, state, |_, _| {}, view)
+impl<S: 'static> Default for Run<S> {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
-/// [`run_app`] for examples whose state also sets egui's own `Style`, which
-/// `prepare` does before every frame is built.
-pub fn run_app_prepared<S: 'static>(
-    title: &str,
-    state: S,
-    prepare: fn(&egui::Context, &S),
-    view: AppView<S>,
-) -> eframe::Result {
-    launch(title, None, app_frame(state, prepare, view))
-}
+impl<S: 'static> Run<S> {
+    /// The platform's window, and nothing done before a frame.
+    pub fn new() -> Self {
+        Self {
+            size: None,
+            prepare: |_, _| {},
+        }
+    }
 
-/// [`run_app_prepared`] in a native window of `inner_size`.
-pub fn run_app_sized<S: 'static>(
-    title: &str,
-    inner_size: egui::Vec2,
-    state: S,
-    prepare: fn(&egui::Context, &S),
-    view: AppView<S>,
-) -> eframe::Result {
-    launch(title, Some(inner_size), app_frame(state, prepare, view))
-}
+    /// A native window of `size`.
+    pub fn size(self, size: egui::Vec2) -> Self {
+        Self {
+            size: Some(size),
+            ..self
+        }
+    }
 
-/// One frame of [`run_app_prepared`]'s window: the theme bar and `view` on the
-/// page.
-pub fn app_frame<S: 'static>(
-    state: S,
-    prepare: fn(&egui::Context, &S),
-    view: AppView<S>,
-) -> impl FnMut(&mut egui::Ui) + 'static {
-    shell(state, prepare, move |state, layout_state, area, ui| {
-        layout_state
-            .build(ui.ctx(), |b| page(b, |b| view(b, state)))
-            .layout(area)
-            .draw(state, ui);
-    })
-}
+    /// Runs `prepare` with the state before every frame is built: for an
+    /// example that sets the palette or egui's own `Style`.
+    pub fn prepare(self, prepare: fn(&Context, &S)) -> Self {
+        Self { prepare, ..self }
+    }
 
-fn shell<S: 'static>(
-    mut state: S,
-    prepare: fn(&egui::Context, &S),
-    mut frame: impl FnMut(&mut S, &mut LayoutState, egui::Rect, &mut egui::Ui) + 'static,
-) -> impl FnMut(&mut egui::Ui) + 'static {
-    let shared = shared_look();
-    let mut layout_state = LayoutState::new(&shared);
-    let mut theme_bar = ThemeBar::new(&shared);
-    move |ui| {
-        let ctx = ui.ctx().clone();
-        adopt(&ctx, &shared);
-        prepare(&ctx, &state);
-        theme_bar.show(ui);
-        layout_state.set_base_text(Some(base_text_in(&ctx)));
-        egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(tokens(&ctx).background))
-            .show(ui, |ui| {
-                let area = ui.max_rect();
-                frame(&mut state, &mut layout_state, area, ui);
-            });
+    /// Runs `view` over the whole window, under the theme bar.
+    pub fn run(self, title: &str, state: S, view: View<S>) -> eframe::Result {
+        let size = self.size;
+        launch(title, size, self.frame(state, view))
+    }
+
+    /// One frame of [`run`](Self::run)'s window: the theme bar and `view`
+    /// on the page.
+    pub fn frame(self, mut state: S, view: View<S>) -> impl FnMut(&mut egui::Ui) + 'static {
+        let prepare = self.prepare;
+        let shared = shared_look();
+        let mut layout_state = LayoutState::new(&shared);
+        let mut theme_bar = ThemeBar::new(&shared);
+        move |ui| {
+            let ctx = ui.ctx().clone();
+            adopt(&ctx, &shared);
+            prepare(&ctx, &state);
+            theme_bar.show(ui);
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE.fill(ctx.global_style().visuals.panel_fill))
+                .show(ui, |ui| {
+                    let area = ui.max_rect();
+                    layout_state
+                        .build(&ctx, |b| page(b, |b| view(b, &state)))
+                        .layout(area)
+                        .draw(&mut state, ui);
+                });
+        }
     }
 }
 
@@ -386,8 +338,8 @@ pub const WEB_CANVAS_ID: &str = "eggshell_canvas";
 /// Runs `ui_fun` as the whole application: in a native window of
 /// `inner_size` (the platform default when `None`), or on the page's
 /// [`WEB_CANVAS_ID`] canvas on wasm32, where this returns once the runner is
-/// spawned. Every example's `main` ends here, so both builds construct the
-/// same app.
+/// spawned. [`run`] ends here, and so does an example that runs its own
+/// frame, so both builds construct the same app.
 pub fn launch(
     title: &str,
     inner_size: Option<egui::Vec2>,
@@ -511,15 +463,7 @@ where
         ShadcnStyle::ALL.iter().map(|&style| (style, style.name())),
     )
     .named("Style")
-    .on_change_with(|_: &mut A, ctx, style| {
-        choose(
-            ctx,
-            Chosen {
-                style,
-                ..chosen(ctx)
-            },
-        );
-    });
+    .on_change_with(|_: &mut A, ctx, style| set_style(ctx, style));
 }
 
 /// The strip every example shows along its top edge, with the style select
@@ -549,7 +493,6 @@ impl ThemeBar {
         let ctx = ui.ctx().clone();
         toggle_debug(&ctx);
         adopt(&ctx, &self.shared);
-        self.layout.set_base_text(Some(base_text_in(&ctx)));
         let t = tokens(&ctx);
         egui::Panel::top("theme_bar")
             .exact_size(THEME_BAR_HEIGHT)
@@ -773,7 +716,7 @@ pub fn popup_box<S>(b: &Builder<'_, '_, S>) -> Tw {
 /// An item of a hand-built list: the menu item look.
 pub fn popup_item<S>(b: &Builder<'_, '_, S>) -> Tw {
     let look = b.look();
-    let menu = &&&&&&look.menu;
+    let menu = &look.menu;
     let (fill, text) = (look.tokens.accent, look.tokens.accent_foreground);
     tw().px_px(menu.item_padding.x)
         .py_px(menu.item_padding.y)

@@ -377,5 +377,5 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("flex_demos", State::default(), view)
+    common::run("flex_demos", State::default(), view)
 }

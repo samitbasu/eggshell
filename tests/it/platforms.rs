@@ -393,9 +393,8 @@ fn a_combobox_in_a_row_names_its_open_list_by_the_rows_label() {
 fn a_screen_reader_steps_through_the_toggle_groups_in_order() {
     let mut h = egui_kittest::Harness::builder()
         .with_size(vec2(800.0, 600.0))
-        .build_ui(eggshell_examples::common::app_frame(
+        .build_ui(eggshell_examples::common::Run::new().frame(
             toggle_group_example::State::default(),
-            |_, _| {},
             toggle_group_example::view,
         ));
     h.run_steps(4);

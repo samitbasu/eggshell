@@ -152,5 +152,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 
 #[allow(dead_code, reason = "the tests include this file for `view`")]
 fn main() -> eframe::Result {
-    common::run_app("command_palette", State::default(), view)
+    common::run("command_palette", State::default(), view)
 }

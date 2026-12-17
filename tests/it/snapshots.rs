@@ -2945,7 +2945,7 @@ fn dialog_in(name: &str, theme: egui::Theme, state: dialog::State) {
             ),
         ),
         Some(egui::pos2(2.0, 2.0)),
-        (theme, common::use_accent::<dialog::State>),
+        (theme, |ctx, _| common::use_accent(ctx)),
     );
 }
 
@@ -3025,7 +3025,7 @@ fn menu_after(
             ..menu::State::default()
         },
         menu::view,
-        common::use_accent::<menu::State>,
+        |ctx, _| common::use_accent(ctx),
     );
     common::set_style(&harness.ctx, style);
     harness.state_mut().page = support::Page::Themed;
@@ -5220,7 +5220,7 @@ mod file_tree {
             ShadcnStyle::Vega,
             Vec2::new(276.0, 236.0),
             (state, file_tree_example::view, base),
-            (theme, common::use_accent::<file_tree_example::State>),
+            (theme, |ctx, _| common::use_accent(ctx)),
         );
         h.run_steps(4);
         let src = support::rect_of(&h, r#"/"Page"/"Files"/"src"/Row"#);
