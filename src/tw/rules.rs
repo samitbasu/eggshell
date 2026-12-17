@@ -9,6 +9,7 @@ use crate::sheet::Layer;
 
 /// An ARIA state a node can say of itself and a [`Match`] can ask for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Aria {
     /// TODO(prose): `aria-busy`.
     Busy,

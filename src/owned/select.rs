@@ -39,6 +39,7 @@ enum Node {
 /// TODO(prose): a select's anatomy for the [`Sheet`],
 /// as shadcn's `select.tsx` names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the box that shows the chosen option.
     Trigger,
@@ -110,6 +111,7 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectLook) {
 
 /// Where a select's list opens: the `position` of shadcn's `SelectContent`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: Radix Select's `position`: item-aligned or popper.
 pub enum Position {
     /// Over the trigger, with the chosen option's label where the trigger
     /// shows it, or the first enabled option's when none is chosen: Radix's

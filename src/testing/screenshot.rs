@@ -70,6 +70,7 @@ use image::RgbaImage;
 
 /// TODO(prose): the pixels per point of a shot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Scale {
     /// TODO(prose): one pixel per point.
     X1,
@@ -99,6 +100,7 @@ impl Scale {
 
 /// TODO(prose): which renderers a shot may be drawn by, and so its pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: native or exact.
 pub enum Pixels {
     /// TODO(prose): the first renderer this OS has: lavapipe on Linux;
     /// lavapipe, then Metal, on macOS; WARP on Windows.
@@ -197,6 +199,7 @@ impl std::fmt::Display for Route {
 
 /// TODO(prose): why a shot could not be rendered or written.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ScreenshotError {
     /// TODO(prose): none of the renderers the [`Pixels`] allow is on this machine.
     NoRenderer {

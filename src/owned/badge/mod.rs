@@ -55,6 +55,7 @@ pub mod variant {
 /// TODO(prose): the keys its rules see: the variant, and `data-[link=true]`
 /// on a chip that can be clicked, shadcn's badge rendered as a link (`[a]`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the badge.
     Root,

@@ -50,6 +50,7 @@ use super::{ChangeFn, NoHandler, OnChange, toggled, turned};
 /// TODO(prose): the keys its rules see: `aria-expanded` on an open
 /// folder's row and chevron, `aria-selected` on the selected row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum FileTreePart {
     /// TODO(prose): the tree's box.
     Root,

@@ -249,6 +249,7 @@ pub fn prevent_claimed_chords(
 
 /// TODO(prose): whether the page has the window's focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: the page is focused or not.
 pub enum PageFocus {
     /// TODO(prose): the page has the window's focus.
     Focused,

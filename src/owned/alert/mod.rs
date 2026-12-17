@@ -33,6 +33,7 @@ use crate::{Builder, Icon, Key, Match, Opacity, Track, icons, tw};
 /// TODO(prose): an alert's anatomy for the style's sheet: shadcn's `alert`.
 /// Its icon is not a part: shadcn styles it from the root (`*:[svg]`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the alert's box.
     Root,
@@ -192,6 +193,7 @@ fn look_icon(variant: Variant) -> Option<Icon> {
 /// TODO(prose): how assistive technology hears an alert: its role and
 /// whether it is a live region.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: mirrors `aria-live`'s tokens.
 pub enum Announce {
     /// TODO(prose): a status, announced at the next pause in speech.
     #[default]

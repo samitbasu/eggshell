@@ -1804,7 +1804,7 @@ mod reveal {
     fn hide_after(d: &Driver<()>) -> Duration {
         match d.shell().look().scroll.reveal {
             scroll::BarReveal::Hover { hide_delay, fade } => hide_delay + fade,
-            scroll::BarReveal::Always => panic!("precondition: the preset reveals on hover"),
+            _ => panic!("precondition: the preset reveals on hover"),
         }
     }
 

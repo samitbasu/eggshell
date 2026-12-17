@@ -258,6 +258,7 @@ impl ShadcnStyle {
 
 /// Whether controls carry `shadow-xs` and `shadow-sm`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Elevation {
     /// Outline buttons, boxes and the slider thumb are shadowed.
     Raised,
@@ -279,6 +280,7 @@ impl Elevation {
 /// controls and surfaces drawn after them. Content rounded with `rounded-md`
 /// and the other steps follows [`Tokens::radius`] in every style.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PartCorners {
     /// At the steps of [`Tokens::radius`].
     Scaled,
@@ -290,6 +292,7 @@ pub enum PartCorners {
 /// The step of the radius scale a button, toggle, input or select of the
 /// default size is rounded at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ControlRadius {
     /// `rounded-md`.
     Md,

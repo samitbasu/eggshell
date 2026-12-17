@@ -52,6 +52,7 @@ use egui::Role;
 /// The keys of a dialog's parts, under the overlay's key: tests and
 /// [`focus_on_open`](crate::NodeHandle::focus_on_open) name them.
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Node {
     /// The box: the dialog, the sheet or the popover.
     Box,

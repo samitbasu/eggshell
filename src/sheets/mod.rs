@@ -22,6 +22,7 @@ compile_error!(
 /// Each style is compiled only with its `style-*` cargo feature, and at least
 /// one must be enabled; `style-vega` is on by default.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ShadcnStyle {
     /// `style-vega`: Clean, neutral, and familiar.
     ///

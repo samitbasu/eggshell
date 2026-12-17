@@ -170,6 +170,7 @@ impl Scale {
 ///
 /// TODO(prose): the keys its rules see: `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the slider: the track and its thumb, the room the
     /// pointer takes.

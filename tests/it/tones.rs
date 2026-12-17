@@ -11,6 +11,7 @@ fn expected(t: &Tokens, tone: Tone) -> ToneColors {
         Tone::Info => (t.info, t.info_foreground),
         Tone::Success => (t.success, t.success_foreground),
         Tone::Warning => (t.warning, t.warning_foreground),
+        other => panic!("no tokens known for {other:?}"),
     };
     ToneColors { tone, foreground }
 }
