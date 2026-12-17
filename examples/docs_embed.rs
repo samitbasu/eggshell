@@ -229,7 +229,6 @@ fn mount<'f>(
         "counter" => add(
             s.mount(
                 Part::App,
-                tw(),
                 &state.clicks,
                 |s: &mut State| &mut s.clicks,
                 counter::view,
@@ -237,33 +236,15 @@ fn mount<'f>(
             caption,
         ),
         "menu" => add(
-            s.mount(
-                Part::App,
-                tw(),
-                &state.menu,
-                |s: &mut State| &mut s.menu,
-                menu,
-            ),
+            s.mount(Part::App, &state.menu, |s: &mut State| &mut s.menu, menu),
             caption,
         ),
         "form" => add(
-            s.mount(
-                Part::App,
-                tw(),
-                &state.form,
-                |s: &mut State| &mut s.form,
-                form,
-            ),
+            s.mount(Part::App, &state.form, |s: &mut State| &mut s.form, form),
             caption,
         ),
         "scroll" => add(
-            s.mount(
-                Part::App,
-                tw(),
-                &state.list,
-                |s: &mut State| &mut s.list,
-                list,
-            ),
+            s.mount(Part::App, &state.list, |s: &mut State| &mut s.list, list),
             caption,
         ),
         name => {
