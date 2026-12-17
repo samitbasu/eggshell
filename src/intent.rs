@@ -423,13 +423,13 @@ mod tests {
     }
 
     #[test]
-    fn the_grace_opens_a_neighbour_at_once_but_not_the_trigger_around_the_last() {
+    fn the_grace_opens_a_neighbor_at_once_but_not_the_trigger_around_the_last() {
         let inner = Rect::from_min_max(egui::pos2(10.0, 10.0), egui::pos2(20.0, 20.0));
         let around = Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(40.0, 30.0));
         let beside = Rect::from_min_max(egui::pos2(50.0, 0.0), egui::pos2(60.0, 10.0));
         let cell = at(trigger("cell", Cause::Pointer), inner);
         let control = at(trigger("control", Cause::Pointer), around);
-        let neighbour = at(trigger("neighbour", Cause::Pointer), beside);
+        let neighbor = at(trigger("neighbor", Cause::Pointer), beside);
         let mut tooltips = Tooltips::default();
         tooltips.tick(ms(0), TIMING, Some(&cell), None);
         tooltips.tick(ms(600), TIMING, Some(&cell), None);
@@ -440,8 +440,8 @@ mod tests {
         );
         tooltips.tick(ms(650), TIMING, Some(&control), None);
         assert_eq!(open_ids(&tooltips), [], "the control around it waits");
-        tooltips.tick(ms(700), TIMING, Some(&neighbour), None);
-        assert_eq!(open_ids(&tooltips), [neighbour.id], "a neighbour does not");
+        tooltips.tick(ms(700), TIMING, Some(&neighbor), None);
+        assert_eq!(open_ids(&tooltips), [neighbor.id], "a neighbor does not");
     }
 
     fn id_of(trigger: Option<Trigger<()>>) -> Option<Id> {

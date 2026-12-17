@@ -137,7 +137,7 @@ fn assert_at_row_end(caret: Rect, row: Rect, field: Rect) {
     );
     assert!(
         (caret.center().y - row.center().y).abs() <= 0.5,
-        "{caret:?} is centred on the row {row:?}"
+        "{caret:?} is centered on the row {row:?}"
     );
     assert!(
         (caret.left() - row.right()).abs() <= 1.0,
@@ -147,7 +147,7 @@ fn assert_at_row_end(caret: Rect, row: Rect, field: Rect) {
 }
 
 #[test]
-fn the_caret_is_the_fonts_height_centred_on_its_row_and_one_point_wide() {
+fn the_caret_is_the_fonts_height_centered_on_its_row_and_one_point_wide() {
     let (_, field, caret, row) = end_caret("plain", "Pedro");
     assert_eq!(caret.width(), 1.0);
     assert!(
@@ -209,7 +209,7 @@ fn a_scrolled_one_line_field_keeps_the_caret_at_the_text_end_inside_the_field() 
 }
 
 #[test]
-fn the_caret_follows_right_and_centre_aligned_text() {
+fn the_caret_follows_right_and_center_aligned_text() {
     for key in ["right", "center"] {
         let (_, field, caret, row) = end_caret(key, "42");
         assert!(

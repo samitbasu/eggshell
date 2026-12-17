@@ -14,7 +14,7 @@ struct ClipCorner {
 
 impl ClipCorner {
     /// The arc's centre.
-    fn centre(self, corner: Corner) -> Pos2 {
+    fn center(self, corner: Corner) -> Pos2 {
         let (_, sx, sy) = corner.apex(Rect::NOTHING);
         let r = f32::from(self.radius);
         self.apex + vec2(sx * r, sy * r)
@@ -23,7 +23,7 @@ impl ClipCorner {
     /// The square between the apex and the arc's centre, where the arc cuts
     /// fills.
     fn reach(self, corner: Corner) -> Rect {
-        Rect::from_two_pos(self.apex, self.centre(corner))
+        Rect::from_two_pos(self.apex, self.center(corner))
     }
 
     /// The square, as wide as the arc, that a rect drawn from the apex
@@ -38,7 +38,7 @@ impl ClipCorner {
     /// How far into the box the arc reaches along the diagonal.
     fn depth(self, corner: Corner) -> f32 {
         let (_, sx, sy) = corner.apex(Rect::NOTHING);
-        let mid = self.centre(corner)
+        let mid = self.center(corner)
             - vec2(sx, sy) * f32::from(self.radius) * std::f32::consts::FRAC_1_SQRT_2;
         sx * mid.x + sy * mid.y
     }

@@ -6,6 +6,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 
 use eggshell_ui::WindowFocus;
+use eggshell_ui::contract::{Points, Radius};
 use eggshell_ui::overlay::Modal;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeDismissed, NoticeId, ScreenAnchor};
 use eggshell_ui::testing::{Driver, Target};
@@ -357,10 +358,10 @@ fn the_stack_follows_its_inset_and_its_rect_is_queryable() {
     assert_eq!(at_28.max.y, flush.max.y - 28.0);
     assert_eq!(at_41.max.y, flush.max.y - 41.0);
     assert_eq!(at_41.size(), flush.size());
-    assert_eq!(at_41.center().x, flush.center().x, "centred");
+    assert_eq!(at_41.center().x, flush.center().x, "centered");
     assert!(
         (flush.center().x - SIZE.x / 2.0).abs() < 10.0,
-        "centred: {flush:?}"
+        "centered: {flush:?}"
     );
 }
 
@@ -390,14 +391,14 @@ fn the_preset_gives_sonners_notification_look() {
     assert_eq!(notify.fill, vega.popover, "--normal-bg");
     assert_eq!(notify.border, vega.border, "--normal-border");
     assert_eq!(notify.text, vega.popover_foreground, "--normal-text");
-    assert_eq!(notify.border_width, 1.0);
-    assert_eq!(notify.width, 356.0, "TOAST_WIDTH");
-    assert_eq!(notify.padding, 16.0);
-    assert_eq!(notify.gap, 6.0);
-    assert_eq!(notify.stack_gap, 14.0, "GAP");
+    assert_eq!(notify.border_width, Points::new(1.0));
+    assert_eq!(notify.width, Points::new(356.0), "TOAST_WIDTH");
+    assert_eq!(notify.padding, Points::new(16.0));
+    assert_eq!(notify.gap, Points::new(6.0));
+    assert_eq!(notify.stack_gap, Points::new(14.0), "GAP");
     assert_eq!(notify.visible, 3, "VISIBLE_TOASTS_AMOUNT");
     assert_eq!(notify.inset, Distance::new(24.0), "VIEWPORT_OFFSET");
-    assert_eq!(notify.radius, 18, "rounded-2xl, 1.8 radii");
+    assert_eq!(notify.radius, Radius::Points(18), "rounded-2xl, 1.8 radii");
     let shadow = notify.shadow.expect("a shadow");
     assert_eq!(
         (shadow.offset, shadow.blur, shadow.spread, shadow.color.a()),
@@ -409,7 +410,7 @@ fn the_preset_gives_sonners_notification_look() {
     let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
     assert_eq!(
         eggshell_ui::Look::new(&lyra).notify.radius,
-        0,
+        Radius::Points(0),
         "rounded-none"
     );
 }

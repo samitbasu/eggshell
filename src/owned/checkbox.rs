@@ -79,7 +79,7 @@ impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, (), F> {
                 b,
                 &look.role_sized(&checkbox.text, metrics.text),
                 (enablement, &validity),
-                metrics.gap,
+                metrics.gap.map(f32::from),
             );
             let on_press = on_toggle.clone();
             let validity = validity.clone();

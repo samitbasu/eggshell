@@ -113,11 +113,11 @@ fn assert_rect(actual: Rect, [x0, y0, x1, y1]: [f32; 4]) {
 }
 
 #[track_caller]
-fn assert_centre(actual: Rect, expected: Pos2) {
-    let centre = actual.center();
+fn assert_center(actual: Rect, expected: Pos2) {
+    let center = actual.center();
     assert!(
-        (centre - expected).length() < 1e-3,
-        "expected centre {expected:?}, got {centre:?} of {actual:?}"
+        (center - expected).length() < 1e-3,
+        "expected center {expected:?}, got {center:?} of {actual:?}"
     );
 }
 
@@ -127,7 +127,7 @@ fn assert_centre(actual: Rect, expected: Pos2) {
 /// <div class="flex size-full items-center justify-center">Hello</div>
 /// ```
 #[test]
-fn hello_is_centred_in_a_flex_container() {
+fn hello_is_centered_in_a_flex_container() {
     let placed = place(|b| {
         b.div(
             tw().flex().size_full().items_center().justify_center(),
@@ -140,7 +140,7 @@ fn hello_is_centred_in_a_flex_container() {
     let width = width_of(&BODY, "Hello");
     assert!(width > 0.0 && width < AREA.width(), "precondition");
     assert_eq!(text.size(), vec2(width, 20.0));
-    assert_centre(text, AREA.center());
+    assert_center(text, AREA.center());
 }
 
 // ---------------------------------------------------------------- kaolin 1
@@ -155,7 +155,7 @@ fn kaolin_hello_world() {
     let width = width_of(&sized(48.0), "Hello, World!");
     assert!(width < 800.0, "precondition: the text fits");
     assert_eq!(text.size(), vec2(width, 60.0));
-    assert_centre(text, AREA.center());
+    assert_center(text, AREA.center());
     let div_node = placed.nodes().find(|n| n.kind() == NodeKind::Div).unwrap();
     assert_eq!(
         div_node.paint().background,
@@ -747,7 +747,7 @@ fn text_classes_inherit_down_and_override_field_by_field() {
     assert_eq!(
         styles[3].color,
         Color32::GREEN,
-        "the colour is still inherited"
+        "the color is still inherited"
     );
     assert_eq!(styles[3].font_style, FontStyle::Normal);
     assert_eq!(styles[3].spec, sized(10.0));
@@ -1209,12 +1209,12 @@ fn assert_close(actual: f32, expected: f32) {
 const BAR_INSET: f32 = 9.0;
 
 #[test]
-fn guide_auto_margins_centre_the_child_on_both_axes() {
+fn guide_auto_margins_center_the_child_on_both_axes() {
     let divs = divs(&guide("Perfect centering", 0));
     let (bar, child) = (divs[1], divs[2]);
     assert_eq!(bar.height(), 300.0);
-    assert!(child.width() < bar.width() / 2.0, "room to centre in");
-    assert_centre(child, bar.center());
+    assert!(child.width() < bar.width() / 2.0, "room to center in");
+    assert_center(child, bar.center());
 }
 
 #[test]

@@ -1,5 +1,6 @@
 //! How notifications look: the card and the stack.
 
+use crate::contract::{Points, Radius};
 use crate::{Distance, TextSpec};
 use egui::Color32;
 use egui::epaint::Shadow;
@@ -16,21 +17,21 @@ pub struct Look {
     /// TODO(prose): the card's text.
     pub text: Color32,
     /// TODO(prose): how thick the border is.
-    pub border_width: f32,
+    pub border_width: Points,
     /// TODO(prose): the card's corner radius.
-    pub radius: u8,
+    pub radius: Radius,
     /// TODO(prose): the card's shadow, if it has one.
     pub shadow: Option<Shadow>,
     /// TODO(prose): the text of a notice's sentence.
     pub role: TextSpec,
     /// TODO(prose): the width of a card.
-    pub width: f32,
+    pub width: Points,
     /// TODO(prose): the padding inside a card.
-    pub padding: f32,
+    pub padding: Points,
     /// TODO(prose): the gap between the parts of a card.
-    pub gap: f32,
+    pub gap: Points,
     /// TODO(prose): the gap between the cards of a stack.
-    pub stack_gap: f32,
+    pub stack_gap: Points,
     /// TODO(prose): how many of the newest notices of a stack show at once.
     pub visible: usize,
     /// TODO(prose): how far a stack sits from the window's edges unless set.
@@ -48,14 +49,14 @@ impl Look {
             fill: colors.fill,
             border: colors.border,
             text: colors.text,
-            border_width: popup.border_width,
-            radius: popup.radius,
+            border_width: Points::new(popup.border_width),
+            radius: Radius::Points(popup.radius),
             shadow: Some(popup.shadow),
             role: base.menu.text.clone().unwrap_or_else(|| base.text.clone()),
-            width: 356.0,
-            padding: 16.0,
-            gap: 6.0,
-            stack_gap: 14.0,
+            width: Points::new(356.0),
+            padding: Points::new(16.0),
+            gap: Points::new(6.0),
+            stack_gap: Points::new(14.0),
             visible: 3,
             inset: Distance::new(24.0),
         }

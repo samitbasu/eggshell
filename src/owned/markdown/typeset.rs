@@ -462,10 +462,10 @@ impl Typeset {
                 // outline-offset: 2px; border-radius: 0.125em }`
                 link_focus: LinkFocus {
                     ring: Focus {
-                        width: 2.0,
+                        width: crate::contract::Points::new(2.0),
                         color: t.ring,
                     },
-                    offset: 2.0,
+                    offset: crate::Distance::new(2.0),
                     radius: Em::new(0.125),
                 },
                 // shadcn's docs `mdx-components`: a heading is

@@ -118,7 +118,7 @@ fn the_label_and_the_readout_share_a_row_above_the_track() {
     assert_eq!(label.left(), whole.left());
     assert_eq!(readout.right(), whole.right());
     assert!((label.center().y - readout.center().y).abs() < 0.6);
-    let gap = d.shell().look().slider.sizes.get(Size::DEFAULT).header_gap;
+    let gap = f32::from(d.shell().look().slider.sizes.get(Size::DEFAULT).header_gap);
     let row = d.rect(Target::suffix("/\"volume\"/Box/Header"));
     assert!((track.min.y - row.max.y - gap).abs() < 0.6, "{gap}");
 }
@@ -439,7 +439,7 @@ fn a_readout_that_is_not_editable_takes_no_focus() {
 fn dragging_the_thumb_of_a_slider_with_a_header_moves_the_value() {
     let mut d = harness();
     let track = d.rect(Target::suffix(TRACK));
-    let thumb = d.shell().look().slider.sizes.get(Size::DEFAULT).thumb_size;
+    let thumb = f32::from(d.shell().look().slider.sizes.get(Size::DEFAULT).thumb_size);
     let start = egui::pos2(
         track.left() + thumb / 2.0 + 0.4 * (track.width() - thumb),
         track.center().y,

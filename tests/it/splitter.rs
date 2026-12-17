@@ -141,7 +141,7 @@ fn terminal(d: &Driver<App>) -> f32 {
     d.app().terminal.into()
 }
 
-fn centre(d: &Driver<App>, path: &str) -> Pos2 {
+fn center(d: &Driver<App>, path: &str) -> Pos2 {
     d.rect(Target::suffix(path)).center()
 }
 
@@ -212,7 +212,7 @@ mod pointer {
             240.0,
             "precondition"
         );
-        let from = centre(&d, LEFT);
+        let from = center(&d, LEFT);
         d.drag(from, from + vec2(40.0, 0.0));
         assert_eq!(sidebar(&d), 280.0);
         assert_eq!(d.rect(Target::suffix(SIDEBAR)).width(), 280.0);
@@ -226,7 +226,7 @@ mod pointer {
     #[test]
     fn a_splitter_after_its_pane_grows_it_towards_the_start() {
         let mut d = harness();
-        let from = centre(&d, RIGHT);
+        let from = center(&d, RIGHT);
         d.drag(from, from - vec2(50.0, 0.0));
         assert_eq!(inspector(&d), 250.0);
         assert_eq!(d.rect(Target::suffix(INSPECTOR)).width(), 250.0);
@@ -235,7 +235,7 @@ mod pointer {
     #[test]
     fn a_splitter_in_a_column_moves_vertically() {
         let mut d = harness();
-        let from = centre(&d, BOTTOM);
+        let from = center(&d, BOTTOM);
         d.drag(from, from - vec2(0.0, 30.0));
         assert_eq!(terminal(&d), 180.0);
         assert_eq!(d.rect(Target::suffix(TERMINAL)).height(), 180.0);
@@ -244,7 +244,7 @@ mod pointer {
     #[test]
     fn a_drag_past_the_range_clamps_and_coming_back_does_not_drift() {
         let mut d = harness();
-        let from = centre(&d, LEFT);
+        let from = center(&d, LEFT);
         let far = from + vec2(600.0, 200.0);
         press_and_move(&mut d, from, &[far]);
         assert!(
@@ -268,7 +268,7 @@ mod pointer {
     fn a_dragged_splitter_keeps_its_line() {
         let mut d = harness();
         let k = tokens();
-        let from = centre(&d, LEFT);
+        let from = center(&d, LEFT);
         press_and_move(&mut d, from, &[from + vec2(40.0, 0.0)]);
         d.frames(12);
         assert_eq!(line_fill(&d, LEFT), Some(k.border));
@@ -279,7 +279,7 @@ mod pointer {
         let mut d = refined();
         let k = tokens();
         assert_eq!(line_fill(&d, LEFT), Some(k.border), "precondition: at rest");
-        let from = centre(&d, LEFT);
+        let from = center(&d, LEFT);
         let far = from + vec2(600.0, 200.0);
         press_and_move(&mut d, from, &[far]);
         d.frames(12);
@@ -300,10 +300,10 @@ mod pointer {
     #[test]
     fn a_double_click_resets_the_pane() {
         let mut d = harness();
-        let from = centre(&d, LEFT);
+        let from = center(&d, LEFT);
         d.drag(from, from + vec2(100.0, 0.0));
         assert_eq!(sidebar(&d), 340.0, "precondition");
-        let at = centre(&d, LEFT);
+        let at = center(&d, LEFT);
         d.hover(at);
         for _ in 0..2 {
             press_and_release(&mut d, at);
@@ -315,7 +315,7 @@ mod pointer {
     #[test]
     fn a_click_without_a_move_reports_nothing() {
         let mut d = harness();
-        let at = centre(&d, LEFT);
+        let at = center(&d, LEFT);
         d.hover(at);
         press_and_release(&mut d, at);
         d.frames(2);
@@ -325,13 +325,13 @@ mod pointer {
     #[test]
     fn the_pointer_shows_a_resize_cursor_over_the_handle() {
         let mut d = harness();
-        let left = centre(&d, LEFT);
+        let left = center(&d, LEFT);
         d.hover(left);
         assert_eq!(
             d.harness().output().platform_output.cursor_icon,
             CursorIcon::ResizeColumn
         );
-        let bottom = centre(&d, BOTTOM);
+        let bottom = center(&d, BOTTOM);
         d.hover(bottom);
         assert_eq!(
             d.harness().output().platform_output.cursor_icon,
@@ -342,9 +342,9 @@ mod pointer {
     /// The editor slides when its place changes, but a drag moves it smoothly
     /// already, so it follows the handle frame by frame.
     #[test]
-    fn a_drag_starts_no_slide_on_a_neighbour_that_animates_its_layout() {
+    fn a_drag_starts_no_slide_on_a_neighbor_that_animates_its_layout() {
         let mut d = harness();
-        let from = centre(&d, LEFT);
+        let from = center(&d, LEFT);
         let steps: Vec<Pos2> = (1..=4).map(|i| from + vec2(20.0 * i as f32, 0.0)).collect();
         press_and_move(&mut d, from, &steps);
         d.frames(1);
@@ -575,7 +575,7 @@ mod squeeze {
             (130.0..200.0).contains(&squeezed),
             "precondition: squeezed to {squeezed}, clear of the min"
         );
-        let from = centre(&d, RIGHT);
+        let from = center(&d, RIGHT);
         d.drag(from, from + vec2(10.0, 0.0));
         assert_eq!(inspector(&d), squeezed - 10.0);
     }
@@ -799,7 +799,7 @@ mod grip {
             let grip = d.rect(Target::suffix(&format!("{line}/\"grip\"")));
             let line = d.rect(Target::suffix(line));
             assert_eq!(grip.size(), size, "{line:?}");
-            assert_eq!(grip.center(), line.center(), "centred on the line");
+            assert_eq!(grip.center(), line.center(), "centered on the line");
             assert!(
                 support::shapes(&d).into_iter().any(|shape| matches!(
                     shape,
@@ -817,7 +817,7 @@ mod grip {
     /// by where it falls; here the side-by-side one is 2 and the stacked one
     /// 1, on a half pixel.
     #[test]
-    fn the_grip_and_its_line_share_one_centre_in_physical_pixels() {
+    fn the_grip_and_its_line_share_one_center_in_physical_pixels() {
         let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         for (pixels_per_point, lines_px, side_px) in [
             (1.0, [1.0, 1.0], 2.0),

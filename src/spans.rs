@@ -359,7 +359,7 @@ impl<L> Spans<L> {
         let mut pad_after = 0.0;
         for span in &self.spans {
             let pad = match span.font {
-                SpanFont::Code => rich.code.padding_x,
+                SpanFont::Code => rich.code.padding_x.into(),
                 SpanFont::Text | SpanFont::Monospace => 0.0,
             };
             let text = style.case.apply(&span.text);
@@ -661,7 +661,10 @@ pub(crate) fn code_tints(
         })
         .map(|run| {
             run.ink
-                .expand2(egui::vec2(rich.code.padding_x, rich.code.padding_y))
+                .expand2(egui::vec2(
+                    rich.code.padding_x.into(),
+                    rich.code.padding_y.into(),
+                ))
                 .translate(anchor.to_vec2())
         })
         .collect()

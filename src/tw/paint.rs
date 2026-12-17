@@ -547,12 +547,12 @@ mod tests {
         assert_eq!(
             paint(tw().ring(2.0)).ring(Color32::BLACK),
             ring(2.0, Color32::BLACK),
-            "a ring with no colour is the text's"
+            "a ring with no color is the text's"
         );
         assert_eq!(
             paint(tw().ring_color(Color32::RED)).ring(Color32::BLACK),
             None,
-            "a colour alone draws no ring"
+            "a color alone draws no ring"
         );
         let shadow = Shadow {
             offset: [0, 2],

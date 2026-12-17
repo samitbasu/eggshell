@@ -343,7 +343,7 @@ fn the_open_combobox_as_macos_and_windows_receive_it() {
             .map(|label| label.id())
             .collect::<Vec<_>>(),
         [combobox.accesskit_node().id()],
-        "the list is labelled by the combobox, not a copy of its name"
+        "the list is labeled by the combobox, not a copy of its name"
     );
 }
 

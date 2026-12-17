@@ -115,7 +115,7 @@ fn every_variant_and_state_draws_shadcns_classes() {
             assert_eq!(
                 (shape.stroke.color, shape.stroke.width),
                 (look.border, 1.0),
-                "{theme:?} {name}: border, transparent unless the variant colours it"
+                "{theme:?} {name}: border, transparent unless the variant colors it"
             );
 
             d.hover(Target::suffix(&node)).frames(12);
@@ -384,7 +384,10 @@ fn checkbox_box_and_glyph_are_shadcns() {
         assert_eq!(glyph.calc_bounds().size(), vec2(14.0, 14.0), "size-3.5");
         // The glyph snaps to the pixel grid; the box need not sit on it.
         let off = glyph.calc_bounds().center() - rect.center();
-        assert!(off.x.abs() <= 0.5 && off.y.abs() <= 0.5, "centred: {off:?}");
+        assert!(
+            off.x.abs() <= 0.5 && off.y.abs() <= 0.5,
+            "centered: {off:?}"
+        );
     }
 }
 

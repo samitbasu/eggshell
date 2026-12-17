@@ -441,7 +441,10 @@ fn the_shadcn_tooltip_is_inverted_with_an_arrow() {
         let content = support::part(&look, tooltip::Part::Content);
         assert_eq!(content.paint_classes().background, Some(preset.foreground));
         assert_eq!(support::ink(&look, &content), preset.background);
-        assert_eq!(look.tooltip.arrow.map(|arrow| arrow.size), Some(10.0));
+        assert_eq!(
+            look.tooltip.arrow.map(|arrow| f32::from(arrow.size)),
+            Some(10.0)
+        );
         assert_eq!(
             look.motion.tooltip.entry,
             eggshell_ui::contract::Entry::Zoom
@@ -567,7 +570,7 @@ fn a_bold_span_tooltip_takes_the_tooltip_ink() {
     assert_eq!(
         painted.galley.job.sections[0].format.color,
         egui::Color32::PLACEHOLDER,
-        "the span sets no colour of its own"
+        "the span sets no color of its own"
     );
     assert_eq!(painted.fallback_color, ink);
 }
@@ -581,7 +584,7 @@ fn a_plain_string_tooltip_still_takes_the_text_path() {
     assert_eq!(
         galley.job.sections[0].format.color,
         egui::Color32::PLACEHOLDER,
-        "the library's text leaf, coloured by the painter"
+        "the library's text leaf, colored by the painter"
     );
 }
 
@@ -946,11 +949,12 @@ fn the_arrow_is_painted_between_the_box_and_its_trigger() {
         "precondition: the tooltip sits above its trigger"
     );
     let look = d.shell().look();
-    let size = look
+    let size: f32 = look
         .tooltip
         .arrow
         .expect("precondition: the shadcn look has an arrow")
-        .size;
+        .size
+        .into();
     let fill = support::part(&look, tooltip::Part::Content)
         .paint_classes()
         .background
@@ -960,7 +964,7 @@ fn the_arrow_is_painted_between_the_box_and_its_trigger() {
     let arrow = arrows[0];
     assert!(
         (arrow.center().x - trigger.center().x).abs() < 0.5,
-        "centred on the trigger: {arrow:?} vs {trigger:?}"
+        "centered on the trigger: {arrow:?} vs {trigger:?}"
     );
     assert!(
         arrow.top() < tip.bottom() && arrow.bottom() > tip.bottom(),
