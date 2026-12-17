@@ -186,7 +186,8 @@ impl Tw {
 
     /// TODO(prose): the classes called after this, up to the next `from`, were written for `class` at `file:line` of a shadcn sheet. Nothing without the `inspect` feature.
     #[must_use]
-    pub fn from(mut self, file: &'static str, line: u32, class: &'static str) -> Self {
+    #[cfg(test)]
+    pub(crate) fn from(mut self, file: &'static str, line: u32, class: &'static str) -> Self {
         self.origins.get_or_insert_with(Box::default).1 =
             Some(Source::Shadcn { file, line, class });
         self
@@ -252,7 +253,8 @@ impl Tw {
 
     /// TODO(prose): gives the properties set so far by plain Rust calls `source`: the class of a shadcn sheet they were written for. Nothing without the `inspect` feature.
     #[must_use]
-    pub fn sourced(mut self, source: Source) -> Self {
+    #[cfg(test)]
+    pub(crate) fn sourced(mut self, source: Source) -> Self {
         for step in self
             .origins
             .iter_mut()
@@ -276,14 +278,16 @@ impl Tw {
     /// TODO(prose): gives the properties set so far by plain Rust calls `source`: the class of a shadcn sheet they were written for. Nothing without the `inspect` feature.
     #[must_use]
     #[inline(always)]
-    pub fn sourced(self, _: Source) -> Self {
+    #[cfg(test)]
+    pub(crate) fn sourced(self, _: Source) -> Self {
         self
     }
 
     /// TODO(prose): the classes called after this, up to the next `from`, were written for `class` at `file:line` of a shadcn sheet. Nothing without the `inspect` feature.
     #[must_use]
     #[inline(always)]
-    pub fn from(self, _: &'static str, _: u32, _: &'static str) -> Self {
+    #[cfg(test)]
+    pub(crate) fn from(self, _: &'static str, _: u32, _: &'static str) -> Self {
         self
     }
 }

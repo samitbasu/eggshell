@@ -18,7 +18,7 @@ use egui::{Id, Pos2};
 use crate::NodeUi as _;
 use crate::builder::{Builder, NodeHandle, Slot};
 use crate::commands::{Commands, Declared, Table, Within, look_up};
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::owned::tooltip::{BuildBuilt, build_built};
 use crate::pipeline::{AppFn, DismissFn, DrawFn, FrameCore, Sink, Twice};
 use crate::region::RegionDecl;
@@ -48,11 +48,13 @@ pub struct MountChain<'a, 'f, A, S> {
 
 /// The shared options are the panel's box's: its classes, its tooltip, and
 /// its name where it has no caption.
-impl<A, S> Configure for MountChain<'_, '_, A, S> {
+impl<A, S> crate::owned::options::sealed::HasOptions for MountChain<'_, '_, A, S> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, S> crate::owned::options::Configure for MountChain<'_, '_, A, S> {}
 
 impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
     pub(crate) fn new<K: crate::Key>(

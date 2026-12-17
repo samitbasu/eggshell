@@ -46,7 +46,7 @@ fn form(placed: &Placed<()>, index: usize) -> Form {
     let prefix = format!("{}/", title.path());
     let titled = placed
         .nodes()
-        .any(|node| node.path().starts_with(&prefix) && node.kind() == NodeKind::Text);
+        .any(|node| node.path().starts_with(&prefix) && node.kind() == Some(NodeKind::Text));
     let add = title.at("add").rect();
     if add.width() > add.height() + 1.0 {
         Form::Full

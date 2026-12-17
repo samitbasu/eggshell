@@ -325,7 +325,7 @@ mod tests {
     use taffy::Style;
 
     use super::*;
-    use crate::pipeline::{Node, NodeKind};
+    use crate::pipeline::{Node, TreeKind};
     use crate::text::{TextSpec, TextStyle, Weight};
 
     fn node(flight: Option<Flight>) -> Node {
@@ -339,7 +339,7 @@ mod tests {
             Color32::BLACK,
         );
         let mut node = Node::bare(
-            NodeKind::Div,
+            TreeKind::Div,
             String::new(),
             (text, crate::text::tests::look()),
         );

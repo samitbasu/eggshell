@@ -1,6 +1,7 @@
 //! The one list a command list, a combobox and an autosuggest show: a search
 //! field, and the items that match its query in a virtual list it drives.
 
+use crate::owned::options::sealed::HasOptions as _;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;

@@ -3,7 +3,7 @@
 
 use egui::{Painter, Pos2, Rect, Role, Shape, Stroke, WidgetInfo, pos2};
 
-use super::options::{Configure, Options, Resolved};
+use super::options::{Options, Resolved};
 use super::tipped;
 use crate::builder::Slot;
 use crate::{Builder, NodeUi as _, Progress, tw};
@@ -93,8 +93,8 @@ impl crate::sheet::Part for Part {
 /// the track's rounded end on the left. Start one with
 /// [`Builder::progress`] and finish it with [`add`](Self::add).
 ///
-/// It takes no input, so of the shared options it has only [`Configure`]'s:
-/// its [`classes`](Configure::classes) are the bar's, such as its width,
+/// It takes no input, so of the shared options it has only [`Configure`](crate::owned::options::Configure)'s:
+/// its [`classes`](crate::owned::options::Configure::classes) are the bar's, such as its width,
 /// which is the space it is given.
 ///
 /// ```html
@@ -160,11 +160,13 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     /// A progress bar filled to `progress`, drawn like a slider's track.

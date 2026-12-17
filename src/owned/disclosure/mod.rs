@@ -34,7 +34,7 @@ use crate::rule::k;
 use std::rc::Rc;
 
 use crate::overlay::Shown;
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{Enablement, NoHandler, OnResponse, button::Face, hooked};
 use crate::{Builder, Key, NodeUi as _, Problem, Progress, tw};
 use egui::Role;
@@ -196,7 +196,7 @@ pub trait Ext<'b, 'f, A> {
     /// TODO(prose): a disclosure button, a chevron that says whether what it
     /// folds is open as `current` says, outside a tree. Its chevron turns
     /// over 150 ms, at once under reduced motion. Name it
-    /// with [`named`](Configure::named): an unnamed one is reported
+    /// with [`named`](crate::owned::options::Configure::named): an unnamed one is reported
     /// as [`Unnamed`](Problem::Unnamed). It is added by
     /// [`on_change`](Chain::on_change).
     fn disclosure<'s, K: Key>(&'s mut self, key: K, current: Shown) -> Chain<'s, 'b, 'f, A, K>;
@@ -217,8 +217,8 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
 /// TODO(prose): a disclosure button: see
 /// [`Ext::disclosure`].
 ///
-/// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`], in scope through the [`prelude`](crate::prelude), and are
+/// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`] and
+/// [`Respond`](crate::owned::options::Respond), in scope through the [`prelude`](crate::prelude), and are
 /// all the button's. Its name is the row's label, the same open or closed;
 /// `expanded` says which.
 #[must_use = "a disclosure button is added by `.on_change(..)`"]
@@ -230,15 +230,17 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     on_response: OnResponse<A>,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
+
 impl<A, K> Interactive for Chain<'_, '_, '_, A, K> {}
 
-impl<A, K> Respond for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasResponses for Chain<'_, '_, '_, A, K> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

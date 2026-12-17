@@ -8,7 +8,7 @@ use egui::{Context, Role};
 use super::Mark;
 use super::choice::{self, Choice, WithIcon};
 use super::options::Refused;
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved};
 use super::{Enablement, OnResponse, Tip, described, option_of, tabs, tip_describes, tipped_whole};
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -66,9 +66,9 @@ pub enum Rows {
 /// }
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its classes are the
 /// track's, the whole control's, such as `w_full()` to make it fill its
 /// row, and its response is each cell's. A cell's own
@@ -328,15 +328,17 @@ struct Group<T> {
     autofocus: Autofocus,
 }
 
-impl<A, T> Configure for Chain<'_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, T> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, T> crate::owned::options::Configure for Chain<'_, '_, A, T> {}
+
 impl<A, T> Interactive for Chain<'_, '_, A, T> {}
 
-impl<A, T> Respond for Chain<'_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A, T> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

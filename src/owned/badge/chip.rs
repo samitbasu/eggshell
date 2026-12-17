@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use crate::contract::{BoxLook, Variant};
 use crate::focus::Autofocus;
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{Enablement, NoHandler, OnResponse, Tip, tip_describes};
 use crate::{Builder, Icon, Key, NodeUi as _, Tw, icons, tw};
 use egui::{Context, Modifiers, Role};
@@ -56,7 +56,7 @@ enum Stop {
 /// while it has focus. A chip that is only removable has the × as its Tab
 /// stop. Either way the focus ring surrounds the whole chip, and the
 /// chip's tooltip shows over all of it; its focus request and
-/// [`on_response`](Respond::on_response) are its Tab stop's.
+/// [`on_response`](crate::owned::options::Respond::on_response) are its Tab stop's.
 ///
 /// A chip with neither handler is not a chip, and cannot be added:
 ///
@@ -84,15 +84,17 @@ struct Parts<'s, 'b, 'f, A, K> {
     on_response: OnResponse<A>,
 }
 
-impl<A, K, C, R> Configure for ChipChain<'_, '_, '_, A, K, C, R> {
+impl<A, K, C, R> crate::owned::options::sealed::HasOptions for ChipChain<'_, '_, '_, A, K, C, R> {
     fn options(&mut self) -> &mut Options {
         &mut self.parts.opts
     }
 }
 
+impl<A, K, C, R> crate::owned::options::Configure for ChipChain<'_, '_, '_, A, K, C, R> {}
+
 impl<A, K, C, R> Interactive for ChipChain<'_, '_, '_, A, K, C, R> {}
 
-impl<A, K, C, R> Respond for ChipChain<'_, '_, '_, A, K, C, R> {
+impl<A, K, C, R> crate::owned::options::sealed::HasResponses for ChipChain<'_, '_, '_, A, K, C, R> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

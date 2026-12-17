@@ -50,7 +50,7 @@ use egui::{Painter, Pos2, Rect, Role, Shape, pos2};
 
 use crate::Align;
 use crate::overlay::{Distance, HoverIntent, Nav, Placement, TabStops, TriggerGroup, Wrap};
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{Enablement, OnResponse, tipped, tipped_whole};
 use crate::sheet::{Key as SheetKey, Sheet};
 use crate::{Angle, Builder, Current, Icon, Key, NodeUi as _, TurningIcon, icons, tw};
@@ -279,11 +279,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     close_delay: Option<Duration>,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 /// TODO(prose): a panel's trigger, as [`panel_with`](Chain::panel_with) gives
 /// it to be configured: its name, classes, tooltip and enablement.
@@ -292,11 +294,13 @@ pub struct Trigger {
     opts: Options,
 }
 
-impl Configure for Trigger {
+impl crate::owned::options::sealed::HasOptions for Trigger {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl crate::owned::options::Configure for Trigger {}
 
 impl Interactive for Trigger {}
 
@@ -559,15 +563,17 @@ pub struct Link<'s, 'b, 'f, A, K> {
     on_response: OnResponse<A>,
 }
 
-impl<A, K> Configure for Link<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Link<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, K> crate::owned::options::Configure for Link<'_, '_, '_, A, K> {}
+
 impl<A, K> Interactive for Link<'_, '_, '_, A, K> {}
 
-impl<A, K> Respond for Link<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasResponses for Link<'_, '_, '_, A, K> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

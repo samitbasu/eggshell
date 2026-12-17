@@ -16,7 +16,7 @@ mod sheet;
 use crate::builder::Slot;
 use crate::contract::{GroupEnd, TableLook};
 use crate::members::VirtualGroup;
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::owned::tipped_whole;
 use crate::sheet::Key as SheetKey;
 use crate::{Align, Builder, NodeUi as _, Reserve, Track, Tw, tw};
@@ -220,7 +220,7 @@ type Build<'a, 'f, A> = Box<dyn FnOnce(&mut Cells<'_, 'f, A>) + 'a>;
 /// }
 /// ```
 ///
-/// Of the shared options it has only [`Configure`]'s, in scope through the
+/// Of the shared options it has only [`Configure`](crate::owned::options::Configure)'s, in scope through the
 /// [`prelude`](crate::prelude): the table's name, and classes and a
 /// tooltip on its grid.
 #[must_use = "a table is not added until you call `.rows(..).add()`"]
@@ -236,11 +236,13 @@ pub struct Chain<'a, 'f, A, S = Unselectable> {
     selection: S,
 }
 
-impl<A, S> Configure for Chain<'_, '_, A, S> {
+impl<A, S> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, S> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, S> crate::owned::options::Configure for Chain<'_, '_, A, S> {}
 
 impl<'a, 'f, A, S> Chain<'a, 'f, A, S> {
     /// TODO(prose): every part of the table says the attribute `name` is

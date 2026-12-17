@@ -5,6 +5,7 @@ mod list;
 pub(crate) use list::write_exceptions;
 mod parts;
 
+use crate::owned::options::sealed::HasOptions as _;
 use std::marker::PhantomData;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -186,15 +187,17 @@ struct Options<'f, A> {
     error: Option<String>,
 }
 
-impl<A, S> Configure for List<'_, '_, '_, A, S> {
+impl<A, S> crate::owned::options::sealed::HasOptions for List<'_, '_, '_, A, S> {
     fn options(&mut self) -> &mut Shared {
         &mut self.options.shared
     }
 }
+
+impl<A, S> crate::owned::options::Configure for List<'_, '_, '_, A, S> {}
 
 impl<A, S> Interactive for List<'_, '_, '_, A, S> {}
 
-impl<A, S> Respond for List<'_, '_, '_, A, S> {
+impl<A, S> crate::owned::options::sealed::HasResponses for List<'_, '_, '_, A, S> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
@@ -202,15 +205,17 @@ impl<A, S> Respond for List<'_, '_, '_, A, S> {
     }
 }
 
-impl<A, V> Configure for ComboboxChain<'_, '_, '_, A, V> {
+impl<A, V> crate::owned::options::sealed::HasOptions for ComboboxChain<'_, '_, '_, A, V> {
     fn options(&mut self) -> &mut Shared {
         &mut self.options.shared
     }
 }
+
+impl<A, V> crate::owned::options::Configure for ComboboxChain<'_, '_, '_, A, V> {}
 
 impl<A, V> Interactive for ComboboxChain<'_, '_, '_, A, V> {}
 
-impl<A, V> Respond for ComboboxChain<'_, '_, '_, A, V> {
+impl<A, V> crate::owned::options::sealed::HasResponses for ComboboxChain<'_, '_, '_, A, V> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
@@ -218,15 +223,17 @@ impl<A, V> Respond for ComboboxChain<'_, '_, '_, A, V> {
     }
 }
 
-impl<A> Configure for AutosuggestChain<'_, '_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for AutosuggestChain<'_, '_, '_, A> {
     fn options(&mut self) -> &mut Shared {
         &mut self.options.shared
     }
 }
 
+impl<A> crate::owned::options::Configure for AutosuggestChain<'_, '_, '_, A> {}
+
 impl<A> Interactive for AutosuggestChain<'_, '_, '_, A> {}
 
-impl<A> Respond for AutosuggestChain<'_, '_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for AutosuggestChain<'_, '_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

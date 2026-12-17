@@ -6,7 +6,7 @@ use egui::{Context, Role};
 
 use super::Mark;
 use super::choice::{self, Choice, IntoChoice, WithDescription};
-use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
+use super::options::{Interactive, Options, Resolved, Validity};
 use super::{
     Card, Form, OnResponse, choice_card, choice_hit_outset, choice_label, choice_row, described,
     option_of, tip_describes, tipped_whole,
@@ -32,9 +32,9 @@ enum Node {
 /// with it, to the next or previous enabled option, wrapping around; Tab
 /// leaves the group.
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its tooltip shows over the whole
 /// group, and an option's own over it; its response is each circle's.
 #[must_use = "a radio group is not added until you call `.on_change(..)`"]
@@ -275,15 +275,17 @@ impl Part {
     }
 }
 
-impl<A, T> Configure for Chain<'_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, T> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, T> crate::owned::options::Configure for Chain<'_, '_, A, T> {}
+
 impl<A, T> Interactive for Chain<'_, '_, A, T> {}
 
-impl<A, T> Respond for Chain<'_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A, T> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

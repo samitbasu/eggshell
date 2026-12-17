@@ -266,13 +266,13 @@ impl LayoutTree {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pipeline::NodeKind;
+    use crate::pipeline::TreeKind;
     use crate::testing::{assert_no_reports, assert_reported};
     use taffy::prelude::TaffyMaxContent;
 
     fn node() -> Node {
         Node::bare(
-            NodeKind::Div,
+            TreeKind::Div,
             String::new(),
             (crate::text::tests::base(), crate::text::tests::look()),
         )

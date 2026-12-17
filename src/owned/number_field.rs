@@ -6,7 +6,7 @@ use egui::{Key, WidgetInfo};
 
 use super::number::field::Session;
 use super::number::{Edit, Edits, Step, ValueRange, pressed};
-use super::options::{Configure, Interactive, Options, Respond, Validity};
+use super::options::{Interactive, Options, Validity};
 use super::{FieldHooks, OnResponse, Tip, tip_describes, tipped};
 use crate::builder::Slot;
 use crate::contract::Size;
@@ -32,9 +32,9 @@ use crate::{Builder, tw};
 /// <input data-slot="input" type="number" inputmode="decimal" class="w-28">
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its response is the field's.
 #[must_use = "a number field is not added until you call `.on_change(..)`"]
 pub struct Chain<'a, 'f, A> {
@@ -107,7 +107,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 
     /// TODO(prose): what the number field selects when it takes focus, by any of
-    /// [`focus_now`](Interactive::focus_now), [`focus_on_open`](Interactive::focus_on_open),
+    /// [`focus_now`](crate::owned::options::Interactive::focus_now), [`focus_on_open`](crate::owned::options::Interactive::focus_on_open),
     /// [`focus_on_appear`](Self::focus_on_appear): with [`Select::All`], typing
     /// replaces the number, as a browser's `input.select()` arranges.
     /// [`Select::None`] until it is set.
@@ -253,15 +253,17 @@ impl<A> Spec<A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
+
 impl<A> Interactive for Chain<'_, '_, A> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

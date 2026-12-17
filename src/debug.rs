@@ -16,7 +16,7 @@ use taffy::Overflow;
 use crate::draw::{PixelGrid, add, inset};
 use crate::measure::Content;
 use crate::nodes::Nodes;
-use crate::pipeline::{Flow, NodeKind, PlacedNode};
+use crate::pipeline::{Flow, PlacedNode, TreeKind};
 use crate::prim::Prim;
 
 /// Whether frames are drawn with the layout debug overlay.
@@ -540,7 +540,7 @@ fn overflows(ctx: &Context, nodes: &Nodes, prims: &[Option<Prim>], index: usize)
 fn scrolled_axes(nodes: &Nodes, index: usize) -> egui::Vec2b {
     let is_content = nodes
         .node(index)
-        .is_some_and(|node| node.kind() == NodeKind::ScrollContent);
+        .is_some_and(|node| node.tree_kind() == TreeKind::ScrollContent);
     nodes
         .ancestors(index)
         .next()

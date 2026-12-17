@@ -95,7 +95,7 @@ fn width_of(spec: &TextSpec, text: &str) -> f32 {
 fn rects<A>(placed: &Placed<A>, kind: NodeKind) -> Vec<Rect> {
     placed
         .nodes()
-        .filter(|node| node.kind() == kind)
+        .filter(|node| node.kind() == Some(kind))
         .map(|node| node.rect())
         .collect()
 }
@@ -156,7 +156,10 @@ fn kaolin_hello_world() {
     assert!(width < 800.0, "precondition: the text fits");
     assert_eq!(text.size(), vec2(width, 60.0));
     assert_centre(text, AREA.center());
-    let div_node = placed.nodes().find(|n| n.kind() == NodeKind::Div).unwrap();
+    let div_node = placed
+        .nodes()
+        .find(|n| n.kind() == Some(NodeKind::Div))
+        .unwrap();
     assert_eq!(
         div_node.paint().background,
         Some(
@@ -342,7 +345,10 @@ fn kaolin_styling() {
     assert_rect(text, [18.0, 18.0, 782.0, 48.0]);
     assert!(text.width() > width, "a block child fills the content box");
 
-    let node = placed.nodes().find(|n| n.kind() == NodeKind::Div).unwrap();
+    let node = placed
+        .nodes()
+        .find(|n| n.kind() == Some(NodeKind::Div))
+        .unwrap();
     assert_eq!(node.paint().background, Some(Color32::BLUE));
     assert_eq!(node.paint().radius, egui::CornerRadius::same(10));
 }
@@ -360,7 +366,7 @@ fn kaolin_responsive() {
 
     let texts: Vec<_> = placed
         .nodes()
-        .filter(|n| n.kind() == NodeKind::Text)
+        .filter(|n| n.kind() == Some(NodeKind::Text))
         .collect();
     assert_eq!(texts[0].text().color, Color32::WHITE);
     assert_eq!(
@@ -515,7 +521,7 @@ fn identified_nodes_are_found_by_id_and_path() {
     });
     let title = placed.node(ids[0]).expect("title is placed");
     assert_eq!(title.path(), "/\"props\"/\"title\"");
-    assert_eq!(title.kind(), NodeKind::KeyedText);
+    assert_eq!(title.kind(), Some(NodeKind::KeyedText));
     assert!(title.has_draw());
     assert!(!placed.node(ids[1]).unwrap().has_draw());
     assert_eq!(placed.rect(ids[0]), Some(title.rect()));
@@ -540,10 +546,10 @@ fn dump_lists_every_node_including_anonymous_ones() {
     assert_eq!(
         kinds,
         [
-            NodeKind::Root,
-            NodeKind::Div,
-            NodeKind::KeyedText,
-            NodeKind::Rule
+            None,
+            Some(NodeKind::Div),
+            Some(NodeKind::KeyedText),
+            Some(NodeKind::Rule)
         ]
     );
     assert_eq!(placed.len(), 4);
@@ -698,7 +704,7 @@ fn a_new_build_forgets_the_previous_frames_paths() {
 fn text_styles(placed: &Placed<()>) -> Vec<TextStyle> {
     placed
         .nodes()
-        .filter(|n| n.kind() == NodeKind::Text)
+        .filter(|n| n.kind() == Some(NodeKind::Text))
         .map(|n| n.text().clone())
         .collect()
 }
@@ -1155,7 +1161,7 @@ fn root_text(state: &mut LayoutState, ctx: &Context) -> TextStyle {
     let placed = state.build::<()>(ctx, |_| {}).layout(AREA);
     let root = placed
         .nodes()
-        .find(|n| n.kind() == NodeKind::Root)
+        .find(|n| n.kind().is_none())
         .expect("every frame has a root");
     root.text().clone()
 }

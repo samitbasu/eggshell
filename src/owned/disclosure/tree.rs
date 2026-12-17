@@ -36,7 +36,7 @@ use std::rc::Rc;
 use egui::{Context, Id, Key as Pressed, Modifiers, Role};
 
 use crate::overlay::{Nav, Shown};
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{Enablement, Mark, OnResponse, hooked};
 use crate::roving::{self, TreeLink};
 use crate::sheet::Key as SheetKey;
@@ -114,7 +114,7 @@ pub(crate) fn write_tree_exceptions(sheet: &mut crate::sheet::Sheet) {
 /// TODO(prose): adds [`tree`](Self::tree) to the builder.
 pub trait TreeExt<'b, 'f, A> {
     /// TODO(prose): a tree, announced as a [`Tree`](Role::Tree) named with
-    /// [`named`](Configure::named). It is built by
+    /// [`named`](crate::owned::options::Configure::named). It is built by
     /// [`children`](TreeChain::children).
     fn tree<'s, K: Key>(&'s mut self, key: K) -> TreeChain<'s, 'b, 'f, A, K>;
 }
@@ -130,7 +130,7 @@ impl<'b, 'f, A: 'static> TreeExt<'b, 'f, A> for Builder<'b, 'f, A> {
 }
 
 /// TODO(prose): a tree: see [`TreeExt::tree`]. Of the shared options it has
-/// [`Configure`]'s, which are the tree box's.
+/// [`Configure`](crate::owned::options::Configure)'s, which are the tree box's.
 #[must_use = "a tree is built by `.children(..)`"]
 pub struct TreeChain<'s, 'b, 'f, A, K> {
     b: &'s mut Builder<'b, 'f, A>,
@@ -138,11 +138,13 @@ pub struct TreeChain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for TreeChain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for TreeChain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for TreeChain<'_, '_, '_, A, K> {}
 
 impl<'f, A: 'static, K: Key> TreeChain<'_, '_, 'f, A, K> {
     /// TODO(prose): builds the tree; `rows` adds its top rows in order.
@@ -274,8 +276,8 @@ impl<A> RowChain<A> {
 
 /// TODO(prose): a folder: see [`Tree::folder`].
 ///
-/// Its shared options, from [`Configure`], [`Interactive`] and [`Respond`],
-/// are its row's: [`named`](Configure::named) names the row in place of
+/// Its shared options, from [`Configure`](crate::owned::options::Configure), [`Interactive`](crate::owned::options::Interactive) and [`Respond`](crate::owned::options::Respond),
+/// are its row's: [`named`](crate::owned::options::Configure::named) names the row in place of
 /// the name it shows.
 #[must_use = "a folder is built by `.on_change(..).children(..)`"]
 pub struct FolderChain<'t, 'f, A, K, H> {
@@ -315,15 +317,17 @@ impl<'f, A: 'static> TreeRows<'f, A> for Tree<'_, '_, 'f, A> {
 
 macro_rules! row_options {
     ($chain:ident < $($p:tt),* >) => {
-        impl<$($p),*> Configure for $chain<'_, '_, $($p),*> {
+        impl<$($p),*> crate::owned::options::sealed::HasOptions for $chain<'_, '_, $($p),*> {
             fn options(&mut self) -> &mut Options {
                 &mut self.row.opts
             }
         }
 
+        impl<$($p),*> crate::owned::options::Configure for $chain<'_, '_, $($p),*> {}
+
         impl<$($p),*> Interactive for $chain<'_, '_, $($p),*> {}
 
-        impl<$($p),*> Respond for $chain<'_, '_, $($p),*> {
+        impl<$($p),*> crate::owned::options::sealed::HasResponses for $chain<'_, '_, $($p),*> {
             type App = A;
 
             fn responses(&mut self) -> &mut OnResponse<A> {

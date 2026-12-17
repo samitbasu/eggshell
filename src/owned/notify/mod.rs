@@ -47,7 +47,7 @@ use crate::Align;
 use crate::contract::{Size, Variant};
 use crate::overlay::{Anchor, Band, DismissOn, Focus, Outside, Placement, Side};
 use crate::owned::button;
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::theme::size;
 use crate::{Boundary, Builder, Distance, Icon, Key, NodeUi as _, Sides, icons, tw};
 use egui::accesskit::Live;
@@ -272,11 +272,13 @@ pub struct Notifications<'s, 'b, 'f, A, K, Act> {
     on_dismiss: Option<OnDismiss<A>>,
 }
 
-impl<A, K, Act> Configure for Notifications<'_, '_, '_, A, K, Act> {
+impl<A, K, Act> crate::owned::options::sealed::HasOptions for Notifications<'_, '_, '_, A, K, Act> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K, Act> crate::owned::options::Configure for Notifications<'_, '_, '_, A, K, Act> {}
 
 impl<'s, 'b, 'f, A: 'static, K: Key + Clone, Act: Clone + 'static>
     Notifications<'s, 'b, 'f, A, K, Act>

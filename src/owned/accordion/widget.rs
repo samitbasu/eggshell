@@ -2,7 +2,7 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 
 use crate::overlay::{Nav, Shown};
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{OnResponse, button::Face, tipped_whole};
 use crate::{Builder, Key, Tw, tw};
 use egui::{Context, Role};
@@ -126,7 +126,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
 
 /// TODO(prose): an accordion not yet given its `on_change`.
 ///
-/// Of the shared options it has only [`Configure`]'s, in scope through the
+/// Of the shared options it has only [`Configure`](crate::owned::options::Configure)'s, in scope through the
 /// [`prelude`](crate::prelude), which are the column's: a named accordion
 /// is announced as a [`Group`](Role::Group) of that name. Each item's are
 /// its header's, set on the chain [`Items::item`] returns.
@@ -138,11 +138,13 @@ pub struct Chain<'s, 'b, 'f, A, K, M> {
     opts: Options,
 }
 
-impl<A, K, M> Configure for Chain<'_, '_, '_, A, K, M> {
+impl<A, K, M> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K, M> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K, M> crate::owned::options::Configure for Chain<'_, '_, '_, A, K, M> {}
 
 impl<'s, 'b, 'f, A: 'static, K: Key, M> Chain<'s, 'b, 'f, A, K, M> {
     /// TODO(prose): `on_change` is handed what the mode says a header asked
@@ -189,7 +191,9 @@ pub struct BoundAccordion<'s, 'b, 'f, A, K, M, T, C> {
     value: PhantomData<fn(T)>,
 }
 
-impl<A, K, M, T, C> Configure for BoundAccordion<'_, '_, '_, A, K, M, T, C> {
+impl<A, K, M, T, C> crate::owned::options::sealed::HasOptions
+    for BoundAccordion<'_, '_, '_, A, K, M, T, C>
+{
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
@@ -280,7 +284,7 @@ impl<'i, 'b, 'f, A: 'static, M: Mode<T, Change = C>, T: Value, C: Clone + 'stati
 
 /// TODO(prose): an accordion item: the options of a
 /// [`section`](crate::owned::disclosure::SectionExt::section). Its shared
-/// options, from [`Configure`], [`Interactive`] and [`Respond`], are its
+/// options, from [`Configure`](crate::owned::options::Configure), [`Interactive`](crate::owned::options::Interactive) and [`Respond`](crate::owned::options::Respond), are its
 /// header's; a disabled item is faded and the arrow keys pass it by.
 #[must_use = "an item is built by `.children(..)`"]
 pub struct ItemChain<'s, 'b, 'f, A, T> {
@@ -294,15 +298,17 @@ pub struct ItemChain<'s, 'b, 'f, A, T> {
     >,
 }
 
-impl<A, T> Configure for ItemChain<'_, '_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasOptions for ItemChain<'_, '_, '_, A, T> {
     fn options(&mut self) -> &mut Options {
         self.section.options()
     }
 }
 
+impl<A, T> crate::owned::options::Configure for ItemChain<'_, '_, '_, A, T> {}
+
 impl<A, T> Interactive for ItemChain<'_, '_, '_, A, T> {}
 
-impl<A, T> Respond for ItemChain<'_, '_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasResponses for ItemChain<'_, '_, '_, A, T> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

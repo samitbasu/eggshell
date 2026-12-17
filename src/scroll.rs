@@ -189,7 +189,7 @@ use crate::finite::clamp_vec2;
 use crate::key::Key;
 use crate::layout_tree::LayoutTree;
 use crate::nodes::Nodes;
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::pipeline::{ScrollMut, takes_tab};
 use crate::shell::Shell;
 use crate::touch_path::TouchPath;
@@ -283,7 +283,7 @@ pub(crate) fn holds_tab_stop(tree: &LayoutTree, nodes: &[taffy::NodeId]) -> bool
 /// A scroll container, started with [`Builder::scroll`] and finished with
 /// [`children`](Self::children).
 ///
-/// The shared options of [`Configure`] are the container's: its classes, its
+/// The shared options of [`Configure`](crate::owned::options::Configure) are the container's: its classes, its
 /// accessible name and a tooltip over it.
 ///
 /// The container is a leaf of the tree it sits in: give it a size with its
@@ -338,11 +338,13 @@ pub struct ScrollChain<'a, 'f, A> {
     role: Option<Role>,
 }
 
-impl<A> Configure for ScrollChain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for ScrollChain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A> crate::owned::options::Configure for ScrollChain<'_, '_, A> {}
 
 impl<'a, 'f, A: 'static> ScrollChain<'a, 'f, A> {
     pub(crate) fn new<K: Key>(b: Builder<'a, 'f, A>, key: K, classes: Tw) -> Self {

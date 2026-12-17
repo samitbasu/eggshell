@@ -2,7 +2,7 @@
 
 use egui::Role;
 
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Options, Resolved};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Key, NodeUi as _, tw};
 
@@ -80,11 +80,13 @@ pub struct Chain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
+
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, '_, A, K> {}
 
 impl<A: 'static, K: Key> Chain<'_, '_, '_, A, K> {
     /// TODO(prose): adds the separator. A named one is announced as a

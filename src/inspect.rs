@@ -49,7 +49,7 @@ pub(crate) fn wants_trace(ctx: &Context) -> bool {
 /// winner, and each class it beat, each with its value and, for a data
 /// rule's, the tokens it was written with.
 pub(crate) fn table(node: &PlacedNode) -> String {
-    let mut out = format!("{}  ({:?})\n", node.path(), node.kind());
+    let mut out = format!("{}  ({:?})\n", node.path(), node.tree_kind());
     let why = node.why_all();
     if why.is_empty() {
         out.push_str("no class set a property");
