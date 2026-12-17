@@ -550,10 +550,8 @@ pub(crate) trait Sink<'f, A>: std::ops::DerefMut<Target = FrameCore<'f>> {
     fn command(&self, id: Id) -> Option<crate::commands::Bound<A>>;
     /// Adds what runs a table's chords.
     fn dispatch(&mut self, declared: Declared<A>);
-    /// How many mounts deep the builder is.
-    fn depth(&self) -> usize;
     /// The mount the builder builds in, if it is in one.
-    fn mount(&self) -> Option<Id>;
+    fn within(&self) -> Option<crate::commands::Within>;
 }
 
 /// A root's command table, declared again in the same frame.
@@ -627,11 +625,7 @@ impl<'f, A> Sink<'f, A> for Frame<'f, A> {
         self.commands.push(declared);
     }
 
-    fn depth(&self) -> usize {
-        0
-    }
-
-    fn mount(&self) -> Option<Id> {
+    fn within(&self) -> Option<crate::commands::Within> {
         None
     }
 }
