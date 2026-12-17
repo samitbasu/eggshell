@@ -225,7 +225,7 @@ impl<'a, 'f, A: 'static, X, F> Checkable<'a, 'f, A, X, F> {
 
 impl<A, T, V, X, F> TwoValued<Checkable<'_, '_, A, X, F>, T, V> {
     /// TODO(prose): marks the control invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its border and ring turn destructive, and so does its field's label.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.control.validity = Validity::of(error);
