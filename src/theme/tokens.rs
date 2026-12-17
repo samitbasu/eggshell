@@ -18,7 +18,7 @@ pub(crate) const fn rgb(hex: u32) -> Color32 {
 /// Every value one half of a shadcn preset is made of. All fields are
 /// public: start from [`Shadcn::tokens`](crate::theme::Shadcn::tokens),
 /// override what the application does differently, and build the half with
-/// [`Look::new`](crate::Look::new).
+/// [`Shadcn::look`](crate::theme::Shadcn::look).
 ///
 /// Colour names are shadcn's CSS variables.
 #[derive(Clone, Debug, PartialEq)]

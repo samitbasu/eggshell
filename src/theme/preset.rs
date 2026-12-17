@@ -83,7 +83,7 @@ impl Shadcn {
     }
 
     /// The tokens of the half for `theme`: the values its look is built
-    /// from, to change before [`Look::new`](crate::Look::new) where the
+    /// from, to change before [`Shadcn::look`] where the
     /// settings cannot say it.
     pub fn tokens(&self, theme: Theme) -> Tokens {
         let mut tokens = Tokens::for_theme(theme, self.style).with_palette(self.palette);
@@ -96,7 +96,7 @@ impl Shadcn {
     /// The half for `theme` as a [`Look`](crate::Look): for a single-theme
     /// application or a test.
     pub fn build(&self, theme: Theme) -> contract::Look {
-        contract::Look::new(&self.tokens(theme))
+        Self::look(&self.tokens(theme))
     }
 
     /// Both halves, light and dark, as a layout's look.

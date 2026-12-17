@@ -213,7 +213,7 @@ fn every_track_is_the_generated_fill() {
                     let preset = Shadcn::new(shadcn)
                         .palette(Palette::new().base(base).theme_color(color))
                         .tokens(theme);
-                    let look = eggshell_ui::Look::new(&preset);
+                    let look = eggshell_ui::theme::Shadcn::look(&preset);
                     let tokens = &preset;
                     let at = format!("{theme:?} {} {base:?} {color:?}", shadcn.name());
                     let filled = |classes: eggshell_ui::Tw| classes.paint_classes().background;

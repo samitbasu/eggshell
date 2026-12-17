@@ -727,7 +727,7 @@ fn style_light_dark_and_theme_color_vary_independently() {
             let preset = Shadcn::new(style)
                 .palette(Palette::new().theme_color(color))
                 .tokens(theme);
-            let s = eggshell_ui::Look::new(&preset);
+            let s = eggshell_ui::theme::Shadcn::look(&preset);
             (
                 box_of(&s, Size::DEFAULT),
                 field_of(&s, Size::DEFAULT).0,
@@ -759,10 +759,16 @@ fn the_ring_is_the_neutral_ring_under_every_theme_color() {
                 preset.ring, neutral.ring,
                 "{theme:?} {color:?}: the registry's colored themes leave `ring` to the base color"
             );
-            let ring = eggshell_ui::Look::new(&preset).tokens.focus().color;
+            let ring = eggshell_ui::theme::Shadcn::look(&preset)
+                .tokens
+                .focus()
+                .color;
             assert_eq!(
                 ring,
-                eggshell_ui::Look::new(&neutral).tokens.focus().color,
+                eggshell_ui::theme::Shadcn::look(&neutral)
+                    .tokens
+                    .focus()
+                    .color,
                 "{theme:?} {color:?}"
             );
         }
@@ -806,7 +812,7 @@ fn each_themed_half_is_the_preset_s_look_with_its_fonts() {
         let pair = Shadcn::new(style).themed();
         for (theme, half) in [(Theme::Light, &pair.light), (Theme::Dark, &pair.dark)] {
             let preset = Shadcn::new(style).palette(Palette::new()).tokens(theme);
-            let core = eggshell_ui::Look::new(&preset);
+            let core = eggshell_ui::theme::Shadcn::look(&preset);
             let at = format!("{theme:?} {style:?}");
             assert_eq!(half.tokens, core.tokens, "{at}");
             assert_eq!(half.text, core.text, "{at}");
@@ -831,7 +837,7 @@ fn a_presets_control_text_is_the_step_its_generated_classes_name() {
     for &shadcn in ShadcnStyle::ALL {
         let mut preset = Shadcn::new(shadcn).tokens(egui::Theme::Light);
         preset.text = distinct;
-        let look = eggshell_ui::Look::new(&preset);
+        let look = eggshell_ui::theme::Shadcn::look(&preset);
         let want = f32::from(preset.control_text_size().size);
         let page = eggshell_ui::TextStyle::new(
             eggshell_ui::TextSpec {

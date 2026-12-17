@@ -235,7 +235,7 @@ fn a_tooltip_waits_as_the_layout_s_look_says() {
 fn fontless() -> Look {
     let mut tokens = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
     tokens.font = None;
-    Look::new(&tokens)
+    eggshell_ui::theme::Shadcn::look(&tokens)
 }
 
 /// A look that declares no face for any weight.

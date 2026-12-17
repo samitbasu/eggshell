@@ -26,7 +26,7 @@ fn themed(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Themed<Arc<eggshell_ui::
     let half = |theme| {
         let mut tokens = Shadcn::new(style).tokens(theme);
         edit(&mut tokens);
-        Arc::new(eggshell_ui::Look::new(&tokens))
+        Arc::new(eggshell_ui::theme::Shadcn::look(&tokens))
     };
     Themed {
         light: half(egui::Theme::Light),
