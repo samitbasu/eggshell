@@ -977,8 +977,8 @@ pub struct Chain<'a, 'f, A, K> {
     key: K,
     face: Face,
     options: button::Options,
-    offset: Option<Distance>,
-    align_shift: Distance,
+    gap: Option<Distance>,
+    shift: Distance,
     link: Option<MenuLink>,
     bar_trigger: Option<BarTrigger<'a, 'f, A>>,
     on_response: OnResponse<A>,
@@ -1011,8 +1011,8 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             key,
             face,
             options: button::Options::new().variant(button::variant::OUTLINE),
-            offset: None,
-            align_shift: Distance::ZERO,
+            gap: None,
+            shift: Distance::ZERO,
             link: None,
             bar_trigger: None,
             on_response: OnResponse::default(),
@@ -1059,17 +1059,17 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
     }
 
     /// The gap between the trigger and its menu, in place of the look's
-    /// [`MenuLook::offset`](crate::contract::MenuLook::offset).
-    pub fn offset(mut self, offset: Distance) -> Self {
-        self.offset = Some(offset);
+    /// [`MenuLook::gap`](crate::contract::MenuLook::gap).
+    pub fn gap(mut self, gap: Distance) -> Self {
+        self.gap = Some(gap);
         self
     }
 
     /// Moves the menu along the trigger's edge, away from the edge they are
     /// aligned at, as Radix's `alignOffset` does; a negative shift moves it
     /// the other way. None unless set.
-    pub fn align_shift(mut self, shift: Distance) -> Self {
-        self.align_shift = shift;
+    pub fn shift(mut self, shift: Distance) -> Self {
+        self.shift = shift;
         self
     }
 
@@ -1100,8 +1100,8 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             key,
             face,
             options,
-            offset,
-            align_shift,
+            gap,
+            shift,
             link,
             bar_trigger,
             on_response,
@@ -1190,8 +1190,8 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             .on_click(move |_| on_click.change(|menus| menus.toggle(trigger)));
         let close = shared.clone();
         let placement = Placement::below()
-            .gap(offset.unwrap_or(shared.look.menu.offset))
-            .shift(align_shift);
+            .gap(gap.unwrap_or(shared.look.menu.gap))
+            .shift(shift);
         let menu = OverlayChain::new(b.reborrow(), list)
             .anchor(Anchor::Node(trigger))
             .placement(placement)

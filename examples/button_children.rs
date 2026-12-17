@@ -44,25 +44,29 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
         for (tool, glyph, name) in TOOLS {
             let icon = glyphs::icon(b.ctx(), glyph);
             let active = state.active == tool;
-            b.toggle(tool, (icon, name), active)
-                .size(size::ICON)
-                .children(|s| {
-                    if active {
-                        s.div_with_key(
-                            "accent",
-                            tw().absolute()
-                                .inset_x(0.0)
-                                .mx_auto()
-                                .bottom(1.0)
-                                .w_px(12.0)
-                                .h_px(2.0)
-                                .rounded_full()
-                                .bg(accent),
-                            |_| {},
-                        );
-                    }
-                })
-                .on_change(move |state: &mut State, _| state.active = tool);
+            b.toggle(
+                tool,
+                eggshell_ui::owned::button::Face::icon(icon, name),
+                active,
+            )
+            .size(size::ICON)
+            .children(|s| {
+                if active {
+                    s.div_with_key(
+                        "accent",
+                        tw().absolute()
+                            .inset_x(0.0)
+                            .mx_auto()
+                            .bottom(1.0)
+                            .w_px(12.0)
+                            .h_px(2.0)
+                            .rounded_full()
+                            .bg(accent),
+                        |_| {},
+                    );
+                }
+            })
+            .on_change(move |state: &mut State, _| state.active = tool);
         }
     });
 }

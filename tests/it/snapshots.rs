@@ -3385,7 +3385,7 @@ mod tooltip_candidates {
     fn inverted_without_arrow(_: &Tokens, look: &mut Look) {
         let mut tooltip = look.tooltip.clone();
         tooltip.arrow = None;
-        tooltip.offset = Distance::new(4.0);
+        tooltip.gap = Distance::new(4.0);
         look.tooltip = tooltip;
     }
 
@@ -3407,7 +3407,7 @@ mod tooltip_candidates {
             });
         let mut tooltip = look.tooltip.clone();
         tooltip.arrow = None;
-        tooltip.offset = Distance::new(4.0);
+        tooltip.gap = Distance::new(4.0);
         look.tooltip = tooltip;
     }
 

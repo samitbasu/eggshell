@@ -462,7 +462,7 @@ impl Rows {
 }
 
 /// The gap between a combobox's field and its list: shadcn's `sideOffset 6`.
-pub(crate) fn list_offset() -> crate::overlay::Distance {
+pub(crate) fn list_gap() -> crate::overlay::Distance {
     crate::overlay::Distance::new(6.0)
 }
 
