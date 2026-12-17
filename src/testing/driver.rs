@@ -125,6 +125,7 @@ pub struct Stage<A> {
 
 /// TODO(prose): whether the driver runs motion as an application does.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: full or reduced motion, as `prefers-reduced-motion` says.
 pub enum Animation {
     /// TODO(prose): transitions, slides and overlay motion run, as in an application.
     #[default]
@@ -136,6 +137,7 @@ pub enum Animation {
 
 /// TODO(prose): what a driver runs after each action's own frames.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum After {
     /// TODO(prose): frames until nothing asks for an immediate repaint
     /// ([`Driver::settle`]).
@@ -147,6 +149,7 @@ pub enum After {
 
 /// TODO(prose): whether a driver checks, when dropped, that nothing was reported.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: guarded or unchecked.
 pub enum Reports {
     /// TODO(prose): a report the test did not claim fails it.
     #[default]
@@ -180,6 +183,7 @@ impl From<Chord> for Press {
 
 /// TODO(prose): a frame run to quiet by [`Driver::try_settle`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Settled {
     /// TODO(prose): the frames it took.
     pub frames: u64,
@@ -187,6 +191,7 @@ pub struct Settled {
 
 /// TODO(prose): a view still asking for a repaint when [`Driver::try_settle`] gave up.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct Unsettled {
     /// TODO(prose): the frames run.
     pub frames: u64,
@@ -198,6 +203,7 @@ pub struct Unsettled {
 
 /// TODO(prose): what has keyboard focus.
 #[derive(Clone, Debug, PartialEq, Eq)]
+// Exhaustive: focus is on a node or an egui widget.
 pub enum Focused {
     /// TODO(prose): an identified node, by its readable path.
     Node(String),
@@ -211,6 +217,7 @@ pub enum Focused {
 
 /// TODO(prose): a node to act on or ask about, resolved against the last frame drawn.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum Target {
     /// TODO(prose): typed keys from the root: [`Driver::path`].
     Path(Path),
@@ -1563,6 +1570,7 @@ impl<'d> PaintedText<'d> {
 /// TODO(prose): a painted text that does not [fit](PaintedText::fits), from
 /// [`Driver::text_findings`].
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct TextFinding {
     /// TODO(prose): the text.
     pub text: String,

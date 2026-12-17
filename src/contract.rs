@@ -148,6 +148,7 @@ impl<K: Ord + Copy + Debug, T> Keyed<K, T> {
 
 /// What a box draws in one state.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a fill, a border and a text colour.
 pub struct Colors {
     /// Background.
     pub fill: Color32,
@@ -211,6 +212,7 @@ impl Colors {
 /// changes: a channel equal to `rest` is left to the other states, so a
 /// focused, hovered control keeps its hover fill.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct States {
     /// At rest.
     pub rest: Colors,
@@ -260,6 +262,7 @@ impl States {
 
 /// The keyboard focus indicator: a ring outside the border box.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a ring's width and colour.
 pub struct Focus {
     /// Ring width in points.
     pub width: f32,
@@ -278,6 +281,7 @@ impl Focus {
 /// it changes the box's size, so the two [`Paint`]s of an on/off widget can
 /// differ freely without moving anything.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Paint {
     /// Colours per state.
     pub states: States,
@@ -346,6 +350,7 @@ impl Paint {
 /// paints holds one border width and two [`Paint`]s, so that switching states
 /// cannot move anything.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct BoxLook {
     /// How the box is painted.
     pub paint: Paint,
@@ -381,6 +386,7 @@ impl BoxLook {
 /// A text size and line height, laid over a section's text role at one
 /// control size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a size and a line height.
 pub struct TextSize {
     /// Font size in points.
     pub size: f32,
@@ -466,6 +472,7 @@ impl From<Points> for f32 {
 
 /// Inline and block padding in spacing units: `px-4 py-2`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+// Exhaustive: horizontal and vertical padding.
 pub struct Padding {
     /// The left and right padding (`px-*`).
     pub x: Units,
@@ -482,6 +489,7 @@ impl Padding {
 
 /// A width and height in points.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+// Exhaustive: a width and a height.
 pub struct Extent {
     /// The width.
     pub width: Points,
@@ -504,6 +512,7 @@ impl From<Extent> for Vec2 {
 
 /// A corner radius.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: a length or full.
 pub enum Radius {
     /// This many points.
     Points(u8),
@@ -531,6 +540,7 @@ pub struct RadiusScale(f32);
 
 /// A step of the radius scale: the `md` of `rounded-md`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum RadiusStep {
     /// `--radius-sm`: 0.6 times the base.
     Sm,
@@ -629,6 +639,7 @@ impl Default for RadiusScale {
 
 /// TODO(prose): Tailwind's text sizes, each with the line height that goes with it.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: one size per `TextStep`.
 pub struct TextScale {
     /// TODO(prose): `text-xs`.
     pub xs: TextSize,
@@ -642,6 +653,7 @@ pub struct TextScale {
 
 /// TODO(prose): a step of the text scale, as a class names it: `text-sm` is [`TextStep::Sm`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: the four control text steps a style chooses between, as `TextScale` holds them.
 pub enum TextStep {
     /// `text-xs`.
     Xs,
@@ -679,6 +691,7 @@ impl Default for TextScale {
 
 /// Sizes of a button, in points.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Metrics {
     /// Height.
     pub height: f32,
@@ -695,6 +708,7 @@ pub struct Metrics {
 
 /// A checkbox's box at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct CheckboxMetrics {
     /// Gap between the box and its label, or `None` for the field's.
     pub gap: Option<f32>,
@@ -714,6 +728,7 @@ pub struct CheckboxLook {
 
 /// A radio button's circle at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct RadioMetrics {
     /// Gap between the circle and its label, or `None` for the field's.
     pub gap: Option<f32>,
@@ -733,6 +748,7 @@ pub struct RadioLook {
 
 /// A switch's track and thumb at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct SwitchMetrics {
     /// The label's text size, or `None` for the text role's own.
     pub text: Option<TextSize>,
@@ -754,6 +770,7 @@ pub struct SwitchLook {
 
 /// A slider's dimensions at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct SliderMetrics {
     /// Thickness of the track.
     pub track_height: f32,
@@ -826,6 +843,7 @@ pub struct MenuLook {
 /// A tooltip's arrow: a square turned 45 degrees, filled like the box, half
 /// of it outside the box and pointing at the trigger.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: an arrow's size.
 pub struct Arrow {
     /// Side of the square, in points. The gap between the trigger and the
     /// box grows by it, as Radix's does.
@@ -963,6 +981,7 @@ impl From<Em> for f32 {
 
 /// A text field's dimensions at one size.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct InputMetrics {
     /// The text's size, or `None` for the text role's own.
     pub text: Option<TextSize>,
@@ -1056,6 +1075,7 @@ impl Highlight {
 
 /// Whether the window has the platform's focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: a window is focused or not.
 pub enum WindowFocus {
     /// The window is the one the user is in.
     Focused,
@@ -1110,6 +1130,7 @@ pub struct ScrollLook {
 /// The gradient egui paints over the edges of a scroll container that has
 /// more content beyond them.
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a strength and a size.
 pub struct EdgeFade {
     /// The opacity of the background colour at the very edge.
     /// [`Opacity::TRANSPARENT`] draws no fade.
@@ -1147,6 +1168,7 @@ impl ScrollLook {
 /// When a scroll container's bars show, as the `type` of Radix's
 /// `ScrollArea`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BarReveal {
     /// While the pointer is over the container, while it scrolls (by the
     /// wheel, a drag, the keys or a request) and while its bar is held; then
@@ -1173,6 +1195,7 @@ impl BarReveal {
 /// TODO(prose): what a table shows where a group ends and rows in no group
 /// follow.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum GroupEnd {
     /// TODO(prose): an empty band this many points tall.
     Gap(f32),
@@ -1213,6 +1236,7 @@ pub struct TableLook {
 /// }
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Tone {
     /// TODO(prose): neutral news.
     Info,
@@ -1229,6 +1253,7 @@ impl Tone {
 
 /// TODO(prose): the colours of one tone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: a tone and the text on it.
 pub struct ToneColors {
     /// TODO(prose): the tone itself: its text or icon on the page, a solid
     /// fill, or the base of a tint.
@@ -1239,6 +1264,7 @@ pub struct ToneColors {
 
 /// TODO(prose): the colours of every tone, one entry each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Tones {
     /// TODO(prose)
     pub info: ToneColors,
@@ -1286,6 +1312,7 @@ impl Tones {
 /// assert_eq!(gaps.map(|gap| gap * 2.0).light, 8.0);
 /// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: a light and a dark value.
 pub struct Themed<T> {
     /// TODO(prose): the value while the theme is light.
     pub light: T,

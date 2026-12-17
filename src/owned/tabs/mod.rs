@@ -25,6 +25,7 @@ use super::{Enablement, segmented, segmented::Cell};
 /// list and its triggers when they wrap, a key of eggshell's own: shadcn's
 /// lists do not wrap.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the tabs, holding the list and the panel.
     Root,

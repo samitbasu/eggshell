@@ -29,6 +29,7 @@ use crate::shell::Shell;
 
 /// What a command does when a text field has the keyboard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: a key either fires or yields.
 pub enum InText {
     /// Fires, even for a chord that editing text also uses.
     Fire,
@@ -51,6 +52,7 @@ pub struct Command<A> {
 
 /// TODO(prose): what a command's items show of the application data, read with [`Command::state`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum CommandState {
     /// TODO(prose): an action, shown with nothing before its title.
     Plain,

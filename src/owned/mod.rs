@@ -159,6 +159,7 @@ use options::Validity;
 /// Whether a checkbox is ticked, a radio button chosen or a selectable
 /// button selected.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: on or off.
 pub enum Mark {
     /// Unticked, unchosen or unselected.
     Off,
@@ -273,6 +274,7 @@ pub enum CardForm {}
 
 /// Whether a control takes input.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+// Exhaustive: enabled or disabled.
 pub enum Enablement {
     /// Responds to the pointer and the keyboard.
     #[default]

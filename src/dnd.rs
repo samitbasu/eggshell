@@ -84,6 +84,7 @@ type Erased = Arc<dyn Any + Send + Sync>;
 
 /// How a drag source looks while it is dragged.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DragImage {
     /// The node itself, painted at the pointer on a layer above everything,
     /// unclipped. It stays live: whatever it animates keeps animating. Its
@@ -100,6 +101,7 @@ pub enum DragImage {
 
 /// What a target receives when a payload is dropped on it.
 #[derive(Debug)]
+#[non_exhaustive]
 pub struct Dropped<T> {
     /// What was dragged.
     pub payload: Arc<T>,
@@ -129,6 +131,7 @@ pub enum DragCanceled {
 
 /// How a drag ended. Delivered once.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+// Exhaustive: a drag drops or is canceled; why is `DragCanceled`.
 pub enum DragEnd {
     /// A target took the payload.
     Dropped,
@@ -187,6 +190,7 @@ impl std::ops::Deref for DraggedFiles {
 /// Where the pointer is over lags the pointer by a frame: it is the answer of
 /// the last frame drawn.
 #[derive(Debug)]
+#[non_exhaustive]
 pub struct Dragging<T> {
     /// What is dragged.
     pub payload: Arc<T>,
@@ -213,6 +217,7 @@ impl<T> Dragging<T> {
 
 /// The target a drag is over.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct DragOver {
     /// The target node.
     pub target: Id,
@@ -291,6 +296,7 @@ impl From<ScrollSpeed> for f32 {
 /// is the drag's side of it: the policy of band and speed, for in-app drags
 /// and outside ones alike. See [`Shell::drag_pointer`].
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Exhaustive: a band and a speed.
 pub struct EdgeScroll {
     /// The depth of the band along each edge.
     pub band: EdgeBand,

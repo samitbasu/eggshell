@@ -15,6 +15,7 @@ use egui::Color32;
 /// a cell's `data-[column=first]`. The group row and its cell are eggshell's,
 /// not shadcn's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the grid that holds the bands.
     Root,

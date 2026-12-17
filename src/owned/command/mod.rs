@@ -28,6 +28,7 @@ use list::{First, ListOptions, Query};
 
 /// TODO(prose): who filters the items: the list, by its filter, or the app, which hears the query and gives back the items to show as they are.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+// Exhaustive: the list filters or the application does.
 pub enum Filtering {
     /// TODO(prose): the list filters and ranks the items it is given.
     #[default]
@@ -38,6 +39,7 @@ pub enum Filtering {
 
 /// TODO(prose): whether the app's results for the query are in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Pending {
     /// TODO(prose): the items given are the results.
     Settled,

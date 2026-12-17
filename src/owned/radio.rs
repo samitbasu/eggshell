@@ -229,6 +229,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
 /// TODO(prose): the keys its rules see: an item's size, `aria-checked`
 /// (shadcn's `data-checked`) and `aria-disabled`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the group, holding a field per option.
     Root,

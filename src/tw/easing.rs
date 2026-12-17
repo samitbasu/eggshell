@@ -7,6 +7,7 @@ use super::Progress;
 /// The transition clock runs as linear [`Progress`]; [`ease`](Self::ease)
 /// bends it before anything is blended.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Easing {
     /// `ease-linear`: `linear`.
     Linear,

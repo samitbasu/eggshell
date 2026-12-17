@@ -15,6 +15,7 @@ use crate::{Aria, Match, Sides, Tw};
 
 /// TODO(prose): the anatomy of a text field: shadcn's `input`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Part {
     /// TODO(prose): the field.
     Root,
@@ -30,6 +31,7 @@ impl crate::sheet::Part for Part {
 
 /// TODO(prose): the anatomy of a box that holds a field and what goes beside it: shadcn's `input-group`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum GroupPart {
     /// TODO(prose): the box.
     Root,

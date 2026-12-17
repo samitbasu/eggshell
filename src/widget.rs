@@ -98,6 +98,7 @@ pub(crate) enum Lines {
 
 /// What Enter does in a one-line field.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Enter {
     /// TODO(prose): submits and gives up focus.
     #[default]

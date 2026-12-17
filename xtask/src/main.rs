@@ -5,6 +5,8 @@ mod cli;
 mod clock;
 mod docs;
 mod examples;
+#[cfg(test)]
+mod exhaustive;
 mod loc;
 mod process;
 mod shadcn_import;
