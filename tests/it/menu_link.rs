@@ -98,7 +98,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 dropdown(s, ("help", "Help"), link).items(|m| {
                     m.item("about", "About").on_click(say("about"));
                 });
-                if s.menu_open_with(s.id_of("file")) {
+                if s.menu_open("file") {
                     s.div_with_key("file-open", tw(), |_| {});
                 }
             })

@@ -146,7 +146,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                         .on_click(move |state: &mut State| state.said = format!("Opened {title}"));
                 }
             });
-            items.commands("Actions", &table, state);
+            items.command_group("Actions", &table, state);
         });
 }
 
