@@ -585,7 +585,10 @@ fn search_button(b: &mut Builder<'_, '_, State>, columns: Columns) {
         Columns::One => {
             b.button(
                 Part::Search,
-                eggshell_ui::owned::button::Face::icon(Icon::new(icons::SEARCH), "Search documentation"),
+                eggshell_ui::owned::button::Face::icon(
+                    Icon::new(icons::SEARCH),
+                    "Search documentation",
+                ),
             )
             .size(size::ICON)
             .variant(variant::GHOST)
