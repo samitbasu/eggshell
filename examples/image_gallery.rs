@@ -140,5 +140,5 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("image_gallery", State::default(), view)
+    common::run("image_gallery", State::default(), view)
 }

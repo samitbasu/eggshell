@@ -331,5 +331,5 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("scroll", State::default(), view)
+    common::run("scroll", State::default(), view)
 }

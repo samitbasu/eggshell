@@ -121,5 +121,5 @@ fn card(s: &mut Builder<'_, '_, State>, state: &State, at: usize, title: &'stati
 }
 
 fn main() -> eframe::Result {
-    common::run_app("pop_out", State::default(), view)
+    common::run("pop_out", State::default(), view)
 }

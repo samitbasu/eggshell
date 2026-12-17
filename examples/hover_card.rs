@@ -200,5 +200,5 @@ fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("hover card", State::default(), view)
+    common::run("hover card", State::default(), view)
 }

@@ -83,5 +83,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("field_focus", State::default(), view)
+    common::run("field_focus", State::default(), view)
 }

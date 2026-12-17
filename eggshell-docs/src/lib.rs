@@ -29,7 +29,6 @@ pub fn frame() -> impl FnMut(&mut egui::Ui) + 'static {
         let ctx = ui.ctx().clone();
         let state = state.get_or_insert_with(|| opened(&ctx));
         common::adopt(&ctx, &shared);
-        layout_state.set_base_text(Some(common::base_text_in(&ctx)));
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(common::tokens(&ctx).background))
             .show(ui, |ui| {

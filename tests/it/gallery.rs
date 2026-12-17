@@ -454,12 +454,11 @@ fn a_long_press_selects_a_word_on_a_phone_slow_to_lay_out_the_gallery() {
         let mut h = egui_kittest::Harness::builder()
             .with_size(vec2(390.0, 844.0))
             .with_step_dt(SLOW)
-            .build_ui(common::app_frame(
+            .build_ui(common::Run::new().prepare(prepare).frame(
                 State {
                     section,
                     ..State::default()
                 },
-                prepare,
                 view,
             ));
         h.run_steps(4);
@@ -490,12 +489,11 @@ fn a_long_press_selects_a_word_after_a_tap_on_a_page_that_scrolls() {
         let mut h = egui_kittest::Harness::builder()
             .with_size(window)
             .with_step_dt(step)
-            .build_ui(common::app_frame(
+            .build_ui(common::Run::new().prepare(prepare).frame(
                 State {
                     section: controls_gallery::Section::Choices,
                     ..State::default()
                 },
-                prepare,
                 view,
             ));
         h.run_steps(4);

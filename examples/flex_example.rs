@@ -194,5 +194,5 @@ fn items(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("flex_example", State::default(), view)
+    common::run("flex_example", State::default(), view)
 }
