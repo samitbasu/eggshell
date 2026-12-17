@@ -363,12 +363,15 @@ fn a_command_shows_only_its_shortcut_and_runs_on_its_alternates() {
     let table = page_commands(&App::default());
     let help = table.get(Cmd::Help).expect("Help is in the table");
     let h = KeyboardShortcut::new(Modifiers::NONE, Key::H);
-    assert_eq!(help.chord(), Some(h));
+    assert_eq!(help.get_shortcut(), Some(h));
     assert_eq!(
         help.shortcut_text(d.ctx()),
         Some(d.ctx().format_shortcut(&h))
     );
-    assert_eq!(help.chords().collect::<Vec<_>>(), [h, HELP_TOO.into()]);
+    assert_eq!(
+        help.get_shortcuts().collect::<Vec<_>>(),
+        [h, HELP_TOO.into()]
+    );
 }
 
 #[test]
