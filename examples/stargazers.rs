@@ -123,5 +123,5 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("stargazers", State::default(), view)
+    common::run("stargazers", State::default(), view)
 }

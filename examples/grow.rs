@@ -126,5 +126,5 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("grow", State::default(), view)
+    common::run("grow", State::default(), view)
 }

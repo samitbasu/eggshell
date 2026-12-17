@@ -260,7 +260,6 @@
 //!
 //! ```
 //! use eggshell_ui::prelude::*;
-//! use eggshell_ui::Builder;
 //!
 //! #[derive(Hash, Debug)]
 //! enum Part { Save, Terms, Volume }

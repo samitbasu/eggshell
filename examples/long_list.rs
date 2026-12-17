@@ -213,5 +213,5 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("long_list", State::default(), view)
+    common::run("long_list", State::default(), view)
 }

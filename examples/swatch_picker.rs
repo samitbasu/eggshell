@@ -207,5 +207,5 @@ fn no_color(color: Color32) -> impl Fn(&egui::Painter, egui::Rect, Color32) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("swatch_picker", State::default(), view)
+    common::run("swatch_picker", State::default(), view)
 }

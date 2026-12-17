@@ -97,5 +97,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
 
 fn main() -> eframe::Result {
     common::trace_input();
-    common::run_app("form_sections", Settings::default(), view)
+    common::run("form_sections", Settings::default(), view)
 }
