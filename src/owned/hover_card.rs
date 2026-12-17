@@ -40,7 +40,6 @@
 use core::time::Duration;
 
 use crate::Align;
-use crate::contract::BoxLook;
 use crate::overlay::{Distance, HoverIntent, Placement};
 
 use crate::{Builder, Key, Tw, tw};
@@ -77,14 +76,6 @@ pub struct Look {
     /// TODO(prose): how long the card stays once neither the trigger nor the
     /// card is hovered.
     pub close_delay: Duration,
-    /// TODO(prose): the box: its `rest` colours, border and shadow.
-    pub look: BoxLook,
-    /// TODO(prose): corner radius of the box.
-    pub radius: u8,
-    /// TODO(prose): padding inside the box, in points.
-    pub padding: f32,
-    /// TODO(prose): width of the box, in points.
-    pub width: f32,
     /// TODO(prose): the gap between the trigger and the box.
     pub gap: Distance,
     /// TODO(prose): how long the card takes to enter and to leave.
@@ -92,16 +83,11 @@ pub struct Look {
 }
 
 impl Look {
-    /// TODO(prose): Radix's delays, and the box of `style`'s menus.
+    /// TODO(prose): Radix's delays, and the menus' gap and enter time.
     pub(crate) fn from_base(base: &crate::contract::Base<'_>) -> Self {
-        let popover = crate::owned::looks::Popover::of_tokens(base.tokens);
         Self {
             open_delay: Duration::from_millis(700),
             close_delay: Duration::from_millis(300),
-            look: popover.look(),
-            radius: popover.radius,
-            padding: 16.0,
-            width: 256.0,
             gap: base.menu.gap,
             transition: base.motion.popover.enter,
         }
