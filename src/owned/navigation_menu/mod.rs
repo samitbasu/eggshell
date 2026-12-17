@@ -172,7 +172,7 @@ pub struct Look {
     pub close_delay: Duration,
     /// TODO(prose): the gap between a trigger and its panel: shadcn's
     /// `mt-1.5`.
-    pub offset: Distance,
+    pub gap: Distance,
     /// TODO(prose): how a panel lines up with its trigger: at its start
     /// edge, as shadcn's `left-0`.
     pub align: Align,
@@ -192,7 +192,7 @@ impl Default for Look {
             open_delay: Duration::from_millis(200),
             skip_delay: Duration::from_millis(300),
             close_delay: Duration::from_millis(150),
-            offset: Distance::new(6.0),
+            gap: Distance::new(6.0),
             align: Align::Start,
             transition: Duration::from_millis(150),
             chevron: TurningIcon::new(Icon::new(icons::CHEVRON_DOWN), Angle::degrees(180.0)),
@@ -464,7 +464,7 @@ fn panel_item<'f, A: 'static, K: Key>(
         let intent = HoverIntent::new(menu.open_delay, menu.close_delay).group(menu.group);
         let placement = Placement::below()
             .align(menu.look.align)
-            .gap(menu.look.offset);
+            .gap(menu.look.gap);
         let panel = b.id_of(Node::Panel);
         b.overlay(Node::Panel)
             .nav(Nav::Grid)
