@@ -52,13 +52,21 @@ pub fn page_markers(page: &str) -> Vec<usize> {
 pub enum Verdict {
     Within,
     /// More markers than the budget allows.
-    Over { found: usize, budget: usize },
+    Over {
+        found: usize,
+        budget: usize,
+    },
     /// Fewer: the budget is to be lowered to `found`.
-    Under { found: usize, budget: usize },
+    Under {
+        found: usize,
+        budget: usize,
+    },
     /// None left while a budget file remains: it is to be deleted.
     Spent,
     /// Markers with no budget: every one fails.
-    Unbudgeted { found: usize },
+    Unbudgeted {
+        found: usize,
+    },
 }
 
 pub fn verdict(found: usize, budget: Option<usize>) -> Verdict {
@@ -82,12 +90,25 @@ fn markers(root: &Path) -> Result<Vec<String>> {
     let mut found = Vec::new();
     for file in files {
         let source = fs::read_to_string(&file)?;
-        let shown = file.strip_prefix(root).unwrap_or(&file).display().to_string();
-        found.extend(doc_markers(&source).into_iter().map(|line| format!("{shown}:{line}")));
+        let shown = file
+            .strip_prefix(root)
+            .unwrap_or(&file)
+            .display()
+            .to_string();
+        found.extend(
+            doc_markers(&source)
+                .into_iter()
+                .map(|line| format!("{shown}:{line}")),
+        );
     }
     for page in PAGES {
-        let text = fs::read_to_string(root.join(page)).with_context(|| format!("reading {page}"))?;
-        found.extend(page_markers(&text).into_iter().map(|line| format!("{page}:{line}")));
+        let text =
+            fs::read_to_string(root.join(page)).with_context(|| format!("reading {page}"))?;
+        found.extend(
+            page_markers(&text)
+                .into_iter()
+                .map(|line| format!("{page}:{line}")),
+        );
     }
     Ok(found)
 }
@@ -146,14 +167,29 @@ mod tests {
 
     #[test]
     fn a_page_counts_every_line_with_a_marker() {
-        assert_eq!(page_markers("prose\nTODO(prose): more\n\nTODO(prose)"), [2, 4]);
+        assert_eq!(
+            page_markers("prose\nTODO(prose): more\n\nTODO(prose)"),
+            [2, 4]
+        );
     }
 
     #[test]
     fn the_budget_ratchets_down_to_none() {
         assert_eq!(verdict(5, Some(5)), Verdict::Within);
-        assert_eq!(verdict(6, Some(5)), Verdict::Over { found: 6, budget: 5 });
-        assert_eq!(verdict(4, Some(5)), Verdict::Under { found: 4, budget: 5 });
+        assert_eq!(
+            verdict(6, Some(5)),
+            Verdict::Over {
+                found: 6,
+                budget: 5
+            }
+        );
+        assert_eq!(
+            verdict(4, Some(5)),
+            Verdict::Under {
+                found: 4,
+                budget: 5
+            }
+        );
         assert_eq!(verdict(0, Some(5)), Verdict::Spent);
         assert_eq!(verdict(0, None), Verdict::Within);
         assert_eq!(verdict(1, None), Verdict::Unbudgeted { found: 1 });
