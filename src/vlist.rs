@@ -47,7 +47,7 @@ use crate::kept::Handle;
 use crate::key::{Key, child_id};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
-use crate::owned::options::{Configure, Options, Resolved};
+use crate::owned::options::{Configure, Options};
 use crate::owned::{Enablement, Mark};
 use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollLook, TabRule};
 use crate::shell::Shell;
@@ -248,7 +248,6 @@ pub enum ListboxRows {}
 #[must_use = "a virtual list is not added until you call `.items(..)`"]
 pub struct ListChain<'a, 'f, A, R: Clone, N = PlainRows> {
     scroll: ScrollChain<'a, 'f, A>,
-    opts: Options,
     rows: Cow<'f, [R]>,
     heights: Option<RowHeights>,
     overscan: f32,
@@ -268,7 +267,7 @@ pub struct ListChain<'a, 'f, A, R: Clone, N = PlainRows> {
 
 impl<A, R: Clone, N> Configure for ListChain<'_, '_, A, R, N> {
     fn options(&mut self) -> &mut Options {
-        &mut self.opts
+        self.scroll.options()
     }
 }
 
@@ -321,7 +320,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     pub(crate) fn new(b: Builder<'a, 'f, A>, slot: Slot, classes: Tw, rows: Cow<'f, [R]>) -> Self {
         Self {
             scroll: ScrollChain::with_slot(b, slot, classes),
-            opts: Options::new(),
             rows,
             heights: None,
             overscan: OVERSCAN,
@@ -345,7 +343,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
     pub fn listbox(self) -> ListChain<'a, 'f, A, R, ListboxRows> {
         let Self {
             scroll,
-            opts,
             rows,
             heights,
             overscan,
@@ -363,7 +360,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
         } = self;
         ListChain {
             scroll,
-            opts,
             rows,
             heights,
             overscan,
@@ -533,8 +529,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy, N> ListChain<'a, 'f, A, R, N> {
     #[track_caller]
     pub fn items(self, item: impl FnMut(&mut Builder<'_, 'f, A>, R) + 'f) -> NodeHandle<'a, 'f, A> {
         let Self {
-            mut scroll,
-            opts,
+            scroll,
             rows,
             heights,
             overscan,
@@ -550,18 +545,6 @@ impl<'a, 'f, A: 'static, R: Key + Copy, N> ListChain<'a, 'f, A, R, N> {
             kinds,
             state: _,
         } = self;
-        let trigger = scroll.id();
-        let Resolved {
-            name,
-            classes,
-            tooltip,
-            ..
-        } = opts.resolve(scroll.builder_mut(), trigger);
-        let scroll = scroll.merge_classes(classes);
-        let scroll = match name {
-            Some(name) => scroll.named(name),
-            None => scroll,
-        };
         let scroll = match listbox {
             Some(Keys::Own) => scroll.focusable(Focusable::Always).role(Role::ListBox),
             Some(Keys::From(_)) => scroll.role(Role::ListBox),
@@ -615,7 +598,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy, N> ListChain<'a, 'f, A, R, N> {
                 Items::new(rows, item, (row_classes, row_part), behavior),
             ),
         );
-        b.into_handle(scroll, list).tip_whole(tooltip)
+        b.into_handle(scroll, list)
     }
 }
 

@@ -925,12 +925,14 @@ mod configure_only {
         VirtualList,
         Notifications,
         Markdown,
+        ToggleGroup,
+        Scroll,
     }
 
     /// Taller than a dialog's header and body.
     const BOX: (f32, f32) = (173.0, 141.0);
 
-    const CHAINS: [Chain; 11] = [
+    const CHAINS: [Chain; 13] = [
         Chain::Table,
         Chain::Accordion,
         Chain::Dialog,
@@ -942,6 +944,8 @@ mod configure_only {
         Chain::VirtualList,
         Chain::Notifications,
         Chain::Markdown,
+        Chain::ToggleGroup,
+        Chain::Scroll,
     ];
 
     impl Chain {
@@ -958,6 +962,8 @@ mod configure_only {
                 Self::VirtualList => Role::ScrollView,
                 Self::Notifications => Role::Status,
                 Self::Markdown => Role::GenericContainer,
+                Self::ToggleGroup => Role::RadioGroup,
+                Self::Scroll => Role::ScrollView,
             }
         }
     }
@@ -1031,6 +1037,14 @@ mod configure_only {
                 }
                 Chain::Markdown => {
                     configured(b.markdown("target", "Some *text*."), app.naming).add();
+                }
+                Chain::ToggleGroup => {
+                    let group = configured(toggle_group::Group::new("target", 0u8), app.naming);
+                    b.toggle_item(&group, 0, "Zero").add();
+                }
+                Chain::Scroll => {
+                    configured(b.scroll("target", tw()), app.naming)
+                        .children(|s| s.text(tw(), "Content"));
                 }
                 Chain::Separator => {
                     configured(
@@ -1120,6 +1134,35 @@ mod configure_only {
         for chain in CHAINS {
             let d = driver(chain, Naming::Named);
             assert!(sized(&d).is_some(), "{chain:?}: {:?}", support::nodes(&d));
+        }
+    }
+
+    fn toggle_members(b: &mut Builder<'_, '_, ()>, _: &()) {
+        let group = toggle_group::Group::new("group", 0u8)
+            .named("Tools")
+            .classes(tw().w_px(BOX.0))
+            .tooltip("Tip");
+        b.div(tw().flex().gap(2.0).p(8.0), |b| {
+            b.toggle_item(&group, 0, "Zero").add();
+            b.toggle_item(&group, 1, "One").tooltip("Own").add();
+        });
+    }
+
+    #[test]
+    fn a_toggle_group_s_classes_and_tooltip_are_every_member_s_under_its_own() {
+        let mut d = rig((), toggle_members);
+        for (member, shown, hidden) in [("Tools, Zero", "Tip", "Own"), ("Tools, One", "Own", "Tip")]
+        {
+            let width = d
+                .harness()
+                .get_by_role_and_label(Role::RadioButton, member)
+                .rect()
+                .width();
+            assert_eq!(width, BOX.0, "{member}");
+            d.hover(Target::role(Role::RadioButton, member));
+            support::rest_for_tooltip(&mut d);
+            assert!(painted(&d, shown), "{member}: {shown} shows");
+            assert!(!painted(&d, hidden), "{member}: {hidden} does not");
         }
     }
 

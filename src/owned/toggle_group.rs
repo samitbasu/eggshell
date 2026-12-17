@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use egui::{Id, Role};
 
+use super::options::{self, Configure};
 use super::toggle::{self};
 use super::{Mark, button, button::Face};
 use crate::key::child_id;
@@ -107,6 +108,11 @@ impl Kind for Multiple {
 /// between them; the group is borrowed, so nested closures can place
 /// members from it.
 ///
+/// The group has no box of its own, so the classes and tooltip of
+/// [`Configure`] are every member's, under the member's own, as
+/// [`with_options`](Self::with_options) are; [`named`](Configure::named)
+/// names the group.
+///
 /// Pressing a member calls the group's `on_change` with the new value: in a
 /// single group the member's value, unless that member is already on, in
 /// which case it stays on and `on_change` is not called; in a multiple
@@ -189,16 +195,6 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
         }
     }
 
-    /// Names the group for assistive technology, as a label beside it
-    /// would: each member is then read with the group's name first
-    /// ("Tools, Pan"), as the options of a named segmented control or radio
-    /// group are. Without a name the members are read by their own. A form
-    /// row's label around the group names it in place of this name.
-    pub fn named(mut self, name: impl Into<String>) -> Self {
-        self.name = Some(name.into());
-        self
-    }
-
     /// Options every member starts from; a member's own settings override
     /// them. Merged over earlier options, the later winning.
     pub fn with_options(mut self, options: button::Options) -> Self {
@@ -247,6 +243,24 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
                     name: self.name.clone(),
                 },
             })
+    }
+}
+
+impl<A, T: Copy + PartialEq + 'static, K: Kind> Configure for Group<A, T, K> {
+    /// The options every member starts from, as
+    /// [`with_options`](Group::with_options) sets them.
+    fn options(&mut self) -> &mut options::Options {
+        self.options.options()
+    }
+
+    /// Names the group for assistive technology, as a label beside it
+    /// would: each member is then read with the group's name first
+    /// ("Tools, Pan"), as the options of a named segmented control or radio
+    /// group are. Without a name the members are read by their own. A form
+    /// row's label around the group names it in place of this name.
+    fn named(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
     }
 }
 
