@@ -142,11 +142,14 @@ fn slider_track_range_and_thumb_are_the_looks() {
         let d = harness(theme);
         let slider = vega(theme).slider;
         let track = d.rect(Target::suffix(TRACK));
-        assert_eq!(track.height(), slider.sizes.get(Size::DEFAULT).thumb_size);
+        assert_eq!(
+            track.height(),
+            f32::from(slider.sizes.get(Size::DEFAULT).thumb_size)
+        );
         let bar = bar(&d, "volume");
         assert_eq!(
             bar.height(),
-            slider.sizes.get(Size::DEFAULT).track_height,
+            f32::from(slider.sizes.get(Size::DEFAULT).track_height),
             "h-1.5"
         );
         assert_eq!(bar.width(), track.width());
@@ -446,7 +449,7 @@ fn select_trigger_is_an_input_like_box_with_a_value_and_a_chevron() {
         assert_eq!(shape.stroke.width, 1.0);
         assert_eq!(
             shape.corner_radius,
-            egui::CornerRadius::same(select.sizes.get(Size::DEFAULT).radius)
+            egui::CornerRadius::from(select.sizes.get(Size::DEFAULT).radius)
         );
         let text = d.rect(Target::suffix("/\"region\"/select-value"));
         assert_eq!(text.left() - trigger.left(), 1.0 + 10.0, "pl-2.5");

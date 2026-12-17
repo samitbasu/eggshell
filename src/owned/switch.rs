@@ -139,7 +139,7 @@ impl<'a, 'f, A: 'static, F> Control for Checkable<'a, 'f, A, Track, F> {
                 b,
                 &look.role_sized(&switch.text, metrics.text),
                 (enablement, &validity),
-                switch.gap,
+                switch.gap.map(f32::from),
             );
             let on_press = on_toggle.clone();
             let outset = choice_hit_outset(&look);

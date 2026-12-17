@@ -73,10 +73,10 @@ impl Look {
         rich.link_weight = look.link_weight;
         rich.link_focus = look.link_focus.clone();
         rich.code.fill = look.code_fill;
-        rich.code.radius = look.code_radius;
+        rich.code.radius = crate::contract::Radius::Points(look.code_radius);
         rich.code.size = look.code_size;
-        rich.code.padding_x = look.code_padding_x;
-        rich.code.padding_y = look.code_padding_y;
+        rich.code.padding_x = crate::contract::Points::new(look.code_padding_x);
+        rich.code.padding_y = crate::contract::Points::new(look.code_padding_y);
     }
 }
 

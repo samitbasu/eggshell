@@ -441,7 +441,10 @@ fn the_shadcn_tooltip_is_inverted_with_an_arrow() {
         let content = support::part(&look, tooltip::Part::Content);
         assert_eq!(content.paint_classes().background, Some(preset.foreground));
         assert_eq!(support::ink(&look, &content), preset.background);
-        assert_eq!(look.tooltip.arrow.map(|arrow| arrow.size), Some(10.0));
+        assert_eq!(
+            look.tooltip.arrow.map(|arrow| f32::from(arrow.size)),
+            Some(10.0)
+        );
         assert_eq!(
             look.motion.tooltip.entry,
             eggshell_ui::contract::Entry::Zoom
@@ -948,11 +951,12 @@ fn the_arrow_is_painted_between_the_box_and_its_trigger() {
         "precondition: the tooltip sits above its trigger"
     );
     let look = d.shell().look();
-    let size = look
+    let size: f32 = look
         .tooltip
         .arrow
         .expect("precondition: the shadcn look has an arrow")
-        .size;
+        .size
+        .into();
     let fill = support::part(&look, tooltip::Part::Content)
         .paint_classes()
         .background

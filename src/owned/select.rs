@@ -96,10 +96,10 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectLook) {
         let m = *select.sizes.get(size);
         sheet.rule_when(Part::Trigger, when().size(size), move |t| {
             let t = t
-                .h_px(m.height)
-                .px_px(m.padding_x)
-                .gap_px(m.gap)
-                .rounded_px(f32::from(m.radius));
+                .h_px(f32::from(m.height))
+                .px_px(f32::from(m.padding_x))
+                .gap_px(f32::from(m.gap))
+                .rounded_px(f32::from(m.radius.corner()));
             match m.text {
                 Some(text) => t.text_px(text.size).leading_px(text.line_height),
                 None => t,

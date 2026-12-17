@@ -1,6 +1,6 @@
 use crate::contract;
 #[cfg(feature = "badge")]
-use crate::contract::{BoxLook, Colors, Focus, Keyed, States};
+use crate::contract::{BoxLook, Colors, Focus, Keyed, Points, States};
 #[cfg(feature = "notify")]
 use crate::{TextSpec, Weight};
 #[cfg(any(feature = "badge", feature = "notify"))]
@@ -232,11 +232,11 @@ impl Shadcn {
             text,
         };
         let ring = Focus {
-            width: 3.0,
+            width: Points::new(3.0),
             color: t.ring.gamma_multiply(0.5),
         };
         let look = |rest: Colors, hover: Colors, focus: Focus| {
-            let mut look = BoxLook::new(Self::states(t, rest, hover)).bordered(1.0);
+            let mut look = BoxLook::new(Self::states(t, rest, hover)).bordered(Points::new(1.0));
             look.paint.focus = Some(focus);
             look
         };

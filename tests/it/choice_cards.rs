@@ -172,7 +172,7 @@ fn a_focused_control_rings_its_card_not_itself() {
         .build(Theme::Light)
         .tokens
         .focus();
-    assert_eq!(ring.stroke.width, focus.width);
+    assert_eq!(ring.stroke.width, f32::from(focus.width));
     assert!(ring_at(&d, control).is_none(), "the control does not");
 }
 

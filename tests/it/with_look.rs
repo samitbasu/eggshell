@@ -67,7 +67,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             .draw(|_, ui| seen(ui, "outside"));
         b.with_look(
             |look| {
-                look.scroll.width = PADDING;
+                look.scroll.width = eggshell_ui::contract::Points::new(PADDING);
             },
             |b| {
                 b.text_with_key("scoped probe", tw(), "probe")
@@ -77,7 +77,7 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.spans_with_key("outside", tw(), spans());
         b.with_look(
             |look| {
-                look.rich.code.padding_x = CODE_PADDING;
+                look.rich.code.padding_x = eggshell_ui::contract::Points::new(CODE_PADDING);
                 look.rich.link = LINK;
             },
             |b| {
@@ -147,14 +147,18 @@ fn a_nested_scope_edits_the_look_of_the_one_around_it() {
 fn rich_text_inside_with_look_is_measured_and_drawn_with_the_override() {
     let d = harness();
     let global = d.shell().look().rich.clone();
-    assert_ne!(global.code.padding_x, CODE_PADDING, "precondition");
+    assert_ne!(
+        f32::from(global.code.padding_x),
+        CODE_PADDING,
+        "precondition"
+    );
     assert_ne!(global.link, LINK, "precondition");
     let (outside, inside) = (
         d.rect(Target::suffix("/\"outside\"")).width(),
         d.rect(Target::suffix("/\"inside\"")).width(),
     );
     assert!(
-        (inside - outside - 2.0 * (CODE_PADDING - global.code.padding_x)).abs() < 0.6,
+        (inside - outside - 2.0 * (CODE_PADDING - f32::from(global.code.padding_x))).abs() < 0.6,
         "the code's padding is layout space: {inside} against {outside}"
     );
     let colors: Vec<Color32> = d
@@ -176,7 +180,7 @@ fn a_draw_closure_reads_the_look_its_node_was_built_in() {
             .data(|data| data.get_temp::<f32>(egui::Id::NULL.with(at)))
     };
     assert_eq!(seen("inside"), Some(PADDING));
-    assert_eq!(seen("outside"), Some(d.shell().look().scroll.width));
+    assert_eq!(seen("outside"), Some(d.shell().look().scroll.width.into()));
 }
 
 const TIP_PADDING: Vec2 = vec2(40.0, 20.0);
