@@ -1244,7 +1244,7 @@ mod bars {
     fn a_container_look_changes_the_bar_and_the_thumb() {
         let own = |d: &H| {
             let mut look = d.shell().look().scroll;
-            look.width = 16.0;
+            look.width = eggshell_ui::contract::Points::new(16.0);
             look.thumb = Color32::from_rgb(200, 30, 30);
             look
         };
@@ -1296,15 +1296,15 @@ mod bars {
         let mut d = support::driver(SIZE, base(), App::default(), own_bars).build();
         d.frames(1);
         let mut look = d.shell().look().scroll;
-        look.min_thumb_length = 150.0;
+        look.min_thumb_length = eggshell_ui::contract::Points::new(150.0);
         d.app_mut().look = Some(look);
         d.frames(4);
         let list = d.rect(Target::suffix(LIST));
         assert!(
-            list.height() < look.min_thumb_length,
+            list.height() < f32::from(look.min_thumb_length),
             "precondition: the track is shorter than the shortest thumb"
         );
-        let bar = list.max.x - look.width / 2.0;
+        let bar = list.max.x - f32::from(look.width) / 2.0;
         press_and_release(&mut d, Pos2::new(bar, list.max.y - 2.0));
         d.frames(4);
         let bottom = offset(&d).y;
@@ -1341,7 +1341,7 @@ mod bars {
             let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
                 .tokens(theme);
             assert_eq!(look.thumb, tokens.border, "{theme:?}");
-            assert_eq!(look.width, 10.0);
+            assert_eq!(look.width, eggshell_ui::contract::Points::new(10.0));
             assert_eq!(look.track, Color32::TRANSPARENT);
         }
     }

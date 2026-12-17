@@ -3,6 +3,7 @@
 //! mounts over one field share it; a mount's commands are live while focus is
 //! within it, ahead of the page's.
 
+use eggshell_ui::contract::Points;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::vlist::RowHeight;
@@ -242,7 +243,7 @@ fn two_mounts_over_one_field_share_it() {
 #[test]
 fn a_mount_is_as_tall_as_its_content_unless_its_classes_say() {
     let d = harness();
-    let inset = d.shell().look().mount.bare_padding;
+    let inset = f32::from(d.shell().look().mount.bare_padding);
     let mount = d.rect(Target::suffix(&path(&["Page", "Other"])));
     let add = d.rect(Target::suffix(&path(&["Page", "Other", "Frame", "Add"])));
     assert!(add.height() > 0.0, "precondition: the button is laid out");
@@ -637,9 +638,9 @@ mod caption {
 
     /// A frame and a gap that show: every measure apart from the others.
     fn framed(look: &mut Look) {
-        look.mount.gap = 6.0;
-        look.mount.padding = 10.0;
-        look.mount.border_width = 2.0;
+        look.mount.gap = Points::new(6.0);
+        look.mount.padding = Points::new(10.0);
+        look.mount.border_width = Points::new(2.0);
         look.mount.border = Color32::from_rgb(200, 20, 20);
     }
 
@@ -659,7 +660,7 @@ mod caption {
         let frame = d.rect(Target::suffix("/Page/Left/Frame"));
         let add = d.rect(Target::suffix("/Page/Left/Frame/Add"));
         assert!(
-            look.gap > 0.0 && look.padding > 0.0,
+            look.gap > Points::ZERO && look.padding > Points::ZERO,
             "precondition: a look that shows it"
         );
         let roles: Vec<_> = d
@@ -671,8 +672,12 @@ mod caption {
             roles.contains(&egui::accesskit::Role::Group),
             "the mount is a group named by its caption: {roles:?}"
         );
-        assert_eq!(frame.min.y - caption.max.y, look.gap, "the gap between");
-        let inset = look.padding + look.border_width;
+        assert_eq!(
+            frame.min.y - caption.max.y,
+            f32::from(look.gap),
+            "the gap between"
+        );
+        let inset = f32::from(look.padding + look.border_width);
         assert_eq!(
             add.min - frame.min,
             vec2(inset, inset),
@@ -682,7 +687,7 @@ mod caption {
             support::shapes(&d).iter().any(|shape| matches!(
                 shape,
                 egui::Shape::Rect(rect)
-                    if rect.rect == frame && rect.stroke.width == look.border_width
+                    if rect.rect == frame && rect.stroke.width == f32::from(look.border_width)
                         && rect.stroke.color == look.border
             )),
             "outlined in the look's border"
@@ -692,7 +697,7 @@ mod caption {
     #[test]
     fn a_mount_without_a_caption_is_inset_by_its_bare_padding_and_not_outlined() {
         let d = harness();
-        let inset = d.shell().look().mount.bare_padding;
+        let inset = f32::from(d.shell().look().mount.bare_padding);
         assert!(inset > 0.0, "precondition: the look insets it");
         let mount = d.rect(Target::suffix("/Page/Right"));
         let frame = d.rect(Target::suffix("/Page/Right/Frame"));
@@ -1031,13 +1036,13 @@ mod selection {
         let frame = rect_at(&d, "/Notes/Frame");
         let field = rect_at(&d, "/Notes/Frame/Note");
         assert_eq!(field, before, "selecting moves nothing");
-        let content = frame.shrink(look.mount.bare_padding);
+        let content = frame.shrink(look.mount.bare_padding.into());
         assert_eq!(
             field.min, content.min,
             "precondition: the field sits at the content's edge"
         );
-        let focus_ring = field.expand(look.tokens.focus().width);
-        let selected_ring = frame.expand(look.tokens.focus().width);
+        let focus_ring = field.expand(look.tokens.focus().width.into());
+        let selected_ring = frame.expand(look.tokens.focus().width.into());
         assert!(
             frame.contains_rect(focus_ring),
             "the focus ring {focus_ring:?} stays clear of the selected ring's band, \
@@ -1059,7 +1064,7 @@ mod selection {
             caption.max.y <= frame.min.y && caption.x_range().intersects(frame.x_range()),
             "precondition: the caption {caption:?} sits above the frame {frame:?}"
         );
-        let selected_ring = frame.expand(look.tokens.focus().width);
+        let selected_ring = frame.expand(look.tokens.focus().width.into());
         assert!(
             !selected_ring.intersects(caption),
             "the selected ring {selected_ring:?} stays clear of the caption {caption:?}"

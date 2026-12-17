@@ -7,7 +7,7 @@ use super::Tokens;
 
 pub use crate::sheets::ShadcnStyle;
 
-fn padding(x: f32, y: f32) -> Padding {
+fn padding(x: f32, y: f32) -> Padding<Units> {
     Padding::new(Units::new(x), Units::new(y))
 }
 

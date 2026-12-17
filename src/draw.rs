@@ -1195,7 +1195,7 @@ impl<A> Walk<'_, A> {
         Cow::Owned(
             variants.clone().with_focus(
                 Paint::default()
-                    .ring(ring.width)
+                    .ring(ring.width.into())
                     .ring_color(ring.color)
                     .ring_inset(),
             ),
@@ -2124,14 +2124,15 @@ impl<A> Walk<'_, A> {
             }
             if key.has_focus() {
                 let painter = self.painter(inherited.clip, inherited.opacity);
-                let radius = f32::from(focus.radius) * size + focus.offset;
+                let offset = f32::from(focus.offset);
+                let radius = f32::from(focus.radius) * size + offset;
                 for fragment in &boxes {
                     paint_ring(
                         &painter,
                         RectShape::stroke(
-                            fragment.expand(focus.offset),
+                            fragment.expand(offset),
                             radius,
-                            Stroke::new(focus.ring.width, focus.ring.color),
+                            Stroke::new(f32::from(focus.ring.width), focus.ring.color),
                             StrokeKind::Outside,
                         ),
                     );

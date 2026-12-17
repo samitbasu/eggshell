@@ -130,7 +130,7 @@ impl BubbleLook {
             }
             .font_id(ctx),
             padding: vec2(3.0, 1.5) * f32::from(tokens.spacing),
-            arrow: look.tooltip.arrow.map(|arrow| arrow.size),
+            arrow: look.tooltip.arrow.map(|arrow| arrow.size.into()),
         }
     }
 }
