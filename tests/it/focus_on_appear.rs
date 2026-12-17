@@ -2,8 +2,8 @@
 //! once, and not again while it stays.
 
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::Driver;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Theme, vec2};

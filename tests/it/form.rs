@@ -211,7 +211,8 @@ fn every_track_is_the_generated_fill() {
             for base in BaseColor::ALL {
                 for color in ThemeColor::ALL {
                     let preset = Shadcn::new(shadcn)
-                        .palette(Palette::new().base(base).theme_color(color)).tokens(theme);
+                        .palette(Palette::new().base(base).theme_color(color))
+                        .tokens(theme);
                     let look = eggshell_ui::Look::new(&preset);
                     let tokens = &preset;
                     let at = format!("{theme:?} {} {base:?} {color:?}", shadcn.name());

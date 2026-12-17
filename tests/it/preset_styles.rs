@@ -610,7 +610,9 @@ fn every_style_names_the_same_variants_and_sizes() {
 fn style_light_dark_and_theme_color_vary_independently() {
     for &style in ShadcnStyle::ALL {
         let sizes = |theme, color| {
-            let preset = Shadcn::new(style).palette(Palette::new().theme_color(color)).tokens(theme);
+            let preset = Shadcn::new(style)
+                .palette(Palette::new().theme_color(color))
+                .tokens(theme);
             let s = eggshell_ui::Look::new(&preset);
             (
                 box_of(&s, Size::DEFAULT),
@@ -637,7 +639,8 @@ fn the_ring_is_the_neutral_ring_under_every_theme_color() {
         let neutral = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         for color in ThemeColor::ALL {
             let preset = Shadcn::new(ShadcnStyle::Vega)
-                .palette(Palette::new().theme_color(color)).tokens(theme);
+                .palette(Palette::new().theme_color(color))
+                .tokens(theme);
             assert_eq!(
                 preset.ring, neutral.ring,
                 "{theme:?} {color:?}: the registry's coloured themes leave `ring` to the base colour"

@@ -187,7 +187,12 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
         .resolve(button::Part::Root, &outline, &dark_look.tokens);
     assert_eq!(
         dark.paint_classes().background,
-        Some(Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Dark).input.gamma_multiply(0.3)),
+        Some(
+            Shadcn::new(ShadcnStyle::Vega)
+                .tokens(egui::Theme::Dark)
+                .input
+                .gamma_multiply(0.3)
+        ),
         "dark:bg-input/30"
     );
     assert_eq!(vega(Theme::Light).tokens.checkbox_radius, 4);
@@ -268,7 +273,8 @@ fn destructive_has_its_own_focus_ring() {
     let ring = ring_at(&d, d.rect(Target::suffix(&node))).expect("a focus ring");
     assert_eq!(
         ring.stroke.color,
-        Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light)
+        Shadcn::new(ShadcnStyle::Vega)
+            .tokens(egui::Theme::Light)
             .destructive
             .gamma_multiply(0.2)
     );

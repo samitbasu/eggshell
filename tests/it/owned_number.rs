@@ -347,10 +347,7 @@ fn the_halo_is_shadcns_per_style_in_the_ring_color_at_half() {
     ] {
         let preset = Shadcn::new(style).tokens(Theme::Light);
         // The halo a thumb draws is the tokens' (see the test above).
-        assert_eq!(
-            preset.slider_halo, width,
-            "{style:?}: hover:ring-{width}"
-        );
+        assert_eq!(preset.slider_halo, width, "{style:?}: hover:ring-{width}");
     }
 }
 

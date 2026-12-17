@@ -407,7 +407,11 @@ fn the_preset_gives_sonners_notification_look() {
     assert_eq!((notify.role.size, notify.role.line_height), (13.0, 19.5));
     assert_eq!(notify.role.weight, Weight::Medium, "data-title: 500");
     let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
-    assert_eq!(eggshell_ui::Look::new(&lyra).notify.radius, 0, "rounded-none");
+    assert_eq!(
+        eggshell_ui::Look::new(&lyra).notify.radius,
+        0,
+        "rounded-none"
+    );
 }
 
 #[test]

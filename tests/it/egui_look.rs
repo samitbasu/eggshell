@@ -133,13 +133,13 @@ fn the_look_s_tokens_are_the_preset_s() {
         let preset = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         assert_eq!(eggshell_ui::Look::new(&preset).tokens, preset, "{theme:?}");
     }
-    let _: Themed<std::sync::Arc<eggshell_ui::Look>> =
-        Shadcn::new(ShadcnStyle::Vega).themed();
+    let _: Themed<std::sync::Arc<eggshell_ui::Look>> = Shadcn::new(ShadcnStyle::Vega).themed();
 }
 
 #[test]
 fn each_token_lands_where_egui_reads_it() {
-    let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
+    let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+        .build(egui::Theme::Light);
     let mut shade = 0u8;
     let mut next = || {
         shade += 9;

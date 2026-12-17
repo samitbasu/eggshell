@@ -4,8 +4,8 @@
 //! groups, the form's text style row and the open combobox.
 
 use eggshell_ui::Builder;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::Target;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
 use egui::accesskit::Role;
 use egui::{Theme, vec2};

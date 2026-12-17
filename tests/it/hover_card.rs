@@ -170,7 +170,9 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_changes_it() {
     assert_eq!(shape.stroke.width, 0.0, "a ring, not the widget's border");
     assert_eq!(
         shape.fill,
-        Shadcn::new(ShadcnStyle::Vega).tokens(d.ctx().theme()).popover,
+        Shadcn::new(ShadcnStyle::Vega)
+            .tokens(d.ctx().theme())
+            .popover,
         "bg-popover"
     );
     let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);

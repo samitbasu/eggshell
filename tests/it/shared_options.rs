@@ -5,8 +5,8 @@
 //! terminators, whose handlers get the egui context.
 
 use core::time::Duration;
-use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Shadcn;
+use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::overlay::Shown;
 use eggshell_ui::owned::accordion::Single;

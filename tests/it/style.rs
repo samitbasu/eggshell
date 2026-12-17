@@ -416,7 +416,8 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
     for theme in [Theme::Light, Theme::Dark] {
         for base in BaseColor::ALL {
             let plain = Shadcn::new(ShadcnStyle::Vega)
-                .palette(palette(base, ThemeColor::Base)).tokens(theme);
+                .palette(palette(base, ThemeColor::Base))
+                .tokens(theme);
             for accent in ThemeColor::ALL
                 .into_iter()
                 .filter(|a| *a != ThemeColor::Base)

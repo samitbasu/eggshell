@@ -141,7 +141,10 @@ fn a_dense_small_field_is_a_unit_shorter_and_padded_in_units() {
 fn a_step_left_at_its_default_keeps_its_size() {
     let d = driver(ShadcnStyle::Lyra, |tokens| {
         dense(tokens);
-        tokens.text.xs = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light).text.xs;
+        tokens.text.xs = Shadcn::new(ShadcnStyle::Vega)
+            .tokens(egui::Theme::Light)
+            .text
+            .xs;
     });
     let button = rect(&d, "/\"save\"");
     assert_eq!(font_size(&d, button, "Save"), 12.0, "text-xs, untouched");

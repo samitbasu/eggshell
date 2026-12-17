@@ -37,7 +37,9 @@ fn harness(fonts: impl Fn(Shadcn) -> Shadcn) -> Driver<()> {
         (),
         view,
     )
-    .look(&eggshell_ui::SharedLook::new(fonts(Shadcn::new(ShadcnStyle::Vega))))
+    .look(&eggshell_ui::SharedLook::new(fonts(Shadcn::new(
+        ShadcnStyle::Vega,
+    ))))
     .build();
     d.frames(3);
     d

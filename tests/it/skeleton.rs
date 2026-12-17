@@ -82,7 +82,11 @@ fn the_preset_gives_the_skeleton_shadcns_look() {
     assert_eq!(skeleton.period, Duration::from_secs(2), "animate-pulse");
     assert_eq!(f32::from(skeleton.low), 0.5);
     let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
-    assert_eq!(eggshell_ui::Look::new(&lyra).skeleton.radius, 0, "rounded-none");
+    assert_eq!(
+        eggshell_ui::Look::new(&lyra).skeleton.radius,
+        0,
+        "rounded-none"
+    );
 }
 
 #[test]

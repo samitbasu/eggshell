@@ -2,11 +2,11 @@
 //! look, and an App rule that restyles it.
 
 use eggshell_ui::Look;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::contract::Themed;
 use eggshell_ui::owned::command::ComboboxPart;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::Shape;

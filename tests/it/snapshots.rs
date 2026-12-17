@@ -243,7 +243,9 @@ fn kaolin_snapshot(
     snapshot_ink(
         name,
         (
-            Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light).foreground,
+            Shadcn::new(ShadcnStyle::Vega)
+                .tokens(egui::Theme::Light)
+                .foreground,
             egui::Theme::Light,
         ),
         layout,
@@ -4158,7 +4160,9 @@ mod child_rules {
         );
         assert_eq!(
             support::glyph_color(&h, icon),
-            Shadcn::new(ShadcnStyle::Vega).tokens(theme).muted_foreground,
+            Shadcn::new(ShadcnStyle::Vega)
+                .tokens(theme)
+                .muted_foreground,
             "text-muted-foreground"
         );
         h.snapshot(format!("accordion_open_{}", suffix(theme)));

@@ -439,10 +439,7 @@ fn the_shadcn_tooltip_is_inverted_with_an_arrow() {
         let preset = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let look = eggshell_ui::Look::new(&preset);
         let content = support::part(&look, tooltip::Part::Content);
-        assert_eq!(
-            content.paint_classes().background,
-            Some(preset.foreground)
-        );
+        assert_eq!(content.paint_classes().background, Some(preset.foreground));
         assert_eq!(support::ink(&look, &content), preset.background);
         assert_eq!(look.tooltip.arrow.map(|arrow| arrow.size), Some(10.0));
         assert_eq!(

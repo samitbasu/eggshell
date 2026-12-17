@@ -2,8 +2,8 @@
 //! through kittest's real pointer and key events.
 
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Key, Theme, vec2};
 

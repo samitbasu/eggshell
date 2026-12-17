@@ -161,8 +161,8 @@ fn kaolin_hello_world() {
         div_node.paint().background,
         Some(
             eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
-            .tokens(ctx().theme())
-            .background
+                .tokens(ctx().theme())
+                .background
         )
     );
 }

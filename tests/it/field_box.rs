@@ -189,8 +189,7 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
             s if s == size::XS => 3.0,
             _ => 4.0,
         });
-        let border =
-            support::input_border(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)).0;
+        let border = support::input_border(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)).0;
         let (boxed, icon, field) = (
             d.rect(Target::suffix(SEARCH)),
             d.rect(Target::suffix(&format!("{SEARCH}/LeadingAddon/Leading"))),
@@ -199,11 +198,7 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
         let (edge, gap) = spacing(size);
         assert_eq!(
             boxed.height(),
-            support::field_box(
-                &Shadcn::new(ShadcnStyle::Vega).build(Theme::Light),
-                size
-            )
-            .height,
+            support::field_box(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light), size).height,
             "{label}"
         );
         assert_eq!(icon.size(), vec2(icon_side, icon_side), "{label}");
@@ -224,8 +219,7 @@ fn a_leading_icon_sits_inside_the_box_before_the_field() {
 #[test]
 fn a_trailing_icon_sits_inside_the_box_after_the_field() {
     let d = driver(Size::DEFAULT);
-    let border =
-        support::input_border(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)).0;
+    let border = support::input_border(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)).0;
     let (boxed, icon, field) = (
         d.rect(Target::suffix(CLEAR)),
         d.rect(Target::suffix(&format!("{CLEAR}/TrailingAddon/Trailing"))),
@@ -425,8 +419,7 @@ fn a_click_on_a_trailing_icon_focuses_the_field() {
 /// A point in the leading addon's padding of [`SEARCH`], between the box's
 /// border and the icon.
 fn in_the_leading_padding(d: &Driver<App>) -> egui::Pos2 {
-    let border =
-        support::input_border(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)).0;
+    let border = support::input_border(&Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)).0;
     let (boxed, icon) = (
         d.rect(Target::suffix(SEARCH)),
         d.rect(Target::suffix(&format!("{SEARCH}/LeadingAddon/Leading"))),

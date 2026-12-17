@@ -16,7 +16,9 @@ use eggshell_ui::{Builder, LayoutState, Problem};
 use egui::{Color32, Context, Theme};
 
 fn tokens(theme: Theme, base: BaseColor, color: ThemeColor) -> Tokens {
-    Shadcn::new(ShadcnStyle::Vega).palette(Palette::new().base(base).theme_color(color)).tokens(theme)
+    Shadcn::new(ShadcnStyle::Vega)
+        .palette(Palette::new().base(base).theme_color(color))
+        .tokens(theme)
 }
 
 fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
@@ -141,7 +143,8 @@ fn low_contrast() -> Tokens {
 fn the_default_themes_and_every_palette_warn_of_nothing() {
     for (theme, base, color) in every_combination() {
         let preset = Shadcn::new(ShadcnStyle::Vega)
-            .palette(Palette::new().base(base).theme_color(color)).tokens(theme);
+            .palette(Palette::new().base(base).theme_color(color))
+            .tokens(theme);
         assert_no_reports(&applied(&preset));
     }
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
@@ -176,7 +179,9 @@ fn a_low_contrast_token_set_is_reported_once_in_a_debug_build() {
 fn an_accepted_pair_is_not_reported() {
     let pair = ContrastPair::PrimaryForegroundOnPrimary;
     for theme in [Theme::Light, Theme::Dark] {
-        let accepted = Shadcn::new(ShadcnStyle::Vega).accept_contrast(pair).tokens(theme);
+        let accepted = Shadcn::new(ShadcnStyle::Vega)
+            .accept_contrast(pair)
+            .tokens(theme);
         assert_eq!(accepted.accepted_contrast, [pair], "{theme:?}");
     }
     let mut preset = low_contrast();

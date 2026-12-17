@@ -2,8 +2,8 @@
 //! the size egui uses, ids that follow keys through
 //! reordering, inert subtrees, and a multi-line field that grows to a cap.
 
-use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Shadcn;
+use eggshell_ui::theme::ShadcnStyle;
 use std::collections::BTreeMap;
 
 use eggshell_ui::owned::segmented::Cell;

@@ -3,10 +3,10 @@
 //! path, so that a screen reader hears it in its context.
 
 use eggshell_ui::overlay::Shown;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::owned::accordion::Single;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Role, Theme, vec2};

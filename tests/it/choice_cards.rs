@@ -3,8 +3,8 @@
 
 use eggshell_ui::owned::{Enablement, choice::Choice};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Shadcn;
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Key, Rect, Role, Theme, pos2, vec2};
 use egui_kittest::kittest::Queryable as _;
@@ -123,10 +123,7 @@ fn a_disabled_card_ignores_a_click() {
 fn a_checked_card_is_tinted_with_the_primary_color() {
     for (theme, fill, border) in [(Theme::Light, 0.05, 0.3), (Theme::Dark, 0.1, 0.2)] {
         let d = driver(theme);
-        let primary = Shadcn::new(ShadcnStyle::Vega)
-            .build(theme)
-            .tokens
-            .primary;
+        let primary = Shadcn::new(ShadcnStyle::Vega).build(theme).tokens.primary;
         let chosen = box_at(&d, d.rect(Target::suffix("/\"plan\"/Label(0)")));
         assert_eq!(chosen.fill, primary.gamma_multiply(fill), "{theme:?}");
         assert_eq!(
@@ -138,10 +135,7 @@ fn a_checked_card_is_tinted_with_the_primary_color() {
         let other = box_at(&d, d.rect(Target::suffix(PRO)));
         assert_eq!(
             other.stroke.color,
-            Shadcn::new(ShadcnStyle::Vega)
-                .build(theme)
-                .tokens
-                .border,
+            Shadcn::new(ShadcnStyle::Vega).build(theme).tokens.border,
             "{theme:?}: an unchecked card's border"
         );
     }

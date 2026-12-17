@@ -82,7 +82,9 @@ impl Default for Pick {
     fn default() -> Self {
         Self(
             0,
-            LayoutState::new(&eggshell_ui::SharedLook::new(Shadcn::new(ShadcnStyle::Lyra))),
+            LayoutState::new(&eggshell_ui::SharedLook::new(Shadcn::new(
+                ShadcnStyle::Lyra,
+            ))),
         )
     }
 }

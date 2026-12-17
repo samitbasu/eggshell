@@ -2,8 +2,8 @@
 //! near the viewport are built, and buttons that scroll to a row.
 
 use eggshell_ui::TextStyle;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::Shadcn;
 use egui::{Theme, vec2};
 
 use crate::support;

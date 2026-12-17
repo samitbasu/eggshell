@@ -4,8 +4,8 @@
 //! rows it shows are the ones its data puts there.
 
 use eggshell_ui::Align;
-use eggshell_ui::theme::Shadcn;
 use eggshell_ui::testing::Driver;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{TextStyle, scroll};
 use egui::{Rect, Theme, vec2};
 
