@@ -412,7 +412,11 @@ fn centered(b: &mut Builder<'_, '_, Centered>, app: &Centered) {
     }
 }
 
-fn centered_field<L: 'static>(b: &mut Builder<'_, '_, Centered>, app: &Centered, field: TextEdit<L>) {
+fn centered_field<L: 'static>(
+    b: &mut Builder<'_, '_, Centered>,
+    app: &Centered,
+    field: TextEdit<L>,
+) {
     let field = if app.bare { field.bare() } else { field };
     b.widget(
         "field",
@@ -455,10 +459,15 @@ fn a_single_line_field_centers_its_line_in_a_taller_leaf() {
                     let mut base = base_text();
                     base.spec.size = size;
                     base.spec.line_height = size * 1.25;
-                    let mut d =
-                        support::prepared_driver(vec2(300.0, 200.0), base, app, centered, |_, _| {})
-                            .pixels_per_point(PixelsPerPoint::new(ppp))
-                            .build();
+                    let mut d = support::prepared_driver(
+                        vec2(300.0, 200.0),
+                        base,
+                        app,
+                        centered,
+                        |_, _| {},
+                    )
+                    .pixels_per_point(PixelsPerPoint::new(ppp))
+                    .build();
                     d.frames(3);
                     let leaf = d.rect(Target::suffix("/\"field\""));
                     let (top, bottom) = painted_text(&d);

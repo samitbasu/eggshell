@@ -1702,9 +1702,7 @@ impl<A> Walk<'_, A> {
                 .scope_id(id.with(DRAW_SCOPE));
             let app = &mut *self.app;
             let blur = self.pass.blur;
-            let pane = node
-                .pane
-                .and_then(|side| neighbor(self.nodes, index, side));
+            let pane = node.pane.and_then(|side| neighbor(self.nodes, index, side));
             node_ui(self.ui, builder, inherited, Some(text), |ui| {
                 let scope = ui.unique_id();
                 ui.data_mut(|data| {
