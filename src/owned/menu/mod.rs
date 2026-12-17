@@ -14,7 +14,7 @@ use egui::{Context, EventFilter, Id, Key as EguiKey, Pos2, Role, Vec2};
 use super::button::{self, Face};
 mod sheet;
 
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved, Respond};
 use super::two_valued::flip;
 use super::{BoolValues, Chevron, Enablement, Mark, OnResponse, check, describe, tipped};
 use crate::builder::Slot;
@@ -286,7 +286,11 @@ pub(crate) enum Tone {
 
 impl MenuLook {
     /// The height of one item in the text role `text`.
-    pub fn row_height(&self, text: &TextSpec) -> f32 {
+    #[cfg_attr(
+        not(feature = "command"),
+        expect(dead_code, reason = "only the command list reads it")
+    )]
+    pub(crate) fn row_height(&self, text: &TextSpec) -> f32 {
         text.line_height + 2.0 * f32::from(self.item_padding.y)
     }
 }
@@ -764,11 +768,11 @@ fn menu_box<'f, A: 'static>(
 /// [`Menu::radio_item`] or [`Menu::command`] and finished with the handler of
 /// its kind.
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
 /// [`Respond`], in scope through the
 /// [`prelude`](crate::prelude). Its classes are the item's row's, and its
-/// accessible name is its label unless it is [`named`](Configure::named). A
+/// accessible name is its label unless it is [`named`](crate::owned::options::Configure::named). A
 /// command's item takes input only while its command is enabled too, whatever
 /// its enablement or refusal say.
 #[must_use = "an item is not added until you call `.on_click(..)`, `.on_change(..)` or `.add()`"]
@@ -1028,15 +1032,17 @@ impl<A: 'static, T: Copy + PartialEq + 'static> ItemChain<'_, '_, A, Checkbox<T,
     }
 }
 
-impl<A, Kind> Configure for ItemChain<'_, '_, A, Kind> {
+impl<A, Kind> crate::owned::options::sealed::HasOptions for ItemChain<'_, '_, A, Kind> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, Kind> crate::owned::options::Configure for ItemChain<'_, '_, A, Kind> {}
+
 impl<A, Kind> Interactive for ItemChain<'_, '_, A, Kind> {}
 
-impl<A, Kind> Respond for ItemChain<'_, '_, A, Kind> {
+impl<A, Kind> crate::owned::options::sealed::HasResponses for ItemChain<'_, '_, A, Kind> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
@@ -1070,7 +1076,7 @@ fn hold_vertical_arrows(ctx: &Context, trigger: Id) {
 /// </DropdownMenu>
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
 /// [`Respond`], in scope through the
 /// [`prelude`](crate::prelude). Its options are the trigger's; a trigger that
@@ -1476,15 +1482,17 @@ fn declare_text_menu(b: &mut Builder<'_, '_, ()>) {
     });
 }
 
-impl<A, K> Configure for Chain<'_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         self.options.options()
     }
 }
 
+impl<A, K> crate::owned::options::Configure for Chain<'_, '_, A, K> {}
+
 impl<A, K> Interactive for Chain<'_, '_, A, K> {}
 
-impl<A, K> Respond for Chain<'_, '_, A, K> {
+impl<A, K> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A, K> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

@@ -83,7 +83,6 @@ impl Part {
         keys
     }
 
-    /// The keys of a cell, the first of its row if `first`.
     /// TODO(prose): the head and cells of a table's first column.
     pub fn first_column() -> When {
         when().attr(COLUMN.0, COLUMN.1)
@@ -100,6 +99,7 @@ impl Part {
         when().attr(STRIPE.0, STRIPE.1)
     }
 
+    /// The keys of a cell, the first of its row if `first`.
     pub(crate) fn cell_keys(first: bool) -> Vec<Key> {
         match first {
             true => vec![Key::Attr(COLUMN.0, COLUMN.1)],

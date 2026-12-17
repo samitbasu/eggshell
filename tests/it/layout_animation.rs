@@ -5,8 +5,8 @@
 use core::time::Duration;
 
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::testing::{Points, Timeline, assert_reported, record};
-use eggshell_ui::{Builder, LayoutState, Problem, TextSpec, TextStyle, Weight, tw};
+use eggshell_ui::testing::{Points, Timeline, record};
+use eggshell_ui::{Builder, TextSpec, TextStyle, Weight, tw};
 use egui::epaint::Shape;
 use egui::{Color32, FontFamily, vec2};
 
@@ -344,34 +344,4 @@ fn a_move_interrupted_mid_flight_starts_from_where_the_row_is_painted() {
     Timeline::recorded(d.ctx())
         .max_step(Points::new(per_frame * 2.0))
         .assert_continuous();
-}
-
-#[test]
-fn animating_an_anonymous_node_is_ignored_and_reported() {
-    let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(crate::support::shadcn()));
-    let ctx = egui::Context::default();
-    ctx.run_ui(egui::RawInput::default(), |_| {})
-        .drop_without_applying_deltas();
-    layout.build::<()>(&ctx, |b| {
-        b.div(tw().animate_layout(SLIDE), |_| {});
-    });
-    assert_reported(&ctx, Problem::NeedsIdentity);
-    assert_eq!(eggshell_ui::tracked_layout_nodes(&layout), 0);
-}
-
-#[test]
-fn nodes_that_are_no_longer_built_are_forgotten() {
-    let mut d = support::driver(
-        vec2(400.0, 300.0),
-        text(),
-        App::new(&[1, 2, 3], &[1, 2, 3]),
-        rows,
-    )
-    .build();
-    d.frames(3);
-    let tracked = |d: &Driver<App>| eggshell_ui::tracked_layout_nodes(d.layout());
-    assert_eq!(tracked(&d), 3);
-    d.app_mut().order.truncate(1);
-    d.frames(1);
-    assert_eq!(tracked(&d), 1);
 }

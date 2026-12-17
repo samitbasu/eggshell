@@ -32,8 +32,8 @@ use crate::overlay_input::{self, press_origin};
 use crate::owned::splitter::Side;
 use crate::owned::tooltip;
 use crate::pipeline::{
-    ColorSource, ContextMenu, DismissFn, DrawFn, Flow, NodeKind, Placed, PlacedFrame, PlacedNode,
-    ScrollRef,
+    ColorSource, ContextMenu, DismissFn, DrawFn, Flow, FocusInside, Placed, PlacedFrame,
+    PlacedNode, ScrollRef, TreeKind,
 };
 use crate::plane::Axis;
 use crate::presence::{self, Staged};
@@ -946,7 +946,7 @@ impl<A> Walk<'_, A> {
         if inherited.pointer_events != PointerEvents::Auto {
             return;
         }
-        if matches!(node.kind(), NodeKind::Overlay | NodeKind::Window) {
+        if matches!(node.tree_kind(), TreeKind::Overlay | TreeKind::Window) {
             self.block(index, boxes, inherited);
         } else if node.paints_box() && !node.senses() && inherited.inertness == Inertness::Live {
             // Not `node_ui`: a child `Ui` gets an accessibility node.
@@ -1299,6 +1299,9 @@ impl<A> Walk<'_, A> {
         if let Some((id, from)) = before {
             let reorders = self.pass.reorders.get(reorders..).unwrap_or_default();
             let widgets = focus::focusable_since(self.ui.ctx(), layer, from, reorders);
+            if self.nodes.node(index).map(PlacedNode::focus_inside) == Some(FocusInside::Now) {
+                focus::hold_inside(self.ui.ctx(), &widgets);
+            }
             self.pass.subtrees.push((id, widgets));
         }
     }
@@ -3153,7 +3156,9 @@ fn hot_boxes(ctx: &egui::Context, nodes: &Nodes, box_ids: &[Id]) -> Vec<Hot> {
     nodes
         .iter()
         .enumerate()
-        .filter(|(_, node)| node.paints_box() && !node.senses() && node.kind() != NodeKind::Overlay)
+        .filter(|(_, node)| {
+            node.paints_box() && !node.senses() && node.tree_kind() != TreeKind::Overlay
+        })
         .filter_map(|(index, _)| {
             let response = ctx.read_response(*box_ids.get(index)?)?;
             response
@@ -3177,8 +3182,6 @@ fn nearest_clicker(nodes: &Nodes, index: usize) -> Option<usize> {
     })
 }
 
-/// Why a field in the draw closure's `Ui` that lost focus in this pass did,
-/// as its layout's `claim_keys` decided.
 /// The text style of the node whose draw closure is running, or the egui
 /// style's for a `Ui` that is not a draw closure's.
 pub(crate) fn node_text(ui: &Ui) -> TextStyle {
@@ -3187,6 +3190,8 @@ pub(crate) fn node_text(ui: &Ui) -> TextStyle {
         .map_or_else(|| TextStyle::from_egui(ui.ctx()), |tag| tag.0)
 }
 
+/// Why a field in the draw closure's `Ui` that lost focus in this pass did,
+/// as its layout's `claim_keys` decided.
 pub(crate) fn blur_cause(ui: &Ui) -> Blur {
     let scope = ui.unique_id();
     ui.data(|data| data.get_temp::<BlurTag>(scope))

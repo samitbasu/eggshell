@@ -796,6 +796,7 @@ impl<S: Replayed> Recorded<S> {
 enum Covered {
     #[default]
     Not,
+    #[cfg(test)]
     ByFrom,
 }
 
@@ -1163,7 +1164,8 @@ impl RuleTw {
     /// written for `class` at `file:line` of a shadcn sheet. Kept with the
     /// `inspect` feature only, and never part of what the rule is.
     #[must_use]
-    pub fn from(mut self, file: &'static str, line: u32, class: &'static str) -> Self {
+    #[cfg(test)]
+    pub(crate) fn from(mut self, file: &'static str, line: u32, class: &'static str) -> Self {
         #[cfg(feature = "inspect")]
         {
             let at = Source::Shadcn { file, line, class };

@@ -17,7 +17,7 @@ use taffy::{AvailableSpace, Display, NodeId, Size, Style, style_helpers::length}
 use crate::builder::{Ambient, Builder};
 use crate::layout_tree::LayoutTree;
 use crate::mount::Mount;
-use crate::pipeline::{BuildState, Frame, Node, NodeKind, solve};
+use crate::pipeline::{BuildState, Frame, Node, TreeKind, solve};
 use crate::text::TextStyle;
 use crate::vlist::ListRun;
 
@@ -152,7 +152,7 @@ pub(crate) fn run<'f, A>(
         content_layout(size),
         &kids,
         Node::bare(
-            NodeKind::RegionContent,
+            TreeKind::RegionContent,
             format!("{readable}/<regioncontent>"),
             (text, look),
         ),

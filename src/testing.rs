@@ -2,10 +2,11 @@
 //! path, continuity recording, and the roles to query controls by.
 //!
 //! This is ordinary code, not `cfg(test)`, so the tests of a crate that uses
-//! eggshell can use it. It needs nothing beyond egui, so it is not behind a
-//! feature.
+//! eggshell can use it. The headless layout and the roles need nothing beyond
+//! egui; `Driver` is behind the `driver` feature and `screenshot` behind the
+//! `screenshots` feature, so enable them in a dev-dependency.
 //!
-//! There are two ways in:
+//! There are three ways in:
 //!
 //! - [`Headless`] builds and lays a view out without a window, a GPU or a
 //!   draw, and answers where its nodes are. Use it for layout: sizes,

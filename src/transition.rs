@@ -110,7 +110,11 @@ pub(crate) fn allowed(ctx: &Context, duration: Duration) -> Duration {
 /// TODO(prose): where a looping animation of `period` is now, as a fraction of
 /// the period; `None` under reduced motion or with no period. Asks for the next
 /// frame.
-pub fn cycle(ctx: &Context, period: Duration) -> Option<Progress> {
+#[cfg_attr(
+    not(any(feature = "skeleton", feature = "spinner", test)),
+    expect(dead_code, reason = "only the skeleton and the spinner loop")
+)]
+pub(crate) fn cycle(ctx: &Context, period: Duration) -> Option<Progress> {
     let period = allowed(ctx, period);
     if period.is_zero() {
         return None;
@@ -121,6 +125,10 @@ pub fn cycle(ctx: &Context, period: Duration) -> Option<Progress> {
 
 /// How far into a repeating `period` it is `time` seconds after the clock
 /// started.
+#[cfg_attr(
+    not(any(feature = "skeleton", feature = "spinner", test)),
+    expect(dead_code, reason = "only the skeleton and the spinner loop")
+)]
 fn phase_at(time: f64, period: Duration) -> Progress {
     let period = period.as_secs_f64();
     if period <= 0.0 {
@@ -375,10 +383,69 @@ impl LayoutAnimation {
     }
 }
 
-/// How many nodes the layout animation of `layout` tracks.
-#[doc(hidden)]
-pub fn tracked_layout_nodes(layout: &crate::LayoutState) -> usize {
-    layout.kept().with(|kept| kept.animation.nodes.len())
+#[cfg(test)]
+mod tracking_tests {
+    use crate::theme::{Shadcn, ShadcnStyle};
+    use crate::{LayoutState, Problem, SharedLook, tw};
+    use core::time::Duration;
+
+    const SLIDE: Duration = Duration::from_millis(1000);
+
+    fn tracked(layout: &LayoutState) -> usize {
+        layout.kept().with(|kept| kept.animation.nodes.len())
+    }
+
+    /// Builds, lays out and draws `keys` as animated rows, a frame each.
+    fn frame(layout: &mut LayoutState, ctx: &egui::Context, keys: &[u32]) {
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            layout
+                .build(ui.ctx(), |b| {
+                    for &key in keys {
+                        b.div_with_key(
+                            key,
+                            tw().w_px(100.0).h_px(30.0).animate_layout(SLIDE),
+                            |_| {},
+                        );
+                    }
+                })
+                .layout(ui.max_rect())
+                .draw(&mut (), ui);
+        })
+        .drop_without_applying_deltas();
+    }
+
+    fn layout() -> LayoutState {
+        LayoutState::new(&SharedLook::new(Shadcn::new(ShadcnStyle::ALL[0])))
+    }
+
+    #[test]
+    fn animating_an_anonymous_node_is_ignored_and_reported() {
+        let mut layout = layout();
+        let ctx = egui::Context::default();
+        ctx.run_ui(egui::RawInput::default(), |_| {})
+            .drop_without_applying_deltas();
+        layout.build::<()>(&ctx, |b| {
+            b.div(tw().animate_layout(SLIDE), |_| {});
+        });
+        assert!(
+            crate::report::reports(&ctx)
+                .iter()
+                .any(|report| report.problem == Problem::NeedsIdentity)
+        );
+        assert_eq!(tracked(&layout), 0);
+    }
+
+    #[test]
+    fn nodes_that_are_no_longer_built_are_forgotten() {
+        let mut layout = layout();
+        let ctx = egui::Context::default();
+        for _ in 0..3 {
+            frame(&mut layout, &ctx, &[1, 2, 3]);
+        }
+        assert_eq!(tracked(&layout), 3);
+        frame(&mut layout, &ctx, &[1]);
+        assert_eq!(tracked(&layout), 1);
+    }
 }
 
 #[cfg(test)]
