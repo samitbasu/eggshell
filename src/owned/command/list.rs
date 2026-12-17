@@ -805,7 +805,7 @@ fn combobox_item<A: 'static>(s: &mut Builder<'_, '_, A>, entry: &Entry<A>) {
 /// look does not carry, in the palette's colours from `look`.
 pub(crate) fn write_exceptions(look: &mut crate::Look) {
     let popover = Popover::of(look);
-    let (padding_x, rows) = (look.menu.item_padding.x, Rows::of(look));
+    let (padding_x, rows) = (look.menu.item_padding.x.into(), Rows::of(look));
     let role = look.role(&Some(look.menu.shortcut_text.clone())).clone();
     let shadcn = look.tokens.shadcn_style;
     look.sheet

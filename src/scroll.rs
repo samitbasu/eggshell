@@ -1092,7 +1092,7 @@ impl Bars {
             interact_handle_opacity: 1.0,
             fade: egui::style::ScrollFadeStyle {
                 strength: self.look.fade.strength.into(),
-                size: self.look.fade.size,
+                size: self.look.fade.size.into(),
             },
             ..*base
         }
@@ -1125,7 +1125,7 @@ impl Bars {
         tracks
             .into_iter()
             .flatten()
-            .fold(self.look.min_thumb_length, |shortest, track| {
+            .fold(f32::from(self.look.min_thumb_length), |shortest, track| {
                 shortest.min(track / 2.0)
             })
             .max(0.0)
@@ -1145,7 +1145,7 @@ impl Bars {
             &mut widgets.hovered,
             &mut widgets.active,
         ] {
-            widget.corner_radius = look.radius;
+            widget.corner_radius = look.radius.into();
         }
         visuals.extreme_bg_color = at(look.track);
     }

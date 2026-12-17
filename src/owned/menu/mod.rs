@@ -287,7 +287,7 @@ pub(crate) enum Tone {
 impl MenuLook {
     /// The height of one item in the text role `text`.
     pub fn row_height(&self, text: &TextSpec) -> f32 {
-        text.line_height + 2.0 * self.item_padding.y
+        text.line_height + 2.0 * f32::from(self.item_padding.y)
     }
 }
 
@@ -1241,7 +1241,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
         let open = shared.kept.with(|kept| kept.menus.is_open(trigger));
         let name = options.name_or(&face).to_owned();
         let select = &shared.look.select;
-        let (chevron, opacity) = (select.chevron, select.chevron_opacity);
+        let (chevron, opacity) = (f32::from(select.chevron), select.chevron_opacity);
         let button = button::Chain::new(b.reborrow(), key, face)
             .with_options(options)
             .opens_popup()

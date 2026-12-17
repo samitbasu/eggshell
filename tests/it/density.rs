@@ -162,10 +162,14 @@ fn the_presets_unit_tokens_scale_the_metrics_they_feed() {
     let d = driver(ShadcnStyle::Vega, dense);
     let look = d.shell().look();
     let u = |units: f32| units * 3.5;
-    assert_eq!(look.menu.item_padding, vec2(u(2.0), u(1.5)), "px-2 py-1.5");
+    assert_eq!(
+        egui::Vec2::from(look.menu.item_padding),
+        vec2(u(2.0), u(1.5)),
+        "px-2 py-1.5"
+    );
     let slider = look.slider.sizes.get(eggshell_ui::contract::Size::DEFAULT);
     assert_eq!(
-        (slider.track_height, slider.thumb_size),
+        (f32::from(slider.track_height), f32::from(slider.thumb_size)),
         (u(1.5), u(4.0)),
         "h-1.5, size-4"
     );

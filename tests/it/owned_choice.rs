@@ -403,7 +403,7 @@ fn a_focused_switch_shows_the_looks_ring() {
         d.frames(12);
         let rect = d.rect(Target::suffix("/\"air\"/Track"));
         let ring = ring_at(&d, rect).expect("a focus ring");
-        assert_eq!(ring.stroke.width, look.tokens.focus().width);
+        assert_eq!(ring.stroke.width, f32::from(look.tokens.focus().width));
         assert_eq!(ring.stroke.color, look.tokens.focus().color);
     }
 }

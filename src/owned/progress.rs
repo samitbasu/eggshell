@@ -138,7 +138,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let look = b.look().clone();
         let bar = &look.progress;
         let track = b.part(Part::Root, &[], classes);
-        let (radius, fill) = (f32::from(bar.radius), bar.range.fill);
+        let (radius, fill) = (f32::from(bar.radius.corner()), bar.range.fill);
         let percent = f64::from(f32::from(progress) * 100.0);
         let name = name.unwrap_or_default();
         b.div_in(&slot, track, |b| {

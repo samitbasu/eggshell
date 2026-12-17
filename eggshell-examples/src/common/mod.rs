@@ -667,8 +667,8 @@ pub fn popup_item<S>(b: &Builder<'_, '_, S>) -> Tw {
     let look = b.look();
     let menu = &look.menu;
     let (fill, text) = (look.tokens.accent, look.tokens.accent_foreground);
-    tw().px_px(menu.item_padding.x)
-        .py_px(menu.item_padding.y)
+    tw().px_px(menu.item_padding.x.into())
+        .py_px(menu.item_padding.y.into())
         .rounded_px(menu_radius(
             b,
             menu::Part::Item,
