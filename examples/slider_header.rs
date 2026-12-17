@@ -99,5 +99,5 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Levels>, levels: &'f Levels) {
 
 fn main() -> eframe::Result {
     common::trace_input();
-    common::run_app("slider_header", Levels::default(), view)
+    common::run("slider_header", Levels::default(), view)
 }

@@ -259,5 +259,7 @@ fn sheet(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app_prepared("dialog", State::default(), common::use_accent, view)
+    common::Run::new()
+        .prepare(|ctx, _| common::use_accent(ctx))
+        .run("dialog", State::default(), view)
 }

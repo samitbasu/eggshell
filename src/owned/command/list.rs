@@ -69,7 +69,7 @@ impl<A: 'static> Items<A> {
 
     /// TODO(prose): an item labelled `label`, under its own key `key` in its group.
     pub fn item<K: Key>(&mut self, key: K, label: impl Into<String>) -> ItemChain<'_, A> {
-        let row = Row(child_id(Id::NULL.with(self.group), &key));
+        let row = Row(child_id(Id::NULL.with(self.group), key));
         self.entries.push(Entry {
             row,
             group: self.group,
@@ -86,7 +86,7 @@ impl<A: 'static> Items<A> {
     }
 
     /// TODO(prose): each command of `table` under the heading `heading`: its title, its shortcut, whether it is enabled and its check or dot; a pick runs it.
-    pub fn commands(&mut self, heading: impl Into<String>, table: &Commands<A>, app: &A) {
+    pub fn command_group(&mut self, heading: impl Into<String>, table: &Commands<A>, app: &A) {
         let shell = self.shell.clone();
         self.group(heading, |items| {
             for (at, command) in table.iter().enumerate() {

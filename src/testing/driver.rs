@@ -278,8 +278,7 @@ impl Path {
     /// TODO(prose): the node declared with `key` below this one.
     pub fn at<K: Key>(mut self, key: K) -> Self {
         let parent = self.steps.last().map_or(Id::NULL, |(_, id)| *id);
-        self.steps
-            .push((format!("{key:?}"), child_id(parent, &key)));
+        self.steps.push((format!("{key:?}"), child_id(parent, key)));
         self
     }
 }
@@ -1154,7 +1153,7 @@ impl<A: 'static> Driver<A> {
     pub fn path<K: Key>(&self, key: K) -> Path {
         let root = self.harness.state().layout.root();
         Path {
-            steps: vec![(format!("{key:?}"), child_id(root, &key))],
+            steps: vec![(format!("{key:?}"), child_id(root, key))],
         }
     }
 

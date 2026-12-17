@@ -943,7 +943,7 @@ mod native {
         let trigger = h.rect(Target::suffix(MORE)).center();
         click_in_window(&mut h, trigger);
         h.frames(2);
-        assert!(h.frame().menu_open_with(more), "the click opens the menu");
+        assert!(h.frame().menu_open_by_id(more), "the click opens the menu");
         assert!(window_shows("Pick"), "the menu is drawn in the window");
         let pick = h.rect(Target::suffix("\"pick\""));
         let window = Rect::from_min_size(Pos2::ZERO, OPENS_AT.size);
@@ -951,7 +951,7 @@ mod native {
         click_in_window(&mut h, pick.center());
         h.frames(2);
         assert_eq!(h.app().picks, 1);
-        assert!(!h.frame().menu_open_with(more));
+        assert!(!h.frame().menu_open_by_id(more));
     }
 
     #[test]

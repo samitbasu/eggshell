@@ -1,53 +1,58 @@
-//! The web build's input: keeping the browser off the chords the
-//! application's commands take, letting a tap bring back the window's
-//! focus, and keeping the field being edited above the on-screen keyboard.
+//! The web build: starting an app on the page's canvas, keeping the browser
+//! off the chords the application's commands take, letting a tap bring back
+//! the window's focus, and keeping the field being edited above the
+//! on-screen keyboard. Everything here but [`ClaimedChords`] and
+//! [`PageFocus`] is wasm32 only, so the examples' wasm-only parts are behind
+//! `#[cfg(target_arch = "wasm32")]`.
+//!
+//! ## Starting
+//!
+//! `start` starts eframe on a canvas of the page and takes every step
+//! below, logging each one that fails with what it costs the user:
+//!
+#![doc = concat!("```no_run\n", include_str!("web/examples/start.rs"), "```")]
+//!
+//! The steps, each of which stays public for an app with its own rules:
+//!
+//! - `should_prevent_default`, as eframe's `WebOptions::should_prevent_default`
+//!   ([Window focus](#window-focus));
+//! - `prevent_claimed_chords` ([Chords](#chords));
+//! - `repaint_on_window_focus` ([Window focus](#window-focus));
+//! - `reveal_text_input` and `paint_page_background` ([Keyboard](#keyboard));
+//! - `leave_long_press_to_the_app` ([Long press](#long-press));
+//! - `remove_loader_on_first_frame` ([Loading indicator](#loading-indicator)).
+//!
+//! An app that runs eframe itself sets the first in its `WebOptions` and
+//! calls `install` where it makes its app, which takes every other step:
+//!
+#![doc = concat!("```no_run\n", include_str!("web/examples/install.rs"), "```")]
 //!
 //! ## Chords
 //!
 //! eframe 0.37 asks its `WebOptions::should_prevent_default` hook about
 //! text, but never about a key press, so a browser shortcut on a chord a
 //! command claims (`Cmd+G`, find next) runs as well as the command.
-//! `prevent_claimed_chords` (wasm32 only) listens to the canvas's key
-//! presses alongside eframe and prevents the browser's default for every
-//! chord an enabled command claims, and for Cmd+A while it selects the
-//! page's text, read from a [`ClaimedChords`] that each pass refreshes.
-//!
-//! An app installs it where it makes its app, with the canvas it gave the
-//! runner:
-//!
-//! ```no_run
-//! # #[cfg(target_arch = "wasm32")]
-//! # fn start(canvas: web_sys::HtmlCanvasElement, runner: eframe::WebRunner) {
-//! # let _ = runner.start(canvas.clone(), eframe::WebOptions::default(), Box::new(move |cc| {
-//! eggshell_ui::web::prevent_claimed_chords(&canvas, ClaimedChords::of(&cc.egui_ctx)).ok();
-//! # Ok(Box::new(MyApp))
-//! # }));
-//! # }
-//! ```
+//! `prevent_claimed_chords` listens to the canvas's key presses alongside
+//! eframe and prevents the browser's default for every chord an enabled
+//! command claims, and for Cmd+A while it selects the page's text, read from
+//! a [`ClaimedChords`] that each pass refreshes.
 //!
 //! ## Window focus
 //!
 //! TODO(prose): why a page that has lost the window's focus (Safari's address
 //! bar, for one) stays without a keyboard: eframe cancels every touch on the
 //! canvas, and Safari returns the window's focus only for a tap it handles
-//! itself. `should_prevent_default` (wasm32 only) leaves a touch to the
-//! browser while the page lacks the window's focus, so the first tap brings
-//! the focus back and the next one the keyboard.
-//!
-//! An app installs it in the options it gives the runner:
-//!
-//! ```no_run
-//! # #[cfg(target_arch = "wasm32")]
-//! # fn options() -> eframe::WebOptions {
-//! eframe::WebOptions {
-//!     should_prevent_default: Box::new(eggshell_ui::web::should_prevent_default),
-//!     ..Default::default()
-//! }
-//! # }
-//! ```
+//! itself. `should_prevent_default` leaves a touch to the browser while the
+//! page lacks the window's focus, so the first tap brings the focus back and
+//! the next one the keyboard.
 //!
 //! TODO(prose): an app with its own rule combines it with
 //! [`PageFocus::prevents_default`].
+//!
+//! A selection turns grey while another window has the focus, as a
+//! browser's does. eframe repaints only when its canvas loses the page's
+//! focus, so `repaint_on_window_focus` repaints when the window's focus
+//! comes or goes.
 //!
 //! ## Keyboard
 //!
@@ -55,48 +60,26 @@
 //! and the browser does not move the field being edited into view, because
 //! the browser never sees the field: it sees eframe's hidden text input,
 //! which eframe keeps at the caret and focuses without scrolling.
-//! `reveal_text_input` (wasm32 only) scrolls the page so that input, and so
-//! the caret, is in view when the keyboard opens and whenever the caret
-//! moves out of view while it is open. Like any HTML page on a
-//! phone, the page slides up while the keyboard is open.
+//! `reveal_text_input` scrolls the page so that input, and so the caret, is
+//! in view when the keyboard opens and whenever the caret moves out of view
+//! while it is open. Like any HTML page on a phone, the page slides up while
+//! the keyboard is open.
 //!
 //! The page must be able to scroll: `html` and `body` without
 //! `overflow: hidden`. `reveal_text_input` refuses to install otherwise.
 //!
 //! TODO(prose): the keyboard is translucent and shows the page behind the
-//! canvas. `paint_page_background` (wasm32 only), called every frame, paints
-//! the page in egui's panel colour, so it matches the canvas and follows a
-//! change of theme.
-//!
-//! ```no_run
-//! # #[cfg(target_arch = "wasm32")]
-//! # fn start(canvas: web_sys::HtmlCanvasElement) {
-//! if let Err(error) = eggshell_ui::web::reveal_text_input(&canvas) {
-//!     log::warn!("the keyboard may cover the field being edited: {error:?}");
-//! }
-//! # }
-//! # #[cfg(target_arch = "wasm32")]
-//! # fn ui(ui: &mut egui::Ui) {
-//! eggshell_ui::web::paint_page_background(ui.ctx());
-//! # }
-//! ```
+//! canvas. `paint_page_background`, at the end of every pass (`install`
+//! hooks it there), paints the page in egui's panel colour, so it matches
+//! the canvas and follows a change of theme.
 //!
 //! ## Long press
 //!
 //! A finger held on text selects a word and shows eggshell's Copy bubble.
 //! While the page lacks the window's focus, `should_prevent_default` leaves
 //! touches to the browser, and iOS Safari would answer a long press with its
-//! own selection and callout. `leave_long_press_to_the_app` (wasm32 only)
-//! turns those off on the canvas.
-//!
-//! ```no_run
-//! # #[cfg(target_arch = "wasm32")]
-//! # fn start(canvas: web_sys::HtmlCanvasElement) {
-//! if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
-//!     log::warn!("the browser may answer a long press too: {error:?}");
-//! }
-//! # }
-//! ```
+//! own selection and callout. `leave_long_press_to_the_app` turns those off
+//! on the canvas.
 //!
 //! ## Loading indicator
 //!
@@ -105,16 +88,8 @@
 //! flashes white. It is plain HTML and CSS in the page, since nothing of the
 //! app runs yet. If the wasm fails to load, or the app fails before its
 //! first frame, it turns into an error message that asks for a reload.
-//!
-//! `remove_loader_on_first_frame` (wasm32 only), installed where the app is
-//! made, removes it once the app's first frame is on screen:
-//!
-//! ```no_run
-//! # #[cfg(target_arch = "wasm32")]
-//! # fn start(canvas: web_sys::HtmlCanvasElement, cc: &eframe::CreationContext<'_>) {
-//! eggshell_ui::web::remove_loader_on_first_frame(&cc.egui_ctx, &canvas);
-//! # }
-//! ```
+//! `remove_loader_on_first_frame` removes it once the app's first frame is
+//! on screen.
 //!
 //! `cargo xtask web` and `cargo xtask docs` write this page. An app that
 //! writes its own `index.html` starts from it, with `%TITLE%` replaced by
@@ -464,16 +439,8 @@ pub fn reveal_text_input(canvas: &web_sys::HtmlCanvasElement) -> Result<(), wasm
 /// focus, [`should_prevent_default`] leaves touches to the browser, and the
 /// canvas then needs `-webkit-touch-callout`, `-webkit-user-select` and
 /// `user-select` set to `none`, which this sets on its inline style. Install
-/// it once, after the runner has the canvas. It changes nothing on desktop.
-///
-/// ```no_run
-/// # #[cfg(target_arch = "wasm32")]
-/// # fn start(canvas: web_sys::HtmlCanvasElement) {
-/// if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
-///     log::warn!("the browser may answer a long press too: {error:?}");
-/// }
-/// # }
-/// ```
+/// it once, after the runner has the canvas, as `install` does. It
+/// changes nothing on desktop.
 ///
 /// # Errors
 ///
@@ -494,7 +461,8 @@ pub fn leave_long_press_to_the_app(
 }
 
 /// TODO(prose): paints the page behind the canvas in `ctx`'s panel colour,
-/// which the on-screen keyboard shows through. Call it every frame: it
+/// which the on-screen keyboard shows through. Call it every frame, as
+/// `install` has it called at the end of every pass: it
 /// writes to the page only when the colour changes.
 #[cfg(target_arch = "wasm32")]
 pub fn paint_page_background(ctx: &Context) {
@@ -564,6 +532,85 @@ fn remove_loader(canvas_id: &str) {
     }
     if let Some(loader) = document.get_element_by_id(LOADER_ID) {
         loader.remove();
+    }
+}
+
+/// Starts eframe on the page's canvas `canvas_id` with `app`, as
+/// `eframe::WebRunner::start` does, and takes every step of
+/// [the module](self): eggshell's `should_prevent_default` in `options`, and
+/// [`install`] where the app is made. A step that fails is logged with what
+/// it costs the user; a runner that fails to start throws, which the page's
+/// loading indicator shows as an error.
+#[cfg(target_arch = "wasm32")]
+pub fn start(canvas_id: &str, options: eframe::WebOptions, app: eframe::AppCreator<'static>) {
+    use wasm_bindgen::JsCast as _;
+
+    let canvas = web_sys::window()
+        .and_then(|window| window.document())
+        .and_then(|document| document.get_element_by_id(canvas_id))
+        .and_then(|element| element.dyn_into::<web_sys::HtmlCanvasElement>().ok());
+    let Some(canvas) = canvas else {
+        wasm_bindgen::throw_str(&format!("the page has no canvas with id `{canvas_id}`"));
+    };
+    let options = eframe::WebOptions {
+        should_prevent_default: Box::new(should_prevent_default),
+        ..options
+    };
+    wasm_bindgen_futures::spawn_local(async move {
+        let started = eframe::WebRunner::new()
+            .start(
+                canvas.clone(),
+                options,
+                Box::new(move |cc| {
+                    install(&cc.egui_ctx, &canvas);
+                    app(cc)
+                }),
+            )
+            .await;
+        if let Err(error) = started {
+            wasm_bindgen::throw_val(error);
+        }
+    });
+}
+
+/// Takes every step of [the module](self) but `should_prevent_default`,
+/// which goes in the runner's options, for an app that runs eframe itself:
+/// call it once, where the app is made, with the canvas the runner has. A
+/// step that fails is logged with what it costs the user. The page's
+/// background is painted at the end of every pass from then on.
+#[cfg(target_arch = "wasm32")]
+pub fn install(ctx: &Context, canvas: &web_sys::HtmlCanvasElement) {
+    if let Err(error) = prevent_claimed_chords(canvas, ClaimedChords::of(ctx)) {
+        log::warn!("chords stay the browser's too: {error:?}");
+    }
+    if let Err(error) = leave_long_press_to_the_app(canvas) {
+        log::warn!("the browser may answer a long press too: {error:?}");
+    }
+    if let Err(error) = repaint_on_window_focus(ctx) {
+        log::warn!("selected text may stay blue in a blurred window: {error:?}");
+    }
+    if let Err(error) = reveal_text_input(canvas) {
+        log::warn!("the keyboard may cover the field being edited: {error:?}");
+    }
+    remove_loader_on_first_frame(ctx, canvas);
+    ctx.on_end_pass(
+        "eggshell-page-background",
+        Arc::new(|ui: &mut egui::Ui| paint_page_background(ui.ctx())),
+    );
+}
+
+/// The module docs' examples, compiled as the web build is.
+#[cfg(target_arch = "wasm32")]
+#[allow(dead_code)]
+mod examples {
+    mod start {
+        use crate as eggshell_ui;
+        include!("web/examples/start.rs");
+    }
+
+    mod install {
+        use crate as eggshell_ui;
+        include!("web/examples/install.rs");
     }
 }
 

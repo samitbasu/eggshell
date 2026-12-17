@@ -574,5 +574,5 @@ pub fn view(b: &mut B<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("flexbox_guide", State::default(), view)
+    common::run("flexbox_guide", State::default(), view)
 }

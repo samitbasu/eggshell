@@ -227,7 +227,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             tooltip,
             refused,
             autofocus,
-        } = opts.resolve(b, child_id(slot.id, &Node::List));
+        } = opts.resolve(b, child_id(slot.id, Node::List));
         let selected = options
             .iter()
             .position(|option| option.as_ref().value == current);
@@ -305,7 +305,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
                 tabs.selection_follows_focus();
             }
             if let Some(index) = selected {
-                let tab = crate::key::child_id(b.id_of(Node::List), &Node::Tab(index));
+                let tab = crate::key::child_id(b.id_of(Node::List), Node::Tab(index));
                 let content = b.part(Part::Content, &[], tw().sense_hover().merge(panel));
                 b.div_with_key(Node::Panel(index), content, |b| build(b, current))
                     .role(Role::TabPanel)

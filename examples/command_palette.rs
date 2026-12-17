@@ -146,11 +146,11 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
                         .on_click(move |state: &mut State| state.said = format!("Opened {title}"));
                 }
             });
-            items.commands("Actions", &table, state);
+            items.command_group("Actions", &table, state);
         });
 }
 
 #[allow(dead_code, reason = "the tests include this file for `view`")]
 fn main() -> eframe::Result {
-    common::run_app("command_palette", State::default(), view)
+    common::run("command_palette", State::default(), view)
 }

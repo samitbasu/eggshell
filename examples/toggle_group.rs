@@ -190,5 +190,5 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("toggle_group", State::default(), view)
+    common::run("toggle_group", State::default(), view)
 }

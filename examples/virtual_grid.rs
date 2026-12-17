@@ -120,5 +120,5 @@ pub fn view<'f>(b: &mut B<'_, 'f>, state: &'f State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("virtual_grid", State::default(), view)
+    common::run("virtual_grid", State::default(), view)
 }

@@ -137,5 +137,5 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("overflow", State::default(), view)
+    common::run("overflow", State::default(), view)
 }

@@ -72,5 +72,5 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
 }
 
 fn main() -> eframe::Result {
-    common::run_app("button_children", State::default(), view)
+    common::run("button_children", State::default(), view)
 }
