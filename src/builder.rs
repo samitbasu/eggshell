@@ -1872,6 +1872,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             announced: None,
             action: None,
             open_focus: crate::pipeline::OpenFocus::Elsewhere,
+            focus_inside: crate::pipeline::FocusInside::Never,
             pane: None,
             group: None,
             selection: None,
@@ -2821,6 +2822,11 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
 
     pub(crate) fn open_focus(mut self, open_focus: crate::pipeline::OpenFocus) -> Self {
         self.edit(|context| context.open_focus = open_focus);
+        self
+    }
+
+    pub(crate) fn focus_inside(mut self, focus_inside: crate::pipeline::FocusInside) -> Self {
+        self.edit(|context| context.focus_inside = focus_inside);
         self
     }
 

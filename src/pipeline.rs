@@ -157,6 +157,16 @@ pub(crate) enum OpenFocus {
     Fallback,
 }
 
+/// Whether a node holds keyboard focus inside it this frame: a field box
+/// asked to [`focus_now`](crate::owned::options::Interactive::focus_now)
+/// gives it to its first control, unless a control inside already has it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum FocusInside {
+    #[default]
+    Never,
+    Now,
+}
+
 /// taffy's per-node context.
 pub(crate) struct Node {
     pub identity: Identity<ScrollNode>,
@@ -188,6 +198,7 @@ pub(crate) struct Node {
     pub announced: Option<Role>,
     pub action: Option<Action>,
     pub open_focus: OpenFocus,
+    pub focus_inside: FocusInside,
     /// For a splitter, the neighbour it sizes.
     pub pane: Option<Side>,
     /// For a group the arrow keys move through, what it does with its items.
@@ -229,6 +240,7 @@ impl Node {
             announced: None,
             action: None,
             open_focus: OpenFocus::Elsewhere,
+            focus_inside: FocusInside::Never,
             pane: None,
             group: None,
             selection: None,
@@ -2073,6 +2085,7 @@ fn collect(
         announced: node.announced,
         action: node.action,
         open_focus: node.open_focus,
+        focus_inside: node.focus_inside,
         pane: node.pane,
         group: node.group,
         selection: node.selection,
@@ -2215,6 +2228,7 @@ pub struct PlacedNode {
     announced: Option<Role>,
     action: Option<Action>,
     open_focus: OpenFocus,
+    focus_inside: FocusInside,
     pub(crate) pane: Option<Side>,
     group: Option<crate::roving::Group>,
     selection: Option<crate::owned::Mark>,
@@ -2263,6 +2277,7 @@ impl PlacedNode {
             announced: None,
             action: None,
             open_focus: OpenFocus::Elsewhere,
+            focus_inside: FocusInside::Never,
             pane: None,
             group: None,
             selection: None,
@@ -2505,6 +2520,11 @@ impl PlacedNode {
     /// Whether the overlay the node is in gives it focus as it opens.
     pub(crate) fn open_focus(&self) -> OpenFocus {
         self.open_focus
+    }
+
+    /// Whether focus is kept inside the node this frame.
+    pub(crate) fn focus_inside(&self) -> FocusInside {
+        self.focus_inside
     }
 
     /// Whether the node is an item of a menu, a listbox, a grid or a group: it

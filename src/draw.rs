@@ -32,8 +32,8 @@ use crate::overlay_input::{self, press_origin};
 use crate::owned::splitter::Side;
 use crate::owned::tooltip;
 use crate::pipeline::{
-    ColorSource, ContextMenu, DismissFn, DrawFn, Flow, Placed, PlacedFrame, PlacedNode, ScrollRef,
-    TreeKind,
+    ColorSource, ContextMenu, DismissFn, DrawFn, Flow, FocusInside, Placed, PlacedFrame,
+    PlacedNode, ScrollRef, TreeKind,
 };
 use crate::plane::Axis;
 use crate::presence::{self, Staged};
@@ -1299,6 +1299,9 @@ impl<A> Walk<'_, A> {
         if let Some((id, from)) = before {
             let reorders = self.pass.reorders.get(reorders..).unwrap_or_default();
             let widgets = focus::focusable_since(self.ui.ctx(), layer, from, reorders);
+            if self.nodes.node(index).map(PlacedNode::focus_inside) == Some(FocusInside::Now) {
+                focus::hold_inside(self.ui.ctx(), &widgets);
+            }
             self.pass.subtrees.push((id, widgets));
         }
     }
