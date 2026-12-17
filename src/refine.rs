@@ -2,8 +2,8 @@
 //!
 //! A [`Look`](crate::Look) draws the generated shadcn sheets as they are.
 //! A refinement is a look eggshell's author prefers where it differs from
-//! shadcn's; it is off unless the app names it in its tokens'
-//! [`refinements`](crate::theme::Tokens::refinements), and
+//! shadcn's; it is off unless the app names it in its preset's
+//! [`refinements`](crate::theme::Shadcn::refinements), and
 //! [`Refinements::eggshell`] turns on all of them. A refinement's rules are
 //! written over the generated sheet, so an app's own rules still win.
 //!
@@ -11,10 +11,10 @@
 //! use eggshell_ui::refine::{Refinement, Refinements};
 //! use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 //!
-//! let plain = Shadcn::light(ShadcnStyle::Vega);
-//! assert_eq!(plain.tokens.refinements, Refinements::NONE);
+//! let plain = Shadcn::new(ShadcnStyle::Vega);
+//! assert_eq!(plain.tokens(egui::Theme::Light).refinements, Refinements::NONE);
 //! let refined = plain.refinements(Refinements::eggshell());
-//! assert!(refined.tokens.refinements.contains(Refinement::SplitterBand));
+//! assert!(refined.tokens(egui::Theme::Light).refinements.contains(Refinement::SplitterBand));
 //! ```
 
 use std::collections::BTreeSet;

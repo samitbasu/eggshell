@@ -6,7 +6,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::theme::ShadcnStyle;
 
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, Tokens};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -57,7 +57,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::prepared_driver(
         vec2(500.0, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -78,20 +78,18 @@ fn shown(d: &Driver<App>, card: &str) -> Option<egui::Rect> {
 fn the_shadcn_preset_gives_shadcns_hover_card() {
     let d = harness();
     let given = d.shell().look().hover_card.clone();
-    let preset = Shadcn {
-        tokens: d.shell().look().tokens.clone(),
-    };
-    assert_eq!(given, preset.build().hover_card);
+    let preset = d.shell().look().tokens.clone();
+    assert_eq!(given, eggshell_ui::Look::new(&preset).hover_card);
     assert_eq!(given.width, 256.0, "w-64");
     assert_eq!(given.padding, 16.0, "p-4");
-    assert_eq!(given.radius, preset.tokens.radius_lg(), "rounded-lg");
+    assert_eq!(given.radius, preset.radius_lg(), "rounded-lg");
     assert_eq!(given.transition, Duration::from_millis(100), "duration-100");
     assert_eq!(given.open_delay, Duration::from_millis(700));
     assert_eq!(given.close_delay, Duration::from_millis(300));
     let colors = given.look.paint.states.rest;
-    assert_eq!(colors.fill, preset.tokens.popover);
-    assert_eq!(colors.text, preset.tokens.popover_foreground);
-    assert_eq!(colors.border, preset.tokens.border);
+    assert_eq!(colors.fill, preset.popover);
+    assert_eq!(colors.text, preset.popover_foreground);
+    assert_eq!(colors.border, preset.border);
 }
 
 #[test]
@@ -172,10 +170,12 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_changes_it() {
     assert_eq!(shape.stroke.width, 0.0, "a ring, not the widget's border");
     assert_eq!(
         shape.fill,
-        Tokens::for_theme(d.ctx().theme(), ShadcnStyle::Vega).popover,
+        Shadcn::new(ShadcnStyle::Vega)
+            .tokens(d.ctx().theme())
+            .popover,
         "bg-popover"
     );
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     // The plain driver: a prepared one sets the context's style each frame.
     let mut d = support::driver(
         vec2(500.0, 400.0),

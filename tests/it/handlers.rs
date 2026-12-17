@@ -3,7 +3,8 @@
 //! file compiles is half of each test.
 
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
+
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Role, Theme, vec2};
 use egui_kittest::kittest::Queryable as _;
@@ -76,7 +77,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

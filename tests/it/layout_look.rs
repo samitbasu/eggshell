@@ -20,7 +20,7 @@ const LIGHT: f32 = 11.0;
 const DARK: f32 = 22.0;
 
 fn padded(padding: f32) -> Arc<Look> {
-    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     look.scroll.width = padding;
     Arc::new(look)
 }
@@ -78,8 +78,8 @@ fn harness(layout: LayoutState) -> Harness<'static, Scene> {
 
 /// The table rule width of the look derived from egui's.
 fn derived() -> f32 {
-    eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-        .build()
+    eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega)
+        .build(egui::Theme::Light)
         .scroll
         .width
 }
@@ -151,7 +151,7 @@ fn the_shell_reads_the_layout_s_look() {
 #[test]
 fn without_base_text_the_root_text_is_the_layout_s_look_text() {
     fn tall() -> Arc<Look> {
-        let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+        let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
         look.text.line_height = 40.0;
         Arc::new(look)
     }
@@ -184,7 +184,7 @@ fn without_base_text_the_root_text_is_the_layout_s_look_text() {
 #[test]
 fn a_tooltip_waits_as_the_layout_s_look_says() {
     fn delayed(delay: std::time::Duration) -> Arc<Look> {
-        let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+        let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
         let mut tooltip = look.tooltip.clone();
         tooltip.delay = delay;
         look.tooltip = tooltip;
@@ -210,8 +210,8 @@ fn a_tooltip_waits_as_the_layout_s_look_says() {
             })),
         );
     assert!(
-        eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega)
-            .build()
+        eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega)
+            .build(egui::Theme::Light)
             .tooltip
             .delay
             > std::time::Duration::from_millis(200),
@@ -231,7 +231,7 @@ fn a_tooltip_waits_as_the_layout_s_look_says() {
 fn fontless() -> Look {
     Look::new(&eggshell_ui::theme::Tokens {
         font: None,
-        ..eggshell_ui::theme::Tokens::light(ShadcnStyle::Vega)
+        ..eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light)
     })
 }
 

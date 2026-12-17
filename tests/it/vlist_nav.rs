@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use eggshell_ui::owned::options::Configure as _;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Color32, Key, Pos2, Rect, Theme, vec2};
@@ -66,7 +66,7 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 }
 
 fn harness() -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(300.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
