@@ -59,10 +59,10 @@ fn a_replaced_default_entry_is_what_unknown_keys_get() {
     assert!(keyed.get_mut(Size("sm")).is_none());
 }
 
-fn disabled_colours(look: &Look) -> Vec<(String, eggshell_ui::contract::Colors)> {
+fn disabled_colors(look: &Look) -> Vec<(String, eggshell_ui::contract::Colors)> {
     let mut all = Vec::new();
     // shadcn fades a disabled toggle with `opacity-50`, off or on.
-    let outline = eggshell_ui::theme::variant::OUTLINE;
+    let outline = eggshell_ui::owned::toggle::variant::OUTLINE;
     for (name, variant, on) in [
         ("toggle off", Variant::DEFAULT, false),
         ("toggle on", Variant::DEFAULT, true),
@@ -137,7 +137,7 @@ fn disabled_colours(look: &Look) -> Vec<(String, eggshell_ui::contract::Colors)>
 }
 
 #[test]
-fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
+fn disabled_colors_are_opaque_or_transparent_never_partly_faded() {
     let mut looks = Vec::new();
     for theme in [Theme::Light, Theme::Dark] {
         looks.push((
@@ -146,7 +146,7 @@ fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
         ));
     }
     for (which, look) in looks {
-        let all = disabled_colours(&look);
+        let all = disabled_colors(&look);
         assert!(
             all.len() >= 6,
             "precondition: the walk reaches the toggles and slider parts"
@@ -167,7 +167,7 @@ fn disabled_colours_are_opaque_or_transparent_never_partly_faded() {
 }
 
 #[test]
-fn a_disabled_colour_is_half_way_to_the_surface_it_sits_on() {
+fn a_disabled_color_is_half_way_to_the_surface_it_sits_on() {
     use eggshell_ui::Opacity;
     use eggshell_ui::contract::Colors;
     let surface = Color32::from_rgb(200, 100, 0);
@@ -270,8 +270,8 @@ fn the_input_frame_is_drawn_from_the_sheets_rule() {
 /// `shadow-xs` in Vega alone (not Nova, Maia, Lyra, Mira, Luma, Sera or
 /// Rhea), while the default variant stays borderless.
 #[test]
-fn an_outline_toggle_is_bordered_in_the_input_colour_and_the_default_is_not() {
-    use eggshell_ui::theme::variant::OUTLINE;
+fn an_outline_toggle_is_bordered_in_the_input_color_and_the_default_is_not() {
+    use eggshell_ui::owned::toggle::variant::OUTLINE;
     #[cfg(feature = "style-maia")]
     assert!(
         ShadcnStyle::ALL.contains(&ShadcnStyle::Maia),

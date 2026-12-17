@@ -12,7 +12,7 @@ use egui::{Context, Role};
 
 use crate::sheet::Key as SheetKey;
 
-use super::{ChangeFn, Look, OnChange, Unset, name_of, toggled};
+use super::{ChangeFn, Look, NoHandler, OnChange, name_of, toggled};
 
 /// The parts of a section, under its key.
 #[derive(Clone, Copy, Debug, Hash)]
@@ -83,14 +83,14 @@ pub struct SectionChain<'s, 'b, 'f, A, K, H> {
     header_children: Option<HeaderChildren<'f, A>>,
 }
 
-impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K, Unset> {
+impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K, NoHandler> {
     pub(super) fn new(b: &'s mut Builder<'b, 'f, A>, key: K, face: Face, current: Shown) -> Self {
         Self {
             b,
             key,
             face,
             current,
-            on_change: Unset,
+            on_change: NoHandler,
             opts: Options::new(),
             on_response: OnResponse::default(),
             content: tw(),

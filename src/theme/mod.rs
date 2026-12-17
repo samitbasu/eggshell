@@ -127,31 +127,3 @@ pub mod size {
     /// TODO(prose): `icon-lg`: [`ICON`] at [`LG`].
     pub const ICON_LG: Size = Size("icon-lg");
 }
-
-/// The names of shadcn's button variants, as the preset's sheet names them
-/// for [`button::Part`](crate::owned::button::Part). shadcn's `default` is
-/// [`PRIMARY`](variant::PRIMARY); a button that names no variant is
-/// [`SECONDARY`](variant::SECONDARY).
-pub mod variant {
-    use crate::contract::Variant;
-
-    /// `default`.
-    pub const PRIMARY: Variant = Variant("primary");
-    /// `secondary`: the variant of a button that names none.
-    pub const SECONDARY: Variant = Variant("secondary");
-    /// `destructive`.
-    pub const DESTRUCTIVE: Variant = Variant("destructive");
-    /// `outline`.
-    pub const OUTLINE: Variant = Variant("outline");
-    /// `ghost`.
-    pub const GHOST: Variant = Variant("ghost");
-    /// TODO(prose): `link`: primary-coloured text, underlined under the pointer.
-    pub const LINK: Variant = Variant("link");
-    /// TODO(prose): `info`: an alert in the info tone, which shadcn's alert
-    /// does not have.
-    pub const INFO: Variant = Variant("info");
-    /// TODO(prose): `success`: an alert in the success tone.
-    pub const SUCCESS: Variant = Variant("success");
-    /// TODO(prose): `warning`: an alert in the warning tone.
-    pub const WARNING: Variant = Variant("warning");
-}

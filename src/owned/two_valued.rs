@@ -9,7 +9,7 @@ use egui::{Context, Id};
 
 use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
 use super::{
-    Card, CardForm, Enablement, Form, Mark, OnResponse, RowForm, Tip, Unset, choice_card,
+    BoolValues, Card, CardForm, Enablement, Form, Mark, OnResponse, RowForm, Tip, choice_card,
     choice_label,
 };
 use crate::builder::Slot;
@@ -22,7 +22,7 @@ use crate::{Builder, Tw};
 /// passes the other value to `on_change`. The checkbox, the switch and the
 /// toggle chains are this over their own control.
 #[must_use = "a checkbox, switch or toggle is not added until you call `.on_change(..)`"]
-pub struct TwoValued<C, T, V = Unset> {
+pub struct TwoValued<C, T, V = BoolValues> {
     pub(super) control: C,
     pub(super) current: T,
     pub(super) values: V,
@@ -33,7 +33,7 @@ impl<C, T> TwoValued<C, T> {
         Self {
             control,
             current,
-            values: Unset,
+            values: BoolValues,
         }
     }
 
@@ -225,7 +225,7 @@ impl<'a, 'f, A: 'static, X, F> Checkable<'a, 'f, A, X, F> {
 
 impl<A, T, V, X, F> TwoValued<Checkable<'_, '_, A, X, F>, T, V> {
     /// TODO(prose): marks the control invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its border and ring turn destructive, and so does its field's label.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.control.validity = Validity::of(error);

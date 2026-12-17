@@ -65,17 +65,13 @@ const COMPONENTS: [&str; 35] = [
 ];
 
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
-/// their shadcn variants and sizes: shadcn's `default` button is eggshell's
-/// `primary`, and a button that names no variant is `secondary`.
+/// their shadcn variants and sizes where it names them differently.
 const WIDGETS: [emit::Widget; 34] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
         checked_in: true,
-        variants: &[
-            ("default", &["primary"]),
-            ("secondary", &["secondary", "default"]),
-        ],
+        variants: &[],
         sizes: &[],
         facts: &[],
         parts: None,
@@ -551,7 +547,7 @@ const WIDGETS: [emit::Widget; 34] = [
             feature: "badge",
         },
         checked_in: true,
-        variants: &[("default", &["primary"])],
+        variants: &[],
         sizes: &[],
         facts: &[],
         parts: None,
@@ -2139,7 +2135,7 @@ mod tests {
     }
 
     #[test]
-    fn a_style_names_the_fonts_and_colour_its_preset_pairs_it_with() {
+    fn a_style_names_the_fonts_and_color_its_preset_pairs_it_with() {
         assert_eq!(
             pairing(&style("vega", "Vega")),
             "Designed for the `inter` font (shadcn's `radix-vega` preset)."

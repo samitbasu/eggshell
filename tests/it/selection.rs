@@ -1,8 +1,9 @@
 //! Selectable text (issue #39) through the real path: pointer drags and
 //! `Event::Copy` dispatched by kittest into egui's label selection.
 
+use eggshell_ui::WindowFocus;
 use eggshell_ui::contract::{Highlight, Selection};
-use eggshell_ui::testing::{Driver, Target, WindowFocus};
+use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Color32, Event, OutputCommand, Pos2, Rect, pos2, vec2};
 
@@ -328,7 +329,7 @@ fn selected_text_takes_the_focused_look_then_the_unfocused_one_when_the_window_b
 }
 
 #[test]
-fn selected_text_without_a_colour_of_its_own_keeps_the_texts() {
+fn selected_text_without_a_color_of_its_own_keeps_the_texts() {
     let own = base().color;
     assert_ne!(own, SELECTED_TEXT, "precondition: the colours differ");
     let (d, rect) = selected_first(None);

@@ -121,15 +121,11 @@ pub(crate) fn select(ui: &Ui, response: &Response, range: egui::text::CCursorRan
 impl<'b, 'f, A: 'static> Builder<'b, 'f, A> {
     /// An identified leaf that edits `text`, the string of the application's
     /// state as it is when the frame is built. The field edits a copy, which
-    /// [`on_change`](TextFieldChain::on_change) hands back when it differs.
+    /// [`on_change`](Chain::on_change) hands back when it differs.
     /// Assistive technology sees a `Role::TextInput`, unless
-    /// [`role`](TextFieldChain::role) says otherwise, named by
-    /// [`named`](TextFieldChain::named).
-    pub fn text_field<K: Key>(
-        &mut self,
-        key: K,
-        text: impl Into<String>,
-    ) -> TextFieldChain<'_, 'f, A> {
+    /// [`role`](Chain::role) says otherwise, named by
+    /// [`named`](Chain::named).
+    pub fn text_field<K: Key>(&mut self, key: K, text: impl Into<String>) -> Chain<'_, 'f, A> {
         self.text_field_with(key, Field::singleline(text))
     }
 
@@ -139,8 +135,8 @@ impl<'b, 'f, A: 'static> Builder<'b, 'f, A> {
         &mut self,
         key: K,
         field: Field<L>,
-    ) -> TextFieldChain<'_, 'f, A, L> {
-        TextFieldChain {
+    ) -> Chain<'_, 'f, A, L> {
+        Chain {
             slot: self.slot(&key),
             b: self.reborrow(),
             text: field.text().to_owned(),
@@ -171,7 +167,7 @@ enum Node {
 /// [`Respond`]. A disabled field is inert, as an HTML `disabled` input is:
 /// it takes no focus, and its text cannot be selected.
 #[must_use = "a text field is not added until you call `.on_change(..)`"]
-pub struct TextFieldChain<'a, 'f, A, L = SingleLine> {
+pub struct Chain<'a, 'f, A, L = SingleLine> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     field: Field<L>,
@@ -184,7 +180,7 @@ pub struct TextFieldChain<'a, 'f, A, L = SingleLine> {
     validity: Validity,
 }
 
-impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
+impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
     /// Greyed text shown while the field is empty.
     pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
         self.field = self.field.placeholder(placeholder);
@@ -262,18 +258,6 @@ impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
         self
     }
 
-    /// TODO(prose): `icon` before the text, inside the field's box. Display only; a multi-line field shows none.
-    pub fn leading(mut self, icon: Icon) -> Self {
-        self.leading = Some(icon);
-        self
-    }
-
-    /// TODO(prose): `icon` after the text, inside the field's box. Display only; a multi-line field shows none.
-    pub fn trailing(mut self, icon: Icon) -> Self {
-        self.trailing = Some(icon);
-        self
-    }
-
     /// TODO(prose): the role assistive technology sees, `Role::TextInput` unless set: a combobox's field says `Role::ComboBox`, a search box `Role::SearchInput`.
     ///
     /// ```
@@ -314,12 +298,6 @@ impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
     /// ```
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.validity = Validity::of(error);
-        self
-    }
-
-    /// Runs `then` when Enter is pressed in a single-line field.
-    pub fn when_submitted(mut self, then: impl Fn(&mut A) + 'static) -> Self {
-        self.hooks.submitted(then);
         self
     }
 
@@ -423,14 +401,6 @@ impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
         let field = field.sized(size);
         let measured = field.clone();
         let look = b.look().clone();
-        if !field.is_single_line() && (leading.is_some() || trailing.is_some()) {
-            crate::report::report(b.ctx(), crate::Problem::IgnoredIcons, Some(slot.id), || {
-                format!(
-                    "the multi-line field {} shows no icons; the ones given are not drawn",
-                    slot.readable()
-                )
-            });
-        }
         let icons = leading.is_some() || trailing.is_some();
         let mut control_keys =
             crate::owned::input::keys(look.input.sizes.key_for(size), enablement);
@@ -507,23 +477,63 @@ impl<'a, 'f, A: 'static, L: 'static> TextFieldChain<'a, 'f, A, L> {
     }
 }
 
-impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A, SingleLine> {
-    /// Wraps the text over at least `min` rows, and grows with it.
-    /// It returns the chain as [`MultiLine`], which alone takes
-    /// [`max_rows`](TextFieldChain::max_rows).
-    pub fn multiline(self, min: usize) -> TextFieldChain<'a, 'f, A, MultiLine> {
-        TextFieldChain {
-            field: self.field.into_multiline(min),
-            b: self.b,
-            slot: self.slot,
-            text: self.text,
-            opts: self.opts,
-            hooks: self.hooks,
-            size: self.size,
-            leading: self.leading,
-            trailing: self.trailing,
-            validity: self.validity,
-        }
+impl<'a, 'f, A: 'static> Chain<'a, 'f, A, SingleLine> {
+    /// TODO(prose): `icon` before the text, inside the field's box. Display only.
+    ///
+    /// A multi-line field takes no icons:
+    ///
+    /// ```compile_fail
+    /// use eggshell_ui::owned::text_field::Field;
+    /// use eggshell_ui::{Builder, Icon, icons};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, String>, notes: &str) {
+    ///     b.text_field_with("notes", Field::multiline(notes, 3))
+    ///         .leading(Icon::new(icons::SEARCH))
+    ///         .on_change(|notes, text| *notes = text);
+    /// }
+    /// ```
+    pub fn leading(mut self, icon: Icon) -> Self {
+        self.leading = Some(icon);
+        self
+    }
+
+    /// TODO(prose): `icon` after the text, inside the field's box. Display only.
+    ///
+    /// A multi-line field takes no icons:
+    ///
+    /// ```compile_fail
+    /// use eggshell_ui::owned::text_field::Field;
+    /// use eggshell_ui::{Builder, Icon, icons};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, String>, notes: &str) {
+    ///     b.text_field_with("notes", Field::multiline(notes, 3))
+    ///         .trailing(Icon::new(icons::SEARCH))
+    ///         .on_change(|notes, text| *notes = text);
+    /// }
+    /// ```
+    pub fn trailing(mut self, icon: Icon) -> Self {
+        self.trailing = Some(icon);
+        self
+    }
+
+    /// Runs `then` when Enter is pressed in the field.
+    ///
+    /// Enter in a multi-line field starts a new line, so it takes no
+    /// `when_submitted`:
+    ///
+    /// ```compile_fail
+    /// use eggshell_ui::owned::text_field::Field;
+    /// use eggshell_ui::Builder;
+    ///
+    /// fn view(b: &mut Builder<'_, '_, String>, notes: &str) {
+    ///     b.text_field_with("notes", Field::multiline(notes, 3))
+    ///         .when_submitted(|_| {})
+    ///         .on_change(|notes, text| *notes = text);
+    /// }
+    /// ```
+    pub fn when_submitted(mut self, then: impl Fn(&mut A) + 'static) -> Self {
+        self.hooks.submitted(then);
+        self
     }
 
     /// TODO(prose): what Enter does in this one-line field.
@@ -547,7 +557,7 @@ impl<'a, 'f, A: 'static> TextFieldChain<'a, 'f, A, SingleLine> {
     }
 }
 
-impl<A> TextFieldChain<'_, '_, A, MultiLine> {
+impl<A> Chain<'_, '_, A, MultiLine> {
     /// Stops the field growing at `max` rows. It scrolls instead.
     pub fn max_rows(mut self, max: usize) -> Self {
         self.field = self.field.max_rows(max);
@@ -555,15 +565,15 @@ impl<A> TextFieldChain<'_, '_, A, MultiLine> {
     }
 }
 
-impl<A, L> Configure for TextFieldChain<'_, '_, A, L> {
+impl<A, L> Configure for Chain<'_, '_, A, L> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
-impl<A, L> Interactive for TextFieldChain<'_, '_, A, L> {}
+impl<A, L> Interactive for Chain<'_, '_, A, L> {}
 
-impl<A, L> Respond for TextFieldChain<'_, '_, A, L> {
+impl<A, L> Respond for Chain<'_, '_, A, L> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

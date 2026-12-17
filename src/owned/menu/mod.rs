@@ -968,7 +968,9 @@ fn hold_vertical_arrows(ctx: &Context, trigger: Id) {
 /// [`Interactive`] and
 /// [`Respond`], in scope through the
 /// [`prelude`](crate::prelude). Its options are the trigger's; a trigger that
-/// becomes disabled or refused closes its menu.
+/// becomes disabled or refused closes its menu. The trigger is an
+/// [`OUTLINE`](button::variant::OUTLINE) button, as in shadcn's demo, unless
+/// [`variant`](Self::variant) names another.
 #[must_use = "a dropdown menu is not added until you call `.items(..)`"]
 pub struct Chain<'a, 'f, A, K> {
     b: Builder<'a, 'f, A>,
@@ -1008,7 +1010,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             b,
             key,
             face,
-            options: button::Options::new(),
+            options: button::Options::new().variant(button::variant::OUTLINE),
             offset: None,
             align_shift: Distance::ZERO,
             link: None,
@@ -1246,7 +1248,7 @@ pub(crate) fn context<'f, A: 'static>(
     };
     let slot = b
         .slot(&(Node::Context, owner))
-        .relabelled(format!("ContextMenu({owner_path})"));
+        .relabeled(format!("ContextMenu({owner_path})"));
     let close = shared.clone();
     OverlayChain::new(b.reborrow(), slot)
         .anchor(Anchor::Point(at))

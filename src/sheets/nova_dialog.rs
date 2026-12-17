@@ -4,12 +4,13 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NOVA: &str = "registry/styles/style-nova.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static CONTENT_1: Table = rule_table! {
@@ -18,7 +19,7 @@ static CONTENT_1: Table = rule_table! {
     from(NOVA, 468, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(NOVA, 468, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(NOVA, 468, "grid")
         .grid()
     from(NOVA, 468, "gap-4")
@@ -62,7 +63,7 @@ static FOOTER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(NOVA, 480, "bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
     from(NOVA, 480, "-mx-4")
         .mx(-4.0)
     from(NOVA, 480, "-mb-4")

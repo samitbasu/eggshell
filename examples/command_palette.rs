@@ -5,7 +5,6 @@
 use eggshell_examples::common;
 
 use eggshell_ui::owned::Mark;
-use eggshell_ui::owned::command::Open;
 use eggshell_ui::prelude::*;
 use eggshell_ui::{Builder, Chord, Command, Commands, tw};
 use egui::{Key, Modifiers};
@@ -64,7 +63,7 @@ const PAGES: [(&str, &[&str]); 6] = [
     ("Overlays", &["popover", "menu", "dialog"]),
     ("Commands", &["shortcut", "keyboard"]),
     ("Virtual lists", &["scroll", "long"]),
-    ("Theming", &["shadcn", "colours"]),
+    ("Theming", &["shadcn", "colors"]),
 ];
 
 #[derive(Default)]
@@ -117,16 +116,12 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         |s| {
             s.button(Part::Opener, "Search… (Ctrl+K)")
                 .on_click(|state: &mut State| state.palette = true);
-            s.combobox(
-                Part::Framework,
-                state.framework,
-                FRAMEWORKS.map(|(value, label)| (value, label.to_owned())),
-            )
-            .placeholder("Select framework…")
-            .named("Framework")
-            .classes(tw().w_px(200.0))
-            .on_clear(|state: &mut State| state.framework = None)
-            .on_change(|state: &mut State, value| state.framework = Some(value));
+            s.combobox(Part::Framework, state.framework, FRAMEWORKS)
+                .placeholder("Select framework…")
+                .named("Framework")
+                .classes(tw().w_px(200.0))
+                .on_clear(|state: &mut State| state.framework = None)
+                .on_change(|state: &mut State, value| state.framework = Some(value));
             s.autosuggest(Part::City, &state.city, CITIES.map(str::to_owned))
                 .placeholder("City")
                 .named("City")
@@ -137,26 +132,22 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             });
         },
     );
-    b.command_dialog(
-        Part::Palette,
-        Open::from(state.palette),
-        |state: &mut State| {
-            state.palette = false;
-        },
-    )
-    .placeholder("Type a command or search…")
-    .named("Command palette")
-    .items(|items| {
-        items.group("Pages", |items| {
-            for (title, tags) in PAGES {
-                items
-                    .item(title, title)
-                    .keywords(tags.iter().copied())
-                    .on_click(move |state: &mut State| state.said = format!("Opened {title}"));
-            }
+    b.command_dialog(Part::Palette)
+        .shown(state.palette)
+        .on_dismiss(|state: &mut State| state.palette = false)
+        .placeholder("Type a command or search…")
+        .named("Command palette")
+        .items(|items| {
+            items.group("Pages", |items| {
+                for (title, tags) in PAGES {
+                    items
+                        .item(title, title)
+                        .keywords(tags.iter().copied())
+                        .on_click(move |state: &mut State| state.said = format!("Opened {title}"));
+                }
+            });
+            items.commands("Actions", &table, state);
         });
-        items.commands("Actions", &table, state);
-    });
 }
 
 #[allow(dead_code, reason = "the tests include this file for `view`")]

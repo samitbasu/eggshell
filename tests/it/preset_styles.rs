@@ -6,9 +6,10 @@
 
 use eggshell_ui::Tw;
 use eggshell_ui::contract::{Look, Size, TextScale, TextSize, TextStep, Variant};
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::{button, input, slider};
 use eggshell_ui::sheet::Key;
-use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens, variant};
+use eggshell_ui::theme::{Palette, PartCorners, Shadcn, ShadcnStyle, ThemeColor, Tokens};
 use egui::{Color32, Theme, vec2};
 
 fn look_of(theme: Theme, shadcn: ShadcnStyle) -> Look {
@@ -607,7 +608,7 @@ fn every_style_names_the_same_variants_and_sizes() {
 }
 
 #[test]
-fn style_light_dark_and_theme_colour_vary_independently() {
+fn style_light_dark_and_theme_color_vary_independently() {
     for &style in ShadcnStyle::ALL {
         let sizes = |theme, color| {
             let preset = Shadcn::for_theme(theme, style).palette(Palette::new().theme_color(color));
@@ -642,7 +643,7 @@ fn vega_with_a_style_applied_is_the_plain_preset() {
 }
 
 #[test]
-fn the_ring_is_the_neutral_ring_under_every_theme_colour() {
+fn the_ring_is_the_neutral_ring_under_every_theme_color() {
     for theme in [Theme::Light, Theme::Dark] {
         let neutral = Shadcn::for_theme(theme, ShadcnStyle::Vega);
         for color in ThemeColor::ALL {

@@ -89,7 +89,7 @@ impl ContrastPair {
     }
 
     /// The text colour and the surface colour of the pair in `tokens`.
-    pub fn colours(self, t: &Tokens) -> (Color32, Color32) {
+    pub fn colors(self, t: &Tokens) -> (Color32, Color32) {
         match self {
             Self::ForegroundOnBackground => (t.foreground, t.background),
             Self::ForegroundOnCard => (t.foreground, t.card),
@@ -104,8 +104,8 @@ impl ContrastPair {
             Self::ToneOnBackground(tone) => (t.tones().get(tone).tone, t.background),
             Self::ToneOnCard(tone) => (t.tones().get(tone).tone, t.card),
             Self::ToneForegroundOnTone(tone) => {
-                let colours = t.tones().get(tone);
-                (colours.foreground, colours.tone)
+                let colors = t.tones().get(tone);
+                (colors.foreground, colors.tone)
             }
         }
     }
@@ -113,7 +113,7 @@ impl ContrastPair {
     /// The pair's contrast in `tokens`, a translucent surface laid on
     /// `background` and translucent text on the surface.
     pub fn ratio(self, tokens: &Tokens) -> ContrastRatio {
-        let (text, surface) = self.colours(tokens);
+        let (text, surface) = self.colors(tokens);
         let surface = tokens.background.blend(surface);
         ContrastRatio::between(surface.blend(text), surface)
     }
@@ -166,7 +166,7 @@ fn luminance(c: Color32) -> f32 {
 pub struct RegistryMiss {
     pub theme: Theme,
     pub base: Option<BaseColor>,
-    pub colour: Option<ThemeColor>,
+    pub color: Option<ThemeColor>,
     pub pair: ContrastPair,
     pub ratio: f32,
 }
@@ -174,14 +174,14 @@ pub struct RegistryMiss {
 const fn miss(
     theme: Theme,
     base: Option<BaseColor>,
-    colour: Option<ThemeColor>,
+    color: Option<ThemeColor>,
     pair: ContrastPair,
     ratio: f32,
 ) -> RegistryMiss {
     RegistryMiss {
         theme,
         base,
-        colour,
+        color,
         pair,
         ratio,
     }
@@ -332,9 +332,9 @@ impl RegistryMiss {
         }
         let palette = Palette::new()
             .base(self.base.unwrap_or_default())
-            .theme_color(self.colour.unwrap_or_default());
+            .theme_color(self.color.unwrap_or_default());
         let registry = Tokens::for_theme(theme, tokens.shadcn_style).with_palette(palette);
-        pair.colours(&registry) == pair.colours(tokens)
+        pair.colors(&registry) == pair.colors(tokens)
     }
 }
 

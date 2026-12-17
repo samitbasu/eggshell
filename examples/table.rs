@@ -10,9 +10,9 @@ use eggshell_examples::common;
 
 use common::glyphs::{self, Glyph};
 use eggshell_ui::Align;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::table::{Column, Stripes};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, Track, tw};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -142,7 +142,7 @@ pub fn view(b: &mut Builder<'_, '_, Invoices>, app: &Invoices) {
                     |row, invoice| {
                         let id = invoice.id;
                         row.cell(|b| {
-                            b.checkbox_unlabelled(Part::Pick, app.selected == Some(id))
+                            b.checkbox_unlabeled(Part::Pick, app.selected == Some(id))
                                 .named(format!("Select {id}"))
                                 .on_change(move |app: &mut Invoices, on| {
                                     app.selected = on.then_some(id);

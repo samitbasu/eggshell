@@ -701,7 +701,7 @@ mod tests {
         assert!(!applied.is_layered());
     }
 
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     #[test]
     fn each_property_keeps_the_layer_that_won_it() {
         use crate::Property;

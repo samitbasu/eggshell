@@ -4,10 +4,11 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const POPOVER: &str = "registry/bases/radix/ui/popover.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RHEA: &str = "registry/styles/style-rhea.css";
 
 static CONTENT_1_LIGHT: Table = rule_table! {
@@ -16,7 +17,7 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(RHEA, 1166, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 1166, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 1166, "flex")
         .flex()
     from(RHEA, 1166, "flex-col")
@@ -46,7 +47,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(RHEA, 1166, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(RHEA, 1166, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(RHEA, 1166, "flex")
         .flex()
     from(RHEA, 1166, "flex-col")
@@ -69,7 +70,7 @@ static CONTENT_1_DARK: Table = rule_table! {
         .w(72.0)
     // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
     from(RHEA, 1166, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 /// TODO(prose): shadcn's `popover` in `style-rhea.css`, light.

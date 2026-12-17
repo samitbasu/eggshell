@@ -25,7 +25,7 @@ use crate::key::{ReadablePath, Seen, layout_root, root_id};
 use crate::layout_tree::LayoutTree;
 use crate::measure::{Content, Measure, measure_content};
 use crate::nodes::Nodes;
-use crate::overlay::{Anchor, AnchorLookup, Anchored, Focus, MatchWidth, place};
+use crate::overlay::{Anchor, AnchorLookup, AnchorVisibility, Focus, MatchWidth, place};
 use crate::owned::splitter::Side;
 use crate::prim::Prim;
 use crate::region::{self, RegionDecl};
@@ -134,8 +134,8 @@ pub(crate) struct Node {
     pub group: Option<crate::roving::Group>,
     /// For an item of a group, whether it is the chosen one.
     pub selection: Option<crate::owned::Mark>,
-    /// The class that set each of the node's properties, in debug builds.
-    #[cfg(debug_assertions)]
+    /// The class that set each of the node's properties, with `inspect`.
+    #[cfg(feature = "inspect")]
     pub origins: Option<Box<crate::tw::Origins>>,
 }
 
@@ -172,7 +172,7 @@ impl Node {
             pane: None,
             group: None,
             selection: None,
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             origins: None,
         }
     }
@@ -836,7 +836,7 @@ impl LayoutState {
         f: impl FnOnce(&mut Builder<'_, 'f, A>),
     ) -> Built<'f, A> {
         let _timer = Timer::start(ctx, Phase::Build);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         crate::tw::trace(crate::inspect::wants_trace(ctx));
         give_egui_its_look(ctx, &self.st.kept);
         let look = crate::Shell::new(ctx, &self.st.kept).look();
@@ -1166,9 +1166,9 @@ impl<'f, A> Built<'f, A> {
                     });
                     if let Some(rect) = laid_over {
                         let seen = if anchor.intersects(window) {
-                            Anchored::Attached
+                            AnchorVisibility::Attached
                         } else {
-                            Anchored::Detached
+                            AnchorVisibility::Detached
                         };
                         (
                             anchor_decl,
@@ -1257,7 +1257,7 @@ impl<'f, A> Built<'f, A> {
                     (
                         Anchor::Screen,
                         screen,
-                        Anchored::Attached,
+                        AnchorVisibility::Attached,
                         AnchorLookup::Found,
                         screen,
                         Form::Modal(modal),
@@ -1288,7 +1288,7 @@ impl<'f, A> Built<'f, A> {
             let declared_in = roots
                 .get(parent)
                 .and_then(PlacedRoot::overlay)
-                .map_or(Anchored::Attached, |parent| parent.anchored);
+                .map_or(AnchorVisibility::Attached, |parent| parent.anchored);
             roots.push(PlacedRoot {
                 first,
                 parent: Some(parent),
@@ -1628,11 +1628,11 @@ fn resolve_anchor(
     by_id: &ById,
     roots: &[PlacedRoot],
     pointer: impl FnOnce() -> egui::Pos2,
-) -> (Rect, Anchored, AnchorLookup) {
+) -> (Rect, AnchorVisibility, AnchorLookup) {
     let point = |at: egui::Pos2| {
         (
             Rect::from_min_max(at, at),
-            Anchored::Attached,
+            AnchorVisibility::Attached,
             AnchorLookup::Found,
         )
     };
@@ -1642,7 +1642,7 @@ fn resolve_anchor(
                 .get(&id)
                 .and_then(|&index| Some((index, nodes.node(index)?)))
             else {
-                return (area, Anchored::Detached, AnchorLookup::Missing);
+                return (area, AnchorVisibility::Detached, AnchorLookup::Missing);
             };
             let root = root_of(roots, index).and_then(|root| roots.get(root));
             let seen = root.map_or(Rect::NOTHING, |root| {
@@ -1650,19 +1650,19 @@ fn resolve_anchor(
             });
             let under_hidden = root
                 .and_then(PlacedRoot::overlay)
-                .is_some_and(|overlay| overlay.anchored == Anchored::Detached);
+                .is_some_and(|overlay| overlay.anchored == AnchorVisibility::Detached);
             let sees = seen.min.x <= seen.max.x && seen.min.y <= seen.max.y;
             let anchored = if sees && !under_hidden {
-                Anchored::Attached
+                AnchorVisibility::Attached
             } else {
-                Anchored::Detached
+                AnchorVisibility::Detached
             };
             (node.rect(), anchored, AnchorLookup::Found)
         }
         Anchor::Point(at) => point(at),
-        Anchor::Rect(rect) => (rect, Anchored::Attached, AnchorLookup::Found),
+        Anchor::Rect(rect) => (rect, AnchorVisibility::Attached, AnchorLookup::Found),
         Anchor::Pointer => point(pointer()),
-        Anchor::Screen => (area, Anchored::Attached, AnchorLookup::Found),
+        Anchor::Screen => (area, AnchorVisibility::Attached, AnchorLookup::Found),
     }
 }
 
@@ -2023,7 +2023,7 @@ fn collect(
         group: node.group,
         selection: node.selection,
         measured,
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         origins: node.origins.take(),
     });
     let mut children = Vec::new();
@@ -2168,8 +2168,8 @@ pub struct PlacedNode {
     /// width; recorded only while [`DebugOverlay::Outlines`] is set. The library's
     /// own leaves are measured when asked ([`PlacedFrame::overflowing`](crate::testing::PlacedFrame::overflowing)).
     pub(crate) measured: Option<egui::Vec2>,
-    /// The class that set each of the node's properties, in debug builds.
-    #[cfg(debug_assertions)]
+    /// The class that set each of the node's properties, with `inspect`.
+    #[cfg(feature = "inspect")]
     origins: Option<Box<crate::tw::Origins>>,
 }
 
@@ -2213,19 +2213,19 @@ impl PlacedNode {
             group: None,
             selection: None,
             measured: None,
-            #[cfg(debug_assertions)]
+            #[cfg(feature = "inspect")]
             origins: None,
         }
     }
 
-    /// TODO(prose): why the node has the value it has for `property`: the class that set it and, if the node was traced when it was built, those it beat. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): why the node has the value it has for `property`: the class that set it and, if the node was traced when it was built, those it beat. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn why(&self, property: crate::Property) -> Option<crate::Why> {
         self.origins.as_ref()?.get(property).cloned()
     }
 
     /// The properties with a recorded winner, in their own order.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     pub(crate) fn why_all(&self) -> Vec<(crate::Property, &crate::Why)> {
         self.origins
             .as_ref()
@@ -2612,8 +2612,8 @@ impl PlacedFrame {
         self.nodes.get(*self.by_id.get(&id)?)
     }
 
-    /// TODO(prose): why the node at the readable `path` has the value it has for `property`. The classes that lost are kept only for a node [pinned](crate::DebugOverlay::pin) the frame before. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): why the node at the readable `path` has the value it has for `property`. The classes that lost are kept only for a node [pinned](crate::DebugOverlay::pin) the frame before. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn why(&self, path: &str, property: crate::Property) -> Option<crate::Why> {
         self.nodes
             .iter()
@@ -2621,8 +2621,8 @@ impl PlacedFrame {
             .why(property)
     }
 
-    /// TODO(prose): the Computed-style table of the node at the readable `path`: each property a class set, the class that won it, and, for a node pinned the frame before, each it beat. It is what the debug overlay shows for a pinned node. Debug builds only.
-    #[cfg(debug_assertions)]
+    /// TODO(prose): the Computed-style table of the node at the readable `path`: each property a class set, the class that won it, and, for a node pinned the frame before, each it beat. It is what the debug overlay shows for a pinned node. With the `inspect` feature only.
+    #[cfg(feature = "inspect")]
     pub fn computed_style(&self, path: &str) -> Option<String> {
         self.nodes
             .iter()

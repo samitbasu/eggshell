@@ -12,9 +12,9 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, Tw, tw};
 use egui::Role;
 
@@ -200,7 +200,7 @@ fn error_line(b: &mut B<'_, '_>, error: Option<&'static str>) {
     });
 }
 
-fn labelled<'f>(
+fn labeled<'f>(
     b: &mut B<'_, 'f>,
     state: &State,
     part: Part,
@@ -250,7 +250,7 @@ fn text(
     lens: fn(&mut State) -> &mut String,
     field: fn(&State) -> Field,
 ) {
-    labelled(b, state, part, label, |b| {
+    labeled(b, state, part, label, |b| {
         common::text_box(
             b,
             part,
@@ -378,7 +378,7 @@ fn form(s: &mut S<'_, '_>, state: &State) {
         |s| &mut s.fields.newsletter,
     );
     s.button(Part::Submit, "Submit")
-        .variant(variant::PRIMARY)
+        .variant(variant::DEFAULT)
         .classes(tw().w_full().h_px(40.0))
         .on_click(State::submit);
 }

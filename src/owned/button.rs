@@ -33,6 +33,25 @@ impl crate::sheet::Part for Part {
     }
 }
 
+/// shadcn's button variants, by shadcn's names. A button that names none is
+/// [`DEFAULT`](variant::DEFAULT).
+pub mod variant {
+    use crate::contract::Variant;
+
+    /// `default`: filled with the primary colour.
+    pub const DEFAULT: Variant = Variant::DEFAULT;
+    /// `secondary`: filled with the secondary colour.
+    pub const SECONDARY: Variant = Variant("secondary");
+    /// `outline`: bordered, on the background.
+    pub const OUTLINE: Variant = Variant("outline");
+    /// `ghost`: no fill until the pointer is over it.
+    pub const GHOST: Variant = Variant("ghost");
+    /// `destructive`: in the destructive colour.
+    pub const DESTRUCTIVE: Variant = Variant("destructive");
+    /// `link`: primary-coloured text, underlined under the pointer.
+    pub const LINK: Variant = Variant("link");
+}
+
 /// Writes the button's recorded exceptions over its generated look: Nova's
 /// `sm` text is `text-[0.8rem]` (`style-nova.css` 182), which keeps
 /// `text-sm`'s line height as a ratio of the size.
@@ -643,17 +662,17 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                 (classes, Some(mark), true)
             }
         };
-        let labelled = !label.is_empty();
+        let labeled = !label.is_empty();
         let node = b.div_in(&slot, classes, |b| {
             if let Some(icon) = icon {
-                let classes = if labelled && !toggled {
+                let classes = if labeled && !toggled {
                     tw().attr("icon", "inline-start")
                 } else {
                     tw()
                 };
                 b.icon(classes, icon);
             }
-            if labelled {
+            if labeled {
                 b.text(tw(), label);
             }
             if let Some(children) = children {

@@ -23,16 +23,16 @@ use crate::theme::Tokens;
 /// document's look is derived. The defaults are shadcn's.
 ///
 /// ```
-/// use eggshell_ui::owned::markdown::{Measure, Typeset};
+/// use eggshell_ui::owned::markdown::{LineLength, Typeset};
 ///
 /// let reading = Typeset {
 ///     size: 18.0,
 ///     leading: 1.9,
 ///     flow: 2.0,
-///     measure: Measure::Ch70,
+///     line_length: LineLength::Ch70,
 ///     ..Typeset::default()
 /// };
-/// assert_eq!(reading.measure_width(), 33.0 * 18.0);
+/// assert_eq!(reading.line_width(), 33.0 * 18.0);
 /// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct Typeset {
@@ -49,7 +49,7 @@ pub struct Typeset {
     /// TODO(prose): the space between blocks, in `em` of the body size.
     pub flow: f32,
     /// TODO(prose): the line length.
-    pub measure: Measure,
+    pub line_length: LineLength,
     /// TODO(prose): larger text on a narrow screen; `None` keeps `size`
     /// at every width.
     pub narrow: Option<Narrow>,
@@ -86,7 +86,7 @@ impl Default for Typeset {
             size: 15.0,
             leading: 1.75,
             flow: 1.25,
-            measure: Measure::Ch80,
+            line_length: LineLength::Ch80,
             narrow: Some(Narrow::SHADCN),
         }
     }
@@ -95,7 +95,7 @@ impl Default for Typeset {
 /// TODO(prose): shadcn's line lengths. Each is a width in `em` of the body
 /// size, as shadcn's builder sets it, not a count of characters measured.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Measure {
+pub enum LineLength {
     /// TODO(prose)
     Ch60,
     /// TODO(prose)
@@ -107,7 +107,7 @@ pub enum Measure {
     Ch90,
 }
 
-impl Measure {
+impl LineLength {
     /// The width, in `em` of the body size.
     pub fn ems(self) -> f32 {
         match self {
@@ -237,8 +237,8 @@ const HEADINGS: [Heading; 6] = [
 impl Typeset {
     /// TODO(prose): the width of the line, in points, for the layout around
     /// the document to cap it at: typeset leaves the width to the layout.
-    pub fn measure_width(&self) -> f32 {
-        self.measure.ems() * self.size
+    pub fn line_width(&self) -> f32 {
+        self.line_length.ems() * self.size
     }
 
     /// TODO(prose): the Markdown widget's look in `style`: its parts' rules
@@ -354,7 +354,7 @@ impl Typeset {
                 .right(3.0)
                 .bg(k::background)
                 .ring(1.0)
-                .ring_color(k::foreground.gamma_multiply(0.1))
+                .ring_color(k::foreground.gamma_multiply(Opacity::new(0.1)))
                 .opacity(Opacity::TRANSPARENT)
                 .group_hover(|p| p.opacity(Opacity::OPAQUE))
                 .focus(|p| p.opacity(Opacity::OPAQUE))

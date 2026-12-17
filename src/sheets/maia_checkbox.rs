@@ -6,11 +6,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const CHECKBOX: &str = "registry/bases/radix/ui/checkbox.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static ROOT_1_LIGHT: Table = rule_table! {
@@ -21,7 +21,7 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(MAIA, 284, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MAIA, 284, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 284, "flex")
         .flex()
     from(MAIA, 284, "size-4")
@@ -51,7 +51,7 @@ static ROOT_1_DARK: Table = rule_table! {
     from(MAIA, 284, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(MAIA, 284, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(MAIA, 284, "flex")
         .flex()
     from(MAIA, 284, "size-4")
@@ -72,7 +72,7 @@ static ROOT_1_DARK: Table = rule_table! {
         .shrink_0()
     // registry/bases/radix/ui/checkbox.tsx:17  outline-none: nothing to do
     from(MAIA, 284, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
@@ -104,7 +104,7 @@ static ROOT_4_LIGHT: Table = rule_table! {
     from(MAIA, 284, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MAIA, 284, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MAIA, 284, "aria-invalid:ring-[3px]")
         .ring(3.0)
 };
@@ -113,13 +113,13 @@ static ROOT_4_DARK: Table = rule_table! {
     from(MAIA, 284, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(MAIA, 284, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(MAIA, 284, "aria-invalid:ring-[3px]")
         .ring(3.0)
     from(MAIA, 284, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
     from(MAIA, 284, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
 };
 
 static ROOT_5: Table = rule_table! {

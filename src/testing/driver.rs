@@ -15,7 +15,7 @@ use egui_kittest::kittest::{By, Queryable as _};
 use egui_kittest::{Harness, HarnessBuilder};
 
 use super::{PixelsPerPoint, PlacedFrame, list};
-pub use crate::contract::WindowFocus;
+use crate::contract::WindowFocus;
 use crate::key::{Key, child_id};
 use crate::{Builder, Chord, LayoutState, Problem, Report, Shell, TextStyle};
 
@@ -1180,12 +1180,12 @@ impl<A: 'static> Driver<A> {
     /// TODO(prose): why the node `target` names has the value it has for `property`:
     /// the class that set it and the classes it beat. It pins the node and runs a
     /// frame, so the build keeps what lost, then unpins it. `None` when no class set
-    /// the property. Debug builds only.
+    /// the property. With the `inspect` feature only.
     ///
     /// # Panics
     ///
     /// If `target` is not one node.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     #[track_caller]
     #[expect(clippy::panic, reason = "an assertion fails the test")]
     pub fn why(

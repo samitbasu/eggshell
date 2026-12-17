@@ -7,14 +7,14 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const DROPDOWN_MENU: &str = "registry/bases/radix/ui/dropdown-menu.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static CONTENT_1: Table = rule_table! {
     from(SERA, 529, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 529, "bg-popover")
         .bg(k.popover)
     from(SERA, 529, "text-popover-foreground")
@@ -77,7 +77,7 @@ static ITEM_2_LIGHT: Table = rule_table! {
     from(SERA, 537, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(SERA, 537, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(SERA, 537, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(SERA, 537, "data-[variant=destructive]:*:[svg]:text-destructive")
@@ -88,13 +88,13 @@ static ITEM_2_DARK: Table = rule_table! {
     from(SERA, 537, "data-[variant=destructive]:text-destructive")
         .text_color(k.destructive)
     from(SERA, 537, "data-[variant=destructive]:focus:bg-destructive/10")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.1)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.1))))
     from(SERA, 537, "data-[variant=destructive]:focus:text-destructive")
         .highlighted(|p| p.text_color(k.destructive))
     from(SERA, 537, "data-[variant=destructive]:*:[svg]:text-destructive")
         .children(Match::icon(), |t| t.text_color(k.destructive))
     from(SERA, 537, "dark:data-[variant=destructive]:focus:bg-destructive/20")
-        .highlighted(|p| p.bg(k.destructive.gamma_multiply(0.2)))
+        .highlighted(|p| p.bg(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ITEM_3: Table = rule_table! {
@@ -264,7 +264,7 @@ static LABEL_2: Table = rule_table! {
 
 static SEPARATOR_1: Table = rule_table! {
     from(SERA, 557, "bg-border/50")
-        .bg(k.border.gamma_multiply(0.5))
+        .bg(k.border.gamma_multiply(Opacity::new(0.5)))
     from(SERA, 557, "-mx-1.5")
         .mx(-1.5)
     from(SERA, 557, "my-1.5")
@@ -334,7 +334,7 @@ static SUB_TRIGGER_3: Table = rule_table! {
 
 static SUB_CONTENT_1: Table = rule_table! {
     from(SERA, 569, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(SERA, 569, "bg-popover")
         .bg(k.popover)
     from(SERA, 569, "text-popover-foreground")

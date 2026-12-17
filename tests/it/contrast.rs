@@ -15,9 +15,9 @@ use eggshell_ui::theme::{
 use eggshell_ui::{Builder, LayoutState, Problem};
 use egui::{Color32, Context, Theme};
 
-fn tokens(theme: Theme, base: BaseColor, colour: ThemeColor) -> Tokens {
+fn tokens(theme: Theme, base: BaseColor, color: ThemeColor) -> Tokens {
     Tokens::for_theme(theme, ShadcnStyle::Vega)
-        .with_palette(Palette::new().base(base).theme_color(colour))
+        .with_palette(Palette::new().base(base).theme_color(color))
 }
 
 fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
@@ -25,7 +25,7 @@ fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
         BaseColor::ALL.into_iter().flat_map(move |base| {
             ThemeColor::ALL
                 .into_iter()
-                .map(move |colour| (theme, base, colour))
+                .map(move |color| (theme, base, color))
         })
     })
 }
@@ -38,10 +38,10 @@ fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
         .iter()
         .map(|pair| (*pair, f32::INFINITY, String::new()))
         .collect();
-    for (theme, base, colour) in every_combination() {
-        let t = tokens(theme, base, colour);
+    for (theme, base, color) in every_combination() {
+        let t = tokens(theme, base, color);
         for (pair, lowest, at) in &mut worst {
-            let (_, surface) = pair.colours(&t);
+            let (_, surface) = pair.colors(&t);
             assert_eq!(
                 surface.a(),
                 255,
@@ -50,7 +50,7 @@ fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
             let ratio = f32::from(pair.ratio(&t));
             if ratio < *lowest {
                 *lowest = ratio;
-                *at = format!("{theme:?} {base:?} {colour:?}");
+                *at = format!("{theme:?} {base:?} {color:?}");
             }
             if pair.ratio(&t) >= ContrastRatio::AA_TEXT {
                 continue;
@@ -59,20 +59,18 @@ fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
                 m.theme == theme
                     && m.pair == *pair
                     && m.base.is_none_or(|b| b == base)
-                    && m.colour.is_none_or(|c| c == colour)
+                    && m.color.is_none_or(|c| c == color)
             });
             match listed {
                 Some(i) => {
                     used[i] = true;
                     assert!(
                         (REGISTRY_MISSES[i].ratio - ratio).abs() < 0.006,
-                        "{theme:?} {base:?} {colour:?} {pair:?}: {ratio:.3}, listed {}",
+                        "{theme:?} {base:?} {color:?} {pair:?}: {ratio:.3}, listed {}",
                         REGISTRY_MISSES[i].ratio
                     );
                 }
-                None => unlisted.push(format!(
-                    "{theme:?} {base:?} {colour:?} {pair:?}: {ratio:.2}"
-                )),
+                None => unlisted.push(format!("{theme:?} {base:?} {color:?} {pair:?}: {ratio:.2}")),
             }
         }
     }
@@ -97,8 +95,8 @@ fn borders_and_inputs_against_the_page_are_reported() {
         (f32::INFINITY, String::new()),
         (f32::INFINITY, String::new()),
     ];
-    for (theme, base, colour) in every_combination() {
-        let t = tokens(theme, base, colour);
+    for (theme, base, color) in every_combination() {
+        let t = tokens(theme, base, color);
         for ((lowest, at), line) in worst.iter_mut().zip([t.border, t.input]) {
             let ratio = f32::from(ContrastRatio::between(
                 t.background.blend(line),
@@ -106,7 +104,7 @@ fn borders_and_inputs_against_the_page_are_reported() {
             ));
             if ratio < *lowest {
                 *lowest = ratio;
-                *at = format!("{theme:?} {base:?} {colour:?}");
+                *at = format!("{theme:?} {base:?} {color:?}");
             }
         }
     }
@@ -142,9 +140,9 @@ fn low_contrast() -> Shadcn {
 
 #[test]
 fn the_default_themes_and_every_palette_warn_of_nothing() {
-    for (theme, base, colour) in every_combination() {
+    for (theme, base, color) in every_combination() {
         let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega)
-            .palette(Palette::new().base(base).theme_color(colour));
+            .palette(Palette::new().base(base).theme_color(color));
         assert_no_reports(&applied(&preset));
     }
     assert_no_reports(&applied(&Shadcn::light(ShadcnStyle::Vega)));

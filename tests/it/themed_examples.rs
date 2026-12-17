@@ -173,25 +173,25 @@ fn kaolin_gallery_chrome_takes_the_themes_tokens() {
 }
 
 #[test]
-fn kaolin_greys_follow_the_theme_and_the_demo_colours_do_not() {
+fn kaolin_greys_follow_the_theme_and_the_demo_colors_do_not() {
     for theme in THEMES {
         let (placed, t) = place(theme, |b| kaolin::window(b, 1, gallery_source()));
-        let colours = backgrounds(&placed);
-        assert!(colours.contains(&t.muted), "{theme:?}: the containers");
+        let colors = backgrounds(&placed);
+        assert!(colors.contains(&t.muted), "{theme:?}: the containers");
         assert!(
-            colours.contains(&Color32::DARK_BLUE),
+            colors.contains(&Color32::DARK_BLUE),
             "{theme:?}: the boxes are the subject of the demo"
         );
         assert!(
-            !colours.contains(&Color32::LIGHT_GRAY),
+            !colors.contains(&Color32::LIGHT_GRAY),
             "{theme:?}: no hard-coded grey is left"
         );
 
         let (placed, t) = place(theme, |b| kaolin::window(b, 4, gallery_source()));
-        let colours = backgrounds(&placed);
-        assert!(colours.contains(&t.muted), "{theme:?}: main content");
-        assert!(colours.contains(&Color32::DARK_BLUE), "{theme:?}: header");
-        assert!(colours.contains(&Color32::DARK_GRAY), "{theme:?}: footer");
+        let colors = backgrounds(&placed);
+        assert!(colors.contains(&t.muted), "{theme:?}: main content");
+        assert!(colors.contains(&Color32::DARK_BLUE), "{theme:?}: header");
+        assert!(colors.contains(&Color32::DARK_GRAY), "{theme:?}: footer");
     }
 }
 
@@ -200,11 +200,11 @@ fn known_gaps_chrome_follows_the_theme_and_the_shadow_stage_stays_light() {
     let light = Tokens::light(ShadcnStyle::Vega);
     for theme in THEMES {
         let (placed, t) = place::<()>(theme, known_gaps::window);
-        let colours = backgrounds(&placed);
-        assert!(colours.contains(&t.muted), "{theme:?}: the shadow section");
-        assert!(colours.contains(&t.background), "{theme:?}: weights");
+        let colors = backgrounds(&placed);
+        assert!(colors.contains(&t.muted), "{theme:?}: the shadow section");
+        assert!(colors.contains(&t.background), "{theme:?}: weights");
         assert!(
-            colours.contains(&light.muted),
+            colors.contains(&light.muted),
             "{theme:?}: the shadow stage"
         );
 
@@ -228,7 +228,7 @@ fn known_gaps_chrome_follows_the_theme_and_the_shadow_stage_stays_light() {
 }
 
 #[test]
-fn controls_gallery_applies_the_chosen_base_and_theme_colour() {
+fn controls_gallery_applies_the_chosen_base_and_theme_color() {
     for theme in THEMES {
         let ctx = ctx_in(theme);
         let state = controls_gallery::State {

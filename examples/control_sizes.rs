@@ -32,7 +32,7 @@ pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
                 |s| {
                     s.text_with_key("title", tw().font_semibold(), name);
                     s.button("button", "Button")
-                        .variant(eggshell_ui::theme::variant::OUTLINE)
+                        .variant(eggshell_ui::owned::button::variant::OUTLINE)
                         .on_click(|_| {});
                     s.checkbox("checkbox", "Checkbox", true)
                         .on_change(|_, _| {});

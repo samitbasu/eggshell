@@ -35,7 +35,7 @@ use std::rc::Rc;
 
 use crate::overlay::Shown;
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
-use crate::owned::{Enablement, OnResponse, button::Face, hooked};
+use crate::owned::{Enablement, NoHandler, OnResponse, button::Face, hooked};
 use crate::{Builder, Key, NodeUi as _, Problem, Progress, tw};
 use egui::Role;
 
@@ -43,9 +43,6 @@ pub use look::Look;
 pub use section::SectionChain;
 pub(crate) use tree::write_tree_exceptions;
 pub use tree::{FileChain, FileTreePart, FolderChain, Tree, TreeChain, TreeExt};
-
-/// TODO(prose): a section's `on_change`, not yet given.
-pub struct Unset;
 
 /// TODO(prose): a section's `on_change`, given.
 pub struct OnChange<A>(ChangeFn<A>);
@@ -118,7 +115,7 @@ pub(crate) fn write_collapsible_exceptions(sheet: &mut crate::sheet::Sheet) {
 fn button_keys(enablement: Enablement) -> Vec<crate::sheet::Key> {
     use crate::sheet::Key;
     let mut keys = vec![
-        Key::Variant(crate::theme::variant::GHOST),
+        Key::Variant(crate::owned::button::variant::GHOST),
         Key::Size(crate::theme::size::ICON_XS),
     ];
     if enablement == Enablement::Disabled {
@@ -180,7 +177,7 @@ pub trait SectionExt<'b, 'f, A> {
         key: K,
         face: impl Into<Face>,
         current: Shown,
-    ) -> SectionChain<'s, 'b, 'f, A, K, Unset>;
+    ) -> SectionChain<'s, 'b, 'f, A, K, NoHandler>;
 }
 
 impl<'b, 'f, A: 'static> SectionExt<'b, 'f, A> for Builder<'b, 'f, A> {
@@ -189,7 +186,7 @@ impl<'b, 'f, A: 'static> SectionExt<'b, 'f, A> for Builder<'b, 'f, A> {
         key: K,
         face: impl Into<Face>,
         current: Shown,
-    ) -> SectionChain<'s, 'b, 'f, A, K, Unset> {
+    ) -> SectionChain<'s, 'b, 'f, A, K, NoHandler> {
         SectionChain::new(self, key, face.into(), current)
     }
 }

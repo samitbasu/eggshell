@@ -1,9 +1,9 @@
 //! Which class set each property of a class list, and in which layer it was
-//! written. Debug builds only: a release `Tw` carries none of it.
+//! written. With the `inspect` feature only: without it a `Tw` carries none of it.
 
 use std::panic::Location;
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 use super::Property;
 use super::Tw;
 use crate::sheet::Layer;
@@ -34,7 +34,7 @@ pub struct Origin {
 }
 
 /// TODO(prose): one class that set a property: its origin, and the value it gave while the node was traced.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Step {
     /// TODO(prose): who set it.
@@ -47,7 +47,7 @@ pub struct Step {
     pub written: String,
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 impl Step {
     /// The layer and source of this step, as the Computed-style pane writes them.
     pub fn describe(&self) -> String {
@@ -60,7 +60,7 @@ impl Step {
 }
 
 /// TODO(prose): why a node has the value it has for a property: the class that won it and, for a traced node, each it beat.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Why {
     /// TODO(prose): the class whose value the node has.
@@ -69,30 +69,30 @@ pub struct Why {
     pub beaten: Vec<Step>,
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 thread_local! {
     static TRACING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Whether the classes built now keep every class that set a property, with
 /// its value, and not only the winner.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub(crate) fn tracing() -> bool {
     TRACING.with(std::cell::Cell::get)
 }
 
 /// Sets whether [`tracing`] holds, for the builds that follow.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 pub(crate) fn trace(on: bool) {
     TRACING.with(|tracing| tracing.set(on));
 }
 
 /// The winner of each property a class list sets.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Origins(Vec<(Property, Why)>, Option<Source>, Option<String>);
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 impl Origins {
     fn set(&mut self, property: Property, step: Step) {
         let traced = tracing();
@@ -151,14 +151,14 @@ impl Origins {
     }
 }
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 impl Tw {
-    /// TODO(prose): the origin of `property`'s value, if a class set one. Debug builds only.
+    /// TODO(prose): the origin of `property`'s value, if a class set one. With the `inspect` feature only.
     pub fn origin_of(&self, property: Property) -> Option<Origin> {
         Some(self.origins.as_ref()?.get(property)?.winner.origin)
     }
 
-    /// TODO(prose): the winner of `property` and, if the classes were built while traced, what it beat. Debug builds only.
+    /// TODO(prose): the winner of `property` and, if the classes were built while traced, what it beat. With the `inspect` feature only.
     pub fn why_of(&self, property: Property) -> Option<Why> {
         self.origins.as_ref()?.get(property).cloned()
     }
@@ -184,7 +184,7 @@ impl Tw {
         origins.set(property, step);
     }
 
-    /// TODO(prose): the classes called after this, up to the next `from`, were written for `class` at `file:line` of a shadcn sheet. Nothing in release builds.
+    /// TODO(prose): the classes called after this, up to the next `from`, were written for `class` at `file:line` of a shadcn sheet. Nothing without the `inspect` feature.
     #[must_use]
     pub fn from(mut self, file: &'static str, line: u32, class: &'static str) -> Self {
         self.origins.get_or_insert_with(Box::default).1 =
@@ -250,7 +250,7 @@ impl Tw {
         self
     }
 
-    /// TODO(prose): gives the properties set so far by plain Rust calls `source`: the class of a shadcn sheet they were written for. Nothing in release builds.
+    /// TODO(prose): gives the properties set so far by plain Rust calls `source`: the class of a shadcn sheet they were written for. Nothing without the `inspect` feature.
     #[must_use]
     pub fn sourced(mut self, source: Source) -> Self {
         for step in self
@@ -266,21 +266,21 @@ impl Tw {
     }
 }
 
-#[cfg(not(debug_assertions))]
+#[cfg(not(feature = "inspect"))]
 impl Tw {
     #[inline(always)]
     pub(crate) fn staged(self, _: Layer) -> Self {
         self
     }
 
-    /// TODO(prose): gives the properties set so far by plain Rust calls `source`: the class of a shadcn sheet they were written for. Nothing in release builds.
+    /// TODO(prose): gives the properties set so far by plain Rust calls `source`: the class of a shadcn sheet they were written for. Nothing without the `inspect` feature.
     #[must_use]
     #[inline(always)]
     pub fn sourced(self, _: Source) -> Self {
         self
     }
 
-    /// TODO(prose): the classes called after this, up to the next `from`, were written for `class` at `file:line` of a shadcn sheet. Nothing in release builds.
+    /// TODO(prose): the classes called after this, up to the next `from`, were written for `class` at `file:line` of a shadcn sheet. Nothing without the `inspect` feature.
     #[must_use]
     #[inline(always)]
     pub fn from(self, _: &'static str, _: u32, _: &'static str) -> Self {
@@ -288,7 +288,7 @@ impl Tw {
     }
 }
 
-#[cfg(all(test, debug_assertions))]
+#[cfg(all(test, feature = "inspect"))]
 mod tests {
     use egui::Color32;
 

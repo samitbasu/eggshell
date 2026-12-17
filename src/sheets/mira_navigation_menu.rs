@@ -8,16 +8,16 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Leading, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MIRA: &str = "registry/styles/style-mira.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NAVIGATION_MENU: &str = "registry/bases/radix/ui/navigation-menu.tsx";
 
 static TRIGGER_1: Table = rule_table! {
     from(MIRA, 864, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MIRA, 864, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(MIRA, 864, "rounded-lg")
         .rounded_px(k.radius.lg())
     from(MIRA, 864, "px-2.5")
@@ -49,7 +49,7 @@ static TRIGGER_2: Table = rule_table! {
     from(MIRA, 864, "data-open:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MIRA, 864, "data-open:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static TRIGGER_3: Table = rule_table! {
@@ -109,7 +109,7 @@ static CONTENT_1: Table = rule_table! {
     from(MIRA, 876, "group-data-[viewport=false]/navigation-menu:text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MIRA, 876, "group-data-[viewport=false]/navigation-menu:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(MIRA, 876, "p-1.5")
         .p(1.5)
     from(MIRA, 876, "group-data-[viewport=false]/navigation-menu:rounded-xl")
@@ -138,7 +138,7 @@ static CONTENT_1: Table = rule_table! {
 
 static LINK_1: Table = rule_table! {
     from(MIRA, 868, "focus-visible:ring-ring/30")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.3)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(MIRA, 868, "hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MIRA, 868, "flex")
@@ -166,7 +166,7 @@ static LINK_2: Table = rule_table! {
     from(MIRA, 868, "data-[active=true]:hover:bg-muted")
         .hover(|p| p.bg(k.muted))
     from(MIRA, 868, "data-[active=true]:bg-muted/50")
-        .bg(k.muted.gamma_multiply(0.5))
+        .bg(k.muted.gamma_multiply(Opacity::new(0.5)))
 };
 
 static INDICATOR_1: Table = rule_table! {

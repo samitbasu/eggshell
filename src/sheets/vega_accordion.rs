@@ -9,11 +9,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const ACCORDION: &str = "registry/bases/radix/ui/accordion.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static ROOT_1: Table = rule_table! {
@@ -29,7 +29,7 @@ static TRIGGER_1: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(VEGA, 8, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 8, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 8, "**:data-[slot=accordion-trigger-icon]:text-muted-foreground")

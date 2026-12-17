@@ -154,7 +154,7 @@ fn switching_the_style_at_run_time_resizes_the_controls_per_the_style() {
 }
 
 #[test]
-fn style_and_theme_colour_are_chosen_independently() {
+fn style_and_theme_color_are_chosen_independently() {
     let neutral = |style| Shadcn::light(style).build();
     let blue = |style| {
         Shadcn::light(style)
@@ -162,8 +162,12 @@ fn style_and_theme_colour_are_chosen_independently() {
             .build()
     };
     let primary = |look: &Look| {
-        *crate::support::button::classes(look, eggshell_ui::theme::variant::PRIMARY, Size::DEFAULT)
-            .paint_classes()
+        *crate::support::button::classes(
+            look,
+            eggshell_ui::owned::button::variant::DEFAULT,
+            Size::DEFAULT,
+        )
+        .paint_classes()
     };
     for &style in ShadcnStyle::ALL {
         assert_ne!(

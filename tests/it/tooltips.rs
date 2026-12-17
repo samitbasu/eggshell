@@ -129,11 +129,11 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
                 .tooltip("Cannot save")
                 .enablement(Enablement::Disabled)
                 .add();
-            b.checkbox_unlabelled("check", false)
+            b.checkbox_unlabeled("check", false)
                 .named("Check")
                 .tooltip("Tip for check")
                 .on_change(|_, _| {});
-            b.switch_unlabelled("switch", false)
+            b.switch_unlabeled("switch", false)
                 .named("Switch")
                 .tooltip("Tip for switch")
                 .on_change(|_, _| {});
@@ -544,7 +544,7 @@ fn tooltip_ink(d: &Driver<App>) -> egui::Color32 {
 }
 
 #[test]
-fn a_spans_tooltip_keeps_its_colour_and_font() {
+fn a_spans_tooltip_keeps_its_color_and_font() {
     let mut d = rich_harness();
     d.hover(Target::suffix("/\"rich\""));
     d.advance(DELAY + GRACE);

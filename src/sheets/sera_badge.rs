@@ -8,13 +8,13 @@ use crate::contract::{Variant};
 use crate::owned::badge;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Aria, Match, Tracking};
+use crate::{Aria, Match, Opacity, Tracking};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const BADGE: &str = "registry/bases/radix/ui/badge.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const SERA: &str = "registry/styles/style-sera.css";
 
 static ROOT_1: Table = rule_table! {
@@ -67,7 +67,7 @@ static ROOT_1: Table = rule_table! {
     from(BADGE, 7, "focus-visible:ring-[3px]")
         .focus(|p| p.ring(3.0))
     from(BADGE, 7, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(BADGE, 7, "[&>svg]:pointer-events-none")
         .children(Match::icon(), |t| t.pointer_events_none())
 };
@@ -76,16 +76,16 @@ static ROOT_2_LIGHT: Table = rule_table! {
     from(BADGE, 7, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(BADGE, 7, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
 };
 
 static ROOT_2_DARK: Table = rule_table! {
     from(BADGE, 7, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(BADGE, 7, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(BADGE, 7, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
 };
 
 static ROOT_3: Table = rule_table! {
@@ -95,7 +95,7 @@ static ROOT_3: Table = rule_table! {
 
 static ROOT_4: Table = rule_table! {
     from(SERA, 96, "[a]:hover:text-foreground/70")
-        .hover(|p| p.text_color(k.foreground.gamma_multiply(0.7)))
+        .hover(|p| p.text_color(k.foreground.gamma_multiply(Opacity::new(0.7))))
 };
 
 static ROOT_5: Table = rule_table! {
@@ -112,21 +112,21 @@ static ROOT_7_LIGHT: Table = rule_table! {
     from(SERA, 108, "text-destructive")
         .text_color(k.destructive)
     from(SERA, 108, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
 };
 
 static ROOT_7_DARK: Table = rule_table! {
     from(SERA, 108, "text-destructive")
         .text_color(k.destructive)
     from(SERA, 108, "focus-visible:ring-destructive/20")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.2)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(SERA, 108, "dark:focus-visible:ring-destructive/40")
-        .focus(|p| p.ring_color(k.destructive.gamma_multiply(0.4)))
+        .focus(|p| p.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
 };
 
 static ROOT_8: Table = rule_table! {
     from(SERA, 108, "[a]:hover:text-destructive/70")
-        .hover(|p| p.text_color(k.destructive.gamma_multiply(0.7)))
+        .hover(|p| p.text_color(k.destructive.gamma_multiply(Opacity::new(0.7))))
 };
 
 static ROOT_9: Table = rule_table! {
@@ -136,7 +136,7 @@ static ROOT_9: Table = rule_table! {
 
 static ROOT_10: Table = rule_table! {
     from(SERA, 104, "[a]:hover:text-foreground/70")
-        .hover(|p| p.text_color(k.foreground.gamma_multiply(0.7)))
+        .hover(|p| p.text_color(k.foreground.gamma_multiply(Opacity::new(0.7))))
 };
 
 static ROOT_11: Table = rule_table! {
@@ -158,8 +158,8 @@ pub(crate) fn light(s: &mut Sheet) {
     use badge::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
     s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_LIGHT);
-    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, when().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")).attr("link", "true"), Replace::Keep, &ROOT_4);
     s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
     s.set_static(Root, when().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
     s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_7_LIGHT);
@@ -176,8 +176,8 @@ pub(crate) fn dark(s: &mut Sheet) {
     use badge::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
     s.set_static(Root, when().aria(Aria::Invalid), Replace::Keep, &ROOT_2_DARK);
-    s.set_static(Root, when().variant(Variant("primary")), Replace::Keep, &ROOT_3);
-    s.set_static(Root, when().variant(Variant("primary")).attr("link", "true"), Replace::Keep, &ROOT_4);
+    s.set_static(Root, when().variant(Variant("default")), Replace::Keep, &ROOT_3);
+    s.set_static(Root, when().variant(Variant("default")).attr("link", "true"), Replace::Keep, &ROOT_4);
     s.set_static(Root, when().variant(Variant("secondary")), Replace::Keep, &ROOT_5);
     s.set_static(Root, when().variant(Variant("secondary")).attr("link", "true"), Replace::Keep, &ROOT_6);
     s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_7_DARK);

@@ -1,5 +1,5 @@
 use eggshell_ui::testing::screenshot::{self, Pixels, Scale, ScreenshotError};
-use eggshell_ui::window::{Popped, Window};
+use eggshell_ui::window::{PopOutWindow, Popped};
 use eggshell_ui::{LayoutState, tw};
 use egui::{Color32, Id, Rect, Theme, vec2};
 use egui_kittest::Harness;
@@ -165,7 +165,7 @@ fn popped_out(scale: Scale, windows: Windows) -> Harness<'static, PopOut> {
                         b.pop_out("pane")
                             .classes(tw().bg(FILL))
                             .popped(Popped::Out)
-                            .window(Window::new("Pane"))
+                            .window(PopOutWindow::new("Pane"))
                             .children(|s| s.div(tw().w_px(WINDOW.x).h_px(WINDOW.y), |_| {}));
                     })
                     .layout(page)
@@ -259,7 +259,7 @@ fn native_with_text(given: Given) -> Harness<'static, PopOut> {
                         b.pop_out("pane")
                             .classes(tw().bg(FILL))
                             .popped(Popped::Out)
-                            .window(Window::new("Pane"))
+                            .window(PopOutWindow::new("Pane"))
                             .children(|s| {
                                 s.div(tw().w_px(WINDOW.x).h_px(WINDOW.y).p(2.0), |s| {
                                     s.text(tw(), "Pane 42");

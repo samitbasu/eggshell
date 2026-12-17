@@ -93,8 +93,8 @@ pub enum Key {
 /// use eggshell_ui::sheet::when;
 ///
 /// let invalid_small = when().size(Size("sm")).aria(Aria::Invalid);
-/// let primary = when().variant(Variant("primary"));
-/// assert_ne!(invalid_small, primary);
+/// let outline = when().variant(Variant("outline"));
+/// assert_ne!(invalid_small, outline);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct When {
@@ -585,7 +585,7 @@ type Resolved = Vec<(Box<[Key]>, Tw)>;
 pub(crate) struct Memo {
     sheets: HashMap<u64, Kept>,
     /// Whether what is kept was resolved while tracing.
-    #[cfg(debug_assertions)]
+    #[cfg(feature = "inspect")]
     traced: bool,
 }
 
@@ -610,7 +610,7 @@ impl Memo {
         keys: &[Key],
         tokens: &Tokens,
     ) -> (Tw, bool) {
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         if self.traced != crate::tw::tracing() {
             self.sheets.clear();
             self.traced = crate::tw::tracing();
@@ -833,10 +833,10 @@ mod tests {
         });
         let data = data.resolve(Test::Root, &[], &tokens());
         assert_eq!(format!("{data:?}"), format!("{direct:?}"));
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         assert!(
             format!("{data:?}").contains("Location"),
-            "precondition: a debug build keeps where each class was written"
+            "precondition: `inspect` keeps where each class was written"
         );
     }
 

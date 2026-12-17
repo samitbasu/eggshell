@@ -219,10 +219,10 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
         Control::Button => shared(b.button("target", "Press"), app).add(),
         Control::Toggle => shared(b.toggle("target", "Bold", false), app).on_change(|_, _| {}),
         Control::Checkbox => {
-            shared(b.checkbox_unlabelled("target", false), app).on_change(|_, _| {});
+            shared(b.checkbox_unlabeled("target", false), app).on_change(|_, _| {});
         }
         Control::Switch => {
-            shared(b.switch_unlabelled("target", false), app).on_change(|_, _| {});
+            shared(b.switch_unlabeled("target", false), app).on_change(|_, _| {});
         }
         Control::RadioGroup => {
             shared(b.radio_group("target", 1u8, CHOICES), app).on_change(|_, _| {});
@@ -289,7 +289,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
             });
         }
         Control::Combobox => {
-            let options = CHOICES.map(|(value, label)| (value, label.to_owned()));
+            let options = CHOICES;
             shared(b.combobox("target", Some(1u8), options), app).on_change(|_, _| {});
         }
         Control::Autosuggest => {
@@ -834,7 +834,7 @@ mod parts {
     }
 
     fn fruit(b: &mut Builder<'_, '_, Picks>, app: &Picks) {
-        let options = CHOICES.map(|(value, label)| (value, label.to_owned()));
+        let options = CHOICES;
         b.combobox("fruit", None, options)
             .named("Fruit")
             .tooltip("Tip")
@@ -1039,7 +1039,8 @@ mod configure_only {
                     configured(b.markdown("target", "Some *text*."), app.naming).add();
                 }
                 Chain::ToggleGroup => {
-                    let group = configured(toggle_group::Group::new("target", 0u8), app.naming);
+                    let group = configured(toggle_group::Group::new("target", 0u8), app.naming)
+                        .on_change(|_, _| {});
                     b.toggle_item(&group, 0, "Zero").add();
                 }
                 Chain::Scroll => {
@@ -1141,7 +1142,8 @@ mod configure_only {
         let group = toggle_group::Group::new("group", 0u8)
             .named("Tools")
             .classes(tw().w_px(BOX.0))
-            .tooltip("Tip");
+            .tooltip("Tip")
+            .on_change(|_, _| {});
         b.div(tw().flex().gap(2.0).p(8.0), |b| {
             b.toggle_item(&group, 0, "Zero").add();
             b.toggle_item(&group, 1, "One").tooltip("Own").add();

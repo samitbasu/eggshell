@@ -337,9 +337,9 @@ const CONTROLS: [&str; 26] = [
     "Toggle",
     "Toggle item",
     "Checkbox",
-    "Labelled checkbox",
+    "Labeled checkbox",
     "Switch",
-    "Labelled switch",
+    "Labeled switch",
     "Radio group",
     "Segmented",
     "Select",
@@ -382,24 +382,24 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.checkbox_unlabelled("checkbox", false)
+            b.checkbox_unlabeled("checkbox", false)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.checkbox("labelled-checkbox", n, false)
+            b.checkbox("labeled-checkbox", n, false)
                 .on_change(|_, _| {})
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.switch_unlabelled("switch", false)
+            b.switch_unlabeled("switch", false)
                 .named(n)
                 .on_change(|_, _| {});
         });
         let n = name();
         b.labeled(n, n, |b| {
-            b.switch("labelled-switch", n, false).on_change(|_, _| {})
+            b.switch("labeled-switch", n, false).on_change(|_, _| {})
         });
         let n = name();
         b.labeled(n, n, |b| {
@@ -500,7 +500,7 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, n, |b| {
-            let options = ABC.map(|(value, label)| (value, label.to_owned()));
+            let options = ABC;
             b.combobox("combobox", Some(0u8), options)
                 .named(n)
                 .on_change(|_, _| {});
@@ -618,7 +618,7 @@ fn descendants(
 
 /// The controls of [`CONTROLS`] that a label of their own names, which the
 /// row's label leaves alone.
-const SELF_LABELLED: [&str; 2] = ["Labelled checkbox", "Labelled switch"];
+const SELF_LABELED: [&str; 2] = ["Labeled checkbox", "Labeled switch"];
 
 /// Each row's label names the first control in it, as a `<label>` does,
 /// whether the control's accessibility node is its layout node's or a
@@ -648,7 +648,7 @@ fn every_rows_label_names_its_first_control() {
             .filter(|node| node.labelled_by().any(|by| by.id() == label.id()))
             .map(|node| (node.role(), node.label()))
             .collect();
-        let expected = usize::from(!SELF_LABELLED.contains(&name.as_str()));
+        let expected = usize::from(!SELF_LABELED.contains(&name.as_str()));
         if named.len() != expected
             || named
                 .iter()
@@ -699,8 +699,7 @@ fn choices<'f>(b: &mut Builder<'_, 'f, Choices>, app: &'f Choices) {
                 .on_change(|app: &mut Choices, dir| app.course = dir);
             });
         });
-        b.radio_group("plan", app.plan, DIRS)
-            .cards()
+        b.radio_cards("plan", app.plan, DIRS)
             .named("Plan")
             .on_change(|app: &mut Choices, dir| app.plan = dir);
         b.radio_group("loose", app.loose, DIRS)

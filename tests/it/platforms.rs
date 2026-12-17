@@ -355,12 +355,8 @@ fn a_combobox_in_a_row_names_its_open_list_by_the_rows_label() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.form_section("form").children(|b| {
             b.labeled("fruit", "Fruit", |b| {
-                b.combobox(
-                    "fruit",
-                    None,
-                    [(0u8, "Apple".to_owned()), (1, "Pear".to_owned())],
-                )
-                .on_change(|_, _| {});
+                b.combobox("fruit", None::<u8>, [(0u8, "Apple"), (1, "Pear")])
+                    .on_change(|_, _| {});
             });
         });
     }
@@ -526,7 +522,7 @@ fn a_screen_reader_steps_through_the_tables_row_groups_in_order() {
 
 mod sizes {
     use eggshell_ui::owned::Mark;
-    use eggshell_ui::owned::command::{Ext as _, Open};
+    use eggshell_ui::owned::command::Ext as _;
     use eggshell_ui::prelude::*;
     use eggshell_ui::{Builder, Command, Commands};
 
@@ -559,7 +555,8 @@ mod sizes {
     pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         let table = table();
         b.commands(&table, state);
-        b.command_dialog(Part::Palette, Open::from(true), |_: &mut State| {})
+        b.command_dialog(Part::Palette)
+            .shown(true)
             .named("Palette")
             .items(|items| items.commands("Size", &table, state));
     }

@@ -7,11 +7,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT: &str = "registry/bases/radix/ui/input.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const VEGA: &str = "registry/styles/style-vega.css";
 
 static ROOT_1_LIGHT: Table = rule_table! {
@@ -22,7 +22,7 @@ static ROOT_1_LIGHT: Table = rule_table! {
     from(VEGA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 678, "h-9")
         .h(9.0)
     from(VEGA, 678, "rounded-md")
@@ -58,7 +58,7 @@ static ROOT_1_DARK: Table = rule_table! {
     from(VEGA, 678, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(VEGA, 678, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(VEGA, 678, "h-9")
         .h(9.0)
     from(VEGA, 678, "rounded-md")
@@ -85,12 +85,12 @@ static ROOT_1_DARK: Table = rule_table! {
         .min_w_0()
     // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
     from(VEGA, 678, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
 };
 
 static ROOT_2_LIGHT: Table = rule_table! {
     from(VEGA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(VEGA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(VEGA, 678, "aria-invalid:ring-3")
@@ -99,15 +99,15 @@ static ROOT_2_LIGHT: Table = rule_table! {
 
 static ROOT_2_DARK: Table = rule_table! {
     from(VEGA, 678, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(VEGA, 678, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(VEGA, 678, "aria-invalid:ring-3")
         .ring(3.0)
     from(VEGA, 678, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(VEGA, 678, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ROOT_3: Table = rule_table! {

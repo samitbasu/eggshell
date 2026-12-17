@@ -18,7 +18,7 @@
 //!             });
 //!             b.labeled_text("rate", "Sample rate", "48 kHz");
 //!             b.labeled("mute", "Mute", |b| {
-//!                 b.switch_unlabelled("mute", app.mute)
+//!                 b.switch_unlabeled("mute", app.mute)
 //!                     .named("Mute")
 //!                     .on_change(|app: &mut App, on| app.mute = on);
 //!             });
@@ -90,8 +90,8 @@ impl Part for ItemPart {
 /// the builder.
 pub trait Ext<'b, 'f, A> {
     /// TODO(prose): a section of a form: a box of rows, under an optional
-    /// title. Add it with [`children`](SectionChain::children).
-    fn form_section<K: Key>(&mut self, key: K) -> SectionChain<'_, 'b, 'f, A, K>;
+    /// title. Add it with [`children`](Chain::children).
+    fn form_section<K: Key>(&mut self, key: K) -> Chain<'_, 'b, 'f, A, K>;
 
     /// TODO(prose): a row keyed `key`, with `label` leading and the value
     /// `value` builds at its trailing edge. Inside a section, it takes the
@@ -111,7 +111,7 @@ pub trait Ext<'b, 'f, A> {
 /// TODO(prose): a form section being configured; see
 /// [`Ext::form_section`].
 #[must_use = "a form section is not added until you call `.children(..)`"]
-pub struct SectionChain<'s, 'b, 'f, A, K> {
+pub struct Chain<'s, 'b, 'f, A, K> {
     b: &'s mut Builder<'b, 'f, A>,
     key: K,
     title: Option<String>,
@@ -120,7 +120,7 @@ pub struct SectionChain<'s, 'b, 'f, A, K> {
     opts: Options,
 }
 
-impl<A, K> Configure for SectionChain<'_, '_, '_, A, K> {
+impl<A, K> Configure for Chain<'_, '_, '_, A, K> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
@@ -134,7 +134,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet) {
     sheet.rule_when(CardPart::Root, when().size(Size::DEFAULT), |t| t);
 }
 
-impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
+impl<'s, 'b, 'f, A: 'static, K: Key> Chain<'s, 'b, 'f, A, K> {
     /// TODO(prose): the title over the box; it names the section's group.
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = Some(title.into());
@@ -209,8 +209,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SectionChain<'s, 'b, 'f, A, K> {
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
-    fn form_section<K: Key>(&mut self, key: K) -> SectionChain<'_, 'b, 'f, A, K> {
-        SectionChain {
+    fn form_section<K: Key>(&mut self, key: K) -> Chain<'_, 'b, 'f, A, K> {
+        Chain {
             b: self,
             key,
             title: None,

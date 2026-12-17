@@ -75,7 +75,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             },
         );
         b.scroll(Part::Page, tw().grow().p(6.0)).children(|s| {
-            let column = tw().max_w_px(Typeset::default().measure_width());
+            let column = tw().max_w_px(Typeset::default().line_width());
             s.div(column, |b| {
                 b.markdown(Part::Doc, state.fixture.source()).add();
             });

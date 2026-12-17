@@ -5,14 +5,17 @@ mod list;
 pub(crate) use list::write_exceptions;
 mod parts;
 
+use std::marker::PhantomData;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::overlay::{Anchor, DismissOn, Dismissed, Focus, MatchWidth, Modal, Placement};
-use crate::owned::options::{Configure, Interactive, Options as Shared, Resolved, Respond};
+use crate::overlay::{Anchor, DismissOn, Dismissed, Focus, MatchWidth, Modal, Placement, Shown};
+use crate::owned::choice::{self, Choice, IntoChoice};
+use crate::owned::options::{
+    Configure, Interactive, Options as Shared, Refused, Resolved, Respond,
+};
 use crate::owned::{Enablement, Mark, OnResponse, tip_describes, tipped_whole};
 
-use crate::pipeline::DismissFn;
 use crate::sheet::Key as SheetKey;
 use crate::{Aria, Builder, CommandState, Commands, Icon, Key, Tw, icons, tw};
 use egui::{Context, Id, Role};
@@ -53,20 +56,17 @@ pub trait Ext<'b, 'f, A> {
     /// TODO(prose): an inline command list: a search field over the results.
     fn command_list<K: Key>(&mut self, key: K) -> List<'_, 'b, 'f, A>;
 
-    /// TODO(prose): a command list in a centred modal dialog, shown while `open`; a pick or a dismissal runs `on_close`.
-    fn command_dialog<K: Key>(
-        &mut self,
-        key: K,
-        open: Open,
-        on_close: impl Fn(&mut A) + 'static,
-    ) -> List<'_, 'b, 'f, A>;
+    /// TODO(prose): a command list in a centred modal dialog, shown while
+    /// its [`shown`](List::shown) says; a pick or a dismissal runs its
+    /// [`on_dismiss`](List::on_dismiss).
+    fn command_dialog<K: Key>(&mut self, key: K) -> List<'_, 'b, 'f, A, InDialog>;
 
-    /// TODO(prose): a combobox: a trigger showing `value`'s label that opens a searchable list of `options`; a pick runs `on_change`.
-    fn combobox<K: Key, V: Key + Copy + PartialEq>(
+    /// TODO(prose): a combobox: a trigger showing `value`'s label that opens a searchable list of `options` (anything [`IntoChoice`], as a select's are); a pick runs `on_change`. A disabled option is shown disabled, and the arrows and picks pass it by.
+    fn combobox<K: Key, V: Key + Copy + PartialEq, O: IntoChoice<V>>(
         &mut self,
         key: K,
         value: Option<V>,
-        options: impl IntoIterator<Item = (V, String)>,
+        options: impl IntoIterator<Item = O>,
     ) -> ComboboxChain<'_, 'b, 'f, A, V>;
 
     /// TODO(prose): a text field that suggests `suggestions` matching what is typed; the text is the value.
@@ -78,20 +78,46 @@ pub trait Ext<'b, 'f, A> {
     ) -> AutosuggestChain<'_, 'b, 'f, A>;
 }
 
-/// TODO(prose): whether a dialog is open.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Open {
-    /// TODO(prose): shown.
-    Yes,
-    /// TODO(prose): not shown.
-    No,
-}
+/// The state of a [`List`] that sits inline on the page: what
+/// [`Ext::command_list`] starts. It takes none of a dialog's options.
+///
+/// ```compile_fail
+/// use eggshell_ui::Builder;
+/// use eggshell_ui::owned::command::Ext as _;
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     b.command_list("commands")
+///         .footer(|_| {})
+///         .items(|_| {});
+/// }
+/// ```
+#[derive(Debug)]
+pub enum Inline {}
 
-impl From<bool> for Open {
-    fn from(open: bool) -> Self {
-        if open { Self::Yes } else { Self::No }
-    }
-}
+/// The state of a [`List`] in a modal dialog: what
+/// [`Ext::command_dialog`] starts. It alone takes the dialog's options:
+/// [`shown`](List::shown), [`on_dismiss`](List::on_dismiss),
+/// [`on_dismiss_with`](List::on_dismiss_with),
+/// [`dismiss_on`](List::dismiss_on), [`footer`](List::footer) and
+/// [`commands`](List::commands).
+///
+/// ```
+/// use eggshell_ui::Builder;
+/// use eggshell_ui::owned::command::Ext as _;
+///
+/// struct App { palette: bool }
+///
+/// fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+///     b.command_dialog("palette")
+///         .shown(app.palette)
+///         .on_dismiss(|app: &mut App| app.palette = false)
+///         .items(|items| {
+///             items.item("one", "One").on_click(|_: &mut App| {});
+///         });
+/// }
+/// ```
+#[derive(Debug)]
+pub enum InDialog {}
 
 #[derive(Clone, Copy, Debug, Hash)]
 enum Node {
@@ -105,19 +131,29 @@ enum Node {
     Suggestions,
 }
 
-/// How a command list sits, and what a pick does to it.
-enum Shape<A> {
-    Inline,
-    Dialog {
-        open: Open,
-        close: Rc<dyn Fn(&mut A)>,
-        dismiss_on: DismissOn,
-        /// Runs instead of `close` when the dialog is dismissed.
-        on_dismiss: Option<DismissFn<A>>,
-    },
+type Footer<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'f>;
+type Dismiss<A> = Rc<dyn Fn(&mut A, Dismissed)>;
+
+/// What only a command dialog takes.
+struct DialogOptions<'f, A> {
+    shown: Shown,
+    dismiss_on: DismissOn,
+    on_dismiss: Option<Dismiss<A>>,
+    footer: Option<Footer<'f, A>>,
+    commands: Option<(Commands<A>, &'f A)>,
 }
 
-type Footer<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'f>;
+impl<A> Default for DialogOptions<'_, A> {
+    fn default() -> Self {
+        Self {
+            shown: Shown::Closed,
+            dismiss_on: DismissOn::default(),
+            on_dismiss: None,
+            footer: None,
+            commands: None,
+        }
+    }
+}
 
 /// TODO(prose): a command list, started with [`Ext::command_list`] or [`Ext::command_dialog`] and finished with [`items`](Self::items).
 ///
@@ -126,14 +162,16 @@ type Footer<'f, A> = Box<dyn FnOnce(&mut Builder<'_, 'f, A>) + 'f>;
 /// is the search field's, the list's and the dialog's, its classes the
 /// list's box's, and the rest the search field's. A disabled list takes no
 /// query and no pick.
+///
+/// Its state is [`Inline`] or [`InDialog`]; only a dialog takes the
+/// dialog's options.
 #[must_use = "a command list is not added until you call `.items(..)`"]
-pub struct List<'s, 'b, 'f, A> {
+pub struct List<'s, 'b, 'f, A, S = Inline> {
     b: &'s mut Builder<'b, 'f, A>,
     key: Id,
-    shape: Shape<A>,
     options: Options<'f, A>,
-    footer: Option<Footer<'f, A>>,
-    commands: Option<(Commands<A>, &'f A)>,
+    dialog: DialogOptions<'f, A>,
+    state: PhantomData<S>,
 }
 
 /// What a command list, a combobox and an autosuggest all take.
@@ -148,15 +186,15 @@ struct Options<'f, A> {
     error: Option<String>,
 }
 
-impl<A> Configure for List<'_, '_, '_, A> {
+impl<A, S> Configure for List<'_, '_, '_, A, S> {
     fn options(&mut self) -> &mut Shared {
         &mut self.options.shared
     }
 }
 
-impl<A> Interactive for List<'_, '_, '_, A> {}
+impl<A, S> Interactive for List<'_, '_, '_, A, S> {}
 
-impl<A> Respond for List<'_, '_, '_, A> {
+impl<A, S> Respond for List<'_, '_, '_, A, S> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
@@ -211,7 +249,7 @@ impl<A> Default for Options<'_, A> {
     }
 }
 
-impl<'f, A: 'static> List<'_, '_, 'f, A> {
+impl<'f, A: 'static, S> List<'_, '_, 'f, A, S> {
     /// TODO(prose): greyed text in the empty search field.
     pub fn placeholder(mut self, text: impl Into<String>) -> Self {
         self.options.placeholder = Some(text.into());
@@ -244,137 +282,155 @@ impl<'f, A: 'static> List<'_, '_, 'f, A> {
         self.options.empty = Some(Box::new(body));
         self
     }
+}
 
-    /// TODO(prose): what dismisses a command dialog, as
-    /// [`OverlayChain::dismiss_on`](crate::overlay::OverlayChain::dismiss_on)
-    /// says. An inline list has no overlay, and ignores it.
-    pub fn dismiss_on(mut self, dismiss_on: DismissOn) -> Self {
-        if let Shape::Dialog { dismiss_on: on, .. } = &mut self.shape {
-            *on = dismiss_on;
-        }
-        self
-    }
-
-    /// TODO(prose): runs `then` instead of the dialog's `on_close` when the
-    /// library dismisses a command dialog, told why, as
-    /// [`OverlayChain::on_dismiss_with`](crate::overlay::OverlayChain::on_dismiss_with)
-    /// is. A pick still runs `on_close`. An inline list has no overlay, and
-    /// ignores it.
-    pub fn on_dismiss_with(mut self, then: impl FnOnce(&mut A, Dismissed) + 'static) -> Self {
-        if let Shape::Dialog { on_dismiss, .. } = &mut self.shape {
-            *on_dismiss = Some(Box::new(then));
-        }
-        self
-    }
-
-    /// A bar under a command dialog's list, as shadcn's docs search shows
-    /// the key that picks. An inline list ignores it.
-    pub fn footer(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) + 'f) -> Self {
-        self.footer = Some(Box::new(body));
-        self
-    }
-
-    /// The command dialog's own commands, declared inside it as
-    /// [`Builder::commands`] declares them, so their chords run while it is
-    /// open and the page's do not. An inline list ignores them.
-    pub fn commands(mut self, table: Commands<A>, app: &'f A) -> Self {
-        self.commands = Some((table, app));
-        self
-    }
-
+impl<'f, A: 'static> List<'_, '_, 'f, A, Inline> {
     /// TODO(prose): adds the list, whose items `items` gives, in groups.
+    pub fn items(self, items: impl FnOnce(&mut Items<A>)) {
+        let Self {
+            b, key, options, ..
+        } = self;
+        let mut given = Items::new(b);
+        items(&mut given);
+        list::show(b, key, given, options, ListOptions::palette(None));
+    }
+}
+
+impl<'f, A: 'static> List<'_, '_, 'f, A, InDialog> {
+    /// TODO(prose): whether the dialog is open, as the application's state
+    /// says. The dialog has no motion: it shows exactly while `shown` is
+    /// [`Shown::Open`].
+    pub fn shown(mut self, shown: impl Into<Shown>) -> Self {
+        self.dialog.shown = shown.into();
+        self
+    }
+
+    /// TODO(prose): runs `then` when a pick or the library dismisses the
+    /// dialog: close it, as
+    /// [`OverlayChain::on_dismiss`](crate::overlay::OverlayChain::on_dismiss)
+    /// does. A dialog no handler closes stays open.
+    ///
+    /// Replaces a handler [`on_dismiss_with`](Self::on_dismiss_with) set.
+    pub fn on_dismiss(self, then: impl Fn(&mut A) + 'static) -> Self {
+        self.on_dismiss_with(move |app, _| then(app))
+    }
+
+    /// TODO(prose): as [`on_dismiss`](Self::on_dismiss), and told why:
+    /// [`Dismissed::Picked`] after a pick, or why the library dismissed the
+    /// overlay, as
+    /// [`OverlayChain::on_dismiss_with`](crate::overlay::OverlayChain::on_dismiss_with)
+    /// is. Replaces a handler `on_dismiss` set.
+    pub fn on_dismiss_with(mut self, then: impl Fn(&mut A, Dismissed) + 'static) -> Self {
+        self.dialog.on_dismiss = Some(Rc::new(then));
+        self
+    }
+
+    /// TODO(prose): what dismisses the dialog, as
+    /// [`OverlayChain::dismiss_on`](crate::overlay::OverlayChain::dismiss_on)
+    /// says.
+    pub fn dismiss_on(mut self, dismiss_on: DismissOn) -> Self {
+        self.dialog.dismiss_on = dismiss_on;
+        self
+    }
+
+    /// A bar under the dialog's list, as shadcn's docs search shows the key
+    /// that picks.
+    pub fn footer(mut self, body: impl FnOnce(&mut Builder<'_, 'f, A>) + 'f) -> Self {
+        self.dialog.footer = Some(Box::new(body));
+        self
+    }
+
+    /// The dialog's own commands, declared inside it as
+    /// [`Builder::commands`] declares them, so their chords run while it is
+    /// open and the page's do not.
+    pub fn commands(mut self, table: Commands<A>, app: &'f A) -> Self {
+        self.dialog.commands = Some((table, app));
+        self
+    }
+
+    /// TODO(prose): adds the dialog, whose list's items `items` gives, in
+    /// groups.
     pub fn items(self, items: impl FnOnce(&mut Items<A>)) {
         let Self {
             b,
             key,
-            shape,
             options,
+            dialog,
+            ..
+        } = self;
+        let DialogOptions {
+            shown,
+            dismiss_on,
+            on_dismiss,
             footer,
             commands,
-        } = self;
+        } = dialog;
         let mut given = Items::new(b);
         items(&mut given);
-        match shape {
-            Shape::Inline => list::show(b, key, given, options, ListOptions::palette(None)),
-            Shape::Dialog { open: Open::No, .. } => Query::clear(b.ctx(), key),
-            Shape::Dialog {
-                open: Open::Yes,
-                close,
-                dismiss_on,
-                on_dismiss,
-            } => {
-                let name = options.shared.name().unwrap_or_default().to_owned();
-                let on_dismiss = on_dismiss.unwrap_or_else(|| {
-                    let close = Rc::clone(&close);
-                    Box::new(move |app, _| close(app))
-                });
-                b.overlay((key, Node::Dialog))
-                    .modal(Modal::Center)
-                    .role(Role::Dialog)
-                    .named(name)
-                    .dismiss_on(dismiss_on)
-                    .on_dismiss_with(on_dismiss)
-                    .children(|s| {
-                        if let Some((table, app)) = commands {
-                            s.commands(&table, app);
-                        }
-                        let classes = s.part(Part::Dialog, &[], tw());
-                        s.div_with_key(Node::Box, classes, |s| {
-                            list::show(s, key, given, options, ListOptions::palette(Some(close)));
-                            if let Some(footer) = footer {
-                                footer(s);
-                            }
-                        });
-                    });
+        if !shown.is_open() {
+            Query::clear(b.ctx(), key);
+            return;
+        }
+        let name = options.shared.name().unwrap_or_default().to_owned();
+        let picked = on_dismiss
+            .clone()
+            .map(|then| -> Rc<dyn Fn(&mut A)> { Rc::new(move |app| then(app, Dismissed::Picked)) });
+        let mut overlay = b
+            .overlay((key, Node::Dialog))
+            .modal(Modal::Center)
+            .role(Role::Dialog)
+            .named(name)
+            .dismiss_on(dismiss_on);
+        if let Some(then) = on_dismiss {
+            overlay = overlay.on_dismiss_with(move |app, why| then(app, why));
+        }
+        overlay.children(|s| {
+            if let Some((table, app)) = commands {
+                s.commands(&table, app);
             }
+            let classes = s.part(Part::Dialog, &[], tw());
+            s.div_with_key(Node::Box, classes, |s| {
+                list::show(s, key, given, options, ListOptions::palette(picked));
+                if let Some(footer) = footer {
+                    footer(s);
+                }
+            });
+        });
+    }
+}
+
+impl<'s, 'b, 'f, A, S> List<'s, 'b, 'f, A, S> {
+    fn new<K: Key>(b: &'s mut Builder<'b, 'f, A>, key: K) -> Self {
+        Self {
+            key: b.id_of(key),
+            b,
+            options: Options::default(),
+            dialog: DialogOptions::default(),
+            state: PhantomData,
         }
     }
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
     fn command_list<K: Key>(&mut self, key: K) -> List<'_, 'b, 'f, A> {
-        List {
-            key: self.id_of(key),
-            b: self,
-            shape: Shape::Inline,
-            options: Options::default(),
-            footer: None,
-            commands: None,
-        }
+        List::new(self, key)
     }
 
-    fn command_dialog<K: Key>(
-        &mut self,
-        key: K,
-        open: Open,
-        on_close: impl Fn(&mut A) + 'static,
-    ) -> List<'_, 'b, 'f, A> {
-        List {
-            key: self.id_of(key),
-            b: self,
-            shape: Shape::Dialog {
-                open,
-                close: Rc::new(on_close),
-                dismiss_on: DismissOn::default(),
-                on_dismiss: None,
-            },
-            options: Options::default(),
-            footer: None,
-            commands: None,
-        }
+    fn command_dialog<K: Key>(&mut self, key: K) -> List<'_, 'b, 'f, A, InDialog> {
+        List::new(self, key)
     }
 
-    fn combobox<K: Key, V: Key + Copy + PartialEq>(
+    fn combobox<K: Key, V: Key + Copy + PartialEq, O: IntoChoice<V>>(
         &mut self,
         key: K,
         value: Option<V>,
-        options: impl IntoIterator<Item = (V, String)>,
+        options: impl IntoIterator<Item = O>,
     ) -> ComboboxChain<'_, 'b, 'f, A, V> {
         ComboboxChain {
             key: self.id_of(key),
             b: self,
             value,
-            choices: options.into_iter().collect(),
+            choices: choice::collect(options),
             clear: None,
             options: Options::default(),
         }
@@ -457,7 +513,7 @@ pub struct ComboboxChain<'s, 'b, 'f, A, V> {
     b: &'s mut Builder<'b, 'f, A>,
     key: Id,
     value: Option<V>,
-    choices: Vec<(V, String)>,
+    choices: Vec<Choice<V>>,
     options: Options<'f, A>,
     clear: Option<Cleared<A>>,
 }
@@ -485,7 +541,7 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
     }
 
     /// TODO(prose): marks the combobox invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its box's border and ring turn destructive, because its field
     /// is invalid.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
@@ -519,8 +575,8 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         let ctx = b.ctx().clone();
         let state = Typing::load(&ctx, key);
         let chosen = value
-            .and_then(|value| choices.iter().find(|(v, _)| *v == value))
-            .map(|(_, label)| label.clone());
+            .and_then(|value| choices.iter().find(|choice| choice.value == value))
+            .map(|choice| choice.label.clone());
         let text = state
             .query
             .clone()
@@ -654,13 +710,20 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
         }
         let on_change = Rc::new(on_change);
         let mut items = Items::new(b);
-        for (choice, label) in choices {
+        for choice in choices {
+            let (enablement, _) = choice.gated(Enablement::Enabled, Refused::No);
+            let Choice {
+                value: picked,
+                label,
+                ..
+            } = choice;
             let on_change = Rc::clone(&on_change);
-            let mark = Mark::from(Some(choice) == value);
+            let mark = Mark::from(Some(picked) == value);
             items
-                .item(choice, label)
+                .item(picked, label)
                 .state(CommandState::Checked(mark))
-                .on_click_with(move |app, ctx| on_change(app, ctx, choice));
+                .enablement(enablement)
+                .on_click_with(move |app, ctx| on_change(app, ctx, picked));
         }
         let (close, dismiss) = (ctx.clone(), ctx.clone());
         let after: Rc<dyn Fn(&mut A)> = Rc::new(move |_| Typing::CLOSED.store(&close, key));
@@ -880,7 +943,8 @@ fn pressed(response: &egui::Response) -> bool {
 /// own rules, with `keys` for every rule.
 fn end_button<A>(s: &mut Builder<'_, '_, A>, part: ComboboxPart, keys: &[SheetKey]) -> Tw {
     use crate::contract::Size;
-    use crate::theme::{size, variant};
+    use crate::owned::button::variant;
+    use crate::theme::size;
     let button = [
         &[
             SheetKey::Variant(variant::GHOST),

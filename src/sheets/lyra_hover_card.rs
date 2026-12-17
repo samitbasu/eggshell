@@ -4,16 +4,16 @@
 use crate::owned::hover_card;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
-use crate::{Leading};
+use crate::{Leading, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const HOVER_CARD: &str = "registry/bases/radix/ui/hover-card.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LYRA: &str = "registry/styles/style-lyra.css";
 
 static CONTENT_1: Table = rule_table! {
     from(LYRA, 644, "ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
     from(LYRA, 644, "bg-popover")
         .bg(k.popover)
     from(LYRA, 644, "text-popover-foreground")

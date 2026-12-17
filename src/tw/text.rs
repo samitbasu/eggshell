@@ -2,7 +2,7 @@
 
 use egui::{Color32, FontFamily};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 use super::Property;
 use super::Tw;
 use crate::contract::TextStep;
@@ -12,7 +12,7 @@ use crate::text::{
 };
 
 /// The properties `after` sets differently from `before`.
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 fn changed_text(before: &TextClasses, after: &TextClasses) -> Vec<Property> {
     [
         (before.size != after.size, Property::TextSize),
@@ -47,19 +47,19 @@ fn changed_text(before: &TextClasses, after: &TextClasses) -> Vec<Property> {
 }
 
 impl Tw {
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     fn texted(mut self, set: impl FnOnce(&mut TextClasses)) -> Self {
         let mut after = self.text.clone();
         set(&mut after);
         let before = std::mem::take(&mut self.text);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         let changed = changed_text(&before, &after);
         self.text = self.lengths.keep(before, after, |text| {
             text.size.is_none_or(FontSize::is_finite)
                 && text.line_height.is_none_or(LineHeight::is_finite)
                 && text.leading.is_none_or(f32::is_finite)
         });
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         if self.lengths != super::Lengths::Rejected {
             self.note_all(changed);
         }
@@ -105,7 +105,7 @@ macro_rules! text_table {
         }
         methods {
     /// The text role: size, line height, family and weight.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn role(self, spec: TextSpec) -> Self as Role({TextSpec}) {
         self.texted(|t| {
             t.size = Some(FontSize::Points(spec.size));
@@ -141,31 +141,31 @@ macro_rules! text_table {
     /// leading_* classes, which win whatever the order, a later size with
     /// its own line height (a step, a role, leading_px) replaces it, and a
     /// size alone (text_px) keeps the multiple.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn leading(self, leading: Leading) -> Self as Leading([Leading]) {
         self.texted(|t| t.line_height = Some(LineHeight::Ratio(leading.ratio())))
     }
 
     /// `font-normal`, `font-medium`, `font-semibold` or `font-bold`.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn font_weight(self, weight: Weight) -> Self as FontWeight([Weight]) {
         self.texted(|t| t.weight = Some(weight))
     }
 
     /// `text-<color>`.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn text_color(self, color: impl Into<Color32>) -> Self as TextColor(Color) {
         self.texted(|t| t.color = Some(color.into()))
     }
 
     /// `font-<family>`: the family only, keeping the inherited size.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn font(self, family: FontFamily) -> Self as Font({FontFamily}) {
         self.texted(|t| t.family = Some(family))
     }
 
     /// `tracking-*`.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn tracking(self, tracking: Tracking) -> Self as Tracking([Tracking]) {
         self.texted(|t| t.tracking = Some(tracking))
     }
@@ -173,14 +173,14 @@ macro_rules! text_table {
 
     /// `line-clamp-<lines>`: wraps over at most `lines` lines (at least one),
     /// the last ending with an ellipsis where the text overflows.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn line_clamp(self, lines: u32) -> Self as LineClamp([u32]) {
         self.texted(|t| t.white_space = Some(WhiteSpace::Clamp(lines.max(1))))
     }
 
     /// `truncate`: no wrapping, an ellipsis at the end, and `overflow-hidden`
     /// so the node may shrink below its text.
-    #[cfg_attr(debug_assertions, track_caller)]
+    #[cfg_attr(feature = "inspect", track_caller)]
     pub fn truncate(self) -> Self as Truncate() {
         self.texted(|t| t.white_space = Some(WhiteSpace::Truncate))
             .overflow_x_hidden()

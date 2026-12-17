@@ -8,28 +8,28 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const COMBOBOX: &str = "registry/bases/radix/ui/combobox.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const INPUT_GROUP: &str = "registry/bases/radix/ui/input-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const LUMA: &str = "registry/styles/style-luma.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static INPUT_1_LIGHT: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(LUMA, 299, "bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(LUMA, 299, "border-transparent")
         .border_color(Color32::TRANSPARENT)
     from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.3)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(LUMA, 299, "h-9")
@@ -73,15 +73,15 @@ static INPUT_1_DARK: Table = rule_table! {
     from(REGISTRY, 24, "border-border")
         .border_color(k.border)
     from(LUMA, 299, "bg-input/50")
-        .bg(k.input.gamma_multiply(0.5))
+        .bg(k.input.gamma_multiply(Opacity::new(0.5)))
     from(LUMA, 299, "border-transparent")
         .border_color(Color32::TRANSPARENT)
     from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:border-ring")
         .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.border_color(k.ring))
     from(LUMA, 299, "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30")
-        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(0.3)))
+        .has(Match::any().with_slot("input-group-control").with_focus_visible(), |b| b.ring_color(k.ring.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:ring-destructive/20")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.2)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.2))))
     from(LUMA, 299, "has-[[data-slot][aria-invalid=true]]:border-destructive")
         .has(Match::any().with_aria(Aria::Invalid), |b| b.border_color(k.destructive))
     from(LUMA, 299, "h-9")
@@ -120,7 +120,7 @@ static INPUT_1_DARK: Table = rule_table! {
     from(COMBOBOX, 78, "w-auto")
         .w_auto()
     from(LUMA, 299, "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40")
-        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(0.4)))
+        .has(Match::any().with_aria(Aria::Invalid), |b| b.ring_color(k.destructive.gamma_multiply(Opacity::new(0.4))))
 };
 
 static TRIGGER_1: Table = rule_table! {
@@ -148,11 +148,11 @@ static CONTENT_1_LIGHT: Table = rule_table! {
     from(LUMA, 238, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LUMA, 238, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(LUMA, 238, "*:data-[slot=input-group]:bg-input/50")
-        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.5)))
+        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(Opacity::new(0.5))))
     from(LUMA, 238, "*:data-[slot=input-group]:border-input/30")
-        .children(Match::any().with_slot("input-group"), |t| t.border_color(k.input.gamma_multiply(0.3)))
+        .children(Match::any().with_slot("input-group"), |t| t.border_color(k.input.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 238, "max-h-72")
         .max_h(72.0)
     from(LUMA, 238, "min-w-36")
@@ -183,11 +183,11 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(LUMA, 238, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(LUMA, 238, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(LUMA, 238, "*:data-[slot=input-group]:bg-input/50")
-        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(0.5)))
+        .children(Match::any().with_slot("input-group"), |t| t.bg(k.input.gamma_multiply(Opacity::new(0.5))))
     from(LUMA, 238, "*:data-[slot=input-group]:border-input/30")
-        .children(Match::any().with_slot("input-group"), |t| t.border_color(k.input.gamma_multiply(0.3)))
+        .children(Match::any().with_slot("input-group"), |t| t.border_color(k.input.gamma_multiply(Opacity::new(0.3))))
     from(LUMA, 238, "max-h-72")
         .max_h(72.0)
     from(LUMA, 238, "min-w-36")
@@ -211,7 +211,7 @@ static CONTENT_1_DARK: Table = rule_table! {
     from(COMBOBOX, 130, "relative")
         .relative()
     from(LUMA, 238, "dark:ring-foreground/10")
-        .ring_color(k.foreground.gamma_multiply(0.1))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
 static LIST_1: Table = rule_table! {

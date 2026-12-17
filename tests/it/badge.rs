@@ -2,9 +2,10 @@
 //! shadcn preset the rig applies.
 
 use eggshell_ui::contract::Variant;
+use eggshell_ui::owned::badge::variant;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Animation, Driver, Target};
-use eggshell_ui::theme::{Tokens, size, variant};
+use eggshell_ui::theme::{Tokens, size};
 use eggshell_ui::{Builder, Problem, TextStyle, tw};
 use egui::{Key, Role, Theme, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -126,7 +127,7 @@ fn a_hovered_chip_takes_its_variants_hover_fill() {
 }
 
 const VARIANTS: [Variant; 4] = [
-    variant::PRIMARY,
+    variant::DEFAULT,
     variant::SECONDARY,
     variant::DESTRUCTIVE,
     variant::OUTLINE,
@@ -142,7 +143,7 @@ fn badges(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 #[test]
-fn each_badge_variant_draws_its_looks_rest_colours() {
+fn each_badge_variant_draws_its_looks_rest_colors() {
     let d = harness(badges, App::default());
     let look = d.shell().look().badge.clone();
     for variant in VARIANTS {
@@ -162,7 +163,7 @@ fn each_badge_variant_draws_its_looks_rest_colours() {
     assert_eq!(plain.fill, default.paint.states.rest.fill);
     assert_eq!(
         look.variants.default_key(),
-        variant::PRIMARY,
+        variant::DEFAULT,
         "shadcn's default"
     );
 }

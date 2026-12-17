@@ -2,12 +2,23 @@
 
 use super::toggle_group::Member;
 use super::two_valued::{Control, Toggle, TwoValued};
-use super::{Mark, Unset, button, button::Face};
+use super::{BoolValues, Mark, button, button::Face};
 use crate::contract::{Size, Variant};
 use crate::rule::{RuleTw, k};
 use crate::sheet::{Sheet, when};
 use crate::theme::size;
 use crate::{Aria, Builder, Icon, Match};
+
+/// shadcn's toggle variants, by shadcn's names. A toggle that names none is
+/// [`DEFAULT`](variant::DEFAULT).
+pub mod variant {
+    use crate::contract::Variant;
+
+    /// `default`: no fill until it is on or under the pointer.
+    pub const DEFAULT: Variant = Variant::DEFAULT;
+    /// `outline`: bordered.
+    pub const OUTLINE: Variant = Variant("outline");
+}
 
 /// TODO(prose): a toggle's anatomy for the [`Sheet`]:
 /// its box, which carries its variant, its size, and `aria-pressed` while it
@@ -101,7 +112,7 @@ pub type ItemChain<'a, 'f, A, V> = Chain<'a, 'f, A, (), Member<A, V>>;
 ///         .on_change(|app, italic| app.italic = italic);
 /// }
 /// ```
-pub type Chain<'a, 'f, A, T, V = Unset> = TwoValued<button::Chain<'a, 'f, A>, T, V>;
+pub type Chain<'a, 'f, A, T, V = BoolValues> = TwoValued<button::Chain<'a, 'f, A>, T, V>;
 
 impl<'a, 'f, A: 'static, T, V> Chain<'a, 'f, A, T, V> {
     /// Applies shared `options`: what they set overrides what the chain has
@@ -176,7 +187,7 @@ impl<'a, 'f, A: 'static, V: Clone + 'static> ItemChain<'a, 'f, A, V> {
             ..
         } = self.values;
         self.control.marked(mark).on_click_with(move |app, ctx| {
-            if let (Some(next), Some(on_change)) = (&next, &on_change) {
+            if let Some(next) = &next {
                 on_change(app, ctx, next.clone());
             }
         });

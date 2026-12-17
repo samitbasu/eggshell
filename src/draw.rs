@@ -26,7 +26,7 @@ use crate::kept::Handle;
 use crate::measure::TextLeaf;
 use crate::nav;
 use crate::nodes::Nodes;
-use crate::overlay::Anchored;
+use crate::overlay::AnchorVisibility;
 use crate::overlay_input::Blur;
 use crate::overlay_input::{self, press_origin};
 use crate::owned::splitter::Side;
@@ -2390,7 +2390,7 @@ impl<A> Walk<'_, A> {
             let Some(overlay) = root.overlay() else {
                 continue;
             };
-            if overlay.anchored == Anchored::Detached {
+            if overlay.anchored == AnchorVisibility::Detached {
                 continue;
             }
             let Some(root_rect) = self.nodes.node(root.first).map(PlacedNode::rect) else {
@@ -2452,7 +2452,8 @@ impl<A> Walk<'_, A> {
             .into_iter()
             .filter_map(|index| self.roots.get(index)?.overlay())
             .find(|overlay| {
-                overlay.anchored == Anchored::Attached && matches!(overlay.form, Form::Modal(_))
+                overlay.anchored == AnchorVisibility::Attached
+                    && matches!(overlay.form, Form::Modal(_))
             })
         {
             let layer = top.band.layer(top.id);
@@ -2594,7 +2595,7 @@ impl<A> Placed<A> {
         drop(timer);
         let area = ui.ctx().content_rect();
         let text_menu = crate::owned::menu::draw_text_menu(ui, (&painting.kept, &text_menu), area);
-        #[cfg(debug_assertions)]
+        #[cfg(feature = "inspect")]
         crate::inspect::dump_why(ui.ctx(), &painting.nodes);
         if let Some(overflow) = overflow {
             debug::paint(ui.ctx(), &painting.nodes, &overflow);
@@ -2917,7 +2918,7 @@ fn placed_overlays(nodes: &Nodes, roots: &[PlacedRoot]) -> Vec<OverlayFrame> {
         .filter_map(|root| {
             let overlay = root.overlay()?;
             let node = nodes.get(root.first)?;
-            (overlay.anchored == Anchored::Attached).then(|| OverlayFrame {
+            (overlay.anchored == AnchorVisibility::Attached).then(|| OverlayFrame {
                 id: overlay.id,
                 path: node.path().to_owned(),
                 nodes: identified(nodes, root.first),
@@ -2947,7 +2948,7 @@ fn detached_nodes(nodes: &Nodes, roots: &[PlacedRoot]) -> Vec<Id> {
         .iter()
         .filter(|root| {
             root.overlay()
-                .is_some_and(|overlay| overlay.anchored == Anchored::Detached)
+                .is_some_and(|overlay| overlay.anchored == AnchorVisibility::Detached)
         })
         .flat_map(|root| identified(nodes, root.first))
         .collect()
@@ -3303,7 +3304,7 @@ impl NodeUi for Ui {
         response.widget_info(|| WidgetInfo::labeled(Role::Label, self.is_enabled(), text));
         crate::relation::note(
             self.ctx(),
-            crate::relation::Relation::LabelledBy {
+            crate::relation::Relation::LabeledBy {
                 node: control,
                 target: response.id,
             },

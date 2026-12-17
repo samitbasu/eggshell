@@ -65,7 +65,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, Settings>, settings: &'f Settings) {
                         });
                     });
                     b.labeled("mute", "Mute", |b| {
-                        b.switch_unlabelled("mute", settings.mute)
+                        b.switch_unlabeled("mute", settings.mute)
                             .named("Mute")
                             .on_change(|s: &mut Settings, on| s.mute = on);
                     });

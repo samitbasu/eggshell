@@ -6,11 +6,11 @@ use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const NOVA: &str = "registry/styles/style-nova.css";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const RADIO_GROUP: &str = "registry/bases/radix/ui/radio-group.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const REGISTRY: &str = "registry/bases/radix/registry.ts";
 
 static ROOT_1: Table = rule_table! {
@@ -30,7 +30,7 @@ static ITEM_1_LIGHT: Table = rule_table! {
     from(NOVA, 973, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 973, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 973, "flex")
         .flex()
     from(NOVA, 973, "size-4")
@@ -58,7 +58,7 @@ static ITEM_1_DARK: Table = rule_table! {
     from(NOVA, 973, "focus-visible:border-ring")
         .focus(|p| p.border_color(k.ring))
     from(NOVA, 973, "focus-visible:ring-ring/50")
-        .focus(|p| p.ring_color(k.ring.gamma_multiply(0.5)))
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
     from(NOVA, 973, "flex")
         .flex()
     from(NOVA, 973, "size-4")
@@ -77,7 +77,7 @@ static ITEM_1_DARK: Table = rule_table! {
         .border(1.0)
     // registry/bases/radix/ui/radio-group.tsx:28  outline-none: nothing to do
     from(NOVA, 973, "dark:bg-input/30")
-        .bg(k.input.gamma_multiply(0.3))
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
 };
 
 static ITEM_2_LIGHT: Table = rule_table! {
@@ -109,7 +109,7 @@ static ITEM_4_LIGHT: Table = rule_table! {
     from(NOVA, 973, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 973, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 973, "aria-invalid:ring-3")
         .ring(3.0)
 };
@@ -118,13 +118,13 @@ static ITEM_4_DARK: Table = rule_table! {
     from(NOVA, 973, "aria-invalid:border-destructive")
         .border_color(k.destructive)
     from(NOVA, 973, "aria-invalid:ring-destructive/20")
-        .ring_color(k.destructive.gamma_multiply(0.2))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
     from(NOVA, 973, "aria-invalid:ring-3")
         .ring(3.0)
     from(NOVA, 973, "dark:aria-invalid:ring-destructive/40")
-        .ring_color(k.destructive.gamma_multiply(0.4))
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
     from(NOVA, 973, "dark:aria-invalid:border-destructive/50")
-        .border_color(k.destructive.gamma_multiply(0.5))
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
 };
 
 static ITEM_5: Table = rule_table! {

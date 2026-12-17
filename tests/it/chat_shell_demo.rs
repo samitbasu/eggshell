@@ -716,7 +716,7 @@ mod appearance {
     }
 
     #[test]
-    fn switching_recolours_the_next_frame_and_back() {
+    fn switching_recolors_the_next_frame_and_back() {
         let mut d = driver();
         let sidebar = "/Frame/Sidebar";
         let composer = "/Frame/Centre/Composer";
@@ -804,7 +804,7 @@ mod accents {
     }
 
     #[test]
-    fn the_accent_colours_the_busy_marks_and_green_and_red_the_change_counts() {
+    fn the_accent_colors_the_busy_marks_and_green_and_red_the_change_counts() {
         for theme in [egui::Theme::Light, egui::Theme::Dark] {
             let mut d = harness_in(theme, App::default());
             d.frames(3);

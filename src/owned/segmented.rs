@@ -6,7 +6,7 @@ use std::rc::Rc;
 use egui::{Context, Role};
 
 use super::Mark;
-use super::choice::{self, Choice, IntoChoice};
+use super::choice::{self, Choice, WithIcon};
 use super::options::Refused;
 use super::options::{Configure, Interactive, Options, Resolved, Respond};
 use super::{Enablement, OnResponse, Tip, described, option_of, tabs, tip_describes, tipped_whole};
@@ -35,8 +35,8 @@ pub enum Rows {
     Wrapping,
 }
 
-/// A row of cells, one per option of `options` (anything [`IntoChoice`]; an icon
-/// goes before the label), of which the one
+/// A row of cells, one per option of `options` (anything that converts into
+/// a [`WithIcon`]; an icon goes before the label), of which the one
 /// equal to `current` is selected, drawn from the [`Look`](crate::Look). Start one with
 /// [`Builder::segmented`] and finish it with [`on_change`](Self::on_change).
 ///
@@ -78,7 +78,7 @@ pub struct Chain<'a, 'f, A, T> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     current: T,
-    options: Vec<Choice<T>>,
+    options: Vec<WithIcon<Choice<T>>>,
     rows: Rows,
     opts: Options,
     size: Option<Size>,
@@ -96,7 +96,7 @@ struct Custom<'a> {
 
 impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     /// A control of `options` of which `current` is selected.
-    pub(super) fn new<K: crate::Key, O: IntoChoice<T>>(
+    pub(super) fn new<K: crate::Key, O: Into<WithIcon<Choice<T>>>>(
         b: Builder<'a, 'f, A>,
         key: K,
         current: T,
@@ -106,7 +106,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
             slot: b.slot(&key),
             b,
             current,
-            options: choice::collect(options),
+            options: choice::collect_into(options),
             rows: Rows::One,
             opts: Options::new(),
             size: None,
@@ -259,10 +259,9 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
     let group_id = slot.id;
     let handle = b.div_in(&slot, container, |b| {
         for (index, option) in options.into_iter().enumerate() {
-            let (enablement, tooltip) = option.gated(enablement, refused);
-            let Choice {
-                value, label, icon, ..
-            } = option;
+            let (choice, icon) = option.into_parts();
+            let (enablement, tooltip) = choice.gated(enablement, refused);
+            let Choice { value, label, .. } = choice;
             let state = if value == current {
                 Cell::Pressed
             } else {
@@ -322,7 +321,7 @@ fn cells_in<A: 'static, T: Copy + PartialEq + 'static>(
 /// The options of a segmented control, as its chain left them.
 struct Group<T> {
     current: T,
-    options: Vec<Choice<T>>,
+    options: Vec<WithIcon<Choice<T>>>,
     enablement: Enablement,
     refused: Refused,
     name: Option<String>,
@@ -346,10 +345,11 @@ impl<A, T> Respond for Chain<'_, '_, A, T> {
 }
 
 impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
-    /// A segmented control over `options` (anything [`IntoChoice`]), of which
+    /// A segmented control over `options` (anything that converts into a
+    /// [`WithIcon`]: a plain option, or one with an icon), of which
     /// `current` is selected. Values must be distinct. Assistive technology
     /// sees each cell as a `Role::RadioButton`.
-    pub fn segmented<K: crate::Key, T: Copy + PartialEq + 'static, O: IntoChoice<T>>(
+    pub fn segmented<K: crate::Key, T: Copy + PartialEq + 'static, O: Into<WithIcon<Choice<T>>>>(
         &mut self,
         key: K,
         current: T,

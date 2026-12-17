@@ -4,10 +4,11 @@
 use crate::owned::dialog;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
+use crate::{Opacity};
 
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const DIALOG: &str = "registry/bases/radix/ui/dialog.tsx";
-#[cfg(debug_assertions)]
+#[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
 
 static CONTENT_1: Table = rule_table! {
@@ -16,7 +17,7 @@ static CONTENT_1: Table = rule_table! {
     from(MAIA, 468, "text-popover-foreground")
         .text_color(k.popover_foreground)
     from(MAIA, 468, "ring-foreground/5")
-        .ring_color(k.foreground.gamma_multiply(0.05))
+        .ring_color(k.foreground.gamma_multiply(Opacity::new(0.05)))
     from(MAIA, 468, "grid")
         .grid()
     from(MAIA, 468, "gap-6")

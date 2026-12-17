@@ -28,8 +28,8 @@ use eggshell_ui::contract::{Look, Variant};
 use eggshell_ui::overlay::{Anchor, Modal, Placement, Shown, Side};
 use eggshell_ui::owned;
 use eggshell_ui::owned::accordion::Single;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::choice::Choice;
-use eggshell_ui::owned::command::Open;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
 use eggshell_ui::owned::separator::Orientation;
@@ -40,7 +40,7 @@ use eggshell_ui::owned::{Mark, toggle_group};
 use eggshell_ui::rule::k;
 use eggshell_ui::scroll::Axis;
 use eggshell_ui::sheet::when;
-use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size, variant};
+use eggshell_ui::theme::{BaseColor, Palette, ThemeColor, size};
 use eggshell_ui::widget::TextEdit;
 use eggshell_ui::{Aria, Builder, Distance, Icon, Progress, TextStyle, Track, Tw, icons, tw};
 use egui::{Color32, Context, Rect, Response, Role, Stroke, StrokeKind, Ui, UiBuilder, vec2};
@@ -640,7 +640,7 @@ fn handle(b: &mut B<'_, '_>, control: Control) {
 /// ```
 fn cell(b: &mut B<'_, '_>, state: &State, control: Control) {
     let t = common::tokens(b.ctx());
-    let (status, colour) = status(state, control, t.muted_foreground);
+    let (status, color) = status(state, control, t.muted_foreground);
     b.div(
         tw().flex()
             .flex_col()
@@ -654,7 +654,7 @@ fn cell(b: &mut B<'_, '_>, state: &State, control: Control) {
         |b| {
             b.div(tw().flex().justify_between().gap(2.0), |b| {
                 b.text(tw(), control.name());
-                b.text(tw().text_color(colour), status);
+                b.text(tw().text_color(color), status);
             });
             b.div(tw().flex().gap(1.0), |b| {
                 b.div(
@@ -706,7 +706,7 @@ fn palette_controls(b: &mut B<'_, '_>, state: &State) {
             .on_change(|s: &mut State, base| s.base = base);
     });
     let base = state.base;
-    let theme_name = |colour| match colour {
+    let theme_name = |color| match color {
         ThemeColor::Base => base.name(),
         other => other.name(),
     };
@@ -718,7 +718,7 @@ fn palette_controls(b: &mut B<'_, '_>, state: &State) {
         )
         .named("Theme")
         .classes(tw().w_full())
-        .on_change(|s: &mut State, colour| s.theme_color = colour);
+        .on_change(|s: &mut State, color| s.theme_color = color);
     });
 }
 
@@ -763,13 +763,13 @@ fn cell_controls(b: &mut B<'_, '_>, state: &State) {
 fn legend(b: &mut B<'_, '_>) {
     let muted = common::tokens(b.ctx()).muted_foreground;
     b.div(tw().flex().flex_col().gap(1.0), |b| {
-        for (colour, name, meaning) in [
+        for (color, name, meaning) in [
             (COMPUTED, "Blue", "the rect the library computed"),
             (DRAWN, "Orange", "the rect egui returned"),
             (FLAG, "Red", "they differ by more than a point"),
         ] {
             b.div(tw().flex().items_start().gap(2.0), |b| {
-                b.rule(tw().w_px(10.0).h_px(10.0).mt(1.5).bg(colour));
+                b.rule(tw().w_px(10.0).h_px(10.0).mt(1.5).bg(color));
                 b.text(tw().text_color(muted), format!("{name}: {meaning}"));
             });
         }
@@ -817,7 +817,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
 }
 
 const VARIANTS: [(&str, eggshell_ui::contract::Variant); 5] = [
-    ("primary", variant::PRIMARY),
+    ("default", variant::DEFAULT),
     ("secondary", variant::SECONDARY),
     ("destructive", variant::DESTRUCTIVE),
     ("outline", variant::OUTLINE),
@@ -1012,7 +1012,7 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
                 state.unit,
                 [
                     owned::choice::Choice::new(Unit::Metric, "Light").icon(monitor),
-                    owned::choice::Choice::new(Unit::Imperial, "Dark"),
+                    owned::choice::Choice::new(Unit::Imperial, "Dark").into(),
                 ],
             )
             .classes(tw().w_full())
@@ -1112,10 +1112,10 @@ fn values_section(s: &mut S<'_, '_>, state: &State) {
 }
 
 const BADGE_VARIANTS: [(&str, Variant); 4] = [
-    ("primary", variant::PRIMARY),
-    ("secondary", variant::SECONDARY),
-    ("destructive", variant::DESTRUCTIVE),
-    ("outline", variant::OUTLINE),
+    ("default", owned::badge::variant::DEFAULT),
+    ("secondary", owned::badge::variant::SECONDARY),
+    ("destructive", owned::badge::variant::DESTRUCTIVE),
+    ("outline", owned::badge::variant::OUTLINE),
 ];
 
 const TAGS: [&str; 3] = ["Rust", "egui", "taffy"];
@@ -1156,7 +1156,7 @@ fn labels_section(s: &mut S<'_, '_>, state: &State) {
             b.div(tw().flex().items_center().gap(2.0), |b| {
                 for &tag in &state.owned_tags {
                     b.chip(("tag", tag), tag)
-                        .variant(variant::SECONDARY)
+                        .variant(owned::badge::variant::SECONDARY)
                         .on_remove(move |s: &mut State| s.owned_tags.retain(|kept| *kept != tag))
                         .add();
                 }
@@ -1174,7 +1174,7 @@ fn labels_section(s: &mut S<'_, '_>, state: &State) {
         });
         row_of(b, "alert, destructive", LABELS_COLUMN, |b| {
             b.alert("alert-destructive")
-                .variant(variant::DESTRUCTIVE)
+                .variant(owned::alert::variant::DESTRUCTIVE)
                 .title("Input clipped on channel 2")
                 .description("Lower the gain, or re-arm.")
                 .action("Re-arm", |button| {
@@ -1198,7 +1198,9 @@ fn labels_section(s: &mut S<'_, '_>, state: &State) {
                     .add();
                 b.div(tw().flex().items_center().gap(1.0), |b| {
                     b.spinner("syncing").named("Syncing").add();
-                    b.badge("count", "3").variant(variant::SECONDARY).add();
+                    b.badge("count", "3")
+                        .variant(owned::badge::variant::SECONDARY)
+                        .add();
                 });
             });
         });
@@ -1566,7 +1568,7 @@ const PAGES: [(&str, &[&str]); 4] = [
     ("Getting started", &["install", "intro"]),
     ("Layout", &["flex", "grid"]),
     ("Overlays", &["popover", "menu", "dialog"]),
-    ("Theming", &["shadcn", "colours"]),
+    ("Theming", &["shadcn", "colors"]),
 ];
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, Default)]
@@ -1655,16 +1657,12 @@ fn overlays_section(s: &mut S<'_, '_>, state: &State) {
                 .on_click(|s: &mut State| s.overlays.palette = true);
         });
         row_of(b, "combobox", LABELS_COLUMN, |b| {
-            b.combobox(
-                "combobox",
-                o.framework,
-                FRAMEWORKS.map(|(value, label)| (value, label.to_owned())),
-            )
-            .placeholder("Select framework…")
-            .named("Framework")
-            .classes(tw().w_px(200.0))
-            .on_clear(|s: &mut State| s.overlays.framework = None)
-            .on_change(|s: &mut State, value| s.overlays.framework = Some(value));
+            b.combobox("combobox", o.framework, FRAMEWORKS)
+                .placeholder("Select framework…")
+                .named("Framework")
+                .classes(tw().w_px(200.0))
+                .on_clear(|s: &mut State| s.overlays.framework = None)
+                .on_change(|s: &mut State, value| s.overlays.framework = Some(value));
         });
         row_of(b, "autosuggest", LABELS_COLUMN, |b| {
             b.autosuggest("autosuggest", &o.city, CITIES.map(str::to_owned))
@@ -1928,23 +1926,21 @@ fn sheet(b: &mut B<'_, '_>, o: &Overlays) {
 }
 
 fn command_palette(b: &mut B<'_, '_>, o: &Overlays) {
-    b.command_dialog(
-        "command-palette-content",
-        Open::from(o.palette),
-        |s: &mut State| s.overlays.palette = false,
-    )
-    .placeholder("Type a command or search…")
-    .named("Command palette")
-    .items(|items| {
-        items.group("Pages", |items| {
-            for (title, tags) in PAGES {
-                items
-                    .item(title, title)
-                    .keywords(tags.iter().copied())
-                    .on_click(|_: &mut State| {});
-            }
+    b.command_dialog("command-palette-content")
+        .shown(o.palette)
+        .on_dismiss(|s: &mut State| s.overlays.palette = false)
+        .placeholder("Type a command or search…")
+        .named("Command palette")
+        .items(|items| {
+            items.group("Pages", |items| {
+                for (title, tags) in PAGES {
+                    items
+                        .item(title, title)
+                        .keywords(tags.iter().copied())
+                        .on_click(|_: &mut State| {});
+                }
+            });
         });
-    });
 }
 
 fn notifications(b: &mut B<'_, '_>, o: &Overlays) {
@@ -2000,12 +1996,12 @@ pub enum PaneContent {
     /// Each pane a scroll area of paragraphs longer than the pane.
     Text,
     /// Each pane a different solid colour, edge to edge.
-    Colours,
+    Colors,
 }
 
 /// Tailwind's sky, amber and emerald 500: far apart in hue and lightness
 /// from each other and from the page in both themes.
-const PANE_COLOURS: [Color32; 3] = [
+const PANE_COLORS: [Color32; 3] = [
     Color32::from_rgb(0x0e, 0xa5, 0xe9),
     Color32::from_rgb(0xf5, 0x9e, 0x0b),
     Color32::from_rgb(0x10, 0xb9, 0x81),
@@ -2050,7 +2046,7 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                 [
                     Choice::new(PaneContent::Muted, "Muted"),
                     Choice::new(PaneContent::Text, "Scrolling text"),
-                    Choice::new(PaneContent::Colours, "Colours"),
+                    Choice::new(PaneContent::Colors, "Colors"),
                 ],
             )
             .on_change(|s: &mut State, content| s.splitters.content = content);
@@ -2077,13 +2073,13 @@ fn splitters_section(s: &mut S<'_, '_>, state: &State) {
                             });
                         });
                     }
-                    PaneContent::Colours => {
+                    PaneContent::Colors => {
                         b.div_with_key(key, size.bg(fill), |_| {});
                     }
                 }
             };
             let fills = match content {
-                PaneContent::Colours => PANE_COLOURS,
+                PaneContent::Colors => PANE_COLORS,
                 PaneContent::Muted | PaneContent::Text => [t.muted; 3],
             };
             b.div_with_key(
@@ -2268,7 +2264,7 @@ fn forms_section(s: &mut S<'_, '_>, state: &State) {
                             });
                         });
                         b.labeled("mute", "Mute", |b| {
-                            b.switch_unlabelled("mute", f.mute)
+                            b.switch_unlabeled("mute", f.mute)
                                 .named("Mute")
                                 .on_change(|s: &mut State, on| s.forms.mute = on);
                         });
@@ -2298,7 +2294,7 @@ fn cards_section(s: &mut S<'_, '_>, state: &State) {
     let f = &state.forms;
     rows(s, |b| {
         row_of(b, "radio cards", LABELS_COLUMN, |b| {
-            b.radio_group(
+            b.radio_cards(
                 "radio-cards",
                 f.compute,
                 [
@@ -2311,7 +2307,6 @@ fn cards_section(s: &mut S<'_, '_>, state: &State) {
                         .enablement(owned::Enablement::Disabled),
                 ],
             )
-            .cards()
             .classes(tw().w_full())
             .on_change(|s: &mut State, compute| s.forms.compute = compute);
         });

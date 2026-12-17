@@ -39,7 +39,7 @@ struct App {
 /// ```
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().flex_col().gap(6.0).p(4.0).w_px(380.0), |b| {
-        b.radio_group(
+        b.radio_cards(
             "plan",
             app.plan,
             [
@@ -50,7 +50,6 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                     .enablement(Enablement::Disabled),
             ],
         )
-        .cards()
         .on_change(|app: &mut App, plan| app.plan = plan);
         b.checkbox("backups", "Backups", app.backups)
             .card()
@@ -121,7 +120,7 @@ fn a_disabled_card_ignores_a_click() {
 }
 
 #[test]
-fn a_checked_card_is_tinted_with_the_primary_colour() {
+fn a_checked_card_is_tinted_with_the_primary_color() {
     for (theme, fill, border) in [(Theme::Light, 0.05, 0.3), (Theme::Dark, 0.1, 0.2)] {
         let d = driver(theme);
         let primary = Shadcn::for_theme(theme, ShadcnStyle::Vega)

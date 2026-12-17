@@ -25,9 +25,29 @@ mod chip;
 mod look;
 
 use crate::contract::{BoxLook, Variant};
+use crate::owned::NoHandler;
 use crate::owned::options::{Configure, Options, Resolved};
 use crate::sheet::Key as SheetKey;
 use crate::{Builder, Icon, Key, Tw, tw};
+
+/// shadcn's badge variants, by shadcn's names. A badge that names none is
+/// [`DEFAULT`](variant::DEFAULT).
+pub mod variant {
+    use crate::contract::Variant;
+
+    /// `default`: filled with the primary colour.
+    pub const DEFAULT: Variant = Variant::DEFAULT;
+    /// `secondary`: filled with the secondary colour.
+    pub const SECONDARY: Variant = Variant("secondary");
+    /// `destructive`: in the destructive colour.
+    pub const DESTRUCTIVE: Variant = Variant("destructive");
+    /// `outline`: bordered, on the background.
+    pub const OUTLINE: Variant = Variant("outline");
+    /// `ghost`: no fill until the pointer is over it.
+    pub const GHOST: Variant = Variant("ghost");
+    /// `link`: primary-coloured text, underlined under the pointer.
+    pub const LINK: Variant = Variant("link");
+}
 
 /// TODO(prose): a badge's anatomy for the style's sheet: shadcn's `badge`.
 /// A chip is a badge too, one that can be clicked or removed.
@@ -67,7 +87,6 @@ impl crate::sheet::Part for Part {
 /// `style-sera.css` 92) on the page's `leading-normal` line, which the
 /// importer cannot map yet.
 pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::theme::ShadcnStyle) {
-    use crate::rule::k;
     use crate::theme::ShadcnStyle;
     sheet.rule(Part::Remove, |t| {
         let side = match style {
@@ -101,14 +120,14 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
         ShadcnStyle::Lyra => t,
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => {
-            let size = k::text.base.size().scale(0.625);
+            let size = crate::rule::k::text.base.size().scale(0.625);
             t.text_px(&size).leading_px(size.scale(1.5))
         }
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => t,
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => {
-            let size = k::text.base.size().scale(0.625);
+            let size = crate::rule::k::text.base.size().scale(0.625);
             t.text_px(&size).leading_px(size.scale(1.5))
         }
         #[cfg(feature = "style-rhea")]
@@ -119,7 +138,7 @@ pub(crate) fn write_exceptions(sheet: &mut crate::sheet::Sheet, style: crate::th
 /// The attribute of a chip that can be clicked: shadcn's badge as a link.
 const LINK: (&str, &str) = ("link", "true");
 
-pub use chip::{ChipChain, Handler, Unset};
+pub use chip::{ChipChain, Handler};
 pub use look::Look;
 
 /// TODO(prose): adds [`badge`](Self::badge) and [`chip`](Self::chip) to the
@@ -138,7 +157,7 @@ pub trait Ext<'b, 'f, A> {
         &'s mut self,
         key: K,
         label: impl Into<String>,
-    ) -> ChipChain<'s, 'b, 'f, A, K, Unset, Unset>;
+    ) -> ChipChain<'s, 'b, 'f, A, K, NoHandler, NoHandler>;
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
@@ -155,7 +174,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
         &'s mut self,
         key: K,
         label: impl Into<String>,
-    ) -> ChipChain<'s, 'b, 'f, A, K, Unset, Unset> {
+    ) -> ChipChain<'s, 'b, 'f, A, K, NoHandler, NoHandler> {
         ChipChain::new(self, key, label.into())
     }
 }

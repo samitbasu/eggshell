@@ -9,7 +9,7 @@ use egui::{Id, Role};
 
 use super::options::{self, Configure};
 use super::toggle::{self};
-use super::{Mark, button, button::Face};
+use super::{Mark, NoHandler, button, button::Face};
 use crate::key::child_id;
 use crate::{Builder, Key};
 
@@ -43,6 +43,40 @@ mod sealed {
     pub trait Sealed {}
     impl Sealed for super::Single {}
     impl Sealed for super::Multiple {}
+    impl Sealed for super::NoHandler {}
+    impl Sealed for super::Handled {}
+}
+
+/// Whether a [`Group`] has its `on_change` yet: [`NoHandler`] or
+/// [`Handled`]. Only a handled group places members: [`Group::new`] and
+/// [`Group::multiple`] start with no `on_change`, so they place no members,
+/// whose presses would change nothing.
+///
+/// ```compile_fail
+/// use eggshell_ui::owned::toggle_group::Group;
+/// use eggshell_ui::Builder;
+///
+/// fn view(b: &mut Builder<'_, '_, ()>) {
+///     let tools = Group::new("tools", 0_u8);
+///     b.toggle_item(&tools, 0, "Select").add();
+/// }
+/// ```
+pub trait Handling: sealed::Sealed + 'static {
+    #[doc(hidden)]
+    type Handler<A, V>;
+}
+
+/// The state of a [`Group`] after [`on_change`](Group::on_change): it
+/// places members with [`Builder::toggle_item`].
+#[derive(Debug)]
+pub enum Handled {}
+
+impl Handling for NoHandler {
+    type Handler<A, V> = ();
+}
+
+impl Handling for Handled {
+    type Handler<A, V> = OnChange<A, V>;
 }
 
 /// Exactly one member is on, as Radix's `type="single"`: the value is the
@@ -158,7 +192,7 @@ impl Kind for Multiple {
 ///     });
 /// }
 /// ```
-pub struct Group<A, T: Copy + PartialEq + 'static, K: Kind = Single> {
+pub struct Group<A, T: Copy + PartialEq + 'static, K: Kind = Single, H: Handling = Handled> {
     id: Id,
     label: Rc<str>,
     current: K::Value<T>,
@@ -166,24 +200,24 @@ pub struct Group<A, T: Copy + PartialEq + 'static, K: Kind = Single> {
     options: button::Options,
     // Shared by reference count: each member's click closure is `'static` and
     // outlives the borrow of the group, and the handler is not `Clone`.
-    on_change: Option<OnChange<A, K::Value<T>>>,
+    on_change: H::Handler<A, K::Value<T>>,
 }
 
-impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T> {
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Single, NoHandler> {
     /// A group named `key` of which exactly the `current` member is on.
     pub fn new<K: Key>(key: K, current: T) -> Self {
         Self::of(key, current)
     }
 }
 
-impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Multiple> {
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static> Group<A, T, Multiple, NoHandler> {
     /// A group named `key` whose members in `on` are on, any number of them.
     pub fn multiple<K: Key>(key: K, on: impl IntoIterator<Item = T>) -> Self {
         Self::of(key, on.into_iter().collect())
     }
 }
 
-impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K> {
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K, NoHandler> {
     fn of<Q: Key>(key: Q, current: K::Value<T>) -> Self {
         Self {
             id: child_id(Id::NULL, &key),
@@ -191,20 +225,17 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
             current,
             name: None,
             options: button::Options::new(),
-            on_change: None,
+            on_change: (),
         }
     }
 
-    /// Options every member starts from; a member's own settings override
-    /// them. Merged over earlier options, the later winning.
-    pub fn with_options(mut self, options: button::Options) -> Self {
-        self.options = self.options.merge(options);
-        self
-    }
-
     /// Runs `on_change` with the group's new value when a press changes it.
+    /// Only then does the group place members.
     #[track_caller]
-    pub fn on_change(self, on_change: impl Fn(&mut A, K::Value<T>) + 'static) -> Self {
+    pub fn on_change(
+        self,
+        on_change: impl Fn(&mut A, K::Value<T>) + 'static,
+    ) -> Group<A, T, K, Handled> {
         self.on_change_with(move |app, _, value| on_change(app, value))
     }
 
@@ -212,13 +243,38 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
     /// the egui context, for an effect the context performs.
     #[track_caller]
     pub fn on_change_with(
-        mut self,
+        self,
         on_change: impl Fn(&mut A, &egui::Context, K::Value<T>) + 'static,
-    ) -> Self {
-        self.on_change = Some(Rc::new(on_change));
+    ) -> Group<A, T, K, Handled> {
+        let Self {
+            id,
+            label,
+            current,
+            name,
+            options,
+            on_change: (),
+        } = self;
+        Group {
+            id,
+            label,
+            current,
+            name,
+            options,
+            on_change: Rc::new(on_change),
+        }
+    }
+}
+
+impl<A, T: Copy + PartialEq + 'static, K: Kind, H: Handling> Group<A, T, K, H> {
+    /// Options every member starts from; a member's own settings override
+    /// them. Merged over earlier options, the later winning.
+    pub fn with_options(mut self, options: button::Options) -> Self {
+        self.options = self.options.merge(options);
         self
     }
+}
 
+impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A, T, K, Handled> {
     pub(super) fn item<'a, 'f>(
         &self,
         b: Builder<'a, 'f, A>,
@@ -235,7 +291,7 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
             .member(Member {
                 mark: K::mark(&self.current, value),
                 next: K::pressed(&self.current, value),
-                on_change: self.on_change.clone(),
+                on_change: Rc::clone(&self.on_change),
                 role: K::MEMBER_ROLE,
                 group: crate::members::VirtualGroup {
                     id: self.id.with("eggshell-toggle-group"),
@@ -246,7 +302,7 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
     }
 }
 
-impl<A, T: Copy + PartialEq + 'static, K: Kind> Configure for Group<A, T, K> {
+impl<A, T: Copy + PartialEq + 'static, K: Kind, H: Handling> Configure for Group<A, T, K, H> {
     /// The options every member starts from, as
     /// [`with_options`](Group::with_options) sets them.
     fn options(&mut self) -> &mut options::Options {
@@ -270,7 +326,7 @@ impl<A, T: Copy + PartialEq + 'static, K: Kind> Configure for Group<A, T, K> {
 pub struct Member<A, V> {
     pub(super) mark: Mark,
     pub(super) next: Option<V>,
-    pub(super) on_change: Option<OnChange<A, V>>,
+    pub(super) on_change: OnChange<A, V>,
     pub(super) role: Role,
     pub(super) group: crate::members::VirtualGroup,
 }

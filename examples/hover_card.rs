@@ -11,7 +11,7 @@ use core::time::Duration;
 use eggshell_ui::prelude::*;
 
 use eggshell_ui::overlay::{Anchor, Placement, Side};
-use eggshell_ui::theme::variant;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::{Builder, Distance, Icon, tw};
 
 #[derive(Default)]
@@ -178,9 +178,11 @@ fn view(b: &mut Builder<'_, '_, State>, state: &State) {
         b.text(tw().font_semibold(), "Beside a tooltip and a popover");
         b.div(tw().flex().gap(4.0).items_center(), |b| {
             b.button("tip", "Tooltip")
+                .variant(variant::OUTLINE)
                 .tooltip("A tooltip")
                 .on_click(|_: &mut State| {});
             b.button("pop", "Popover")
+                .variant(variant::OUTLINE)
                 .on_click(|state: &mut State| state.popover = !state.popover);
             if state.popover {
                 let anchor = b.id_of("pop");

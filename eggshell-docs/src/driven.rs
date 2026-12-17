@@ -269,7 +269,7 @@ fn fences(markdown: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-fn the_highlighting_page_colours_rust_and_leaves_python_plain() {
+fn the_highlighting_page_colors_rust_and_leaves_python_plain() {
     let mut d = tall(After::Settle);
     open(&mut d, "Placeholder: highlighted code");
     let code = rust_fence();

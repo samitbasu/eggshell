@@ -10,10 +10,11 @@ use std::rc::Rc;
 use eggshell_examples::common;
 use eggshell_ui::Align;
 use eggshell_ui::overlay::Shown;
-use eggshell_ui::owned::command::{Filtering, Items, Open, Pending};
+use eggshell_ui::owned::button::variant;
+use eggshell_ui::owned::command::{Filtering, Items, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::{size, variant};
+use eggshell_ui::theme::size;
 use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{
     Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Shell, Tw, icons, tw,
@@ -632,39 +633,37 @@ fn search_dialog<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State, nav: &Nav
     let tokens = common::tokens(b.ctx());
     let muted = tokens.muted_foreground;
     let nav = nav.clone();
-    b.command_dialog(
-        Part::SearchDialog,
-        Open::from(state.searching()),
-        |state: &mut State| state.search = None,
-    )
-    .placeholder("Search documentation...")
-    .named("Search documentation...")
-    .commands(dialog_commands(), state)
-    .filtering(Filtering::App(Pending::Settled))
-    .on_query(|state: &mut State, query| state.search = Some(Found::new(query)))
-    .footer(move |s| {
-        let look = tw()
-            .flex()
-            .flex_row()
-            .items_center()
-            .gap(2.0)
-            .h(10.0)
-            .px(4.0)
-            .border_t(1.0)
-            .border_color(tokens.border)
-            .bg(tokens.muted)
-            .text_xs()
-            .font_medium()
-            .text_color(tokens.muted_foreground);
-        s.div(look, |s| {
-            s.kbd_with(|b| b.icon(tw().size(3.0), Icon::new(icons::CORNER_DOWN_LEFT)));
-            s.text(tw(), "Go to Page");
+    b.command_dialog(Part::SearchDialog)
+        .shown(state.searching())
+        .on_dismiss(|state: &mut State| state.search = None)
+        .placeholder("Search documentation...")
+        .named("Search documentation...")
+        .commands(dialog_commands(), state)
+        .filtering(Filtering::App(Pending::Settled))
+        .on_query(|state: &mut State, query| state.search = Some(Found::new(query)))
+        .footer(move |s| {
+            let look = tw()
+                .flex()
+                .flex_row()
+                .items_center()
+                .gap(2.0)
+                .h(10.0)
+                .px(4.0)
+                .border_t(1.0)
+                .border_color(tokens.border)
+                .bg(tokens.muted)
+                .text_xs()
+                .font_medium()
+                .text_color(tokens.muted_foreground);
+            s.div(look, |s| {
+                s.kbd_with(|b| b.icon(tw().size(3.0), Icon::new(icons::CORNER_DOWN_LEFT)));
+                s.text(tw(), "Go to Page");
+            });
+        })
+        .items(|items| match &state.search {
+            Some(found) if !found.query.trim().is_empty() => results(items, &nav, found),
+            _ => pages(items, &nav, muted),
         });
-    })
-    .items(|items| match &state.search {
-        Some(found) if !found.query.trim().is_empty() => results(items, &nav, found),
-        _ => pages(items, &nav, muted),
-    });
 }
 
 /// Every page, under its section's heading.
