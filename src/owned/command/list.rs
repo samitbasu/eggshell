@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::owned::options::{Configure as _, Options as Shared, Respond as _};
-use crate::owned::{Enablement, Mark, OnResponse, input, menu};
+use crate::owned::{Enablement, Mark, OnResponse, Tip, input, menu};
 use crate::rule::RuleTw;
 use crate::sheet::Key as SheetKey;
 use crate::vlist::{RowHeight, RowKind};
@@ -36,6 +36,7 @@ struct Entry<A> {
     shortcut: Option<String>,
     state: CommandState,
     enablement: Enablement,
+    tip: Tip,
     pick: Option<Pick<A>>,
     content: Option<Content<A>>,
 }
@@ -78,6 +79,7 @@ impl<A: 'static> Items<A> {
             shortcut: None,
             state: CommandState::Plain,
             enablement: Enablement::Enabled,
+            tip: None,
             pick: None,
             content: None,
         });
@@ -145,6 +147,15 @@ impl<A> ItemChain<'_, A> {
     pub fn enablement(mut self, enablement: Enablement) -> Self {
         if let Some(entry) = self.entry() {
             entry.enablement = enablement;
+        }
+        self
+    }
+
+    /// The tooltip the row shows while the pointer is over it: a combobox
+    /// option's tooltip or refusal reason.
+    pub(crate) fn tip(mut self, tip: Tip) -> Self {
+        if let Some(entry) = self.entry() {
+            entry.tip = tip;
         }
         self
     }
@@ -587,7 +598,8 @@ pub(crate) fn show<'f, A: 'static>(
         if let Some(name) = name {
             list = list.named(name);
         }
-        let (labels, enabled, picks) = (
+        let (labels, enabled, picks, tips) = (
+            Rc::clone(&listing),
             Rc::clone(&listing),
             Rc::clone(&listing),
             Rc::clone(&listing),
@@ -622,6 +634,7 @@ pub(crate) fn show<'f, A: 'static>(
                     })
                     .unwrap_or_default()
             })
+            .row_tip(move |row| tips.entries.get(&row).and_then(|entry| entry.tip.clone()))
             .row_enablement(move |row| {
                 enabled
                     .entries
