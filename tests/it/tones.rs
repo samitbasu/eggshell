@@ -2,8 +2,8 @@
 
 use eggshell_ui::Tone;
 use eggshell_ui::contract::ToneColors;
-use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::{Shadcn, Tokens};
+use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use egui::Theme;
 
 fn expected(t: &Tokens, tone: Tone) -> ToneColors {
@@ -16,14 +16,13 @@ fn expected(t: &Tokens, tone: Tone) -> ToneColors {
 }
 
 #[test]
-fn the_preset_s_look_takes_each_tone_from_its_tokens() {
+fn each_tone_is_its_status_tokens() {
     for theme in [Theme::Light, Theme::Dark] {
-        let preset = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
-        let look = eggshell_ui::Look::new(&preset);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         for tone in Tone::ALL {
             assert_eq!(
-                look.tones.get(tone),
-                expected(&preset, tone),
+                tokens.tones().get(tone),
+                expected(&tokens, tone),
                 "{theme:?} {tone:?}"
             );
         }
@@ -33,12 +32,12 @@ fn the_preset_s_look_takes_each_tone_from_its_tokens() {
 #[test]
 fn every_tone_has_its_own_color() {
     for theme in [Theme::Light, Theme::Dark] {
-        let look = Shadcn::new(ShadcnStyle::Vega).build(theme);
+        let tones = Shadcn::new(ShadcnStyle::Vega).tokens(theme).tones();
         for (i, a) in Tone::ALL.into_iter().enumerate() {
             for b in Tone::ALL.into_iter().skip(i + 1) {
                 assert_ne!(
-                    look.tones.get(a).tone,
-                    look.tones.get(b).tone,
+                    tones.get(a).tone,
+                    tones.get(b).tone,
                     "{theme:?}: {a:?} and {b:?}"
                 );
             }
