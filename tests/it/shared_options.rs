@@ -789,6 +789,88 @@ mod others {
         );
         assert_eq!(support::rect_of(&d, r#"/"box""#).width(), 200.0);
     }
+
+    /// Two fields in a box after a button: the box holds focus inside it
+    /// while `focus` is set, or gives the overlay's opening focus to its
+    /// first field.
+    struct Focusing {
+        focus: bool,
+        dialog: bool,
+    }
+
+    fn two_fields(b: &mut Builder<'_, '_, Focusing>) {
+        b.text_field("first", "One")
+            .named("First")
+            .on_change(|_, _| {});
+        b.text_field("second", "Two")
+            .named("Second")
+            .on_change(|_, _| {});
+    }
+
+    fn focusing(b: &mut Builder<'_, '_, Focusing>, app: &Focusing) {
+        b.button("before", "Before").on_click(|_: &mut Focusing| {});
+        if app.dialog {
+            b.overlay("dialog")
+                .modal(eggshell_ui::overlay::Modal::Center)
+                .shown(Shown::Open)
+                .on_dismiss(|_| {})
+                .dialog(eggshell_ui::owned::dialog::Dialog::new("Title"), |d| {
+                    d.body(|s| {
+                        s.button("other", "Other").on_click(|_: &mut Focusing| {});
+                        s.field_box("box").focus_on_open().children(two_fields);
+                    });
+                });
+        } else {
+            b.field_box("box")
+                .when(app.focus, Interactive::focus_now)
+                .children(two_fields);
+        }
+    }
+
+    fn focused(d: &Driver<Focusing>, label: &str) -> bool {
+        use egui_kittest::kittest::NodeT as _;
+        d.harness()
+            .get_by_label(label)
+            .accesskit_node()
+            .is_focused()
+    }
+
+    #[test]
+    fn a_field_box_asked_to_focus_now_holds_focus_on_its_controls() {
+        let mut d = rig(
+            Focusing {
+                focus: false,
+                dialog: false,
+            },
+            focusing,
+        );
+        assert!(!focused(&d, "First"), "precondition: nothing focused");
+        d.app_mut().focus = true;
+        d.frames(3);
+        assert!(focused(&d, "First"), "the first control takes focus");
+        d.press(egui::Key::Tab);
+        d.frames(3);
+        assert!(focused(&d, "Second"), "Tab moves on inside the box");
+        d.app_mut().focus = false;
+        d.press(egui::Key::Tab);
+        d.frames(3);
+        assert!(
+            !focused(&d, "First") && !focused(&d, "Second"),
+            "unset, focus leaves"
+        );
+    }
+
+    #[test]
+    fn a_field_box_marked_focus_on_open_gives_the_opening_focus_to_its_first_control() {
+        let d = rig(
+            Focusing {
+                focus: false,
+                dialog: true,
+            },
+            focusing,
+        );
+        assert!(focused(&d, "First"));
+    }
 }
 
 /// What the converted chains with several parts do with their options

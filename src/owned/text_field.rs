@@ -14,7 +14,7 @@ pub use crate::focus::Select;
 use crate::focus::{Autofocus, Token};
 use crate::overlay_input::Blur;
 use crate::owned::input::{INLINE_END, INLINE_START};
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
+use crate::owned::options::{Configure, Interactive, Options, Resolved, Validity};
 use crate::owned::{Enablement, FieldHooks, OnResponse, field_box, input, text_sized, tipped};
 use crate::sheet::{Key as SheetKey, Part as _};
 use crate::widget::Stock as _;
@@ -164,7 +164,7 @@ enum Node {
 /// with [`on_change`](Self::on_change).
 ///
 /// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`]. A disabled field is inert, as an HTML `disabled` input is:
+/// [`Respond`](crate::owned::options::Respond). A disabled field is inert, as an HTML `disabled` input is:
 /// it takes no focus, and its text cannot be selected.
 #[must_use = "a text field is not added until you call `.on_change(..)`"]
 pub struct Chain<'a, 'f, A, L = SingleLine> {
@@ -210,7 +210,7 @@ impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
     }
 
     /// TODO(prose): what the field selects when it takes focus, by any of
-    /// [`focus_now`](Interactive::focus_now), [`focus_on_open`](Interactive::focus_on_open),
+    /// [`focus_now`](crate::owned::options::Interactive::focus_now), [`focus_on_open`](crate::owned::options::Interactive::focus_on_open),
     /// [`focus_on_change`](Self::focus_on_change) and [`focus_on_appear`](Self::focus_on_appear): with [`Select::All`], typing
     /// replaces the text, as a browser's `input.select()` arranges.
     /// [`Select::None`] until it is set.
@@ -565,15 +565,17 @@ impl<A> Chain<'_, '_, A, MultiLine> {
     }
 }
 
-impl<A, L> Configure for Chain<'_, '_, A, L> {
+impl<A, L> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, L> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, L> crate::owned::options::Configure for Chain<'_, '_, A, L> {}
+
 impl<A, L> Interactive for Chain<'_, '_, A, L> {}
 
-impl<A, L> Respond for Chain<'_, '_, A, L> {
+impl<A, L> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A, L> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

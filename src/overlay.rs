@@ -66,9 +66,7 @@
 //! # Placement
 //!
 //! This module also holds the declaration types ([`Anchor`], [`Placement`],
-//! [`Band`], [`MatchWidth`]) and the pure placement function [`place`], which
-//! draws nothing and reads no egui state: the caller resolves the anchor to a
-//! rect and measures the overlay, and `place` says where the overlay goes,
+//! [`Band`], [`MatchWidth`]). The library places the overlay from them,
 //! flipping to the side with room and keeping it on screen.
 //!
 //! The design, with what was built, is in `docs/overlays.md`.
@@ -147,7 +145,7 @@ impl Side {
 pub enum Flip {
     /// Stay on the preferred side and be shifted into the bounds, over the
     /// anchor if need be: the overlay keeps its size, so
-    /// [`Spot::available`] is the whole bounds along the main axis.
+    /// the room it may measure is the whole bounds along the main axis.
     Never,
     /// Move to the opposite side when it fits, or has more room.
     ToOpposite,
@@ -849,18 +847,17 @@ impl AnchorVisibility {
 
 /// The outcome of [`place`].
 #[derive(Clone, Copy, Debug, PartialEq)]
-#[non_exhaustive]
-pub struct Spot {
+pub(crate) struct Spot {
     /// Where the overlay goes. Inside the bounds whenever they can hold it.
-    pub rect: Rect,
+    pub(crate) rect: Rect,
     /// The side it ended on; a flip changes it.
-    pub side: Side,
+    pub(crate) side: Side,
     /// The most the overlay may measure here, so that content taller than
     /// that scrolls instead of leaving the screen: the room on `side` along
     /// its axis, the bounds across it.
-    pub available: Vec2,
+    pub(crate) available: Vec2,
     /// Whether the overlay should be shown.
-    pub anchored: AnchorVisibility,
+    pub(crate) anchored: AnchorVisibility,
 }
 
 impl Spot {
@@ -1039,7 +1036,7 @@ pub(crate) enum Showing {
 /// depends on it alone, so clamping the overlay to [`Spot::available`] cannot
 /// change the side next frame. `anchor` is already resolved to a rect (a
 /// point is a zero-size rect) and `bounds` is where the overlay must stay.
-pub fn place(anchor: Rect, size: Vec2, placement: &Placement, bounds: Rect) -> Spot {
+pub(crate) fn place(anchor: Rect, size: Vec2, placement: &Placement, bounds: Rect) -> Spot {
     let gap = f32::from(placement.gap);
     let shift = f32::from(placement.shift);
     let area = placement.area(bounds);

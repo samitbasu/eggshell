@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use egui::{Id, Role};
 
-use super::options::{self, Configure};
+use super::options::{self};
 use super::toggle::{self};
 use super::{Mark, NoHandler, button, button::Face};
 use crate::key::child_id_ref;
@@ -143,8 +143,8 @@ impl Kind for Multiple {
 /// members from it.
 ///
 /// The group has no box of its own, so the classes and tooltip of
-/// [`Configure`] are every member's, under the member's own, as
-/// [`with_options`](Self::with_options) are; [`named`](Configure::named)
+/// [`Configure`](crate::owned::options::Configure) are every member's, under the member's own, as
+/// [`with_options`](Self::with_options) are; [`named`](crate::owned::options::Configure::named)
 /// names the group.
 ///
 /// Pressing a member calls the group's `on_change` with the new value: in a
@@ -302,13 +302,19 @@ impl<A: 'static, T: Copy + PartialEq + Hash + Debug + 'static, K: Kind> Group<A,
     }
 }
 
-impl<A, T: Copy + PartialEq + 'static, K: Kind, H: Handling> Configure for Group<A, T, K, H> {
+impl<A, T: Copy + PartialEq + 'static, K: Kind, H: Handling>
+    crate::owned::options::sealed::HasOptions for Group<A, T, K, H>
+{
     /// The options every member starts from, as
     /// [`with_options`](Group::with_options) sets them.
     fn options(&mut self) -> &mut options::Options {
         self.options.options()
     }
+}
 
+impl<A, T: Copy + PartialEq + 'static, K: Kind, H: Handling> crate::owned::options::Configure
+    for Group<A, T, K, H>
+{
     /// Names the group for assistive technology, as a label beside it
     /// would: each member is then read with the group's name first
     /// ("Tools, Pan"), as the options of a named segmented control or radio

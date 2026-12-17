@@ -35,7 +35,7 @@ fn context(theme: Theme) -> Context {
 
 /// A layout given `preset`'s look, built once on `ctx`: what it gives egui.
 fn given(ctx: &Context, preset: &Tokens) -> LayoutState {
-    let half = std::sync::Arc::new(eggshell_ui::Look::new(preset));
+    let half = std::sync::Arc::new(eggshell_ui::theme::Shadcn::look(preset));
     let mut layout = LayoutState::new(&eggshell_ui::SharedLook::new(
         eggshell_ui::contract::Themed::both(half),
     ));
@@ -180,7 +180,7 @@ fn inputs_take_the_input_proportions() {
         let field = TextEdit::singleline("").size(
             &ctx,
             &text,
-            &std::sync::Arc::new(eggshell_ui::Look::new(&preset)),
+            &std::sync::Arc::new(eggshell_ui::theme::Shadcn::look(&preset)),
             Some(Width::new(200.0)),
         );
         assert_eq!(field, vec2(200.0, 36.0), "{theme:?}");

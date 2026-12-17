@@ -636,7 +636,7 @@ fn number_field_is_a_number_input_with_the_inputs_look() {
         assert_eq!(shape.stroke.color, tokens.input, "border-input");
         assert_eq!(
             shape.corner_radius,
-            egui::CornerRadius::same(tokens.radius_control()),
+            egui::CornerRadius::from(tokens.radius_control()),
             "rounded-md"
         );
         assert!(chevron_in(&d, field).is_none(), "no buttons");

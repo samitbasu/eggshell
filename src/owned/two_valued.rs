@@ -115,15 +115,17 @@ impl<A> sealed::Sealed for super::button::Chain<'_, '_, A> {}
 /// What a click on a two-valued control runs.
 pub(super) type Toggle<A> = Rc<dyn Fn(&mut A, &Context)>;
 
-impl<C: Configure, T, V> Configure for TwoValued<C, T, V> {
+impl<C: Configure, T, V> crate::owned::options::sealed::HasOptions for TwoValued<C, T, V> {
     fn options(&mut self) -> &mut Options {
         self.control.options()
     }
 }
 
+impl<C: Configure, T, V> crate::owned::options::Configure for TwoValued<C, T, V> {}
+
 impl<C: Interactive, T, V> Interactive for TwoValued<C, T, V> {}
 
-impl<C: Respond, T, V> Respond for TwoValued<C, T, V> {
+impl<C: Respond, T, V> crate::owned::options::sealed::HasResponses for TwoValued<C, T, V> {
     type App = C::App;
 
     fn responses(&mut self) -> &mut OnResponse<C::App> {
@@ -274,15 +276,17 @@ impl<A, T, V, X> TwoValued<Checkable<'_, '_, A, X, CardForm>, T, V> {
     }
 }
 
-impl<A, X, F> Configure for Checkable<'_, '_, A, X, F> {
+impl<A, X, F> crate::owned::options::sealed::HasOptions for Checkable<'_, '_, A, X, F> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, X, F> crate::owned::options::Configure for Checkable<'_, '_, A, X, F> {}
+
 impl<A, X, F> Interactive for Checkable<'_, '_, A, X, F> {}
 
-impl<A, X, F> Respond for Checkable<'_, '_, A, X, F> {
+impl<A, X, F> crate::owned::options::sealed::HasResponses for Checkable<'_, '_, A, X, F> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

@@ -4,7 +4,7 @@
 use eggshell_ui::prelude::*;
 use std::sync::Arc;
 
-use eggshell_ui::contract::{RadiusScale, Spacing, TextSize, Themed};
+use eggshell_ui::contract::{Points, RadiusScale, Spacing, TextSize, Themed};
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens, size};
 use eggshell_ui::{Builder, Icon, Match, TextStyle, icons, tw};
@@ -13,10 +13,7 @@ use egui::{Rect, vec2};
 
 use crate::support;
 
-const DENSE_TEXT: TextSize = TextSize {
-    size: 13.0,
-    line_height: 18.0,
-};
+const DENSE_TEXT: TextSize = TextSize::new(Points::new(13.0), Points::new(18.0));
 
 fn dense(tokens: &mut Tokens) {
     tokens.spacing = Spacing::new(3.5);
@@ -29,7 +26,7 @@ fn themed(style: ShadcnStyle, edit: fn(&mut Tokens)) -> Themed<Arc<eggshell_ui::
     let half = |theme| {
         let mut tokens = Shadcn::new(style).tokens(theme);
         edit(&mut tokens);
-        Arc::new(eggshell_ui::Look::new(&tokens))
+        Arc::new(eggshell_ui::theme::Shadcn::look(&tokens))
     };
     Themed {
         light: half(egui::Theme::Light),

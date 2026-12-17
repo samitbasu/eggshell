@@ -161,15 +161,14 @@ fn luminance(c: Color32) -> f32 {
 /// A pair under AA in shadcn's registry colours under the preset's rules,
 /// which the preset keeps as the registry has them and does not warn about.
 /// `None` is every base colour or every theme colour; `ratio` is the measured
-/// ratio, to 0.01. Public for the crate's contrast test.
-#[doc(hidden)]
-#[non_exhaustive]
-pub struct RegistryMiss {
-    pub theme: Theme,
-    pub base: Option<BaseColor>,
-    pub color: Option<ThemeColor>,
-    pub pair: ContrastPair,
-    pub ratio: f32,
+/// ratio, to 0.01.
+pub(crate) struct RegistryMiss {
+    theme: Theme,
+    base: Option<BaseColor>,
+    color: Option<ThemeColor>,
+    pair: ContrastPair,
+    #[cfg_attr(not(test), expect(dead_code, reason = "the registry test checks it"))]
+    ratio: f32,
 }
 
 const fn miss(
@@ -188,8 +187,7 @@ const fn miss(
     }
 }
 
-#[doc(hidden)]
-pub const REGISTRY_MISSES: [RegistryMiss; 115] = {
+pub(crate) const REGISTRY_MISSES: [RegistryMiss; 115] = {
     use BaseColor::{Mauve, Mist, Neutral, Olive, Stone, Taupe, Zinc};
     use ContrastPair::{
         DestructiveForegroundOnDestructive, LinkOnBackground, MutedForegroundOnBackground,
@@ -363,5 +361,88 @@ pub(crate) fn warn_low_contrast(ctx: &Context, tokens: &Tokens) {
                 ContrastRatio::AA_TEXT
             )
         });
+    }
+}
+
+#[cfg(test)]
+mod registry_tests {
+    use super::*;
+    use crate::theme::{Palette, Shadcn, ShadcnStyle};
+
+    fn tokens(theme: Theme, base: BaseColor, color: ThemeColor) -> Tokens {
+        Shadcn::new(ShadcnStyle::ALL[0])
+            .palette(Palette::new().base(base).theme_color(color))
+            .tokens(theme)
+    }
+
+    fn every_combination() -> impl Iterator<Item = (Theme, BaseColor, ThemeColor)> {
+        [Theme::Light, Theme::Dark].into_iter().flat_map(|theme| {
+            BaseColor::ALL.into_iter().flat_map(move |base| {
+                ThemeColor::ALL
+                    .into_iter()
+                    .map(move |color| (theme, base, color))
+            })
+        })
+    }
+
+    #[test]
+    fn text_pairs_reach_4_5_to_1_or_are_listed_misses() {
+        let mut used = [false; REGISTRY_MISSES.len()];
+        let mut unlisted = Vec::new();
+        let mut worst: Vec<(ContrastPair, f32, String)> = ContrastPair::ALL
+            .iter()
+            .map(|pair| (*pair, f32::INFINITY, String::new()))
+            .collect();
+        for (theme, base, color) in every_combination() {
+            let t = tokens(theme, base, color);
+            for (pair, lowest, at) in &mut worst {
+                let (_, surface) = pair.colors(&t);
+                assert_eq!(
+                    surface.a(),
+                    255,
+                    "{pair:?}: precondition: an opaque surface"
+                );
+                let ratio = f32::from(pair.ratio(&t));
+                if ratio < *lowest {
+                    *lowest = ratio;
+                    *at = format!("{theme:?} {base:?} {color:?}");
+                }
+                if pair.ratio(&t) >= ContrastRatio::AA_TEXT {
+                    continue;
+                }
+                let listed = REGISTRY_MISSES.iter().position(|m| {
+                    m.theme == theme
+                        && m.pair == *pair
+                        && m.base.is_none_or(|b| b == base)
+                        && m.color.is_none_or(|c| c == color)
+                });
+                match listed {
+                    Some(i) => {
+                        used[i] = true;
+                        assert!(
+                            (REGISTRY_MISSES[i].ratio - ratio).abs() < 0.006,
+                            "{theme:?} {base:?} {color:?} {pair:?}: {ratio:.3}, listed {}",
+                            REGISTRY_MISSES[i].ratio
+                        );
+                    }
+                    None => {
+                        unlisted.push(format!("{theme:?} {base:?} {color:?} {pair:?}: {ratio:.2}"))
+                    }
+                }
+            }
+        }
+        println!("worst ratio per pair:");
+        for (pair, lowest, at) in &worst {
+            println!("  {}: {lowest:.2}:1 ({at})", pair.name());
+        }
+        assert!(
+            unlisted.is_empty(),
+            "under 4.5:1 and not listed: {unlisted:#?}"
+        );
+        let stale: Vec<usize> = (0..REGISTRY_MISSES.len()).filter(|i| !used[*i]).collect();
+        assert!(
+            stale.is_empty(),
+            "listed misses that no longer occur: {stale:?}"
+        );
     }
 }

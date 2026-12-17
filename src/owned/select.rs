@@ -12,7 +12,7 @@ use egui::{Context, Id, Key, Role, WidgetInfo, vec2};
 use super::choice::{self, Choice, IntoChoice};
 use super::number::{hold_arrows, pressed};
 use super::options::Refused;
-use super::options::{Configure, Interactive, Options, Resolved, Respond, Validity};
+use super::options::{Interactive, Options, Resolved, Validity};
 use super::{Chevron, Enablement, OnResponse, check, describe, tipped};
 use crate::Aria;
 use crate::builder::Slot;
@@ -102,7 +102,9 @@ pub(crate) fn write_select_exceptions(sheet: &mut Sheet, select: &SelectLook) {
                 .gap_px(f32::from(m.gap))
                 .rounded_px(f32::from(m.radius.corner()));
             match m.text {
-                Some(text) => t.text_px(text.size).leading_px(text.line_height),
+                Some(text) => t
+                    .text_px(f32::from(text.size))
+                    .leading_px(f32::from(text.line_height)),
                 None => t,
             }
         });
@@ -180,9 +182,9 @@ impl Listing {
 /// </button>
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude). Its classes are the trigger's,
 /// which is `w-fit` until then.
 #[must_use = "a select is not added until you call `.on_change(..)`"]
@@ -656,15 +658,17 @@ impl<T: Copy + 'static> List<T> {
     }
 }
 
-impl<A, T> Configure for Chain<'_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A, T> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, T> crate::owned::options::Configure for Chain<'_, '_, A, T> {}
+
 impl<A, T> Interactive for Chain<'_, '_, A, T> {}
 
-impl<A, T> Respond for Chain<'_, '_, A, T> {
+impl<A, T> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A, T> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

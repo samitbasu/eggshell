@@ -81,6 +81,7 @@
 
 mod contrast;
 mod fonts;
+mod look;
 mod palette;
 mod preset;
 mod styles;
@@ -88,7 +89,7 @@ mod theme_color;
 mod tokens;
 
 pub(crate) use contrast::warn_low_contrast;
-pub use contrast::{ContrastPair, ContrastRatio, REGISTRY_MISSES, RegistryMiss};
+pub use contrast::{ContrastPair, ContrastRatio};
 pub use fonts::FontSet;
 pub use palette::{BaseColor, Palette};
 pub use preset::Shadcn;

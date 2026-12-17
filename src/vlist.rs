@@ -47,7 +47,7 @@ use crate::kept::Handle;
 use crate::key::{Key, child_id_ref};
 use crate::layout_tree::LayoutTree;
 use crate::nav::{Keys, ListMove};
-use crate::owned::options::{Configure, Options};
+use crate::owned::options::Options;
 use crate::owned::{Enablement, Mark};
 use crate::scroll::{self, Axis, EdgeFade, Focusable, ScrollChain, ScrollLook, TabRule};
 use crate::shell::Shell;
@@ -243,7 +243,7 @@ pub enum ListboxRows {}
 ///
 /// The list is a scroll container: [`focusable`](Self::focusable),
 /// [`role`](Self::role) and the other scroll options are [`ScrollChain`]'s,
-/// and the shared options of [`Configure`] are for the list's container.
+/// and the shared options of [`Configure`](crate::owned::options::Configure) are for the list's container.
 /// It scrolls vertically.
 #[must_use = "a virtual list is not added until you call `.items(..)`"]
 pub struct ListChain<'a, 'f, A, R: Clone, N = PlainRows> {
@@ -266,11 +266,13 @@ pub struct ListChain<'a, 'f, A, R: Clone, N = PlainRows> {
     state: PhantomData<fn() -> N>,
 }
 
-impl<A, R: Clone, N> Configure for ListChain<'_, '_, A, R, N> {
+impl<A, R: Clone, N> crate::owned::options::sealed::HasOptions for ListChain<'_, '_, A, R, N> {
     fn options(&mut self) -> &mut Options {
         self.scroll.options()
     }
 }
+
+impl<A, R: Clone, N> crate::owned::options::Configure for ListChain<'_, '_, A, R, N> {}
 
 type Activate<A, R> = std::rc::Rc<dyn Fn(&mut A, R)>;
 type RowPart<'f, A, R> = Box<dyn FnMut(&mut Builder<'_, 'f, A>, R) -> Tw + 'f>;

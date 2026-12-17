@@ -25,7 +25,7 @@ use std::rc::Rc;
 
 use crate::contract::Size;
 use crate::overlay::Nav;
-use crate::owned::options::{Configure, Interactive, Options, Resolved, Respond};
+use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{
     Mark, NoHandler, OnResponse,
     choice::{self, Choice, WithIcon},
@@ -96,8 +96,8 @@ enum Node {
 
 /// TODO(prose): tabs being declared; [`panel`](Self::panel) adds them.
 ///
-/// Its shared options come from [`Configure`], [`Interactive`] and
-/// [`Respond`], in scope through the [`prelude`](crate::prelude). Its name
+/// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`](crate::owned::options::Interactive) and
+/// [`Respond`](crate::owned::options::Respond), in scope through the [`prelude`](crate::prelude). Its name
 /// is the tab list's, its classes the whole control's, holding the list and
 /// the panel ([`list_classes`](Self::list_classes) and
 /// [`panel_classes`](Self::panel_classes) are those), and its tooltip
@@ -118,15 +118,17 @@ pub struct Chain<'s, 'b, 'f, A, K, T, H> {
     on_response: OnResponse<A>,
 }
 
-impl<A, K, T, H> Configure for Chain<'_, '_, '_, A, K, T, H> {
+impl<A, K, T, H> crate::owned::options::sealed::HasOptions for Chain<'_, '_, '_, A, K, T, H> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A, K, T, H> crate::owned::options::Configure for Chain<'_, '_, '_, A, K, T, H> {}
+
 impl<A, K, T, H> Interactive for Chain<'_, '_, '_, A, K, T, H> {}
 
-impl<A, K, T, H> Respond for Chain<'_, '_, '_, A, K, T, H> {
+impl<A, K, T, H> crate::owned::options::sealed::HasResponses for Chain<'_, '_, '_, A, K, T, H> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {

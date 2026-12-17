@@ -79,7 +79,7 @@ fn the_shadcn_preset_gives_shadcns_hover_card() {
     let d = harness();
     let given = d.shell().look().hover_card.clone();
     let preset = d.shell().look().tokens.clone();
-    assert_eq!(given, eggshell_ui::Look::new(&preset).hover_card);
+    assert_eq!(given, eggshell_ui::theme::Shadcn::look(&preset).hover_card);
     assert_eq!(given.transition, Duration::from_millis(100), "duration-100");
     assert_eq!(given.open_delay, Duration::from_millis(700));
     assert_eq!(given.close_delay, Duration::from_millis(300));
@@ -165,7 +165,7 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_changes_it() {
     assert_eq!(shape.fill, page.popover, "bg-popover");
     assert_eq!(
         shape.corner_radius,
-        egui::CornerRadius::same(page.radius_lg()),
+        egui::CornerRadius::from(page.radius_lg()),
         "rounded-lg"
     );
     let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);

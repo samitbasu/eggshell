@@ -13,7 +13,7 @@ fn line(view: fn(&mut Builder<'_, '_, ()>, &())) -> (Rect, Option<egui::Color32>
         .layout(&(), view);
     let lines: Vec<_> = placed
         .nodes()
-        .filter(|node| node.kind() == NodeKind::Div && node.paint().background.is_some())
+        .filter(|node| node.kind() == Some(NodeKind::Div) && node.paint().background.is_some())
         .map(|node| (node.rect(), node.paint().background))
         .collect();
     assert_eq!(lines.len(), 1, "precondition: one filled node, the line");

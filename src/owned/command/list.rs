@@ -1,6 +1,7 @@
 //! The one list a command list, a combobox and an autosuggest show: a search
 //! field, and the items that match its query in a virtual list it drives.
 
+use crate::owned::options::sealed::HasOptions as _;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -484,11 +485,11 @@ fn dialog_box(t: RuleTw, popover: &Popover) -> RuleTw {
         .flex_col()
         .w_px(512.0)
         .max_w_full()
-        .border(popover.border_width)
+        .border(f32::from(popover.border_width))
         .border_color(rest.border)
         .bg(rest.fill)
         .text_color(rest.text)
-        .rounded_px(f32::from(popover.radius) + 2.0)
+        .rounded_px(f32::from(popover.radius.corner()) + 2.0)
         .overflow_hidden()
         .shadow(popover.shadow)
 }

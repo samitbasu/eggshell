@@ -15,7 +15,7 @@ use egui::{Context, Id, LayerId, SurrenderFocusOn};
 
 use crate::dismiss::FocusAt;
 use crate::kept::Handle;
-use crate::pipeline::OpenFocus;
+use crate::pipeline::{FocusInside, OpenFocus};
 use crate::shell::Shell;
 use crate::stack::Open;
 
@@ -98,6 +98,14 @@ impl Autofocus {
             Self::OnOverlayOpen(_) => OpenFocus::Here,
             Self::OnOverlayOpenByDefault => OpenFocus::Fallback,
             _ => OpenFocus::Elsewhere,
+        }
+    }
+
+    /// Whether a box asked for this holds focus inside it this frame.
+    pub(crate) fn focus_inside(self) -> FocusInside {
+        match self {
+            Self::Now(_) => FocusInside::Now,
+            _ => FocusInside::Never,
         }
     }
 
@@ -230,6 +238,18 @@ pub(crate) fn focusable_since(
             .map(|widget| widget.id)
             .collect()
     })
+}
+
+/// Gives focus to the first of `widgets` unless one of them has it.
+pub(crate) fn hold_inside(ctx: &Context, widgets: &[Id]) {
+    ctx.memory_mut(|memory| {
+        let held = memory
+            .focused()
+            .is_some_and(|focused| widgets.contains(&focused));
+        if let (false, Some(&first)) = (held, widgets.first()) {
+            memory.request_focus(first);
+        }
+    });
 }
 
 /// Adds this pass's subtrees to the layout's record.

@@ -9,7 +9,7 @@ use std::time::Duration;
 use egui::{CursorIcon, Key, Modifiers, Pos2, Role, Ui};
 use taffy::FlexDirection;
 
-use super::options::{Configure, Interactive, Options, Resolved, Respond};
+use super::options::{Interactive, Options, Resolved};
 use super::{OnResponse, number, tipped};
 use crate::builder::Slot;
 use crate::draw::pane_rect;
@@ -374,9 +374,9 @@ impl<'a, 'f, A: 'static> Start<'a, 'f, A> {
 /// }
 /// ```
 ///
-/// Its shared options come from [`Configure`],
+/// Its shared options come from [`Configure`](crate::owned::options::Configure),
 /// [`Interactive`] and
-/// [`Respond`], in scope through the
+/// [`Respond`](crate::owned::options::Respond), in scope through the
 /// [`prelude`](crate::prelude).
 #[must_use = "a splitter is not added until you call `.on_resize(..)`"]
 pub struct Chain<'a, 'f, A> {
@@ -559,15 +559,17 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 }
 
-impl<A> Configure for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasOptions for Chain<'_, '_, A> {
     fn options(&mut self) -> &mut Options {
         &mut self.opts
     }
 }
 
+impl<A> crate::owned::options::Configure for Chain<'_, '_, A> {}
+
 impl<A> Interactive for Chain<'_, '_, A> {}
 
-impl<A> Respond for Chain<'_, '_, A> {
+impl<A> crate::owned::options::sealed::HasResponses for Chain<'_, '_, A> {
     type App = A;
 
     fn responses(&mut self) -> &mut OnResponse<A> {
