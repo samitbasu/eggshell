@@ -402,7 +402,7 @@ impl PlacedFrame {
     /// assert!(placed.overlay("other").is_none());
     /// ```
     pub fn overlay<K: Key>(&self, key: K) -> Option<OverlayRef<'_>> {
-        self.overlay_with(child_id(self.root, &key))
+        self.overlay_with(child_id(self.root, key))
     }
 
     /// The overlay whose root has this id: for a nested overlay, the id of

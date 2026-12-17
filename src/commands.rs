@@ -21,7 +21,7 @@ use egui::{Context, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers};
 
 use crate::Problem;
 use crate::clipboard::{ClipboardError, Paste, Via};
-use crate::key::{Key, child_id};
+use crate::key::{Key, child_id, child_id_ref};
 use crate::overlay_input::Typing;
 use crate::owned::{Enablement, Mark};
 use crate::report::report;
@@ -533,7 +533,7 @@ impl<A> Commands<A> {
     /// Adds `command` under `id`.
     pub fn add<K: Key>(mut self, id: K, command: impl Into<Command<A>>) -> Self {
         self.entries.push(Entry {
-            id: child_id(Id::NULL, &id),
+            id: child_id_ref(Id::NULL, &id),
             readable: format!("{id:?}"),
             command: command.into(),
         });
@@ -548,7 +548,7 @@ impl<A> Commands<A> {
 
     /// TODO(prose): the command added under `id`, or `None` if there is none.
     pub fn get<K: Key>(&self, id: K) -> Option<&Command<A>> {
-        self.find(child_id(Id::NULL, &id))
+        self.find(child_id(Id::NULL, id))
     }
 
     pub(crate) fn find(&self, id: Id) -> Option<&Command<A>> {

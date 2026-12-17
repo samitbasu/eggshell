@@ -14,7 +14,7 @@ use crate::commands::{Bound, Commands, Within};
 use crate::contract::Size as ControlSize;
 use crate::dnd::{Activator, DragEnd, DragImage, Dragging, Dropped, NodeDrag, Source};
 use crate::draw::NodeUi;
-use crate::key::{Key, Repeat, child_id};
+use crate::key::{Key, Repeat, child_id, child_id_ref};
 use crate::measure::Measure;
 use crate::mount::{Lensed, Mount, MountChain};
 use crate::overlay::Band;
@@ -486,7 +486,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     pub fn scope<K: Key>(&mut self, key: K, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         // A scope may reach into the subtree of a node already keyed `key`,
         // so a repeat of the key keeps its id.
-        let declared = child_id(self.path, &key);
+        let declared = child_id_ref(self.path, &key);
         let path = Slot {
             declared,
             id: declared,
@@ -564,7 +564,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// `key` resolved in this scope, for a chain that is finished later.
     pub(crate) fn slot<K: Key>(&self, key: &K) -> Slot {
-        self.slot_of(child_id(self.path, key), format!("{key:?}"))
+        self.slot_of(child_id_ref(self.path, key), format!("{key:?}"))
     }
 
     /// The slot of a node whose id, `declared`, is not a key's.
@@ -612,7 +612,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// For overlay anchors and for reading local state at build time. Keep
     /// such keys in one place so a typo cannot split them.
     pub fn id_of<K: Key>(&self, key: K) -> Id {
-        child_id(self.path, &key)
+        child_id(self.path, key)
     }
 
     /// Whether the node declared with `key` in this scope has keyboard focus.
@@ -1066,7 +1066,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// The command `id` names, from the tables whose chords are live here.
     pub(crate) fn command<K: Key>(&self, id: &K) -> Option<Bound<A>> {
-        self.frame.command(child_id(Id::NULL, id))
+        self.frame.command(child_id_ref(Id::NULL, id))
     }
 
     /// The width `candidate` has when it is laid out as wide as it wants: to
@@ -1488,7 +1488,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// An identified leaf whose size comes from `measure`.
     ///
     /// `measure` may borrow application data for the frame and is dropped when
-    /// layout returns; [`fill`](crate::fill) sizes a leaf by classes.
+    /// layout returns; [`fill`](crate::measure::fill) sizes a leaf by classes.
     pub(crate) fn leaf<K: Key>(
         &mut self,
         key: K,
@@ -3242,7 +3242,7 @@ impl<'f, A: 'static> NodeHandle<'_, 'f, A, DragSource> {
     pub fn drag_handle<K: Key>(mut self, key: K) -> Self {
         let (source, path) = (self.id, self.path());
         let ctx = self.b.frame.ctx;
-        let handle = child_id(source, &key);
+        let handle = child_id_ref(source, &key);
         let at = std::panic::Location::caller();
         let refused = |why: &str| {
             crate::report::report_at(ctx, crate::Problem::DragHandle, Some(handle), at, || {
