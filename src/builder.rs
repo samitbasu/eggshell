@@ -710,11 +710,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// A framed, selectable panel over the part of the application data
     /// `lens` reaches, built here from `data` once the chain is added: the
     /// docs site's embedded examples. Its commands run while it is selected.
-    /// To only narrow the data, use [`lens`](Self::lens).
+    /// The chain's [`Configure`](crate::owned::options::Configure) options
+    /// are the panel's: its classes, its tooltip, and its name where it has
+    /// no caption. To only narrow the data, use [`lens`](Self::lens).
     pub fn mount<'s, K: Key, S: 'static>(
         &'s mut self,
         key: K,
-        tw: Tw,
         data: &'f S,
         lens: impl Fn(&mut A) -> &mut S + 'static,
         view: impl FnOnce(&mut Builder<'_, 'f, S>, &'f S) + 's,
@@ -725,7 +726,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
         MountChain::new(
             self.reborrow(),
             key,
-            tw,
             (data, std::rc::Rc::new(lens), Box::new(view)),
         )
     }

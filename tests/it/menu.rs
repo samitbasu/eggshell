@@ -929,7 +929,7 @@ mod open_query {
     fn a_dropdowns_menu_is_open_from_the_click_and_closed_from_the_frame_it_closes() {
         let (mut d, observer) = observable(App::default(), view);
         let trigger = support::id_of(&d, FILE);
-        let frames = observed(&observer, move |placed| placed.menu_open_with(trigger));
+        let frames = observed(&observer, move |placed| placed.menu_open_by_id(trigger));
         d.frames(5);
         assert!(!last(&frames));
         open_file(&mut d);
@@ -956,7 +956,7 @@ mod open_query {
     fn a_context_menu_is_found_by_its_node() {
         let (mut d, observer) = observable(App::default(), view);
         let canvas = support::id_of(&d, CANVAS);
-        let frames = observed(&observer, move |placed| placed.menu_open_with(canvas));
+        let frames = observed(&observer, move |placed| placed.menu_open_by_id(canvas));
         d.frames(5);
         assert!(!last(&frames));
         let at = d.rect(Target::suffix(CANVAS)).min + vec2(30.0, 20.0);
