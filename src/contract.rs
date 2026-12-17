@@ -585,17 +585,12 @@ impl Default for TextScale {
 pub struct Metrics {
     /// Height.
     pub height: f32,
-    /// Smallest width.
-    pub min_width: f32,
     /// Left and right padding.
     pub padding_x: f32,
     /// Gap between children.
     pub gap: f32,
     /// Corner radius.
     pub radius: u8,
-    /// Side of an icon in the control: the icon of an icon button, with or
-    /// without a label.
-    pub glyph: f32,
     /// The text size of the control's label at this size, or `None` for the
     /// text role's own.
     pub text: Option<TextSize>,
@@ -703,7 +698,7 @@ pub struct ProgressLook {
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct SelectLook {
-    // #497 stage 5: height, gap, radius and text feed only write_select_exceptions; padding_x is read only by the command list; min_width and glyph nowhere.
+    // #497 stage 5: height, gap, radius and text feed only write_select_exceptions; padding_x is read only by the command list.
     /// Size of the trigger per size: height, padding, gap between value and
     /// chevron, and corner radius.
     pub sizes: Keyed<Size, Metrics>,
@@ -1107,14 +1102,16 @@ pub struct TableLook {
 }
 
 /// TODO(prose): the severity of a status a control shows: a badge, an
-/// alert, a notification. Its colours come from [`Look::tones`].
+/// alert, a notification. Its colours come from
+/// [`Tokens::tones`](crate::theme::Tokens::tones).
 ///
 /// ```
-/// use eggshell_ui::{Look, Tone};
+/// use eggshell_ui::Tone;
 ///
-/// let look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).build(egui::Theme::Light);
+/// let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+///     .tokens(egui::Theme::Light);
 /// for tone in Tone::ALL {
-///     let colours = look.tones.get(tone);
+///     let colours = tokens.tones().get(tone);
 ///     assert_ne!(colours.tone, colours.foreground);
 /// }
 /// ```
@@ -1295,8 +1292,6 @@ pub struct Look {
     pub scrim: Color32,
     /// How overlays that declare when they are shown enter and leave.
     pub motion: MotionLook,
-    /// TODO(prose): the colours of each [`Tone`].
-    pub tones: Tones,
     /// TODO(prose): the design system's named values, from which egui's own look is set.
     pub tokens: Tokens,
     /// TODO(prose): the classes of every widget's parts, by layer.
@@ -1379,22 +1374,15 @@ impl Look {
 
         let control = Metrics {
             height: t.control_height(),
-            min_width: 0.0,
             padding_x: t.points(t.button_padding.x),
             gap: t.points(t.control_gap),
             radius: t.radius_control(),
-            glyph: t.points(t.icon_size),
             text: None,
         };
         let xs_text = Some(t.text.xs);
         let u = |units: f32| t.points(units);
         let small = |m: Metrics| Metrics {
             height: m.height - u(1.0),
-            min_width: if m.min_width == 0.0 {
-                0.0
-            } else {
-                m.height - u(1.0)
-            },
             padding_x: (m.padding_x - u(1.0)).max(0.0),
             gap: m.gap.min(u(1.5)),
             radius: t.radius_control_small(),
@@ -1402,15 +1390,9 @@ impl Look {
         };
         let tiny = |m: Metrics| Metrics {
             height: m.height - u(3.0),
-            min_width: if m.min_width == 0.0 {
-                0.0
-            } else {
-                m.height - u(3.0)
-            },
             padding_x: (m.padding_x - u(2.0)).max(0.0),
             gap: m.gap.min(u(1.0)),
             radius: t.radius_control_small(),
-            glyph: u(3.0),
             text: xs_text,
         };
 
@@ -1606,7 +1588,7 @@ impl Look {
         #[cfg(feature = "disclosure")]
         let disclosure = crate::owned::disclosure::Look::shadcn();
         #[cfg(feature = "hover-card")]
-        let hover_card = crate::theme::Shadcn::hover_card(t, &base);
+        let hover_card = crate::theme::Shadcn::hover_card(&base);
         #[cfg(feature = "markdown")]
         let markdown = crate::owned::markdown::Typeset::default();
         #[cfg(feature = "navigation-menu")]
@@ -1710,7 +1692,6 @@ impl Look {
             // scrim alone separates a dialog from the page, so it is darker.
             scrim: Color32::from_black_alpha(204),
             motion,
-            tones: t.tones(),
             tokens: t.clone(),
             sheet: crate::sheet::Sheet::new(),
             fonts,

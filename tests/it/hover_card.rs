@@ -80,16 +80,9 @@ fn the_shadcn_preset_gives_shadcns_hover_card() {
     let given = d.shell().look().hover_card.clone();
     let preset = d.shell().look().tokens.clone();
     assert_eq!(given, eggshell_ui::Look::new(&preset).hover_card);
-    assert_eq!(given.width, 256.0, "w-64");
-    assert_eq!(given.padding, 16.0, "p-4");
-    assert_eq!(given.radius, preset.radius_lg(), "rounded-lg");
     assert_eq!(given.transition, Duration::from_millis(100), "duration-100");
     assert_eq!(given.open_delay, Duration::from_millis(700));
     assert_eq!(given.close_delay, Duration::from_millis(300));
-    let colors = given.look.paint.states.rest;
-    assert_eq!(colors.fill, preset.popover);
-    assert_eq!(colors.text, preset.popover_foreground);
-    assert_eq!(colors.border, preset.border);
 }
 
 #[test]
@@ -167,13 +160,13 @@ fn the_cards_box_is_shadcns_from_the_sheet_and_an_app_rule_changes_it() {
     let mut d = harness();
     let card = open(&mut d);
     let shape = support::box_at(&d, card);
+    let page = Shadcn::new(ShadcnStyle::Vega).tokens(d.ctx().theme());
     assert_eq!(shape.stroke.width, 0.0, "a ring, not the widget's border");
+    assert_eq!(shape.fill, page.popover, "bg-popover");
     assert_eq!(
-        shape.fill,
-        Shadcn::new(ShadcnStyle::Vega)
-            .tokens(d.ctx().theme())
-            .popover,
-        "bg-popover"
+        shape.corner_radius,
+        egui::CornerRadius::same(page.radius_lg()),
+        "rounded-lg"
     );
     let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     // The plain driver: a prepared one sets the context's style each frame.
