@@ -45,7 +45,7 @@ pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         s.div_with_key("context", tw().flex().gap(3.0).items_center(), |s| {
             s.button("button", "Settings")
                 .icon(Icon::new(icons::GEAR))
-                .variant(eggshell_ui::theme::variant::OUTLINE)
+                .variant(eggshell_ui::owned::button::variant::OUTLINE)
                 .on_click(|_| {});
             s.segmented(
                 "segmented",
@@ -58,7 +58,7 @@ pub fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
             .on_change(|_, _| {});
             s.dropdown_menu("menu", "Menu")
                 .icon(Icon::new(icons::CHEVRON_DOWN))
-                .variant(eggshell_ui::theme::variant::OUTLINE)
+                .variant(eggshell_ui::owned::button::variant::OUTLINE)
                 .items(|m| {
                     m.item("settings", "Settings")
                         .icon(Icon::new(icons::GEAR))

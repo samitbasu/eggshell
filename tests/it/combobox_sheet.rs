@@ -23,13 +23,9 @@ const FRAMEWORKS: [(u8, &str); 3] = [(1, "Next.js"), (2, "SvelteKit"), (3, "Nuxt
 
 fn view(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().p(4.0).w_px(260.0), |b| {
-        b.combobox(
-            "framework",
-            app.framework,
-            FRAMEWORKS.map(|(value, label)| (value, label.to_owned())),
-        )
-        .named("Framework")
-        .on_change(|app: &mut App, value| app.framework = Some(value));
+        b.combobox("framework", app.framework, FRAMEWORKS)
+            .named("Framework")
+            .on_change(|app: &mut App, value| app.framework = Some(value));
     });
 }
 

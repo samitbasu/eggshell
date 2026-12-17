@@ -235,7 +235,7 @@ fn control(b: &mut Builder<'_, '_, App>, app: &App) {
             });
         }
         Control::Combobox => {
-            let options = CHOICES.map(|(value, label)| (value, label.to_owned()));
+            let options = CHOICES;
             ask!(b.combobox("target", Some(1u8), options).named("Fruit")).on_change(|_, _| {});
         }
         Control::Autosuggest => {

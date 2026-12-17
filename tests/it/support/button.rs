@@ -4,8 +4,8 @@
 //! apart from the generator so a mapping error cannot agree with itself.
 
 use eggshell_ui::contract::Variant;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::theme::Shadcn;
-use eggshell_ui::theme::variant;
 use egui::{Color32, Theme};
 
 /// A variant's colours at rest and under the pointer. Text a variant does
@@ -20,7 +20,7 @@ pub struct Look {
 }
 
 /// `variant`'s look in `theme`; a button that names no variant is
-/// `secondary`.
+/// `default`.
 pub fn look(theme: Theme, name: Variant) -> Look {
     let k = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(theme);
     let dark = theme == Theme::Dark;
@@ -33,7 +33,7 @@ pub fn look(theme: Theme, name: Variant) -> Look {
         hover_text,
     };
     match name {
-        n if n == variant::PRIMARY => flat(
+        n if n == variant::DEFAULT => flat(
             k.primary,
             k.primary_foreground,
             k.primary.gamma_multiply(0.8),
@@ -71,7 +71,7 @@ pub fn look(theme: Theme, name: Variant) -> Look {
             k.destructive,
         ),
         n if n == variant::LINK => flat(clear, k.primary, clear, k.primary),
-        _ => {
+        n if n == variant::SECONDARY => {
             let hover = k.secondary.lerp_to_gamma(k.foreground, 0.05);
             flat(
                 k.secondary,
@@ -80,6 +80,7 @@ pub fn look(theme: Theme, name: Variant) -> Look {
                 k.secondary_foreground,
             )
         }
+        other => panic!("shadcn's button has no variant {other}"),
     }
 }
 

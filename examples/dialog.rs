@@ -15,11 +15,11 @@
 use eggshell_examples::common;
 
 use eggshell_ui::overlay::{Modal, Nav, Shown, Side};
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::scroll::Axis;
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, tw};
 use egui::Role;
 
@@ -87,6 +87,7 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
             s.div_with_key(Part::Intro, tw().flex().flex_col().gap(6.0).p(6.0), |s| {
                 s.div_with_key(Part::Actions, tw().flex().items_center().gap(2.0), |s| {
                     s.button(Part::OpenDialog, "Edit profile")
+                        .variant(variant::OUTLINE)
                         .on_click(|state: &mut State| state.dialog = Shown::Open);
                     s.button(Part::OpenSheet, "Open sheet")
                         .variant(variant::OUTLINE)

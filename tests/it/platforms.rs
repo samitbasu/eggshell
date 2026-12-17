@@ -356,12 +356,8 @@ fn a_combobox_in_a_row_names_its_open_list_by_the_rows_label() {
     fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.form_section("form").children(|b| {
             b.labeled("fruit", "Fruit", |b| {
-                b.combobox(
-                    "fruit",
-                    None,
-                    [(0u8, "Apple".to_owned()), (1, "Pear".to_owned())],
-                )
-                .on_change(|_, _| {});
+                b.combobox("fruit", None::<u8>, [(0u8, "Apple"), (1, "Pear")])
+                    .on_change(|_, _| {});
             });
         });
     }

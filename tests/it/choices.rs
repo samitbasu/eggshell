@@ -43,6 +43,7 @@ struct App {
     radio: Dir,
     segmented: Dir,
     select: Dir,
+    combobox: Option<Dir>,
     forms: [Dir; FORMS],
 }
 
@@ -307,4 +308,67 @@ fn the_select_trigger_shows_the_label_of_the_current_value() {
             .query_by_role_and_label(Role::ComboBox, "Pick")
             .is_some()
     );
+}
+
+/// ```html
+/// <div class="p-4"><input role="combobox" aria-label="Pick"> <!-- Alpha, Beta disabled, Gamma --></div>
+/// ```
+fn combobox(b: &mut Builder<'_, '_, App>, app: &App) {
+    b.div(tw().p(4.0).w_px(260.0), |b| {
+        b.combobox("c", app.combobox, options())
+            .named("Pick")
+            .on_change(|app: &mut App, dir| app.combobox = Some(dir));
+    });
+}
+
+#[test]
+fn a_comboboxs_disabled_option_is_announced_disabled_and_cannot_be_chosen() {
+    let mut d = harness(combobox);
+    d.click(Target::suffix("Chevron)"));
+    d.frames(6);
+    for (label, disabled) in [("Alpha", false), ("Beta", true), ("Gamma", false)] {
+        assert_eq!(
+            d.harness()
+                .get_by_role_and_label(Role::ListBoxOption, label)
+                .accesskit_node()
+                .is_disabled(),
+            disabled,
+            "combobox option: {label}"
+        );
+    }
+    let beta = d
+        .harness()
+        .get_by_role_and_label(Role::ListBoxOption, "Beta")
+        .rect();
+    d.click(beta.center());
+    d.frames(4);
+    assert_eq!(d.app().combobox, None);
+    let gamma = d
+        .harness()
+        .get_by_role_and_label(Role::ListBoxOption, "Gamma")
+        .rect();
+    d.click(gamma.center());
+    d.frames(4);
+    assert_eq!(d.app().combobox, Some(Dir::C));
+}
+
+#[test]
+fn a_combobox_takes_display_values_as_a_select_does() {
+    fn view(b: &mut Builder<'_, '_, App>, app: &App) {
+        b.div(tw().p(4.0).w_px(260.0), |b| {
+            b.combobox("c", app.combobox, Dir::VARIANTS)
+                .named("Pick")
+                .on_change(|app: &mut App, dir| app.combobox = Some(dir));
+        });
+    }
+    let mut d = harness(view);
+    d.click(Target::suffix("Chevron)"));
+    d.frames(6);
+    let gamma = d
+        .harness()
+        .get_by_role_and_label(Role::ListBoxOption, "Gamma")
+        .rect();
+    d.click(gamma.center());
+    d.frames(4);
+    assert_eq!(d.app().combobox, Some(Dir::C));
 }

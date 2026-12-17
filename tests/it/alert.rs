@@ -4,10 +4,10 @@
 use std::time::Duration;
 
 use eggshell_ui::owned::alert::Announce;
+use eggshell_ui::owned::{alert, button};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Shadcn;
-use eggshell_ui::theme::{size, variant};
+use eggshell_ui::theme::{Shadcn, size};
 use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::accesskit::Live;
 use egui::{Role, Shape, Theme, vec2};
@@ -56,7 +56,7 @@ fn harness(view: support::View<App>) -> Driver<App> {
 fn trip(b: &mut Builder<'_, '_, App>, _: &App) {
     b.div(tw().p(4.0).w_px(400.0), |b| {
         b.alert("trip")
-            .variant(variant::DESTRUCTIVE)
+            .variant(alert::variant::DESTRUCTIVE)
             .title("Input clipped")
             .description("Lower the gain, or re-arm.")
             .action("Re-arm", |button| {
@@ -91,7 +91,7 @@ fn the_action_is_an_outline_xs_button_unless_its_closure_says_otherwise() {
                 .action("Undo", |button| button.size(size::SM).add())
                 .add();
             b.button("xs", "Undo")
-                .variant(variant::OUTLINE)
+                .variant(button::variant::OUTLINE)
                 .size(size::XS)
                 .add();
         });

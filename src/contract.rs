@@ -21,12 +21,15 @@ pub use crate::presence::{Entry, KindMotion, MotionLook};
 use crate::theme::Tokens;
 use crate::{Faces, Opacity, Progress, TextSpec, Weight};
 
-/// A button variant, named by the look that defines it.
+/// A widget's variant, named by the look that defines it. Each widget with
+/// variants names its own: [`button::variant`](crate::owned::button::variant),
+/// `badge::variant` and the rest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Variant(pub &'static str);
 
 impl Variant {
-    /// The name of a look's default variant.
+    /// The variant of a widget that names none: shadcn's `default`, in every
+    /// widget that has variants.
     pub const DEFAULT: Self = Self("default");
 }
 

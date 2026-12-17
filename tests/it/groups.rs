@@ -501,7 +501,7 @@ fn every_control<'f>(b: &mut Builder<'_, 'f, App>, _: &'f App) {
         });
         let n = name();
         b.labeled(n, n, |b| {
-            let options = ABC.map(|(value, label)| (value, label.to_owned()));
+            let options = ABC;
             b.combobox("combobox", Some(0u8), options)
                 .named(n)
                 .on_change(|_, _| {});
