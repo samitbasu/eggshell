@@ -45,7 +45,7 @@ use crate::owned::options::{Configure, Options, Resolved};
 use crate::owned::tipped;
 use crate::relation::NamedBy;
 use crate::sheet::Key as SheetKey;
-use crate::theme::{size, variant};
+use crate::theme::size;
 use crate::{Builder, Icon, NodeUi as _, Tw, icons, tw};
 use egui::Role;
 
@@ -341,11 +341,11 @@ enum Shape {
 }
 
 /// `AlertDialogCancel`'s button, `variant="outline"` (alert-dialog.tsx:155).
-const CANCEL: Variant = variant::OUTLINE;
+const CANCEL: Variant = button::variant::OUTLINE;
 /// `AlertDialogAction`'s button, `variant="default"` (alert-dialog.tsx:137).
-const DEFAULT: Variant = variant::PRIMARY;
+const DEFAULT: Variant = button::variant::DEFAULT;
 /// The dialog's and the sheet's ×, `variant="ghost"` (dialog.tsx:69, sheet.tsx:73).
-const CLOSE: Variant = variant::GHOST;
+const CLOSE: Variant = button::variant::GHOST;
 /// The ×'s size, `size="icon-sm"` (dialog.tsx:69, sheet.tsx:73).
 const CLOSE_SIZE: Size = size::ICON_SM;
 

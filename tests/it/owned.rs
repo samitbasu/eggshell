@@ -10,9 +10,10 @@ use std::sync::Arc;
 use eggshell_ui::contract::{Size, Themed, Variant};
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::owned::button;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::sheet::{Key as Keyed, when};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, Tokens, variant};
+use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Color32, Key, Role, Theme, vec2};
@@ -22,7 +23,7 @@ use crate::support::button::look;
 use crate::support::{self, box_at, focused_path, ring_at, shapes, text_color};
 
 const VARIANTS: [Variant; 5] = [
-    variant::PRIMARY,
+    variant::DEFAULT,
     variant::SECONDARY,
     variant::DESTRUCTIVE,
     variant::OUTLINE,
@@ -148,7 +149,7 @@ fn every_variant_and_state_draws_shadcns_classes() {
 
 #[test]
 fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
-    let primary = [Keyed::Variant(variant::PRIMARY), Keyed::Size(Size::DEFAULT)];
+    let primary = [Keyed::Variant(variant::DEFAULT), Keyed::Size(Size::DEFAULT)];
     let light_look = vega(Theme::Light);
     let light = light_look
         .sheet
@@ -196,10 +197,10 @@ fn the_sheet_holds_shadcns_classes_and_where_they_came_from() {
 #[test]
 fn disabled_is_shadcns_half_opacity_with_no_focus_ring() {
     let d = harness(Theme::Light);
-    let node = path(variant::PRIMARY, Enablement::Disabled);
+    let node = path(variant::DEFAULT, Enablement::Disabled);
     let rect = d.rect(Target::suffix(&node));
     let shape = box_at(&d, rect);
-    let rest = look(Theme::Light, variant::PRIMARY);
+    let rest = look(Theme::Light, variant::DEFAULT);
     assert_eq!(
         shape.fill,
         rest.fill.gamma_multiply(0.5),
@@ -219,7 +220,7 @@ fn the_focus_ring_is_shadcns_three_pixels_at_half_ring() {
         let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
         support::drive_past_bar(&mut d);
         d.press(Key::Tab).frames(11);
-        let node = path(variant::PRIMARY, Enablement::Enabled);
+        let node = path(variant::DEFAULT, Enablement::Enabled);
         assert_eq!(focused_path(&d).as_deref(), Some(node.as_str()));
         let rect = d.rect(Target::suffix(&node));
         let ring = ring_at(&d, rect).expect("a focus ring");
@@ -380,20 +381,20 @@ fn checkbox_box_and_glyph_are_shadcns() {
 #[test]
 fn clicking_and_keys_activate() {
     let mut d = harness(Theme::Light);
-    let node = path(variant::PRIMARY, Enablement::Enabled);
+    let node = path(variant::DEFAULT, Enablement::Enabled);
     d.click(Target::suffix(&node));
-    assert_eq!(d.app().clicks, ["primary"]);
+    assert_eq!(d.app().clicks, ["default"]);
 
     d.harness().hover_at(egui::pos2(490.0, 690.0));
     support::drive_past_bar(&mut d);
     d.press(Key::Tab).frames(1);
     assert_eq!(
         focused_path(&d).as_deref(),
-        Some(path(variant::PRIMARY, Enablement::Enabled).as_str())
+        Some(path(variant::DEFAULT, Enablement::Enabled).as_str())
     );
     d.press(Key::Enter).frames(1);
     d.press(Key::Space).frames(1);
-    assert_eq!(d.app().clicks, ["primary", "primary", "primary"]);
+    assert_eq!(d.app().clicks, ["default", "default", "default"]);
 }
 
 #[test]
@@ -427,7 +428,7 @@ fn tab_visits_enabled_controls_only() {
 fn disabled_controls_block_input() {
     let mut d = harness(Theme::Light);
     d.click(Target::suffix(&path(
-        variant::PRIMARY,
+        variant::DEFAULT,
         Enablement::Disabled,
     )));
     d.click(Target::suffix("/(\"check\", Disabled)/Box"));
@@ -536,13 +537,13 @@ fn an_app_rule_changes_the_drawing() {
     let red = Color32::from_rgb(200, 30, 30);
     look.sheet.as_app().rule_when(
         button::Part::Root,
-        when().variant(variant::PRIMARY),
+        when().variant(variant::DEFAULT),
         move |t| t.bg(red).rounded_px(0.0).h_px(40.0),
     );
     let mut d = harness(Theme::Light);
     d.set_look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(look))));
     d.frames(12);
-    let rect = d.rect(Target::suffix(&path(variant::PRIMARY, Enablement::Enabled)));
+    let rect = d.rect(Target::suffix(&path(variant::DEFAULT, Enablement::Enabled)));
     let shape = box_at(&d, rect);
     assert_eq!(shape.fill, red);
     assert_eq!(shape.corner_radius, egui::CornerRadius::ZERO);
@@ -572,7 +573,7 @@ fn label_top(d: &Driver<App>, inside: egui::Rect) -> f32 {
 #[test]
 fn a_pressed_button_is_painted_one_point_lower_and_nothing_else_moves() {
     let mut d = harness(Theme::Light);
-    let node = path(variant::PRIMARY, Enablement::Enabled);
+    let node = path(variant::DEFAULT, Enablement::Enabled);
     let rect = d.rect(Target::suffix(&node));
     let rest_text = label_top(&d, rect);
     let nodes_before = support::nodes(&d).clone();
@@ -582,7 +583,7 @@ fn a_pressed_button_is_painted_one_point_lower_and_nothing_else_moves() {
     let moved = rect.translate(vec2(0.0, 1.0));
     assert_eq!(
         box_at(&d, moved).fill,
-        look(Theme::Light, variant::PRIMARY).hover_fill,
+        look(Theme::Light, variant::DEFAULT).hover_fill,
         "active:translate-y-px: the hovered look, a point lower"
     );
     assert_eq!(
@@ -596,7 +597,7 @@ fn a_pressed_button_is_painted_one_point_lower_and_nothing_else_moves() {
 #[test]
 fn the_hit_rect_stays_where_layout_put_it() {
     let mut d = harness(Theme::Light);
-    let node = path(variant::PRIMARY, Enablement::Enabled);
+    let node = path(variant::DEFAULT, Enablement::Enabled);
     let rect = d.rect(Target::suffix(&node));
     let top_edge = egui::pos2(rect.center().x, rect.top() + 0.25);
     press_at(&mut d, top_edge);
@@ -612,13 +613,13 @@ fn the_hit_rect_stays_where_layout_put_it() {
         modifiers: egui::Modifiers::NONE,
     })
     .frames(1);
-    assert_eq!(d.app().clicks, ["primary"]);
+    assert_eq!(d.app().clicks, ["default"]);
 }
 
 #[test]
 fn the_press_eases_in_and_out_with_the_transition() {
     let mut d = harness(Theme::Light);
-    let node = path(variant::PRIMARY, Enablement::Enabled);
+    let node = path(variant::DEFAULT, Enablement::Enabled);
     let rect = d.rect(Target::suffix(&node));
     let offset = |d: &Driver<App>| {
         let top = shapes(d)
@@ -675,7 +676,7 @@ fn a_button_that_opens_a_popup_stays_put_when_pressed() {
     d.frames(12);
     assert_eq!(
         box_at(&d, rect).fill,
-        look(Theme::Light, variant::SECONDARY).hover_fill,
+        look(Theme::Light, variant::DEFAULT).hover_fill,
         "the box is pressed and at its layout rect: not-aria-[haspopup]"
     );
 }
@@ -691,7 +692,7 @@ fn an_app_rule_can_take_the_press_shift_away() {
     let mut d = harness(Theme::Light);
     d.set_look(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(look))));
     d.frames(4);
-    let rect = d.rect(Target::suffix(&path(variant::PRIMARY, Enablement::Enabled)));
+    let rect = d.rect(Target::suffix(&path(variant::DEFAULT, Enablement::Enabled)));
     press_at(&mut d, rect.center());
     d.frames(12);
     assert_eq!(

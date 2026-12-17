@@ -10,10 +10,11 @@ use std::rc::Rc;
 use eggshell_examples::common;
 use eggshell_ui::Align;
 use eggshell_ui::overlay::Shown;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::command::{Filtering, Items, Pending};
 use eggshell_ui::owned::markdown::{self, Level};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::{size, variant};
+use eggshell_ui::theme::size;
 use eggshell_ui::vlist::RowHeight;
 use eggshell_ui::{
     Builder, Chord, Command, Commands, Current, Icon, NodeHandle, NodeUi as _, Shell, Tw, icons, tw,

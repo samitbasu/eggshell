@@ -10,9 +10,9 @@ use eggshell_examples::common;
 
 use common::glyphs::{self, Glyph};
 use eggshell_ui::Align;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::table::{Column, Stripes};
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, Track, tw};
 
 #[derive(Clone, Copy, PartialEq)]

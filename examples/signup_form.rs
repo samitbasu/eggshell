@@ -12,9 +12,9 @@
 
 use eggshell_examples::common;
 
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::variant;
 use eggshell_ui::{Builder, Tw, tw};
 use egui::Role;
 
@@ -378,7 +378,7 @@ fn form(s: &mut S<'_, '_>, state: &State) {
         |s| &mut s.fields.newsletter,
     );
     s.button(Part::Submit, "Submit")
-        .variant(variant::PRIMARY)
+        .variant(variant::DEFAULT)
         .classes(tw().w_full().h_px(40.0))
         .on_click(State::submit);
 }

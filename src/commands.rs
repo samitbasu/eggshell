@@ -398,21 +398,22 @@ impl<A> Command<A> {
         self.title
     }
 
-    /// The chord that runs the command and that its menu items show: its
-    /// [`shortcut`](Self::shortcut).
-    pub fn chord(&self) -> Option<KeyboardShortcut> {
+    /// The chord that runs the command and that its menu items show: the one
+    /// given to [`shortcut`](Self::shortcut). The `get_` keeps it apart from
+    /// that setter, as `std::process::Command` has `arg` and `get_args`.
+    pub fn get_shortcut(&self) -> Option<KeyboardShortcut> {
         self.binding.shortcut.map(KeyboardShortcut::from)
     }
 
-    /// Every chord that runs the command: its shortcut, then its
-    /// [alternates](Self::alternate_shortcut).
-    pub fn chords(&self) -> impl Iterator<Item = KeyboardShortcut> + '_ {
+    /// Every chord that runs the command: its [`shortcut`](Self::shortcut),
+    /// then its [alternates](Self::alternate_shortcut).
+    pub fn get_shortcuts(&self) -> impl Iterator<Item = KeyboardShortcut> + '_ {
         self.binding.chords()
     }
 
     /// TODO(prose): the chord as the platform writes it, as a menu item for the command shows it.
     pub fn shortcut_text(&self, ctx: &Context) -> Option<String> {
-        self.chord().map(|chord| ctx.format_shortcut(&chord))
+        self.get_shortcut().map(|chord| ctx.format_shortcut(&chord))
     }
 
     /// TODO(prose): whether the command can run now, as [`enabled`](Self::enabled) says; what a palette asks before it offers it.
@@ -454,7 +455,7 @@ impl<A> Command<A> {
         if !self.is_enabled(app) {
             return Vec::new();
         }
-        self.chords()
+        self.get_shortcuts()
             .filter(|&chord| typing == Typing::No || self.fires_while_typing(chord))
             .collect()
     }
@@ -580,7 +581,7 @@ impl<A> Commands<A> {
                     )
                 });
             }
-            for shortcut in command.chords() {
+            for shortcut in command.get_shortcuts() {
                 if host == Host::Web && cfg!(debug_assertions) && browser_keeps(shortcut) {
                     report(ctx, Problem::BrowserChord, Some(entry.id), || {
                         format!(
@@ -592,7 +593,7 @@ impl<A> Commands<A> {
                 if let Some(other) = earlier.iter().find(|other| {
                     other
                         .command
-                        .chords()
+                        .get_shortcuts()
                         .any(|other| same_chord(other, shortcut))
                 }) {
                     report(ctx, Problem::DuplicateChord, Some(entry.id), || {

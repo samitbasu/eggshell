@@ -6,12 +6,13 @@ use eggshell_examples::common;
 
 use common::glyphs::{self, Glyph};
 use eggshell_ui::contract::Size;
+use eggshell_ui::owned::button::variant;
 use eggshell_ui::owned::{
     button::{self, Face},
     toggle_group,
 };
 use eggshell_ui::prelude::*;
-use eggshell_ui::theme::{size, variant};
+use eggshell_ui::theme::size;
 use eggshell_ui::{Builder, tw};
 
 #[derive(Clone, Copy, Debug, Hash)]

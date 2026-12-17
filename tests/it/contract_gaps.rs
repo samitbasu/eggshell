@@ -740,7 +740,7 @@ fn icon_buttons(b: &mut Builder<'_, '_, App>, app: &App) {
     b.div(tw().flex().gap(2.0).items_center(), |b| {
         b.button("icon", Face::icon(app.icon(), "Search"))
             .size(size::ICON)
-            .variant(eggshell_ui::theme::variant::GHOST)
+            .variant(eggshell_ui::owned::button::variant::GHOST)
             .on_click(|app: &mut App| app.clicks += 1);
         b.button("labeled", "Add")
             .icon(app.icon())
@@ -775,7 +775,7 @@ fn an_icon_button_is_a_glyph_in_the_size_and_named_for_assistive_technology() {
             "[&_svg]:size-4, size-3.5 in Mira and Sera (style-mira.css:202, style-sera.css:146)"
         );
         assert!(glyph.center().distance(button.center()) <= 0.75, "centred");
-        let ghost = support::button::look(theme, eggshell_ui::theme::variant::GHOST);
+        let ghost = support::button::look(theme, eggshell_ui::owned::button::variant::GHOST);
         assert_eq!(tint, ghost.text);
 
         d.hover(Target::suffix("/\"icon\""));
