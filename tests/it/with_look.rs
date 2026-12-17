@@ -185,7 +185,7 @@ const TIP_OFFSET: f32 = 9.0;
 fn tooltips(b: &mut Builder<'_, '_, ()>, _: &()) {
     fn tip(b: &mut Builder<'_, '_, ()>) {
         b.text_with_key("tip", tw(), "Tip").draw(|_, ui| {
-            let offset = f32::from(ui.node_look().tooltip.offset);
+            let offset = f32::from(ui.node_look().tooltip.gap);
             ui.ctx()
                 .data_mut(|data| data.insert_temp(egui::Id::NULL.with("tip"), offset));
         });
@@ -195,7 +195,7 @@ fn tooltips(b: &mut Builder<'_, '_, ()>, _: &()) {
         b.with_look(
             |look| {
                 let mut tooltip = look.tooltip.clone();
-                tooltip.offset = eggshell_ui::overlay::Distance::new(TIP_OFFSET);
+                tooltip.gap = eggshell_ui::overlay::Distance::new(TIP_OFFSET);
                 look.tooltip = tooltip;
                 look.sheet
                     .rule(eggshell_ui::owned::tooltip::Part::Content, |t| {
@@ -240,7 +240,7 @@ fn tooltip_of(trigger: &str) -> (egui::Rect, Option<f32>, (f32, Vec2)) {
         padding.left.into_raw().value(),
         padding.top.into_raw().value(),
     );
-    (boxes[0], seen, (f32::from(look.tooltip.offset), padding))
+    (boxes[0], seen, (f32::from(look.tooltip.gap), padding))
 }
 
 #[test]
