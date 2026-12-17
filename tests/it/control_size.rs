@@ -202,7 +202,7 @@ fn number_field_and_field(b: &mut Builder<'_, '_, Size>, size: &Size) {
 }
 
 fn themed_at(size: Size, theme: egui::Theme) -> Driver<Size> {
-    let tokens = eggshell_ui::theme::Tokens::for_theme(theme, ShadcnStyle::Vega);
+    let tokens = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(theme);
     let mut d = support::driver(
         vec2(300.0, 300.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

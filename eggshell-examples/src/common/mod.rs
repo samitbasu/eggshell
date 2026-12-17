@@ -150,18 +150,10 @@ pub fn style_of(ctx: &Context) -> ShadcnStyle {
 
 /// The look of the preset `chosen` names, light and dark.
 fn themed(chosen: &Chosen) -> Themed<Arc<eggshell_ui::Look>> {
-    let half = |theme| {
-        Arc::new(
-            Shadcn::for_theme(theme, chosen.style)
-                .palette(chosen.palette)
-                .refinements(chosen.refinements.clone())
-                .build(),
-        )
-    };
-    Themed {
-        light: half(Theme::Light),
-        dark: half(Theme::Dark),
-    }
+    Shadcn::new(chosen.style)
+        .palette(chosen.palette)
+        .refinements(chosen.refinements.clone())
+        .themed()
 }
 
 /// The look the examples' layouts build with: the preset in the chosen style
@@ -229,7 +221,7 @@ pub fn base_text(theme: Theme) -> TextStyle {
 
 /// [`base_text`] in `style`.
 pub fn base_text_styled(theme: Theme, style: ShadcnStyle) -> TextStyle {
-    let tokens = Tokens::for_theme(theme, style);
+    let tokens = Shadcn::new(style).tokens(theme);
     TextStyle::new(body(&tokens), tokens.foreground)
 }
 

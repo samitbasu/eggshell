@@ -4,6 +4,7 @@
 //! software renderer; see the README for reviewing and updating goldens.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use std::sync::Once;
 
 use eggshell_ui::theme::{ShadcnStyle, Tokens};
@@ -242,7 +243,9 @@ fn kaolin_snapshot(
     snapshot_ink(
         name,
         (
-            Tokens::light(ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega)
+                .tokens(egui::Theme::Light)
+                .foreground,
             egui::Theme::Light,
         ),
         layout,
@@ -714,7 +717,7 @@ fn button_children_in(name: &str, theme: egui::Theme) {
             button_children::view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         None,
@@ -742,7 +745,7 @@ fn toggle_group_in(name: &str, theme: egui::Theme) {
             toggle_group::view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         None,
@@ -769,7 +772,7 @@ fn choice_cards_in(name: &str, theme: egui::Theme) {
             choice_cards::view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         None,
@@ -832,7 +835,7 @@ fn splitter_grip_in(name: &str, theme: egui::Theme) {
             view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         None,
@@ -861,7 +864,7 @@ fn todo_hovered(name: &str, theme: egui::Theme) {
             todo::view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         Some(egui::pos2(200.0, 88.0)),
@@ -881,7 +884,7 @@ fn debug_overlay_todo() {
         Vec2::new(520.0, 260.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         todo::State::default(),
         todo::view,
@@ -948,7 +951,7 @@ fn port_button_in(name: &str, theme: egui::Theme) {
             button::view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         Some(egui::pos2(440.0, 120.0)),
@@ -1995,7 +1998,7 @@ fn kaolin_gallery_in(name: &str, theme: egui::Theme) {
             kaolin_window,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         None,
@@ -2941,7 +2944,7 @@ fn dialog_in(name: &str, theme: egui::Theme, state: dialog::State) {
             dialog::view,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
         ),
         Some(egui::pos2(2.0, 2.0)),
@@ -3264,7 +3267,7 @@ mod motion {
             step_dt,
             TextStyle::new(
                 layouts::BODY,
-                Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+                Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
             ),
             dialog::State {
                 name: "Pedro Duarte".to_owned(),
@@ -3420,7 +3423,7 @@ mod tooltip_candidates {
     }
 
     fn render(name: &str, theme: egui::Theme, scale: f32, edit: fn(&Tokens, &mut Look)) {
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let mut harness = support::harness_at(
             Vec2::new(240.0, 120.0),
             scale,
@@ -3508,7 +3511,7 @@ fn rich_tooltip_open(harness: &mut Harness<'static, support::Rig<()>>, theme: eg
 
 fn rich_tooltip_in(name: &str, theme: egui::Theme) {
     report_renderer();
-    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
     let mut harness = support::harness_prepared(
         Vec2::new(240.0, 120.0),
         TextStyle::new(layouts::BODY, tokens.foreground),
@@ -3566,7 +3569,7 @@ mod kbd_candidates {
     }
 
     fn render(name: &str, theme: egui::Theme, scale: f32, edit: fn(&Tokens, &mut Look)) {
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let mut harness = support::harness_at(
             Vec2::new(240.0, 120.0),
             scale,
@@ -3697,7 +3700,7 @@ fn swatch_picker_in(name: &str, theme: egui::Theme, picker: Picker) {
         Vec2::new(320.0, 200.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         swatch_picker::State::with(swatch_picker::Choice::Color(8)),
         swatch_picker::view,
@@ -3751,7 +3754,7 @@ fn clipboard_example_in(name: &str, theme: egui::Theme) {
         Vec2::new(360.0, 140.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         clipboard_example::State::default(),
         clipboard_example::view,
@@ -3787,7 +3790,7 @@ fn control_sizes_in(name: &str, theme: egui::Theme) {
         Vec2::new(640.0, 520.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         (),
         control_sizes_example::view,
@@ -3817,7 +3820,7 @@ fn icons_in(name: &str, theme: egui::Theme, open_menu: bool) {
         Vec2::new(620.0, 360.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         (),
         icons_example::view,
@@ -3861,7 +3864,7 @@ fn field_icons_in(name: &str, theme: egui::Theme, focused: bool) {
         Vec2::new(320.0, 240.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         field_icons_example::State::default(),
         field_icons_example::view,
@@ -3905,7 +3908,7 @@ fn slider_header_in(name: &str, theme: egui::Theme) {
         Vec2::new(360.0, 260.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         slider_header_example::Levels::default(),
         slider_header_example::view,
@@ -3925,7 +3928,7 @@ fn form_sections_in(name: &str, theme: egui::Theme) {
         Vec2::new(460.0, 840.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         form_sections_example::Settings::default(),
         form_sections_example::view,
@@ -3956,7 +3959,7 @@ fn table_in(name: &str, theme: egui::Theme) {
         Vec2::new(820.0, 1160.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         table_example::Invoices::default(),
         table_example::view,
@@ -3996,7 +3999,7 @@ fn list_nav_in(name: &str, theme: egui::Theme) {
         Vec2::new(300.0, 320.0),
         TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         ),
         list_nav_example::State::default(),
         list_nav_example::view,
@@ -4128,7 +4131,7 @@ mod child_rules {
     ) -> Harness<'static, support::Rig<A>> {
         let base = TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         );
         themed_harness(
             ShadcnStyle::Vega,
@@ -4157,7 +4160,9 @@ mod child_rules {
         );
         assert_eq!(
             support::glyph_color(&h, icon),
-            Tokens::for_theme(theme, ShadcnStyle::Vega).muted_foreground,
+            Shadcn::new(ShadcnStyle::Vega)
+                .tokens(theme)
+                .muted_foreground,
             "text-muted-foreground"
         );
         h.snapshot(format!("accordion_open_{}", suffix(theme)));
@@ -4193,7 +4198,7 @@ mod child_rules {
         let mut h = harness(Vec2::new(260.0, 200.0), ((), menu_with_icons), theme);
         support::click_node(&mut h, r#"/"Page"/"menu""#);
         h.run_steps(8);
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let delete = support::rect_of(&h, r#"/"Page"/("menu", Menu)/Box/"delete""#);
         let search = support::rect_of(&h, r#"/"Page"/("menu", Menu)/Box/"search""#);
         assert_eq!(support::glyph_color(&h, delete), tokens.destructive);
@@ -4327,7 +4332,7 @@ mod child_rules {
     /// turn the box because its field is invalid. The number field is a field.
     fn invalid_controls_every_control(theme: egui::Theme) {
         let mut h = harness(Vec2::new(300.0, 460.0), ((), invalid_controls), theme);
-        let destructive = Tokens::for_theme(theme, ShadcnStyle::Vega).destructive;
+        let destructive = Shadcn::new(ShadcnStyle::Vega).tokens(theme).destructive;
         let search = support::rect_of(&h, r#"/"Page"/"search""#);
         assert_eq!(
             support::box_at(&h, search).stroke.color,
@@ -4442,7 +4447,7 @@ mod alert {
     fn looks(style: ShadcnStyle, theme: egui::Theme) {
         let mut h = harness(style, Vec2::new(960.0, 460.0), looks_view, theme);
         let nodes = h.state().nodes.clone();
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let path = |look: &str, form: &str| format!(r#"/"Page"/("{look}", "{form}")"#);
         let alert = support::rect_of(&h, &path("destructive", "action"));
         let icon = support::rect_of(&h, &format!("{}/<icon>", path("destructive", "action")));
@@ -5021,7 +5026,7 @@ fn notice_in(name: &str, style: ShadcnStyle, theme: egui::Theme, focused: Option
     support::set_companion(&d, support::Companion::Alone);
     support::set_page(&d, support::Page::Themed);
     d.set_look(&eggshell_ui::SharedLook::new(
-        eggshell_ui::theme::Shadcn::themed(style, eggshell_ui::theme::Palette::new()),
+        eggshell_ui::theme::Shadcn::new(style).themed(),
     ));
     d.frames(2);
     d.click(Target::role(egui::accesskit::Role::Button, "Post notice"));
@@ -5131,7 +5136,7 @@ mod selected_text {
     /// window given or denied the focus.
     fn selected(name: &str, theme: egui::Theme, focused: bool) {
         report_renderer();
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let mut harness = support::harness_at(
             Vec2::new(520.0, 40.0),
             1.0,
@@ -5214,7 +5219,7 @@ mod file_tree {
         }
         let base = TextStyle::new(
             layouts::BODY,
-            Tokens::for_theme(theme, ShadcnStyle::Vega).foreground,
+            Shadcn::new(ShadcnStyle::Vega).tokens(theme).foreground,
         );
         let mut h = themed_harness(
             ShadcnStyle::Vega,

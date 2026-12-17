@@ -4,7 +4,7 @@
 use eggshell_ui::owned::Enablement;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, TextStyle, tw};
 use egui::{Theme, vec2};
 
@@ -72,7 +72,7 @@ fn controls(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(setup: Setup) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 700.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

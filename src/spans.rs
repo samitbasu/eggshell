@@ -894,8 +894,8 @@ mod tests {
         let (job, marks) = spans.laid_out(
             &ctx,
             &style,
-            &crate::theme::Shadcn::light(crate::theme::ShadcnStyle::Vega)
-                .build()
+            &crate::theme::Shadcn::new(crate::theme::ShadcnStyle::Vega)
+                .build(egui::Theme::Light)
                 .rich,
         );
         assert_eq!(job.text, "SSSSX", "precondition: casing lengthens the text");

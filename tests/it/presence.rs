@@ -463,7 +463,8 @@ fn an_overlay_without_motion_in_the_look_appears_and_vanishes_at_once() {
             });
     }
     let mut d = harness(instant_view);
-    let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+        .build(egui::Theme::Light);
     look.motion = eggshell_ui::contract::MotionLook::INSTANT;
     d.set_look(&eggshell_ui::SharedLook::new(
         eggshell_ui::contract::Themed::both(std::sync::Arc::new(look)),

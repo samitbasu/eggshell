@@ -12,9 +12,10 @@ pub(crate) const fn rgb(hex: u32) -> Color32 {
     Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
 }
 
-/// Every value a shadcn preset is made of. All fields are public: start from
-/// [`Tokens::light`] or [`Tokens::dark`] and override what the application
-/// does differently.
+/// Every value one half of a shadcn preset is made of. All fields are
+/// public: start from [`Shadcn::tokens`](crate::theme::Shadcn::tokens),
+/// override what the application does differently, and build the half with
+/// [`Look::new`](crate::Look::new).
 ///
 /// Colour names are shadcn's CSS variables. Lengths are points.
 #[derive(Clone, Debug, PartialEq)]
@@ -188,7 +189,7 @@ pub struct Tokens {
 
 impl Tokens {
     /// The neutral light palette, in `style`.
-    pub fn light(style: ShadcnStyle) -> Self {
+    pub(crate) fn light(style: ShadcnStyle) -> Self {
         Self {
             destructive: rgb(0xe7000b),
             destructive_foreground: Color32::WHITE,
@@ -205,7 +206,7 @@ impl Tokens {
     }
 
     /// The neutral dark palette, in `style`.
-    pub fn dark(style: ShadcnStyle) -> Self {
+    pub(crate) fn dark(style: ShadcnStyle) -> Self {
         Self {
             destructive: rgb(0xff6467),
             destructive_foreground: Color32::WHITE,
@@ -223,7 +224,7 @@ impl Tokens {
     }
 
     /// The tokens for `theme`, in `style`.
-    pub fn for_theme(theme: Theme, style: ShadcnStyle) -> Self {
+    pub(crate) fn for_theme(theme: Theme, style: ShadcnStyle) -> Self {
         match theme {
             Theme::Light => Self::light(style),
             Theme::Dark => Self::dark(style),
@@ -342,13 +343,6 @@ impl Tokens {
         };
         style.shape(&mut tokens);
         tokens
-    }
-
-    /// These tokens with the sizes of `style`; the colours are kept.
-    #[must_use]
-    pub fn in_style(mut self, style: ShadcnStyle) -> Self {
-        style.shape(&mut self);
-        self
     }
 
     /// TODO(prose): the height of buttons, inputs and selects in points at the tokens' spacing.
@@ -485,7 +479,7 @@ impl Tokens {
     /// theme colours set, and the switch's, which follow them. The semantic
     /// colours (`destructive`, `success`, `warning`, `info`) are kept.
     #[must_use]
-    pub fn with_palette(self, palette: Palette) -> Self {
+    pub(crate) fn with_palette(self, palette: Palette) -> Self {
         let theme = self.theme;
         let Scheme {
             background,

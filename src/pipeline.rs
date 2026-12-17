@@ -645,15 +645,16 @@ pub struct SharedLook(
 );
 
 impl SharedLook {
-    /// TODO(prose): a handle holding `look`.
-    pub fn new(look: crate::contract::Themed<std::sync::Arc<crate::Look>>) -> Self {
-        Self(std::sync::Arc::new(std::sync::Mutex::new(look)))
+    /// TODO(prose): a handle holding `look`: a [`Shadcn`](crate::theme::Shadcn)
+    /// preset, or a light and dark pair of looks.
+    pub fn new(look: impl Into<crate::contract::Themed<std::sync::Arc<crate::Look>>>) -> Self {
+        Self(std::sync::Arc::new(std::sync::Mutex::new(look.into())))
     }
 
     /// TODO(prose): switches the style of every layout made from this handle,
     /// from their next build.
-    pub fn set(&self, look: crate::contract::Themed<std::sync::Arc<crate::Look>>) {
-        *crate::sync::lock(&self.0) = look;
+    pub fn set(&self, look: impl Into<crate::contract::Themed<std::sync::Arc<crate::Look>>>) {
+        *crate::sync::lock(&self.0) = look.into();
     }
 
     /// TODO(prose): the style, light and dark.

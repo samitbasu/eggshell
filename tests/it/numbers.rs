@@ -3,10 +3,10 @@
 //! builds included.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use std::time::Duration;
 
 use eggshell_ui::testing::{Driver, Headless, Target, assert_reported};
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::widget::Stock;
 use eggshell_ui::{Builder, Problem, TextStyle, Width, tw};
 use egui::{Color32, Context, Key, Role, Theme, Vec2, vec2};
@@ -20,7 +20,7 @@ struct App {
 }
 
 fn harness(app: App, view: View<App>) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(300.0, 200.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -2,9 +2,7 @@
 //! and widgets and weight classes draw with the face of their weight (#13).
 
 use eggshell_ui::theme::ShadcnStyle;
-use std::sync::Arc;
 
-use eggshell_ui::contract::Themed;
 use eggshell_ui::testing::Driver;
 use eggshell_ui::theme::{FontSet, Shadcn};
 use eggshell_ui::{Builder, Problem, TextSpec, Weight, tw};
@@ -33,17 +31,15 @@ fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 fn harness(fonts: impl Fn(Shadcn) -> Shadcn) -> Driver<()> {
-    let half = |preset: Shadcn| Arc::new(fonts(preset).build());
     let mut d = support::driver(
         Vec2::new(300.0, 300.0),
         common::base_text(Theme::Light),
         (),
         view,
     )
-    .look(&eggshell_ui::SharedLook::new(Themed {
-        light: half(Shadcn::light(ShadcnStyle::Vega)),
-        dark: half(Shadcn::dark(ShadcnStyle::Vega)),
-    }))
+    .look(&eggshell_ui::SharedLook::new(fonts(Shadcn::new(
+        ShadcnStyle::Vega,
+    ))))
     .build();
     d.frames(3);
     d

@@ -3,6 +3,7 @@
 //! it change height, and a row that holds focus or a popup stays built.
 
 use eggshell_ui::prelude::*;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::vlist::RowHeight;
 use std::cell::Cell;
@@ -10,7 +11,6 @@ use std::collections::HashMap;
 
 use eggshell_ui::Align;
 use eggshell_ui::overlay::{Anchor, Shown};
-use eggshell_ui::theme::Tokens;
 use eggshell_ui::{Builder, TextStyle, scroll, tw};
 use egui::{Id, Key, Rect, Theme, vec2};
 
@@ -178,7 +178,7 @@ fn row_cell(b: &mut Builder<'_, '_, App>, row: Row) -> Id {
 }
 
 fn harness_of(app: App) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 600.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -572,7 +572,7 @@ fn tab_goes_to_the_first_row_s_control_not_to_the_list() {
 #[test]
 fn a_zero_or_unknown_estimate_still_builds_only_a_viewport_and_overscan() {
     for estimate in [0.0, f32::NAN] {
-        let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         // Building the d runs the first frame.
         let mut d = support::driver(
             vec2(400.0, 600.0),

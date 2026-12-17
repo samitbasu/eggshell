@@ -3,8 +3,8 @@
 
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
-use eggshell_ui::theme::{Shadcn, Tokens};
 use eggshell_ui::{Builder, Look, Progress, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Rect, Role, Theme, vec2};
@@ -26,7 +26,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(progress: Progress) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 100.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -40,7 +40,7 @@ fn harness(progress: Progress) -> Driver<App> {
 }
 
 fn vega() -> Look {
-    Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build()
+    Shadcn::new(ShadcnStyle::Vega).build(Theme::Light)
 }
 
 #[test]
@@ -48,7 +48,7 @@ fn the_bar_is_the_looks_track_and_range_filled_to_the_fraction() {
     let d = harness(Progress::new(0.4));
     let progress = vega().progress;
     let bar = d.rect(Target::suffix("/\"upload\""));
-    let tokens = eggshell_ui::theme::Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     assert_eq!(progress.range.fill, tokens.primary, "bg-primary");
     assert_eq!(bar.width(), 200.0);
     assert_eq!(bar.height(), 6.0, "vega h-1.5");
@@ -81,7 +81,7 @@ fn it_is_a_progress_indicator_with_the_percentage_as_its_value() {
 /// The bar draws from the look's sheet: an App rule changes its track.
 #[test]
 fn an_app_rule_changes_the_track() {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 100.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

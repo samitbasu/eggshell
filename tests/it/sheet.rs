@@ -241,13 +241,13 @@ fn a_negated_key_applies_while_the_node_lacks_the_state() {
 
 #[test]
 fn a_preset_hands_out_the_sheet_of_each_theme_at_the_base_layer() {
-    use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
-    let themed = Shadcn::themed(ShadcnStyle::Vega, Palette::new());
+    use eggshell_ui::theme::{Shadcn, ShadcnStyle};
+    let themed = Shadcn::new(ShadcnStyle::Vega).themed();
     assert_eq!(themed.light.sheet.layer(), eggshell_ui::sheet::Layer::Base);
     assert_eq!(themed.dark.sheet.layer(), eggshell_ui::sheet::Layer::Base);
     assert_eq!(
-        eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega)
-            .build()
+        eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+            .build(egui::Theme::Light)
             .sheet
             .layer(),
         eggshell_ui::sheet::Layer::Base
@@ -291,8 +291,8 @@ fn a_rule_body_is_given_the_tokens_of_the_look_it_is_resolved_in() {
 
 #[test]
 fn the_preset_fills_the_shadow_scale() {
-    use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
-    let themed = Shadcn::themed(ShadcnStyle::Vega, Palette::new());
+    use eggshell_ui::theme::{Shadcn, ShadcnStyle};
+    let themed = Shadcn::new(ShadcnStyle::Vega).themed();
     let tokens = &themed.light.tokens;
     assert_ne!(tokens.shadow_xs, egui::Shadow::NONE);
     assert!(tokens.shadow_lg.offset[1] > tokens.shadow_md.offset[1]);

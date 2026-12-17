@@ -160,12 +160,9 @@ fn kaolin_hello_world() {
     assert_eq!(
         div_node.paint().background,
         Some(
-            eggshell_ui::theme::Shadcn::for_theme(
-                ctx().theme(),
-                eggshell_ui::theme::ShadcnStyle::Vega
-            )
-            .tokens
-            .background
+            eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+                .tokens(ctx().theme())
+                .background
         )
     );
 }

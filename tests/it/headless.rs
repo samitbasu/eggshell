@@ -421,7 +421,7 @@ const CARD_BODY: &str = "Every sample the probes recorded since the last sweep, 
     written as one file per channel with the calibration it was taken under.";
 
 fn shadcn_body() -> TextStyle {
-    let tokens = eggshell_ui::theme::Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 
@@ -479,7 +479,7 @@ fn large_role() -> TextSpec {
 }
 
 fn large_text() -> Themed<Arc<Look>> {
-    let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
     look.text = large_role();
     Themed::both(Arc::new(look))
 }
