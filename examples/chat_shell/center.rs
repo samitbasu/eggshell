@@ -308,14 +308,14 @@ fn composer(b: &mut B<'_, '_>, app: &App) {
 ///   <div class="composer">...</div>
 /// </main>
 /// ```
-pub fn centre<'f>(s: &mut S<'_, 'f>, app: &'f App) {
+pub fn center<'f>(s: &mut S<'_, 'f>, app: &'f App) {
     top_bar(s, app);
     conversation(s, app);
     composer(s, app);
 }
 
 /// The centre pane's box, which its caller keys.
-pub fn centre_classes(k: &Theme) -> Tw {
+pub fn center_classes(k: &Theme) -> Tw {
     tw().flex()
         .flex_col()
         .grow()

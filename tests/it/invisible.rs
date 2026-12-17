@@ -104,7 +104,7 @@ fn an_invisible_box_keeps_its_place_in_the_layout() {
     assert_eq!(
         rect_of(&shown, "/\"row\"/\"last\"").min.x,
         rect_of(&hidden, "/\"row\"/\"last\"").min.x,
-        "its neighbour does not move"
+        "its neighbor does not move"
     );
 }
 

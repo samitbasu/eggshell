@@ -935,7 +935,7 @@ mod tests {
     }
 
     #[test]
-    fn ties_go_to_the_nearer_centre_then_to_paint_order() {
+    fn ties_go_to_the_nearer_center_then_to_paint_order() {
         let wide = Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(44.0, 20.0));
         let left = cell(0.0, 0, 1);
         let right = cell(0.0, 1, 1);
@@ -945,16 +945,16 @@ mod tests {
             Some(id("left")),
             "equal: paint order"
         );
-        let off_centre = Rect::from_min_size(egui::pos2(10.0, 0.0), egui::vec2(34.0, 20.0));
+        let off_center = Rect::from_min_size(egui::pos2(10.0, 0.0), egui::vec2(34.0, 20.0));
         let items = vec![
-            (id("wide"), off_centre),
+            (id("wide"), off_center),
             (id("left"), left),
             (id("right"), right),
         ];
         assert_eq!(
             from(&items, "wide", Direction::Down),
             Some(id("right")),
-            "nearer centre"
+            "nearer center"
         );
     }
 

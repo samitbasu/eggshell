@@ -279,7 +279,7 @@ fn inline_code_is_0_85_em_and_a_links_underline_is_a_faint_foreground() {
     assert_near(code.font_id.size, 0.85 * BASE, "inline code");
     let link = support::section_of(&galley, "the guide");
     let foreground = d.shell().look().tokens.foreground;
-    assert_eq!(link.color, foreground, "a link is the text's colour");
+    assert_eq!(link.color, foreground, "a link is the text's color");
     let faint = foreground.gamma_multiply(0.3);
     let underline = support::shapes(&d).into_iter().any(|shape| {
         matches!(shape, egui::epaint::Shape::LineSegment { stroke, .. } if stroke.color == faint)

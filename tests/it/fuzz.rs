@@ -322,7 +322,7 @@ struct Hand<'a> {
 }
 
 impl Hand<'_> {
-    fn panel_centre(&self, index: usize) -> Option<Pos2> {
+    fn panel_center(&self, index: usize) -> Option<Pos2> {
         let keys: Vec<u32> = self
             .harness
             .state()
@@ -379,21 +379,21 @@ impl Hand<'_> {
     fn act(&mut self, action: &DragAction, session: &mut Session) {
         match *action {
             DragAction::Lift(index) if !self.down => {
-                if let Some(centre) = self.panel_centre(index) {
-                    self.glide(centre);
-                    self.harness.drag_at(centre);
+                if let Some(center) = self.panel_center(index) {
+                    self.glide(center);
+                    self.harness.drag_at(center);
                     self.harness.step();
                     self.down = true;
-                    self.glide(centre + vec2(0.0, 6.0));
-                    self.glide(centre + vec2(0.0, 12.0));
+                    self.glide(center + vec2(0.0, 6.0));
+                    self.glide(center + vec2(0.0, 12.0));
                     // The pointer crosses egui's drag threshold on the way, which
                     // is where the lift starts; a hand does not cancel in that frame.
                     self.harness.step();
                 }
             }
             DragAction::MoveTo(index) if self.down => {
-                if let Some(centre) = self.panel_centre(index) {
-                    self.glide(centre);
+                if let Some(center) = self.panel_center(index) {
+                    self.glide(center);
                 }
             }
             DragAction::Escape => {

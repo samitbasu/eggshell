@@ -572,13 +572,13 @@ fn text_is_painted_in_the_resolved_style() {
     let underline = shapes.iter().any(|clipped| {
         matches!(&clipped.shape, Shape::LineSegment { stroke, .. } if stroke.color == Color32::RED)
     });
-    assert!(underline, "an underline in the text's colour");
+    assert!(underline, "an underline in the text's color");
     assert_eq!(format.extra_letter_spacing, 1.0);
     assert_eq!(
         format.font_id,
         egui::FontId::new(base().spec.size, base().spec.family)
     );
-    assert_eq!(shape.pos.x, 200.0, "centred in the 400 point box");
+    assert_eq!(shape.pos.x, 200.0, "centered in the 400 point box");
     assert_eq!(shape.pos.y, 0.0);
 }
 
@@ -1005,17 +1005,17 @@ fn label_and_text(classes: eggshell_ui::Tw) -> (Rect, Rect) {
 }
 
 #[test]
-fn text_taller_than_its_box_overflows_evenly_when_centred() {
-    let centred = || tw().flex().items_center().w_px(120.0).h_px(22.0);
-    let (node, fits) = label_and_text(centred());
+fn text_taller_than_its_box_overflows_evenly_when_centered() {
+    let centered = || tw().flex().items_center().w_px(120.0).h_px(22.0);
+    let (node, fits) = label_and_text(centered());
     assert!(fits.height() < node.height(), "control: the line fits");
     assert_eq!(
         fits.center().y,
         node.center().y,
-        "control: centred when it fits"
+        "control: centered when it fits"
     );
     for padding in [2.0_f32, 4.0] {
-        let (node, text) = label_and_text(centred().py_px(padding));
+        let (node, text) = label_and_text(centered().py_px(padding));
         let content = node.height() - 2.0 * padding;
         assert!(
             text.height() > content,

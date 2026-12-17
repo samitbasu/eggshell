@@ -173,7 +173,7 @@ fn style_and_theme_color_are_chosen_independently() {
         assert_ne!(
             primary(&neutral(style)),
             primary(&blue(style)),
-            "{style:?} takes a theme colour"
+            "{style:?} takes a theme color"
         );
     }
     assert_ne!(
@@ -183,7 +183,7 @@ fn style_and_theme_color_are_chosen_independently() {
     assert_eq!(
         default_button(&blue(ShadcnStyle::Lyra)).taffy_style(),
         default_button(&neutral(ShadcnStyle::Lyra)).taffy_style(),
-        "the theme colour does not change sizes"
+        "the theme color does not change sizes"
     );
 }
 

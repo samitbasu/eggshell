@@ -189,10 +189,10 @@ enum Path {
 }
 
 impl Path {
-    fn at(self, from: Pos2, travelled: f32) -> Pos2 {
+    fn at(self, from: Pos2, traveled: f32) -> Pos2 {
         match self {
-            Self::Up => Pos2::new(from.x, from.y - travelled),
-            Self::UpAndLeft => Pos2::new(from.x - travelled, from.y - travelled),
+            Self::Up => Pos2::new(from.x, from.y - traveled),
+            Self::UpAndLeft => Pos2::new(from.x - traveled, from.y - traveled),
         }
     }
 }
@@ -251,15 +251,15 @@ fn drag_pressed(
         Press::OneFrame => finger_down(&mut h, from),
         Press::TwoFrames => finger_down_in_two_frames(&mut h, from),
     }
-    let mut travelled = 0.0;
-    while travelled < distance {
-        travelled += speed.min(distance - travelled);
-        finger_move(&mut h, path.at(from, travelled));
+    let mut traveled = 0.0;
+    while traveled < distance {
+        traveled += speed.min(distance - traveled);
+        finger_move(&mut h, path.at(from, traveled));
     }
     // The layout takes up the offset egui moved to in the frame after.
     h.step();
     let held = offset(&h);
-    finger_up(&mut h, path.at(from, travelled));
+    finger_up(&mut h, path.at(from, traveled));
     h.run_steps(120);
     Drag {
         held,
@@ -445,8 +445,8 @@ fn a_touch_that_scrolls_from_a_control_drops_its_pressed_and_hovered_looks() {
     finger_down(&mut h, at);
     h.run_steps(2);
     assert_eq!(looks(&h), HELD, "precondition: pressed");
-    for travelled in [10.0, 20.0, 30.0] {
-        finger_move(&mut h, Pos2::new(at.x, at.y - travelled));
+    for traveled in [10.0, 20.0, 30.0] {
+        finger_move(&mut h, Pos2::new(at.x, at.y - traveled));
     }
     h.step();
     assert!(offset(&h) > 0.0, "precondition: the content scrolled");

@@ -99,5 +99,5 @@ fn a_label_for_a_control_not_built_names_nothing() {
     let labeled = harness
         .query_all(by().predicate(|node| !node.data().labelled_by().is_empty()))
         .count();
-    assert_eq!(labeled, 0, "no node, phantom or not, is labelled by it");
+    assert_eq!(labeled, 0, "no node, phantom or not, is labeled by it");
 }

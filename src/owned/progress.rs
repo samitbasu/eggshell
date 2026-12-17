@@ -25,10 +25,10 @@ fn rounded_outline(rect: Rect, radius: f32) -> Vec<Pos2> {
         (pos2(rect.left() + r, rect.bottom() - r), 90.0),
     ];
     let mut points = Vec::new();
-    for (centre, start) in corners {
+    for (center, start) in corners {
         for step in 0..=ARC {
             let angle = (start + 90.0 * step as f32 / ARC as f32).to_radians();
-            points.push(pos2(centre.x + r * angle.cos(), centre.y + r * angle.sin()));
+            points.push(pos2(center.x + r * angle.cos(), center.y + r * angle.sin()));
         }
     }
     points

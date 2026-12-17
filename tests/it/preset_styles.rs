@@ -722,7 +722,7 @@ fn the_ring_is_the_neutral_ring_under_every_theme_color() {
                 .tokens(theme);
             assert_eq!(
                 preset.ring, neutral.ring,
-                "{theme:?} {color:?}: the registry's coloured themes leave `ring` to the base colour"
+                "{theme:?} {color:?}: the registry's colored themes leave `ring` to the base color"
             );
             let ring = eggshell_ui::Look::new(&preset).tokens.focus().color;
             assert_eq!(

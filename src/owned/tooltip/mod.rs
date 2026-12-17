@@ -410,12 +410,12 @@ fn paint_arrow(painter: &Painter, rect: Rect, trigger: Id, size: f32, fill: egui
         rect.min.x + reach,
         (rect.max.x - reach).max(rect.min.x + reach),
     );
-    let centre: Pos2 = pos2(x, edge - toward * ARROW_SINK);
+    let center: Pos2 = pos2(x, edge - toward * ARROW_SINK);
     let points = vec![
-        pos2(centre.x - reach, centre.y),
-        pos2(centre.x, centre.y - reach),
-        pos2(centre.x + reach, centre.y),
-        pos2(centre.x, centre.y + reach),
+        pos2(center.x - reach, center.y),
+        pos2(center.x, center.y - reach),
+        pos2(center.x + reach, center.y),
+        pos2(center.x, center.y + reach),
     ];
     painter.add(Shape::convex_polygon(points, fill, egui::Stroke::NONE));
 }

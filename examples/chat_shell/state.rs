@@ -36,7 +36,7 @@ impl Pane {
 pub enum Panes {
     All,
     WithoutDetails,
-    CentreOnly,
+    CenterOnly,
 }
 
 impl Panes {
@@ -52,13 +52,13 @@ impl Panes {
         } else if room.x >= Self::SIDEBAR_FROM {
             Self::WithoutDetails
         } else {
-            Self::CentreOnly
+            Self::CenterOnly
         }
     }
 
     pub fn shows(self, pane: Pane) -> bool {
         match pane {
-            Pane::Sidebar => self != Self::CentreOnly,
+            Pane::Sidebar => self != Self::CenterOnly,
             Pane::Details => self == Self::All,
         }
     }

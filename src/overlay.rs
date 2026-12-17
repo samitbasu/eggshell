@@ -1223,7 +1223,7 @@ mod tests {
     }
 
     #[test]
-    fn a_tooltip_sits_above_and_centred_with_a_gap() {
+    fn a_tooltip_sits_above_and_centered_with_a_gap() {
         let spot = place(anchor(), SIZE, &Placement::tooltip(), BOUNDS);
         assert_eq!(spot.side, Side::Top);
         assert_eq!(spot.rect.bottom(), anchor().top() - 4.0);
@@ -1450,13 +1450,13 @@ mod tests {
     #[test]
     fn an_edge_aligns_along_the_bounds() {
         let size = vec2(100.0, 60.0);
-        let centred = place(
+        let centered = place(
             BOUNDS,
             size,
             &Placement::edge(Side::Top).align(Align::Center),
             BOUNDS,
         );
-        assert_eq!(centred.rect.min, pos2(150.0, 0.0));
+        assert_eq!(centered.rect.min, pos2(150.0, 0.0));
         let end = place(
             BOUNDS,
             size,

@@ -519,15 +519,15 @@ const INDICATOR_SIDE: f32 = 8.0;
 /// top `60%` down the box, which shows only the corner pointing up.
 fn paint_indicator(painter: &Painter, rect: Rect, fill: egui::Color32) {
     let reach = INDICATOR_SIDE * std::f32::consts::FRAC_1_SQRT_2;
-    let centre: Pos2 = pos2(
+    let center: Pos2 = pos2(
         rect.center().x,
         rect.top() + rect.height() * 0.6 + INDICATOR_SIDE / 2.0,
     );
     let points = vec![
-        pos2(centre.x - reach, centre.y),
-        pos2(centre.x, centre.y - reach),
-        pos2(centre.x + reach, centre.y),
-        pos2(centre.x, centre.y + reach),
+        pos2(center.x - reach, center.y),
+        pos2(center.x, center.y - reach),
+        pos2(center.x + reach, center.y),
+        pos2(center.x, center.y + reach),
     ];
     painter
         .with_clip_rect(rect)

@@ -454,8 +454,8 @@ fn readout(ctx: &Context, painter: &Painter) -> Shape {
 /// The corner of `screen` farthest from the pointer, or the last one picked
 /// while there is no pointer: the top right until the pointer is seen.
 fn readout_corner(ctx: &Context, screen: Rect) -> Align2 {
-    let away = |pointer: f32, centre: f32| {
-        if pointer < centre {
+    let away = |pointer: f32, center: f32| {
+        if pointer < center {
             Align::Max
         } else {
             Align::Min

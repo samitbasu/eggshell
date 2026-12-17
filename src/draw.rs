@@ -626,7 +626,7 @@ fn paint_side_borders(
 fn divider(prev: Rect, next: Rect, axis: Axis, width: f32, grid: PixelGrid) -> Option<Rect> {
     const TOUCH: f32 = 0.5;
     let (prev_span, next_span) = (axis.span(prev), axis.span(next));
-    let gap_centre = if next_span.0 >= prev_span.1 - TOUCH {
+    let gap_center = if next_span.0 >= prev_span.1 - TOUCH {
         (prev_span.1 + next_span.0) / 2.0
     } else if next_span.1 <= prev_span.0 + TOUCH {
         (next_span.1 + prev_span.0) / 2.0
@@ -639,7 +639,7 @@ fn divider(prev: Rect, next: Rect, axis: Axis, width: f32, grid: PixelGrid) -> O
         return None;
     }
     let width = grid.line_width(width);
-    let start = grid.coord(gap_centre - width / 2.0);
+    let start = grid.coord(gap_center - width / 2.0);
     Some(axis.rect((start, start + width), across))
 }
 
@@ -713,7 +713,7 @@ fn meet(content: Rect) -> Rect {
 }
 
 /// `rect` scaled by `scale` about its centre.
-fn scaled_about_centre(rect: Rect, scale: f32) -> Rect {
+fn scaled_about_center(rect: Rect, scale: f32) -> Rect {
     if scale == 1.0 {
         rect
     } else {
@@ -1553,7 +1553,7 @@ impl<A> Walk<'_, A> {
                 id,
                 path: node.path().to_owned(),
                 layout_rect: node.rect(),
-                painted_rect: scaled_about_centre(node.rect(), staged_scale).translate(shift),
+                painted_rect: scaled_about_center(node.rect(), staged_scale).translate(shift),
                 ancestors: if lifted.is_some() {
                     Vec2::ZERO
                 } else {
@@ -1704,7 +1704,7 @@ impl<A> Walk<'_, A> {
             let blur = self.pass.blur;
             let pane = node
                 .pane
-                .and_then(|side| neighbour(self.nodes, index, side));
+                .and_then(|side| neighbor(self.nodes, index, side));
             node_ui(self.ui, builder, inherited, Some(text), |ui| {
                 let scope = ui.unique_id();
                 ui.data_mut(|data| {
@@ -3005,7 +3005,7 @@ struct NodeIdTag(egui::Id);
 struct PaneTag(Option<Rect>);
 
 /// The rect of the sibling on `side` of the node at `index`.
-fn neighbour(nodes: &Nodes, index: usize, side: Side) -> Option<Rect> {
+fn neighbor(nodes: &Nodes, index: usize, side: Side) -> Option<Rect> {
     let node = nodes.get(index)?;
     let depth = node.depth();
     let sibling = match side {

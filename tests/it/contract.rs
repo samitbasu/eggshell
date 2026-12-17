@@ -236,7 +236,7 @@ fn the_input_section_is_mapped_onto_the_nodes_egui_style() {
     assert_eq!(
         v.selection.stroke.color,
         c(30),
-        "selected text keeps the field's colour, whatever the page text's"
+        "selected text keeps the field's color, whatever the page text's"
     );
     assert_eq!(
         egui_style.spacing.button_padding,

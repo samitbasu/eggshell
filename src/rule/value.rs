@@ -359,7 +359,7 @@ macro_rules! color_tokens {
             use super::*;
 
             $(
-                #[doc = concat!("`k.", stringify!($field), "`, a colour of the look's tokens.")]
+                #[doc = concat!("`k.", stringify!($field), "`, a color of the look's tokens.")]
                 pub const $field: Value<Color32> = Value::token(ColorToken::$camel);
             )*
 

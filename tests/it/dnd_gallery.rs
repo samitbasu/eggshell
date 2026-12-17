@@ -527,10 +527,10 @@ fn the_live_image_keeps_moving_under_the_pointer() {
     let at = rect(&d, 4).center() + vec2(17.0, 13.0);
     d.hover(at);
     let (first, ..) = lifted_trace(&d);
-    let centre = Rect::from_points(&first).center();
+    let center = Rect::from_points(&first).center();
     assert!(
-        (centre - at).length() < 40.0,
-        "the trace is under the pointer: {centre:?}"
+        (center - at).length() < 40.0,
+        "the trace is under the pointer: {center:?}"
     );
     d.frames(1);
     d.frames(1);
@@ -709,11 +709,11 @@ fn the_lifted_panel_never_lags_its_slot_when_the_order_changes() {
     let mut d = harness(3);
     lift(&mut d, 2);
     let start = d.ctx().pointer_latest_pos().expect("a pointer");
-    let centre_x = |d: &H| {
+    let center_x = |d: &H| {
         let (trace, ..) = lifted_trace(d);
         (trace[0].x + trace[trace.len() - 1].x) / 2.0
     };
-    let grab_x = start.x - centre_x(&d);
+    let grab_x = start.x - center_x(&d);
     let target = rect(&d, 1).center() - vec2(rect(&d, 1).width() / 4.0, 0.0);
     assert!(
         target.x < start.x - rect(&d, 1).width() / 2.0,
@@ -724,10 +724,10 @@ fn the_lifted_panel_never_lags_its_slot_when_the_order_changes() {
         let at = start + (target - start) * (step as f32 / 20.0);
         d.carry_to(at);
         reordered |= layout_order(&d)[1] == 2;
-        let drawn = centre_x(&d);
+        let drawn = center_x(&d);
         assert!(
             (drawn - (at.x - grab_x)).abs() < 1.5,
-            "step {step}: the lifted panel is centred at x={drawn}, not under the pointer at x={}",
+            "step {step}: the lifted panel is centered at x={drawn}, not under the pointer at x={}",
             at.x - grab_x
         );
     }
@@ -933,7 +933,7 @@ fn h_switches_to_grip_mode_where_only_the_grip_lifts_a_panel() {
     let body = face.center();
     assert!(
         !grip.contains(body),
-        "precondition: the face's centre is not the grip"
+        "precondition: the face's center is not the grip"
     );
     d.lift(body, vec2(0.0, 12.0)).frames(1);
     assert!(!carried(&d), "the face's body no longer lifts the panel");
