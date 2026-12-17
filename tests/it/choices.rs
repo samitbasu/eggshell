@@ -372,3 +372,67 @@ fn a_combobox_takes_display_values_as_a_select_does() {
     d.frames(4);
     assert_eq!(d.app().combobox, Some(Dir::C));
 }
+
+/// ```html
+/// <div class="p-4"><input role="combobox" aria-label="Pick"> <!-- Alpha with a tooltip, Beta refused, Gamma --></div>
+/// ```
+fn tipped_combobox(b: &mut Builder<'_, '_, App>, app: &App) {
+    b.div(tw().p(4.0).w_px(260.0), |b| {
+        b.combobox(
+            "c",
+            app.combobox,
+            [
+                Choice::new(Dir::A, "Alpha").tooltip("Tip for alpha"),
+                Choice::new(Dir::B, "Beta").refused("Beta is retired"),
+                Choice::new(Dir::C, "Gamma"),
+            ],
+        )
+        .named("Pick")
+        .on_change(|app: &mut App, dir| app.combobox = Some(dir));
+    });
+}
+
+/// The combobox open, the pointer resting on the option `label`.
+fn rest_on_option(label: &str) -> Driver<App> {
+    let mut d = harness(tipped_combobox);
+    d.click(Target::suffix("Chevron)"));
+    d.frames(6);
+    let option = d
+        .harness()
+        .get_by_role_and_label(Role::ListBoxOption, label)
+        .rect();
+    d.hover(option.center());
+    support::rest_for_tooltip(&mut d);
+    d
+}
+
+fn tooltip_open(d: &Driver<App>) -> bool {
+    support::nodes(d)
+        .iter()
+        .any(|(path, _)| path.contains("Tooltip("))
+}
+
+#[test]
+fn a_comboboxs_option_shows_its_tooltip_as_a_selects_does() {
+    let d = rest_on_option("Alpha");
+    assert!(d.painted().shows("Tip for alpha"));
+}
+
+#[test]
+fn a_comboboxs_refused_option_shows_its_reason() {
+    let d = rest_on_option("Beta");
+    assert!(
+        d.harness()
+            .get_by_role_and_label(Role::ListBoxOption, "Beta")
+            .accesskit_node()
+            .is_disabled(),
+        "precondition: a refused option is disabled"
+    );
+    assert!(d.painted().shows("Beta is retired"));
+}
+
+#[test]
+fn a_comboboxs_option_without_a_tooltip_shows_none() {
+    let d = rest_on_option("Gamma");
+    assert!(!tooltip_open(&d));
+}

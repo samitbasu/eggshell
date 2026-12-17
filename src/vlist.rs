@@ -262,6 +262,7 @@ pub struct ListChain<'a, 'f, A, R: Clone, N = PlainRows> {
     first: FirstRow,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
+    tips: Option<RowTips<R>>,
     state: PhantomData<fn() -> N>,
 }
 
@@ -276,6 +277,7 @@ type RowPart<'f, A, R> = Box<dyn FnMut(&mut Builder<'_, 'f, A>, R) -> Tw + 'f>;
 type RowEnablement<R> = std::rc::Rc<dyn Fn(R) -> Enablement>;
 type RowKinds<R> = std::rc::Rc<dyn Fn(R) -> RowKind>;
 type RowGroup<R> = std::rc::Rc<dyn Fn(R) -> Option<crate::members::VirtualGroup>>;
+type RowTips<R> = std::rc::Rc<dyn Fn(R) -> crate::owned::Tip>;
 
 /// TODO(prose): what a row of a listbox is: one of its options, a setting
 /// or a choice it runs, or a heading over the rows after it, which is not an
@@ -333,6 +335,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             first: FirstRow::Left,
             enablement: None,
             kinds: None,
+            tips: None,
             state: PhantomData,
         }
     }
@@ -356,6 +359,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             first,
             enablement,
             kinds,
+            tips,
             state: _,
         } = self;
         ListChain {
@@ -373,6 +377,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R> {
             first,
             enablement,
             kinds,
+            tips,
             state: PhantomData,
         }
     }
@@ -441,6 +446,14 @@ impl<'a, 'f, A: 'static, R: Key + Copy> ListChain<'a, 'f, A, R, ListboxRows> {
         group: impl Fn(R) -> Option<crate::members::VirtualGroup> + 'static,
     ) -> Self {
         self.row_group = Some(std::rc::Rc::new(group));
+        self
+    }
+
+    /// The tooltip, if any, each row of a listbox shows while the pointer is
+    /// over it, as a select's option does: a disabled row's too.
+    #[cfg(feature = "command")]
+    pub(crate) fn row_tip(mut self, tip: impl Fn(R) -> crate::owned::Tip + 'static) -> Self {
+        self.tips = Some(std::rc::Rc::new(tip));
         self
     }
 }
@@ -543,6 +556,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy, N> ListChain<'a, 'f, A, R, N> {
             first,
             enablement,
             kinds,
+            tips,
             state: _,
         } = self;
         let scroll = match listbox {
@@ -583,6 +597,7 @@ impl<'a, 'f, A: 'static, R: Key + Copy, N> ListChain<'a, 'f, A, R, N> {
             keys,
             enablement: enablement.clone(),
             kinds: kinds.clone(),
+            tips,
         });
         if first == FirstRow::Highlighted
             && let Some(keys) = listbox
@@ -806,9 +821,14 @@ pub(crate) struct Listbox<A, R> {
     keys: Keys,
     enablement: Option<RowEnablement<R>>,
     kinds: Option<RowKinds<R>>,
+    tips: Option<RowTips<R>>,
 }
 
 impl<A, R: Copy> Listbox<A, R> {
+    fn tip(&self, row: R) -> crate::owned::Tip {
+        self.tips.as_ref().and_then(|tip| tip(row))
+    }
+
     fn group(&self, row: R) -> Option<crate::members::VirtualGroup> {
         self.row_group.as_ref().and_then(|group| group(row))
     }
@@ -941,6 +961,10 @@ impl<'f, A: 'static, R: Key + Copy, F: FnMut(&mut Builder<'_, 'f, A>, R)> Rows<'
         };
         let handle = match listbox.group(row) {
             Some(group) => handle.in_virtual_group(group),
+            None => handle,
+        };
+        let handle = match listbox.tip(row) {
+            Some(tip) => handle.tip(tip),
             None => handle,
         };
         let handle = handle.draw(move |app, ui| {
