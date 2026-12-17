@@ -67,18 +67,6 @@ impl Popover {
             shadow: k.shadow_md,
         }
     }
-
-    /// The box as a [`BoxLook`](crate::contract::BoxLook), the same in every
-    /// state.
-    #[cfg(feature = "hover-card")]
-    pub(crate) fn look(&self) -> crate::contract::BoxLook {
-        crate::contract::BoxLook::new(crate::contract::States::still(
-            self.colors,
-            self.colors.fill,
-        ))
-        .bordered(self.border_width)
-        .shadowed(self.shadow)
-    }
 }
 
 #[cfg(feature = "command")]

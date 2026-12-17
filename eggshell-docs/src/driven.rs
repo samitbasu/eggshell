@@ -13,7 +13,7 @@ use crate::route::{Route, Step};
 use crate::site::{Part, State, view};
 
 fn driver(size: Vec2) -> Driver<State> {
-    let mut d = Driver::new(State::new(), view)
+    let mut d = Driver::builder(State::new(), view)
         .size(size)
         .base_text(common::base_text(Theme::Light))
         .look(&common::shared_look())
@@ -178,7 +178,7 @@ fn links_go_to_headings_and_other_pages() {
 /// A window tall enough for the whole highlighting page, in the light
 /// theme, running `after` each action.
 fn tall(after: After) -> Driver<State> {
-    let mut d = Driver::new(State::new(), view)
+    let mut d = Driver::builder(State::new(), view)
         .size(vec2(1400.0, 2400.0))
         .theme(Theme::Light)
         .after(after)
@@ -606,7 +606,7 @@ impl Browser {
 }
 
 fn opened_at(hash: &str, address: Box<dyn Address>, inbox: Inbox) -> Driver<State> {
-    let mut d = Driver::new(State::opened(hash, address, inbox), view)
+    let mut d = Driver::builder(State::opened(hash, address, inbox), view)
         .size(vec2(1400.0, 900.0))
         .base_text(common::base_text(Theme::Light))
         .look(&common::shared_look())
@@ -933,7 +933,7 @@ fn the_outline_and_on_this_page_are_links_with_a_pointing_hand() {
 /// The links page, wide, with `text` in its body clicked: a reader
 /// clicking into the page before reaching for Tab.
 fn clicked_into_links_page(text: &str) -> Driver<State> {
-    let mut d = Driver::new(
+    let mut d = Driver::builder(
         State::opened("#/placeholder-b/links", Box::new(Window), Inbox::default()),
         view,
     )
@@ -1052,7 +1052,7 @@ fn rings_around(
 }
 
 fn text_page(theme: Theme) -> Driver<State> {
-    let mut d = Driver::new(
+    let mut d = Driver::builder(
         State::opened("#/placeholder-a/text", Box::new(Window), Inbox::default()),
         view,
     )
