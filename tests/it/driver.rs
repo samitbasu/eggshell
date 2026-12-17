@@ -149,7 +149,7 @@ fn tab_to_moves_focus_until_the_target_has_it() {
 
 fn menu_open(d: &Driver<App>) -> bool {
     let id = d.frame().at(Part::Page).at(Part::Menu).id();
-    id.is_some_and(|id| d.frame().menu_open_with(id))
+    id.is_some_and(|id| d.frame().menu_open_by_id(id))
 }
 
 #[test]

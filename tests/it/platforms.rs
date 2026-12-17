@@ -559,7 +559,7 @@ mod sizes {
         b.command_dialog(Part::Palette)
             .shown(true)
             .named("Palette")
-            .items(|items| items.commands("Size", &table, state));
+            .items(|items| items.command_group("Size", &table, state));
     }
 }
 

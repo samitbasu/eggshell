@@ -1217,11 +1217,11 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
 impl crate::testing::PlacedFrame {
     /// TODO(prose): whether the menu of the dropdown declared with `key` at the top of the view is open; false from the frame it closes, while it fades out.
     pub fn menu_open<K: crate::Key>(&self, key: K) -> bool {
-        self.menu_open_with(crate::child_id(self.root, &key))
+        self.menu_open_by_id(crate::child_id(self.root, &key))
     }
 
     /// TODO(prose): whether the menu the node `id` opens is open, a dropdown's by its trigger or a context menu's by its node.
-    pub fn menu_open_with(&self, id: Id) -> bool {
+    pub fn menu_open_by_id(&self, id: Id) -> bool {
         self.kept.with(|kept| kept.menus.is_open(id))
     }
 
@@ -1409,11 +1409,28 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
         }
     }
 
+    /// Whether the menu of the dropdown or context menu declared with `key`
+    /// in this scope is open, as
+    /// [`PlacedFrame::menu_open`](crate::testing::PlacedFrame::menu_open)
+    /// says after the frame: for a trigger's open look. The library keeps a
+    /// menu's open state; there is no `Shown` to pass it.
+    ///
+    /// ```
+    /// use eggshell_ui::{Builder, tw};
+    ///
+    /// fn view(b: &mut Builder<'_, '_, ()>) {
+    ///     let label = if b.menu_open("file") { "File (open)" } else { "File" };
+    ///     b.text(tw(), label);
+    /// }
+    /// ```
+    pub fn menu_open<K: crate::Key>(&self, key: K) -> bool {
+        self.menu_open_by_id(self.id_of(key))
+    }
+
     /// Whether the menu the node `id` opens is open, a dropdown's by its
-    /// trigger or a context menu's by its node, as
-    /// [`PlacedFrame::menu_open_with`](crate::testing::PlacedFrame::menu_open_with)
-    /// says after the frame: for a trigger's open look.
-    pub fn menu_open_with(&self, id: Id) -> bool {
+    /// trigger or a context menu's by its node: [`menu_open`](Self::menu_open)
+    /// for a node that is not in this scope.
+    pub fn menu_open_by_id(&self, id: Id) -> bool {
         self.kept().with(|kept| kept.menus.is_open(id))
     }
 }

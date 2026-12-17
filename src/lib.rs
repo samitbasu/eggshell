@@ -100,6 +100,10 @@
 //!   submenus, selects, tooltips, modal dialogs and sheets, placed against an
 //!   anchor and kept on screen, with dismissal, focus entry and return, and
 //!   arrow-key navigation ([`overlay::Nav`]: menu, listbox, grid).
+//!   Dropdown menus, context menus and the menubar keep their open state
+//!   themselves, as Radix's uncontrolled menus do; read it with
+//!   [`Builder::menu_open`]. Dialogs, popovers and the other overlays are
+//!   open as the application's [`Shown`] says.
 //! - **Drag and drop** ([`NodeHandle::drag_source`],
 //!   [`NodeHandle::drop_target`]), with drag previews, edge scrolling and
 //!   files dragged in from outside the app.
