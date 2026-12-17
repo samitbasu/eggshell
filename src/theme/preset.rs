@@ -295,16 +295,12 @@ impl Shadcn {
         badge
     }
 
-    /// TODO(prose): the hover card's look: shadcn's `HoverCardContent`
-    /// (`w-64 rounded-lg bg-popover p-4 shadow-md duration-100`, 4 pt below,
-    /// centred) in this preset's colours, with Radix's 700/300 ms delays.
+    /// TODO(prose): the hover card's timing: shadcn's `HoverCardContent`
+    /// (`duration-100`, 4 pt below, centred) with Radix's 700/300 ms delays.
+    /// Its box is the sheet's.
     #[cfg(feature = "hover-card")]
-    pub(crate) fn hover_card(
-        t: &Tokens,
-        base: &contract::Base<'_>,
-    ) -> crate::owned::hover_card::Look {
+    pub(crate) fn hover_card(base: &contract::Base<'_>) -> crate::owned::hover_card::Look {
         let mut card = crate::owned::hover_card::Look::from_base(base);
-        card.radius = t.radius_lg();
         card.transition = Duration::from_millis(100);
         card
     }
