@@ -1,7 +1,7 @@
 //! A look's sheet (#443): the classes it gives a widget's parts, which
 //! layer's win, and where the rules of the containers above come in.
 
-use eggshell_ui::contract::Variant;
+use eggshell_ui::contract::{Units, Variant};
 use eggshell_ui::rule::k;
 use eggshell_ui::sheet::{Key, Part, when};
 use eggshell_ui::testing::{Driver, Target};
@@ -264,7 +264,9 @@ fn by_token(b: &mut Builder<'_, '_, ()>, _: &()) {
             let before = b.part(Chip::Root, &[], tw());
             b.div_with_key("before", before, |_| {});
             b.with_look(
-                |look| look.tokens.control_units = 77.0 / look.tokens.spacing.points(1.0),
+                |look| {
+                    look.tokens.control_units = Units::new(77.0 / look.tokens.spacing.points(1.0))
+                },
                 |b| {
                     let scoped = b.part(Chip::Root, &[], tw());
                     b.div_with_key("scoped", scoped, |_| {});

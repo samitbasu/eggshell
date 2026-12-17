@@ -222,5 +222,5 @@ fn switch_scale(size: Size) -> f32 {
 
 /// A switch's track at `size`.
 pub(crate) fn switch_track(k: &Tokens, size: Size) -> egui::Vec2 {
-    k.switch_track * switch_scale(size)
+    egui::Vec2::from(k.switch_track) * switch_scale(size)
 }

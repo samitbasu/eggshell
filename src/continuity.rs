@@ -12,6 +12,7 @@ use std::fmt;
 
 use egui::{Context, Id, Rect, Vec2};
 
+pub use crate::contract::Points;
 use crate::overlay::Side;
 use crate::plane::Axis;
 use crate::tw::{Opacity, Progress};
@@ -222,23 +223,6 @@ pub fn laid_out_rect(ctx: &Context, path: &str) -> Option<Rect> {
             .find(|(candidate, _)| candidate == path)
             .map(|(_, rect)| *rect)
     })
-}
-
-/// A distance in points.
-#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
-pub struct Points(f32);
-
-impl Points {
-    /// `value` points, at least zero.
-    pub fn new(value: f32) -> Self {
-        Self(value.max(0.0))
-    }
-}
-
-impl From<Points> for f32 {
-    fn from(points: Points) -> f32 {
-        points.0
-    }
 }
 
 /// A node an [`allow_jump`](Timeline::allow_jump) names.
