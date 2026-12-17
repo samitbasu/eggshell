@@ -248,7 +248,7 @@ impl<'a, 'f, A: 'static, T: Copy + PartialEq + 'static> Chain<'a, 'f, A, T> {
     }
 
     /// TODO(prose): marks the select invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its trigger's border and ring turn destructive.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
         self.validity = Validity::of(error);

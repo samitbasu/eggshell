@@ -321,7 +321,7 @@ fn asked_field(b: &mut Builder<'_, '_, Asked>, app: &Asked) {
 fn s_text<'b, 'f>(
     b: &'b mut Builder<'_, 'f, Asked>,
     app: &Asked,
-) -> eggshell_ui::owned::text_field::TextFieldChain<'b, 'f, Asked> {
+) -> eggshell_ui::owned::text_field::Chain<'b, 'f, Asked> {
     b.text_field("field", app.name.clone())
         .named("Field")
         .classes(tw().w_px(160.0))

@@ -102,7 +102,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         tw().flex().items_center().gap(3.0).p(4.0),
         |s| {
             s.button(Part::Trigger, "Color")
-                .variant(eggshell_ui::theme::variant::OUTLINE)
+                .variant(eggshell_ui::owned::button::variant::OUTLINE)
                 .on_click(|state: &mut State| state.open = !state.open);
             s.text(tw(), state.choice.name());
             if state.open {
