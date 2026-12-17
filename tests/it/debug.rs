@@ -548,7 +548,7 @@ mod placement {
         d.harness().hover_at(at);
         d.frames(3);
         let (readout_at, _) = readout(&d);
-        let (label_at, label) = boxed(&d, "\"page\"").expect("the page is labelled");
+        let (label_at, label) = boxed(&d, "\"page\"").expect("the page is labeled");
         assert!(screen(&d).contains_rect(label), "{label:?}");
         let all = flat(&d);
         assert!(

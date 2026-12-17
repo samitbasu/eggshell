@@ -266,7 +266,7 @@ struct Press {
 /// whole pixels, so the two share one centre wherever the line falls.
 /// shadcn's 4 pt grip on its 1 pt line cannot be centred on whole pixels at
 /// 1x; there it is drawn 5 pixels across.
-fn centred_across<A>(
+fn centered_across<A>(
     b: &Builder<'_, '_, A>,
     (line, grip): (&crate::Tw, &crate::Tw),
     axis: Axis,
@@ -280,12 +280,12 @@ fn centred_across<A>(
         };
         crate::builder::length_px(side.into_raw())
     };
-    centred_on(across(grip), across(line), b.ctx().pixels_per_point())
+    centered_on(across(grip), across(line), b.ctx().pixels_per_point())
 }
 
 /// `across` points, made `line` points with a whole number of pixels on
 /// each side.
-pub(crate) fn centred_on(across: f32, line: f32, pixels_per_point: f32) -> f32 {
+pub(crate) fn centered_on(across: f32, line: f32, pixels_per_point: f32) -> f32 {
     let side = ((across - line) / 2.0 * pixels_per_point).round().max(0.0);
     line + 2.0 * side / pixels_per_point
 }
@@ -513,7 +513,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     b.resolved_part(Part::Handle, &keys),
                     b.resolved_part(Part::HandleIcon, &keys),
                 );
-                let across = centred_across(&b, (&declared.0, &declared.1), travel.axis);
+                let across = centered_across(&b, (&declared.0, &declared.1), travel.axis);
                 let grip = b.part(Part::HandleIcon, &keys, tw());
                 Some(grip.merge(match travel.axis {
                     Axis::X => tw().w_px(across),
@@ -686,17 +686,17 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
 
 #[cfg(test)]
 mod tests {
-    use super::centred_on;
+    use super::centered_on;
 
     #[test]
     fn the_grip_is_the_line_and_whole_pixels_each_side() {
-        assert_eq!(centred_on(4.0, 1.0, 1.0), 5.0, "1 px line, 2 px a side");
-        assert_eq!(centred_on(4.0, 1.0, 2.0), 4.0, "2 px line, 3 px a side");
-        let at_one_and_a_half = centred_on(4.0, 1.0, 1.5) * 1.5;
+        assert_eq!(centered_on(4.0, 1.0, 1.0), 5.0, "1 px line, 2 px a side");
+        assert_eq!(centered_on(4.0, 1.0, 2.0), 4.0, "2 px line, 3 px a side");
+        let at_one_and_a_half = centered_on(4.0, 1.0, 1.5) * 1.5;
         assert!(
             (at_one_and_a_half - 5.5).abs() < 1e-4,
             "1.5 px line, 2 px a side"
         );
-        assert_eq!(centred_on(3.0, 1.0, 1.0), 3.0);
+        assert_eq!(centered_on(3.0, 1.0, 1.0), 3.0);
     }
 }

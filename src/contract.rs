@@ -1,6 +1,7 @@
 //! [`Look`]: everything the owned widgets draw with.
 //!
-//! Core defines what its widgets need and a preset (such as the `eggshell-ui-shadcn` crate) fills it, so a design
+//! It defines what the widgets need and a preset (such as
+//! [`theme::Shadcn`](crate::theme::Shadcn)) fills it, so a design
 //! system is data: an app gives a layout its [`Look`] with
 //! [`LayoutState::new`](crate::LayoutState::new) and the widgets
 //! follow, with no code change.

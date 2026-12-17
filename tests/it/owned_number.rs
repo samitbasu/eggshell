@@ -164,8 +164,8 @@ fn slider_track_range_and_thumb_are_the_looks() {
 
         let thumb = d.rect(Target::suffix(THUMB));
         assert_eq!(thumb.size(), vec2(16.0, 16.0), "size-4");
-        let centre = track.left() + 8.0 + 0.4 * (track.width() - 16.0);
-        assert!((thumb.center().x - centre).abs() < 0.6, "{thumb:?}");
+        let center = track.left() + 8.0 + 0.4 * (track.width() - 16.0);
+        assert!((thumb.center().x - center).abs() < 0.6, "{thumb:?}");
         assert!((thumb.center().y - track.center().y).abs() < 0.6);
         let shape = box_at(&d, thumb);
         assert_eq!(shape.fill, egui::Color32::WHITE, "{theme:?}: bg-white");
@@ -499,7 +499,7 @@ fn clicking_the_trigger_opens_the_list_and_clicking_an_option_chooses_it() {
         shapes(&d).iter().any(|shape| matches!(
             shape, Shape::Rect(r) if r.fill == highlight
         )),
-        "the highlighted item is drawn in the item colours"
+        "the highlighted item is drawn in the item colors"
     );
 
     let option = d

@@ -967,7 +967,7 @@ fn choices_section(s: &mut S<'_, '_>, state: &State) {
         }
         row(b, "checkbox, refused", |b| {
             b.checkbox("checkbox-refused", "Share usage data", state.owned_checked)
-                .refused("Your organisation decides this")
+                .refused("Your organization decides this")
                 .on_change(|s: &mut State, checked| s.owned_checked = checked);
         });
         row(b, "radio group", |b| {

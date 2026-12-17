@@ -358,10 +358,10 @@ fn the_stack_follows_its_inset_and_its_rect_is_queryable() {
     assert_eq!(at_28.max.y, flush.max.y - 28.0);
     assert_eq!(at_41.max.y, flush.max.y - 41.0);
     assert_eq!(at_41.size(), flush.size());
-    assert_eq!(at_41.center().x, flush.center().x, "centred");
+    assert_eq!(at_41.center().x, flush.center().x, "centered");
     assert!(
         (flush.center().x - SIZE.x / 2.0).abs() < 10.0,
-        "centred: {flush:?}"
+        "centered: {flush:?}"
     );
 }
 

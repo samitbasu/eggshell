@@ -3345,7 +3345,7 @@ fn report_outgrown(ctx: &egui::Context, node: &Node, reserve: &crate::Reserve, r
         let templates: Vec<_> = reserve.templates().map(|t| format!("{t:?}")).collect();
         format!(
             "{}: {:?} is {width:.1} points wide, wider than the {reserved:.1} its node reserves \
-             for the widest of [{}]; the node grew, so its neighbours moved",
+             for the widest of [{}]; the node grew, so its neighbors moved",
             node.path,
             galley.text(),
             templates.join(", ")

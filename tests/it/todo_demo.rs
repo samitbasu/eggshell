@@ -152,7 +152,7 @@ fn a_hovered_row_keeps_its_highlight_when_it_moves() {
     assert!(
         d.rect(Target::suffix(&row_path(first))).min.y
             > d.rect(Target::suffix(&row_path(item(1)))).min.y,
-        "precondition: the row moved below its neighbour"
+        "precondition: the row moved below its neighbor"
     );
     assert_eq!(moved, lit, "the highlight moved with the row");
 }
