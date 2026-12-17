@@ -356,63 +356,20 @@ pub fn launch(
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use eframe::wasm_bindgen::JsCast as _;
-
     struct App<F>(F);
 
     impl<F: FnMut(&mut egui::Ui)> eframe::App for App<F> {
         fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
             (self.0)(ui);
-            eggshell_ui::web::paint_page_background(ui.ctx());
         }
     }
 
     pub fn start(ui_fun: impl FnMut(&mut egui::Ui) + 'static) {
-        wasm_bindgen_futures::spawn_local(async move {
-            let canvas = eframe::web_sys::window()
-                .and_then(|window| window.document())
-                .and_then(|document| document.get_element_by_id(super::WEB_CANVAS_ID))
-                .and_then(|element| {
-                    element
-                        .dyn_into::<eframe::web_sys::HtmlCanvasElement>()
-                        .ok()
-                })
-                .expect("the page has a canvas with id `eggshell_canvas`");
-            let started = eframe::WebRunner::new()
-                .start(
-                    canvas.clone(),
-                    eframe::WebOptions {
-                        should_prevent_default: Box::new(eggshell_ui::web::should_prevent_default),
-                        ..eframe::WebOptions::default()
-                    },
-                    Box::new(move |cc| {
-                        let claimed = eggshell_ui::web::ClaimedChords::of(&cc.egui_ctx);
-                        if let Err(error) =
-                            eggshell_ui::web::prevent_claimed_chords(&canvas, claimed)
-                        {
-                            log::warn!("chords stay the browser's too: {error:?}");
-                        }
-                        if let Err(error) = eggshell_ui::web::leave_long_press_to_the_app(&canvas) {
-                            log::warn!("the browser may answer a long press too: {error:?}");
-                        }
-                        if let Err(error) = eggshell_ui::web::repaint_on_window_focus(&cc.egui_ctx)
-                        {
-                            log::warn!(
-                                "selected text may stay blue in a blurred window: {error:?}"
-                            );
-                        }
-                        if let Err(error) = eggshell_ui::web::reveal_text_input(&canvas) {
-                            log::warn!("the keyboard may cover the field being edited: {error:?}");
-                        }
-                        eggshell_ui::web::remove_loader_on_first_frame(&cc.egui_ctx, &canvas);
-                        Ok(Box::new(App(ui_fun)))
-                    }),
-                )
-                .await;
-            if let Err(error) = started {
-                panic!("could not start eframe: {error:?}");
-            }
-        });
+        eggshell_ui::web::start(
+            super::WEB_CANVAS_ID,
+            eframe::WebOptions::default(),
+            Box::new(move |_| Ok(Box::new(App(ui_fun)))),
+        );
     }
 }
 
