@@ -72,12 +72,12 @@ fn driver() -> Driver<()> {
     super::report_renderer();
     let harness = screenshot::builder(Scale::X1, Theme::Light, Pixels::Exact)
         .expect("Mesa lavapipe, the goldens' renderer");
-    Driver::new((), view)
+    Driver::builder((), view)
         .with_harness(harness)
         .size(vec2(420.0, 200.0))
         .theme(Theme::Light)
         .look(&eggshell_ui::SharedLook::new(support::shadcn()))
-        .setup(|ctx| ctx.set_embed_viewports(false))
+        .prepare(|ctx| ctx.set_embed_viewports(false))
         .build()
 }
 

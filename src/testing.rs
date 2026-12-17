@@ -261,10 +261,10 @@ impl Headless {
         }
     }
 
-    /// Runs `setup` on the context once, at the first [`layout`](Self::layout)
+    /// Runs `prepare` on the context once, at the first [`layout`](Self::layout)
     /// after the theme is set and before the warm-up pass, so fonts it sets apply to every layout.
-    pub fn prepare(mut self, setup: impl FnOnce(&egui::Context) + 'static) -> Self {
-        self.pending.push(Box::new(setup));
+    pub fn prepare(mut self, prepare: impl FnOnce(&egui::Context) + 'static) -> Self {
+        self.pending.push(Box::new(prepare));
         self
     }
 

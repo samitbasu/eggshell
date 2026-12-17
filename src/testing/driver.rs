@@ -50,7 +50,7 @@ type Setup = Box<dyn FnOnce(&egui::Context)>;
 ///     });
 /// }
 ///
-/// let mut d = Driver::new(App::default(), view).build();
+/// let mut d = Driver::builder(App::default(), view).build();
 /// d.click(d.path(Part::Save));
 /// assert_eq!(d.app().clicks, 1);
 /// assert!(d.painted().shows("Saved 1"));
@@ -76,7 +76,7 @@ type Setup = Box<dyn FnOnce(&egui::Context)>;
 ///     b.div_with_key("help", tw().w_px(80.0).h_px(30.0), |_| {})
 ///         .tooltip("More about this");
 /// };
-/// let mut d = Driver::new((), view).build();
+/// let mut d = Driver::builder((), view).build();
 /// d.hover(d.path("help"));
 /// assert!(!d.painted().shows("More about this"));
 /// let look = d.shell().look();
@@ -287,11 +287,7 @@ impl Path {
 impl<A: 'static> Driver<A> {
     /// TODO(prose): a driver that builds, lays out and draws `view` of `app` each frame,
     /// over the whole window.
-    #[expect(
-        clippy::new_ret_no_self,
-        reason = "the view is named first, then the driver set up and built"
-    )]
-    pub fn new(
+    pub fn builder(
         app: A,
         mut view: impl for<'f> FnMut(&mut Builder<'_, 'f, A>, &'f A) + 'static,
     ) -> DriverBuilder<A> {
@@ -378,8 +374,8 @@ impl<A: 'static> DriverBuilder<A> {
     }
 
     /// TODO(prose): whether motion runs; [`Animation::Full`] when unset.
-    pub fn motion(mut self, motion: Animation) -> Self {
-        self.motion = motion;
+    pub fn animation(mut self, animation: Animation) -> Self {
+        self.motion = animation;
         self
     }
 
@@ -396,11 +392,11 @@ impl<A: 'static> DriverBuilder<A> {
         self
     }
 
-    /// TODO(prose): runs `setup` on the context before the first frame: a style, fonts,
+    /// TODO(prose): runs `prepare` on the context before the first frame: a style, fonts,
     /// [`record`](super::record). It replaces a setup the harness builder of
     /// [`with_harness`](Self::with_harness) carried.
-    pub fn setup(mut self, setup: impl FnOnce(&egui::Context) + 'static) -> Self {
-        self.setup = Some(Box::new(setup));
+    pub fn prepare(mut self, prepare: impl FnOnce(&egui::Context) + 'static) -> Self {
+        self.setup = Some(Box::new(prepare));
         self
     }
 
@@ -1119,8 +1115,8 @@ impl<A: 'static> Driver<A> {
     }
 
     /// TODO(prose): whether motion runs; it applies from the next frame.
-    pub fn set_motion(&mut self, motion: Animation) -> &mut Self {
-        self.harness.state_mut().motion = motion;
+    pub fn set_animation(&mut self, animation: Animation) -> &mut Self {
+        self.harness.state_mut().motion = animation;
         self
     }
 

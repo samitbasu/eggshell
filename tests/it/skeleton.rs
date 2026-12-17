@@ -36,7 +36,7 @@ fn harness(app: App, motion: Animation) -> Driver<App> {
     let mut d = support::driver(vec2(300.0, 200.0), base(), app, view)
         .step(FRAME)
         .theme(Theme::Light)
-        .motion(motion)
+        .animation(motion)
         .build();
     d.frames(4);
     d
@@ -134,7 +134,7 @@ fn an_app_rule_changes_a_skeleton() {
     let mut d = support::driver(vec2(300.0, 200.0), base(), App, view)
         .step(FRAME)
         .theme(Theme::Light)
-        .motion(Animation::Reduced)
+        .animation(Animation::Reduced)
         .look(&eggshell_ui::SharedLook::new(support::shadcn_with(
             |look| {
                 look.sheet

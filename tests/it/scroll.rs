@@ -1754,7 +1754,7 @@ mod reveal {
     }
 
     fn driver() -> Driver<()> {
-        let mut d = Driver::new((), rows)
+        let mut d = Driver::builder((), rows)
             .size(SIZE)
             .step(Duration::from_millis(16))
             .build();

@@ -97,7 +97,7 @@ fn harness_with(app: App) -> Driver<App> {
         quick_tooltips,
     )))
     // Motion off: a card that closes is gone in the same frame.
-    .motion(Animation::Reduced)
+    .animation(Animation::Reduced)
     .build();
     d.frames(4);
     d

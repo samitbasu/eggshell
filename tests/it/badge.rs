@@ -280,7 +280,7 @@ fn a_spinner_turns_unless_motion_is_reduced() {
     assert_ne!(spinner_turn(&d), before, "it turns");
 
     let mut d = builder(spinners, App::default())
-        .motion(Animation::Reduced)
+        .animation(Animation::Reduced)
         .build();
     support::set_companion(&d, support::Companion::Alone);
     d.frames(4);

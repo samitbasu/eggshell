@@ -547,7 +547,7 @@ fn a_folders_chevron_turns_over_150_ms_as_it_opens_and_back_as_it_closes() {
 #[test]
 fn under_reduced_motion_a_folders_chevron_snaps() {
     let mut d = moving();
-    d.set_motion(Animation::Reduced);
+    d.set_animation(Animation::Reduced);
     d.ctx().global_style_mut(|style| style.animation_time = 0.0);
     d.click(Target::suffix(r#"/"tests"/Row"#)).frames(2);
     assert_eq!(chevron_degrees(&d, "tests"), 90.0);
