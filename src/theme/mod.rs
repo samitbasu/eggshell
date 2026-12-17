@@ -1,26 +1,24 @@
-//! TODO(prose): shadcn's tokens, the values every look is drawn from: the
-//! palette, light and dark, the shadcn style's sizes, the density tokens,
-//! the font and the contrast check.
-//!
-//! The shadcn/ui design system as a [`Look`](crate::Look).
+//! The shadcn/ui design system as a [`Look`](crate::Look): shadcn's tokens,
+//! the values every look is drawn from (the palette, light and dark, the
+//! shadcn style's sizes, the density tokens, the font and the contrast
+//! check).
 //!
 //! [`Shadcn`] is a preset: a [`ShadcnStyle`] (which of shadcn's styles, such as
 //! [`Vega`](ShadcnStyle::Vega) or [`Lyra`](ShadcnStyle::Lyra)), a
-//! [`Palette`] (shadcn's base and theme colours) and the rest of its settings,
-//! from which it builds both egui themes, light and dark. TODO(prose): a layout given a preset's style gives
-//! egui its look; nothing here changes egui's style on its own.
+//! [`Palette`] (shadcn's base and theme colors) and the rest of its settings,
+//! from which it builds both halves of a look, light and dark
+//! ([`Shadcn::build`] builds one).
 //!
 //! The preset only fills the contract: [`Look`](crate::Look) names what the
 //! widgets need and holds no shadcn names or values of its own. A style is
 //! data, so changing [`ShadcnStyle`] at run time changes sizes, radii, text
 //! size and ring width with no code change in the application.
 //!
-//! TODO(prose): applying a preset is now giving a layout its style. It fills the [`Style`](crate::Look)
-//! contract with the tokens ([`Shadcn::build`]) and installs it for the
-//! preset's theme, which the owned widgets and the text edit of `eggshell`
-//! draw from. It maps the [`Tokens`] onto the egui [`Style`](egui::Style) of
-//! the preset's theme (widget fills, strokes, radii, selection, spacing) for
-//! the egui widgets an application draws outside eggshell.
+//! A [`LayoutState`](crate::LayoutState) given a look draws its owned widgets
+//! and its text edits from it, and writes the [`Tokens`] into egui's
+//! [`Style`](egui::Style) of each theme (widget fills, strokes, radii,
+//! selection, spacing) for the egui widgets an application draws outside
+//! eggshell. Nothing here changes egui's style on its own.
 //!
 //! ```
 //! use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle, ThemeColor};

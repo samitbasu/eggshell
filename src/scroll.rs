@@ -527,6 +527,11 @@ impl Shell {
     /// Scrolls the container `scroll` by `delta`: positive y shows what is
     /// further down, positive x what is further right. The offset stays
     /// within the content.
+    ///
+    /// It takes the container's `Id`, not a key: a handler runs after the
+    /// build, where a key, which names a node relative to where it was
+    /// written, means nothing. Take the id with
+    /// [`Builder::id_of`](crate::Builder::id_of) while building.
     pub fn scroll_by(&self, scroll: Id, delta: Vec2) {
         self.submit(Request {
             container: Some(scroll),
@@ -539,7 +544,8 @@ impl Shell {
     /// content's coordinates ([`Viewport::to_content`]). With an `align`, the
     /// rect is aligned in the viewport that way; without, the content moves
     /// the least that shows it (CSS `nearest`), and a rect larger than the
-    /// viewport shows its start.
+    /// viewport shows its start. `scroll` is an `Id`, as for
+    /// [`scroll_by`](Self::scroll_by).
     pub fn scroll_to_rect(&self, scroll: Id, rect: Rect, align: Option<Align>) {
         self.submit(Request {
             container: Some(scroll),
@@ -551,6 +557,7 @@ impl Shell {
     /// Scrolls every scroll container that holds the node `node` to show it,
     /// the innermost first: the focused control of a nested list is shown in
     /// each of its ancestors. `align` as in [`scroll_to_rect`](Self::scroll_to_rect).
+    /// `node` is an `Id`, as for [`scroll_by`](Self::scroll_by).
     pub fn scroll_into_view(&self, node: Id, align: Option<Align>) {
         self.submit(Request {
             container: None,
