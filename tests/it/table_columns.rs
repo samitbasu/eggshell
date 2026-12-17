@@ -5,7 +5,7 @@
 
 use eggshell_ui::owned::table::Column;
 use eggshell_ui::testing::assert_reported;
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Builder, Problem, TextStyle, Track, tw};
 use egui::epaint::Shape;
 use egui::{Rect, Role, Theme, vec2};
@@ -67,7 +67,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(app: App) -> Harness<'static, Rig<App>> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut harness = support::harness(
         vec2(400.0, 240.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

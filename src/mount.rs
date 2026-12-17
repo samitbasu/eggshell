@@ -1,5 +1,6 @@
 //! A view over part of the application data, built into the page's layout:
-//! [`Builder::mount`](crate::Builder::mount).
+//! [`Builder::lens`](crate::Builder::lens), and the framed, selectable panel
+//! of [`Builder::mount`](crate::Builder::mount).
 //!
 //! The mount's builder declares into the page's frame. Each closure it
 //! declares takes the mount's data, so it is wrapped, as it is declared, in
@@ -17,6 +18,7 @@ use egui::{Id, Pos2};
 use crate::NodeUi as _;
 use crate::builder::{Builder, NodeHandle, Slot};
 use crate::commands::{Commands, Declared, Table, Within, look_up};
+use crate::owned::options::{when, when_some};
 use crate::owned::tooltip::{BuildBuilt, build_built};
 use crate::pipeline::{AppFn, DismissFn, DrawFn, FrameCore, Sink, Twice};
 use crate::region::RegionDecl;
@@ -29,43 +31,40 @@ enum Node {
     Frame,
 }
 
+/// A view of a mount's data, built in the mount's frame.
+type View<'a, 'f, S> = Box<dyn FnOnce(&mut Builder<'_, 'f, S>, &'f S) + 'a>;
+
 /// TODO(prose): a mount being built: [`Builder::mount`].
 #[must_use = "a mount is not added until you call `.add()`"]
-pub struct MountChain<'a, 'f, A, S, L, V> {
+pub struct MountChain<'a, 'f, A, S> {
     b: Builder<'a, 'f, A>,
     slot: Slot,
     classes: crate::Tw,
     data: &'f S,
-    lens: L,
-    view: V,
+    lens: Lens<A, S>,
+    view: View<'a, 'f, S>,
     caption: Option<String>,
     name: Option<String>,
 }
 
-impl<'a, 'f, A, S, L, V> MountChain<'a, 'f, A, S, L, V> {
+impl<A, S> MountChain<'_, '_, A, S> {
     /// TODO(prose): the chain through `then`, when `condition` holds.
     pub fn when(self, condition: bool, then: impl FnOnce(Self) -> Self) -> Self {
-        crate::owned::options::when(self, condition, then)
+        when(self, condition, then)
     }
 
     /// TODO(prose): the chain through `then` with the value, when there is one.
     pub fn when_some<U>(self, value: Option<U>, then: impl FnOnce(Self, U) -> Self) -> Self {
-        crate::owned::options::when_some(self, value, then)
+        when_some(self, value, then)
     }
 }
 
-impl<'a, 'f, A, S, L, V> MountChain<'a, 'f, A, S, L, V>
-where
-    A: 'static,
-    S: 'static,
-    L: Fn(&mut A) -> &mut S + 'static,
-    V: FnOnce(&mut Builder<'_, 'f, S>, &'f S),
-{
+impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
     pub(crate) fn new<K: crate::Key>(
         b: Builder<'a, 'f, A>,
         key: K,
         classes: crate::Tw,
-        (data, lens, view): (&'f S, L, V),
+        (data, lens, view): (&'f S, Lens<A, S>, View<'a, 'f, S>),
     ) -> Self {
         Self {
             slot: b.slot(&key),
@@ -103,7 +102,7 @@ where
             caption,
             name,
         } = self;
-        let mount = Mount::new(Rc::new(lens), b.mount_within(&slot));
+        let mount = Mount::new(lens, Some(b.mount_within(&slot)));
         let selected = b.declare_mount(&slot);
         let page = b.look().clone();
         let look = &page.mount;
@@ -166,11 +165,11 @@ where
 /// Reaches a mount's data `S` in the data `R` around it.
 pub(crate) type Lens<R, S> = Rc<dyn Fn(&mut R) -> &mut S>;
 
-/// What a mount's builder needs, wherever in the frame it is built: its lens,
-/// where it is, and what it declared that its own builders look up.
+/// What a lens's builder needs, wherever in the frame it is built: its lens,
+/// the mount it is in, and what it declared that its own builders look up.
 pub(crate) struct Mount<'f, R, S> {
     lens: Lens<R, S>,
-    within: Within,
+    within: Option<Within>,
     declared: Rc<RefCell<Declarations<'f, S>>>,
 }
 
@@ -192,7 +191,7 @@ struct Declarations<'f, S> {
 }
 
 impl<'f, R: 'static, S: 'static> Mount<'f, R, S> {
-    pub(crate) fn new(lens: Lens<R, S>, within: Within) -> Self {
+    pub(crate) fn new(lens: Lens<R, S>, within: Option<Within>) -> Self {
         Self {
             lens,
             within,
@@ -312,7 +311,7 @@ impl<'f, R: 'static, S: 'static> Sink<'f, S> for Lensed<'_, 'f, R, S> {
         declared.app = Some(app);
         declared.tables.push((root, table.clone()));
         drop(declared);
-        let within = Some(self.mount.within);
+        let within = self.mount.within;
         let table = self.mount.lift_table(Table::Own(table.clone()));
         self.outer.dispatch(Declared {
             root,
@@ -341,12 +340,8 @@ impl<'f, R: 'static, S: 'static> Sink<'f, S> for Lensed<'_, 'f, R, S> {
         });
     }
 
-    fn depth(&self) -> usize {
-        self.mount.within.depth + 1
-    }
-
-    fn mount(&self) -> Option<Id> {
-        Some(self.mount.within.mount)
+    fn within(&self) -> Option<Within> {
+        self.mount.within
     }
 }
 

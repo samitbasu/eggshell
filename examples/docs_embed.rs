@@ -219,13 +219,7 @@ fn mount<'f>(
     name: &str,
     caption: Option<String>,
 ) {
-    fn add<'f, A: 'static, S: 'static, L, V>(
-        chain: eggshell_ui::MountChain<'_, 'f, A, S, L, V>,
-        caption: Option<String>,
-    ) where
-        L: Fn(&mut A) -> &mut S + 'static,
-        V: FnOnce(&mut Builder<'_, 'f, S>, &'f S),
-    {
+    fn add<S: 'static>(chain: eggshell_ui::MountChain<'_, '_, State, S>, caption: Option<String>) {
         match caption {
             Some(caption) => chain.with_caption(caption).add(),
             None => chain.add(),

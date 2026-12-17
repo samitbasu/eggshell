@@ -5,7 +5,7 @@ use eggshell_ui::contract::Size;
 use eggshell_ui::owned::{Enablement, number::Step, slider};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, ShadcnStyle, Tokens};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use eggshell_ui::{Builder, Look, TextStyle, tw};
 use egui::epaint::Shape;
 use egui::{Key, KeyboardShortcut, Modifiers, Rect, Role, Theme, pos2, vec2};
@@ -88,7 +88,7 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn harness(theme: Theme) -> Driver<App> {
-    let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -102,7 +102,7 @@ fn harness(theme: Theme) -> Driver<App> {
 }
 
 fn vega(theme: Theme) -> Look {
-    Shadcn::for_theme(theme, ShadcnStyle::Vega).build()
+    Shadcn::new(ShadcnStyle::Vega).build(theme)
 }
 
 fn tab_to(d: &mut Driver<App>, path: &str) {
@@ -151,7 +151,7 @@ fn slider_track_range_and_thumb_are_the_looks() {
         );
         assert_eq!(bar.width(), track.width());
         let bar_shape = box_at(&d, bar);
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         assert_eq!(bar_shape.fill, tokens.muted, "{theme:?}: bg-muted");
         assert_eq!(bar_shape.corner_radius, egui::CornerRadius::same(u8::MAX));
 
@@ -345,12 +345,9 @@ fn the_halo_is_shadcns_per_style_in_the_ring_color_at_half() {
         (ShadcnStyle::Sera, 2.0),
         (ShadcnStyle::Rhea, 4.0),
     ] {
-        let preset = Shadcn::for_theme(Theme::Light, style);
+        let preset = Shadcn::new(style).tokens(Theme::Light);
         // The halo a thumb draws is the tokens' (see the test above).
-        assert_eq!(
-            preset.tokens.slider_halo, width,
-            "{style:?}: hover:ring-{width}"
-        );
+        assert_eq!(preset.slider_halo, width, "{style:?}: hover:ring-{width}");
     }
 }
 
@@ -425,7 +422,7 @@ fn select_trigger_is_an_input_like_box_with_a_value_and_a_chevron() {
     // style-vega.css `.cn-select-trigger`, `.cn-select-trigger-icon`.
     for theme in [Theme::Light, Theme::Dark] {
         let d = harness(theme);
-        let t = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let t = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let select = vega(theme).select.clone();
         let trigger = d.rect(Target::suffix(REGION));
         assert_eq!(trigger.size(), vec2(200.0, 36.0), "h-9");
@@ -485,7 +482,7 @@ fn clicking_the_trigger_opens_the_list_and_clicking_an_option_chooses_it() {
         .expect("the list's box");
     assert_eq!(
         popup.fill,
-        Tokens::for_theme(Theme::Light, ShadcnStyle::Vega).popover,
+        Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light).popover,
         "the list is drawn in bg-popover"
     );
     assert!(
@@ -558,7 +555,7 @@ fn the_highlighted_option_takes_the_accent_and_no_other_does() {
     // style-vega.css `.cn-select-item`: `focus:bg-accent`.
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
-        let accent = Tokens::for_theme(theme, ShadcnStyle::Vega).accent;
+        let accent = Shadcn::new(ShadcnStyle::Vega).tokens(theme).accent;
         tab_to(&mut d, REGION);
         d.press(Key::ArrowDown).frames(7);
         assert!(is_open(&d), "precondition");
@@ -624,7 +621,7 @@ fn number_field_is_a_number_input_with_the_inputs_look() {
         let look = vega(theme);
         let field = d.rect(Target::suffix(FIELD));
         assert_eq!(field.height(), look.tokens.control_height());
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         let shape = box_at(&d, field);
         assert_eq!(shape.stroke.color, tokens.input, "border-input");
         assert_eq!(
@@ -655,7 +652,7 @@ fn a_focused_number_field_rings_its_field() {
 fn a_disabled_number_field_keeps_its_border() {
     let d = harness(Theme::Light);
     let field = box_at(&d, d.rect(Target::suffix("/\"fixed\"")));
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     assert_eq!(field.stroke.color, tokens.input);
 }
 
@@ -816,7 +813,7 @@ fn narrow_select(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn option_width(window: f32, option: &str) -> f32 {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(window, 400.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -853,7 +850,7 @@ fn the_select_list_is_as_wide_as_its_options_not_the_window() {
 /// The slider draws from the look's sheet: an App rule changes its range.
 #[test]
 fn an_app_rule_changes_a_sliders_range() {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),
@@ -880,7 +877,7 @@ fn an_app_rule_changes_a_sliders_range() {
 /// an App rule changes its thumb.
 #[test]
 fn an_app_rule_changes_a_disabled_sliders_thumb() {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(400.0, 500.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

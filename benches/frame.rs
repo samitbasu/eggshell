@@ -164,10 +164,7 @@ fn trees(c: &mut Criterion) {
     for tree in [Tree::Grid, Tree::Text] {
         for nodes in TREE_SIZES {
             let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(
-                eggshell_ui::theme::Shadcn::themed(
-                    ShadcnStyle::Vega,
-                    eggshell_ui::theme::Palette::new(),
-                ),
+                eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).themed(),
             ));
             let view = |b: &mut Builder<'_, '_, ()>, _: &()| tree.build(b, nodes);
             frame(&ctx, &mut state, &mut (), Phase::Draw, view);
@@ -183,10 +180,7 @@ fn trees(c: &mut Criterion) {
         for phase in Phase::ALL {
             for nodes in TREE_SIZES {
                 let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(
-                    eggshell_ui::theme::Shadcn::themed(
-                        ShadcnStyle::Vega,
-                        eggshell_ui::theme::Palette::new(),
-                    ),
+                    eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).themed(),
                 ));
                 let view = |b: &mut Builder<'_, '_, ()>, _: &()| tree.build(b, nodes);
                 frame(&ctx, &mut state, &mut (), phase, view);
@@ -248,10 +242,7 @@ fn rules(c: &mut Criterion) {
     for styling in [Styling::Own, Styling::Rule] {
         for buttons in [100, 1_000] {
             let mut state = LayoutState::new(&eggshell_ui::SharedLook::new(
-                eggshell_ui::theme::Shadcn::themed(
-                    ShadcnStyle::Vega,
-                    eggshell_ui::theme::Palette::new(),
-                ),
+                eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).themed(),
             ));
             let view = |b: &mut Builder<'_, '_, ()>, _: &()| styling.build(b, buttons);
             frame(&ctx, &mut state, &mut (), Phase::Layout, view);
@@ -296,7 +287,7 @@ impl Keeping {
     }
 
     fn look(self) -> Themed<Arc<Look>> {
-        let mut look = eggshell_ui::theme::Shadcn::light(ShadcnStyle::Vega).build();
+        let mut look = eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).build(egui::Theme::Light);
         let mut sheet = Sheet::new();
         sheet.rule(Button, |t| t.flex().items_center().gap(1.0).px(2.0));
         look.sheet = sheet;
@@ -405,10 +396,7 @@ impl Fixture {
         let mut fixture = Self {
             ctx: context(),
             state: LayoutState::new(&eggshell_ui::SharedLook::new(
-                eggshell_ui::theme::Shadcn::themed(
-                    ShadcnStyle::Vega,
-                    eggshell_ui::theme::Palette::new(),
-                ),
+                eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).themed(),
             )),
             table: Table::new(count, sizing),
         };
@@ -469,10 +457,7 @@ fn operations(c: &mut Criterion) {
                     (
                         context(),
                         LayoutState::new(&eggshell_ui::SharedLook::new(
-                            eggshell_ui::theme::Shadcn::themed(
-                                ShadcnStyle::Vega,
-                                eggshell_ui::theme::Palette::new(),
-                            ),
+                            eggshell_ui::theme::Shadcn::new(ShadcnStyle::Vega).themed(),
                         )),
                         Table::new(count, Rows::Measured),
                     )

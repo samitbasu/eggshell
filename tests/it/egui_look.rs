@@ -3,7 +3,7 @@
 //! maps them, so raw egui widgets look as they always have.
 
 use eggshell_ui::contract::Themed;
-use eggshell_ui::theme::{Palette, Shadcn, ShadcnStyle};
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use eggshell_ui::{Builder, LayoutState, tw};
 use egui::{Context, Theme, vec2};
 use egui_kittest::Harness;
@@ -49,7 +49,7 @@ fn applied(style: ShadcnStyle) -> (String, String, Vec<String>) {
     egui_after(
         |ctx| {
             for theme in [Theme::Light, Theme::Dark] {
-                let half = Shadcn::for_theme(theme, style).build();
+                let half = Shadcn::new(style).build(theme);
                 ctx.style_mut_of(theme, |egui| half.egui_style(theme, egui));
                 for font in &half.fonts {
                     ctx.add_font(font.clone());
@@ -64,7 +64,7 @@ fn themed(style: ShadcnStyle) -> (String, String, Vec<String>) {
     egui_after(
         |_| {},
         Some(LayoutState::new(&eggshell_ui::SharedLook::new(
-            Shadcn::themed(style, Palette::new()),
+            Shadcn::new(style).themed(),
         ))),
     )
 }
@@ -102,7 +102,7 @@ fn set_gives_egui_the_new_look_on_the_next_build() {
     let (lyra_light, _, _) = applied(ShadcnStyle::Lyra);
     let (vega_light, _, _) = applied(ShadcnStyle::Vega);
     assert!(lyra_light != vega_light, "precondition: the styles differ");
-    let shared = eggshell_ui::SharedLook::new(Shadcn::themed(ShadcnStyle::Vega, Palette::new()));
+    let shared = eggshell_ui::SharedLook::new(Shadcn::new(ShadcnStyle::Vega));
     let mut harness = Harness::builder()
         .with_size(vec2(200.0, 100.0))
         .with_theme(Theme::Light)
@@ -122,7 +122,7 @@ fn set_gives_egui_the_new_look_on_the_next_build() {
         format!("{:#?}", harness.ctx.style_of(Theme::Light)) == vega_light,
         "precondition: Vega"
     );
-    shared.set(Shadcn::themed(ShadcnStyle::Lyra, Palette::new()));
+    shared.set(Shadcn::new(ShadcnStyle::Lyra).themed());
     harness.run_steps(2);
     assert!(format!("{:#?}", harness.ctx.style_of(Theme::Light)) == lyra_light);
 }
@@ -130,16 +130,16 @@ fn set_gives_egui_the_new_look_on_the_next_build() {
 #[test]
 fn the_look_s_tokens_are_the_preset_s() {
     for theme in [Theme::Light, Theme::Dark] {
-        let preset = Shadcn::for_theme(theme, ShadcnStyle::Vega);
-        assert_eq!(preset.build().tokens, preset.tokens, "{theme:?}");
+        let preset = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
+        assert_eq!(eggshell_ui::Look::new(&preset).tokens, preset, "{theme:?}");
     }
-    let _: Themed<std::sync::Arc<eggshell_ui::Look>> =
-        Shadcn::themed(ShadcnStyle::Vega, Palette::new());
+    let _: Themed<std::sync::Arc<eggshell_ui::Look>> = Shadcn::new(ShadcnStyle::Vega).themed();
 }
 
 #[test]
 fn each_token_lands_where_egui_reads_it() {
-    let mut look = eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build();
+    let mut look = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+        .build(egui::Theme::Light);
     let mut shade = 0u8;
     let mut next = || {
         shade += 9;

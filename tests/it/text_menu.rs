@@ -68,7 +68,8 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 }
 
 fn base() -> TextStyle {
-    let tokens = eggshell_ui::theme::Tokens::light(eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+        .tokens(egui::Theme::Light);
     TextStyle::new(tokens.text_role(), tokens.foreground)
 }
 

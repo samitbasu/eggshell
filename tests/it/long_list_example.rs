@@ -3,7 +3,7 @@
 
 use eggshell_ui::TextStyle;
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::Shadcn;
 use egui::{Theme, vec2};
 
 use crate::support;
@@ -15,7 +15,7 @@ mod example;
 use example::{ROWS, Row, State};
 
 fn harness() -> Driver<State> {
-    let tokens = Tokens::for_theme(Theme::Light, eggshell_ui::theme::ShadcnStyle::Vega);
+    let tokens = Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(480.0, 640.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

@@ -12,7 +12,7 @@ use eggshell_ui::owned::{
 };
 use eggshell_ui::sheet::{Key, when};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{Shadcn, Tokens};
+use eggshell_ui::theme::Shadcn;
 use eggshell_ui::{Aria, Builder, Opacity, TextStyle, tw};
 use egui::{Color32, Rect, Theme, pos2, vec2};
 
@@ -84,8 +84,8 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 }
 
 fn driver(faded: bool) -> Driver<App> {
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
-    let mut look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
+    let mut look = Shadcn::new(ShadcnStyle::Vega).build(Theme::Light);
     if faded {
         look.sheet
             .as_app()
@@ -123,7 +123,7 @@ fn an_absolute_child_is_placed_inside_the_buttons_border() {
     let d = driver(false);
     let button = d.rect(Target::suffix("/\"abs\""));
     let bar = d.rect(Target::suffix("/\"abs\"/\"bar\""));
-    let look = Shadcn::for_theme(Theme::Light, ShadcnStyle::Vega).build();
+    let look = Shadcn::new(ShadcnStyle::Vega).build(Theme::Light);
     let border = look
         .sheet
         .resolve(
@@ -227,7 +227,7 @@ fn a_child_is_clipped_where_the_button_is() {
             },
         );
     }
-    let tokens = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     let mut d = support::driver(
         vec2(300.0, 100.0),
         TextStyle::new(tokens.text_role(), tokens.foreground),

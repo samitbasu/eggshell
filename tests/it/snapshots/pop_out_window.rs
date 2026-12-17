@@ -4,7 +4,8 @@
 use eggshell_ui::owned::options::Configure as _;
 use eggshell_ui::testing::screenshot::{self, Pixels, Scale};
 use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::theme::{ShadcnStyle, Tokens};
+use eggshell_ui::theme::Shadcn;
+use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::window::{PopOutFrame, PopOutWindow, Popped};
 use eggshell_ui::{Builder, tw};
 use egui::{Pos2, Rect, Theme, Vec2, vec2};
@@ -29,7 +30,7 @@ const WINDOW: PopOutFrame = PopOutFrame {
 /// </div>
 /// ```
 fn view(b: &mut Builder<'_, '_, ()>, _: &()) {
-    let t = Tokens::for_theme(Theme::Light, ShadcnStyle::Vega);
+    let t = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     b.div(tw().flex().flex_col().gap(3.0).p(4.0), |b| {
         b.text(tw().font_medium(), "The page");
         b.pop_out("pane")
@@ -72,12 +73,12 @@ fn driver() -> Driver<()> {
     super::report_renderer();
     let harness = screenshot::builder(Scale::X1, Theme::Light, Pixels::Exact)
         .expect("Mesa lavapipe, the goldens' renderer");
-    Driver::new((), view)
+    Driver::builder((), view)
         .with_harness(harness)
         .size(vec2(420.0, 200.0))
         .theme(Theme::Light)
         .look(&eggshell_ui::SharedLook::new(support::shadcn()))
-        .setup(|ctx| ctx.set_embed_viewports(false))
+        .prepare(|ctx| ctx.set_embed_viewports(false))
         .build()
 }
 

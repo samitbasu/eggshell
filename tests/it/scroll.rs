@@ -1338,8 +1338,8 @@ mod bars {
             let d = harness(10);
             d.ctx().set_theme(theme);
             let look = d.shell().look().scroll;
-            let tokens =
-                eggshell_ui::theme::Tokens::for_theme(theme, eggshell_ui::theme::ShadcnStyle::Vega);
+            let tokens = eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega)
+                .tokens(theme);
             assert_eq!(look.thumb, tokens.border, "{theme:?}");
             assert_eq!(look.width, 10.0);
             assert_eq!(look.track, Color32::TRANSPARENT);
@@ -1754,7 +1754,7 @@ mod reveal {
     }
 
     fn driver() -> Driver<()> {
-        let mut d = Driver::new((), rows)
+        let mut d = Driver::builder((), rows)
             .size(SIZE)
             .step(Duration::from_millis(16))
             .build();

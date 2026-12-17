@@ -2,8 +2,8 @@
 
 use eggshell_ui::Tone;
 use eggshell_ui::contract::ToneColors;
-use eggshell_ui::theme::ShadcnStyle;
 use eggshell_ui::theme::Tokens;
+use eggshell_ui::theme::{Shadcn, ShadcnStyle};
 use egui::Theme;
 
 fn expected(t: &Tokens, tone: Tone) -> ToneColors {
@@ -18,7 +18,7 @@ fn expected(t: &Tokens, tone: Tone) -> ToneColors {
 #[test]
 fn each_tone_is_its_status_tokens() {
     for theme in [Theme::Light, Theme::Dark] {
-        let tokens = Tokens::for_theme(theme, ShadcnStyle::Vega);
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
         for tone in Tone::ALL {
             assert_eq!(
                 tokens.tones().get(tone),
@@ -32,7 +32,7 @@ fn each_tone_is_its_status_tokens() {
 #[test]
 fn every_tone_has_its_own_color() {
     for theme in [Theme::Light, Theme::Dark] {
-        let tones = Tokens::for_theme(theme, ShadcnStyle::Vega).tones();
+        let tones = Shadcn::new(ShadcnStyle::Vega).tokens(theme).tones();
         for (i, a) in Tone::ALL.into_iter().enumerate() {
             for b in Tone::ALL.into_iter().skip(i + 1) {
                 assert_ne!(

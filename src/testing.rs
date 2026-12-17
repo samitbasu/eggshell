@@ -59,9 +59,7 @@
 //!
 //! ```
 //! use eggshell_ui::{Builder, LayoutState, Look, tw};
-//! use eggshell_ui::contract::Themed;
 //! use egui_kittest::Harness;
-//! use std::sync::Arc;
 //! use egui_kittest::kittest::Queryable as _;
 //!
 //! #[derive(Default)]
@@ -82,7 +80,7 @@
 //!             placed.draw(app, ui);
 //!         },
 //!         (
-//!             LayoutState::new(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build())))),
+//!             LayoutState::new(&eggshell_ui::SharedLook::from(eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega))),
 //!             App::default(),
 //!         ),
 //!     );
@@ -143,9 +141,7 @@
 //!
 //! ```
 //! # use eggshell_ui::{Builder, LayoutState, Look, tw};
-//! # use eggshell_ui::contract::Themed;
 //! # use egui_kittest::Harness;
-//! # use std::sync::Arc;
 //! # let mut harness = Harness::builder()
 //! #     .with_context_setup(eggshell_ui::testing::record)
 //! #     .build_ui_state(
@@ -153,7 +149,7 @@
 //! #             let view = |b: &mut Builder<'_, '_, ()>| { b.div_with_key("card", tw().w_px(80.0).h_px(40.0), |_| {}); };
 //! #             layout.build(ui.ctx(), view).layout(ui.max_rect()).draw(&mut (), ui);
 //! #         },
-//! #         LayoutState::new(&eggshell_ui::SharedLook::new(Themed::both(Arc::new(eggshell_ui::theme::Shadcn::light(eggshell_ui::theme::ShadcnStyle::Vega).build())))),
+//! #         LayoutState::new(&eggshell_ui::SharedLook::from(eggshell_ui::theme::Shadcn::new(eggshell_ui::theme::ShadcnStyle::Vega))),
 //! #     );
 //! harness.run_steps(10);
 //! eggshell_ui::testing::Timeline::recorded(&harness.ctx).assert_continuous();
@@ -261,10 +257,10 @@ impl Headless {
         }
     }
 
-    /// Runs `setup` on the context once, at the first [`layout`](Self::layout)
+    /// Runs `prepare` on the context once, at the first [`layout`](Self::layout)
     /// after the theme is set and before the warm-up pass, so fonts it sets apply to every layout.
-    pub fn prepare(mut self, setup: impl FnOnce(&egui::Context) + 'static) -> Self {
-        self.pending.push(Box::new(setup));
+    pub fn prepare(mut self, prepare: impl FnOnce(&egui::Context) + 'static) -> Self {
+        self.pending.push(Box::new(prepare));
         self
     }
 
@@ -950,8 +946,5 @@ impl crate::ClipboardSource for FakeClipboard {
 /// The look a test harness lays out in when the test gives none: the first
 /// enabled shadcn style, light and dark.
 pub(crate) fn default_look() -> Themed<Arc<Look>> {
-    crate::theme::Shadcn::themed(
-        crate::theme::ShadcnStyle::first_enabled(),
-        crate::theme::Palette::new(),
-    )
+    crate::theme::Shadcn::new(crate::theme::ShadcnStyle::first_enabled()).themed()
 }
