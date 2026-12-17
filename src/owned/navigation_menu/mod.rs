@@ -462,9 +462,7 @@ fn panel_item<'f, A: 'static, K: Key>(
         }
         let own = enablement.apply(tw().sense_click());
         let intent = HoverIntent::new(menu.open_delay, menu.close_delay).group(menu.group);
-        let placement = Placement::below()
-            .align(menu.look.align)
-            .gap(menu.look.gap);
+        let placement = Placement::below().align(menu.look.align).gap(menu.look.gap);
         let panel = b.id_of(Node::Panel);
         b.overlay(Node::Panel)
             .nav(Nav::Grid)
