@@ -627,7 +627,7 @@ impl RadiusScale {
 }
 
 /// TODO(prose): `points` as one of egui's corner radii: whole points, at most 255.
-pub fn corner(points: f32) -> u8 {
+pub(crate) fn corner(points: f32) -> u8 {
     crate::finite::clamp(points.round(), 0.0, 255.0) as u8
 }
 

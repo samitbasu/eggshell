@@ -14,9 +14,12 @@ use super::{OnResponse, input, text_sized, tipped_whole};
 /// Its shared options come from [`Configure`](crate::owned::options::Configure), [`Interactive`] and
 /// [`Respond`](crate::owned::options::Respond). Its [`enablement`](crate::owned::options::Interactive::enablement) is that of the
 /// box and what is inside it, and its tooltip shows while the pointer is
-/// anywhere over it. [`focus_on_open`](crate::owned::options::Interactive::focus_on_open) gives the
-/// overlay's opening focus to the first control inside it; the box itself
-/// takes no focus, so [`focus_now`](crate::owned::options::Interactive::focus_now) does nothing.
+/// anywhere over it. The box itself takes no focus:
+/// [`focus_on_open`](crate::owned::options::Interactive::focus_on_open)
+/// gives the overlay's opening focus to the first control inside it, and
+/// [`focus_now`](crate::owned::options::Interactive::focus_now) gives focus
+/// to that control in each frame it is set, unless a control inside already
+/// has it.
 #[must_use = "a field box is not added until you call `.children(..)`"]
 pub struct Chain<'a, 'f, A> {
     b: Builder<'a, 'f, A>,
@@ -102,6 +105,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let node = b
             .div_in(&slot, classes, body)
             .open_focus(autofocus.open_focus())
+            .focus_inside(autofocus.focus_inside())
             .senses_for(&tooltip);
         let node = match name {
             Some(name) => node.named(name),
