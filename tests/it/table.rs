@@ -1412,7 +1412,7 @@ mod groups {
 
         fn gapped(look: &mut Look) {
             let mut table = look.table.clone();
-            table.group_end = GroupEnd::Gap(GAP);
+            table.group_end = GroupEnd::Gap(eggshell_ui::contract::Points::new(GAP));
             look.table = table;
         }
 
@@ -1570,7 +1570,7 @@ mod groups {
         }
 
         #[test]
-        fn a_heading_each_time_the_label_changes_and_neighbours_share_one() {
+        fn a_heading_each_time_the_label_changes_and_neighbors_share_one() {
             let d = harness();
             let headings: Vec<_> = d
                 .harness()
@@ -1610,7 +1610,7 @@ mod groups {
         fn a_group_ends_before_the_first_unlabeled_row() {
             let d = harness();
             let gap = match table_look(&d).group_end {
-                eggshell_ui::contract::GroupEnd::Gap(points) => points,
+                eggshell_ui::contract::GroupEnd::Gap(points) => f32::from(points),
                 _ => 0.0,
             };
             assert!(gap > 0.0, "precondition: the look ends a group with a gap");

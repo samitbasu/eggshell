@@ -103,17 +103,17 @@ impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
         let frame = crate::tw()
             .grow()
             .min_h_0()
-            .rounded_px(f32::from(look.radius));
+            .rounded_px(f32::from(look.radius.corner()));
         let frame = match caption {
-            None => frame.p_px(look.bare_padding),
+            None => frame.p_px(look.bare_padding.into()),
             Some(_) => frame
-                .border(look.border_width)
+                .border(look.border_width.into())
                 .border_color(look.border)
-                .p_px(look.padding),
+                .p_px(look.padding.into()),
         };
         let frame = match selected {
             Selected::Yes => frame
-                .ring(page.tokens.focus().width)
+                .ring(page.tokens.focus().width.into())
                 .ring_color(look.selected_ring),
             Selected::No => frame,
         };
@@ -128,7 +128,7 @@ impl<'a, 'f, A: 'static, S: 'static> MountChain<'a, 'f, A, S> {
         let outer = crate::tw()
             .flex()
             .flex_col()
-            .gap_px(look.gap)
+            .gap_px(look.gap.into())
             .merge(classes);
         let node = b
             .div_in(&slot, outer, |s| {

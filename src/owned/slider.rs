@@ -337,7 +337,7 @@ impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
         } else {
             0.0
         };
-        let thumb = metrics.thumb_size;
+        let thumb = f32::from(metrics.thumb_size);
         let keys: &[SheetKey] = match enablement {
             Enablement::Enabled => &[],
             Enablement::Disabled => &[SheetKey::Aria(crate::Aria::Disabled)],
@@ -355,7 +355,11 @@ impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
             .focusable_none();
         let own = enablement.apply(own);
         let hit = b.part(Part::Root, keys, own);
-        let bar = b.part(Part::Track, keys, tw().w_full().h_px(metrics.track_height));
+        let bar = b.part(
+            Part::Track,
+            keys,
+            tw().w_full().h_px(metrics.track_height.into()),
+        );
         let filled = b.part(
             Part::Range,
             keys,
@@ -363,7 +367,7 @@ impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
             // track's rounding: the range rounds itself as the track does.
             tw().h_full()
                 .w_frac(fraction, 1.0)
-                .rounded_px(f32::from(metrics.radius)),
+                .rounded_px(f32::from(metrics.radius.corner())),
         );
         let travel = tw()
             .absolute()
@@ -413,7 +417,7 @@ impl<'a, 'f, A: 'static, E> Chain<'a, 'f, A, E> {
         let boxed = caller.map(|caller| {
             tw().flex()
                 .flex_col()
-                .gap_px(metrics.header_gap)
+                .gap_px(metrics.header_gap.into())
                 .w_full()
                 .merge(caller)
         });

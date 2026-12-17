@@ -213,7 +213,7 @@ fn glyph_rects(d: &Driver<App>) -> Vec<Rect> {
 }
 
 #[test]
-fn the_code_tint_does_not_cover_its_neighbours() {
+fn the_code_tint_does_not_cover_its_neighbors() {
     let d = driver(Select::Auto);
     let text = sample_text();
     let glyphs = glyph_rects(&d);

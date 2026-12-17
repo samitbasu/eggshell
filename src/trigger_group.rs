@@ -176,7 +176,7 @@ mod tests {
     }
 
     #[test]
-    fn arriving_at_a_neighbour_while_one_is_open_opens_the_neighbour() {
+    fn arriving_at_a_neighbor_while_one_is_open_opens_the_neighbor() {
         assert_eq!(switch(Some(id("a")), id("b")), Some(id("b")));
     }
 
@@ -212,7 +212,7 @@ mod tests {
     }
 
     #[test]
-    fn steps_go_to_the_neighbours_and_wrap() {
+    fn steps_go_to_the_neighbors_and_wrap() {
         assert_eq!(
             step("file", Step::Next, Wrap::Around, &[]),
             Some(id("edit"))

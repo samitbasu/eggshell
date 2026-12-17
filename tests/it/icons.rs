@@ -297,7 +297,7 @@ fn squashed(b: &mut Builder<'_, '_, ()>, _: &()) {
 }
 
 #[test]
-fn an_icon_in_a_box_of_another_shape_meets_it_centred() {
+fn an_icon_in_a_box_of_another_shape_meets_it_centered() {
     let mut d = support::driver(vec2(300.0, 100.0), base_text(), (), squashed).build();
     d.frames(4);
     let node = d.rect(Target::suffix(r#"/"Page"/"wide""#));
