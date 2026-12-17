@@ -387,7 +387,7 @@ fn a_notice_floats_above_an_open_dialog_and_takes_the_pointer() {
 fn the_preset_gives_sonners_notification_look() {
     use eggshell_ui::Weight;
     let vega = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
-    let notify = eggshell_ui::Look::new(&vega).notify;
+    let notify = eggshell_ui::theme::Shadcn::look(&vega).notify;
     assert_eq!(notify.fill, vega.popover, "--normal-bg");
     assert_eq!(notify.border, vega.border, "--normal-border");
     assert_eq!(notify.text, vega.popover_foreground, "--normal-text");
@@ -409,7 +409,7 @@ fn the_preset_gives_sonners_notification_look() {
     assert_eq!(notify.role.weight, Weight::Medium, "data-title: 500");
     let lyra = Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light);
     assert_eq!(
-        eggshell_ui::Look::new(&lyra).notify.radius,
+        eggshell_ui::theme::Shadcn::look(&lyra).notify.radius,
         Radius::Points(0),
         "rounded-none"
     );

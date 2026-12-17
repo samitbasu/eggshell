@@ -244,7 +244,7 @@ pub fn shadcn_with(edit: impl Fn(&mut eggshell_ui::Look)) -> Themed<Arc<eggshell
 /// `look` without its preset's generated looks: only the widgets' own rules
 /// its tokens give.
 pub fn sections_of(look: eggshell_ui::Look) -> eggshell_ui::Look {
-    eggshell_ui::Look::new(&look.tokens)
+    eggshell_ui::theme::Shadcn::look(&look.tokens)
 }
 
 pub type View<A> = for<'b, 'f> fn(&mut Builder<'b, 'f, A>, &'f A);

@@ -75,7 +75,7 @@ fn step_to_phase(d: &mut Driver<App>, phase: f64) {
 #[test]
 fn the_preset_gives_the_skeleton_shadcns_look() {
     let light = Shadcn::new(ShadcnStyle::Vega).tokens(egui::Theme::Light);
-    let look = eggshell_ui::Look::new(&light);
+    let look = eggshell_ui::theme::Shadcn::look(&light);
     let skeleton = look.skeleton.clone();
     let root = |look: &eggshell_ui::Look| {
         support::part(look, eggshell_ui::owned::skeleton::Part::Root).paint_at(look.tokens.radius)
@@ -88,7 +88,9 @@ fn the_preset_gives_the_skeleton_shadcns_look() {
     );
     assert_eq!(skeleton.period, Duration::from_secs(2), "animate-pulse");
     assert_eq!(f32::from(skeleton.low), 0.5);
-    let lyra = eggshell_ui::Look::new(&Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light));
+    let lyra = eggshell_ui::theme::Shadcn::look(
+        &Shadcn::new(ShadcnStyle::Lyra).tokens(egui::Theme::Light),
+    );
     assert_eq!(root(&lyra).radius, egui::CornerRadius::ZERO, "rounded-none");
 }
 

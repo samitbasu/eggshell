@@ -389,7 +389,7 @@ fn the_shadcn_preset_fills_the_markdown_typeset() {
     let d = driver();
     let tokens = &common::tokens(d.ctx());
     let installed = typeset(&d);
-    let look = eggshell_ui::Look::new(tokens);
+    let look = eggshell_ui::theme::Shadcn::look(tokens);
     assert_eq!(installed, look.markdown);
     let rule = support::part_at(
         &look,

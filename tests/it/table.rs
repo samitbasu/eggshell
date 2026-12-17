@@ -870,7 +870,7 @@ mod preset {
     fn shadcn_draws_its_table() {
         let preset = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
         let t = &preset;
-        let look = eggshell_ui::Look::new(&preset);
+        let look = eggshell_ui::theme::Shadcn::look(&preset);
         assert_eq!(header_height(&look), 40.0);
         assert_eq!(cell_padding(&look), 8.0);
         let stripe = support::part_at(

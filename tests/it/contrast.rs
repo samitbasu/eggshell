@@ -118,7 +118,7 @@ fn borders_and_inputs_against_the_page_are_reported() {
 /// a new look.
 fn applied(preset: &Tokens) -> Context {
     let ctx = Context::default();
-    let given = || Themed::both(Arc::new(eggshell_ui::Look::new(preset)));
+    let given = || Themed::both(Arc::new(eggshell_ui::theme::Shadcn::look(preset)));
     let shared = eggshell_ui::SharedLook::new(given());
     let mut layout = LayoutState::new(&shared);
     for _ in 0..2 {

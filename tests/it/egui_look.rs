@@ -131,7 +131,11 @@ fn set_gives_egui_the_new_look_on_the_next_build() {
 fn the_look_s_tokens_are_the_preset_s() {
     for theme in [Theme::Light, Theme::Dark] {
         let preset = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
-        assert_eq!(eggshell_ui::Look::new(&preset).tokens, preset, "{theme:?}");
+        assert_eq!(
+            eggshell_ui::theme::Shadcn::look(&preset).tokens,
+            preset,
+            "{theme:?}"
+        );
     }
     let _: Themed<std::sync::Arc<eggshell_ui::Look>> = Shadcn::new(ShadcnStyle::Vega).themed();
 }

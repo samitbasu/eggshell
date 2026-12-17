@@ -174,7 +174,7 @@ let layout = LayoutState::new(&look);
 
 `Shadcn::build(theme)` builds one half, for a single-theme application or a
 test, and `Shadcn::tokens(theme)` gives its tokens to change before
-`Look::new`. A style does not bring its font: each `ShadcnStyle` variant names the font shadcn
+`Shadcn::look(&tokens)`. A style does not bring its font: each `ShadcnStyle` variant names the font shadcn
 designed it for, and the font is chosen separately (below).
 
 ## Fonts
