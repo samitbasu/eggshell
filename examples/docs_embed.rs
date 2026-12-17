@@ -143,16 +143,15 @@ fn form_commands() -> Commands<Form> {
 
 pub fn menu<'f>(b: &mut Builder<'_, 'f, Menu>, menu: &'f Menu) {
     b.div(tw().flex().flex_row().items_center().gap(3.0), |b| {
-        b.dropdown_menu(Part::Actions, "Actions")
-            .items(|m| {
-                m.checkbox_item(Part::Grid, "Show grid", Mark::from(menu.grid))
-                    .on_change(|menu: &mut Menu, mark| menu.grid = mark == Mark::On);
-                m.separator();
-                for name in ["Copy", "Paste", "Delete"] {
-                    m.item(Part::Choose(name), name)
-                        .on_click(move |menu: &mut Menu| menu.chosen = Some(name));
-                }
-            });
+        b.dropdown_menu(Part::Actions, "Actions").items(|m| {
+            m.checkbox_item(Part::Grid, "Show grid", Mark::from(menu.grid))
+                .on_change(|menu: &mut Menu, mark| menu.grid = mark == Mark::On);
+            m.separator();
+            for name in ["Copy", "Paste", "Delete"] {
+                m.item(Part::Choose(name), name)
+                    .on_click(move |menu: &mut Menu| menu.chosen = Some(name));
+            }
+        });
         b.button(Part::Hint, "Hover me")
             .variant(variant::OUTLINE)
             .tooltip("Lorem ipsum dolor sit amet")
