@@ -323,7 +323,10 @@ fn switch_track_and_thumb_are_the_looks_off_and_on() {
     for theme in [Theme::Light, Theme::Dark] {
         let mut d = harness(theme);
         let tokens = vega(theme).tokens.clone();
-        let (track_size, diameter) = (tokens.switch_track, tokens.points(tokens.switch_thumb));
+        let (track_size, diameter) = (
+            egui::Vec2::from(tokens.switch_track),
+            tokens.points(tokens.switch_thumb),
+        );
         for on in [false, true] {
             if on {
                 d.click(Target::suffix("/\"air\"/Track")).frames(12);
@@ -468,7 +471,7 @@ fn segmented_track_and_cells_are_the_looks() {
         let metric = d.rect(Target::suffix(&cell_path(Unit::Metric)));
         assert_eq!(
             metric.top() - track.top(),
-            tokens.list_padding + 0.5,
+            f32::from(tokens.list_padding) + 0.5,
             "`p-[3px]` and half the trigger's 1 px trim"
         );
         let selected = box_at(&d, metric);

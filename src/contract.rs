@@ -425,12 +425,109 @@ impl From<Spacing> for f32 {
     }
 }
 
+/// A length in spacing units, Tailwind's `p-4` counting four: converted to
+/// points through the theme's [`Spacing`].
+///
+/// Construction clamps to zero and above; NaN becomes zero.
+#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+pub struct Units(f32);
+
+impl Units {
+    /// `units` spacing units, at least zero.
+    pub fn new(units: f32) -> Self {
+        Self(units.max(0.0))
+    }
+}
+
+impl From<Units> for f32 {
+    fn from(units: Units) -> f32 {
+        units.0
+    }
+}
+
+/// A distance in points.
+///
+/// Construction clamps to zero and above; NaN becomes zero.
+#[derive(Clone, Copy, Debug, Default, PartialEq, PartialOrd)]
+pub struct Points(f32);
+
+impl Points {
+    /// `value` points, at least zero.
+    pub fn new(value: f32) -> Self {
+        Self(value.max(0.0))
+    }
+}
+
+impl From<Points> for f32 {
+    fn from(points: Points) -> f32 {
+        points.0
+    }
+}
+
+/// Inline and block padding in spacing units: `px-4 py-2`.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Padding {
+    /// The left and right padding (`px-*`).
+    pub x: Units,
+    /// The top and bottom padding (`py-*`).
+    pub y: Units,
+}
+
+impl Padding {
+    /// `x` units left and right and `y` units top and bottom.
+    pub fn new(x: Units, y: Units) -> Self {
+        Self { x, y }
+    }
+}
+
+/// A width and height in points.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Extent {
+    /// The width.
+    pub width: Points,
+    /// The height.
+    pub height: Points,
+}
+
+impl Extent {
+    /// `width` by `height`.
+    pub fn new(width: Points, height: Points) -> Self {
+        Self { width, height }
+    }
+}
+
+impl From<Extent> for Vec2 {
+    fn from(extent: Extent) -> Vec2 {
+        Vec2::new(extent.width.into(), extent.height.into())
+    }
+}
+
+/// A corner radius.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Radius {
+    /// This many points.
+    Points(u8),
+    /// Fully round (`rounded-full`).
+    Full,
+}
+
+impl Radius {
+    /// The radius as one of egui's corner radii, which round a corner
+    /// fully at 255.
+    pub fn corner(self) -> u8 {
+        match self {
+            Self::Points(points) => points,
+            Self::Full => u8::MAX,
+        }
+    }
+}
+
 /// A theme's corner radii: shadcn's `--radius` and the steps its
 /// `globals.css` derives from it, each a multiple of the base.
 ///
-/// Construction clamps to zero and above; NaN becomes [`Radius::DEFAULT`].
+/// Construction clamps to zero and above; NaN becomes [`RadiusScale::DEFAULT`].
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Radius(f32);
+pub struct RadiusScale(f32);
 
 /// A step of the radius scale: the `md` of `rounded-md`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -465,7 +562,7 @@ impl RadiusStep {
     }
 }
 
-impl Radius {
+impl RadiusScale {
     /// shadcn's, `0.625rem`.
     pub const DEFAULT: Self = Self(10.0);
 
@@ -524,7 +621,7 @@ pub fn corner(points: f32) -> u8 {
     crate::finite::clamp(points.round(), 0.0, 255.0) as u8
 }
 
-impl Default for Radius {
+impl Default for RadiusScale {
     fn default() -> Self {
         Self::DEFAULT
     }
@@ -1380,7 +1477,7 @@ impl Look {
             text: None,
         };
         let xs_text = Some(t.text.xs);
-        let u = |units: f32| t.points(units);
+        let u = |units: f32| t.points(Units::new(units));
         let small = |m: Metrics| Metrics {
             height: m.height - u(1.0),
             padding_x: (m.padding_x - u(1.0)).max(0.0),
@@ -1446,7 +1543,7 @@ impl Look {
                              header_gap: f32| SliderMetrics {
                 track_height,
                 thumb_size,
-                radius: t.slider_radius,
+                radius: t.slider_radius.corner(),
                 text,
                 header_gap,
             };
@@ -1840,7 +1937,7 @@ impl Look {
 
 #[cfg(test)]
 mod metric_tokens {
-    use super::{Radius, Spacing, TextScale};
+    use super::{RadiusScale, Spacing, TextScale};
 
     #[test]
     fn spacing_clamps_to_zero_and_takes_nan_as_the_default() {
@@ -1851,13 +1948,16 @@ mod metric_tokens {
 
     #[test]
     fn the_radius_steps_are_shadcns_multiples_of_the_base() {
-        let r = Radius::new(10.0);
+        let r = RadiusScale::new(10.0);
         let steps = [r.sm(), r.md(), r.lg(), r.xl(), r.xl2(), r.xl3(), r.xl4()];
         assert_eq!(steps, [6.0, 8.0, 10.0, 14.0, 18.0, 22.0, 26.0]);
-        assert_eq!((Radius::new(5.0).sm(), Radius::new(5.0).xl4()), (3.0, 13.0));
-        assert_eq!(Radius::new(0.0).xl4(), 0.0);
-        assert_eq!(Radius::new(f32::NAN), Radius::DEFAULT);
-        assert_eq!(Radius::new(-5.0).lg(), 0.0);
+        assert_eq!(
+            (RadiusScale::new(5.0).sm(), RadiusScale::new(5.0).xl4()),
+            (3.0, 13.0)
+        );
+        assert_eq!(RadiusScale::new(0.0).xl4(), 0.0);
+        assert_eq!(RadiusScale::new(f32::NAN), RadiusScale::DEFAULT);
+        assert_eq!(RadiusScale::new(-5.0).lg(), 0.0);
     }
 
     #[test]

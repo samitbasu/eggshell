@@ -17,7 +17,7 @@ use taffy::{Line, Rect, Size, Style};
 
 use super::paint::{RadiusSteps, Rounding};
 use super::{BoxPaint, Opacity, Sides, TextWidths, Tw};
-use crate::contract::Radius;
+use crate::contract::RadiusScale;
 
 /// A layout value as the Computed-style table writes it.
 #[cfg(feature = "inspect")]
@@ -429,7 +429,7 @@ impl Shape<'_> {
         match rounding {
             Rounding::Points(points) => self.set_radius(CornerRadius::same(points)),
             Rounding::Step(step) => self.set_corners(
-                CornerRadius::same(crate::contract::corner(Radius::DEFAULT.step(step))),
+                CornerRadius::same(crate::contract::corner(RadiusScale::DEFAULT.step(step))),
                 RadiusSteps::every(step),
             ),
         }
