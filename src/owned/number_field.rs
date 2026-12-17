@@ -12,7 +12,7 @@ use crate::builder::Slot;
 use crate::contract::Size;
 use crate::focus::{Autofocus, Select};
 use crate::overlay_input::Blur;
-use crate::owned::text_field::{self, Field, TextFieldChain};
+use crate::owned::text_field::{self, Field};
 use crate::{Builder, tw};
 
 /// A number between the ends of a range, edited as text and stepped by the
@@ -123,7 +123,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     }
 
     /// TODO(prose): marks the number field invalid while `error` is `Some`, as
-    /// [`TextFieldChain::invalid`](crate::owned::text_field::TextFieldChain::invalid)
+    /// [`text_field::Chain::invalid`](crate::owned::text_field::Chain::invalid)
     /// does: its group's border and ring turn destructive, because its field
     /// is invalid.
     pub fn invalid(mut self, error: Option<impl Into<String>>) -> Self {
@@ -157,7 +157,7 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         let value = range.checked(b.ctx(), slot.id, value);
         let opts = Options::with_classes(tw().w_px(112.0)).merge(opts);
         let editing = slot.id.with("editing");
-        TextFieldChain::of(b, slot, Field::singleline(""), (opts, size, validity)).place(
+        text_field::Chain::of(b, slot, Field::singleline(""), (opts, size, validity)).place(
             move |resolved, _, _, validity, _| {
                 let spec = Spec {
                     validity,

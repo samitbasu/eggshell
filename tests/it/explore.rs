@@ -35,16 +35,12 @@ fn view(b: &mut Builder<'_, '_, App>, app: &App) {
                 app.pick = value;
                 app.chosen.push(value);
             });
-        b.combobox(
-            "fruit",
-            app.fruit,
-            OPTIONS.map(|(value, label)| (value, label.to_owned())),
-        )
-        .named("Fruit")
-        .on_change(|app: &mut App, value| {
-            app.fruit = Some(value);
-            app.chosen.push(value);
-        });
+        b.combobox("fruit", app.fruit, OPTIONS)
+            .named("Fruit")
+            .on_change(|app: &mut App, value| {
+                app.fruit = Some(value);
+                app.chosen.push(value);
+            });
         b.dropdown_menu("menu", "Menu").items(|m| {
             m.item("plain", "Plain")
                 .on_click(|app: &mut App| app.ran.push("Plain"));
