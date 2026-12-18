@@ -108,7 +108,7 @@ static CONTENT_INNER_1: Table = rule_table! {
         .pb(4.0)
 };
 
-/// TODO(prose): shadcn's `accordion` in `style-rhea.css`, light.
+/// The rules of shadcn's `accordion` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -128,7 +128,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:476  data-open:animate-accordion-down (no `Tw` method for `animate-accordion-down`)
 }
 
-/// TODO(prose): shadcn's `accordion` in `style-rhea.css`, dark.
+/// The rules of shadcn's `accordion` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

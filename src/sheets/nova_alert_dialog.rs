@@ -95,7 +95,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_sm()
 };
 
-/// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, light.
+/// The rules of shadcn's `alert-dialog` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -128,7 +128,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:66  text-balance (no `Tw` method for `text-balance`)
 }
 
-/// TODO(prose): shadcn's `alert-dialog` in `style-nova.css`, dark.
+/// The rules of shadcn's `alert-dialog` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

@@ -154,7 +154,7 @@ static THUMB_5: Table = rule_table! {
         .w(4.0)
 };
 
-/// TODO(prose): shadcn's `switch` in `style-luma.css`, light.
+/// The rules of shadcn's `switch` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use switch::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -180,7 +180,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:29  not-dark:bg-clip-padding (variant `not-dark:`)
 }
 
-/// TODO(prose): shadcn's `switch` in `style-luma.css`, dark.
+/// The rules of shadcn's `switch` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use switch::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

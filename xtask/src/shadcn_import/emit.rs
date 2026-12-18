@@ -172,6 +172,18 @@ fn selector(variant: &str) -> Option<(&'static str, &'static str)> {
         v if v.starts_with("[&>svg") => ("children", "Match::icon()"),
         "*" => ("children", "Match::any()"),
         "**" => ("descendants", "Match::any()"),
+        "[&>*:not(:first-child)]" => ("children", "Match::first_child().inverted()"),
+        "[&>*:not(:last-child)]" => ("children", "Match::last_child().inverted()"),
+        // The last part among the children: Radix renders a select's hidden
+        // native `<select>` after its trigger, a part with no slot, which
+        // eggshell does not build, so the last part is the last child.
+        "[&>[data-slot]:not(:has(~[data-slot]))]" => ("children", "Match::last_child()"),
+        // A trigger given a width keeps it: a node's own classes win over a
+        // rule anyway.
+        "[&>[data-slot=select-trigger]:not([class*='w-'])]" => {
+            ("children", "Match::slot(\"select-trigger\")")
+        }
+        "[&>input]" => ("children", "Match::slot(\"input\")"),
         _ => return None,
     })
 }
@@ -1318,7 +1330,7 @@ pub fn emit(
     for (half, calls) in ["light", "dark"].into_iter().zip(&calls_of) {
         let _ = writeln!(
             body,
-            "\n/// TODO(prose): {} {half}.\npub(crate) fn {half}(s: &mut Sheet) {{\n    use {}::{}::*;",
+            "\n/// The rules of {} {half}.\npub(crate) fn {half}(s: &mut Sheet) {{\n    use {}::{}::*;",
             upstream.named(component),
             widget.home.name(),
             widget.part_enum()

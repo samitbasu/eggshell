@@ -99,7 +99,7 @@ static CONTENT_INNER_1: Table = rule_table! {
         .pb(4.0)
 };
 
-/// TODO(prose): shadcn's `accordion` in `style-vega.css`, light.
+/// The rules of shadcn's `accordion` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -119,7 +119,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:8  focus-visible:after:border-ring (variant `after:`)
 }
 
-/// TODO(prose): shadcn's `accordion` in `style-vega.css`, dark.
+/// The rules of shadcn's `accordion` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

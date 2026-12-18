@@ -1245,6 +1245,7 @@ owned_section_goldens! {
     controls_gallery_forms_light, controls_gallery_forms_dark: Forms;
     controls_gallery_cards_light, controls_gallery_cards_dark: Cards;
     controls_gallery_splitters_light, controls_gallery_splitters_dark: Splitters;
+    controls_gallery_button_groups_light, controls_gallery_button_groups_dark: ButtonGroups;
 }
 
 /// How a splitters golden drives the gallery's splitter section.
@@ -2069,6 +2070,7 @@ mod lyra {
         controls_gallery_lyra_choices_light, controls_gallery_lyra_choices_dark: Choices;
         controls_gallery_lyra_values_light, controls_gallery_lyra_values_dark: Values;
         controls_gallery_lyra_labels_light, controls_gallery_lyra_labels_dark: Labels;
+        controls_gallery_lyra_button_groups_light, controls_gallery_lyra_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2147,6 +2149,7 @@ mod nova {
         controls_gallery_nova_choices_light, controls_gallery_nova_choices_dark: Choices;
         controls_gallery_nova_values_light, controls_gallery_nova_values_dark: Values;
         controls_gallery_nova_labels_light, controls_gallery_nova_labels_dark: Labels;
+        controls_gallery_nova_button_groups_light, controls_gallery_nova_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2225,6 +2228,7 @@ mod maia {
         controls_gallery_maia_choices_light, controls_gallery_maia_choices_dark: Choices;
         controls_gallery_maia_values_light, controls_gallery_maia_values_dark: Values;
         controls_gallery_maia_labels_light, controls_gallery_maia_labels_dark: Labels;
+        controls_gallery_maia_button_groups_light, controls_gallery_maia_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2303,6 +2307,7 @@ mod mira {
         controls_gallery_mira_choices_light, controls_gallery_mira_choices_dark: Choices;
         controls_gallery_mira_values_light, controls_gallery_mira_values_dark: Values;
         controls_gallery_mira_labels_light, controls_gallery_mira_labels_dark: Labels;
+        controls_gallery_mira_button_groups_light, controls_gallery_mira_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2380,6 +2385,7 @@ mod luma {
         controls_gallery_luma_choices_light, controls_gallery_luma_choices_dark: Choices;
         controls_gallery_luma_values_light, controls_gallery_luma_values_dark: Values;
         controls_gallery_luma_labels_light, controls_gallery_luma_labels_dark: Labels;
+        controls_gallery_luma_button_groups_light, controls_gallery_luma_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2459,6 +2465,7 @@ mod sera {
         controls_gallery_sera_choices_light, controls_gallery_sera_choices_dark: Choices;
         controls_gallery_sera_values_light, controls_gallery_sera_values_dark: Values;
         controls_gallery_sera_labels_light, controls_gallery_sera_labels_dark: Labels;
+        controls_gallery_sera_button_groups_light, controls_gallery_sera_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2537,6 +2544,7 @@ mod rhea {
         controls_gallery_rhea_choices_light, controls_gallery_rhea_choices_dark: Choices;
         controls_gallery_rhea_values_light, controls_gallery_rhea_values_dark: Values;
         controls_gallery_rhea_labels_light, controls_gallery_rhea_labels_dark: Labels;
+        controls_gallery_rhea_button_groups_light, controls_gallery_rhea_button_groups_dark: ButtonGroups;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects

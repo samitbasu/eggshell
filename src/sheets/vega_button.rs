@@ -233,6 +233,11 @@ static ROOT_14: Table = rule_table! {
 };
 
 static ROOT_15: Table = rule_table! {
+    from(VEGA, 182, "in-data-[slot=button-group]:rounded-md")
+        .rounded_px(k.radius.md())
+};
+
+static ROOT_16: Table = rule_table! {
     from(VEGA, 174, "h-6")
         .h(6.0)
     from(VEGA, 174, "gap-1")
@@ -251,7 +256,12 @@ static ROOT_15: Table = rule_table! {
         .descendants(Match::icon(), |t| t.size(3.0))
 };
 
-static ROOT_16: Table = rule_table! {
+static ROOT_17: Table = rule_table! {
+    from(VEGA, 174, "in-data-[slot=button-group]:rounded-md")
+        .rounded_px(k.radius.md())
+};
+
+static ROOT_18: Table = rule_table! {
     from(VEGA, 178, "h-8")
         .h(8.0)
     from(VEGA, 178, "gap-1")
@@ -266,7 +276,12 @@ static ROOT_16: Table = rule_table! {
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(1.5))
 };
 
-static ROOT_17: Table = rule_table! {
+static ROOT_19: Table = rule_table! {
+    from(VEGA, 178, "in-data-[slot=button-group]:rounded-md")
+        .rounded_px(k.radius.md())
+};
+
+static ROOT_20: Table = rule_table! {
     from(VEGA, 186, "h-10")
         .h(10.0)
     from(VEGA, 186, "gap-1.5")
@@ -279,12 +294,12 @@ static ROOT_17: Table = rule_table! {
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
 };
 
-static ROOT_18: Table = rule_table! {
+static ROOT_21: Table = rule_table! {
     from(VEGA, 198, "size-9")
         .size(9.0)
 };
 
-static ROOT_19: Table = rule_table! {
+static ROOT_22: Table = rule_table! {
     from(VEGA, 190, "size-6")
         .size(6.0)
     from(VEGA, 190, "rounded-[min(var(--radius-md),8px)]")
@@ -293,19 +308,29 @@ static ROOT_19: Table = rule_table! {
         .descendants(Match::icon(), |t| t.size(3.0))
 };
 
-static ROOT_20: Table = rule_table! {
+static ROOT_23: Table = rule_table! {
+    from(VEGA, 190, "in-data-[slot=button-group]:rounded-md")
+        .rounded_px(k.radius.md())
+};
+
+static ROOT_24: Table = rule_table! {
     from(VEGA, 194, "size-8")
         .size(8.0)
     from(VEGA, 194, "rounded-[min(var(--radius-md),10px)]")
         .rounded_px(k.radius.md().min(10.0))
 };
 
-static ROOT_21: Table = rule_table! {
+static ROOT_25: Table = rule_table! {
+    from(VEGA, 194, "in-data-[slot=button-group]:rounded-md")
+        .rounded_px(k.radius.md())
+};
+
+static ROOT_26: Table = rule_table! {
     from(VEGA, 202, "size-10")
         .size(10.0)
 };
 
-/// TODO(prose): shadcn's `button` in `style-vega.css`, light.
+/// The rules of shadcn's `button` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -322,23 +347,23 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_12_LIGHT);
     s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_13);
     s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_14);
-    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_15);
-    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_16);
-    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_17);
-    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_18);
-    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_19);
-    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_20);
-    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("default")).attr("within", "button-group"), Replace::Keep, &ROOT_15);
+    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, when().size(Size("xs")).attr("within", "button-group"), Replace::Keep, &ROOT_17);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, when().size(Size("sm")).attr("within", "button-group"), Replace::Keep, &ROOT_19);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, when().size(Size("icon-xs")).attr("within", "button-group"), Replace::Keep, &ROOT_23);
+    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_24);
+    s.set_static(Root, when().size(Size("icon-sm")).attr("within", "button-group"), Replace::Keep, &ROOT_25);
+    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_26);
     // unmapped: registry/styles/style-vega.css:146  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-vega.css:170  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-vega.css:174  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:178  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:182  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:190  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:194  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
 }
 
-/// TODO(prose): shadcn's `button` in `style-vega.css`, dark.
+/// The rules of shadcn's `button` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -355,18 +380,18 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, when().variant(Variant("destructive")), Replace::Keep, &ROOT_12_DARK);
     s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_13);
     s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_14);
-    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_15);
-    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_16);
-    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_17);
-    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_18);
-    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_19);
-    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_20);
-    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("default")).attr("within", "button-group"), Replace::Keep, &ROOT_15);
+    s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_16);
+    s.set_static(Root, when().size(Size("xs")).attr("within", "button-group"), Replace::Keep, &ROOT_17);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_18);
+    s.set_static(Root, when().size(Size("sm")).attr("within", "button-group"), Replace::Keep, &ROOT_19);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_22);
+    s.set_static(Root, when().size(Size("icon-xs")).attr("within", "button-group"), Replace::Keep, &ROOT_23);
+    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_24);
+    s.set_static(Root, when().size(Size("icon-sm")).attr("within", "button-group"), Replace::Keep, &ROOT_25);
+    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_26);
     // unmapped: registry/styles/style-vega.css:146  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-vega.css:170  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-vega.css:174  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:178  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:182  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:190  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-vega.css:194  in-data-[slot=button-group]:rounded-md (variant `in-data-[slot=button-group]:`)
 }

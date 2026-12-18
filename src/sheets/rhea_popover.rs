@@ -73,7 +73,7 @@ static CONTENT_1_DARK: Table = rule_table! {
         .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
-/// TODO(prose): shadcn's `popover` in `style-rhea.css`, light.
+/// The rules of shadcn's `popover` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
@@ -91,7 +91,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:1166  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `popover` in `style-rhea.css`, dark.
+/// The rules of shadcn's `popover` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);

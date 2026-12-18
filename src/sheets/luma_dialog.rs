@@ -124,7 +124,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_sm()
 };
 
-/// TODO(prose): shadcn's `dialog` in `style-luma.css`, light.
+/// The rules of shadcn's `dialog` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
@@ -151,7 +151,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:740  *:[a]:underline-offset-3 (variant `[a]:`)
 }
 
-/// TODO(prose): shadcn's `dialog` in `style-luma.css`, dark.
+/// The rules of shadcn's `dialog` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);

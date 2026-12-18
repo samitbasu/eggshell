@@ -12,6 +12,7 @@ use crate::actions::Action;
 use crate::builder::Slot;
 use crate::contract::{Size, Variant};
 use crate::sheet::Key;
+use crate::sheet::Part as _;
 use crate::{Builder, Icon, tw};
 
 /// TODO(prose): a button's anatomy for the [`Sheet`](crate::sheet::Sheet): its box. shadcn styles
@@ -637,6 +638,9 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
                     said.push(Key::Aria(Aria::HasPopup));
                 }
                 said.extend(expanded);
+                if b.within_part() == Some(super::button_group::Part::Root.slot()) {
+                    said.push(Key::Attr("within", "button-group"));
+                }
                 let own = enablement.apply(tw().relative().sense_click());
                 let classes = match drawn_as {
                     Some(part) => part(&mut b, &said, own.merge(caller)),

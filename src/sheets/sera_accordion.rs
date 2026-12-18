@@ -101,7 +101,7 @@ static CONTENT_INNER_1: Table = rule_table! {
         .pb(4.0)
 };
 
-/// TODO(prose): shadcn's `accordion` in `style-sera.css`, light.
+/// The rules of shadcn's `accordion` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use accordion::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -120,7 +120,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:4  not-last:border-b (variant `not-last:`)
 }
 
-/// TODO(prose): shadcn's `accordion` in `style-sera.css`, dark.
+/// The rules of shadcn's `accordion` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use accordion::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

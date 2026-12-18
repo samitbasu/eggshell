@@ -15,14 +15,14 @@ static ROOT_1: Table = rule_table! {
         .rounded_px(k.radius.xl2())
 };
 
-/// TODO(prose): shadcn's `skeleton` in `style-rhea.css`, light.
+/// The rules of shadcn's `skeleton` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use skeleton::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
 }
 
-/// TODO(prose): shadcn's `skeleton` in `style-rhea.css`, dark.
+/// The rules of shadcn's `skeleton` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use skeleton::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

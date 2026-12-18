@@ -86,7 +86,7 @@ static ACTION_1: Table = rule_table! {
         .right(3.0)
 };
 
-/// TODO(prose): shadcn's `alert` in `style-sera.css`, light.
+/// The rules of shadcn's `alert` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -119,7 +119,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:37  text-balance (no `Tw` method for `text-balance`)
 }
 
-/// TODO(prose): shadcn's `alert` in `style-sera.css`, dark.
+/// The rules of shadcn's `alert` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

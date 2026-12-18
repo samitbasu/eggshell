@@ -96,7 +96,7 @@ static THUMB_1: Table = rule_table! {
         .select_none()
 };
 
-/// TODO(prose): shadcn's `slider` in `style-maia.css`, light.
+/// The rules of shadcn's `slider` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use slider::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -107,7 +107,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/slider.tsx:33  touch-none (no `Tw` method for `touch-none`)
 }
 
-/// TODO(prose): shadcn's `slider` in `style-maia.css`, dark.
+/// The rules of shadcn's `slider` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use slider::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

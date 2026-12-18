@@ -541,7 +541,7 @@ static TEXT_1: Table = rule_table! {
         .descendants(Match::icon(), |t| t.pointer_events_none())
 };
 
-/// TODO(prose): shadcn's `input-group` in `style-luma.css`, light.
+/// The rules of shadcn's `input-group` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use input::GroupPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_LIGHT);
@@ -602,7 +602,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:319  group-has-[>input]/input-group:pb-3.5 (variant `group-has-[>input]/input-group:`)
 }
 
-/// TODO(prose): shadcn's `input-group` in `style-luma.css`, dark.
+/// The rules of shadcn's `input-group` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use input::GroupPart::*;
     s.set_static(Input, when(), Replace::Below, &INPUT_1_DARK);

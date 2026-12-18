@@ -41,7 +41,7 @@ static CONTENT_1: Table = rule_table! {
     // registry/bases/radix/ui/popover.tsx:32  outline-hidden: nothing to do
 };
 
-/// TODO(prose): shadcn's `popover` in `style-nova.css`, light.
+/// The rules of shadcn's `popover` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::PopoverPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -59,7 +59,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:927  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `popover` in `style-nova.css`, dark.
+/// The rules of shadcn's `popover` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::PopoverPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

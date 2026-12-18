@@ -193,7 +193,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .font_weight(Weight::Normal)
 };
 
-/// TODO(prose): shadcn's `field` in `style-sera.css`, light.
+/// The rules of shadcn's `field` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use field::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -232,7 +232,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:643  [[data-variant=legend]+&]:-mt-1.5 (variant `[[data-variant=legend]+&]:`)
 }
 
-/// TODO(prose): shadcn's `field` in `style-sera.css`, dark.
+/// The rules of shadcn's `field` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use field::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

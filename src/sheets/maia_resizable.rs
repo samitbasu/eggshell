@@ -57,7 +57,7 @@ static HANDLE_ICON_1: Table = rule_table! {
         .shrink_0()
 };
 
-/// TODO(prose): shadcn's `resizable` in `style-maia.css`, light.
+/// The rules of shadcn's `resizable` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use splitter::Part::*;
     s.set_static(Handle, when(), Replace::Below, &HANDLE_1);
@@ -67,7 +67,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/resizable.tsx:37  ring-offset-background (no `Tw` method for `ring-offset-background`)
 }
 
-/// TODO(prose): shadcn's `resizable` in `style-maia.css`, dark.
+/// The rules of shadcn's `resizable` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use splitter::Part::*;
     s.set_static(Handle, when(), Replace::Below, &HANDLE_1);

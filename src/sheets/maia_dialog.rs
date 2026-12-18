@@ -88,7 +88,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_sm()
 };
 
-/// TODO(prose): shadcn's `dialog` in `style-maia.css`, light.
+/// The rules of shadcn's `dialog` in `style-maia.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -115,7 +115,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-maia.css:488  *:[a]:underline-offset-3 (variant `[a]:`)
 }
 
-/// TODO(prose): shadcn's `dialog` in `style-maia.css`, dark.
+/// The rules of shadcn's `dialog` in `style-maia.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

@@ -321,7 +321,7 @@ static SHORTCUT_1: Table = rule_table! {
         .tracking(Tracking::em(0.1))
 };
 
-/// TODO(prose): shadcn's `command` in `style-lyra.css`, light.
+/// The rules of shadcn's `command` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use command::Part::*;
     s.set_static(InputGroup, when(), Replace::Below, &INPUT_GROUP_1_LIGHT);
@@ -346,10 +346,10 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)
     // unmapped: registry/bases/radix/ui/command.tsx:78  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-end]]:[&>input]:pt-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-start]]:[&>input]:pb-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (variant `[&>input]:`)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-lyra.css:1369  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-lyra.css:1369  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-lyra.css:349  border-none (no `Tw` method for `border-none`)
@@ -360,7 +360,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:385  group-data-selected/command-item:text-foreground (variant `group-data-selected/command-item:`)
 }
 
-/// TODO(prose): shadcn's `command` in `style-lyra.css`, dark.
+/// The rules of shadcn's `command` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use command::Part::*;
     s.set_static(InputGroup, when(), Replace::Below, &INPUT_GROUP_1_DARK);
@@ -385,10 +385,10 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/command.tsx:57  translate-y-0 (no value of `translate-y-0` for its `Tw` method)
     // unmapped: registry/bases/radix/ui/command.tsx:78  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
     // unmapped: registry/bases/radix/ui/input-group.tsx:17  has-[>textarea]:h-auto (variant `has-[>textarea]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-end]]:[&>input]:pt-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-start]]:[&>input]:pb-3 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (variant `[&>input]:`)
-    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (variant `[&>input]:`)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-end]]:[&>input]:pt-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=block-start]]:[&>input]:pb-3 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-end]]:[&>input]:pr-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
+    // unmapped: registry/styles/style-lyra.css:1369  has-[>[data-align=inline-start]]:[&>input]:pl-1.5 (a rule (`[&>input]:`) under `has`, which sets box classes only)
     // unmapped: registry/styles/style-lyra.css:1369  in-data-[slot=combobox-content]:focus-within:border-inherit (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-lyra.css:1369  in-data-[slot=combobox-content]:focus-within:ring-0 (variant `in-data-[slot=combobox-content]:`)
     // unmapped: registry/styles/style-lyra.css:349  border-none (no `Tw` method for `border-none`)

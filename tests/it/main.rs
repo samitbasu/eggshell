@@ -21,6 +21,7 @@ mod autosuggest;
 mod badge;
 mod blur_cause;
 mod borrowed_app;
+mod button_group;
 mod button_options;
 mod caret;
 mod ch;

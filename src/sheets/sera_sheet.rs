@@ -145,7 +145,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .mt(0.5)
 };
 
-/// TODO(prose): shadcn's `sheet` in `style-sera.css`, light.
+/// The rules of shadcn's `sheet` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -176,7 +176,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:1077  transition (no `Tw` method for `transition`)
 }
 
-/// TODO(prose): shadcn's `sheet` in `style-sera.css`, dark.
+/// The rules of shadcn's `sheet` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

@@ -261,6 +261,45 @@ impl Frame {
         })
     }
 
+    /// Strokes the border of `rect`, rounded at `radius`, in the colour of
+    /// the state `response` is in, but for its `open` sides: a field joined
+    /// to its neighbours, whose corners beside an open side are square.
+    pub(crate) fn paint_open(
+        &self,
+        painter: &egui::Painter,
+        (rect, radius): (egui::Rect, egui::CornerRadius),
+        open: crate::Sides<bool>,
+        response: &egui::Response,
+    ) {
+        if !(open.top || open.right || open.bottom || open.left) {
+            return;
+        }
+        let sides = if response.has_focus() {
+            self.focused
+        } else if response.hovered() {
+            self.hover
+        } else {
+            self.rest
+        };
+        let Some(color) = sides.top.filter(|color| color.a() > 0) else {
+            return;
+        };
+        let w = self.border_width;
+        let past = |is_open: bool| if is_open { w } else { 0.0 };
+        let stroked = egui::Rect::from_min_max(
+            rect.min - egui::vec2(past(open.left), past(open.top)),
+            rect.max + egui::vec2(past(open.right), past(open.bottom)),
+        );
+        painter
+            .with_clip_rect(rect.intersect(painter.clip_rect()))
+            .rect_stroke(
+                stroked,
+                radius,
+                egui::Stroke::new(w, color),
+                egui::StrokeKind::Inside,
+            );
+    }
+
     /// Paints the border of `rect` in the colours of the state `response`
     /// is in, side by side.
     pub(crate) fn paint_sides(

@@ -383,7 +383,7 @@ static SUB_CONTENT_1_DARK: Table = rule_table! {
         .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
-/// TODO(prose): shadcn's `dropdown-menu` in `style-luma.css`, light.
+/// The rules of shadcn's `dropdown-menu` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
@@ -444,7 +444,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:830  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `dropdown-menu` in `style-luma.css`, dark.
+/// The rules of shadcn's `dropdown-menu` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);

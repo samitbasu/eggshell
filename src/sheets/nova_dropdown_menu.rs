@@ -327,7 +327,7 @@ static SUB_CONTENT_1: Table = rule_table! {
         .overflow_hidden()
 };
 
-/// TODO(prose): shadcn's `dropdown-menu` in `style-nova.css`, light.
+/// The rules of shadcn's `dropdown-menu` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menu::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -388,7 +388,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:578  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `dropdown-menu` in `style-nova.css`, dark.
+/// The rules of shadcn's `dropdown-menu` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menu::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

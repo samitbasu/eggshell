@@ -46,7 +46,7 @@ static ROOT_2: Table = rule_table! {
         .py(4.0)
 };
 
-/// TODO(prose): shadcn's `card` in `style-vega.css`, light.
+/// The rules of shadcn's `card` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -56,7 +56,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:241  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
 }
 
-/// TODO(prose): shadcn's `card` in `style-vega.css`, dark.
+/// The rules of shadcn's `card` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

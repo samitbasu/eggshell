@@ -93,7 +93,7 @@ static FOOTER_CELL_1: Table = rule_table! {
         .has(Match::slot("checkbox"), |b| b.pr(0.0))
 };
 
-/// TODO(prose): shadcn's `table` in `style-vega.css`, light.
+/// The rules of shadcn's `table` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use table::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -108,7 +108,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:1284  [&>tr]:last:border-b-0 (variant `[&>tr]:`)
 }
 
-/// TODO(prose): shadcn's `table` in `style-vega.css`, dark.
+/// The rules of shadcn's `table` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use table::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

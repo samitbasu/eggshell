@@ -150,7 +150,7 @@ static THUMB_5: Table = rule_table! {
         .size(3.0)
 };
 
-/// TODO(prose): shadcn's `switch` in `style-rhea.css`, light.
+/// The rules of shadcn's `switch` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use switch::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -176,7 +176,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:29  not-dark:bg-clip-padding (variant `not-dark:`)
 }
 
-/// TODO(prose): shadcn's `switch` in `style-rhea.css`, dark.
+/// The rules of shadcn's `switch` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use switch::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

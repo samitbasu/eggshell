@@ -136,7 +136,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_sm()
 };
 
-/// TODO(prose): shadcn's `sheet` in `style-rhea.css`, light.
+/// The rules of shadcn's `sheet` in `style-rhea.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -167,7 +167,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-rhea.css:1239  transition (no `Tw` method for `transition`)
 }
 
-/// TODO(prose): shadcn's `sheet` in `style-rhea.css`, dark.
+/// The rules of shadcn's `sheet` in `style-rhea.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

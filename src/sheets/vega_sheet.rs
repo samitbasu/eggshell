@@ -134,7 +134,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_sm()
 };
 
-/// TODO(prose): shadcn's `sheet` in `style-vega.css`, light.
+/// The rules of shadcn's `sheet` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -165,7 +165,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:1086  transition (no `Tw` method for `transition`)
 }
 
-/// TODO(prose): shadcn's `sheet` in `style-vega.css`, dark.
+/// The rules of shadcn's `sheet` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::SheetPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

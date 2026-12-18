@@ -13,13 +13,13 @@ static TOAST_1: Table = rule_table! {
         .rounded_px(k.radius.xl2())
 };
 
-/// TODO(prose): shadcn's `sonner` in `style-nova.css`, light.
+/// The rules of shadcn's `sonner` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use notify::Part::*;
     s.set_static(Toast, when(), Replace::Keep, &TOAST_1);
 }
 
-/// TODO(prose): shadcn's `sonner` in `style-nova.css`, dark.
+/// The rules of shadcn's `sonner` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use notify::Part::*;
     s.set_static(Toast, when(), Replace::Keep, &TOAST_1);

@@ -316,7 +316,7 @@ static SCROLL_DOWN_BUTTON_1: Table = rule_table! {
         .descendants(Match::icon(), |t| t.size(4.0))
 };
 
-/// TODO(prose): shadcn's `select` in `style-lyra.css`, light.
+/// The rules of shadcn's `select` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use select::Part::*;
     s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_LIGHT);
@@ -355,7 +355,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:995  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `select` in `style-lyra.css`, dark.
+/// The rules of shadcn's `select` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use select::Part::*;
     s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1_DARK);

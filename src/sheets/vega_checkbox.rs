@@ -155,7 +155,7 @@ static INDICATOR_1: Table = rule_table! {
         .grid()
 };
 
-/// TODO(prose): shadcn's `checkbox` in `style-vega.css`, light.
+/// The rules of shadcn's `checkbox` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use checkbox::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
@@ -178,7 +178,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:284  transition-shadow (no `Tw` method for `transition-shadow`)
 }
 
-/// TODO(prose): shadcn's `checkbox` in `style-vega.css`, dark.
+/// The rules of shadcn's `checkbox` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use checkbox::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);

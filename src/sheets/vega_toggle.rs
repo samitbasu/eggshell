@@ -122,7 +122,7 @@ static ROOT_8: Table = rule_table! {
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
 };
 
-/// TODO(prose): shadcn's `toggle` in `style-vega.css`, light.
+/// The rules of shadcn's `toggle` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use toggle::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -136,7 +136,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:1343  transition-[color,box-shadow] (arbitrary value `transition-[color,box-shadow]`)
 }
 
-/// TODO(prose): shadcn's `toggle` in `style-vega.css`, dark.
+/// The rules of shadcn's `toggle` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use toggle::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

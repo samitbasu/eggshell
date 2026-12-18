@@ -26,7 +26,7 @@ use registry::Style;
 use source::{Class, Origin, Sources};
 
 /// The components of the spike, by their registry file name.
-const COMPONENTS: [&str; 35] = [
+const COMPONENTS: [&str; 36] = [
     "accordion",
     "alert",
     "alert-dialog",
@@ -62,11 +62,12 @@ const COMPONENTS: [&str; 35] = [
     "spinner",
     "progress",
     "resizable",
+    "button-group",
 ];
 
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
 /// their shadcn variants and sizes where it names them differently.
-const WIDGETS: [emit::Widget; 34] = [
+const WIDGETS: [emit::Widget; 35] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
@@ -79,7 +80,7 @@ const WIDGETS: [emit::Widget; 34] = [
         aliases: &[],
         relations: &[],
         slot_aliases: &[],
-        inherited: &[],
+        inherited: &[("in-data-[slot=button-group]", "data-[within=button-group]")],
         absent: &[],
         copies: &[],
     },
@@ -745,6 +746,25 @@ const WIDGETS: [emit::Widget; 34] = [
             ("focus-visible", "data-[focus-visible=true]"),
         ],
         absent: &RESIZABLE_ABSENT,
+        copies: &[],
+    },
+    emit::Widget {
+        component: "button-group",
+        home: Home::Core("button_group"),
+        checked_in: true,
+        variants: &[],
+        sizes: &[],
+        facts: &[],
+        parts: None,
+        bases: &[emit::Base {
+            part: "Separator",
+            component: "separator",
+        }],
+        aliases: &[],
+        relations: &[],
+        slot_aliases: &[],
+        inherited: &[],
+        absent: &[],
         copies: &[],
     },
 ];

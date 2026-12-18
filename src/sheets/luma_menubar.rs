@@ -413,7 +413,7 @@ static SUB_CONTENT_1_DARK: Table = rule_table! {
         .ring_color(k.foreground.gamma_multiply(Opacity::new(0.1)))
 };
 
-/// TODO(prose): shadcn's `menubar` in `style-luma.css`, light.
+/// The rules of shadcn's `menubar` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use menubar::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -470,7 +470,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:986  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `menubar` in `style-luma.css`, dark.
+/// The rules of shadcn's `menubar` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use menubar::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

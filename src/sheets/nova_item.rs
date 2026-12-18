@@ -143,7 +143,7 @@ static ACTIONS_1: Table = rule_table! {
         .items_center()
 };
 
-/// TODO(prose): shadcn's `item` in `style-nova.css`, light.
+/// The rules of shadcn's `item` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::ItemPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -170,7 +170,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:756  group-data-[size=xs]/item:text-xs (variant `group-data-[size=xs]/item:`)
 }
 
-/// TODO(prose): shadcn's `item` in `style-nova.css`, dark.
+/// The rules of shadcn's `item` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::ItemPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

@@ -82,7 +82,7 @@ static ACTION_1: Table = rule_table! {
         .right(3.0)
 };
 
-/// TODO(prose): shadcn's `alert` in `style-vega.css`, light.
+/// The rules of shadcn's `alert` in `style-vega.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use alert::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -109,7 +109,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-vega.css:62  text-balance (no `Tw` method for `text-balance`)
 }
 
-/// TODO(prose): shadcn's `alert` in `style-vega.css`, dark.
+/// The rules of shadcn's `alert` in `style-vega.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use alert::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

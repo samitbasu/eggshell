@@ -129,7 +129,7 @@ static INDICATOR_ICON_1: Table = rule_table! {
         .rounded_full()
 };
 
-/// TODO(prose): shadcn's `radio-group` in `style-sera.css`, light.
+/// The rules of shadcn's `radio-group` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use radio::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -154,7 +154,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:976  top-1/2 (no `Tw` method for `top-1/2`)
 }
 
-/// TODO(prose): shadcn's `radio-group` in `style-sera.css`, dark.
+/// The rules of shadcn's `radio-group` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use radio::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

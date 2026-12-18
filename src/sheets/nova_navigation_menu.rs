@@ -199,7 +199,7 @@ static INDICATOR_ARROW_1: Table = rule_table! {
         .w(2.0)
 };
 
-/// TODO(prose): shadcn's `navigation-menu` in `style-nova.css`, light.
+/// The rules of shadcn's `navigation-menu` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use navigation_menu::Part::*;
     s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);
@@ -255,7 +255,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-nova.css:884  data-[state=visible]:fade-in (no `Tw` method for `fade-in`)
 }
 
-/// TODO(prose): shadcn's `navigation-menu` in `style-nova.css`, dark.
+/// The rules of shadcn's `navigation-menu` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use navigation_menu::Part::*;
     s.set_static(Trigger, when(), Replace::Below, &TRIGGER_1);

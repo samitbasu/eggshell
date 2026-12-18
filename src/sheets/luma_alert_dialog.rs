@@ -113,7 +113,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .text_sm()
 };
 
-/// TODO(prose): shadcn's `alert-dialog` in `style-luma.css`, light.
+/// The rules of shadcn's `alert-dialog` in `style-luma.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_LIGHT);
@@ -146,7 +146,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-luma.css:505  text-balance (no `Tw` method for `text-balance`)
 }
 
-/// TODO(prose): shadcn's `alert-dialog` in `style-luma.css`, dark.
+/// The rules of shadcn's `alert-dialog` in `style-luma.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::AlertDialogPart::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1_DARK);

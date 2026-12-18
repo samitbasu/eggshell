@@ -29,13 +29,13 @@ static ROOT_1: Table = rule_table! {
         .overflow_x_hidden()
 };
 
-/// TODO(prose): shadcn's `progress` in `style-nova.css`, light.
+/// The rules of shadcn's `progress` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use progress::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
 }
 
-/// TODO(prose): shadcn's `progress` in `style-nova.css`, dark.
+/// The rules of shadcn's `progress` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use progress::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

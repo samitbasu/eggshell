@@ -35,7 +35,7 @@ static CONTENT_1: Table = rule_table! {
     // registry/bases/radix/ui/hover-card.tsx:34  outline-hidden: nothing to do
 };
 
-/// TODO(prose): shadcn's `hover-card` in `style-mira.css`, light.
+/// The rules of shadcn's `hover-card` in `style-mira.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use hover_card::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -53,7 +53,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-mira.css:669  duration-100 (no `Tw` method for `duration-100`)
 }
 
-/// TODO(prose): shadcn's `hover-card` in `style-mira.css`, dark.
+/// The rules of shadcn's `hover-card` in `style-mira.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use hover_card::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

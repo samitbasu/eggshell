@@ -100,7 +100,7 @@ static DESCRIPTION_1: Table = rule_table! {
         .mt(0.5)
 };
 
-/// TODO(prose): shadcn's `dialog` in `style-sera.css`, light.
+/// The rules of shadcn's `dialog` in `style-sera.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use dialog::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);
@@ -127,7 +127,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-sera.css:479  *:[a]:underline-offset-3 (variant `[a]:`)
 }
 
-/// TODO(prose): shadcn's `dialog` in `style-sera.css`, dark.
+/// The rules of shadcn's `dialog` in `style-sera.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use dialog::Part::*;
     s.set_static(Content, when(), Replace::Below, &CONTENT_1);

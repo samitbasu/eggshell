@@ -248,6 +248,11 @@ static ROOT_15: Table = rule_table! {
 };
 
 static ROOT_16: Table = rule_table! {
+    from(NOVA, 178, "in-data-[slot=button-group]:rounded-lg")
+        .rounded_px(k.radius.lg())
+};
+
+static ROOT_17: Table = rule_table! {
     from(NOVA, 182, "h-7")
         .h(7.0)
     from(NOVA, 182, "gap-1")
@@ -266,7 +271,12 @@ static ROOT_16: Table = rule_table! {
         .descendants(Match::icon(), |t| t.size(3.5))
 };
 
-static ROOT_17: Table = rule_table! {
+static ROOT_18: Table = rule_table! {
+    from(NOVA, 182, "in-data-[slot=button-group]:rounded-lg")
+        .rounded_px(k.radius.lg())
+};
+
+static ROOT_19: Table = rule_table! {
     from(NOVA, 190, "h-9")
         .h(9.0)
     from(NOVA, 190, "gap-1.5")
@@ -279,12 +289,12 @@ static ROOT_17: Table = rule_table! {
         .has(Match::any().attr("icon", "inline-start"), |b| b.pl(2.0))
 };
 
-static ROOT_18: Table = rule_table! {
+static ROOT_20: Table = rule_table! {
     from(NOVA, 202, "size-8")
         .size(8.0)
 };
 
-static ROOT_19: Table = rule_table! {
+static ROOT_21: Table = rule_table! {
     from(NOVA, 194, "size-6")
         .size(6.0)
     from(NOVA, 194, "rounded-[min(var(--radius-md),10px)]")
@@ -293,19 +303,29 @@ static ROOT_19: Table = rule_table! {
         .descendants(Match::icon(), |t| t.size(3.0))
 };
 
-static ROOT_20: Table = rule_table! {
+static ROOT_22: Table = rule_table! {
+    from(NOVA, 194, "in-data-[slot=button-group]:rounded-lg")
+        .rounded_px(k.radius.lg())
+};
+
+static ROOT_23: Table = rule_table! {
     from(NOVA, 198, "size-7")
         .size(7.0)
     from(NOVA, 198, "rounded-[min(var(--radius-md),12px)]")
         .rounded_px(k.radius.md().min(12.0))
 };
 
-static ROOT_21: Table = rule_table! {
+static ROOT_24: Table = rule_table! {
+    from(NOVA, 198, "in-data-[slot=button-group]:rounded-lg")
+        .rounded_px(k.radius.lg())
+};
+
+static ROOT_25: Table = rule_table! {
     from(NOVA, 206, "size-9")
         .size(9.0)
 };
 
-/// TODO(prose): shadcn's `button` in `style-nova.css`, light.
+/// The rules of shadcn's `button` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -323,21 +343,21 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_13);
     s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_14);
     s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_15);
-    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_16);
-    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_17);
-    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_18);
-    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_19);
-    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_20);
-    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("xs")).attr("within", "button-group"), Replace::Keep, &ROOT_16);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, when().size(Size("sm")).attr("within", "button-group"), Replace::Keep, &ROOT_18);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("icon-xs")).attr("within", "button-group"), Replace::Keep, &ROOT_22);
+    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_23);
+    s.set_static(Root, when().size(Size("icon-sm")).attr("within", "button-group"), Replace::Keep, &ROOT_24);
+    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_25);
     // unmapped: registry/styles/style-nova.css:150  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-nova.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-nova.css:178  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:182  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:194  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:198  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
 }
 
-/// TODO(prose): shadcn's `button` in `style-nova.css`, dark.
+/// The rules of shadcn's `button` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -355,16 +375,16 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Root, when().variant(Variant("link")), Replace::Keep, &ROOT_13);
     s.set_static(Root, when().size(Size("default")), Replace::Keep, &ROOT_14);
     s.set_static(Root, when().size(Size("xs")), Replace::Keep, &ROOT_15);
-    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_16);
-    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_17);
-    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_18);
-    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_19);
-    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_20);
-    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("xs")).attr("within", "button-group"), Replace::Keep, &ROOT_16);
+    s.set_static(Root, when().size(Size("sm")), Replace::Keep, &ROOT_17);
+    s.set_static(Root, when().size(Size("sm")).attr("within", "button-group"), Replace::Keep, &ROOT_18);
+    s.set_static(Root, when().size(Size("lg")), Replace::Keep, &ROOT_19);
+    s.set_static(Root, when().size(Size("icon")), Replace::Keep, &ROOT_20);
+    s.set_static(Root, when().size(Size("icon-xs")), Replace::Keep, &ROOT_21);
+    s.set_static(Root, when().size(Size("icon-xs")).attr("within", "button-group"), Replace::Keep, &ROOT_22);
+    s.set_static(Root, when().size(Size("icon-sm")), Replace::Keep, &ROOT_23);
+    s.set_static(Root, when().size(Size("icon-sm")).attr("within", "button-group"), Replace::Keep, &ROOT_24);
+    s.set_static(Root, when().size(Size("icon-lg")), Replace::Keep, &ROOT_25);
     // unmapped: registry/styles/style-nova.css:150  bg-clip-padding (no `Tw` method for `bg-clip-padding`)
     // unmapped: registry/styles/style-nova.css:174  underline-offset-4 (no `Tw` method for `underline-offset-4`)
-    // unmapped: registry/styles/style-nova.css:178  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:182  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:194  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
-    // unmapped: registry/styles/style-nova.css:198  in-data-[slot=button-group]:rounded-lg (variant `in-data-[slot=button-group]:`)
 }

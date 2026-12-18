@@ -48,7 +48,7 @@ static ROOT_2: Table = rule_table! {
         .has(Match::any().with_slot("card-footer"), |b| b.pb(0.0))
 };
 
-/// TODO(prose): shadcn's `card` in `style-lyra.css`, light.
+/// The rules of shadcn's `card` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use form::CardPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -58,7 +58,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:233  has-[>img:first-child]:pt-0 (variant `has-[>img:first-child]:`)
 }
 
-/// TODO(prose): shadcn's `card` in `style-lyra.css`, dark.
+/// The rules of shadcn's `card` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use form::CardPart::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

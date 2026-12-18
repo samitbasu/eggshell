@@ -303,7 +303,7 @@ static ROOT_21: Table = rule_table! {
         .size(9.0)
 };
 
-/// TODO(prose): shadcn's `button` in `style-lyra.css`, light.
+/// The rules of shadcn's `button` in `style-lyra.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use button::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);
@@ -331,7 +331,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-lyra.css:170  underline-offset-4 (no `Tw` method for `underline-offset-4`)
 }
 
-/// TODO(prose): shadcn's `button` in `style-lyra.css`, dark.
+/// The rules of shadcn's `button` in `style-lyra.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use button::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1);

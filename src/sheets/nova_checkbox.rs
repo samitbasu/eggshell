@@ -157,7 +157,7 @@ static INDICATOR_1: Table = rule_table! {
         .grid()
 };
 
-/// TODO(prose): shadcn's `checkbox` in `style-nova.css`, light.
+/// The rules of shadcn's `checkbox` in `style-nova.css`, light.
 pub(crate) fn light(s: &mut Sheet) {
     use checkbox::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_LIGHT);
@@ -179,7 +179,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/checkbox.tsx:24  transition-none (no `Tw` method for `transition-none`)
 }
 
-/// TODO(prose): shadcn's `checkbox` in `style-nova.css`, dark.
+/// The rules of shadcn's `checkbox` in `style-nova.css`, dark.
 pub(crate) fn dark(s: &mut Sheet) {
     use checkbox::Part::*;
     s.set_static(Root, when(), Replace::Below, &ROOT_1_DARK);

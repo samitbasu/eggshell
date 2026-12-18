@@ -72,6 +72,7 @@ pub mod alert;
 #[cfg(feature = "badge")]
 pub mod badge;
 pub mod button;
+pub mod button_group;
 pub mod checkbox;
 pub mod choice;
 #[cfg(feature = "command")]
