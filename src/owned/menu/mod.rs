@@ -1193,6 +1193,17 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
         self
     }
 
+    /// Draws the trigger's box as `part`, which the classes of another
+    /// widget's sheet give it for the keys it says, with a dropdown's menu.
+    #[cfg(feature = "sidebar")]
+    pub(crate) fn drawn_as(mut self, part: button::PartOf<'a, 'f, A>) -> Self {
+        self.bar_trigger = Some(BarTrigger {
+            part,
+            anatomy: Anatomy::Dropdown,
+        });
+        self
+    }
+
     /// Draws the dropdown as a menu bar's: the trigger's box as `part` of the
     /// sheet, in place of a button, and the menu with the bar's parts.
     #[cfg(feature = "menubar")]

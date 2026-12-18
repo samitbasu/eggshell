@@ -412,7 +412,7 @@ fn palette(base: BaseColor, theme_color: ThemeColor) -> Palette {
 }
 
 #[test]
-fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
+fn an_accent_retints_primary_the_sidebar_s_primary_and_the_charts_and_nothing_else() {
     for theme in [Theme::Light, Theme::Dark] {
         for base in BaseColor::ALL {
             let plain = Shadcn::new(ShadcnStyle::Vega)
@@ -441,6 +441,8 @@ fn an_accent_retints_primary_and_the_charts_and_nothing_else() {
                 same.chart_3 = a.chart_3;
                 same.chart_4 = a.chart_4;
                 same.chart_5 = a.chart_5;
+                same.sidebar_primary = a.sidebar_primary;
+                same.sidebar_primary_foreground = a.sidebar_primary_foreground;
                 assert_eq!(&same, a, "{base:?} {accent:?} {theme:?}: only those change");
             }
         }

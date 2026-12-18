@@ -443,6 +443,8 @@ fn write_look(look: &mut Look) {
     crate::owned::badge::write_exceptions(&mut look.sheet, look.tokens.shadcn_style);
     #[cfg(feature = "form")]
     crate::owned::form::write_exceptions(&mut look.sheet);
+    #[cfg(feature = "sidebar")]
+    crate::owned::sidebar::write_exceptions(&mut look.sheet);
     #[cfg(feature = "markdown")]
     crate::owned::markdown::Typeset::default().write_rules(&mut look.sheet);
     look.tokens.refinements.write(&mut look.sheet);

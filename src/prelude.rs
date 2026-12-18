@@ -39,6 +39,8 @@ pub use crate::owned::menubar::Ext as _;
 pub use crate::owned::navigation_menu::Ext as _;
 #[cfg(feature = "notify")]
 pub use crate::owned::notify::Ext as _;
+#[cfg(feature = "sidebar")]
+pub use crate::owned::sidebar::Ext as _;
 #[cfg(feature = "skeleton")]
 pub use crate::owned::skeleton::Ext as _;
 #[cfg(feature = "spinner")]

@@ -32,6 +32,17 @@ pub struct Class {
     pub text: String,
     pub file: FileId,
     pub span: Range<usize>,
+    /// The condition a `cn()` argument adds the class behind:
+    /// `showOnHover && "…"`, or a branch of `variant === "inset" ? "…" : "…"`.
+    pub guard: Option<Guard>,
+}
+
+/// A JS condition a class is added behind, as written, and whether the
+/// class is added where it holds or where it does not.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Guard {
+    pub test: String,
+    pub holds: bool,
 }
 
 /// The classes of a string literal at `offset` in `file`, split on
@@ -47,6 +58,7 @@ fn classes_of(literal: &str, file: FileId, offset: usize) -> Vec<Class> {
                     text: literal[s..i].to_owned(),
                     file,
                     span: offset + s..offset + i,
+                    guard: None,
                 });
                 start = None;
             }
@@ -185,6 +197,117 @@ fn function_at(text: &str, at: usize) -> String {
         .unwrap_or_else(|| "(top level)".to_owned())
 }
 
+/// The top-level arguments of a call whose arguments start at `at`, as
+/// byte ranges, and the offset of its closing paren.
+fn arguments(text: &str, at: usize) -> (Vec<Range<usize>>, usize) {
+    let mut args = Vec::new();
+    let mut depth = 0usize;
+    let mut start = at;
+    let mut j = at;
+    while let Some(c) = text[j..].chars().next() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' if depth == 0 => {
+                args.push(start..j);
+                return (args, j);
+            }
+            ')' | ']' | '}' => depth -= 1,
+            ',' if depth == 0 => {
+                args.push(start..j);
+                start = j + 1;
+            }
+            '"' | '\'' | '`' => {
+                if let Some((_, _, end)) = string_at(text, j) {
+                    j = end;
+                    continue;
+                }
+            }
+            _ => {}
+        }
+        j += c.len_utf8();
+    }
+    args.push(start..j);
+    (args, j)
+}
+
+/// The first `token` in `range` of `text` outside string literals and
+/// brackets.
+fn top_level(text: &str, range: Range<usize>, token: &str) -> Option<usize> {
+    let mut depth = 0usize;
+    let mut j = range.start;
+    while j < range.end {
+        let c = text[j..].chars().next()?;
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth = depth.saturating_sub(1),
+            '"' | '\'' | '`' => {
+                if let Some((_, _, end)) = string_at(text, j) {
+                    j = end;
+                    continue;
+                }
+            }
+            _ if depth == 0 && text[j..range.end].starts_with(token) => return Some(j),
+            _ => {}
+        }
+        j += c.len_utf8();
+    }
+    None
+}
+
+/// The classes of the string literal that is all of `range`, behind `guard`.
+fn guarded(text: &str, range: Range<usize>, file: FileId, guard: Option<Guard>) -> Vec<Class> {
+    let at = skip_space(text, range.start);
+    match string_at(text, at) {
+        Some((s, start, end)) if text[end..range.end].trim().is_empty() => {
+            let mut classes = classes_of(s, file, start);
+            for class in &mut classes {
+                class.guard = guard.clone();
+            }
+            classes
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// The classes `cn()`'s arguments add, from `at` just inside its paren, each
+/// with the condition it is added behind, and the offset of the paren that
+/// closes it. An argument that is no string, no `test && "…"` and no
+/// `test ? "…" : "…"` adds none.
+fn cn_classes(text: &str, at: usize, file: FileId) -> (Vec<Class>, usize) {
+    let (args, end) = arguments(text, at);
+    let test = |range: Range<usize>| {
+        text[range]
+            .lines()
+            .map(|line| line.split("//").next().unwrap_or_default())
+            .flat_map(str::split_whitespace)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let mut classes = Vec::new();
+    for arg in args {
+        if let Some(and) = top_level(text, arg.clone(), "&&") {
+            let guard = Guard {
+                test: test(arg.start..and),
+                holds: true,
+            };
+            classes.extend(guarded(text, and + 2..arg.end, file, Some(guard)));
+        } else if let Some(ask) = top_level(text, arg.clone(), "?") {
+            let Some(or) = top_level(text, ask + 1..arg.end, ":") else {
+                continue;
+            };
+            let guard = |holds| Guard {
+                test: test(arg.start..ask),
+                holds,
+            };
+            classes.extend(guarded(text, ask + 1..or, file, Some(guard(true))));
+            classes.extend(guarded(text, or + 1..arg.end, file, Some(guard(false))));
+        } else {
+            classes.extend(guarded(text, arg, file, None));
+        }
+    }
+    (classes, end)
+}
+
 /// The `cva` tables and slot `className`s of a registry component.
 pub fn component(text: &str, file: FileId) -> Component {
     let mut parts = Vec::new();
@@ -255,30 +378,9 @@ pub fn component(text: &str, file: FileId) -> Component {
             classes.extend(classes_of(s, file, start));
             end
         } else if text[at..].starts_with("{cn(") {
-            // Every string literal among cn()'s arguments, to its closing paren.
-            let mut depth = 0usize;
-            let mut j = at + 3;
-            while let Some(c) = text[j..].chars().next() {
-                match c {
-                    '(' => depth += 1,
-                    ')' => {
-                        depth -= 1;
-                        if depth == 0 {
-                            break;
-                        }
-                    }
-                    '"' | '\'' | '`' => {
-                        if let Some((s, start, end)) = string_at(text, j) {
-                            classes.extend(classes_of(s, file, start));
-                            j = end;
-                            continue;
-                        }
-                    }
-                    _ => {}
-                }
-                j += c.len_utf8();
-            }
-            j
+            let (cn, end) = cn_classes(text, at + 4, file);
+            classes.extend(cn);
+            end
         } else {
             at
         };
@@ -430,6 +532,46 @@ mod tests {
         );
         assert!(
             matches!(&c.parts[0].0, Origin::Slot { function } if function == "ComboboxTrigger")
+        );
+    }
+
+    #[test]
+    fn a_cn_argument_behind_a_condition_carries_it() {
+        let text = r#"function SidebarMenuAction() {
+  return <Comp className={cn(
+        "cn-sidebar-menu-action flex",
+        // Pads the box.
+        variant === "floating" || variant === "inset"
+          ? "p-2"
+          : "border-r",
+        showOnHover &&
+          "md:opacity-0",
+        className
+      )} />
+}"#;
+        let c = component(text, 0);
+        let classes: Vec<_> = c
+            .parts
+            .iter()
+            .flat_map(|(_, _, cs)| cs.iter())
+            .map(|c| (c.text.as_str(), c.guard.clone()))
+            .collect();
+        let guard = |test: &str, holds| {
+            Some(Guard {
+                test: test.to_owned(),
+                holds,
+            })
+        };
+        let ternary = r#"variant === "floating" || variant === "inset""#;
+        assert_eq!(
+            classes,
+            [
+                ("cn-sidebar-menu-action", None),
+                ("flex", None),
+                ("p-2", guard(ternary, true)),
+                ("border-r", guard(ternary, false)),
+                ("md:opacity-0", guard("showOnHover", true)),
+            ]
         );
     }
 

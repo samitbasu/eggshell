@@ -171,6 +171,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-vega")] mod vega_tabs;
 #[cfg(feature = "style-vega")] mod vega_resizable;
 #[cfg(feature = "style-vega")] mod vega_button_group;
+#[cfg(all(feature = "style-vega", feature = "sidebar"))] mod vega_sidebar;
 #[cfg(feature = "style-nova")] mod nova_button;
 #[cfg(feature = "style-nova")] mod nova_input;
 #[cfg(feature = "style-nova")] mod nova_input_group;
@@ -206,6 +207,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-nova")] mod nova_tabs;
 #[cfg(feature = "style-nova")] mod nova_resizable;
 #[cfg(feature = "style-nova")] mod nova_button_group;
+#[cfg(all(feature = "style-nova", feature = "sidebar"))] mod nova_sidebar;
 #[cfg(feature = "style-maia")] mod maia_button;
 #[cfg(feature = "style-maia")] mod maia_input;
 #[cfg(feature = "style-maia")] mod maia_input_group;
@@ -241,6 +243,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-maia")] mod maia_tabs;
 #[cfg(feature = "style-maia")] mod maia_resizable;
 #[cfg(feature = "style-maia")] mod maia_button_group;
+#[cfg(all(feature = "style-maia", feature = "sidebar"))] mod maia_sidebar;
 #[cfg(feature = "style-lyra")] mod lyra_button;
 #[cfg(feature = "style-lyra")] mod lyra_input;
 #[cfg(feature = "style-lyra")] mod lyra_input_group;
@@ -276,6 +279,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-lyra")] mod lyra_tabs;
 #[cfg(feature = "style-lyra")] mod lyra_resizable;
 #[cfg(feature = "style-lyra")] mod lyra_button_group;
+#[cfg(all(feature = "style-lyra", feature = "sidebar"))] mod lyra_sidebar;
 #[cfg(feature = "style-mira")] mod mira_button;
 #[cfg(feature = "style-mira")] mod mira_input;
 #[cfg(feature = "style-mira")] mod mira_input_group;
@@ -311,6 +315,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-mira")] mod mira_tabs;
 #[cfg(feature = "style-mira")] mod mira_resizable;
 #[cfg(feature = "style-mira")] mod mira_button_group;
+#[cfg(all(feature = "style-mira", feature = "sidebar"))] mod mira_sidebar;
 #[cfg(feature = "style-luma")] mod luma_button;
 #[cfg(feature = "style-luma")] mod luma_input;
 #[cfg(feature = "style-luma")] mod luma_input_group;
@@ -346,6 +351,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-luma")] mod luma_tabs;
 #[cfg(feature = "style-luma")] mod luma_resizable;
 #[cfg(feature = "style-luma")] mod luma_button_group;
+#[cfg(all(feature = "style-luma", feature = "sidebar"))] mod luma_sidebar;
 #[cfg(feature = "style-sera")] mod sera_button;
 #[cfg(feature = "style-sera")] mod sera_input;
 #[cfg(feature = "style-sera")] mod sera_input_group;
@@ -381,6 +387,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-sera")] mod sera_tabs;
 #[cfg(feature = "style-sera")] mod sera_resizable;
 #[cfg(feature = "style-sera")] mod sera_button_group;
+#[cfg(all(feature = "style-sera", feature = "sidebar"))] mod sera_sidebar;
 #[cfg(feature = "style-rhea")] mod rhea_button;
 #[cfg(feature = "style-rhea")] mod rhea_input;
 #[cfg(feature = "style-rhea")] mod rhea_input_group;
@@ -416,6 +423,7 @@ type Half = fn(&mut Sheet);
 #[cfg(feature = "style-rhea")] mod rhea_tabs;
 #[cfg(feature = "style-rhea")] mod rhea_resizable;
 #[cfg(feature = "style-rhea")] mod rhea_button_group;
+#[cfg(all(feature = "style-rhea", feature = "sidebar"))] mod rhea_sidebar;
 #[cfg(feature = "disclosure")] mod ai_file_tree;
 
 /// Writes the rules of `style` for `theme` into `sheet`. Their colours are
@@ -459,6 +467,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (vega_tabs::light, vega_tabs::dark),
             (vega_resizable::light, vega_resizable::dark),
             (vega_button_group::light, vega_button_group::dark),
+            #[cfg(feature = "sidebar")] (vega_sidebar::light, vega_sidebar::dark),
         ],
         #[cfg(feature = "style-nova")]
         ShadcnStyle::Nova => &[
@@ -497,6 +506,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (nova_tabs::light, nova_tabs::dark),
             (nova_resizable::light, nova_resizable::dark),
             (nova_button_group::light, nova_button_group::dark),
+            #[cfg(feature = "sidebar")] (nova_sidebar::light, nova_sidebar::dark),
         ],
         #[cfg(feature = "style-maia")]
         ShadcnStyle::Maia => &[
@@ -535,6 +545,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (maia_tabs::light, maia_tabs::dark),
             (maia_resizable::light, maia_resizable::dark),
             (maia_button_group::light, maia_button_group::dark),
+            #[cfg(feature = "sidebar")] (maia_sidebar::light, maia_sidebar::dark),
         ],
         #[cfg(feature = "style-lyra")]
         ShadcnStyle::Lyra => &[
@@ -573,6 +584,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (lyra_tabs::light, lyra_tabs::dark),
             (lyra_resizable::light, lyra_resizable::dark),
             (lyra_button_group::light, lyra_button_group::dark),
+            #[cfg(feature = "sidebar")] (lyra_sidebar::light, lyra_sidebar::dark),
         ],
         #[cfg(feature = "style-mira")]
         ShadcnStyle::Mira => &[
@@ -611,6 +623,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (mira_tabs::light, mira_tabs::dark),
             (mira_resizable::light, mira_resizable::dark),
             (mira_button_group::light, mira_button_group::dark),
+            #[cfg(feature = "sidebar")] (mira_sidebar::light, mira_sidebar::dark),
         ],
         #[cfg(feature = "style-luma")]
         ShadcnStyle::Luma => &[
@@ -649,6 +662,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (luma_tabs::light, luma_tabs::dark),
             (luma_resizable::light, luma_resizable::dark),
             (luma_button_group::light, luma_button_group::dark),
+            #[cfg(feature = "sidebar")] (luma_sidebar::light, luma_sidebar::dark),
         ],
         #[cfg(feature = "style-sera")]
         ShadcnStyle::Sera => &[
@@ -687,6 +701,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (sera_tabs::light, sera_tabs::dark),
             (sera_resizable::light, sera_resizable::dark),
             (sera_button_group::light, sera_button_group::dark),
+            #[cfg(feature = "sidebar")] (sera_sidebar::light, sera_sidebar::dark),
         ],
         #[cfg(feature = "style-rhea")]
         ShadcnStyle::Rhea => &[
@@ -725,6 +740,7 @@ pub(crate) fn write(sheet: &mut Sheet, style: ShadcnStyle, theme: Theme) {
             (rhea_tabs::light, rhea_tabs::dark),
             (rhea_resizable::light, rhea_resizable::dark),
             (rhea_button_group::light, rhea_button_group::dark),
+            #[cfg(feature = "sidebar")] (rhea_sidebar::light, rhea_sidebar::dark),
         ],
     };
     let shared: &[(Half, Half)] = &[

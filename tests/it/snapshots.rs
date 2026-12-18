@@ -1246,6 +1246,7 @@ owned_section_goldens! {
     controls_gallery_cards_light, controls_gallery_cards_dark: Cards;
     controls_gallery_splitters_light, controls_gallery_splitters_dark: Splitters;
     controls_gallery_button_groups_light, controls_gallery_button_groups_dark: ButtonGroups;
+    controls_gallery_sidebars_light, controls_gallery_sidebars_dark: Sidebars;
 }
 
 /// How a splitters golden drives the gallery's splitter section.
@@ -1331,6 +1332,42 @@ fn splitters_shot(name: &str, theme: egui::Theme, shot: SplitterShot) {
                 harness.run_steps(6);
             }
             harness.hover_at(egui::pos2(1200.0, 700.0));
+            harness.set_render_cursor(false);
+            harness.run_steps(6);
+        },
+    );
+}
+
+/// The sidebar section with the pointer on a project of the inset sidebar:
+/// its item fills and its action, shown on hover, appears.
+#[test]
+fn controls_gallery_sidebars_hovered_light() {
+    sidebars_hovered(
+        "controls_gallery_sidebars_hovered_light",
+        egui::Theme::Light,
+    );
+}
+
+#[test]
+fn controls_gallery_sidebars_hovered_dark() {
+    sidebars_hovered("controls_gallery_sidebars_hovered_dark", egui::Theme::Dark);
+}
+
+fn sidebars_hovered(name: &str, theme: egui::Theme) {
+    owned_section_after(
+        name,
+        controls_gallery::Section::Sidebars,
+        theme,
+        |harness| {
+            let end = "\"projects\"/\"Design Engineering\"/\"Design Engineering\"";
+            let rect = harness
+                .state()
+                .nodes
+                .iter()
+                .find(|(path, _)| path.ends_with(end))
+                .map(|(_, rect)| *rect)
+                .expect("the project's button");
+            harness.hover_at(rect.center());
             harness.set_render_cursor(false);
             harness.run_steps(6);
         },
@@ -2071,6 +2108,7 @@ mod lyra {
         controls_gallery_lyra_values_light, controls_gallery_lyra_values_dark: Values;
         controls_gallery_lyra_labels_light, controls_gallery_lyra_labels_dark: Labels;
         controls_gallery_lyra_button_groups_light, controls_gallery_lyra_button_groups_dark: ButtonGroups;
+        controls_gallery_lyra_sidebars_light, controls_gallery_lyra_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2150,6 +2188,7 @@ mod nova {
         controls_gallery_nova_values_light, controls_gallery_nova_values_dark: Values;
         controls_gallery_nova_labels_light, controls_gallery_nova_labels_dark: Labels;
         controls_gallery_nova_button_groups_light, controls_gallery_nova_button_groups_dark: ButtonGroups;
+        controls_gallery_nova_sidebars_light, controls_gallery_nova_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2229,6 +2268,7 @@ mod maia {
         controls_gallery_maia_values_light, controls_gallery_maia_values_dark: Values;
         controls_gallery_maia_labels_light, controls_gallery_maia_labels_dark: Labels;
         controls_gallery_maia_button_groups_light, controls_gallery_maia_button_groups_dark: ButtonGroups;
+        controls_gallery_maia_sidebars_light, controls_gallery_maia_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2308,6 +2348,7 @@ mod mira {
         controls_gallery_mira_values_light, controls_gallery_mira_values_dark: Values;
         controls_gallery_mira_labels_light, controls_gallery_mira_labels_dark: Labels;
         controls_gallery_mira_button_groups_light, controls_gallery_mira_button_groups_dark: ButtonGroups;
+        controls_gallery_mira_sidebars_light, controls_gallery_mira_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2386,6 +2427,7 @@ mod luma {
         controls_gallery_luma_values_light, controls_gallery_luma_values_dark: Values;
         controls_gallery_luma_labels_light, controls_gallery_luma_labels_dark: Labels;
         controls_gallery_luma_button_groups_light, controls_gallery_luma_button_groups_dark: ButtonGroups;
+        controls_gallery_luma_sidebars_light, controls_gallery_luma_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2466,6 +2508,7 @@ mod sera {
         controls_gallery_sera_values_light, controls_gallery_sera_values_dark: Values;
         controls_gallery_sera_labels_light, controls_gallery_sera_labels_dark: Labels;
         controls_gallery_sera_button_groups_light, controls_gallery_sera_button_groups_dark: ButtonGroups;
+        controls_gallery_sera_sidebars_light, controls_gallery_sera_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2545,6 +2588,7 @@ mod rhea {
         controls_gallery_rhea_values_light, controls_gallery_rhea_values_dark: Values;
         controls_gallery_rhea_labels_light, controls_gallery_rhea_labels_dark: Labels;
         controls_gallery_rhea_button_groups_light, controls_gallery_rhea_button_groups_dark: ButtonGroups;
+        controls_gallery_rhea_sidebars_light, controls_gallery_rhea_sidebars_dark: Sidebars;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects

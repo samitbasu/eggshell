@@ -166,6 +166,7 @@ mod separator;
 mod shadow_pixels;
 mod shared_options;
 mod sheet;
+mod sidebar;
 mod sizing;
 mod skeleton;
 mod slider_header;

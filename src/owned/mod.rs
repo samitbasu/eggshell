@@ -120,6 +120,8 @@ pub mod radio;
 pub mod segmented;
 pub mod select;
 pub mod separator;
+#[cfg(feature = "sidebar")]
+pub mod sidebar;
 #[cfg(feature = "skeleton")]
 pub mod skeleton;
 pub mod slider;

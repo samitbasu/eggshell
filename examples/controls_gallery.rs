@@ -33,6 +33,7 @@ use eggshell_ui::owned::choice::Choice;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
 use eggshell_ui::owned::separator::Orientation;
+use eggshell_ui::owned::sidebar::{self, ButtonSize, Skeleton, Variant as SidebarVariant};
 use eggshell_ui::owned::splitter::PaneSize;
 use eggshell_ui::owned::table::Column;
 use eggshell_ui::owned::text_field::{self, Field};
@@ -270,6 +271,7 @@ pub struct State {
     pub splitters: Splitters,
     pub forms: Forms,
     pub groups: Groups,
+    pub sidebars: Sidebars,
 }
 
 /// The size of the window the example opens with.
@@ -304,10 +306,12 @@ pub enum Section {
     Splitters,
     /// Button groups: shadcn's examples, a split button and icon toggles.
     ButtonGroups,
+    /// Sidebars: shadcn's sidebar blocks, on the left and on the right.
+    Sidebars,
 }
 
 impl Section {
-    pub const ALL: [(Self, &'static str); 13] = [
+    pub const ALL: [(Self, &'static str); 14] = [
         (Self::Cells, "text"),
         (Self::Buttons, "button"),
         (Self::Choices, "choice"),
@@ -321,6 +325,7 @@ impl Section {
         (Self::Cards, "card"),
         (Self::Splitters, "splitter"),
         (Self::ButtonGroups, "button group"),
+        (Self::Sidebars, "sidebar"),
     ];
 }
 
@@ -364,6 +369,7 @@ impl Default for State {
             splitters: Splitters::default(),
             forms: Forms::default(),
             groups: Groups::default(),
+            sidebars: Sidebars::default(),
         }
     }
 }
@@ -820,6 +826,7 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             Section::ButtonGroups => {
                 b.scope(Section::ButtonGroups, |s| button_groups_section(s, state))
             }
+            Section::Sidebars => b.scope(Section::Sidebars, |s| sidebars_section(s, state)),
         },
     );
 }
@@ -2704,4 +2711,392 @@ fn icon_toggles(b: &mut B<'_, '_>, g: &Groups) {
             m.checkbox_item("snap", "Snap to guides", g.snap)
                 .on_change(|s: &mut State, snap| s.groups.snap = snap);
         });
+}
+
+/// What the sidebar section's sidebars hold: the page each has open,
+/// whether the inset sidebar's "Playground" and its "Platform" group are
+/// open, the docs sidebar's search, and how many the parts sidebar's
+/// "Add" has added to its small item's count.
+pub struct Sidebars {
+    pub docs: &'static str,
+    pub guide: &'static str,
+    pub app: &'static str,
+    pub playground: bool,
+    pub platform: bool,
+    pub parts: &'static str,
+    pub search: String,
+    pub added: u32,
+}
+
+impl Default for Sidebars {
+    fn default() -> Self {
+        Self {
+            docs: "Data Fetching",
+            guide: "Data Fetching",
+            app: "History",
+            playground: true,
+            platform: true,
+            parts: "Default",
+            search: String::new(),
+            added: 0,
+        }
+    }
+}
+
+/// The size of each of the sidebar section's frames.
+const SIDEBAR_FRAME: egui::Vec2 = egui::vec2(484.0, 376.0);
+
+/// The pages of shadcn's `sidebar-01` and `sidebar-03` blocks.
+const DOCS: [(&str, &[&str]); 3] = [
+    ("Getting Started", &["Installation", "Project Structure"]),
+    (
+        "Building Your Application",
+        &[
+            "Routing",
+            "Data Fetching",
+            "Rendering",
+            "Caching",
+            "Styling",
+        ],
+    ),
+    (
+        "API Reference",
+        &["Components", "File Conventions", "Functions"],
+    ),
+];
+
+/// shadcn's sidebar blocks in four frames: `sidebar-01` on the left,
+/// `sidebar-03` floating on the right, `sidebar-07` inset on the left with a
+/// folding group and hover actions, and the menu button's sizes, outline,
+/// badges and skeletons inset on the right.
+fn sidebars_section(s: &mut S<'_, '_>, state: &State) {
+    let t = common::tokens(s.ctx());
+    let frame = tw()
+        .w_px(SIDEBAR_FRAME.x)
+        .h_px(SIDEBAR_FRAME.y)
+        .shrink_0()
+        .border(1.0)
+        .border_color(t.border)
+        .rounded_px(t.radius.lg())
+        .overflow_hidden();
+    s.div(tw().flex().flex_wrap().gap(3.0).p(3.0), |b| {
+        b.div_with_key("sidebar-01", frame.clone(), |b| docs_sidebar(b, state));
+        b.div_with_key("sidebar-03", frame.clone(), |b| guide_sidebar(b, state));
+        b.div_with_key("sidebar-07", frame.clone(), |b| app_sidebar(b, state));
+        b.div_with_key("parts", frame, |b| parts_sidebar(b, state));
+    });
+}
+
+/// An inset's header: its page's title over a rule, as shadcn's blocks'.
+fn inset_header(b: &mut B<'_, '_>, title: &str) {
+    let t = common::tokens(b.ctx());
+    b.div(
+        tw().flex()
+            .h(12.0)
+            .shrink_0()
+            .items_center()
+            .gap(2.0)
+            .border_b(1.0)
+            .border_color(t.border)
+            .px(4.0),
+        |b| b.text(tw().text_sm().font_medium(), title.to_owned()),
+    );
+    b.div(tw().flex().flex_1().flex_col().gap(4.0).p(4.0), |b| {
+        for row in 0..3 {
+            b.div_with_key(
+                row,
+                tw().h(12.0).rounded_px(t.radius.xl()).bg(t.muted),
+                |_| {},
+            );
+        }
+    });
+}
+
+/// A logo's square: an icon on `sidebar-primary`, as shadcn's switchers draw.
+fn logo(b: &mut B<'_, '_>, icon: Icon) {
+    let t = common::tokens(b.ctx());
+    b.div(
+        tw().flex()
+            .size(8.0)
+            .shrink_0()
+            .items_center()
+            .justify_center()
+            .rounded_px(t.radius.lg())
+            .bg(t.sidebar_primary)
+            .text_color(t.sidebar_primary_foreground),
+        |b| b.icon(tw().size(4.0), icon),
+    );
+}
+
+/// Two lines beside a logo: a title over a muted line.
+fn two_lines(b: &mut B<'_, '_>, title: &str, line: &str) {
+    b.div(tw().flex().flex_1().min_w_0().flex_col().gap(0.5), |b| {
+        b.text(tw().font_medium().truncate(), title.to_owned());
+        b.text(tw().text_xs().truncate(), line.to_owned());
+    });
+}
+
+/// shadcn's `sidebar-01`: a version switcher and a search field over groups
+/// of links, on the left.
+fn docs_sidebar(b: &mut B<'_, '_>, state: &State) {
+    let page = state.sidebars.docs;
+    let search = state.sidebars.search.clone();
+    b.sidebar_provider("docs", |p| {
+        p.sidebar(move |s| {
+            s.header(|b| {
+                b.sidebar_menu("switcher", |b| {
+                    b.sidebar_menu_item("version", |b| {
+                        b.sidebar_menu_button("version", "Documentation")
+                            .size(ButtonSize::Large)
+                            .content(|b| {
+                                logo(b, Icon::new(icons::FILE));
+                                two_lines(b, "Documentation", "v1.0.1");
+                                b.icon(tw().ml_auto(), Icon::new(icons::CHEVRON_DOWN));
+                            })
+                            .on_click(|_: &mut State| {});
+                    });
+                });
+                b.text_field("search", search.as_str())
+                    .placeholder("Search the docs...")
+                    .leading(Icon::new(icons::SEARCH))
+                    .size(size::SM)
+                    .classes(tw().h(8.0))
+                    .named("Search the docs")
+                    .on_change(|s: &mut State, text| s.sidebars.search = text);
+            });
+            s.content("groups", |b| {
+                for (title, pages) in DOCS {
+                    b.sidebar_group(title, |b| {
+                        b.sidebar_menu("pages", |b| {
+                            for name in pages.iter().copied() {
+                                b.sidebar_menu_item(name, |b| {
+                                    b.sidebar_menu_button(name, name)
+                                        .is_active(name == page)
+                                        .link(format!("#{name}"))
+                                        .on_click(move |s: &mut State| s.sidebars.docs = name);
+                                });
+                            }
+                        });
+                    })
+                    .label(title)
+                    .add();
+                }
+            })
+            .add();
+        })
+        .add();
+        p.inset(move |b| inset_header(b, page));
+    })
+    .add();
+}
+
+/// shadcn's `sidebar-03`: one group of sections, each with a sub-menu of
+/// links, floating on the right.
+fn guide_sidebar(b: &mut B<'_, '_>, state: &State) {
+    let page = state.sidebars.guide;
+    b.sidebar_provider("guide", |p| {
+        p.inset(move |b| inset_header(b, page));
+        p.sidebar(move |s| {
+            s.content("sections", |b| {
+                b.sidebar_group("sections", |b| {
+                    b.sidebar_menu("sections", |b| {
+                        for (title, pages) in DOCS {
+                            b.sidebar_menu_item(title, |b| {
+                                b.sidebar_menu_button(title, title)
+                                    .link(format!("#{title}"))
+                                    .classes(tw().font_medium())
+                                    .on_click(|_: &mut State| {});
+                                b.sidebar_menu_sub("pages", |b| {
+                                    for name in pages.iter().copied() {
+                                        b.sidebar_menu_sub_item(name, |b| {
+                                            b.sidebar_menu_sub_button(name, name)
+                                                .is_active(name == page)
+                                                .link(format!("#{name}"))
+                                                .on_click(move |s: &mut State| {
+                                                    s.sidebars.guide = name;
+                                                });
+                                        });
+                                    }
+                                });
+                            });
+                        }
+                    });
+                })
+                .add();
+            })
+            .add();
+        })
+        .side(sidebar::Side::Right)
+        .variant(SidebarVariant::Floating)
+        .add();
+    })
+    .add();
+}
+
+/// shadcn's `sidebar-07`: a team over a folding "Platform" group whose
+/// "Playground" opens a sub-menu, and projects with actions shown on hover,
+/// inset on the left, over its user.
+fn app_sidebar(b: &mut B<'_, '_>, state: &State) {
+    let g = &state.sidebars;
+    let (page, playground, platform) = (g.app, g.playground, g.platform);
+    let more = glyphs::icon(b.ctx(), Glyph::Ellipsis);
+    b.sidebar_provider("app", |p| {
+        p.sidebar(move |s| {
+            s.header(|b| {
+                b.sidebar_menu("team", |b| {
+                    b.sidebar_menu_item("team", |b| {
+                        b.sidebar_menu_button("team", "Acme Inc")
+                            .size(ButtonSize::Large)
+                            .content(|b| {
+                                logo(b, Icon::new(icons::FOLDER));
+                                two_lines(b, "Acme Inc", "Enterprise");
+                            })
+                            .on_click(|_: &mut State| {});
+                    });
+                });
+            });
+            s.content("nav", |b| {
+                b.sidebar_group("platform", |b| {
+                    b.sidebar_menu("platform", |b| {
+                        b.sidebar_menu_item("playground", |b| {
+                            b.sidebar_menu_button("playground", "Playground")
+                                .icon(Icon::new(icons::PLAY))
+                                .on_click(move |s: &mut State| {
+                                    s.sidebars.playground = !playground;
+                                });
+                            if playground {
+                                b.sidebar_menu_sub("pages", |b| {
+                                    for name in ["History", "Settings"] {
+                                        b.sidebar_menu_sub_item(name, |b| {
+                                            b.sidebar_menu_sub_button(name, name)
+                                                .is_active(name == page)
+                                                .on_click(move |s: &mut State| {
+                                                    s.sidebars.app = name;
+                                                });
+                                        });
+                                    }
+                                });
+                            }
+                        });
+                    });
+                })
+                .label("Platform")
+                .collapsible(Shown::from(platform), |s: &mut State, open| {
+                    s.sidebars.platform = open;
+                })
+                .add();
+                b.sidebar_group("projects", |b| {
+                    b.sidebar_menu("projects", |b| {
+                        for name in ["Design Engineering", "Sales & Marketing"] {
+                            b.sidebar_menu_item(name, |b| {
+                                b.sidebar_menu_button(name, name)
+                                    .icon(Icon::new(icons::FOLDER))
+                                    .action(
+                                        sidebar::Action::menu(more.clone(), "More", |m| {
+                                            m.item("view", "View Project").on_click(|_| {});
+                                            m.item("share", "Share Project").on_click(|_| {});
+                                            m.separator();
+                                            m.item("delete", "Delete Project").on_click(|_| {});
+                                        })
+                                        .show_on_hover(),
+                                    )
+                                    .on_click(|_: &mut State| {});
+                            });
+                        }
+                    });
+                })
+                .label("Projects")
+                .add();
+            })
+            .add();
+            s.footer(|b| {
+                b.sidebar_menu("user", |b| {
+                    b.sidebar_menu_item("user", |b| {
+                        b.sidebar_menu_button("user", "shadcn")
+                            .size(ButtonSize::Large)
+                            .content(|b| {
+                                let t = common::tokens(b.ctx());
+                                b.div(
+                                    tw().flex()
+                                        .size(8.0)
+                                        .shrink_0()
+                                        .items_center()
+                                        .justify_center()
+                                        .rounded_px(t.radius.lg())
+                                        .bg(t.muted),
+                                    |b| b.text(tw().text_xs(), "CN"),
+                                );
+                                two_lines(b, "shadcn", "m@example.com");
+                            })
+                            .on_click(|_: &mut State| {});
+                    });
+                });
+            });
+        })
+        .variant(SidebarVariant::Inset)
+        .add();
+        p.inset(move |b| inset_header(b, page));
+    })
+    .add();
+}
+
+/// The menu button's sizes and outline, badges, a group's action that adds
+/// to the small item's count, and placeholders, inset on the right.
+fn parts_sidebar(b: &mut B<'_, '_>, state: &State) {
+    let active = state.sidebars.parts;
+    let added = state.sidebars.added;
+    b.sidebar_provider("parts", |p| {
+        p.inset(move |b| inset_header(b, active));
+        p.sidebar(move |s| {
+            s.content("parts", |b| {
+                b.sidebar_group("sizes", |b| {
+                    b.sidebar_menu("sizes", |b| {
+                        for (name, size, badge) in [
+                            ("Small", ButtonSize::Small, 3 + added),
+                            ("Default", ButtonSize::Default, 24),
+                            ("Large", ButtonSize::Large, 128),
+                        ] {
+                            b.sidebar_menu_item(name, |b| {
+                                b.sidebar_menu_button(name, name)
+                                    .icon(Icon::new(icons::INFO))
+                                    .size(size)
+                                    .is_active(name == active)
+                                    .badge(badge.to_string())
+                                    .on_click(move |s: &mut State| s.sidebars.parts = name);
+                            });
+                        }
+                        b.sidebar_menu_item("outline", |b| {
+                            b.sidebar_menu_button("outline", "Outline")
+                                .icon(Icon::new(icons::FILE))
+                                .outline()
+                                .is_active(active == "Outline")
+                                .on_click(|s: &mut State| s.sidebars.parts = "Outline");
+                        });
+                    });
+                })
+                .label("Sizes")
+                .action(Icon::new(icons::PLUS), "Add", |s: &mut State| {
+                    s.sidebars.added += 1;
+                })
+                .add();
+                b.sidebar_separator();
+                b.sidebar_group("loading", |b| {
+                    b.sidebar_menu("loading", |b| {
+                        for row in 0..2 {
+                            b.sidebar_menu_item(row, |b| {
+                                b.sidebar_menu_skeleton(row, Skeleton::IconAndText);
+                            });
+                        }
+                    });
+                })
+                .label("Loading")
+                .add();
+            })
+            .add();
+        })
+        .side(sidebar::Side::Right)
+        .variant(SidebarVariant::Inset)
+        .add();
+    })
+    .add();
 }

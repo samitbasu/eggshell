@@ -88,6 +88,9 @@ markdown = ["dep:pulldown-cmark", "dep:eggshell-highlight"]
 menubar = []
 navigation-menu = []
 notify = []
+# shadcn's Sidebar: a provider laying out a sidebar of groups and menus
+# beside the page's inset.
+sidebar = []
 skeleton = []
 spinner = []
 tabs = []
@@ -117,6 +120,7 @@ features = [
     "menubar",
     "navigation-menu",
     "notify",
+    "sidebar",
     "skeleton",
     "spinner",
     "tabs",
@@ -182,6 +186,7 @@ eggshell-ui = { path = ".", features = [
     "menubar",
     "navigation-menu",
     "notify",
+    "sidebar",
     "skeleton",
     "spinner",
     "tabs",
