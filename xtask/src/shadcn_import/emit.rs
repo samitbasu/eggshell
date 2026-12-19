@@ -741,6 +741,20 @@ pub struct Widget {
     /// Parts shadcn's component has that eggshell's widget does not draw,
     /// by slot, and why: their classes are dropped.
     pub absent: &'static [(&'static str, &'static str)],
+    /// The conditions `cn()` adds classes behind, as the variants that
+    /// say each holds: a class behind one is written once under each.
+    pub guards: &'static [Guarded],
+}
+
+/// A condition a component adds classes behind, as written in its `cn()`,
+/// and the variants a part carries where it holds and where it does not:
+/// one of either list says so. A class behind a condition the widget does
+/// not name is written as if it held.
+#[derive(Debug)]
+pub struct Guarded {
+    pub test: &'static str,
+    pub holds: &'static [&'static str],
+    pub fails: &'static [&'static str],
 }
 
 /// Where a widget's part enum lives: core's `owned`, or an opt-in widget's
@@ -855,6 +869,25 @@ pub struct Assumed {
 }
 
 impl Widget {
+    /// `class` behind `guard`: once under each variant that says the
+    /// condition holds as `guard` asks, or as written if the widget names no
+    /// such condition.
+    fn behind(&self, guard: Option<&super::source::Guard>, class: &str) -> Vec<String> {
+        let Some(guard) = guard else {
+            return vec![class.to_owned()];
+        };
+        match self.guards.iter().find(|g| g.test == guard.test) {
+            None => vec![class.to_owned()],
+            Some(g) => match guard.holds {
+                true => g.holds,
+                false => g.fails,
+            }
+            .iter()
+            .map(|variant| format!("{variant}:{class}"))
+            .collect(),
+        }
+    }
+
     fn named(table: &[(&str, &'static [&'static str])], name: &str) -> Vec<String> {
         match table.iter().find(|(shadcn, _)| *shadcn == name) {
             Some((_, ours)) => ours.iter().map(|n| (*n).to_owned()).collect(),
@@ -1167,38 +1200,41 @@ pub fn emit(
             ("Root", Some((related, class))) => (related.to_owned(), class),
             _ => (part, row.class.text.clone()),
         };
-        let class = match widget.settle(&text) {
-            Ok((class, held)) => {
-                assumed.extend(held.iter().map(|f| (f.variant, f.why)));
-                class
-            }
-            Err(never) => {
-                *kinds.entry(Kind::Never).or_insert(0) += 1;
-                dropped.entry(source).or_insert(never.why);
-                continue;
-            }
-        };
-        match classifier.translate(&highlighted_on_items(&row.slot, &class)) {
-            Err(why) => {
-                *kinds.entry(Kind::Unmapped).or_insert(0) += 1;
-                unmapped.entry(source).or_insert(why);
-            }
-            Ok(t) => {
-                for kind in &t.kinds {
-                    *kinds.entry(*kind).or_insert(0) += 1;
+        for text in widget.behind(row.class.guard.as_ref(), &text) {
+            let source = source.clone();
+            let class = match widget.settle(&text) {
+                Ok((class, held)) => {
+                    assumed.extend(held.iter().map(|f| (f.variant, f.why)));
+                    class
                 }
-                let keys: Vec<String> = t.keys.iter().map(|key| widget.key(key)).collect();
-                for base in &bases {
-                    let when = format!("{base}{}", keys.concat());
-                    for t in widget.over_aliases(&t) {
-                        let piece = (t, source.clone());
-                        match rules.iter_mut().find(|r| r.part == part && r.when == when) {
-                            Some(rule) => rule.pieces.push(piece),
-                            None => rules.push(Rule {
-                                part: part.clone(),
-                                when: when.clone(),
-                                pieces: vec![piece],
-                            }),
+                Err(never) => {
+                    *kinds.entry(Kind::Never).or_insert(0) += 1;
+                    dropped.entry(source).or_insert(never.why);
+                    continue;
+                }
+            };
+            match classifier.translate(&highlighted_on_items(&row.slot, &class)) {
+                Err(why) => {
+                    *kinds.entry(Kind::Unmapped).or_insert(0) += 1;
+                    unmapped.entry(source).or_insert(why);
+                }
+                Ok(t) => {
+                    for kind in &t.kinds {
+                        *kinds.entry(*kind).or_insert(0) += 1;
+                    }
+                    let keys: Vec<String> = t.keys.iter().map(|key| widget.key(key)).collect();
+                    for base in &bases {
+                        let when = format!("{base}{}", keys.concat());
+                        for t in widget.over_aliases(&t) {
+                            let piece = (t, source.clone());
+                            match rules.iter_mut().find(|r| r.part == part && r.when == when) {
+                                Some(rule) => rule.pieces.push(piece),
+                                None => rules.push(Rule {
+                                    part: part.clone(),
+                                    when: when.clone(),
+                                    pieces: vec![piece],
+                                }),
+                            }
                         }
                     }
                 }
@@ -1893,6 +1929,7 @@ mod tests {
         inherited: &[("group-data-[disabled=true]/input-group", "disabled")],
         absent: &[],
         copies: &[],
+        guards: &[],
         facts: &[
             Assumed {
                 variant: "group-data-horizontal/tabs",

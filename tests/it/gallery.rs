@@ -4,7 +4,7 @@
 
 use eggshell_ui::testing::{Driver, Target};
 use egui::{Vec2, vec2};
-use egui_kittest::kittest::Queryable as _;
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 #[allow(dead_code, reason = "the example's main is not run here")]
 #[path = "../../examples/controls_gallery.rs"]
@@ -748,4 +748,73 @@ fn each_overlay_opens_from_its_control() {
         d.frames(10);
         assert!(open(&d), "{key}'s overlay opens ({opens:?})");
     }
+}
+
+#[test]
+fn the_sidebar_sections_search_field_takes_the_focus_and_keeps_what_is_typed() {
+    let state = || State {
+        section: controls_gallery::Section::Sidebars,
+        ..State::default()
+    };
+    let field = || Target::role(egui::Role::TextInput, "Search the docs");
+    let typed = |d: &mut Driver<State>| {
+        d.type_text("rout").frames(3);
+        assert_eq!(
+            d.app().sidebars.search,
+            "rout",
+            "the field keeps what is typed"
+        );
+        assert!(d.painted().shows("rout"), "and shows it");
+    };
+    let mut d = driver(state());
+    d.click(field()).frames(3);
+    typed(&mut d);
+
+    let mut d = driver(state());
+    let point = d.rect(field()).center();
+    d.event(egui::Event::Touch {
+        device_id: egui::TouchDeviceId(0),
+        id: egui::TouchId(0),
+        phase: egui::TouchPhase::Start,
+        pos: point,
+        force: None,
+    });
+    d.click(point).frames(3);
+    typed(&mut d);
+
+    let mut d = driver(state());
+    let field_path = "\"search\"/Field";
+    for _ in 0..12 {
+        let on = matches!(d.focused(), Some(eggshell_ui::testing::Focused::Widget { within: Some(path) }) if path.ends_with(field_path));
+        if on {
+            break;
+        }
+        d.press(egui::Key::Tab).frames(2);
+    }
+    typed(&mut d);
+}
+
+#[test]
+fn the_sidebar_parts_outline_item_becomes_current_and_add_counts() {
+    let mut d = driver(State {
+        section: controls_gallery::Section::Sidebars,
+        ..State::default()
+    });
+    let current = |d: &Driver<State>, name: &str| {
+        d.harness()
+            .get_by_role_and_label(egui::Role::Button, name)
+            .accesskit_node()
+            .aria_current()
+            .is_some()
+    };
+    assert!(current(&d, "Default"), "precondition: Default is current");
+    assert!(!current(&d, "Outline"));
+    d.click(Target::role(egui::Role::Button, "Outline"))
+        .frames(3);
+    assert_eq!(d.app().sidebars.parts, "Outline");
+    assert!(current(&d, "Outline"), "a click makes Outline current");
+    assert!(!current(&d, "Default"));
+    assert!(d.painted().shows("3"), "precondition: Small counts 3");
+    d.click(Target::role(egui::Role::Button, "Add")).frames(3);
+    assert!(d.painted().shows("4"), "Add adds to Small's count");
 }

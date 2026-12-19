@@ -26,7 +26,7 @@ use registry::Style;
 use source::{Class, Origin, Sources};
 
 /// The components of the spike, by their registry file name.
-const COMPONENTS: [&str; 36] = [
+const COMPONENTS: [&str; 37] = [
     "accordion",
     "alert",
     "alert-dialog",
@@ -63,11 +63,12 @@ const COMPONENTS: [&str; 36] = [
     "progress",
     "resizable",
     "button-group",
+    "sidebar",
 ];
 
 /// The widgets whose `Sheet` rules are emitted, and how eggshell names
 /// their shadcn variants and sizes where it names them differently.
-const WIDGETS: [emit::Widget; 35] = [
+const WIDGETS: [emit::Widget; 36] = [
     emit::Widget {
         component: "button",
         home: Home::Core("button"),
@@ -83,6 +84,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[("in-data-[slot=button-group]", "data-[within=button-group]")],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "input",
@@ -99,6 +101,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "input-group",
@@ -135,6 +138,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[("group-data-[disabled=true]/input-group", "disabled")],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "select",
@@ -151,6 +155,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &SELECT_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "combobox",
@@ -173,6 +178,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &COMBOBOX_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "command",
@@ -200,6 +206,7 @@ const WIDGETS: [emit::Widget; 35] = [
         // A palette's list is flat, with no element for a group: the list is
         // its one group, whose `p-1` sits inside the scrolling list as shadcn's.
         copies: &[("Group", &["List"])],
+        guards: &[],
     },
     emit::Widget {
         component: "dropdown-menu",
@@ -216,6 +223,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &MENU_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "separator",
@@ -232,6 +240,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "toggle",
@@ -253,6 +262,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[("data-[state=on]", "aria-pressed")],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "tooltip",
@@ -272,6 +282,7 @@ const WIDGETS: [emit::Widget; 35] = [
             "the overlay draws the arrow, filled like the content",
         )],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "checkbox",
@@ -296,6 +307,7 @@ const WIDGETS: [emit::Widget; 35] = [
         ],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "radio-group",
@@ -319,6 +331,7 @@ const WIDGETS: [emit::Widget; 35] = [
         ],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "switch",
@@ -344,6 +357,7 @@ const WIDGETS: [emit::Widget; 35] = [
         ],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "field",
@@ -369,6 +383,7 @@ const WIDGETS: [emit::Widget; 35] = [
         ],
         absent: &FIELD_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "table",
@@ -388,6 +403,7 @@ const WIDGETS: [emit::Widget; 35] = [
             ("table-caption", "eggshell's table has no caption"),
         ],
         copies: &[("Cell", &["FooterCell"])],
+        guards: &[],
     },
     emit::Widget {
         component: "hover-card",
@@ -407,6 +423,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "dialog",
@@ -426,6 +443,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &DIALOG_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "alert-dialog",
@@ -445,6 +463,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &ALERT_DIALOG_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "sheet",
@@ -464,6 +483,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &SHEET_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "popover",
@@ -483,6 +503,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &POPOVER_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "alert",
@@ -502,6 +523,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "menubar",
@@ -521,6 +543,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &MENUBAR_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "navigation-menu",
@@ -540,6 +563,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &NAVIGATION_MENU_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "badge",
@@ -560,6 +584,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[("[a]", "data-[link=true]")],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "card",
@@ -579,6 +604,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &CARD_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "item",
@@ -598,6 +624,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &ITEM_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "slider",
@@ -614,6 +641,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "accordion",
@@ -633,6 +661,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "sonner",
@@ -652,6 +681,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "skeleton",
@@ -671,6 +701,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "spinner",
@@ -690,6 +721,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "progress",
@@ -709,6 +741,7 @@ const WIDGETS: [emit::Widget; 35] = [
             "eggshell paints the fill, to end straight at the value and follow the track's rounded end, in the look's range colour",
         )],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "tabs",
@@ -725,6 +758,7 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "resizable",
@@ -747,6 +781,7 @@ const WIDGETS: [emit::Widget; 35] = [
         ],
         absent: &RESIZABLE_ABSENT,
         copies: &[],
+        guards: &[],
     },
     emit::Widget {
         component: "button-group",
@@ -766,8 +801,116 @@ const WIDGETS: [emit::Widget; 35] = [
         inherited: &[],
         absent: &[],
         copies: &[],
+        guards: &[],
+    },
+    emit::Widget {
+        component: "sidebar",
+        home: Home::Feature {
+            module: "sidebar",
+            feature: "sidebar",
+        },
+        checked_in: true,
+        variants: &[],
+        sizes: &[],
+        facts: &SIDEBAR,
+        parts: None,
+        bases: &[
+            emit::Base {
+                part: "Separator",
+                component: "separator",
+            },
+            emit::Base {
+                part: "MenuSkeletonIcon",
+                component: "skeleton",
+            },
+            emit::Base {
+                part: "MenuSkeletonText",
+                component: "skeleton",
+            },
+        ],
+        aliases: &[],
+        relations: &[],
+        slot_aliases: &[],
+        inherited: &SIDEBAR_INHERITED,
+        absent: &SIDEBAR_ABSENT,
+        copies: &[],
+        guards: &SIDEBAR_GUARDS,
     },
 ];
+
+/// The states of the sidebar's other parts that a part carries as its own:
+/// the sidebar's side, variant and collapse on its container and inner box,
+/// and a menu button's size, mark and hover on its badge and action, which
+/// it builds beside itself in its item.
+const SIDEBAR_INHERITED: [(&str, &str); 15] = [
+    ("has-data-[variant=inset]", "data-[variant=inset]"),
+    ("group-data-[variant=floating]", "data-[variant=floating]"),
+    ("group-data-[side=left]", "data-[side=left]"),
+    ("group-data-[side=right]", "data-[side=right]"),
+    ("group-data-[collapsible=icon]", "data-[collapsible=icon]"),
+    (
+        "group-data-[collapsible=offcanvas]",
+        "data-[collapsible=offcanvas]",
+    ),
+    ("peer-data-[variant=inset]", "data-[variant=inset]"),
+    ("peer-data-[state=collapsed]", "data-[state=collapsed]"),
+    (
+        "peer-data-[size=default]/menu-button",
+        "data-[size=default]",
+    ),
+    ("peer-data-[size=sm]/menu-button", "data-[size=sm]"),
+    ("peer-data-[size=lg]/menu-button", "data-[size=lg]"),
+    ("peer-data-active/menu-button", "data-active"),
+    // The item is the group its button and action are hovered in.
+    ("peer-hover/menu-button", "group-hover"),
+    ("group-hover/menu-item", "group-hover"),
+    (
+        "group-has-data-[sidebar=menu-action]/menu-item",
+        "data-[action=true]",
+    ),
+];
+
+/// The conditions shadcn's sidebar adds classes behind: its container is
+/// padded around a floating or inset box and bordered beside a plain one,
+/// and a menu action may show only while its item is hovered.
+const SIDEBAR_GUARDS: [emit::Guarded; 2] = [
+    emit::Guarded {
+        test: r#"variant === "floating" || variant === "inset""#,
+        holds: &["data-[variant=floating]", "data-[variant=inset]"],
+        fails: &["data-[variant=sidebar]"],
+    },
+    emit::Guarded {
+        test: "showOnHover",
+        holds: &["data-[show-on-hover=true]"],
+        fails: &[],
+    },
+];
+
+/// The sidebar's states eggshell settles: a menu action shown on hover
+/// stays shown while its item holds the focus, which the widget decides.
+const SIDEBAR: [emit::Assumed; 1] = [emit::Assumed {
+    variant: "group-focus-within/menu-item",
+    fact: emit::Fact::Never,
+    why: "a menu action shown on hover is shown, not hidden, while its item holds the focus",
+}];
+
+/// The parts of shadcn's sidebar that eggshell's does not draw: its box is
+/// in the flow beside the inset, not fixed over a gap, its search field is a
+/// text field, and it does not collapse yet (#777).
+const SIDEBAR_ABSENT: [(&str, &str); 5] = {
+    const FLOW: &str = "eggshell's sidebar box is in the flow: it needs no fixed root or gap";
+    const COLLAPSE: &str = "the sidebar does not collapse yet (#777)";
+    [
+        (
+            "sidebar-input",
+            "a sidebar's search field is a text field, which draws its own frame in the input's look",
+        ),
+        ("sidebar", FLOW),
+        ("sidebar-gap", FLOW),
+        ("sidebar-rail", COLLAPSE),
+        ("sidebar-trigger", COLLAPSE),
+    ]
+};
 
 /// eggshell's splitter turns its grip by swapping its width and height, and
 /// its hit area, shadcn's `after:`, is a node of its own around its line.
@@ -1490,6 +1633,7 @@ const AI_ELEMENTS: [emit::Widget; 1] = [emit::Widget {
         ),
     ],
     copies: &[],
+    guards: &[],
 }];
 
 /// The module of a widget drawn after an AI Elements component.
@@ -1593,11 +1737,13 @@ fn extract(
                     continue;
                 }
                 match rules.get(&class.text) {
-                    Some(applied) => expanded.extend(
-                        applied
-                            .iter()
-                            .map(|inner| (Some(class.text.clone()), inner.clone())),
-                    ),
+                    Some(applied) => expanded.extend(applied.iter().map(|inner| {
+                        let inner = source::Class {
+                            guard: class.guard.clone(),
+                            ..inner.clone()
+                        };
+                        (Some(class.text.clone()), inner)
+                    })),
                     None => expanded.push((None, class)),
                 }
             }
@@ -2024,6 +2170,7 @@ mod tests {
                     text: text.to_owned(),
                     file: 0,
                     span: 0..0,
+                    guard: None,
                 },
             )
         };

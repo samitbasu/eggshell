@@ -75,6 +75,22 @@ pub struct Tokens {
     pub input: Color32,
     /// `--ring`.
     pub ring: Color32,
+    /// `--sidebar`.
+    pub sidebar: Color32,
+    /// `--sidebar-foreground`.
+    pub sidebar_foreground: Color32,
+    /// `--sidebar-primary`.
+    pub sidebar_primary: Color32,
+    /// `--sidebar-primary-foreground`.
+    pub sidebar_primary_foreground: Color32,
+    /// `--sidebar-accent`.
+    pub sidebar_accent: Color32,
+    /// `--sidebar-accent-foreground`.
+    pub sidebar_accent_foreground: Color32,
+    /// `--sidebar-border`.
+    pub sidebar_border: Color32,
+    /// `--sidebar-ring`.
+    pub sidebar_ring: Color32,
     /// `--chart-1`.
     pub chart_1: Color32,
     /// `--chart-2`.
@@ -265,6 +281,14 @@ impl Tokens {
             border: none,
             input: none,
             ring: none,
+            sidebar: none,
+            sidebar_foreground: none,
+            sidebar_primary: none,
+            sidebar_primary_foreground: none,
+            sidebar_accent: none,
+            sidebar_accent_foreground: none,
+            sidebar_border: none,
+            sidebar_ring: none,
             chart_1: none,
             chart_2: none,
             chart_3: none,
@@ -503,6 +527,14 @@ impl Tokens {
             border,
             input,
             ring,
+            sidebar,
+            sidebar_foreground,
+            sidebar_primary,
+            sidebar_primary_foreground,
+            sidebar_accent,
+            sidebar_accent_foreground,
+            sidebar_border,
+            sidebar_ring,
             charts: [chart_1, chart_2, chart_3, chart_4, chart_5],
         } = palette.scheme(theme);
         let (switch_track_off, switch_thumb_on, switch_thumb_off) = match theme {
@@ -527,6 +559,14 @@ impl Tokens {
             border,
             input,
             ring,
+            sidebar,
+            sidebar_foreground,
+            sidebar_primary,
+            sidebar_primary_foreground,
+            sidebar_accent,
+            sidebar_accent_foreground,
+            sidebar_border,
+            sidebar_ring,
             chart_1,
             chart_2,
             chart_3,

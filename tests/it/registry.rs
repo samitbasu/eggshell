@@ -1,6 +1,7 @@
 //! Every base colour with every theme colour gives shadcn's registry values
 //! (`registry/themes.ts`, a copy of the registry's file), converted from
-//! oklch to sRGB, with the base colour's `secondary` and `ring` kept.
+//! oklch to sRGB, with the base color's `secondary` and `ring` kept, and
+//! its `sidebar`, which Rose's dark theme also sets.
 
 use eggshell_ui::theme::Shadcn;
 use eggshell_ui::theme::ShadcnStyle;
@@ -117,6 +118,14 @@ fn by_name(t: &Tokens) -> BTreeMap<&'static str, Color32> {
         ("chart-3", t.chart_3),
         ("chart-4", t.chart_4),
         ("chart-5", t.chart_5),
+        ("sidebar", t.sidebar),
+        ("sidebar-foreground", t.sidebar_foreground),
+        ("sidebar-primary", t.sidebar_primary),
+        ("sidebar-primary-foreground", t.sidebar_primary_foreground),
+        ("sidebar-accent", t.sidebar_accent),
+        ("sidebar-accent-foreground", t.sidebar_accent_foreground),
+        ("sidebar-border", t.sidebar_border),
+        ("sidebar-ring", t.sidebar_ring),
     ])
 }
 
@@ -152,7 +161,13 @@ fn every_pair_is_the_registry_s() {
                 let mut expected = pick(&registry[&registry_name(base, ThemeColor::Base)]);
                 let colored = pick(&registry[&registry_name(base, theme_color)]);
                 let charts = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
-                for key in charts.iter().chain(&["primary", "primary-foreground"]) {
+                let primaries = [
+                    "primary",
+                    "primary-foreground",
+                    "sidebar-primary",
+                    "sidebar-primary-foreground",
+                ];
+                for key in charts.iter().chain(&primaries) {
                     expected.insert((*key).to_owned(), colored[*key].clone());
                 }
                 let want: BTreeMap<&str, Color32> = by_name(&tokens)

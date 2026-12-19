@@ -140,7 +140,7 @@ so lavapipe is needed there too.
 | `fonts` | yes | Geist, bundled (below) |
 | `clipboard` | yes | reading the system clipboard |
 | `accordion`, `alert`, `badge`, `dialog`, `disclosure`, `menubar`, `skeleton`, `spinner`, `tabs` | yes | those widgets |
-| `command`, `form`, `hover-card`, `markdown`, `navigation-menu`, `notify` | no | those widgets |
+| `command`, `form`, `hover-card`, `markdown`, `navigation-menu`, `notify`, `sidebar` | no | those widgets |
 | `inspect` | no | why a node has its values: `Tw::why_of`, `PlacedFrame::why` and `computed_style`, `Tw::taffy_style`, and the debug overlay's pinned node with its Computed-style pane. It records where every class was written, in any profile, release included |
 | `driver` | no | `testing::Driver`, for tests |
 | `screenshots`, `window-shots`, `snapshots` | no | rendering to images, for tests and golden images |
