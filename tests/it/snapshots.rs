@@ -1247,6 +1247,7 @@ owned_section_goldens! {
     controls_gallery_splitters_light, controls_gallery_splitters_dark: Splitters;
     controls_gallery_button_groups_light, controls_gallery_button_groups_dark: ButtonGroups;
     controls_gallery_sidebars_light, controls_gallery_sidebars_dark: Sidebars;
+    controls_gallery_sidebars_collapsed_light, controls_gallery_sidebars_collapsed_dark: SidebarsCollapsed;
 }
 
 /// How a splitters golden drives the gallery's splitter section.
@@ -1372,6 +1373,124 @@ fn sidebars_hovered(name: &str, theme: egui::Theme) {
             harness.run_steps(6);
         },
     );
+}
+
+/// The collapsed sidebar section with the pointer on an icon of the inset
+/// sidebar, collapsed to its icons: the icon fills and its tooltip shows
+/// beside it.
+#[test]
+fn controls_gallery_sidebars_collapsed_tooltip_light() {
+    sidebars_collapsed_pointed(
+        "controls_gallery_sidebars_collapsed_tooltip_light",
+        egui::Theme::Light,
+        Pointed::Icon,
+    );
+}
+
+#[test]
+fn controls_gallery_sidebars_collapsed_tooltip_dark() {
+    sidebars_collapsed_pointed(
+        "controls_gallery_sidebars_collapsed_tooltip_dark",
+        egui::Theme::Dark,
+        Pointed::Icon,
+    );
+}
+
+/// The sidebar section with the pointer on the docs sidebar's rail: its
+/// line shows.
+#[test]
+fn controls_gallery_sidebars_rail_hovered_light() {
+    sidebars_collapsed_pointed(
+        "controls_gallery_sidebars_rail_hovered_light",
+        egui::Theme::Light,
+        Pointed::Rail,
+    );
+}
+
+#[test]
+fn controls_gallery_sidebars_rail_hovered_dark() {
+    sidebars_collapsed_pointed(
+        "controls_gallery_sidebars_rail_hovered_dark",
+        egui::Theme::Dark,
+        Pointed::Rail,
+    );
+}
+
+/// The collapsed sidebar section with the pointer on the docs sidebar's
+/// rail, which stays at the frame's edge: it fills and its line shows.
+#[test]
+fn controls_gallery_sidebars_collapsed_rail_hovered_light() {
+    sidebars_collapsed_pointed(
+        "controls_gallery_sidebars_collapsed_rail_hovered_light",
+        egui::Theme::Light,
+        Pointed::ClosedRail,
+    );
+}
+
+#[test]
+fn controls_gallery_sidebars_collapsed_rail_hovered_dark() {
+    sidebars_collapsed_pointed(
+        "controls_gallery_sidebars_collapsed_rail_hovered_dark",
+        egui::Theme::Dark,
+        Pointed::ClosedRail,
+    );
+}
+
+/// What a sidebar golden points at.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Pointed {
+    /// An icon of the collapsed section's inset sidebar.
+    Icon,
+    /// The rail of the open section's docs sidebar.
+    Rail,
+    /// The rail of the collapsed section's docs sidebar, at the frame's
+    /// edge.
+    ClosedRail,
+}
+
+fn sidebars_collapsed_pointed(name: &str, theme: egui::Theme, pointed: Pointed) {
+    let (section, end) = match pointed {
+        Pointed::Icon => (
+            controls_gallery::Section::SidebarsCollapsed,
+            "\"projects\"/\"Design Engineering\"/\"Design Engineering\"",
+        ),
+        Pointed::Rail => (
+            controls_gallery::Section::Sidebars,
+            "\"docs\"/Sidebar(Left)/Rail",
+        ),
+        Pointed::ClosedRail => (
+            controls_gallery::Section::SidebarsCollapsed,
+            "\"docs\"/Sidebar(Left)/Rail",
+        ),
+    };
+    owned_section_after(name, section, theme, |harness| {
+        let rect = harness
+            .state()
+            .nodes
+            .iter()
+            .find(|(path, _)| path.ends_with(end))
+            .map(|(_, rect)| *rect)
+            .unwrap_or_else(|| panic!("a node ending {end}"));
+        let at = match pointed {
+            // Half the rail of a sidebar closed off its edge is outside the
+            // frame.
+            Pointed::ClosedRail => rect.right_center() - egui::vec2(4.0, 0.0),
+            Pointed::Icon | Pointed::Rail => rect.center(),
+        };
+        harness.hover_at(at);
+        harness.set_render_cursor(false);
+        harness.run_steps(120);
+        if pointed == Pointed::Icon {
+            assert!(
+                harness
+                    .state()
+                    .nodes
+                    .iter()
+                    .any(|(path, _)| path.contains("Tooltip(")),
+                "the icon's tooltip shows"
+            );
+        }
+    });
 }
 
 /// The enabled number field with its field focused: the ring surrounds the field.
@@ -2109,6 +2228,7 @@ mod lyra {
         controls_gallery_lyra_labels_light, controls_gallery_lyra_labels_dark: Labels;
         controls_gallery_lyra_button_groups_light, controls_gallery_lyra_button_groups_dark: ButtonGroups;
         controls_gallery_lyra_sidebars_light, controls_gallery_lyra_sidebars_dark: Sidebars;
+        controls_gallery_lyra_sidebars_collapsed_light, controls_gallery_lyra_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2189,6 +2309,7 @@ mod nova {
         controls_gallery_nova_labels_light, controls_gallery_nova_labels_dark: Labels;
         controls_gallery_nova_button_groups_light, controls_gallery_nova_button_groups_dark: ButtonGroups;
         controls_gallery_nova_sidebars_light, controls_gallery_nova_sidebars_dark: Sidebars;
+        controls_gallery_nova_sidebars_collapsed_light, controls_gallery_nova_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2269,6 +2390,7 @@ mod maia {
         controls_gallery_maia_labels_light, controls_gallery_maia_labels_dark: Labels;
         controls_gallery_maia_button_groups_light, controls_gallery_maia_button_groups_dark: ButtonGroups;
         controls_gallery_maia_sidebars_light, controls_gallery_maia_sidebars_dark: Sidebars;
+        controls_gallery_maia_sidebars_collapsed_light, controls_gallery_maia_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2349,6 +2471,7 @@ mod mira {
         controls_gallery_mira_labels_light, controls_gallery_mira_labels_dark: Labels;
         controls_gallery_mira_button_groups_light, controls_gallery_mira_button_groups_dark: ButtonGroups;
         controls_gallery_mira_sidebars_light, controls_gallery_mira_sidebars_dark: Sidebars;
+        controls_gallery_mira_sidebars_collapsed_light, controls_gallery_mira_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2428,6 +2551,7 @@ mod luma {
         controls_gallery_luma_labels_light, controls_gallery_luma_labels_dark: Labels;
         controls_gallery_luma_button_groups_light, controls_gallery_luma_button_groups_dark: ButtonGroups;
         controls_gallery_luma_sidebars_light, controls_gallery_luma_sidebars_dark: Sidebars;
+        controls_gallery_luma_sidebars_collapsed_light, controls_gallery_luma_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2509,6 +2633,7 @@ mod sera {
         controls_gallery_sera_labels_light, controls_gallery_sera_labels_dark: Labels;
         controls_gallery_sera_button_groups_light, controls_gallery_sera_button_groups_dark: ButtonGroups;
         controls_gallery_sera_sidebars_light, controls_gallery_sera_sidebars_dark: Sidebars;
+        controls_gallery_sera_sidebars_collapsed_light, controls_gallery_sera_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects
@@ -2589,6 +2714,7 @@ mod rhea {
         controls_gallery_rhea_labels_light, controls_gallery_rhea_labels_dark: Labels;
         controls_gallery_rhea_button_groups_light, controls_gallery_rhea_button_groups_dark: ButtonGroups;
         controls_gallery_rhea_sidebars_light, controls_gallery_rhea_sidebars_dark: Sidebars;
+        controls_gallery_rhea_sidebars_collapsed_light, controls_gallery_rhea_sidebars_collapsed_dark: SidebarsCollapsed;
     }
 
     /// The text edits of the cells section, whose computed and drawn rects

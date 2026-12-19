@@ -896,10 +896,10 @@ const SIDEBAR: [emit::Assumed; 1] = [emit::Assumed {
 
 /// The parts of shadcn's sidebar that eggshell's does not draw: its box is
 /// in the flow beside the inset, not fixed over a gap, its search field is a
-/// text field, and it does not collapse yet (#777).
-const SIDEBAR_ABSENT: [(&str, &str); 5] = {
+/// text field, and its trigger is a ghost icon button, whose
+/// `cn-sidebar-trigger` no style gives a rule.
+const SIDEBAR_ABSENT: [(&str, &str); 4] = {
     const FLOW: &str = "eggshell's sidebar box is in the flow: it needs no fixed root or gap";
-    const COLLAPSE: &str = "the sidebar does not collapse yet (#777)";
     [
         (
             "sidebar-input",
@@ -907,8 +907,10 @@ const SIDEBAR_ABSENT: [(&str, &str); 5] = {
         ),
         ("sidebar", FLOW),
         ("sidebar-gap", FLOW),
-        ("sidebar-rail", COLLAPSE),
-        ("sidebar-trigger", COLLAPSE),
+        (
+            "sidebar-trigger",
+            "the trigger is a ghost `icon-sm` button, drawn in the button's look",
+        ),
     ]
 };
 
