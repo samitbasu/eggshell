@@ -33,7 +33,9 @@ use eggshell_ui::owned::choice::Choice;
 use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::notify::{Lifetime, Notice, NoticeId, ScreenAnchor};
 use eggshell_ui::owned::separator::Orientation;
-use eggshell_ui::owned::sidebar::{self, ButtonSize, Skeleton, Variant as SidebarVariant};
+use eggshell_ui::owned::sidebar::{
+    self, ButtonSize, Collapsible, Skeleton, Variant as SidebarVariant,
+};
 use eggshell_ui::owned::splitter::PaneSize;
 use eggshell_ui::owned::table::Column;
 use eggshell_ui::owned::text_field::{self, Field};
@@ -308,10 +310,12 @@ pub enum Section {
     ButtonGroups,
     /// Sidebars: shadcn's sidebar blocks, on the left and on the right.
     Sidebars,
+    /// The same sidebars closed: off their edges, and down to their icons.
+    SidebarsCollapsed,
 }
 
 impl Section {
-    pub const ALL: [(Self, &'static str); 14] = [
+    pub const ALL: [(Self, &'static str); 15] = [
         (Self::Cells, "text"),
         (Self::Buttons, "button"),
         (Self::Choices, "choice"),
@@ -326,6 +330,7 @@ impl Section {
         (Self::Splitters, "splitter"),
         (Self::ButtonGroups, "button group"),
         (Self::Sidebars, "sidebar"),
+        (Self::SidebarsCollapsed, "sidebar collapsed"),
     ];
 }
 
@@ -826,7 +831,12 @@ pub fn view(b: &mut B<'_, '_>, state: &State) {
             Section::ButtonGroups => {
                 b.scope(Section::ButtonGroups, |s| button_groups_section(s, state))
             }
-            Section::Sidebars => b.scope(Section::Sidebars, |s| sidebars_section(s, state)),
+            Section::Sidebars => b.scope(Section::Sidebars, |s| {
+                sidebars_section(s, state, Shelf::Open);
+            }),
+            Section::SidebarsCollapsed => b.scope(Section::SidebarsCollapsed, |s| {
+                sidebars_section(s, state, Shelf::Collapsed);
+            }),
         },
     );
 }
@@ -2715,8 +2725,9 @@ fn icon_toggles(b: &mut B<'_, '_>, g: &Groups) {
 
 /// What the sidebar section's sidebars hold: the page each has open,
 /// whether the inset sidebar's "Playground" and its "Platform" group are
-/// open, the docs sidebar's search, and how many the parts sidebar's
-/// "Add" has added to its small item's count.
+/// open, the docs sidebar's search, how many the parts sidebar's "Add" has
+/// added to its small item's count, and whether each frame's sidebar is
+/// open, in the sidebar section and in the collapsed one.
 pub struct Sidebars {
     pub docs: &'static str,
     pub guide: &'static str,
@@ -2726,6 +2737,8 @@ pub struct Sidebars {
     pub parts: &'static str,
     pub search: String,
     pub added: u32,
+    pub open: [bool; 4],
+    pub collapsed: [bool; 4],
 }
 
 impl Default for Sidebars {
@@ -2739,8 +2752,45 @@ impl Default for Sidebars {
             parts: "Default",
             search: String::new(),
             added: 0,
+            open: [true; 4],
+            collapsed: [false; 4],
         }
     }
+}
+
+impl Sidebars {
+    /// Whether the sidebar of `frame` on `shelf` is open.
+    fn shown(&self, shelf: Shelf, frame: usize) -> Shown {
+        Shown::from(self.shelf(shelf)[frame])
+    }
+
+    fn shelf(&self, shelf: Shelf) -> &[bool; 4] {
+        match shelf {
+            Shelf::Open => &self.open,
+            Shelf::Collapsed => &self.collapsed,
+        }
+    }
+
+    fn shelf_mut(&mut self, shelf: Shelf) -> &mut [bool; 4] {
+        match shelf {
+            Shelf::Open => &mut self.open,
+            Shelf::Collapsed => &mut self.collapsed,
+        }
+    }
+}
+
+/// Which section a sidebar frame is in: the one whose sidebars start open,
+/// or the one whose sidebars start closed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Shelf {
+    Open,
+    Collapsed,
+}
+
+/// What a frame's provider tells the state when its sidebar is asked to
+/// open or close, for `frame` on `shelf`.
+fn open_change((shelf, frame): (Shelf, usize)) -> impl FnOnce(&mut State, bool) + 'static {
+    move |s: &mut State, open| s.sidebars.shelf_mut(shelf)[frame] = open
 }
 
 /// The size of each of the sidebar section's frames.
@@ -2766,10 +2816,12 @@ const DOCS: [(&str, &[&str]); 3] = [
 ];
 
 /// shadcn's sidebar blocks in four frames: `sidebar-01` on the left,
-/// `sidebar-03` floating on the right, `sidebar-07` inset on the left with a
-/// folding group and hover actions, and the menu button's sizes, outline,
-/// badges and skeletons inset on the right.
-fn sidebars_section(s: &mut S<'_, '_>, state: &State) {
+/// `sidebar-03` floating on the right, both sliding off their edges,
+/// `sidebar-07` inset on the left with a folding group and hover actions,
+/// and the menu button's sizes, outline, badges and skeletons inset on the
+/// right, both narrowing to their icons. Each has a rail and a trigger in
+/// its inset's header; on the `Collapsed` shelf they start closed.
+fn sidebars_section(s: &mut S<'_, '_>, state: &State, shelf: Shelf) {
     let t = common::tokens(s.ctx());
     let frame = tw()
         .w_px(SIDEBAR_FRAME.x)
@@ -2780,14 +2832,21 @@ fn sidebars_section(s: &mut S<'_, '_>, state: &State) {
         .rounded_px(t.radius.lg())
         .overflow_hidden();
     s.div(tw().flex().flex_wrap().gap(3.0).p(3.0), |b| {
-        b.div_with_key("sidebar-01", frame.clone(), |b| docs_sidebar(b, state));
-        b.div_with_key("sidebar-03", frame.clone(), |b| guide_sidebar(b, state));
-        b.div_with_key("sidebar-07", frame.clone(), |b| app_sidebar(b, state));
-        b.div_with_key("parts", frame, |b| parts_sidebar(b, state));
+        b.div_with_key("sidebar-01", frame.clone(), |b| {
+            docs_sidebar(b, state, (shelf, 0));
+        });
+        b.div_with_key("sidebar-03", frame.clone(), |b| {
+            guide_sidebar(b, state, (shelf, 1));
+        });
+        b.div_with_key("sidebar-07", frame.clone(), |b| {
+            app_sidebar(b, state, (shelf, 2));
+        });
+        b.div_with_key("parts", frame, |b| parts_sidebar(b, state, (shelf, 3)));
     });
 }
 
-/// An inset's header: its page's title over a rule, as shadcn's blocks'.
+/// An inset's header: the sidebar's trigger and a rule beside its page's
+/// title, over a rule, as shadcn's blocks'.
 fn inset_header(b: &mut B<'_, '_>, title: &str) {
     let t = common::tokens(b.ctx());
     b.div(
@@ -2799,7 +2858,13 @@ fn inset_header(b: &mut B<'_, '_>, title: &str) {
             .border_b(1.0)
             .border_color(t.border)
             .px(4.0),
-        |b| b.text(tw().text_sm().font_medium(), title.to_owned()),
+        |b| {
+            b.sidebar_trigger("trigger").classes(tw().ml(-1.0)).add();
+            b.separator_with_key("rule", Orientation::Vertical)
+                .classes(tw().mr(2.0).h(4.0).self_auto())
+                .add();
+            b.text(tw().text_sm().font_medium(), title.to_owned());
+        },
     );
     b.div(tw().flex().flex_1().flex_col().gap(4.0).p(4.0), |b| {
         for row in 0..3 {
@@ -2838,10 +2903,10 @@ fn two_lines(b: &mut B<'_, '_>, title: &str, line: &str) {
 
 /// shadcn's `sidebar-01`: a version switcher and a search field over groups
 /// of links, on the left.
-fn docs_sidebar(b: &mut B<'_, '_>, state: &State) {
+fn docs_sidebar(b: &mut B<'_, '_>, state: &State, at: (Shelf, usize)) {
     let page = state.sidebars.docs;
     let search = state.sidebars.search.clone();
-    b.sidebar_provider("docs", |p| {
+    let provider = b.sidebar_provider("docs", |p| {
         p.sidebar(move |s| {
             s.header(|b| {
                 b.sidebar_menu("switcher", |b| {
@@ -2884,17 +2949,20 @@ fn docs_sidebar(b: &mut B<'_, '_>, state: &State) {
             })
             .add();
         })
+        .rail()
         .add();
         p.inset(move |b| inset_header(b, page));
-    })
-    .add();
+    });
+    provider
+        .open(state.sidebars.shown(at.0, at.1), open_change(at))
+        .add();
 }
 
 /// shadcn's `sidebar-03`: one group of sections, each with a sub-menu of
 /// links, floating on the right.
-fn guide_sidebar(b: &mut B<'_, '_>, state: &State) {
+fn guide_sidebar(b: &mut B<'_, '_>, state: &State, at: (Shelf, usize)) {
     let page = state.sidebars.guide;
-    b.sidebar_provider("guide", |p| {
+    let provider = b.sidebar_provider("guide", |p| {
         p.inset(move |b| inset_header(b, page));
         p.sidebar(move |s| {
             s.content("sections", |b| {
@@ -2928,19 +2996,22 @@ fn guide_sidebar(b: &mut B<'_, '_>, state: &State) {
         })
         .side(sidebar::Side::Right)
         .variant(SidebarVariant::Floating)
+        .rail()
         .add();
-    })
-    .add();
+    });
+    provider
+        .open(state.sidebars.shown(at.0, at.1), open_change(at))
+        .add();
 }
 
 /// shadcn's `sidebar-07`: a team over a folding "Platform" group whose
 /// "Playground" opens a sub-menu, and projects with actions shown on hover,
 /// inset on the left, over its user.
-fn app_sidebar(b: &mut B<'_, '_>, state: &State) {
+fn app_sidebar(b: &mut B<'_, '_>, state: &State, at: (Shelf, usize)) {
     let g = &state.sidebars;
     let (page, playground, platform) = (g.app, g.playground, g.platform);
     let more = glyphs::icon(b.ctx(), Glyph::Ellipsis);
-    b.sidebar_provider("app", |p| {
+    let provider = b.sidebar_provider("app", |p| {
         p.sidebar(move |s| {
             s.header(|b| {
                 b.sidebar_menu("team", |b| {
@@ -3034,18 +3105,22 @@ fn app_sidebar(b: &mut B<'_, '_>, state: &State) {
             });
         })
         .variant(SidebarVariant::Inset)
+        .collapsible(Collapsible::Icon)
+        .rail()
         .add();
         p.inset(move |b| inset_header(b, page));
-    })
-    .add();
+    });
+    provider
+        .open(state.sidebars.shown(at.0, at.1), open_change(at))
+        .add();
 }
 
 /// The menu button's sizes and outline, badges, a group's action that adds
 /// to the small item's count, and placeholders, inset on the right.
-fn parts_sidebar(b: &mut B<'_, '_>, state: &State) {
+fn parts_sidebar(b: &mut B<'_, '_>, state: &State, at: (Shelf, usize)) {
     let active = state.sidebars.parts;
     let added = state.sidebars.added;
-    b.sidebar_provider("parts", |p| {
+    let provider = b.sidebar_provider("parts", |p| {
         p.inset(move |b| inset_header(b, active));
         p.sidebar(move |s| {
             s.content("parts", |b| {
@@ -3096,7 +3171,11 @@ fn parts_sidebar(b: &mut B<'_, '_>, state: &State) {
         })
         .side(sidebar::Side::Right)
         .variant(SidebarVariant::Inset)
+        .collapsible(Collapsible::Icon)
+        .rail()
         .add();
-    })
-    .add();
+    });
+    provider
+        .open(state.sidebars.shown(at.0, at.1), open_change(at))
+        .add();
 }

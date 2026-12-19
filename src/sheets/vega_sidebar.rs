@@ -265,6 +265,35 @@ static INNER_2: Table = rule_table! {
         .ring(1.0)
 };
 
+static RAIL_1: Table = rule_table! {
+    from(SIDEBAR, 298, "absolute")
+        .absolute()
+    from(SIDEBAR, 298, "inset-y-0")
+        .inset_y(0.0)
+    from(SIDEBAR, 298, "z-20")
+        .z(20)
+    from(SIDEBAR, 298, "hidden")
+        .hidden()
+    from(SIDEBAR, 298, "w-4")
+        .w(4.0)
+    from(SIDEBAR, 298, "transition-all")
+        .transition(Duration::from_millis(150))
+    from(SIDEBAR, 298, "ease-linear")
+        .ease_linear()
+    from(SIDEBAR, 298, "sm:flex")
+        .flex()
+};
+
+static RAIL_2: Table = rule_table! {
+    from(SIDEBAR, 298, "group-data-[side=right]:left-0")
+        .left(0.0)
+};
+
+static RAIL_3: Table = rule_table! {
+    from(SIDEBAR, 301, "hover:group-data-[collapsible=offcanvas]:bg-sidebar")
+        .hover(|p| p.bg(k.sidebar))
+};
+
 static INSET_1: Table = rule_table! {
     from(VEGA, 1123, "bg-background")
         .bg(k.background)
@@ -755,6 +784,9 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Container, when().variant(Variant("sidebar")).attr("side", "right"), Replace::Keep, &CONTAINER_7);
     s.set_static(Inner, when(), Replace::Below, &INNER_1);
     s.set_static(Inner, when().variant(Variant("floating")), Replace::Keep, &INNER_2);
+    s.set_static(Rail, when(), Replace::Below, &RAIL_1);
+    s.set_static(Rail, when().attr("side", "right"), Replace::Keep, &RAIL_2);
+    s.set_static(Rail, when().attr("collapsible", "offcanvas"), Replace::Keep, &RAIL_3);
     s.set_static(Inset, when(), Replace::Below, &INSET_1);
     s.set_static(Inset, when().variant(Variant("inset")), Replace::Keep, &INSET_2);
     s.set_static(Inset, when().variant(Variant("inset")).attr("state", "collapsed"), Replace::Keep, &INSET_3);
@@ -804,6 +836,21 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/sidebar.tsx:232  w-(--sidebar-width) (no `Tw` method for `w-(--sidebar-width)`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:235  group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)] (arbitrary value `w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:236  group-data-[collapsible=icon]:w-(--sidebar-width-icon) (no `Tw` method for `w-(--sidebar-width-icon)`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:absolute (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:inset-y-0 (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:start-1/2 (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:w-[2px] (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  group-data-[side=left]:-right-4 (no `Tw` method for `-right-4`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  ltr:-translate-x-1/2 (variant `ltr:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  rtl:-translate-x-1/2 (variant `rtl:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:299  in-data-[side=left]:cursor-w-resize (variant `in-data-[side=left]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:299  in-data-[side=right]:cursor-e-resize (variant `in-data-[side=right]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:300  [[data-side=left][data-state=collapsed]_&]:cursor-e-resize (variant `[[data-side=left][data-state=collapsed]_&]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:300  [[data-side=right][data-state=collapsed]_&]:cursor-w-resize (variant `[[data-side=right][data-state=collapsed]_&]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:301  group-data-[collapsible=offcanvas]:after:left-full (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:301  group-data-[collapsible=offcanvas]:translate-x-0 (no value of `translate-x-0` for its `Tw` method)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:302  [[data-side=left][data-collapsible=offcanvas]_&]:-right-2 (variant `[[data-side=left][data-collapsible=offcanvas]_&]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:303  [[data-side=right][data-collapsible=offcanvas]_&]:-left-2 (variant `[[data-side=right][data-collapsible=offcanvas]_&]:`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:380  overflow-auto (no `Tw` method for `overflow-auto`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:434  after:-inset-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:434  after:absolute (variant `after:`)
@@ -817,6 +864,7 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/sidebar.tsx:675  -translate-x-px (no `Tw` method for `-translate-x-px`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:675  [&>span:last-child]:truncate (variant `[&>span:last-child]:`)
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
+    // unmapped: registry/styles/style-vega.css:1119  hover:after:bg-sidebar-border (variant `after:`)
     // unmapped: registry/styles/style-vega.css:1159  duration-200 (no `Tw` method for `duration-200`)
     // unmapped: registry/styles/style-vega.css:1159  transition-[margin,opacity] (arbitrary value `transition-[margin,opacity]`)
     // unmapped: registry/styles/style-vega.css:1167  transition-[width,height,padding] (arbitrary value `transition-[width,height,padding]`)
@@ -856,6 +904,9 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Container, when().variant(Variant("sidebar")).attr("side", "right"), Replace::Keep, &CONTAINER_7);
     s.set_static(Inner, when(), Replace::Below, &INNER_1);
     s.set_static(Inner, when().variant(Variant("floating")), Replace::Keep, &INNER_2);
+    s.set_static(Rail, when(), Replace::Below, &RAIL_1);
+    s.set_static(Rail, when().attr("side", "right"), Replace::Keep, &RAIL_2);
+    s.set_static(Rail, when().attr("collapsible", "offcanvas"), Replace::Keep, &RAIL_3);
     s.set_static(Inset, when(), Replace::Below, &INSET_1);
     s.set_static(Inset, when().variant(Variant("inset")), Replace::Keep, &INSET_2);
     s.set_static(Inset, when().variant(Variant("inset")).attr("state", "collapsed"), Replace::Keep, &INSET_3);
@@ -905,6 +956,21 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/sidebar.tsx:232  w-(--sidebar-width) (no `Tw` method for `w-(--sidebar-width)`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:235  group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)] (arbitrary value `w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:236  group-data-[collapsible=icon]:w-(--sidebar-width-icon) (no `Tw` method for `w-(--sidebar-width-icon)`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:absolute (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:inset-y-0 (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:start-1/2 (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  after:w-[2px] (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  group-data-[side=left]:-right-4 (no `Tw` method for `-right-4`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  ltr:-translate-x-1/2 (variant `ltr:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:298  rtl:-translate-x-1/2 (variant `rtl:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:299  in-data-[side=left]:cursor-w-resize (variant `in-data-[side=left]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:299  in-data-[side=right]:cursor-e-resize (variant `in-data-[side=right]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:300  [[data-side=left][data-state=collapsed]_&]:cursor-e-resize (variant `[[data-side=left][data-state=collapsed]_&]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:300  [[data-side=right][data-state=collapsed]_&]:cursor-w-resize (variant `[[data-side=right][data-state=collapsed]_&]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:301  group-data-[collapsible=offcanvas]:after:left-full (variant `after:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:301  group-data-[collapsible=offcanvas]:translate-x-0 (no value of `translate-x-0` for its `Tw` method)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:302  [[data-side=left][data-collapsible=offcanvas]_&]:-right-2 (variant `[[data-side=left][data-collapsible=offcanvas]_&]:`)
+    // unmapped: registry/bases/radix/ui/sidebar.tsx:303  [[data-side=right][data-collapsible=offcanvas]_&]:-left-2 (variant `[[data-side=right][data-collapsible=offcanvas]_&]:`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:380  overflow-auto (no `Tw` method for `overflow-auto`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:434  after:-inset-2 (variant `after:`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:434  after:absolute (variant `after:`)
@@ -918,6 +984,7 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/bases/radix/ui/sidebar.tsx:675  -translate-x-px (no `Tw` method for `-translate-x-px`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:675  [&>span:last-child]:truncate (variant `[&>span:last-child]:`)
     // unmapped: registry/bases/radix/ui/skeleton.tsx:7  animate-pulse (no `Tw` method for `animate-pulse`)
+    // unmapped: registry/styles/style-vega.css:1119  hover:after:bg-sidebar-border (variant `after:`)
     // unmapped: registry/styles/style-vega.css:1159  duration-200 (no `Tw` method for `duration-200`)
     // unmapped: registry/styles/style-vega.css:1159  transition-[margin,opacity] (arbitrary value `transition-[margin,opacity]`)
     // unmapped: registry/styles/style-vega.css:1167  transition-[width,height,padding] (arbitrary value `transition-[width,height,padding]`)

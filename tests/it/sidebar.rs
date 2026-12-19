@@ -1,7 +1,9 @@
 //! The sidebar: shadcn's `Sidebar` beside its inset, driven through the
 //! real layout, event and draw path.
 
-use eggshell_ui::owned::sidebar::{Action, ButtonSize, Side, Variant};
+use core::time::Duration;
+
+use eggshell_ui::owned::sidebar::{Action, ButtonSize, Collapsible, Shortcut, Side, Variant};
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, Target};
 use eggshell_ui::theme::{Shadcn, ShadcnStyle};
@@ -34,6 +36,20 @@ struct App {
     projects: u32,
     open: bool,
     acted: u32,
+    /// Whether the collapsing view's sidebar is open, where the app keeps it.
+    nav: bool,
+    collapsible: Collapsible,
+    shortcut: Shortcut,
+    keeps: Keeps,
+    /// What the collapsing view's provider has asked of the app.
+    asked: Vec<bool>,
+}
+
+/// Who keeps whether the collapsing view's sidebar is open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Keeps {
+    App,
+    Provider,
 }
 
 impl Default for App {
@@ -45,6 +61,11 @@ impl Default for App {
             projects: 2,
             open: true,
             acted: 0,
+            nav: true,
+            collapsible: Collapsible::Offcanvas,
+            shortcut: Shortcut::TOGGLE,
+            keeps: Keeps::App,
+            asked: Vec::new(),
         }
     }
 }
@@ -59,6 +80,7 @@ fn driver_in(app: App, view: support::View<App>, style: ShadcnStyle) -> Driver<A
     )
     .look(&SharedLook::new(Shadcn::new(style).themed()))
     .theme(Theme::Light)
+    .settle_within(Duration::from_secs(1))
     .build();
     d.frames(6);
     d
@@ -243,7 +265,10 @@ fn laid_out(side: Side, variant: Variant) -> (Rect, Rect, Rect) {
         mail,
     );
     let sidebar = rect_ending(&d, &format!("\"app\"/Sidebar({side:?})"));
-    let inner = rect_ending(&d, &format!("\"app\"/Sidebar({side:?})/<div>"));
+    let inner = rect_ending(
+        &d,
+        &format!("\"app\"/Sidebar({side:?})/Clip/Container/<div>"),
+    );
     let inset = rect_ending(&d, "\"app\"/Inset");
     (sidebar, inner, inset)
 }
@@ -675,4 +700,481 @@ fn every_text_field_beside_and_in_sidebars_takes_the_focus_by_click_tap_and_tab(
         ["Left", "Inset", "Right"],
         "Tab reaches each in turn"
     );
+}
+
+/// The width of the collapsing view's row, which leaves the window room
+/// for the frame's offset.
+const ROW: f32 = SIZE.x - 16.0;
+
+/// A sidebar of pages with icons and a rail, collapsing as the app says,
+/// beside an inset holding a trigger, a search field and the page.
+fn collapsing(b: &mut Builder<'_, '_, App>, app: &App) {
+    let (page, side, variant, collapsible) = (app.page, app.side, app.variant, app.collapsible);
+    let (nav, keeps, shortcut) = (app.nav, app.keeps, app.shortcut);
+    b.div_with_key("frame", tw().w_px(ROW).h_px(SIZE.y), |b| {
+        let provider = b
+            .sidebar_provider("app", |p| {
+                p.sidebar(move |s| {
+                    s.content("nav", |b| {
+                        b.sidebar_group("mail", |b| {
+                            b.sidebar_menu("pages", |b| {
+                                for name in PAGES {
+                                    b.sidebar_menu_item(name, |b| {
+                                        b.sidebar_menu_button(name, name)
+                                            .icon(Icon::new(icons::FILE))
+                                            .is_active(name == page)
+                                            .badge("3")
+                                            .on_click(move |app: &mut App| app.page = name);
+                                    });
+                                }
+                            });
+                        })
+                        .label("Mail")
+                        .add();
+                    })
+                    .add();
+                })
+                .side(side)
+                .variant(variant)
+                .collapsible(collapsible)
+                .rail()
+                .add();
+                p.inset(|b| {
+                    b.div(tw().flex().items_center().gap(2.0).p(2.0), |b| {
+                        b.sidebar_trigger("toggle").add();
+                        b.text_field("search", "")
+                            .named("Search")
+                            .on_change(|_: &mut App, _| {});
+                    });
+                    b.div_with_key("page", tw().flex_1().w_full(), |_| {});
+                });
+            })
+            .shortcut(shortcut);
+        match keeps {
+            Keeps::App => provider
+                .open(nav.into(), |app: &mut App, open| {
+                    app.asked.push(open);
+                    app.nav = open;
+                })
+                .add(),
+            Keeps::Provider => provider.add(),
+        }
+    });
+}
+
+/// The collapsing view's driver for `app`.
+fn collapsing_driver(app: App) -> Driver<App> {
+    driver(app, collapsing)
+}
+
+/// The sidebar's column, its box and the inset.
+fn columns(d: &Driver<App>, side: Side) -> (Rect, Option<Rect>, Rect) {
+    let column = rect_ending(d, &format!("\"app\"/Sidebar({side:?})"));
+    let container = d
+        .frame()
+        .nodes()
+        .any(|node| node.path().ends_with("/Clip/Container"))
+        .then(|| rect_ending(d, "/Clip/Container"));
+    (column, container, rect_ending(d, "\"app\"/Inset"))
+}
+
+/// The rects of every node of the frame, by path.
+fn layout(d: &Driver<App>) -> Vec<(String, Rect)> {
+    support::nodes(d)
+}
+
+/// The trigger.
+fn trigger() -> Target {
+    Target::suffix("\"toggle\"")
+}
+
+/// Ctrl+B, Cmd+B on macOS.
+fn ctrl_b() -> eggshell_ui::Chord {
+    eggshell_ui::Chord::new(egui::Modifiers::COMMAND, egui::Key::B).expect("a chord")
+}
+
+#[test]
+fn each_collapse_mode_narrows_the_column_and_the_inset_follows() {
+    for (collapsible, variant, closed) in [
+        (Collapsible::Offcanvas, Variant::Sidebar, 0.0),
+        (Collapsible::Icon, Variant::Sidebar, 48.0),
+        (Collapsible::Icon, Variant::Floating, 64.0),
+        (Collapsible::Icon, Variant::Inset, 64.0),
+        (Collapsible::None, Variant::Sidebar, 256.0),
+    ] {
+        let mut d = collapsing_driver(App {
+            collapsible,
+            variant,
+            ..App::default()
+        });
+        let (column, _, inset) = columns(&d, Side::Left);
+        assert_eq!(column.width(), 256.0, "{collapsible:?}: open");
+        assert!(inset.left() >= column.right(), "{collapsible:?}: open");
+        d.click(trigger()).settle();
+        let (column, container, inset) = columns(&d, Side::Left);
+        assert_eq!(
+            column.width(),
+            closed,
+            "{collapsible:?} {variant:?}: closed"
+        );
+        let gap = if variant == Variant::Inset { 8.0 } else { 0.0 };
+        let shut = if collapsible == Collapsible::None {
+            0.0
+        } else {
+            gap
+        };
+        assert_eq!(
+            inset.left(),
+            column.right() + shut,
+            "{collapsible:?} {variant:?}: the inset follows the column"
+        );
+        let page = rect_ending(&d, "\"app\"/Inset/\"page\"");
+        assert!(
+            page.left() >= inset.left() && page.right() <= inset.right(),
+            "{collapsible:?}: the inset's content is inside it"
+        );
+        match collapsible {
+            Collapsible::Offcanvas => assert!(container.is_none(), "a closed box is not built"),
+            _ => {
+                let ring = if collapsible == Collapsible::Icon && variant != Variant::Sidebar {
+                    2.0
+                } else {
+                    0.0
+                };
+                assert_eq!(
+                    container.map(|c| c.width()),
+                    Some(closed + ring),
+                    "{collapsible:?} {variant:?}: the box is as wide as the column, and its ring"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_sidebar_slides_toward_its_own_edge() {
+    for side in [Side::Left, Side::Right] {
+        let mut d = collapsing_driver(App {
+            side,
+            ..App::default()
+        });
+        d.click(trigger()).advance(Duration::from_millis(100));
+        let (column, container, _) = columns(&d, side);
+        let container = container.expect("the box is built while it moves");
+        assert!(
+            column.width() > 0.0 && column.width() < 256.0,
+            "{side:?}: precondition: halfway, {column:?}"
+        );
+        assert_eq!(
+            container.width(),
+            256.0,
+            "{side:?}: the box keeps its width"
+        );
+        match side {
+            Side::Left => {
+                assert_eq!(column.left(), 0.0);
+                assert_eq!(container.right(), column.right(), "slides out to the left");
+            }
+            Side::Right => {
+                assert_eq!(column.right(), ROW);
+                assert_eq!(container.left(), column.left(), "slides out to the right");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_layout_holds_still_once_the_sidebar_has_moved() {
+    for collapsible in [Collapsible::Offcanvas, Collapsible::Icon] {
+        for side in [Side::Left, Side::Right] {
+            let mut d = collapsing_driver(App {
+                side,
+                collapsible,
+                ..App::default()
+            });
+            for _ in 0..2 {
+                d.click(trigger());
+                let settled = d.try_settle();
+                assert!(
+                    settled.is_ok(),
+                    "{collapsible:?} {side:?}: nothing keeps repainting"
+                );
+                let before = layout(&d);
+                d.frames(5);
+                assert_eq!(
+                    layout(&d),
+                    before,
+                    "{collapsible:?} {side:?}: frame to frame"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_trigger_and_the_rail_toggle_by_click_and_by_tap() {
+    for side in [Side::Left, Side::Right] {
+        let mut d = collapsing_driver(App {
+            side,
+            ..App::default()
+        });
+        d.click(trigger()).settle();
+        assert_eq!(d.app().asked, [false], "{side:?}: the trigger closes");
+        let at = d.rect(trigger()).center();
+        tap(&mut d, at);
+        d.settle();
+        assert_eq!(d.app().asked, [false, true], "{side:?}: a tap on it opens");
+        let rail = rect_ending(&d, &format!("Sidebar({side:?})/Rail"));
+        let column = rect_ending(&d, &format!("\"app\"/Sidebar({side:?})"));
+        assert_eq!(rail.width(), 16.0, "{side:?}: w-4");
+        let edge = match side {
+            Side::Left => column.right(),
+            Side::Right => column.left(),
+        };
+        assert_eq!(
+            rail.center().x,
+            edge,
+            "{side:?}: the rail straddles the edge"
+        );
+        let over_inset = match side {
+            Side::Left => edge + 4.0,
+            Side::Right => edge - 4.0,
+        };
+        let origin = d.rect(Target::suffix("\"frame\"")).min.to_vec2();
+        d.click(egui::pos2(over_inset, SIZE.y / 2.0) + origin)
+            .settle();
+        assert_eq!(
+            d.app().asked,
+            [false, true, false],
+            "{side:?}: the rail closes"
+        );
+        let rail = rect_ending(&d, &format!("Sidebar({side:?})/Rail"));
+        let within = match side {
+            Side::Left => rail.right() - 2.0,
+            Side::Right => rail.left() + 2.0,
+        };
+        assert!(
+            (0.0..ROW).contains(&within),
+            "{side:?}: a closed sidebar's rail stays at the row's edge: {rail:?}"
+        );
+        tap(&mut d, egui::pos2(within, SIZE.y / 2.0) + origin);
+        d.settle();
+        assert_eq!(
+            d.app().asked,
+            [false, true, false, true],
+            "{side:?}: a tap on the rail opens"
+        );
+    }
+}
+
+#[test]
+fn the_rail_is_a_button_tab_passes_by() {
+    let mut d = collapsing_driver(App::default());
+    let rails = d
+        .harness()
+        .query_all_by_role(Role::Button)
+        .filter(|node| node.accesskit_node().label().as_deref() == Some("Toggle Sidebar"))
+        .count();
+    assert_eq!(rails, 2, "the trigger and the rail are named buttons");
+    for _ in 0..12 {
+        d.press(egui::Key::Tab).frames(2);
+        let on_rail = matches!(
+            d.focused(),
+            Some(eggshell_ui::testing::Focused::Node(path)) if path.ends_with("/Rail")
+        );
+        assert!(!on_rail, "Tab never reaches the rail");
+    }
+}
+
+#[test]
+fn the_shortcut_toggles_unless_a_text_field_has_the_keyboard() {
+    let mut d = collapsing_driver(App::default());
+    d.press(ctrl_b()).settle();
+    assert_eq!(d.app().asked, [false], "Ctrl+B closes");
+    d.press(ctrl_b()).settle();
+    assert_eq!(d.app().asked, [false, true], "and opens");
+    d.click(Target::role(Role::TextInput, "Search")).frames(3);
+    assert!(
+        field_focused(&d, "Search"),
+        "precondition: the field has the keyboard"
+    );
+    d.press(ctrl_b()).settle();
+    assert_eq!(d.app().asked, [false, true], "ignored while typing");
+    assert!(d.app().nav);
+}
+
+#[test]
+fn the_shortcut_can_be_rebound_or_turned_off() {
+    let alt_s = eggshell_ui::Chord::new(egui::Modifiers::ALT, egui::Key::S).expect("a chord");
+    let mut d = collapsing_driver(App {
+        shortcut: Shortcut::Chord(alt_s),
+        ..App::default()
+    });
+    d.press(ctrl_b()).settle();
+    assert!(d.app().asked.is_empty(), "Ctrl+B is the app's once rebound");
+    d.press(alt_s).settle();
+    assert_eq!(d.app().asked, [false], "the new chord toggles");
+    let mut d = collapsing_driver(App {
+        shortcut: Shortcut::Off,
+        ..App::default()
+    });
+    d.press(ctrl_b()).settle();
+    assert!(
+        d.app().asked.is_empty(),
+        "no key toggles a provider turned off"
+    );
+}
+
+#[test]
+fn a_controlled_sidebar_follows_the_app_and_an_uncontrolled_one_keeps_its_own() {
+    let mut d = collapsing_driver(App {
+        nav: false,
+        ..App::default()
+    });
+    let (column, ..) = columns(&d, Side::Left);
+    assert_eq!(column.width(), 0.0, "the app says closed");
+    d.app_mut().nav = true;
+    d.settle();
+    let (column, ..) = columns(&d, Side::Left);
+    assert_eq!(column.width(), 256.0, "the app opens it");
+
+    let mut d = collapsing_driver(App {
+        keeps: Keeps::Provider,
+        ..App::default()
+    });
+    d.click(trigger()).settle();
+    let (column, ..) = columns(&d, Side::Left);
+    assert_eq!(column.width(), 0.0, "it closed itself");
+    d.frames(10);
+    assert_eq!(columns(&d, Side::Left).0.width(), 0.0, "and stays closed");
+    d.click(trigger()).settle();
+    assert_eq!(columns(&d, Side::Left).0.width(), 256.0, "and opens again");
+    assert!(d.app().asked.is_empty(), "nothing asks the app");
+}
+
+#[test]
+fn a_sidebar_closed_off_its_edge_is_not_tabbed_to() {
+    let mut d = collapsing_driver(App {
+        nav: false,
+        ..App::default()
+    });
+    for _ in 0..8 {
+        d.press(egui::Key::Tab).frames(2);
+        assert!(
+            focused(&d).is_none_or(|label| !PAGES.contains(&label.as_str())),
+            "Tab skips the closed sidebar's links"
+        );
+    }
+}
+
+/// Whether a tooltip is shown.
+fn tooltip_shown(d: &Driver<App>) -> bool {
+    support::nodes(d)
+        .iter()
+        .any(|(path, _)| path.contains("Tooltip("))
+}
+
+/// Whether hovering the menu button `name` shows a tooltip.
+fn hover_tips(d: &mut Driver<App>, name: &str) -> bool {
+    d.hover(egui::pos2(SIZE.x - 10.0, SIZE.y - 10.0))
+        .advance(Duration::from_secs(2));
+    assert!(!tooltip_shown(d), "precondition: no tooltip");
+    d.hover(Target::role(Role::Button, name))
+        .advance(Duration::from_secs(2));
+    tooltip_shown(d)
+}
+
+#[test]
+fn menu_buttons_show_their_tooltips_only_while_collapsed_to_icons() {
+    for side in [Side::Left, Side::Right] {
+        let mut d = collapsing_driver(App {
+            side,
+            collapsible: Collapsible::Icon,
+            ..App::default()
+        });
+        assert!(!hover_tips(&mut d, "Drafts"), "{side:?}: open, no tooltip");
+        d.click(trigger()).settle();
+        for name in PAGES {
+            assert!(
+                hover_tips(&mut d, name),
+                "{side:?}: {name} shows its tooltip"
+            );
+            assert!(d.painted().shows(name), "{side:?}: the tooltip says {name}");
+        }
+        let button = d.rect(Target::role(Role::Button, "Sent"));
+        let tip = support::nodes(&d)
+            .into_iter()
+            .find(|(path, _)| path.contains("Tooltip(") && path.ends_with("/\"Box\""))
+            .map(|(_, rect)| rect)
+            .expect("the tooltip's box");
+        match side {
+            Side::Left => assert!(tip.left() >= button.right(), "beside, toward the inset"),
+            Side::Right => assert!(tip.right() <= button.left(), "beside, toward the inset"),
+        }
+    }
+    let mut d = collapsing_driver(App::default());
+    d.click(trigger()).settle();
+    d.click(trigger()).settle();
+    assert!(!hover_tips(&mut d, "Drafts"), "offcanvas: no tooltip");
+}
+
+/// Whether `text` is painted where its clip lets it show.
+fn visible(d: &Driver<App>, text: &str) -> bool {
+    d.painted().texts().any(|painted| {
+        let shown = painted.rect().intersect(painted.clip());
+        painted.text() == text && shown.width() > 0.5 && shown.height() > 0.5
+    })
+}
+
+#[test]
+fn collapsed_to_icons_the_buttons_are_icons_and_the_rest_hides() {
+    let mut d = collapsing_driver(App {
+        collapsible: Collapsible::Icon,
+        ..App::default()
+    });
+    assert!(visible(&d, "Mail") && visible(&d, "3") && visible(&d, "Inbox"));
+    d.click(trigger()).settle();
+    let button = d.rect(Target::role(Role::Button, "Inbox"));
+    assert_eq!(button.size(), vec2(32.0, 32.0), "size-8");
+    assert!(!visible(&d, "3"), "the badges hide");
+    assert!(!visible(&d, "Inbox"), "the labels hide");
+    d.click(Target::role(Role::Button, "Drafts")).frames(4);
+    assert_eq!(d.app().page, "Drafts", "an icon still presses");
+    let at = d.rect(Target::role(Role::Button, "Sent")).center();
+    tap(&mut d, at);
+    assert_eq!(d.app().page, "Sent", "and taps");
+}
+
+#[test]
+fn a_trigger_outside_a_provider_is_reported() {
+    fn alone(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.sidebar_trigger("toggle").add();
+    }
+    let mut d = driver(App::default(), alone);
+    d.expect_reported(eggshell_ui::Problem::TriggerWithoutSidebar);
+}
+
+#[test]
+fn every_style_draws_the_collapsed_states_with_no_missing_look_entry() {
+    for style in ShadcnStyle::ALL.iter().copied() {
+        for collapsible in [Collapsible::Offcanvas, Collapsible::Icon] {
+            for variant in [Variant::Sidebar, Variant::Floating, Variant::Inset] {
+                let d = driver_in(
+                    App {
+                        collapsible,
+                        variant,
+                        nav: false,
+                        ..App::default()
+                    },
+                    collapsing,
+                    style,
+                );
+                assert!(
+                    d.reports().is_empty(),
+                    "{style:?} {variant:?}: {:?}",
+                    d.reports()
+                );
+            }
+        }
+    }
 }

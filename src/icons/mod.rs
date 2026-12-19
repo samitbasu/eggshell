@@ -67,3 +67,6 @@ pub const FOLDER: ImageSource<'static> = include_image!("lucide/folder.svg");
 pub const FOLDER_OPEN: ImageSource<'static> = include_image!("lucide/folder-open.svg");
 /// Lucide `file`: a file, as a tree draws one.
 pub const FILE: ImageSource<'static> = include_image!("lucide/file.svg");
+/// Lucide `panel-left`: a box with a column at its left, as a sidebar's
+/// trigger draws.
+pub const PANEL_LEFT: ImageSource<'static> = include_image!("lucide/panel-left.svg");

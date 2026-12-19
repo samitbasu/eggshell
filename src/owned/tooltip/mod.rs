@@ -17,6 +17,7 @@ use std::sync::Arc;
 
 use egui::{Context, Id, Key, Painter, Pos2, Rect, Shape, Ui, Vec2, pos2};
 
+use crate::Align;
 use crate::NodeUi as _;
 use crate::builder::{Builder, Surface};
 use crate::finite::clamp;
@@ -25,7 +26,7 @@ use crate::intent::{
     Cause, FocusOpens, Intent, Interruption, Press as PressDoes, Skip, Timing, Trigger, wanted,
 };
 use crate::kept::Handle;
-use crate::overlay::{Anchor, Band, DismissOn, Distance, Focus, Placement};
+use crate::overlay::{Anchor, Band, DismissOn, Distance, Focus, Placement, Side};
 use crate::overlay_chain::OverlayChain;
 use crate::overlay_input::Drag;
 use crate::presence::Shown;
@@ -89,6 +90,8 @@ pub(crate) struct Tooltip {
     /// `None` where nothing reads it.
     description: Option<String>,
     press: Press,
+    /// The side of the trigger it shows on.
+    side: Side,
 }
 
 /// What a press on a tooltip's trigger does to it.
@@ -119,6 +122,7 @@ impl Tooltip {
                     description: b.description_of(trigger, |b| content.build(b)),
                     content,
                     press: Press::Closes,
+                    side: Side::Top,
                 }
             }
         }
@@ -131,6 +135,7 @@ impl Tooltip {
             description: None,
             content: Content::Text(text),
             press: Press::Closes,
+            side: Side::Top,
         }
     }
 
@@ -140,7 +145,14 @@ impl Tooltip {
             description: Some(text.clone()),
             content: Content::Text(text),
             press: Press::Closes,
+            side: Side::Top,
         }
+    }
+
+    /// The tooltip, shown on `side` of its trigger.
+    #[cfg_attr(not(feature = "sidebar"), allow(dead_code))]
+    pub(crate) fn on(self, side: Side) -> Self {
+        Self { side, ..self }
     }
 
     /// The reason a control is refused: a tooltip that a press on the
@@ -159,6 +171,7 @@ impl Tooltip {
 pub(crate) struct Shows {
     content: Content,
     look: Arc<crate::Look>,
+    side: Side,
 }
 
 pub(crate) type Tooltips = Intent<Shows>;
@@ -230,6 +243,7 @@ fn request(ui: &Ui, tip: &Tooltip, causes: [Option<Cause>; 3], rect: Rect) {
             payload: Shows {
                 content: tip.content.clone(),
                 look: look.clone(),
+                side: tip.side,
             },
             cause,
             rect,
@@ -319,7 +333,11 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
         .viewport(b.viewport(), |here| here.tooltips.present.clone());
     for tip in present {
         let slot = b.slot(&Tip(tip.trigger));
-        let Shows { content, look } = &tip.payload;
+        let Shows {
+            content,
+            look,
+            side,
+        } = &tip.payload;
         let shows = content.shows_in(b);
         let viewport = b.viewport();
         let kept = b.kept().with(|kept| {
@@ -350,7 +368,11 @@ pub(crate) fn declare<'f, A>(b: &mut Builder<'_, 'f, A>) {
             OverlayChain::new(b.reborrow(), slot)
                 .band(Band::Tooltip)
                 .anchor(Anchor::Node(trigger))
-                .placement(Placement::tooltip().gap(Distance::new(gap)))
+                .placement(
+                    Placement::beside(*side)
+                        .align(Align::Center)
+                        .gap(Distance::new(gap)),
+                )
                 .focus(Focus::None)
                 .dismiss_on(DismissOn::Never)
                 .shown(if tip.open { Shown::Open } else { Shown::Closed })
@@ -399,18 +421,34 @@ fn paint_arrow(painter: &Painter, rect: Rect, trigger: Id, size: f32, fill: egui
         return;
     };
     let reach = size * std::f32::consts::FRAC_1_SQRT_2;
-    let above = rect.center().y < anchor.center().y;
-    let (edge, toward) = if above {
-        (rect.max.y, 1.0)
+    let beside =
+        !rect.x_range().intersects(anchor.x_range()) && rect.y_range().intersects(anchor.y_range());
+    let center: Pos2 = if beside {
+        let (edge, toward) = if rect.center().x < anchor.center().x {
+            (rect.max.x, 1.0)
+        } else {
+            (rect.min.x, -1.0)
+        };
+        let y = clamp(
+            anchor.center().y,
+            rect.min.y + reach,
+            (rect.max.y - reach).max(rect.min.y + reach),
+        );
+        pos2(edge - toward * ARROW_SINK, y)
     } else {
-        (rect.min.y, -1.0)
+        let above = rect.center().y < anchor.center().y;
+        let (edge, toward) = if above {
+            (rect.max.y, 1.0)
+        } else {
+            (rect.min.y, -1.0)
+        };
+        let x = clamp(
+            anchor.center().x,
+            rect.min.x + reach,
+            (rect.max.x - reach).max(rect.min.x + reach),
+        );
+        pos2(x, edge - toward * ARROW_SINK)
     };
-    let x = clamp(
-        anchor.center().x,
-        rect.min.x + reach,
-        (rect.max.x - reach).max(rect.min.x + reach),
-    );
-    let center: Pos2 = pos2(x, edge - toward * ARROW_SINK);
     let points = vec![
         pos2(center.x - reach, center.y),
         pos2(center.x, center.y - reach),
