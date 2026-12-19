@@ -10,14 +10,21 @@
 //! [buttons](Ext::sidebar_menu_button), which may carry a badge, an action
 //! and a [sub-menu](Ext::sidebar_menu_sub).
 //!
+//! The provider's sidebars open and close together: by a
+//! [trigger](Ext::sidebar_trigger), by a sidebar's [rail](SidebarChain::rail)
+//! or by the provider's [shortcut](ProviderChain::shortcut), Ctrl+B (Cmd+B
+//! on macOS) unless set. A sidebar [collapses](SidebarChain::collapsible)
+//! off the edge of the row, or down to its icons.
+//!
 //! ```
 //! use eggshell_ui::prelude::*;
-//! use eggshell_ui::owned::sidebar::{Side, Variant};
+//! use eggshell_ui::overlay::Shown;
+//! use eggshell_ui::owned::sidebar::{Collapsible, Side, Variant};
 //!
 //! #[derive(Clone, Copy, PartialEq)]
 //! enum Page { Inbox, Drafts }
 //!
-//! struct App { page: Page }
+//! struct App { page: Page, nav: Shown }
 //!
 //! fn view(b: &mut Builder<'_, '_, App>, app: &App) {
 //!     let page = app.page;
@@ -42,16 +49,23 @@
 //!         })
 //!         .side(Side::Right)
 //!         .variant(Variant::Inset)
+//!         .collapsible(Collapsible::Icon)
+//!         .rail()
 //!         .add();
-//!         p.inset(|b| b.text(tw(), "The page"));
+//!         p.inset(|b| {
+//!             b.sidebar_trigger("toggle").add();
+//!             b.text(tw(), "The page");
+//!         });
 //!     })
+//!     .open(app.nav, |app: &mut App, open| app.nav = open.into())
 //!     .add();
 //! }
 //! ```
 //!
 //! The sidebar's colors are the tokens' `sidebar` ones. Tab moves through
 //! the sidebar's controls in the order they are built, then into the inset;
-//! a sidebar on the right comes after the inset.
+//! a sidebar on the right comes after the inset. A sidebar closed off the
+//! edge is not built, so Tab passes it by.
 
 mod menu;
 
@@ -60,18 +74,24 @@ pub use menu::{
     Unlabeled,
 };
 
-use egui::Role;
+use egui::{Context, CursorIcon, Id, Role};
 
+use crate::collapse::CollapseAxis;
 use crate::contract::{Points, Variant as SheetVariant};
+use crate::overlay::Shown;
+use crate::owned::button::{self, Face};
 use crate::rule::k;
 use crate::sheet::{Key as SheetKey, Sheet, when};
-use crate::{Builder, Key, tw};
+use crate::theme::size;
+use crate::tw::Progress;
+use crate::{Builder, Chord, Icon, Key, NodeUi as _, Tw, icons, tw};
 
 /// A sidebar's anatomy for the style's sheet: shadcn's `sidebar`.
 ///
 /// The container and inner box see the sidebar's `data-[side=…]` and its
 /// variant; a menu button's badge and action see the button's size and
-/// whether it is active.
+/// whether it is active. The parts inside a sidebar collapsed to its icons
+/// see `data-[collapsible=icon]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 #[non_exhaustive]
 pub enum Part {
@@ -81,6 +101,10 @@ pub enum Part {
     Container,
     /// The sidebar's box inside its column, which holds its parts.
     Inner,
+    /// The strip along the sidebar's inner edge that opens and closes it.
+    Rail,
+    /// The line the rail shows while hovered: shadcn's rail's `after:`.
+    RailLine,
     /// The main content beside the sidebar: shadcn's `SidebarInset`.
     Inset,
     /// The top of the sidebar, which does not scroll.
@@ -131,6 +155,8 @@ impl crate::sheet::Part for Part {
             Self::Wrapper => "sidebar-wrapper",
             Self::Container => "sidebar-container",
             Self::Inner => "sidebar-inner",
+            Self::Rail => "sidebar-rail",
+            Self::RailLine => "sidebar-rail-line",
             Self::Inset => "sidebar-inset",
             Self::Header => "sidebar-header",
             Self::Footer => "sidebar-footer",
@@ -203,9 +229,130 @@ impl Variant {
     }
 }
 
+/// How a sidebar closes: shadcn's `collapsible`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum Collapsible {
+    /// It slides off its edge of the row, and the inset takes its place.
+    #[default]
+    Offcanvas,
+    /// It narrows to [`ICON_WIDTH`], showing its menu buttons' icons, each
+    /// of which shows its tooltip.
+    Icon,
+    /// It stays open.
+    None,
+}
+
+impl Collapsible {
+    /// `data-collapsible`, as a closed sidebar says it.
+    fn key(self) -> Option<SheetKey> {
+        match self {
+            Self::Offcanvas => Some(SheetKey::Attr("collapsible", "offcanvas")),
+            Self::Icon => Some(SheetKey::Attr("collapsible", "icon")),
+            Self::None => None,
+        }
+    }
+}
+
+/// The key that opens and closes a provider's sidebars. Give it to
+/// [`ProviderChain::shortcut`].
+///
+/// A shortcut never fires while a text field has the keyboard, and a
+/// [command](crate::Command) on the same chord takes the key first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: a provider listens for its chord, or does not.
+pub enum Shortcut {
+    /// No key opens or closes the sidebars, which leaves the chord to the
+    /// app.
+    Off,
+    /// The chord opens and closes the sidebars.
+    Chord(Chord),
+}
+
+impl Shortcut {
+    /// Ctrl+B, Cmd+B on macOS: shadcn's.
+    pub const TOGGLE: Self =
+        Self::Chord(match Chord::new(egui::Modifiers::COMMAND, egui::Key::B) {
+            Some(chord) => chord,
+            None => panic!("Cmd+B is not a chord the library keeps"),
+        });
+}
+
+impl Default for Shortcut {
+    fn default() -> Self {
+        Self::TOGGLE
+    }
+}
+
 /// The width of a sidebar unless its provider says otherwise: shadcn's
 /// `--sidebar-width`, 16rem.
 pub const WIDTH: Points = Points::new(256.0);
+
+/// The width of a sidebar collapsed to its icons: shadcn's
+/// `--sidebar-width-icon`, 3rem. A floating or inset sidebar's column is
+/// 16 points wider, for its padding, and its box 2 more, for its ring, over
+/// the inset's margin.
+pub const ICON_WIDTH: Points = Points::new(48.0);
+
+/// The name of a trigger and a rail, for assistive technology.
+const TOGGLE_NAME: &str = "Toggle Sidebar";
+
+/// What the nodes built inside a provider know of it: the provider, and the
+/// side of their sidebar while it is collapsed to its icons.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Within {
+    provider: Option<Id>,
+    icons: Option<Side>,
+}
+
+impl Within {
+    pub(crate) const NONE: Self = Self {
+        provider: None,
+        icons: None,
+    };
+
+    /// What an overlay opened from inside the provider knows: the provider,
+    /// and no collapse, as it is not in the sidebar's column.
+    pub(crate) fn cut(self) -> Self {
+        Self {
+            icons: None,
+            ..self
+        }
+    }
+}
+
+/// The side of the sidebar `b` builds in, while it is collapsed to its
+/// icons.
+fn collapsed_to<A>(b: &Builder<'_, '_, A>) -> Option<Side> {
+    b.sidebar_within().icons
+}
+
+/// The key that says a part is in a sidebar collapsed to its icons.
+fn collapse_key<A>(b: &Builder<'_, '_, A>) -> Option<SheetKey> {
+    collapsed_to(b).and_then(|_| Collapsible::Icon.key())
+}
+
+/// Where a provider keeps what it was asked since it last answered.
+fn toggle_id(provider: Id) -> Id {
+    provider.with("sidebar-toggle")
+}
+
+/// Where an uncontrolled provider keeps whether its sidebars are open.
+fn open_id(provider: Id) -> Id {
+    provider.with("sidebar-open")
+}
+
+/// Asks `provider` to open its sidebars if they are closed, or close them.
+fn request_toggle(ctx: &Context, provider: Id) {
+    ctx.data_mut(|data| data.insert_temp(toggle_id(provider), true));
+    ctx.request_repaint();
+}
+
+/// Whether `provider` was asked to toggle, which it answers now.
+fn take_toggle(ctx: &Context, provider: Id) -> bool {
+    ctx.data_mut(|data| data.remove_temp::<bool>(toggle_id(provider)))
+        .unwrap_or(false)
+}
 
 /// Writes the sidebar's recorded exceptions over its generated look.
 ///
@@ -219,8 +366,22 @@ pub const WIDTH: Points = Points::new(256.0);
 /// pointer, and its focus ring keeps `ring-sidebar-ring`. An inset beside an
 /// inset sidebar on the right keeps its margin on the left and drops it on
 /// the right, the mirror of shadcn's `ml-0`, which shadcn writes for either
-/// side.
+/// side, and takes it back while the sidebar is closed.
+///
+/// A menu button collapsed to its icon is `size-8 p-2`, `p-0` when large,
+/// over its size's height and padding: shadcn's `!`, which the generated
+/// rules lose by their order.
+///
+/// The rail straddles the sidebar's inner edge, half over the inset:
+/// shadcn's `-right-4` and `-translate-x-1/2` as one inset, since a
+/// translation moves no hit area here. Its line is a part of its own,
+/// shadcn's `after:` element, which shows while the rail is hovered; on a
+/// sidebar closed off its edge it stands outside the rail, toward the
+/// inset, mirrored for a sidebar on the right, where shadcn's would be off
+/// the row.
 pub(crate) fn write_exceptions(sheet: &mut Sheet) {
+    let left = || when().attr("side", "left");
+    let right = || when().attr("side", "right");
     sheet.rule(Part::Container, |t| t.text_color(k::sidebar_foreground));
     sheet.rule(Part::MenuSub, |t| t.ml(3.75).mr(3.25).pl(2.25).pr(2.75));
     sheet.rule_when(
@@ -238,6 +399,44 @@ pub(crate) fn write_exceptions(sheet: &mut Sheet) {
         when().variant(SheetVariant("inset")).attr("side", "right"),
         |t| t.ml(2.0).mr(0.0),
     );
+    sheet.rule_when(
+        Part::Inset,
+        when()
+            .variant(SheetVariant("inset"))
+            .attr("side", "right")
+            .attr("state", "collapsed"),
+        |t| t.mr(2.0),
+    );
+    sheet.rule_when(Part::MenuButton, when().attr("collapsible", "icon"), |t| {
+        t.size(8.0).p(2.0)
+    });
+    sheet.rule_when(
+        Part::MenuButton,
+        when()
+            .size(crate::contract::Size("lg"))
+            .attr("collapsible", "icon"),
+        |t| t.p(0.0),
+    );
+    sheet.rule(Part::Rail, |t| t.group());
+    sheet.rule_when(Part::Rail, left(), |t| t.right(-2.0));
+    sheet.rule_when(Part::Rail, right(), |t| t.left(-2.0));
+    sheet.rule(Part::RailLine, |t| {
+        t.absolute()
+            .inset_y(0.0)
+            .left_frac(1.0, 2.0)
+            .w(0.5)
+            .group_hover(|p| p.bg(k::sidebar_border))
+    });
+    sheet.rule_when(
+        Part::RailLine,
+        when().attr("collapsible", "offcanvas"),
+        |t| t.left_full(),
+    );
+    sheet.rule_when(
+        Part::RailLine,
+        right().attr("collapsible", "offcanvas"),
+        |t| t.left_auto().right_full(),
+    );
 }
 
 /// Adds [`sidebar_provider`](Self::sidebar_provider) and the sidebar's parts
@@ -251,6 +450,12 @@ pub trait Ext<'b, 'f, A> {
         key: K,
         body: B,
     ) -> ProviderChain<'_, 'b, 'f, 'p, A, K, B>;
+
+    /// A ghost icon button that opens the nearest provider's sidebars if
+    /// they are closed and closes them if they are open: shadcn's
+    /// `SidebarTrigger`. Build it inside a provider, in its inset or a
+    /// sidebar, and finish it with [`add`](Trigger::add).
+    fn sidebar_trigger<K: Key>(&mut self, key: K) -> Trigger<'_, 'b, 'f, A, K>;
 
     /// A titled section of a sidebar's content holding what `body` builds:
     /// shadcn's `SidebarGroup` around its `SidebarGroupContent`. Name it with
@@ -315,7 +520,17 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             key,
             body,
             width: WIDTH,
+            open: Open::Own,
+            shortcut: Shortcut::default(),
             lifetime: std::marker::PhantomData,
+        }
+    }
+
+    fn sidebar_trigger<K: Key>(&mut self, key: K) -> Trigger<'_, 'b, 'f, A, K> {
+        Trigger {
+            b: self,
+            key,
+            opts: button::Options::new(),
         }
     }
 
@@ -383,17 +598,86 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
     }
 }
 
+/// A sidebar trigger being declared. Start one with
+/// [`sidebar_trigger`](Ext::sidebar_trigger) and finish it with
+/// [`add`](Self::add).
+///
+/// Assistive technology sees a `Role::Button` named "Toggle Sidebar".
+/// Built outside any provider it toggles nothing, and reports
+/// [`Problem::TriggerWithoutSidebar`](crate::Problem::TriggerWithoutSidebar).
+///
+/// ```html
+/// <button data-slot="sidebar-trigger" data-variant="ghost" data-size="icon-sm"><svg><!-- panel-left --></svg><span class="sr-only">Toggle Sidebar</span></button>
+/// ```
+#[must_use = "a sidebar trigger is not added until you call `.add()`"]
+pub struct Trigger<'s, 'b, 'f, A, K> {
+    b: &'s mut Builder<'b, 'f, A>,
+    key: K,
+    opts: button::Options,
+}
+
+impl<A, K> crate::owned::options::sealed::HasOptions for Trigger<'_, '_, '_, A, K> {
+    fn options(&mut self) -> &mut crate::owned::options::Options {
+        crate::owned::options::sealed::HasOptions::options(&mut self.opts)
+    }
+}
+
+impl<A, K> crate::owned::options::Configure for Trigger<'_, '_, '_, A, K> {}
+
+impl<A: 'static, K: Key> Trigger<'_, '_, '_, A, K> {
+    /// Adds the trigger.
+    #[track_caller]
+    pub fn add(self) {
+        let Self { b, key, opts } = self;
+        let provider = b.sidebar_within().provider;
+        if provider.is_none() {
+            let id = b.slot(&key).id;
+            crate::report::report(
+                b.ctx(),
+                crate::Problem::TriggerWithoutSidebar,
+                Some(id),
+                || "a sidebar trigger outside any sidebar provider toggles nothing".to_owned(),
+            );
+        }
+        b.button(key, Face::icon(Icon::new(icons::PANEL_LEFT), TOGGLE_NAME))
+            .variant(button::variant::GHOST)
+            .size(size::ICON_SM)
+            .with_options(opts)
+            .on_click_with(move |_, ctx| {
+                if let Some(provider) = provider {
+                    request_toggle(ctx, provider);
+                }
+            });
+    }
+}
+
 /// A builder of what a sidebar's parts hold.
 type Body<'p, 'f, A> = Box<dyn for<'x> FnOnce(&mut Builder<'x, 'f, A>) + 'p>;
 
 /// A builder of a sidebar's parts.
 type SidebarBody<'p, 'f, A> = Box<dyn for<'x, 'y> FnOnce(&mut Sidebar<'x, 'y, 'f, A>) + 'p>;
 
+/// Whether a sidebar has a rail.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rail {
+    Without,
+    With,
+}
+
 /// A sidebar a provider lays out.
 struct Declared<'p, 'f, A> {
     side: Side,
     variant: Variant,
+    collapsible: Collapsible,
+    rail: Rail,
     body: SidebarBody<'p, 'f, A>,
+}
+
+impl<A> Declared<'_, '_, A> {
+    /// The `data-collapsible` the sidebar says while its provider is `open`.
+    fn collapsed(&self, open: bool) -> Option<Collapsible> {
+        (!open && self.collapsible != Collapsible::None).then_some(self.collapsible)
+    }
 }
 
 /// What a [`sidebar_provider`](Ext::sidebar_provider)'s body declares: its
@@ -416,6 +700,8 @@ impl<'p, 'f, A: 'static> Provider<'p, 'f, A> {
             declared: Declared {
                 side: Side::default(),
                 variant: Variant::default(),
+                collapsible: Collapsible::default(),
+                rail: Rail::Without,
                 body: Box::new(body),
             },
         }
@@ -433,9 +719,11 @@ impl<'p, 'f, A: 'static> Provider<'p, 'f, A> {
 /// finish it with [`add`](Self::add).
 ///
 /// ```html
-/// <div data-slot="sidebar" data-side="left" data-variant="sidebar">
-///   <div data-slot="sidebar-container" class="flex h-full w-(--sidebar-width) group-data-[side=left]:border-r">
+/// <div data-slot="sidebar" data-state="expanded" data-collapsible="" data-side="left" data-variant="sidebar">
+///   <div data-slot="sidebar-gap" class="w-(--sidebar-width) transition-[width] duration-200 ease-linear"></div>
+///   <div data-slot="sidebar-container" class="fixed inset-y-0 flex h-svh w-(--sidebar-width) group-data-[side=left]:border-r">
 ///     <div data-slot="sidebar-inner" class="flex size-full flex-col bg-sidebar">…</div>
+///     <button data-slot="sidebar-rail" aria-label="Toggle Sidebar" tabindex="-1" class="absolute inset-y-0 z-20 w-4 -right-4 -translate-x-1/2 after:w-[2px] hover:after:bg-sidebar-border"></button>
 ///   </div>
 /// </div>
 /// ```
@@ -458,18 +746,49 @@ impl<A> SidebarChain<'_, '_, '_, A> {
         self
     }
 
+    /// How the sidebar closes. [`Collapsible::Offcanvas`] unless set. Its
+    /// width moves over 200 ms, linearly, as shadcn's does.
+    pub fn collapsible(mut self, collapsible: Collapsible) -> Self {
+        self.declared.collapsible = collapsible;
+        self
+    }
+
+    /// A strip along the sidebar's inner edge, half over the inset, that
+    /// toggles the provider's sidebars when pressed, shows a line and a
+    /// resize cursor while hovered, and stays at the row's edge while the
+    /// sidebar is closed: shadcn's `SidebarRail`. Tab passes it by, as the
+    /// trigger and the shortcut reach the same.
+    pub fn rail(mut self) -> Self {
+        self.declared.rail = Rail::With;
+        self
+    }
+
     /// Adds the sidebar to its provider.
     pub fn add(self) {
         self.provider.sidebars.push(self.declared);
     }
 }
 
+/// What the app is told a trigger, a rail or the shortcut asks for.
+type OnOpenChange<A> = Box<dyn FnOnce(&mut A, bool)>;
+
+/// Who keeps whether a provider's sidebars are open.
+enum Open<A> {
+    /// The provider, from frame to frame: open at first.
+    Own,
+    /// The app, which is told what a trigger, a rail or the shortcut asks.
+    Controlled(Shown, OnOpenChange<A>),
+}
+
 /// A provider being declared. Start one with
 /// [`sidebar_provider`](Ext::sidebar_provider) and finish it with
 /// [`add`](Self::add).
 ///
+/// Unless given [`open`](Self::open), the provider keeps whether its
+/// sidebars are open itself, and they start open.
+///
 /// ```html
-/// <div data-slot="sidebar-wrapper" style="--sidebar-width: 16rem" class="flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar">…</div>
+/// <div data-slot="sidebar-wrapper" style="--sidebar-width: 16rem; --sidebar-width-icon: 3rem" class="flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar">…</div>
 /// ```
 #[must_use = "a sidebar provider is not added until you call `.add()`"]
 pub struct ProviderChain<'s, 'b, 'f, 'p, A, K, B> {
@@ -477,15 +796,39 @@ pub struct ProviderChain<'s, 'b, 'f, 'p, A, K, B> {
     key: K,
     body: B,
     width: Points,
+    open: Open<A>,
+    shortcut: Shortcut,
     lifetime: std::marker::PhantomData<&'p ()>,
 }
 
 impl<'f, 'p, A: 'static, K: Key, B: FnOnce(&mut Provider<'p, 'f, A>)>
     ProviderChain<'_, '_, 'f, 'p, A, K, B>
 {
-    /// The width of the provider's sidebars. [`WIDTH`] unless set.
+    /// The width of the provider's sidebars while open. [`WIDTH`] unless
+    /// set.
     pub fn width(mut self, width: Points) -> Self {
         self.width = width;
+        self
+    }
+
+    /// Whether the sidebars are open, as the app keeps it: `on_open_change`
+    /// is given what a trigger, a rail or the shortcut asks for, and the
+    /// sidebars open or close once the app's state says so. shadcn's `open`
+    /// and `onOpenChange`.
+    pub fn open(
+        mut self,
+        shown: Shown,
+        on_open_change: impl FnOnce(&mut A, bool) + 'static,
+    ) -> Self {
+        self.open = Open::Controlled(shown, Box::new(on_open_change));
+        self
+    }
+
+    /// The key that opens and closes the sidebars. [`Shortcut::TOGGLE`],
+    /// Ctrl+B or Cmd+B, unless set; [`Shortcut::Off`] leaves every key to
+    /// the app.
+    pub fn shortcut(mut self, shortcut: Shortcut) -> Self {
+        self.shortcut = shortcut;
         self
     }
 
@@ -498,18 +841,29 @@ impl<'f, 'p, A: 'static, K: Key, B: FnOnce(&mut Provider<'p, 'f, A>)>
             key,
             body,
             width,
+            open,
+            shortcut,
             ..
         } = self;
-        let mut provider = Provider {
+        let slot = b.slot(&key);
+        let provider = slot.id;
+        let is_open = match &open {
+            Open::Own => b
+                .ctx()
+                .data(|data| data.get_temp::<bool>(open_id(provider)))
+                .unwrap_or(true),
+            Open::Controlled(shown, _) => shown.is_open(),
+        };
+        let mut declared = Provider {
             sidebars: Vec::new(),
             inset: None,
         };
-        body(&mut provider);
-        let Provider { sidebars, inset } = provider;
+        body(&mut declared);
+        let Provider { sidebars, inset } = declared;
         let inset_beside = sidebars
             .iter()
             .find(|s| s.variant == Variant::Inset)
-            .map(|s| s.side);
+            .map(|s| (s.side, s.collapsed(is_open).is_some()));
         let wrapper_keys: Vec<SheetKey> = inset_beside
             .map(|_| Variant::Inset.key())
             .into_iter()
@@ -517,25 +871,66 @@ impl<'f, 'p, A: 'static, K: Key, B: FnOnce(&mut Provider<'p, 'f, A>)>
         let classes = b.part(Part::Wrapper, &wrapper_keys, tw().h_full());
         let (left, right): (Vec<_>, Vec<_>) =
             sidebars.into_iter().partition(|s| s.side == Side::Left);
-        let slot = b.slot(&key);
+        let placed = Placed {
+            provider,
+            width,
+            open: is_open,
+        };
+        let within = Within {
+            provider: Some(provider),
+            icons: None,
+        };
         b.div_in(&slot, classes, |b| {
-            for sidebar in left {
-                build_sidebar(b, sidebar, width);
-            }
-            if let Some(inset) = inset {
-                let mut keys = Vec::new();
-                if let Some(side) = inset_beside {
-                    keys.extend([Variant::Inset.key(), side.key()]);
+            b.within_sidebar(within, |b| {
+                for sidebar in left {
+                    build_sidebar(b, sidebar, placed);
                 }
-                let classes = b.part(Part::Inset, &keys, tw().sense_hover().min_w_0());
-                b.div_with_key(Node::Inset, classes, |b| inset(b))
-                    .role(Role::Main);
+                if let Some(inset) = inset {
+                    let mut keys = Vec::new();
+                    if let Some((side, collapsed)) = inset_beside {
+                        keys.extend([Variant::Inset.key(), side.key()]);
+                        if collapsed {
+                            keys.push(SheetKey::Attr("state", "collapsed"));
+                        }
+                    }
+                    let classes = b.part(Part::Inset, &keys, tw().sense_hover().min_w_0());
+                    b.div_with_key(Node::Inset, classes, |b| inset(b))
+                        .role(Role::Main);
+                }
+                for sidebar in right {
+                    build_sidebar(b, sidebar, placed);
+                }
+            });
+        });
+        let ctx = b.ctx().clone();
+        b.after_draw(move |app| {
+            let asked = take_toggle(&ctx, provider);
+            let pressed = match shortcut {
+                Shortcut::Off => false,
+                Shortcut::Chord(chord) => {
+                    !ctx.text_edit_focused() && crate::commands::take(&ctx, chord.into())
+                }
+            };
+            if !(asked || pressed) {
+                return;
             }
-            for sidebar in right {
-                build_sidebar(b, sidebar, width);
+            match open {
+                Open::Own => {
+                    ctx.data_mut(|data| data.insert_temp(open_id(provider), !is_open));
+                }
+                Open::Controlled(_, on_open_change) => on_open_change(app, !is_open),
             }
+            ctx.request_repaint();
         });
     }
+}
+
+/// What a provider gives each of its sidebars.
+#[derive(Clone, Copy, Debug)]
+struct Placed {
+    provider: Id,
+    width: Points,
+    open: bool,
 }
 
 /// The nodes a provider names.
@@ -543,34 +938,155 @@ impl<'f, 'p, A: 'static, K: Key, B: FnOnce(&mut Provider<'p, 'f, A>)>
 enum Node {
     Sidebar(Side),
     Inset,
+    Clip,
+    Gap,
+    Container,
+    Rail,
 }
 
-/// Builds `sidebar`'s column, `width` wide, and its box.
+/// Builds `sidebar`'s column and its box: a column as wide as the sidebar
+/// is, whose width moves as it opens and closes, and the sidebar's box
+/// over it, as wide as it is open while it slides off its edge, or as wide
+/// as the column while it narrows to its icons.
 fn build_sidebar<'f, A: 'static>(
     b: &mut Builder<'_, 'f, A>,
     sidebar: Declared<'_, 'f, A>,
-    width: Points,
+    Placed {
+        provider,
+        width,
+        open,
+    }: Placed,
 ) {
+    let collapsed = sidebar.collapsed(open);
     let Declared {
         side,
         variant,
+        collapsible,
+        rail,
         body,
     } = sidebar;
+    let kept = match collapsible {
+        Collapsible::Offcanvas => Points::ZERO,
+        Collapsible::Icon => match variant {
+            Variant::Sidebar => ICON_WIDTH,
+            Variant::Floating | Variant::Inset => ICON_WIDTH + Points::new(16.0),
+        },
+        Collapsible::None => width,
+    };
+    let moving = width - kept;
     let keys = [variant.key(), side.key()];
+    let placed = match collapsible {
+        Collapsible::Offcanvas => {
+            let edge = tw().w_px(width.into());
+            match side {
+                Side::Left => edge.left_auto().right(0.0),
+                Side::Right => edge.left(0.0).right_auto(),
+            }
+        }
+        Collapsible::Icon if collapsed.is_some() && variant != Variant::Sidebar => match side {
+            Side::Left => tw().left(0.0).right(-0.5),
+            Side::Right => tw().left(-0.5).right(0.0),
+        },
+        Collapsible::Icon | Collapsible::None => tw().inset_x(0.0),
+    };
     let own = tw()
-        .w_px(width.into())
-        .h_full()
-        .shrink_0()
+        .absolute()
+        .inset_y(0.0)
+        .merge(placed)
         .attr("side", side.name());
-    let classes = b.part(Part::Container, &keys, own);
     let inner_keys: Vec<SheetKey> = (variant == Variant::Floating)
         .then(|| variant.key())
         .into_iter()
         .collect();
-    b.div_with_key(Node::Sidebar(side), classes, |b| {
-        let inner = b.part(Part::Inner, &inner_keys, tw().min_h_0());
-        b.div(inner, |b| body(&mut Sidebar { b }));
+    let within = Within {
+        provider: Some(provider),
+        icons: (collapsed == Some(Collapsible::Icon)).then_some(side),
+    };
+    let container = move |b: &mut Builder<'_, 'f, A>| {
+        let classes = b.part(Part::Container, &keys, own);
+        b.div_with_key(Node::Container, classes, |b| {
+            let inner = b.part(Part::Inner, &inner_keys, tw().min_h_0());
+            b.div(inner, |b| {
+                b.within_sidebar(within, |b| body(&mut Sidebar { b }));
+            });
+        });
+    };
+    let column = tw().relative().flex().h_full().shrink_0().z(10);
+    b.div_with_key(Node::Sidebar(side), column, |b| {
+        let clip = tw().relative().flex().h_full().shrink_0();
+        let clip = if collapsible == Collapsible::Offcanvas {
+            clip.overflow_hidden()
+        } else {
+            clip
+        };
+        b.div_with_key(Node::Clip, clip, |b| {
+            if kept > Points::ZERO {
+                b.div(tw().w_px(kept.into()).h_full().shrink_0(), |_| {});
+            }
+            if moving > Points::ZERO {
+                b.collapsible(Node::Gap, Shown::from(collapsed.is_none()))
+                    .axis(CollapseAxis::Width)
+                    .ease_linear()
+                    .classes(tw().shrink_0())
+                    .content(tw().w_px(moving.into()))
+                    .children_with_header(
+                        |b, progress| {
+                            let gone = collapsed == Some(Collapsible::Offcanvas)
+                                && progress == Progress::START;
+                            if !gone {
+                                container(b);
+                            }
+                        },
+                        |_| {},
+                    );
+            } else {
+                container(b);
+            }
+        });
+        if rail == Rail::With {
+            build_rail(b, side, collapsed, provider);
+        }
     });
+}
+
+/// Builds the rail of the sidebar at `side`, closed as `collapsed` says.
+#[track_caller]
+fn build_rail<A: 'static>(
+    b: &mut Builder<'_, '_, A>,
+    side: Side,
+    collapsed: Option<Collapsible>,
+    provider: Id,
+) {
+    let mut keys = vec![side.key()];
+    if collapsed == Some(Collapsible::Offcanvas) {
+        keys.extend(Collapsible::Offcanvas.key());
+    }
+    let cursor = match (side, collapsed) {
+        (Side::Left, None) | (Side::Right, Some(_)) => CursorIcon::ResizeWest,
+        (Side::Right, None) | (Side::Left, Some(_)) => CursorIcon::ResizeEast,
+    };
+    let slot = b.slot(&Node::Rail);
+    let classes = b.part(Part::Rail, &keys, rail_own().attr("side", side.name()));
+    b.div_in(&slot, classes, |b| {
+        let line = b.part(Part::RailLine, &keys, tw());
+        b.div(line, |_| {});
+    })
+    .role(Role::Button)
+    .named(TOGGLE_NAME)
+    .draw(move |_, ui| {
+        let response = ui.node_response();
+        if response.hovered() {
+            ui.ctx().set_cursor_icon(cursor);
+        }
+        if response.clicked() {
+            request_toggle(ui.ctx(), provider);
+        }
+    });
+}
+
+/// What a rail is beyond its look: pressed, and never focused.
+fn rail_own() -> Tw {
+    tw().sense_click().focusable_none()
 }
 
 /// What a sidebar holds, which [`Provider::sidebar`]'s body builds: its
@@ -664,7 +1180,8 @@ impl<'f, A: 'static, K: Key, B: FnOnce(&mut Builder<'_, 'f, A>)> ContentChain<'_
             body,
             scroll,
         } = self;
-        let classes = b.part(Part::Content, &[], tw());
+        let keys: Vec<SheetKey> = collapse_key(b).into_iter().collect();
+        let classes = b.part(Part::Content, &keys, tw());
         match scroll {
             Scroll::Own => {
                 b.scroll(key, classes).children(body);
