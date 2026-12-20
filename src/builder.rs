@@ -247,6 +247,10 @@ pub(crate) struct Ambient {
     /// form section's box sets it for its rows.
     #[cfg_attr(not(feature = "form"), allow(dead_code))]
     pub(crate) dividers: Dividers,
+    /// The sidebar provider the nodes are built in, and their sidebar's
+    /// collapse.
+    #[cfg(feature = "sidebar")]
+    pub(crate) sidebar: crate::owned::sidebar::Within,
 }
 
 impl Ambient {
@@ -258,6 +262,8 @@ impl Ambient {
             rules: crate::tw::Rules::NONE,
             part: None,
             dividers: Dividers::None,
+            #[cfg(feature = "sidebar")]
+            sidebar: self.sidebar.cut(),
             ..*self
         }
     }
@@ -271,6 +277,8 @@ impl Ambient {
         part: None,
         viewport: None,
         dividers: Dividers::None,
+        #[cfg(feature = "sidebar")]
+        sidebar: crate::owned::sidebar::Within::NONE,
     };
 }
 
@@ -2082,6 +2090,31 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     #[cfg(feature = "form")]
     pub(crate) fn set_dividers(&mut self, rules: Dividers) {
         self.ambient.dividers = rules;
+    }
+
+    #[cfg(feature = "sidebar")]
+    pub(crate) fn sidebar_within(&self) -> crate::owned::sidebar::Within {
+        self.ambient.sidebar
+    }
+
+    /// Builds `body` in place, inside the sidebar `within` says.
+    #[cfg(feature = "sidebar")]
+    pub(crate) fn within_sidebar(
+        &mut self,
+        within: crate::owned::sidebar::Within,
+        body: impl FnOnce(&mut Builder<'_, 'f, A>),
+    ) {
+        let ambient = Ambient {
+            sidebar: within,
+            ..self.ambient
+        };
+        self.child().ambient(ambient).build(body);
+    }
+
+    /// Runs `then` once the frame's draw closures have all run.
+    #[cfg(feature = "sidebar")]
+    pub(crate) fn after_draw(&mut self, then: impl FnOnce(&mut A) + 'static) {
+        self.frame.on_exited(Box::new(then));
     }
 
     /// Declares that a size changes this frame by a gesture that moves it

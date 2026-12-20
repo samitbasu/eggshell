@@ -2,11 +2,12 @@
 
 use egui::{Context, Id, Role};
 
-use super::Part;
+use super::{Part, Side, collapse_key, collapsed_to};
 use crate::contract::{Size as SheetSize, Variant as SheetVariant};
 use crate::focus::Autofocus;
 use crate::overlay::Shown;
 use crate::owned::options::{Interactive, Options, Refused, Resolved};
+use crate::owned::tooltip::Tooltip;
 use crate::owned::{Enablement, OnResponse, Tip, tipped};
 use crate::relation::NamedBy;
 use crate::sheet::Key as SheetKey;
@@ -42,7 +43,8 @@ pub(super) fn list<'f, A: 'static, K: Key>(
     part: Part,
     body: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
-    let classes = b.part(part, &[], tw().sense_hover());
+    let keys: Vec<SheetKey> = collapse_key(b).into_iter().collect();
+    let classes = b.part(part, &keys, tw().sense_hover());
     b.div_with_key(key, classes, body).role(Role::List);
 }
 
@@ -55,7 +57,16 @@ pub(super) fn item<'f, A: 'static, K: Key>(
     part: Part,
     body: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
-    let classes = b.part(part, &[], tw().sense_hover().group());
+    let own = tw().sense_hover().group();
+    // Collapsed to icons, a button sits against the sidebar's outer edge,
+    // as a left one does in shadcn's: mirrored on the right, where shadcn's
+    // sits off the column's center by its border or its ring's overhang.
+    let own = match collapsed_to(b) {
+        Some(Side::Left) => own.flex(),
+        Some(Side::Right) => own.flex().justify_end(),
+        None => own,
+    };
+    let classes = b.part(part, &[], own);
     b.div_with_key(key, classes, body).role(Role::ListItem);
 }
 
@@ -72,7 +83,7 @@ pub enum Skeleton {
 #[track_caller]
 pub(super) fn skeleton<A: 'static, K: Key>(b: &mut Builder<'_, '_, A>, key: K, skeleton: Skeleton) {
     let share = 50 + (b.slot(&key).id.value() % 40) as u32;
-    let classes = b.part(Part::MenuSkeleton, &[], tw());
+    let classes = b.part(Part::MenuSkeleton, &[], tw().w_full());
     b.div_with_key(key, classes, |b| {
         if skeleton == Skeleton::IconAndText {
             let icon = b.part(Part::MenuSkeletonIcon, &[], tw());
@@ -106,13 +117,22 @@ fn pressed<'f, A: 'static>(
         });
 }
 
-/// The tooltip a menu button shows: shadcn shows a menu button's tooltip
-/// only while its sidebar is collapsed to icons, which it is not yet
-/// (#777), so only a refusal's reason shows.
-fn shown_tip(tooltip: Tip, refused: Refused) -> Tip {
-    match refused {
-        Refused::Yes => tooltip,
-        Refused::No => None,
+/// The tooltip a menu button shows: a refusal's reason, and while its
+/// sidebar at `icons` is collapsed to its icons, its tooltip, or else its
+/// `label`, on the side away from the sidebar's edge. shadcn shows a menu
+/// button's tooltip only then.
+fn shown_tip(tooltip: Tip, refused: Refused, icons: Option<Side>, label: &str) -> Tip {
+    match (refused, icons) {
+        (Refused::Yes, _) => tooltip,
+        (Refused::No, None) => None,
+        (Refused::No, Some(side)) => {
+            let away = match side {
+                Side::Left => crate::overlay::Side::Right,
+                Side::Right => crate::overlay::Side::Left,
+            };
+            let tooltip = tooltip.unwrap_or_else(|| Tooltip::undescribed(label.to_owned()));
+            Some(tooltip.on(away))
+        }
     }
 }
 
@@ -227,9 +247,11 @@ impl<'s, 'f, A: 'static> Action<'s, 'f, A> {
 /// [badge](Self::badge) and [action](Self::action) are built after it in
 /// its item, and take its size and its mark.
 ///
-/// Its tooltip shows while its sidebar is collapsed to icons, as shadcn's
-/// does; sidebars do not collapse yet (#777), so only a
-/// [refusal](crate::owned::options::Interactive::refused)'s reason shows.
+/// Its tooltip shows only while its sidebar is collapsed to its icons, as
+/// shadcn's does, on the side away from the sidebar's edge; a button given
+/// none shows its label then. A
+/// [refusal](crate::owned::options::Interactive::refused)'s reason shows
+/// whenever it is pointed at.
 ///
 /// ```html
 /// <button data-slot="sidebar-menu-button" data-size="default" data-active="true" class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm h-8 hover:bg-sidebar-accent data-active:bg-sidebar-accent data-active:font-medium">…</button>
@@ -388,7 +410,18 @@ impl<'s, 'b, 'f, A: 'static, K: Key> MenuButton<'s, 'b, 'f, A, K> {
         if enablement == Enablement::Disabled {
             keys.push(SheetKey::Aria(crate::Aria::Disabled));
         }
+        let collapsed = collapse_key(b);
+        keys.extend(collapsed);
+        let tooltip = shown_tip(tooltip, refused, collapsed_to(b), &label);
         let own = enablement.apply(tw().sense_click());
+        // shadcn's large button drops its padding collapsed to icons, which
+        // fits a logo but sets an icon off the others' center: only a
+        // button with its own content drops it here.
+        let own = match (collapsed, &content, size) {
+            (Some(_), None, ButtonSize::Large) => own.shrink_0().p(2.0),
+            (Some(_), _, _) => own.shrink_0(),
+            (None, _, _) => own,
+        };
         let classes = b.part(Part::MenuButton, &keys, own.merge(caller));
         let node = b.div_in(&slot, classes, |b| match content {
             Some(content) => content(b),
@@ -396,7 +429,15 @@ impl<'s, 'b, 'f, A: 'static, K: Key> MenuButton<'s, 'b, 'f, A, K> {
                 if let Some(icon) = icon {
                     b.icon(tw(), icon);
                 }
-                b.text(tw().truncate().min_w_0(), label.clone());
+                // shadcn's label shrinks to nothing beside the icon; a
+                // truncated text here would still draw its ellipsis.
+                let text = tw().truncate().min_w_0();
+                let text = if collapsed.is_some() {
+                    text.hidden()
+                } else {
+                    text
+                };
+                b.text(text, label.clone());
             }
         });
         let is_link = url.is_some();
@@ -410,15 +451,11 @@ impl<'s, 'b, 'f, A: 'static, K: Key> MenuButton<'s, 'b, 'f, A, K> {
             (true, true) => node.current(Current::Page),
             (true, false) => node.current(Current::Item),
         };
-        pressed(
-            node,
-            (shown_tip(tooltip, refused), autofocus),
-            on_response,
-            act,
-        );
+        pressed(node, (tooltip, autofocus), on_response, act);
         let peer = [
             Some(size.key()),
             active.then_some(SheetKey::Aria(crate::Aria::Selected)),
+            collapsed,
         ];
         if let Some(count) = badge {
             let keys: Vec<SheetKey> = peer.iter().flatten().copied().collect();
@@ -638,7 +675,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key, B: FnOnce(&mut Builder<'_, 'f, A>), L: Titl
             match label.title() {
                 None => content(b),
                 Some((text, None)) => {
-                    let classes = b.part(Part::GroupLabel, &[], tw().focusable_none());
+                    let keys: Vec<SheetKey> = collapse_key(b).into_iter().collect();
+                    let classes = b.part(Part::GroupLabel, &keys, tw().focusable_none());
                     b.div_with_key(Node::Label, classes, |b| {
                         named_by = Some(b.keyed_text(Node::LabelText, tw(), text).id());
                     });
@@ -651,7 +689,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key, B: FnOnce(&mut Builder<'_, 'f, A>), L: Titl
             }
             if let Some(GroupAction { icon, name, act }) = action {
                 let slot = b.slot(&Node::Action);
-                let classes = b.part(Part::GroupAction, &[], tw().sense_click());
+                let keys: Vec<SheetKey> = collapse_key(b).into_iter().collect();
+                let classes = b.part(Part::GroupAction, &keys, tw().sense_click());
                 let node = b
                     .div_in(&slot, classes, |b| b.icon(tw(), icon))
                     .role(Role::Button)
@@ -697,7 +736,10 @@ fn folding<'f, A: 'static>(
     b.collapsible(Node::Content, shown).children_with_header(
         |b, progress| {
             let slot = b.slot(&Node::Label);
-            let keys: Vec<SheetKey> = crate::owned::expanded_key(open).into_iter().collect();
+            let keys: Vec<SheetKey> = crate::owned::expanded_key(open)
+                .into_iter()
+                .chain(collapse_key(b))
+                .collect();
             let classes = b.part(Part::GroupLabel, &keys, tw().sense_click());
             let chevron = TurningIcon::new(Icon::new(icons::CHEVRON_DOWN), Angle::degrees(180.0))
                 .at(progress);
@@ -840,6 +882,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key> SubButton<'s, 'b, 'f, A, K> {
         if enablement == Enablement::Disabled {
             keys.push(SheetKey::Aria(crate::Aria::Disabled));
         }
+        keys.extend(collapse_key(b));
         let own = enablement.apply(tw().sense_click());
         let classes = b.part(Part::MenuSubButton, &keys, own.merge(caller));
         let node = b.div_in(&slot, classes, |b| {
