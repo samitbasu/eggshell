@@ -2921,11 +2921,9 @@ fn docs_sidebar(b: &mut B<'_, '_>, state: &State, at: (Shelf, usize)) {
                             .on_click(|_: &mut State| {});
                     });
                 });
-                b.text_field("search", search.as_str())
+                b.sidebar_input("search", search.as_str())
                     .placeholder("Search the docs...")
                     .leading(Icon::new(icons::SEARCH))
-                    .size(size::SM)
-                    .classes(tw().h(8.0))
                     .named("Search the docs")
                     .on_change(|s: &mut State, text| s.sidebars.search = text);
             });

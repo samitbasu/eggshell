@@ -29,6 +29,42 @@ impl crate::sheet::Part for Part {
     }
 }
 
+/// The part of the sheet a text field's frame is read from: the input's
+/// own, or a part that renders an input over classes of its own, as
+/// shadcn's `SidebarInput` does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum FramePart {
+    #[default]
+    Input,
+    #[cfg(feature = "sidebar")]
+    Sidebar,
+}
+
+impl FramePart {
+    /// The part's classes for `keys` in `sheet`.
+    pub(crate) fn resolve(self, sheet: &Sheet, keys: &[Key], tokens: &Tokens) -> Tw {
+        match self {
+            Self::Input => sheet.resolve(Part::Root, keys, tokens),
+            #[cfg(feature = "sidebar")]
+            Self::Sidebar => sheet.resolve(crate::owned::sidebar::Part::Input, keys, tokens),
+        }
+    }
+
+    /// The part's classes for `keys` in `b`'s look, as
+    /// [`Builder::resolved_part`](crate::Builder) resolves them.
+    pub(crate) fn resolved<A: 'static>(
+        self,
+        b: &mut crate::Builder<'_, '_, A>,
+        keys: &[Key],
+    ) -> Tw {
+        match self {
+            Self::Input => b.resolved_part(Part::Root, keys),
+            #[cfg(feature = "sidebar")]
+            Self::Sidebar => b.resolved_part(crate::owned::sidebar::Part::Input, keys),
+        }
+    }
+}
+
 /// TODO(prose): the anatomy of a box that holds a field and what goes beside it: shadcn's `input-group`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 #[non_exhaustive]
@@ -122,6 +158,8 @@ fn write_size_exceptions(sheet: &mut Sheet, input: &InputLook) {
     // check that a size its parts' rules leave out is a mistake.
     let keeps = when().size(default);
     sheet.rule_when(Part::Root, keeps, |t| t);
+    #[cfg(feature = "sidebar")]
+    sheet.rule_when(crate::owned::sidebar::Part::Input, keeps, |t| t);
     sheet.rule_when(GroupPart::Root, keeps, |t| t);
     sheet.rule_when(GroupPart::Input, keeps, |t| t);
     sheet.rule_when(GroupPart::Addon, keeps, |t| t);
@@ -353,6 +391,10 @@ pub(crate) fn write_field_sizes(sheet: &mut Sheet) {
     ] {
         let when = when().size(size);
         sheet.rule_when(Part::Root, when, |c| c.h(&height).px(&padding_x));
+        #[cfg(feature = "sidebar")]
+        sheet.rule_when(crate::owned::sidebar::Part::Input, when, |c| {
+            c.h(&height).px(&padding_x)
+        });
         sheet.rule_when(GroupPart::Root, when, |c| c.h(&height));
         sheet.rule_when(GroupPart::Input, when, |c| c.px(&padding_x));
         sheet.rule_when(GroupPart::Addon, when.attr("align", "inline-start"), |c| {
@@ -363,4 +405,10 @@ pub(crate) fn write_field_sizes(sheet: &mut Sheet) {
         });
     }
     sheet.rule_when(Part::Root, when().size(size::XS), |c| c.py(0.5));
+    #[cfg(feature = "sidebar")]
+    sheet.rule_when(
+        crate::owned::sidebar::Part::Input,
+        when().size(size::XS),
+        |c| c.py(0.5),
+    );
 }

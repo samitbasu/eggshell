@@ -13,12 +13,12 @@ use crate::contract::Size as ControlSize;
 pub use crate::focus::Select;
 use crate::focus::{Autofocus, Token};
 use crate::overlay_input::Blur;
-use crate::owned::input::{INLINE_END, INLINE_START};
+use crate::owned::input::{FramePart, INLINE_END, INLINE_START};
 use crate::owned::options::{Configure, Interactive, Options, Resolved, Validity};
 use crate::owned::{Enablement, FieldHooks, OnResponse, field_box, input, text_sized, tipped};
 use crate::sheet::{Key as SheetKey, Part as _};
 use crate::widget::Stock as _;
-use crate::{Builder, Icon, Key, Measure, tw};
+use crate::{Builder, Icon, Key, Measure, Opacity, Tw, tw};
 
 pub use crate::widget::{Enter, MultiLine, SingleLine, TextEdit as Field};
 
@@ -147,6 +147,7 @@ impl<'b, 'f, A: 'static> Builder<'b, 'f, A> {
             leading: None,
             trailing: None,
             validity: Validity::Valid,
+            frame: FramePart::Input,
         }
     }
 }
@@ -178,6 +179,7 @@ pub struct Chain<'a, 'f, A, L = SingleLine> {
     leading: Option<Icon>,
     trailing: Option<Icon>,
     validity: Validity,
+    frame: FramePart,
 }
 
 impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
@@ -357,7 +359,20 @@ impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
             leading: None,
             trailing: None,
             validity,
+            frame: FramePart::Input,
         }
+    }
+
+    /// This field, its frame read from the sheet's part `frame` rather than
+    /// the input's.
+    #[cfg_attr(
+        not(feature = "sidebar"),
+        expect(dead_code, reason = "the sidebar's input uses it")
+    )]
+    pub(crate) fn framed_by(mut self, frame: FramePart) -> Self {
+        self.frame = frame;
+        self.field = self.field.framed_by(frame);
+        self
     }
 
     /// Places the field in the input's look at its size, enabled, disabled
@@ -380,6 +395,7 @@ impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
             leading,
             trailing,
             validity,
+            frame,
         } = self;
         let resolved = opts.resolve(&mut b, slot.id);
         let draw = draw(&resolved, text, hooks, validity.clone(), slot.id);
@@ -414,7 +430,9 @@ impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
         let disabled_frame = enablement == Enablement::Disabled && !field.is_bare();
         // A disabled field takes the input look's disabled colours through the
         // field box, as the number field's does; egui's own frame has none.
-        if field.is_single_line() && (icons || disabled_frame) {
+        // A field framed by another part is shadcn's plain `Input`, as a
+        // sidebar's, which takes no group.
+        if field.is_single_line() && (icons || disabled_frame) && frame == FramePart::Input {
             let size_key = SheetKey::Size(look.input.sizes.key_for(size));
             let field_id = slot.id;
             let put = |s: &mut Builder<'_, '_, A>, (addon_key, part), side, icon| {
@@ -453,6 +471,11 @@ impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
                 });
             return;
         }
+        let placed_icons = icons && field.is_single_line();
+        let (own, classes) = match placed_icons {
+            true => (classes, tw().w_full()),
+            false => (tw(), classes),
+        };
         let classes = text_sized(&b, look.input.sizes.lookup(b.ctx(), size).text).merge(classes);
         let in_group = b.within_part() == Some(input::GroupPart::Root.slot());
         let classes = if field.is_bare() && in_group {
@@ -467,13 +490,53 @@ impl<'a, 'f, A: 'static, L: 'static> Chain<'a, 'f, A, L> {
                 None => classes,
             }
         } else {
-            crate::owned::text_field_classes(&mut b, size, invalid).merge(classes)
+            crate::owned::text_field_classes(&mut b, (frame, size), invalid).merge(classes)
         };
         let field = field.aria(invalid);
+        let classes = match enablement {
+            Enablement::Disabled if frame != FramePart::Input => {
+                let keys = input::keys(look.input.sizes.key_for(size), enablement);
+                classes.opacity(frame.resolved(&mut b, &keys).paint.opacity)
+            }
+            Enablement::Disabled | Enablement::Enabled => classes,
+        };
         let classes = enablement.apply(classes);
-        b.leaf_with(&slot, classes, move |m| measure(m, &measured))
-            .open_focus(autofocus.open_focus())
-            .draw_widgets(move |app, ui| draw(app, ui, &field));
+        if !placed_icons {
+            b.leaf_with(&slot, classes, move |m| measure(m, &measured))
+                .open_focus(autofocus.open_focus())
+                .draw_widgets(move |app, ui| draw(app, ui, &field));
+            return;
+        }
+        // shadcn's search form over a sidebar's input: `pl-8` beside a
+        // `size-4` icon at `left-2`, `opacity-50`, centered on the field.
+        let room = look.tokens.spacing.points(8.0);
+        let field = field.padded_ends(
+            leading.is_some().then_some(room),
+            trailing.is_some().then_some(room),
+        );
+        let measured = field.clone();
+        let icon = |s: &mut Builder<'_, '_, A>, key: Node, at: Tw, icon: Icon| {
+            let holder = tw()
+                .absolute()
+                .inset_y(0.0)
+                .flex()
+                .items_center()
+                .pointer_events_none();
+            s.div_with_key(key, holder.merge(at), |s| {
+                s.icon(tw().size(4.0).opacity(Opacity::new(0.5)), icon);
+            });
+        };
+        b.div_in(&slot, tw().relative().merge(own), |s| {
+            s.leaf(Node::Field, classes, move |m| measure(m, &measured))
+                .open_focus(autofocus.open_focus())
+                .draw_widgets(move |app, ui| draw(app, ui, &field));
+            if let Some(leading) = leading {
+                icon(s, Node::Leading, tw().left(2.0), leading);
+            }
+            if let Some(trailing) = trailing {
+                icon(s, Node::Trailing, tw().right(2.0), trailing);
+            }
+        });
     }
 }
 
