@@ -17,10 +17,10 @@ use eggshell_ui::testing::{Animation, Driver, Target};
 use eggshell_examples::common;
 
 const SRC: &str = r#"/"files"/"src"/Row"#;
-const MAIN: &str = r#"/"files"/"src"/Group/"src/main.rs""#;
-const LIB: &str = r#"/"files"/"src"/Group/"src/lib.rs""#;
+const MAIN: &str = r#"/"files"/"src"/"src/main.rs""#;
+const LIB: &str = r#"/"files"/"src"/"src/lib.rs""#;
 const TESTS: &str = r#"/"files"/"tests"/Row"#;
-const IT: &str = r#"/"files"/"tests"/Group/"tests/it.rs""#;
+const IT: &str = r#"/"files"/"tests"/"tests/it.rs""#;
 const CARGO: &str = r#"/"files"/"Cargo.toml""#;
 
 struct App {

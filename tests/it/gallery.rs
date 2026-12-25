@@ -641,15 +641,20 @@ enum Opens {
 const OVERLAYS: [(controls_gallery::Section, &str, Opens, &str); 14] = {
     use controls_gallery::Section::{Navigation, Overlays};
     [
-        (Overlays, "dialog", Opens::Click, "\"dialog-content\"/Box"),
+        (Overlays, "dialog", Opens::Click, "\"dialog-content\"/<Box>"),
         (
             Overlays,
             "alert-dialog",
             Opens::Click,
-            "\"alert-dialog-content\"/Box",
+            "\"alert-dialog-content\"/<Box>",
         ),
-        (Overlays, "sheet", Opens::Click, "\"sheet-content\"/Box"),
-        (Overlays, "popover", Opens::Click, "\"popover-content\"/Box"),
+        (Overlays, "sheet", Opens::Click, "\"sheet-content\"/<Box>"),
+        (
+            Overlays,
+            "popover",
+            Opens::Click,
+            "\"popover-content\"/<Box>",
+        ),
         (
             Overlays,
             "dropdown-menu",
@@ -684,7 +689,7 @@ const OVERLAYS: [(controls_gallery::Section, &str, Opens, &str); 14] = {
             Overlays,
             "hover-card",
             Opens::Rest,
-            "\"hover-card\"/\"Card\"/\"Box\"",
+            "\"hover-card\"/<\"Card\">/<\"Box\">",
         ),
         (
             Overlays,
@@ -708,7 +713,7 @@ const OVERLAYS: [(controls_gallery::Section, &str, Opens, &str); 14] = {
             Navigation,
             "navigation",
             Opens::RestStart,
-            "\"started\"/Panel",
+            "\"started\"/<Panel>",
         ),
     ]
 };

@@ -522,7 +522,7 @@ mod example {
         let mut d = harness();
         d.app_mut().sheet = Shown::Open;
         d.frames(1);
-        let layout = d.rect(Target::suffix("/Sheet/Box"));
+        let layout = d.rect(Target::suffix("/Sheet/<Box>"));
         let painted = |d: &Driver<State>| {
             support::shapes(d)
                 .into_iter()
@@ -549,7 +549,7 @@ mod example {
         d.app_mut().sheet = Shown::Closed;
         d.frames(2);
         assert!(
-            support::nodes(&d).iter().any(|(p, _)| p == "/Sheet/Box"),
+            support::nodes(&d).iter().any(|(p, _)| p == "/Sheet/<Box>"),
             "still there while it leaves"
         );
         d.frames(14);
@@ -566,7 +566,7 @@ mod example {
         let mut d = harness();
         d.app_mut().dialog = Shown::Open;
         d.frames(1);
-        let layout = d.rect(Target::suffix("/Dialog/Box"));
+        let layout = d.rect(Target::suffix("/Dialog/<Box>"));
         let width = |d: &Driver<State>| {
             support::shapes(d)
                 .into_iter()
@@ -594,7 +594,7 @@ mod example {
         let mut d = harness();
         d.app_mut().dialog = Shown::Open;
         d.frames(2);
-        let layout = d.rect(Target::suffix("/Dialog/Box"));
+        let layout = d.rect(Target::suffix("/Dialog/<Box>"));
         let fills: Vec<_> = support::shapes(&d)
             .into_iter()
             .filter_map(|shape| match shape {

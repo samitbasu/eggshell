@@ -170,10 +170,10 @@ fn log(harness: &Harness<'_, Rig<App>>) -> Vec<&'static str> {
     harness.state().app.log.clone()
 }
 
-const LEADING: &str = "/Dlg/Box/Footer/Leading";
-const CANCEL: &str = "/Dlg/Box/Footer/Cancel";
-const DEFAULT: &str = "/Dlg/Box/Footer/Default";
-const CLOSE: &str = "/Dlg/Box/Close";
+const LEADING: &str = "/Dlg/<Box>/Footer/Leading";
+const CANCEL: &str = "/Dlg/<Box>/Footer/Cancel";
+const DEFAULT: &str = "/Dlg/<Box>/Footer/Default";
+const CLOSE: &str = "/Dlg/<Box>/Close";
 
 #[test]
 fn the_footer_is_leading_cancel_default_on_screen_and_in_tab_order() {
@@ -203,7 +203,7 @@ fn first_focus_is_the_first_field_and_never_the_close_button() {
     });
     assert_eq!(
         support::focused_node(&harness).as_deref(),
-        Some("/Dlg/Box/Body/Name")
+        Some("/Dlg/Name")
     );
 }
 
@@ -228,7 +228,7 @@ fn esc_presses_the_handlerless_cancel_which_runs_on_dismiss_once() {
 #[test]
 fn the_close_button_runs_on_dismiss_once_and_sits_top_right() {
     let mut harness = opened(App::default());
-    let (close, boxed) = (rect_of(&harness, CLOSE), rect_of(&harness, "/Dlg/Box"));
+    let (close, boxed) = (rect_of(&harness, CLOSE), rect_of(&harness, "/Dlg/<Box>"));
     assert!(boxed.contains_rect(close), "{close:?} in {boxed:?}");
     // The decided look (#411, 2026-11-20): shadcn's `top-4 right-4`.
     assert_eq!(close.min.y - boxed.min.y, 16.0, "top-4: {close:?}");
@@ -276,7 +276,7 @@ fn an_alert_dialog_has_no_close_button_and_ignores_the_scrim() {
     );
     let scrim = Pos2::new(5.0, 5.0);
     assert!(
-        !rect_of(&harness, "/Dlg/Box").contains(scrim),
+        !rect_of(&harness, "/Dlg/<Box>").contains(scrim),
         "precondition"
     );
     support::hover_over(&mut harness, scrim);
@@ -361,7 +361,7 @@ fn an_alert_dialog_enters_at_a_field_marked_focus_on_open() {
     open_from_the_keyboard(&mut harness);
     assert_eq!(
         support::focused_node(&harness).as_deref(),
-        Some("/Dlg/Box/Body/Name"),
+        Some("/Dlg/Name"),
         "the marked field, not the cancel button"
     );
     eggshell_ui::testing::assert_no_reports(&harness.ctx);
@@ -374,7 +374,7 @@ fn a_sheet_docks_to_each_side() {
             kind: Kind::Sheet(side),
             ..App::default()
         });
-        let boxed = rect_of(&harness, "/Dlg/Box");
+        let boxed = rect_of(&harness, "/Dlg/<Box>");
         let docked = match side {
             Side::Left => boxed.min.x == 0.0 && boxed.height() == SCREEN.y,
             Side::Right => boxed.max.x == SCREEN.x && boxed.height() == SCREEN.y,
@@ -402,7 +402,7 @@ fn the_popover_box_is_the_looks() {
         "precondition: {:?}",
         log(&harness)
     );
-    assert_eq!(rect_of(&harness, "/Page/Pop/Box").width(), 288.0);
+    assert_eq!(rect_of(&harness, "/Page/Pop/<Box>").width(), 288.0);
 }
 
 /// What a popover holds stays inside its box: a field's natural width
@@ -417,10 +417,10 @@ fn a_popovers_field_stays_inside_its_box() {
     });
     click_node(&mut harness, "/Page/Trigger");
     settle(&mut harness);
-    let popover = rect_of(&harness, "/Page/Pop/Box");
+    let popover = rect_of(&harness, "/Page/Pop/<Box>");
     let inside: Vec<(String, egui::Rect)> = support::nodes(&harness)
         .into_iter()
-        .filter(|(path, _)| path.starts_with("/Page/Pop/Box/"))
+        .filter(|(path, _)| path.starts_with("/Page/Pop/") && path != "/Page/Pop/<Box>")
         .collect();
     assert!(
         inside.iter().any(|(path, _)| path.contains("width")),
@@ -441,14 +441,14 @@ fn a_popovers_field_stays_inside_its_box() {
 #[test]
 fn the_surfaces_are_current_shadcns() {
     let dialog = opened(App::default());
-    let boxed = rect_of(&dialog, "/Dlg/Box");
+    let boxed = rect_of(&dialog, "/Dlg/<Box>");
     assert_eq!(boxed.width(), 448.0, "sm:max-w-md");
     assert_eq!(support::box_at(&dialog, boxed).stroke.width, 0.0, "a ring");
-    let header = rect_of(&dialog, "/Dlg/Box/Header");
+    let header = rect_of(&dialog, "/Dlg/<Box>/Header");
     assert_eq!(header.min.x - boxed.min.x, 24.0, "p-6");
     let title = support::nodes(&dialog)
         .into_iter()
-        .find(|(path, _)| path.starts_with("/Dlg/Box/Header/"))
+        .find(|(path, _)| path.starts_with("/Dlg/<Box>/Header/"))
         .map(|(_, rect)| rect)
         .expect("the title");
     assert_eq!(title.height(), 14.0, "text-sm leading-none");
@@ -456,12 +456,12 @@ fn the_surfaces_are_current_shadcns() {
         kind: Kind::Alert,
         ..App::default()
     });
-    assert_eq!(rect_of(&alert, "/Dlg/Box").width(), 512.0, "sm:max-w-lg");
+    assert_eq!(rect_of(&alert, "/Dlg/<Box>").width(), 512.0, "sm:max-w-lg");
     let sheet = opened(App {
         kind: Kind::Sheet(Side::Right),
         ..App::default()
     });
-    assert_eq!(rect_of(&sheet, "/Dlg/Box").width(), 384.0, "sm:max-w-sm");
+    assert_eq!(rect_of(&sheet, "/Dlg/<Box>").width(), 384.0, "sm:max-w-sm");
 }
 
 #[test]

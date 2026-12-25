@@ -551,7 +551,8 @@ pub(crate) fn show<'f, A: 'static>(
                 }
                 Filtering::App(Pending::Settled) | Filtering::Ours => {
                     let classes = looks.part(s, (ListPart::Empty, &[]), tw());
-                    s.div_with_key(Node::Empty, classes, |s| match empty {
+                    let slot = s.internal_slot(&Node::Empty);
+                    s.div_in(&slot, classes, |s| match empty {
                         Some(empty) => empty(s),
                         None => s.text(tw(), "No results found."),
                     });

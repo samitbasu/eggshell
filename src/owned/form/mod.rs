@@ -202,7 +202,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key> Chain<'s, 'b, 'f, A, K> {
             if let Some(title) = title {
                 legend_id = Some(b.keyed_text(LEGEND, legend, title).id());
             }
-            b.div_with_key("Box", frame, |b| {
+            let slot = b.internal_slot(&"Box");
+            b.div_in(&slot, frame, |b| {
                 b.set_dividers(rules);
                 rows(b);
             });
@@ -269,7 +270,8 @@ fn row<'f, A: 'static, K: Key>(
             b.div(content, |b| {
                 label_id = Some(b.keyed_text(LABEL, title, label).id())
             });
-            b.div_with_key("Value", actions, |b| value(b));
+            let slot = b.internal_slot(&"Value");
+            b.div_in(&slot, actions, |b| value(b));
         })
         .role(Role::Group);
     if let Some(label) = label_id {

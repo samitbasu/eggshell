@@ -305,27 +305,31 @@ fn surface<'c, 'f, A: 'static, M>(
             classes, tooltip, ..
         } = dialog.opts.clone().resolve(s, trigger);
         let classes = shape.part(s, Slot::Content, tw().relative().merge(classes));
-        s.div_with_key(Node::Box, classes, |s| {
-            header(s, shape, &dialog);
+        let slot = s.internal_slot(&Node::Box);
+        s.div_in(&slot, classes, |s| {
+            s.scope_with(&slot, |s| header(s, shape, &dialog));
             if let Some(body) = parts.body {
-                s.div_with_key(Node::Body, shape.body_classes(), body);
+                let body_slot = s.internal_slot_in(&slot, &Node::Body);
+                s.div_in(&body_slot, shape.body_classes(), body);
             }
-            if let Some(footer) = parts.footer {
-                buttons(s, shape, footer);
-            }
-            if dialog.close == CloseButton::Shown {
-                // shadcn's close is the button itself; here a box in the
-                // close's place holds it, as the button says `relative`
-                // over what its caller gives it.
-                let place = shape.part(s, Slot::Close, tw());
-                s.div(place, |s| {
-                    s.button(Node::Close, Face::icon(Icon::new(icons::CLOSE), "Close"))
-                        .variant(CLOSE)
-                        .size(CLOSE_SIZE)
-                        .dismisses()
-                        .add();
-                });
-            }
+            s.scope_with(&slot, |s| {
+                if let Some(footer) = parts.footer {
+                    buttons(s, shape, footer);
+                }
+                if dialog.close == CloseButton::Shown {
+                    // shadcn's close is the button itself; here a box in the
+                    // close's place holds it, as the button says `relative`
+                    // over what its caller gives it.
+                    let place = shape.part(s, Slot::Close, tw());
+                    s.div(place, |s| {
+                        s.button(Node::Close, Face::icon(Icon::new(icons::CLOSE), "Close"))
+                            .variant(CLOSE)
+                            .size(CLOSE_SIZE)
+                            .dismisses()
+                            .add();
+                    });
+                }
+            });
         })
         .senses_for(&tooltip)
         // A dialog opens with the focus inside it, so its tooltip is the
@@ -502,7 +506,8 @@ impl<'f, A, M> PopoverExt<'f, A> for OverlayChain<'_, 'f, A, Anchored, M> {
     fn popover(self, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
         self.children(|s| {
             let classes = s.part(PopoverPart::Content, &[], tw().flex().flex_col());
-            s.div_with_key(Node::Box, classes, body);
+            let slot = s.internal_slot(&Node::Box);
+            s.div_in(&slot, classes, body);
         });
     }
 }

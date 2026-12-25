@@ -225,6 +225,11 @@ impl ReadablePath {
         mark
     }
 
+    /// A mark to [`Self::pop_to`] that pushes nothing.
+    pub(crate) fn mark(&self) -> usize {
+        self.0.len()
+    }
+
     pub(crate) fn pop_to(&mut self, mark: usize) {
         self.0.truncate(mark);
     }

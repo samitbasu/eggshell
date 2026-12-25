@@ -3,6 +3,7 @@
 use crate::owned::accordion;
 use std::rc::Rc;
 
+use crate::collapse::CollapsibleChain;
 use crate::focus::Autofocus;
 use crate::overlay::Shown;
 use crate::owned::options::{Interactive, Options, Resolved};
@@ -252,8 +253,8 @@ impl<'f, A: 'static, K: Key> SectionChain<'_, '_, 'f, A, K, OnChange<A>> {
             let region_classes = b
                 .part(accordion::Part::Content, keys, region_classes)
                 .merge(region_overrides);
-            let region_node = b
-                .collapsible(Node::Region, current)
+            let region_slot = b.internal_slot(&Node::Region);
+            let region_node = CollapsibleChain::new(b.reborrow(), region_slot, current)
                 .classes(region_classes)
                 .content(content)
                 .children_with_header(|b, open| header.build(b, open, region), body);
@@ -303,8 +304,9 @@ impl<'f, A: 'static> Header<'_, 'f, A> {
         let box_classes = b.part(accordion::Part::Trigger, keys, sense);
         let glyph = look.section.at(current);
         let glyph_classes = b.part(accordion::Part::TriggerIcon, keys, tw());
+        let slot = b.internal_slot(&Node::Header);
         let handle = b
-            .div_with_key(Node::Header, box_classes.merge(classes), |b| {
+            .div_in(&slot, box_classes.merge(classes), |b| {
                 b.div(
                     tw().flex().items_center().gap(2.0).flex_1().min_w_0(),
                     |b| {

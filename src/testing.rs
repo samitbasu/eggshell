@@ -812,19 +812,26 @@ impl<'p> Query<'p> {
         })
     }
 
-    /// The identified nodes nearest below this one.
+    /// The nodes nearest below this one that [`at`](Self::at) can name: the
+    /// identified ones but a component's own, which read as `<key>`.
     fn children(&self) -> Vec<usize> {
-        let named: Vec<(usize, &PlacedNode)> = self
-            .descendants()
-            .filter_map(|index| Some((index, self.layout.node(index)?)))
-            .filter(|(_, node)| node.id().is_some())
-            .collect();
-        let nearest = named.iter().map(|(_, node)| node.depth()).min();
-        named
-            .into_iter()
-            .filter(|(_, node)| Some(node.depth()) == nearest)
-            .map(|(index, _)| index)
-            .collect()
+        let mut nearest = Vec::new();
+        let mut inside = 0;
+        for index in self.descendants() {
+            let Some(node) = self.layout.node(index).filter(|_| index >= inside) else {
+                continue;
+            };
+            let own = node
+                .path()
+                .rsplit('/')
+                .next()
+                .is_some_and(|last| last.starts_with('<'));
+            if node.id().is_some() && !own {
+                nearest.push(index);
+                inside = node.end;
+            }
+        }
+        nearest
     }
 }
 

@@ -50,6 +50,7 @@ use egui::{Painter, Pos2, Rect, Role, Shape, pos2};
 
 use crate::Align;
 use crate::overlay::{Distance, HoverIntent, Nav, Placement, TabStops, TriggerGroup, Wrap};
+use crate::overlay_chain::OverlayChain;
 use crate::owned::options::{Interactive, Options, Resolved};
 use crate::owned::{Enablement, OnResponse, tipped, tipped_whole};
 use crate::sheet::{Key as SheetKey, Sheet};
@@ -418,7 +419,8 @@ impl<'s, 'f, A: 'static, K: Key> Chain<'s, '_, 'f, A, K> {
                 look,
             };
             let list = b.part(Part::List, &[], own);
-            b.div_with_key(Node::List, list, |b| {
+            let slot = b.internal_slot(&Node::List);
+            b.div_in(&slot, list, |b| {
                 for item in items {
                     item(b, &menu);
                 }
@@ -469,7 +471,9 @@ fn panel_item<'f, A: 'static, K: Key>(
         let intent = HoverIntent::new(menu.open_delay, menu.close_delay).group(menu.group);
         let placement = Placement::below().align(menu.look.align).gap(menu.look.gap);
         let panel = b.id_of(Node::Panel);
-        b.overlay(Node::Panel)
+        let panel_slot = b.internal_slot(&Node::Panel);
+        let content_slot = b.internal_slot_in(&panel_slot, &Node::Content);
+        OverlayChain::new(b.reborrow(), panel_slot)
             .nav(Nav::Grid)
             .hover_anchored(trigger, intent)
             .transition(menu.look.transition)
@@ -479,7 +483,7 @@ fn panel_item<'f, A: 'static, K: Key>(
                 let classes = c.part(Part::Content, &[], tw().sense_hover());
                 // No role, as Radix's; a container still, so that the
                 // trigger's `controls` can name it.
-                c.div_with_key(Node::Content, classes, |c| body(c))
+                c.div_in(&content_slot, classes, |c| body(c))
                     .role(Role::GenericContainer);
             });
         let classes = b.part(Part::Trigger, &keys, own.merge(caller));
