@@ -2071,8 +2071,8 @@ impl<A> Walk<'_, A> {
         if let Some(marks) = marks {
             let rich = &node.look.rich;
             let painter = self.painter(inherited.clip, inherited.opacity);
-            for tint in spans::code_tints(&runs, marks, rich, anchor) {
-                painter.rect_filled(tint, rich.code.radius, rich.code.fill);
+            for bg in spans::backgrounds(&runs, marks, rich, anchor) {
+                painter.rect_filled(bg.rect, bg.radius, bg.fill);
             }
         }
         let id = self.text_id(index, node);

@@ -27,6 +27,7 @@ pub struct Span {
     weight: Option<Weight>,
     font_style: Option<FontStyle>,
     color: Option<Color32>,
+    bg: Option<Color32>,
     font: SpanFont,
     link: Option<String>,
     look: LinkLook,
@@ -83,6 +84,7 @@ impl Span {
             weight: None,
             font_style: None,
             color: None,
+            bg: None,
             font: SpanFont::Text,
             link: None,
             look: LinkLook::Prose,
@@ -114,6 +116,29 @@ impl Span {
     pub fn text_color(self, color: Color32) -> Self {
         Self {
             color: Some(color),
+            ..self
+        }
+    }
+
+    /// `color` painted behind the span's glyphs, as CSS `background-color`
+    /// on an inline element such as `<mark>`: one rect per line the span is
+    /// on, the height of its font's box. Truncation cuts the background with
+    /// the text. On a [`code`](Self::code) span it takes the place of the
+    /// look's inline-code tint.
+    ///
+    /// ```
+    /// use eggshell_ui::{Span, Spans};
+    /// use egui::Color32;
+    ///
+    /// let spans = Spans::from("Open ")
+    ///     .then(Span::new("rec").bg(Color32::YELLOW))
+    ///     .then("ent files");
+    /// assert_eq!(spans.text(), "Open recent files");
+    /// ```
+    #[must_use]
+    pub fn bg(self, color: impl Into<Color32>) -> Self {
+        Self {
+            bg: Some(color.into()),
             ..self
         }
     }
@@ -380,6 +405,7 @@ impl<L> Spans<L> {
             marks.push(Mark {
                 chars: text.chars().count(),
                 font: span.font,
+                bg: span.bg,
                 link: span.link.clone(),
                 look: span.look,
                 hidden,
@@ -472,6 +498,7 @@ impl From<String> for Spans {
 pub(crate) struct Mark {
     chars: usize,
     font: SpanFont,
+    bg: Option<Color32>,
     link: Option<String>,
     look: LinkLook,
     /// The colour of a span painted only while its link is hovered, which
@@ -488,6 +515,9 @@ pub(crate) struct Run {
     pub row: Rect,
     /// The same stretch, the height of the font's own box.
     pub ink: Rect,
+    /// `ink` without the spaces a row hangs where it wraps, which a browser
+    /// paints no background under.
+    pub painted: Rect,
     /// The baseline's y.
     pub baseline: f32,
     /// Its galley row, and its glyphs within that row.
@@ -509,9 +539,17 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
         .collect();
     let mut runs: Vec<Run> = Vec::new();
     let mut char_at = 0;
+    let rows = galley.rows.len();
     for (row_index, placed) in galley.rows.iter().enumerate() {
         let mut open: Option<Run> = None;
-        for (glyph_index, glyph) in placed.row.glyphs.iter().enumerate() {
+        let glyphs = &placed.row.glyphs;
+        // A truncated galley ends in its ellipsis, which belongs to no span,
+        // as a browser draws `text-overflow: ellipsis` in the block's style.
+        let ellipsis = galley.elided
+            && row_index + 1 == rows
+            && glyphs.last().map(|glyph| glyph.chr) == galley.job.wrap.overflow_character;
+        let owned = glyphs.len() - usize::from(ellipsis);
+        for (glyph_index, glyph) in glyphs.iter().enumerate().take(owned) {
             let Some(&span) = owners.get(char_at) else {
                 break;
             };
@@ -525,6 +563,7 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
                 Some(run) if run.span == span => {
                     run.row = run.row.union(row);
                     run.ink = run.ink.union(ink);
+                    run.painted = run.painted.union(ink);
                     run.glyphs.1.end = glyph_index + 1;
                 }
                 _ => {
@@ -533,18 +572,44 @@ fn runs_of(galley: &Galley, chars: impl IntoIterator<Item = usize>) -> Vec<Run> 
                         span,
                         row,
                         ink,
+                        painted: ink,
                         baseline: placed.pos.y + glyph.pos.y,
                         glyphs: (row_index, glyph_index..glyph_index + 1),
                     });
                 }
             }
         }
+        let row_start = runs.len();
         runs.extend(open);
+        if row_index + 1 < rows && !placed.ends_with_newline {
+            hang_trailing_spaces(runs.get_mut(row_start..).unwrap_or_default(), placed);
+        }
         if placed.ends_with_newline {
             char_at += 1;
         }
     }
     runs
+}
+
+/// Leaves out of `row_runs`' painted boxes the spaces at the end of the
+/// soft-wrapped row `placed`.
+fn hang_trailing_spaces(row_runs: &mut [Run], placed: &egui::epaint::text::PlacedRow) {
+    for run in row_runs.iter_mut().rev() {
+        let kept = placed
+            .row
+            .glyphs
+            .get(run.glyphs.1.clone())
+            .unwrap_or_default()
+            .iter()
+            .rfind(|glyph| !glyph.chr.is_whitespace());
+        match kept {
+            Some(last) => {
+                run.painted = run.ink.with_max_x(placed.pos.x + last.max_x());
+                return;
+            }
+            None => run.painted = run.ink.with_max_x(run.ink.min.x),
+        }
+    }
 }
 
 /// A section's underline: its stroke, and where it sits.
@@ -646,26 +711,44 @@ pub(crate) fn underlines(
     lines
 }
 
-/// The tints behind `galley`'s inline code, drawn at `anchor`.
-pub(crate) fn code_tints(
+/// A fill behind one run of a span: its own [`Span::bg`], or the look's
+/// inline-code tint.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Background {
+    pub rect: Rect,
+    pub radius: egui::CornerRadius,
+    pub fill: Color32,
+}
+
+/// The backgrounds of `runs`, whose spans are `marks`, drawn at `anchor`.
+pub(crate) fn backgrounds(
     runs: &[Run],
     marks: &[Mark],
     rich: &RichTextLook,
     anchor: Pos2,
-) -> Vec<Rect> {
+) -> Vec<Background> {
     runs.iter()
-        .filter(|run| {
-            marks
-                .get(run.span)
-                .is_some_and(|mark| mark.font == SpanFont::Code)
-        })
-        .map(|run| {
-            run.ink
-                .expand2(egui::vec2(
-                    rich.code.padding_x.into(),
-                    rich.code.padding_y.into(),
-                ))
-                .translate(anchor.to_vec2())
+        .filter_map(|run| {
+            let mark = marks.get(run.span)?;
+            let (rect, radius, fill) = match (mark.font, mark.bg) {
+                (SpanFont::Code, bg) => (
+                    run.ink.expand2(egui::vec2(
+                        rich.code.padding_x.into(),
+                        rich.code.padding_y.into(),
+                    )),
+                    rich.code.radius.into(),
+                    bg.unwrap_or(rich.code.fill),
+                ),
+                (SpanFont::Text | SpanFont::Monospace, bg) => {
+                    let fill = bg.filter(|_| run.painted.width() > 0.0)?;
+                    (run.painted, egui::CornerRadius::ZERO, fill)
+                }
+            };
+            Some(Background {
+                rect: rect.translate(anchor.to_vec2()),
+                radius,
+                fill,
+            })
         })
         .collect()
 }
@@ -912,6 +995,140 @@ mod tests {
             "SSSS is the first span"
         );
         assert_eq!(runs[1].row.min.x, glyphs[4].pos.x, "X is the code span");
+    }
+
+    fn vega_rich() -> RichTextLook {
+        crate::theme::Shadcn::new(crate::theme::ShadcnStyle::Vega)
+            .build(egui::Theme::Light)
+            .rich
+    }
+
+    /// How a test text meets its width.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Overflow {
+        Wrap,
+        Truncate,
+    }
+
+    /// `spans` laid out `width` wide as `overflow` says, and the
+    /// backgrounds drawn at the origin.
+    fn laid_backgrounds(
+        spans: &Spans,
+        width: f32,
+        overflow: Overflow,
+    ) -> (std::sync::Arc<Galley>, Vec<Background>) {
+        let ctx = fonts_ready_context();
+        let rich = vega_rich();
+        let (mut job, marks) = spans.laid_out(&ctx, &body_style(), &rich);
+        job.wrap.max_width = width;
+        if overflow == Overflow::Truncate {
+            job.wrap.max_rows = 1;
+            job.wrap.break_anywhere = true;
+        }
+        let galley = ctx.fonts_mut(|fonts| fonts.layout_job(job));
+        let backgrounds = backgrounds(&runs(&galley, &marks), &marks, &rich, Pos2::ZERO);
+        (galley, backgrounds)
+    }
+
+    fn glyph_x(galley: &Galley, row: usize, glyph: usize) -> Rangef {
+        let placed = &galley.rows[row];
+        let glyph = &placed.row.glyphs[glyph];
+        Rangef::new(placed.pos.x + glyph.pos.x, placed.pos.x + glyph.max_x())
+    }
+
+    #[test]
+    fn a_background_spans_its_glyphs_in_the_middle_of_the_text() {
+        let spans = Spans::from("Open ")
+            .then(Span::new("rec").bg(Color32::YELLOW))
+            .then("ent files");
+        let (galley, backgrounds) = laid_backgrounds(&spans, f32::INFINITY, Overflow::Wrap);
+        assert_eq!(galley.rows.len(), 1, "precondition: one row");
+        let [bg] = backgrounds.as_slice() else {
+            panic!("one background, got {backgrounds:?}");
+        };
+        assert_eq!(bg.fill, Color32::YELLOW);
+        assert_eq!(bg.radius, egui::CornerRadius::ZERO);
+        assert_eq!(bg.rect.left(), glyph_x(&galley, 0, 5).min, "from r");
+        assert_eq!(bg.rect.right(), glyph_x(&galley, 0, 7).max, "to c");
+        let glyph = &galley.rows[0].row.glyphs[5];
+        assert_eq!(bg.rect.height(), glyph.font_height, "the font's box");
+    }
+
+    #[test]
+    fn a_background_that_wraps_takes_one_rect_per_row() {
+        let spans = Spans::from("aaaa ")
+            .then(Span::new("bbbb cccc").bg(Color32::YELLOW))
+            .then(" dddd");
+        let (unwrapped, _) = laid_backgrounds(&spans, f32::INFINITY, Overflow::Wrap);
+        let width = glyph_x(&unwrapped, 0, 10).max;
+        let (galley, backgrounds) = laid_backgrounds(&spans, width, Overflow::Wrap);
+        assert_eq!(
+            galley.rows[0]
+                .row
+                .glyphs
+                .iter()
+                .map(|g| g.chr)
+                .collect::<String>()
+                .trim_end(),
+            "aaaa bbbb",
+            "precondition: the text wraps inside the span"
+        );
+        let [first, second] = backgrounds.as_slice() else {
+            panic!("two backgrounds, got {backgrounds:?}");
+        };
+        assert_eq!(first.rect.left(), glyph_x(&galley, 0, 5).min);
+        assert_eq!(
+            first.rect.right(),
+            glyph_x(&galley, 0, 8).max,
+            "to the last b, not the space the row wraps at"
+        );
+        assert_eq!(second.rect.left(), glyph_x(&galley, 1, 0).min);
+        assert_eq!(second.rect.right(), glyph_x(&galley, 1, 3).max);
+        assert!(
+            second.rect.top() >= first.rect.bottom() - 0.5,
+            "{first:?} above {second:?}"
+        );
+    }
+
+    #[test]
+    fn truncation_cuts_a_background_with_its_text() {
+        let spans = Spans::from("Open ")
+            .then(Span::new("recent").bg(Color32::YELLOW))
+            .then(" files");
+        let (unwrapped, whole) = laid_backgrounds(&spans, f32::INFINITY, Overflow::Wrap);
+        let width = glyph_x(&unwrapped, 0, 8).max;
+        let (galley, backgrounds) = laid_backgrounds(&spans, width, Overflow::Truncate);
+        assert!(galley.elided, "precondition: the text is truncated");
+        let glyphs = &galley.rows[0].row.glyphs;
+        let last = glyphs.len() - 1;
+        assert_eq!(
+            glyphs[last].chr, '…',
+            "precondition: it ends in an ellipsis"
+        );
+        assert!(last > 5, "precondition: the cut falls inside the span");
+        let [bg] = backgrounds.as_slice() else {
+            panic!("one background, got {backgrounds:?}");
+        };
+        assert!(bg.rect.right() < whole[0].rect.right(), "cut short");
+        assert_eq!(bg.rect.left(), glyph_x(&galley, 0, 5).min);
+        assert_eq!(
+            bg.rect.right(),
+            glyph_x(&galley, 0, last - 1).max,
+            "ends with the last glyph kept, short of the ellipsis"
+        );
+    }
+
+    #[test]
+    fn a_background_on_code_takes_the_place_of_its_tint() {
+        let rich = vega_rich();
+        let spans = Spans::from(vec![
+            Span::new("a").code(),
+            Span::new("b").code().bg(Color32::RED),
+        ]);
+        let (_, backgrounds) = laid_backgrounds(&spans, f32::INFINITY, Overflow::Wrap);
+        let fills: Vec<_> = backgrounds.iter().map(|bg| bg.fill).collect();
+        assert_eq!(fills, [rich.code.fill, Color32::RED]);
+        assert_eq!(backgrounds[1].radius, rich.code.radius.into());
     }
 
     #[test]

@@ -179,6 +179,10 @@ pub struct TextEdit<L = SingleLine> {
     enter: Enter,
     /// An ARIA state its frame's look takes, such as invalid.
     aria: Option<crate::Aria>,
+    frame: crate::owned::input::FramePart,
+    /// A framed field's padding before and after its text in place of its
+    /// frame's, where icons are drawn over it.
+    ends: (Option<f32>, Option<f32>),
     mode: PhantomData<fn() -> L>,
 }
 
@@ -244,8 +248,41 @@ impl<L> TextEdit<L> {
             size: ControlSize::DEFAULT,
             enter: Enter::Submit,
             aria: None,
+            frame: crate::owned::input::FramePart::Input,
+            ends: (None, None),
             mode: PhantomData,
         }
+    }
+
+    /// This field, its frame read from the sheet's part `frame`.
+    #[cfg_attr(
+        not(feature = "sidebar"),
+        expect(dead_code, reason = "the sidebar's input uses it")
+    )]
+    pub(crate) fn framed_by(self, frame: crate::owned::input::FramePart) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// This field, `start` and `end` points of padding before and after
+    /// its text where set, in place of its frame's.
+    pub(crate) fn padded_ends(self, start: Option<f32>, end: Option<f32>) -> Self {
+        Self {
+            ends: (start, end),
+            ..self
+        }
+    }
+
+    /// The margin a framed field's text keeps from its frame, whose padding
+    /// is `padding`.
+    fn margin(&self, padding: Vec2) -> Margin {
+        let mut margin = Margin::from(padding);
+        if let Some(start) = self.ends.0 {
+            margin.left = Margin::from(start).left;
+        }
+        if let Some(end) = self.ends.1 {
+            margin.right = Margin::from(end).right;
+        }
+        margin
     }
 
     /// This field, its frame in the look of the ARIA state `aria`.
@@ -338,7 +375,7 @@ impl<L> TextEdit<L> {
     pub fn show(&self, ui: &mut Ui, text: &mut String) -> Response {
         let focus = crate::contract::WindowFocus::of(ui.ctx());
         ui.node_look()
-            .map_input_as(ui.style_mut(), (self.size, focus), self.aria);
+            .map_input_as(ui.style_mut(), (self.frame, self.size, focus), self.aria);
         let joined = match self.framing {
             Framing::Framed => crate::draw::joined(ui),
             Framing::Bare | Framing::Inset => None,
@@ -378,10 +415,13 @@ impl<L> TextEdit<L> {
             (Framing::Bare, _) => edit = edit.frame(Frame::NONE),
             (Framing::Inset, _) => edit = edit.frame(Frame::NONE.inner_margin(placed.margin)),
             (Framing::Framed, _) => {
-                let frame = crate::owned::input_frame(&Sizer::for_ui(ui).contract, self.size);
-                edit = match focused_frame(ui, id, frame.padding) {
+                let frame = Sizer::for_ui(ui)
+                    .contract
+                    .input_frame_as(self.frame, self.size, None);
+                let margin = self.margin(frame.padding);
+                edit = match focused_frame(ui, id, margin) {
                     Some(focused) => edit.frame(focused),
-                    None => edit.margin(Margin::from(frame.padding)),
+                    None => edit.margin(margin),
                 };
             }
         }
@@ -440,7 +480,9 @@ impl<L> TextEdit<L> {
             }
         };
         if self.framing == Framing::Framed {
-            let frame = ui.node_look().input_frame_as(self.size, self.aria);
+            let frame = ui
+                .node_look()
+                .input_frame_as(self.frame, self.size, self.aria);
             if frame.sided() {
                 frame.paint_sides(ui.painter(), placed.rect, &response);
             } else if let Some((radius, open)) = joined {
@@ -501,10 +543,10 @@ impl<L> TextEdit<L> {
     /// would be if the cap did not stop it.
     fn fit(&self, sizer: &Sizer<'_>, text: &str, width: Option<Width>) -> Fit {
         let spacing = &sizer.style.spacing;
-        let input = crate::owned::input_frame(&sizer.contract, self.size);
+        let input = sizer.contract.input_frame_as(self.frame, self.size, None);
         let (frame, floor) = match self.framing {
             Framing::Framed => (
-                Frame::new().inner_margin(Margin::from(input.padding)),
+                Frame::new().inner_margin(self.margin(input.padding)),
                 input.height,
             ),
             Framing::Bare | Framing::Inset => (Frame::NONE, self.unframed_floor(sizer)),
@@ -581,7 +623,7 @@ impl Fit {
 /// The frame of a framed field that was active last pass, which egui would
 /// otherwise stroke in the selection colour, the colour it also paints
 /// selected text in.
-fn focused_frame(ui: &Ui, id: egui::Id, padding: Vec2) -> Option<Frame> {
+fn focused_frame(ui: &Ui, id: egui::Id, margin: Margin) -> Option<Frame> {
     let state = ui.ctx().read_response(id)?.widget_state();
     (state == egui::widget_style::WidgetState::Active).then(|| {
         let active = &ui.visuals().widgets.active;
@@ -589,7 +631,7 @@ fn focused_frame(ui: &Ui, id: egui::Id, padding: Vec2) -> Option<Frame> {
             fill: ui.visuals().text_edit_bg_color(),
             corner_radius: active.corner_radius,
             stroke: active.bg_stroke,
-            inner_margin: Margin::from(padding) - Margin::from(active.bg_stroke.width),
+            inner_margin: margin - Margin::from(active.bg_stroke.width),
             ..Frame::NONE
         }
     })

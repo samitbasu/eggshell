@@ -827,6 +827,10 @@ const WIDGETS: [emit::Widget; 36] = [
                 part: "MenuSkeletonText",
                 component: "skeleton",
             },
+            emit::Base {
+                part: "Input",
+                component: "input",
+            },
         ],
         aliases: &[],
         relations: &[],
@@ -895,16 +899,11 @@ const SIDEBAR: [emit::Assumed; 1] = [emit::Assumed {
 }];
 
 /// The parts of shadcn's sidebar that eggshell's does not draw: its box is
-/// in the flow beside the inset, not fixed over a gap, its search field is a
-/// text field, and its trigger is a ghost icon button, whose
-/// `cn-sidebar-trigger` no style gives a rule.
-const SIDEBAR_ABSENT: [(&str, &str); 4] = {
+/// in the flow beside the inset, not fixed over a gap, and its trigger is a
+/// ghost icon button, whose `cn-sidebar-trigger` no style gives a rule.
+const SIDEBAR_ABSENT: [(&str, &str); 3] = {
     const FLOW: &str = "eggshell's sidebar box is in the flow: it needs no fixed root or gap";
     [
-        (
-            "sidebar-input",
-            "a sidebar's search field is a text field, which draws its own frame in the input's look",
-        ),
         ("sidebar", FLOW),
         ("sidebar-gap", FLOW),
         (
