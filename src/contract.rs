@@ -1542,19 +1542,20 @@ impl Look {
     /// drawn in, so that egui's `TextEdit` draws as the look says, at `size`.
     /// See [`InputLook`] for what is approximated.
     pub fn map_input(&self, egui: &mut egui::Style, size: Size, focus: WindowFocus) {
-        self.map_input_as(egui, (size, focus), None);
+        let frame = crate::owned::input::FramePart::Input;
+        self.map_input_as(egui, (frame, size, focus), None);
     }
 
-    /// [`map_input`](Self::map_input) for a field in the ARIA state `aria`,
-    /// such as an invalid one.
+    /// [`map_input`](Self::map_input) for a field framed by `frame` in the
+    /// ARIA state `aria`, such as an invalid one.
     pub(crate) fn map_input_as(
         &self,
         egui: &mut egui::Style,
-        (size, focus): (Size, WindowFocus),
+        (frame, size, focus): (crate::owned::input::FramePart, Size, WindowFocus),
         aria: Option<crate::Aria>,
     ) {
         let input = &self.input;
-        let frame = self.input_frame_as(size, aria);
+        let frame = self.input_frame_as(frame, size, aria);
         let v = &mut egui.visuals;
         v.text_edit_bg_color = frame.fill;
         v.weak_text_color = input.placeholder;
@@ -1588,17 +1589,19 @@ impl Look {
         egui.spacing.button_padding = frame.padding;
     }
 
-    /// The frame of a text field of `size` in the ARIA state `aria`.
+    /// The frame `frame` gives a text field of `size` in the ARIA state
+    /// `aria`.
     pub(crate) fn input_frame_as(
         &self,
+        frame: crate::owned::input::FramePart,
         size: Size,
         aria: Option<crate::Aria>,
     ) -> crate::owned::input::Frame {
-        use crate::owned::input::{self, Frame, keys as input_keys};
+        use crate::owned::input::{Frame, keys as input_keys};
         let size = self.input.sizes.key_for(size);
         let mut keys = input_keys(size, crate::owned::Enablement::Enabled);
         keys.extend(aria.map(crate::sheet::Key::Aria));
-        let classes = self.sheet.resolve(input::Part::Root, &keys, &self.tokens);
+        let classes = frame.resolve(&self.sheet, &keys, &self.tokens);
         Frame::of(&classes, &self.tokens)
     }
 }

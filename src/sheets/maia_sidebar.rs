@@ -3,12 +3,15 @@
 
 use std::time::Duration;
 
+use egui::Shadow;
 use crate::contract::{Size, Variant};
 use crate::owned::sidebar;
 use crate::rule::{Table, rule_table};
 use crate::sheet::{Replace, Sheet, when};
 use crate::{Aria, Match, Opacity};
 
+#[cfg(feature = "inspect")]
+const INPUT: &str = "registry/bases/radix/ui/input.tsx";
 #[cfg(feature = "inspect")]
 const MAIA: &str = "registry/styles/style-maia.css";
 #[cfg(feature = "inspect")]
@@ -65,6 +68,79 @@ static MENU_SKELETON_TEXT_1: Table = rule_table! {
         .h(4.0)
     from(SIDEBAR, 618, "flex-1")
         .flex_1()
+};
+
+static INPUT_1: Table = rule_table! {
+    from(REGISTRY, 24, "border-border")
+        .border_color(k.border)
+    from(MAIA, 679, "bg-input/30")
+        .bg(k.input.gamma_multiply(Opacity::new(0.3)))
+    from(MAIA, 679, "border-input")
+        .border_color(k.input)
+    from(MAIA, 679, "focus-visible:border-ring")
+        .focus(|p| p.border_color(k.ring))
+    from(MAIA, 679, "focus-visible:ring-ring/50")
+        .focus(|p| p.ring_color(k.ring.gamma_multiply(Opacity::new(0.5))))
+    from(MAIA, 679, "h-9")
+        .h(9.0)
+    from(MAIA, 679, "rounded-4xl")
+        .rounded_px(k.radius.xl4())
+    from(MAIA, 679, "border")
+        .border(1.0)
+    from(MAIA, 679, "px-3")
+        .px(3.0)
+    from(MAIA, 679, "py-1")
+        .py(1.0)
+    from(MAIA, 679, "text-base")
+        .text_base()
+    from(MAIA, 679, "transition-colors")
+        .transition(Duration::from_millis(150))
+    from(MAIA, 679, "focus-visible:ring-[3px]")
+        .focus(|p| p.ring(3.0))
+    from(MAIA, 679, "md:text-sm")
+        .text_sm()
+    from(INPUT, 10, "w-full")
+        .w_full()
+    from(INPUT, 10, "min-w-0")
+        .min_w_0()
+    // registry/bases/radix/ui/input.tsx:10  outline-none: nothing to do
+    from(MAIA, 1128, "bg-background")
+        .bg(k.background)
+    from(MAIA, 1128, "h-8")
+        .h(8.0)
+    from(MAIA, 1128, "w-full")
+        .w_full()
+    from(MAIA, 1128, "shadow-none")
+        .shadow(Shadow::NONE)
+};
+
+static INPUT_2_LIGHT: Table = rule_table! {
+    from(MAIA, 679, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
+    from(MAIA, 679, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(MAIA, 679, "aria-invalid:ring-[3px]")
+        .ring(3.0)
+};
+
+static INPUT_2_DARK: Table = rule_table! {
+    from(MAIA, 679, "aria-invalid:ring-destructive/20")
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.2)))
+    from(MAIA, 679, "aria-invalid:border-destructive")
+        .border_color(k.destructive)
+    from(MAIA, 679, "aria-invalid:ring-[3px]")
+        .ring(3.0)
+    from(MAIA, 679, "dark:aria-invalid:ring-destructive/40")
+        .ring_color(k.destructive.gamma_multiply(Opacity::new(0.4)))
+    from(MAIA, 679, "dark:aria-invalid:border-destructive/50")
+        .border_color(k.destructive.gamma_multiply(Opacity::new(0.5)))
+};
+
+static INPUT_3: Table = rule_table! {
+    from(INPUT, 10, "disabled:pointer-events-none")
+        .pointer_events_none()
+    from(INPUT, 10, "disabled:opacity-50")
+        .opacity(Opacity::new(0.5))
 };
 
 static MENU_BUTTON_1: Table = rule_table! {
@@ -765,6 +841,9 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(Separator, when().attr("orientation", "vertical"), Replace::Keep, &SEPARATOR_3);
     s.set_static(MenuSkeletonIcon, when(), Replace::Below, &MENU_SKELETON_ICON_1);
     s.set_static(MenuSkeletonText, when(), Replace::Below, &MENU_SKELETON_TEXT_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1);
+    s.set_static(Input, when().aria(Aria::Invalid), Replace::Keep, &INPUT_2_LIGHT);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_3);
     s.set_static(MenuButton, when(), Replace::Below, &MENU_BUTTON_1);
     s.set_static(MenuButton, when().aria(Aria::Selected), Replace::Keep, &MENU_BUTTON_2);
     s.set_static(MenuButton, when().aria(Aria::Expanded), Replace::Keep, &MENU_BUTTON_3);
@@ -830,6 +909,12 @@ pub(crate) fn light(s: &mut Sheet) {
     s.set_static(MenuSubButton, when().size(Size("sm")), Replace::Keep, &MENU_SUB_BUTTON_4);
     s.set_static(MenuSubButton, when().attr("collapsible", "icon"), Replace::Keep, &MENU_SUB_BUTTON_5);
     s.set_static(MenuSubButton, when().aria(Aria::Disabled), Replace::Keep, &MENU_SUB_BUTTON_6);
+    // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:inline-flex (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:text-foreground (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  placeholder:text-muted-foreground (variant `placeholder:`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:140  min-h-svh (no `Tw` method for `min-h-svh`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:232  data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] (arbitrary value `left-[calc(var(--sidebar-width)*-1)]`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:232  data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] (arbitrary value `right-[calc(var(--sidebar-width)*-1)]`)
@@ -877,6 +962,9 @@ pub(crate) fn light(s: &mut Sheet) {
     // unmapped: registry/styles/style-maia.css:1180  hover:shadow-[0_0_0_1px_var(--sidebar-accent)] (no shadow token `shadow-[0_0_0_1px_var(--sidebar-accent)]`)
     // unmapped: registry/styles/style-maia.css:1180  shadow-[0_0_0_1px_var(--sidebar-border)] (no shadow token `shadow-[0_0_0_1px_var(--sidebar-border)]`)
     // unmapped: registry/styles/style-maia.css:1216  translate-x-px (no value of `translate-x-px` for its `Tw` method)
+    // unmapped: registry/styles/style-maia.css:679  file:font-medium (variant `file:`)
+    // unmapped: registry/styles/style-maia.css:679  file:h-7 (variant `file:`)
+    // unmapped: registry/styles/style-maia.css:679  file:text-sm (variant `file:`)
 }
 
 /// The rules of shadcn's `sidebar` in `style-maia.css`, dark.
@@ -887,6 +975,9 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(Separator, when().attr("orientation", "vertical"), Replace::Keep, &SEPARATOR_3);
     s.set_static(MenuSkeletonIcon, when(), Replace::Below, &MENU_SKELETON_ICON_1);
     s.set_static(MenuSkeletonText, when(), Replace::Below, &MENU_SKELETON_TEXT_1);
+    s.set_static(Input, when(), Replace::Below, &INPUT_1);
+    s.set_static(Input, when().aria(Aria::Invalid), Replace::Keep, &INPUT_2_DARK);
+    s.set_static(Input, when().aria(Aria::Disabled), Replace::Keep, &INPUT_3);
     s.set_static(MenuButton, when(), Replace::Below, &MENU_BUTTON_1);
     s.set_static(MenuButton, when().aria(Aria::Selected), Replace::Keep, &MENU_BUTTON_2);
     s.set_static(MenuButton, when().aria(Aria::Expanded), Replace::Keep, &MENU_BUTTON_3);
@@ -952,6 +1043,12 @@ pub(crate) fn dark(s: &mut Sheet) {
     s.set_static(MenuSubButton, when().size(Size("sm")), Replace::Keep, &MENU_SUB_BUTTON_4);
     s.set_static(MenuSubButton, when().attr("collapsible", "icon"), Replace::Keep, &MENU_SUB_BUTTON_5);
     s.set_static(MenuSubButton, when().aria(Aria::Disabled), Replace::Keep, &MENU_SUB_BUTTON_6);
+    // unmapped: registry/bases/radix/ui/input.tsx:10  disabled:cursor-not-allowed (no `Tw` method for `cursor-not-allowed`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:bg-transparent (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:border-0 (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:inline-flex (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  file:text-foreground (variant `file:`)
+    // unmapped: registry/bases/radix/ui/input.tsx:10  placeholder:text-muted-foreground (variant `placeholder:`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:140  min-h-svh (no `Tw` method for `min-h-svh`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:232  data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] (arbitrary value `left-[calc(var(--sidebar-width)*-1)]`)
     // unmapped: registry/bases/radix/ui/sidebar.tsx:232  data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] (arbitrary value `right-[calc(var(--sidebar-width)*-1)]`)
@@ -999,4 +1096,7 @@ pub(crate) fn dark(s: &mut Sheet) {
     // unmapped: registry/styles/style-maia.css:1180  hover:shadow-[0_0_0_1px_var(--sidebar-accent)] (no shadow token `shadow-[0_0_0_1px_var(--sidebar-accent)]`)
     // unmapped: registry/styles/style-maia.css:1180  shadow-[0_0_0_1px_var(--sidebar-border)] (no shadow token `shadow-[0_0_0_1px_var(--sidebar-border)]`)
     // unmapped: registry/styles/style-maia.css:1216  translate-x-px (no value of `translate-x-px` for its `Tw` method)
+    // unmapped: registry/styles/style-maia.css:679  file:font-medium (variant `file:`)
+    // unmapped: registry/styles/style-maia.css:679  file:h-7 (variant `file:`)
+    // unmapped: registry/styles/style-maia.css:679  file:text-sm (variant `file:`)
 }

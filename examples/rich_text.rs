@@ -1,5 +1,5 @@
 //! Rich inline text: paragraphs of styled spans, each one wrapping node,
-//! with links, weights, italics and inline code.
+//! with links, weights, italics, inline code and highlighted matches.
 
 use eggshell_examples::common;
 
@@ -42,6 +42,7 @@ pub enum Part {
 ///      and <code>inline_code()</code> text, with an <a href="#links">internal link</a>
 ///      and an <a href="https://github.com/samitbasu/eggshell">external one</a>.</p>
 ///   <p>A longer paragraph … <code>a_long_function_name(with, arguments)</code> …</p>
+///   <p class="truncate">A filter's <mark>match</mark> keeps its <mark>highlight …</mark> …</p>
 ///   <p class="text-muted-foreground">Followed: …</p>
 /// </article>
 /// </main>
@@ -95,6 +96,14 @@ pub fn view(b: &mut Builder<'_, '_, State>, state: &State) {
                 .then(" stays one link.");
                 b.spans_with_key(Part::Wrapping, tw(), wrapping)
                     .on_link(|state: &mut State, href| state.followed = Some(href.to_owned()));
+                // A browser's `<mark>`, see-through so it reads in both modes.
+                let mark = egui::Color32::from_rgba_unmultiplied(250, 204, 21, 102);
+                let highlight = Spans::from("A filter's ")
+                    .then(Span::new("match").bg(mark))
+                    .then(" keeps its ")
+                    .then(Span::new("highlight in a line that truncates as one text").bg(mark))
+                    .then(", the highlight cut with it.");
+                b.spans(tw().truncate(), highlight);
                 let followed = state.followed.as_deref().unwrap_or("nothing yet");
                 b.text_with_key(
                     Part::Followed,

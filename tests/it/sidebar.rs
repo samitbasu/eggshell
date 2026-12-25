@@ -681,6 +681,54 @@ fn fields(b: &mut Builder<'_, '_, App>, _: &App) {
     });
 }
 
+/// A sidebar whose header holds a search field with an icon, as shadcn's
+/// sidebar-01 search form.
+fn search(b: &mut Builder<'_, '_, App>, _: &App) {
+    b.div_with_key("frame", tw().w_px(SIZE.x).h_px(SIZE.y), |b| {
+        b.sidebar_provider("app", |p| {
+            p.sidebar(|s| {
+                s.header(|b| {
+                    b.sidebar_input("search", "")
+                        .placeholder("Search the docs...")
+                        .leading(Icon::new(icons::SEARCH))
+                        .named("Search")
+                        .on_change(|_: &mut App, _| {});
+                });
+            })
+            .add();
+            p.inset(|_| {});
+        })
+        .add();
+    });
+}
+
+#[test]
+fn a_sidebar_input_is_shadcns_h_8_field_with_its_icon_over_the_padding() {
+    let mut d = driver(App::default(), search);
+    let field = d.rect(Target::role(Role::TextInput, "Search"));
+    assert_eq!(field.height(), 32.0, "h-8");
+    assert_eq!(
+        field.width(),
+        256.0 - 1.0 - 16.0,
+        "w-full in the p-2 header of the 16rem sidebar inside its border-r"
+    );
+    let placeholder = d
+        .painted()
+        .text("Search the docs...")
+        .expect("the placeholder is painted")
+        .rect();
+    assert!(
+        (placeholder.left() - (field.left() + 32.0)).abs() < 1.0,
+        "the text starts after pl-8: {placeholder:?} in {field:?}"
+    );
+    d.click(egui::pos2(field.left() + 16.0, field.center().y))
+        .frames(3);
+    assert!(
+        field_focused(&d, "Search"),
+        "a press on the icon lands in the field"
+    );
+}
+
 /// Whether the text field named `name` holds the keyboard focus.
 fn field_focused(d: &Driver<App>, name: &str) -> bool {
     d.harness()

@@ -148,9 +148,7 @@ use egui::{Context, Id, Response, Role, Ui, WidgetInfo};
 
 /// What `look` draws a text field of `size` with.
 pub(crate) fn input_frame(look: &Look, size: Size) -> Frame {
-    let keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
-    let classes = look.sheet.resolve(input::Part::Root, &keys, &look.tokens);
-    Frame::of(&classes, &look.tokens)
+    look.input_frame_as(input::FramePart::Input, size, None)
 }
 
 use crate::contract::{BoxLook, Colors, Focus, Look, Paint, Size, States};
@@ -755,19 +753,19 @@ pub(crate) fn expanded_key(open: bool) -> Option<crate::sheet::Key> {
     open.then_some(crate::sheet::Key::Aria(crate::Aria::Expanded))
 }
 
-/// The classes of a framed text field's leaf in the ARIA state `aria`, if
-/// any: the ring around the box the field's own frame draws, from the
+/// The classes of a text field's leaf framed by `frame` at `size` in the
+/// ARIA state `aria`, if any: the ring around the box the field's own frame draws, from the
 /// field's rules, at rest (an invalid field's) and on focus. The frame's
 /// border is egui's, set by [`Look::map_input`].
 pub(crate) fn text_field_classes<A: 'static>(
     b: &mut Builder<'_, '_, A>,
-    size: Size,
+    (frame, size): (input::FramePart, Size),
     aria: Option<crate::Aria>,
 ) -> Tw {
     let look = b.look().clone();
     let mut keys = input_keys(look.input.sizes.key_for(size), Enablement::Enabled);
     keys.extend(aria.map(crate::sheet::Key::Aria));
-    let root = b.resolved_part(input::Part::Root, &keys);
+    let root = frame.resolved(b, &keys);
     let leaf = tw().rounded_px(f32::from(root.paint_at(look.tokens.radius).radius.nw));
     let own_text = look.input.sizes.get(look.input.sizes.key_for(size)).text;
     let leaf = match (own_text, root.text.size, root.text.line_height) {

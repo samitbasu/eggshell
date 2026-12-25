@@ -8,7 +8,8 @@
 //! [`footer`](Sidebar::footer); its content is
 //! [groups](Ext::sidebar_group) of [menus](Ext::sidebar_menu) of
 //! [buttons](Ext::sidebar_menu_button), which may carry a badge, an action
-//! and a [sub-menu](Ext::sidebar_menu_sub).
+//! and a [sub-menu](Ext::sidebar_menu_sub). A header may hold a
+//! [search field](Ext::sidebar_input).
 //!
 //! The provider's sidebars open and close together: by a
 //! [trigger](Ext::sidebar_trigger), by a sidebar's [rail](SidebarChain::rail)
@@ -112,6 +113,9 @@ pub enum Part {
     Header,
     /// The foot of the sidebar, which does not scroll.
     Footer,
+    /// A text field in the sidebar, drawn in the input's look over the
+    /// sidebar's background.
+    Input,
     /// A rule across the sidebar.
     Separator,
     /// The middle of the sidebar, which scrolls.
@@ -161,6 +165,7 @@ impl crate::sheet::Part for Part {
             Self::Inset => "sidebar-inset",
             Self::Header => "sidebar-header",
             Self::Footer => "sidebar-footer",
+            Self::Input => "sidebar-input",
             Self::Separator => "sidebar-separator",
             Self::Content => "sidebar-content",
             Self::Group => "sidebar-group",
@@ -513,6 +518,37 @@ pub trait Ext<'b, 'f, A> {
 
     /// A rule across the sidebar: shadcn's `SidebarSeparator`.
     fn sidebar_separator(&mut self);
+
+    /// A text field editing `text`, as wide as the sidebar, in the input's
+    /// look over the sidebar's background: shadcn's `SidebarInput`. It is a
+    /// [`text_field`](Builder::text_field) in all else, finished with
+    /// [`on_change`](crate::owned::text_field::Chain::on_change); a
+    /// [`leading`](crate::owned::text_field::Chain::leading) icon goes
+    /// inside its box.
+    ///
+    /// ```
+    /// use eggshell_ui::prelude::*;
+    /// use eggshell_ui::{Icon, icons};
+    ///
+    /// struct App { query: String }
+    ///
+    /// fn header(b: &mut Builder<'_, '_, App>, app: &App) {
+    ///     b.sidebar_input("search", &app.query)
+    ///         .placeholder("Search the docs...")
+    ///         .leading(Icon::new(icons::SEARCH))
+    ///         .named("Search the docs")
+    ///         .on_change(|app, query| app.query = query);
+    /// }
+    /// ```
+    ///
+    /// ```html
+    /// <input data-slot="sidebar-input" data-sidebar="input" class="h-8 w-full bg-background shadow-none …">
+    /// ```
+    fn sidebar_input<K: Key>(
+        &mut self,
+        key: K,
+        text: impl Into<String>,
+    ) -> crate::owned::text_field::Chain<'_, 'f, A>;
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
@@ -591,6 +627,17 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
     #[track_caller]
     fn sidebar_menu_skeleton<K: Key>(&mut self, key: K, skeleton: Skeleton) {
         menu::skeleton(self, key, skeleton);
+    }
+
+    fn sidebar_input<K: Key>(
+        &mut self,
+        key: K,
+        text: impl Into<String>,
+    ) -> crate::owned::text_field::Chain<'_, 'f, A> {
+        use crate::owned::options::Configure as _;
+        self.text_field(key, text)
+            .framed_by(crate::owned::input::FramePart::Sidebar)
+            .classes(tw().w_full())
     }
 
     #[track_caller]
