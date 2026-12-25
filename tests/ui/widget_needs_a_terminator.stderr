@@ -10,10 +10,10 @@ note: the lint level is defined here
   |
 1 | #![deny(unused_must_use)]
   |         ^^^^^^^^^^^^^^^
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
   |
-5 |     let _ = b.button("button", "Save");
-  |     +++++++
+5 |     let _unused = b.button("button", "Save");
+  |     +++++++++++++
 
 error: unused `TwoValued` that must be used
  --> tests/ui/widget_needs_a_terminator.rs:6:5
@@ -22,10 +22,10 @@ error: unused `TwoValued` that must be used
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   |
   = note: a checkbox, switch or toggle is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
   |
-6 |     let _ = b.checkbox("checkbox", "Agree", false);
-  |     +++++++
+6 |     let _unused = b.checkbox("checkbox", "Agree", false);
+  |     +++++++++++++
 
 error: unused `TwoValued` that must be used
  --> tests/ui/widget_needs_a_terminator.rs:7:5
@@ -34,10 +34,10 @@ error: unused `TwoValued` that must be used
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   |
   = note: a checkbox, switch or toggle is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
   |
-7 |     let _ = b.switch("switch", "Alerts", false);
-  |     +++++++
+7 |     let _unused = b.switch("switch", "Alerts", false);
+  |     +++++++++++++
 
 error: unused `eggshell_ui::owned::radio::Chain` that must be used
  --> tests/ui/widget_needs_a_terminator.rs:8:5
@@ -46,10 +46,10 @@ error: unused `eggshell_ui::owned::radio::Chain` that must be used
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   |
   = note: a radio group is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
   |
-8 |     let _ = b.radio_group("radio", 0, [(0, "Zero")]);
-  |     +++++++
+8 |     let _unused = b.radio_group("radio", 0, [(0, "Zero")]);
+  |     +++++++++++++
 
 error: unused `eggshell_ui::owned::segmented::Chain` that must be used
  --> tests/ui/widget_needs_a_terminator.rs:9:5
@@ -58,10 +58,10 @@ error: unused `eggshell_ui::owned::segmented::Chain` that must be used
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   |
   = note: a segmented control is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
   |
-9 |     let _ = b.segmented("segmented", 0, [(0, "Zero")]);
-  |     +++++++
+9 |     let _unused = b.segmented("segmented", 0, [(0, "Zero")]);
+  |     +++++++++++++
 
 error: unused `eggshell_ui::owned::slider::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:10:5
@@ -70,10 +70,10 @@ error: unused `eggshell_ui::owned::slider::Chain` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: a slider is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
    |
-10 |     let _ = b.slider("slider", 0.5, 0.0..=1.0);
-   |     +++++++
+10 |     let _unused = b.slider("slider", 0.5, 0.0..=1.0);
+   |     +++++++++++++
 
 error: unused `eggshell_ui::owned::select::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:11:5
@@ -82,10 +82,10 @@ error: unused `eggshell_ui::owned::select::Chain` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: a select is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
    |
-11 |     let _ = b.select("select", 0, [(0, "Zero")]);
-   |     +++++++
+11 |     let _unused = b.select("select", 0, [(0, "Zero")]);
+   |     +++++++++++++
 
 error: unused `eggshell_ui::owned::number_field::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:12:5
@@ -94,10 +94,10 @@ error: unused `eggshell_ui::owned::number_field::Chain` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: a number field is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
    |
-12 |     let _ = b.number_field("number_field", 1.0, 0.0..=9.0);
-   |     +++++++
+12 |     let _unused = b.number_field("number_field", 1.0, 0.0..=9.0);
+   |     +++++++++++++
 
 error: unused `eggshell_ui::owned::text_field::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:13:5
@@ -106,10 +106,10 @@ error: unused `eggshell_ui::owned::text_field::Chain` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: a text field is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
    |
-13 |     let _ = b.text_field("field", "");
-   |     +++++++
+13 |     let _unused = b.text_field("field", "");
+   |     +++++++++++++
 
 error: unused `TwoValued` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:14:5
@@ -118,10 +118,10 @@ error: unused `TwoValued` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: a checkbox, switch or toggle is not added until you call `.on_change(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
    |
-14 |     let _ = b.toggle("toggle", "Bold", false);
-   |     +++++++
+14 |     let _unused = b.toggle("toggle", "Bold", false);
+   |     +++++++++++++
 
 error: unused `eggshell_ui::owned::custom::Chain` that must be used
   --> tests/ui/widget_needs_a_terminator.rs:15:5
@@ -130,7 +130,7 @@ error: unused `eggshell_ui::owned::custom::Chain` that must be used
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
    = note: a custom node is not added until you call `.ui(..)`
-help: use `let _ = ...` to ignore the resulting value
+help: if you wish to disregard this recommendation, use `let _unused = ...` to ignore the resulting value without dropping it immediately
    |
-15 |     let _ = b.custom("custom", eggshell_ui::tw());
-   |     +++++++
+15 |     let _unused = b.custom("custom", eggshell_ui::tw());
+   |     +++++++++++++
