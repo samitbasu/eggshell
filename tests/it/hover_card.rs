@@ -15,7 +15,7 @@ use crate::support;
 
 const HANDLE: &str = "/\"nextjs\"/\"handle\"";
 const QUICK: &str = "/\"quick\"/\"handle\"";
-const FOLLOW: &str = "/\"nextjs\"/\"Card\"/\"Box\"/\"follow\"";
+const FOLLOW: &str = "/\"nextjs\"/\"follow\"";
 
 #[derive(Default)]
 struct App {
@@ -71,7 +71,7 @@ fn harness() -> Driver<App> {
 }
 
 fn shown(d: &Driver<App>, card: &str) -> Option<egui::Rect> {
-    d.find(Target::suffix(&format!("/\"{card}\"/\"Card\"/\"Box\"")))
+    d.find(Target::suffix(&format!("/\"{card}\"/<\"Card\">/<\"Box\">")))
 }
 
 #[test]

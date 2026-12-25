@@ -89,11 +89,11 @@ fn trigger(item: &str) -> Target {
 }
 
 fn panel(item: &str) -> Target {
-    Target::suffix(&format!("/\"{item}\"/Panel/Content"))
+    Target::suffix(&format!("/\"{item}\"/<Panel>/<Content>"))
 }
 
 fn link(item: &str, title: &str) -> Target {
-    Target::suffix(&format!("/\"{item}\"/Panel/Content/\"{title}\""))
+    Target::suffix(&format!("/\"{item}\"/\"{title}\""))
 }
 
 const DOCS: &str = "/\"docs\"/\"Link\"";
@@ -361,7 +361,7 @@ fn tab_goes_into_the_open_panel_and_out_past_it_to_the_next_item() {
     open_by_keys(&mut d, "start");
     press(&mut d, Key::Tab);
     assert!(
-        focused(&d).ends_with("/Panel/Content/\"Intro\""),
+        focused(&d).ends_with("/\"start\"/\"Intro\""),
         "into the panel: {}",
         focused(&d)
     );
@@ -375,7 +375,7 @@ fn tab_goes_into_the_open_panel_and_out_past_it_to_the_next_item() {
     press(&mut d, Key::Tab);
     press(&mut d, Key::Tab);
     assert!(
-        focused(&d).ends_with("/Panel/Content/\"Usage\""),
+        focused(&d).ends_with("/\"start\"/\"Usage\""),
         "precondition: on the last link: {}",
         focused(&d)
     );
@@ -397,19 +397,19 @@ fn down_opens_the_panel_and_focuses_its_first_link_and_the_arrows_move_in_it() {
     d.frames(2);
     assert!(is_open(&d, "start"));
     assert!(
-        focused(&d).ends_with("/Panel/Content/\"Intro\""),
+        focused(&d).ends_with("/\"start\"/\"Intro\""),
         "{}",
         focused(&d)
     );
     press(&mut d, Key::ArrowRight);
     assert!(
-        focused(&d).ends_with("/Panel/Content/\"Install\""),
+        focused(&d).ends_with("/\"start\"/\"Install\""),
         "the grid's arrows: {}",
         focused(&d)
     );
     press(&mut d, Key::ArrowDown);
     assert!(
-        focused(&d).ends_with("/Panel/Content/\"Usage\""),
+        focused(&d).ends_with("/\"start\"/\"Usage\""),
         "{}",
         focused(&d)
     );
@@ -423,7 +423,7 @@ fn esc_closes_the_panel_and_gives_the_focus_back_to_its_trigger() {
         if inside {
             press(&mut d, Key::Tab);
             assert!(
-                focused(&d).contains("/Panel/"),
+                focused(&d).ends_with("/\"start\"/\"Intro\""),
                 "precondition: in the panel: {}",
                 focused(&d)
             );
@@ -497,7 +497,7 @@ fn a_trigger_is_an_expanded_button_controlling_its_open_panel() {
     };
     assert_eq!(controls(&d), (Some(false), vec![]), "no panel, no relation");
     open_by_pointer(&mut d, "start");
-    let content = id_at(&d, "/\"start\"/Panel/Content");
+    let content = id_at(&d, "/\"start\"/<Panel>/<Content>");
     assert_eq!(
         controls(&d),
         (Some(true), vec![content.accesskit_id()]),
@@ -541,7 +541,7 @@ fn shift_tab_from_the_item_after_an_open_trigger_goes_to_its_panels_last_link() 
     assert!(is_open(&d, "more"), "precondition: still open");
     shift_tab(&mut d);
     assert!(
-        focused(&d).ends_with("/\"more\"/Panel/Content/\"Blog\""),
+        focused(&d).ends_with("/\"more\"/\"Blog\""),
         "{}",
         focused(&d)
     );
@@ -568,7 +568,7 @@ fn tab_round_the_page_passes_a_hover_opened_panel_by() {
     let back = KeyboardShortcut::new(Modifiers::SHIFT, Key::Tab);
     for (from, key) in [("/\"after\"", tab), ("/\"before\"", back)] {
         let with = tab_from(from, key, true);
-        assert!(!with.contains("/Panel/"), "{from}: {with}");
+        assert!(!with.contains("/\"start\"/\""), "{from}: {with}");
         assert_eq!(
             with,
             tab_from(from, key, false),

@@ -479,7 +479,7 @@ mod example {
 
     fn confirm() -> Driver<State> {
         let mut d = dialog();
-        d.click(Target::suffix("/Dialog/Box/Footer/Leading"))
+        d.click(Target::suffix("/Dialog/<Box>/Footer/Leading"))
             .frames(12);
         assert!(d.app().confirm.is_open(), "precondition: confirm open");
         d
@@ -516,7 +516,7 @@ mod example {
         let d = dialog();
         let screen = egui::Rect::from_min_size(Pos2::ZERO, SCREEN);
         assert_eq!(d.rect(Target::suffix("/Dialog")), screen);
-        let boxed = d.rect(Target::suffix("/Dialog/Box"));
+        let boxed = d.rect(Target::suffix("/Dialog/<Box>"));
         assert!(
             (boxed.center() - screen.center()).length() < 1.0,
             "{boxed:?} is centered"
@@ -538,7 +538,7 @@ mod example {
         let mut d = harness(State::default());
         d.click(Target::suffix("/Page/Intro/Actions/OpenSheet"))
             .frames(12);
-        let boxed = d.rect(Target::suffix("/Sheet/Box"));
+        let boxed = d.rect(Target::suffix("/Sheet/<Box>"));
         assert!(d.app().sheet.is_open(), "precondition: open");
         assert_eq!(boxed.max.x, SCREEN.x);
         assert_eq!((boxed.min.y, boxed.max.y), (0.0, SCREEN.y));
@@ -596,7 +596,7 @@ mod example {
         let outside_box = pos2(20.0, 300.0);
         assert!(
             !modal
-                .rect(Target::suffix("/Dialog/Box"))
+                .rect(Target::suffix("/Dialog/<Box>"))
                 .contains(outside_box),
             "precondition: the pointer is on the scrim"
         );
@@ -618,7 +618,8 @@ mod example {
             .rect(Target::suffix("/Page/Intro/Actions/OpenSheet"))
             .center();
         assert!(
-            !d.rect(Target::suffix("/Dialog/Box")).contains(sheet_button),
+            !d.rect(Target::suffix("/Dialog/<Box>"))
+                .contains(sheet_button),
             "precondition: the page's button is outside the box"
         );
         d.click(sheet_button).frames(12);
@@ -663,7 +664,7 @@ mod example {
     #[test]
     fn esc_presses_cancel_and_return_presses_save() {
         let mut d = dialog();
-        d.click(Target::suffix("/Dialog/Box/Body/Group(\"Name\")/Name"));
+        d.click(Target::suffix("/Dialog/Group(\"Name\")/Name"));
         d.type_text("Ada").frames(11);
         assert_eq!(d.app().name, "Ada", "precondition: typed");
         d.press(Key::Enter).frames(11);
@@ -679,8 +680,8 @@ mod example {
     #[test]
     fn a_confirmation_opened_from_the_dialog_is_above_it_and_the_dialog_is_inert() {
         let mut d = confirm();
-        let save = d.rect(Target::suffix("/Dialog/Box/Footer/Default"));
-        let confirm_box = d.rect(Target::suffix("/Dialog/Box/Body/Confirm/Box"));
+        let save = d.rect(Target::suffix("/Dialog/<Box>/Footer/Default"));
+        let confirm_box = d.rect(Target::suffix("/Dialog/Confirm/<Box>"));
         assert!(
             !confirm_box.contains(save.center()),
             "precondition: Save is outside the confirmation"
@@ -690,8 +691,7 @@ mod example {
         assert!(d.app().dialog.is_open() && d.app().confirm.is_open());
         let lap = lap(&mut d);
         assert!(
-            lap.iter()
-                .all(|node| node.starts_with("/Dialog/Box/Body/Confirm/")),
+            lap.iter().all(|node| node.starts_with("/Dialog/Confirm/")),
             "focus is trapped in the confirmation: {lap:?}"
         );
     }
@@ -713,7 +713,7 @@ mod example {
     fn return_in_the_confirmation_is_the_focused_buttons_and_never_the_dialogs() {
         let mut d = confirm();
         assert!(
-            focus(&d).ends_with("/Confirm/Box/Footer/Cancel"),
+            focus(&d).ends_with("/Confirm/<Box>/Footer/Cancel"),
             "precondition: focus entered at Cancel, as an alert dialog does: {}",
             focus(&d)
         );
@@ -741,13 +741,11 @@ mod example {
     #[test]
     fn a_menu_nested_in_the_dialog_is_above_the_trap_and_usable() {
         let mut d = dialog();
-        d.click(Target::suffix(
-            "/Dialog/Box/Body/Group(\"Role\")/RoleButton",
-        ))
-        .frames(12);
+        d.click(Target::suffix("/Dialog/Group(\"Role\")/RoleButton"))
+            .frames(12);
         assert!(d.app().picker, "precondition: the menu opened");
         let item = d.rect(Target::suffix(
-            "/Dialog/Box/Body/Group(\"Role\")/RoleMenu/Role/RoleItem(1)",
+            "/Dialog/Group(\"Role\")/RoleMenu/Role/RoleItem(1)",
         ));
         d.click(item.center()).frames(12);
         assert_eq!(d.app().role, 1);
@@ -758,10 +756,8 @@ mod example {
     #[test]
     fn a_press_on_the_scrim_closes_the_open_menu_and_the_dialog() {
         let mut d = dialog();
-        d.click(Target::suffix(
-            "/Dialog/Box/Body/Group(\"Role\")/RoleButton",
-        ))
-        .frames(12);
+        d.click(Target::suffix("/Dialog/Group(\"Role\")/RoleButton"))
+            .frames(12);
         assert!(d.app().picker, "precondition: the menu opened");
         d.click(pos2(5.0, 5.0)).frames(12);
         assert!(!d.app().picker && !d.app().dialog.is_open());
@@ -769,10 +765,10 @@ mod example {
 
     const ROLES_LAST: usize = 2;
 
-    const ROLE_BUTTON: &str = "/Dialog/Box/Body/Group(\"Role\")/RoleButton";
+    const ROLE_BUTTON: &str = "/Dialog/Group(\"Role\")/RoleButton";
 
     fn item(index: usize) -> String {
-        format!("/Dialog/Box/Body/Group(\"Role\")/RoleMenu/Role/RoleItem({index})")
+        format!("/Dialog/Group(\"Role\")/RoleMenu/Role/RoleItem({index})")
     }
 
     fn open_menu_with_the_pointer() -> Driver<State> {
@@ -812,7 +808,7 @@ mod example {
     #[test]
     fn a_menu_opened_from_the_keyboard_focuses_its_first_item() {
         let mut d = dialog();
-        d.click(Target::suffix("/Dialog/Box/Body/Group(\"Name\")/Name"));
+        d.click(Target::suffix("/Dialog/Group(\"Name\")/Name"));
         for _ in 0..4 {
             if support::focused_path(&d).as_deref() == Some(ROLE_BUTTON) {
                 break;
@@ -844,10 +840,8 @@ mod example {
     #[test]
     fn esc_in_the_menu_closes_only_the_menu() {
         let mut d = dialog();
-        d.click(Target::suffix(
-            "/Dialog/Box/Body/Group(\"Role\")/RoleButton",
-        ))
-        .frames(12);
+        d.click(Target::suffix("/Dialog/Group(\"Role\")/RoleButton"))
+            .frames(12);
         d.press(Key::Escape).frames(11);
         assert!(!d.app().picker);
         assert!(d.app().dialog.is_open());

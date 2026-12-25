@@ -84,6 +84,30 @@ pub(crate) struct Slot {
     pub(crate) declared: Id,
     pub(crate) id: Id,
     pub(crate) label: Label,
+    pub(crate) children: Children,
+}
+
+/// Where the keys of a node's children are scoped.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Children {
+    /// Under the node, as for every node the application keys.
+    Own,
+    /// Where the node itself is, as under an anonymous node: a component's
+    /// own node around the application's content, so that the application's
+    /// keys are found from the nearest node it keyed.
+    #[cfg_attr(
+        not(any(
+            feature = "command",
+            feature = "dialog",
+            feature = "disclosure",
+            feature = "form",
+            feature = "hover-card",
+            feature = "navigation-menu",
+            feature = "sidebar"
+        )),
+        expect(dead_code)
+    )]
+    Transparent,
 }
 
 /// A key's `Debug` text, which debugs as itself.
@@ -501,6 +525,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             declared,
             id: declared,
             label: Label(format!("{key:?}")),
+            children: Children::Own,
         };
         self.scope_with(&path, body);
     }
@@ -583,6 +608,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             declared,
             id: self.st.seen.vacant(declared),
             label: Label(readable),
+            children: Children::Own,
         }
     }
 
@@ -678,10 +704,63 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             id: Some(slot.id),
             ..Parts::anonymous(TreeKind::KeyedDiv, path)
         };
-        let mark = self.st.names.push(&slot.label);
-        let node = self.container(tw, parts, slot.id, |mut b| body(&mut b));
+        let (at, mark) = self.enter(slot);
+        let node = self.container(tw, parts, at, |mut b| body(&mut b));
         self.st.names.pop_to(mark);
         self.handle(node, slot.id)
+    }
+
+    /// The slot of a component's own node keyed `key` in this scope, whose
+    /// children are [transparent](Children::Transparent). It reads as
+    /// `<key>`.
+    #[cfg_attr(
+        not(any(
+            feature = "command",
+            feature = "dialog",
+            feature = "disclosure",
+            feature = "form",
+            feature = "hover-card",
+            feature = "navigation-menu",
+            feature = "sidebar"
+        )),
+        expect(dead_code)
+    )]
+    pub(crate) fn internal_slot<K: Key>(&self, key: &K) -> Slot {
+        Slot {
+            children: Children::Transparent,
+            ..self.slot(key).relabeled(format!("<{key:?}>"))
+        }
+    }
+
+    /// [`internal_slot`](Self::internal_slot) for a node inside `parent`,
+    /// another such node: keyed below `parent`'s id, as if `parent` scoped
+    /// it.
+    #[cfg_attr(
+        not(any(
+            feature = "dialog",
+            feature = "hover-card",
+            feature = "navigation-menu",
+            feature = "sidebar"
+        )),
+        expect(dead_code)
+    )]
+    pub(crate) fn internal_slot_in<K: Key>(&self, parent: &Slot, key: &K) -> Slot {
+        Slot {
+            children: Children::Transparent,
+            ..self.slot_of(
+                child_id_ref(parent.id, key),
+                format!("{}/<{key:?}>", parent.readable()),
+            )
+        }
+    }
+
+    /// The key path of the children of `slot`'s node, with the readable
+    /// path's mark to restore after them.
+    fn enter(&mut self, slot: &Slot) -> (Id, usize) {
+        match slot.children {
+            Children::Own => (slot.id, self.st.names.push(&slot.label)),
+            Children::Transparent => (self.path, self.st.names.mark()),
+        }
     }
 
     /// Builds `view` here over the part of the application data `lens`
@@ -1199,7 +1278,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             CollapseAxis::Width => classes.flex().flex_row(),
         };
         let path = self.identify(slot);
-        let mark = self.st.names.push(&slot.label);
+        let (at, mark) = self.enter(slot);
         let parts = |collapse| Parts {
             id: Some(slot.id),
             collapse,
@@ -1221,7 +1300,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                         motion: None,
                         flight: None,
                     })),
-                    slot.id,
+                    at,
                     |_| {},
                 )
             }
@@ -1243,7 +1322,7 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
                 } else {
                     wrapper
                 };
-                self.container(wrapper, parts(Some(collapse)), slot.id, |mut b| {
+                self.container(wrapper, parts(Some(collapse)), at, |mut b| {
                     let inner = b.anonymous_path(TreeKind::Div);
                     let at = b.path;
                     b.container(
@@ -1348,10 +1427,10 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             })
         });
         self.frame.current = at;
-        let mark = self.st.names.push(&slot.label);
+        let (at, mark) = self.enter(slot);
         let mut kids = Vec::new();
         self.child()
-            .path(slot.id)
+            .path(at)
             .kids(&mut kids)
             .text(&text)
             .ambient(ambient.cut())
@@ -1442,13 +1521,13 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             ..Parts::anonymous(TreeKind::Scroll, path)
         };
         let mut leaf = self.node(&classes, parts);
-        let mark = self.st.names.push(&slot.label);
+        let (at, mark) = self.enter(slot);
         let content_path = self.anonymous_path(TreeKind::ScrollContent);
         let mut kids = Vec::new();
         let ambient = self.ambient_in(&classes);
         let built = self
             .child()
-            .path(slot.id)
+            .path(at)
             .kids(&mut kids)
             .text(&leaf.text)
             .ambient(ambient)

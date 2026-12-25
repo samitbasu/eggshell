@@ -16,8 +16,8 @@ use eggshell_ui::testing::{Animation, Target};
 use eggshell_examples::common;
 
 const TITLE: &str = "Environment";
-const HEADER: &str = r#"/"env"/Header"#;
-const REGION: &str = r#"/"env"/Region"#;
+const HEADER: &str = r#"/"env"/<Header>"#;
+const REGION: &str = r#"/"env"/<Region>"#;
 
 struct App {
     env: Shown,
@@ -209,9 +209,10 @@ fn the_chevron_points_down_closed_and_up_open_and_never_turns() {
     .step(std::time::Duration::from_millis(10))
     .build();
     d.frames(4);
-    let region = |d: &eggshell_ui::testing::Driver<App>| d.rect(Target::suffix("/Region")).height();
+    let region =
+        |d: &eggshell_ui::testing::Driver<App>| d.rect(Target::suffix("/<Region>")).height();
     let chevron = |d: &eggshell_ui::testing::Driver<App>| {
-        support::chevron_in(d, d.rect(Target::suffix("/Header")))
+        support::chevron_in(d, d.rect(Target::suffix("/<Header>")))
     };
     let natural = region(&d);
     assert!(natural > 20.0, "precondition: open");
@@ -245,10 +246,10 @@ fn reduced_motion_snaps_the_height_and_the_chevron() {
     d.frames(2);
     assert_eq!(d.app().env, Shown::Open, "precondition: opened");
     assert!(
-        d.rect(Target::suffix("/Region")).height() > 20.0,
+        d.rect(Target::suffix("/<Region>")).height() > 20.0,
         "the height snapped open"
     );
-    let head = d.rect(Target::suffix("/Header"));
+    let head = d.rect(Target::suffix("/<Header>"));
     assert_eq!(support::chevron_in(&d, head), "chevron-up");
 }
 
@@ -395,8 +396,8 @@ fn an_app_rule_changes_a_sections_header() {
 /// The header's title and its chevron.
 fn title_and_chevron(d: &eggshell_ui::testing::Driver<App>) -> (egui::Rect, egui::Rect) {
     (
-        rect_of(d, &format!("{HEADER}/<div>")),
-        rect_of(d, &format!("{HEADER}/<icon>")),
+        rect_of(d, r#"/"env"/<div>"#),
+        rect_of(d, r#"/"env"/<icon>"#),
     )
 }
 

@@ -1456,11 +1456,11 @@ fn sidebars_collapsed_pointed(name: &str, theme: egui::Theme, pointed: Pointed) 
         ),
         Pointed::Rail => (
             controls_gallery::Section::Sidebars,
-            "\"docs\"/Sidebar(Left)/Rail",
+            "\"docs\"/<Sidebar(Left)>/<Rail>",
         ),
         Pointed::ClosedRail => (
             controls_gallery::Section::SidebarsCollapsed,
-            "\"docs\"/Sidebar(Left)/Rail",
+            "\"docs\"/<Sidebar(Left)>/<Rail>",
         ),
     };
     owned_section_after(name, section, theme, |harness| {
@@ -1883,13 +1883,13 @@ macro_rules! overlay_goldens {
 
 overlay_goldens! {
     controls_gallery_dialog_open_light, controls_gallery_dialog_open_dark:
-        Overlays, "dialog", Opens::Click, "\"dialog-content\"/Box";
+        Overlays, "dialog", Opens::Click, "\"dialog-content\"/<Box>";
     controls_gallery_alert_dialog_open_light, controls_gallery_alert_dialog_open_dark:
-        Overlays, "alert-dialog", Opens::Click, "\"alert-dialog-content\"/Box";
+        Overlays, "alert-dialog", Opens::Click, "\"alert-dialog-content\"/<Box>";
     controls_gallery_sheet_open_light, controls_gallery_sheet_open_dark:
-        Overlays, "sheet", Opens::Click, "\"sheet-content\"/Box";
+        Overlays, "sheet", Opens::Click, "\"sheet-content\"/<Box>";
     controls_gallery_popover_open_light, controls_gallery_popover_open_dark:
-        Overlays, "popover", Opens::Click, "\"popover-content\"/Box";
+        Overlays, "popover", Opens::Click, "\"popover-content\"/<Box>";
     controls_gallery_dropdown_menu_open_light, controls_gallery_dropdown_menu_open_dark:
         Overlays, "dropdown-menu", Opens::Click, "(\"dropdown-menu\", Menu)/Box";
     controls_gallery_context_menu_open_light, controls_gallery_context_menu_open_dark:
@@ -1901,7 +1901,7 @@ overlay_goldens! {
     controls_gallery_autosuggest_open_light, controls_gallery_autosuggest_open_dark:
         Overlays, "autosuggest", Opens::Type("Be"), "\"autosuggest\")), Suggestions)/Box";
     controls_gallery_hover_card_open_light, controls_gallery_hover_card_open_dark:
-        Overlays, "hover-card", Opens::Rest, "\"hover-card\"/\"Card\"/\"Box\"";
+        Overlays, "hover-card", Opens::Rest, "\"hover-card\"/<\"Card\">/<\"Box\">";
     controls_gallery_toast_open_light, controls_gallery_toast_open_dark:
         Overlays, "toast", Opens::Click, "\"toast-stack\"/\"stack\"/NoticeId(1)";
     controls_gallery_notice_open_light, controls_gallery_notice_open_dark:
@@ -1909,7 +1909,7 @@ overlay_goldens! {
     controls_gallery_menubar_open_light, controls_gallery_menubar_open_dark:
         Navigation, "menubar", Opens::ClickStart, "(\"file\", Menu)/Box";
     controls_gallery_navigation_menu_open_light, controls_gallery_navigation_menu_open_dark:
-        Navigation, "navigation", Opens::RestStart, "\"started\"/Panel";
+        Navigation, "navigation", Opens::RestStart, "\"started\"/<Panel>";
 }
 
 #[test]
@@ -4329,8 +4329,8 @@ mod child_rules {
             theme,
         );
         h.run_steps(12);
-        let header = support::rect_of(&h, "/Page/Accordion/0/Header");
-        let icon = support::rect_of(&h, "/Page/Accordion/0/Header/<icon>");
+        let header = support::rect_of(&h, "/Page/Accordion/0/<Header>");
+        let icon = support::rect_of(&h, "/Page/Accordion/0/<icon>");
         assert_eq!(icon.size(), Vec2::splat(16.0), "size-4");
         assert!(
             header.max.x - icon.max.x <= 1.0,
@@ -5072,7 +5072,7 @@ mod navigation_menu {
             assert!(
                 support::nodes(&h)
                     .iter()
-                    .any(|(path, _)| path.ends_with("/Panel/Content")),
+                    .any(|(path, _)| path.ends_with("/<Panel>/<Content>")),
                 "precondition: the panel is open"
             );
         }

@@ -3,6 +3,7 @@
 use egui::{Context, Id, Role};
 
 use super::{Part, Side, collapse_key, collapsed_to};
+use crate::collapse::CollapsibleChain;
 use crate::contract::{Size as SheetSize, Variant as SheetVariant};
 use crate::focus::Autofocus;
 use crate::overlay::Shown;
@@ -733,7 +734,8 @@ fn folding<'f, A: 'static>(
 ) {
     let open = shown.is_open();
     let region = b.id_of(Node::Content);
-    b.collapsible(Node::Content, shown).children_with_header(
+    let slot = b.internal_slot(&Node::Content);
+    CollapsibleChain::new(b.reborrow(), slot, shown).children_with_header(
         |b, progress| {
             let slot = b.slot(&Node::Label);
             let keys: Vec<SheetKey> = crate::owned::expanded_key(open)

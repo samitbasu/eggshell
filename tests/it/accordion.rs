@@ -144,7 +144,7 @@ fn expanded(harness: &Harness<'_, Rig<App>>) -> Vec<Option<bool>> {
 }
 
 fn height(harness: &Harness<'_, Rig<App>>, faq: Faq) -> f32 {
-    support::rect_of(harness, &format!(r#"/"faq"/{faq:?}/Region"#)).height()
+    support::rect_of(harness, &format!(r#"/"faq"/{faq:?}/<Region>"#)).height()
 }
 
 #[test]

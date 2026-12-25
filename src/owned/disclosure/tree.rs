@@ -430,7 +430,8 @@ impl<'f, A: 'static, K: Key> FolderChain<'_, 'f, A, K, OnChange<A>> {
                 let count = Rc::new(Cell::new(0));
                 let counted = Rc::clone(&count);
                 let group_id = b.id_of(Node::Group);
-                b.div_with_key(Node::Group, group, |b| {
+                let slot = b.internal_slot(&Node::Group);
+                b.div_in(&slot, group, |b| {
                     rows(&mut Tree {
                         b,
                         level: level + 1,

@@ -1,6 +1,7 @@
 //! The sidebar: shadcn's `Sidebar` beside its inset, driven through the
 //! real layout, event and draw path.
 
+use core::cell::RefCell;
 use core::time::Duration;
 
 use eggshell_ui::owned::sidebar::{Action, ButtonSize, Collapsible, Shortcut, Side, Variant};
@@ -101,6 +102,24 @@ fn rect_ending(d: &Driver<App>, end: &str) -> Rect {
             .rect()
     };
     rect(end).translate(-rect("\"frame\"").min.to_vec2())
+}
+
+/// The rect of the node built first inside the node whose path ends `end`.
+fn after(d: &Driver<App>, end: &str) -> Rect {
+    let mut nodes = d.frame().nodes();
+    let origin = nodes
+        .find(|node| node.path().ends_with("\"frame\""))
+        .expect("the frame")
+        .rect()
+        .min
+        .to_vec2();
+    nodes
+        .find(|node| node.path().ends_with(end))
+        .unwrap_or_else(|| panic!("a node ending {end}"));
+    let first = nodes
+        .next()
+        .unwrap_or_else(|| panic!("a node inside {end}"));
+    first.rect().translate(-origin)
 }
 
 /// A sidebar of mail pages: a header button, a group of links in a
@@ -264,12 +283,9 @@ fn laid_out(side: Side, variant: Variant) -> (Rect, Rect, Rect) {
         },
         mail,
     );
-    let sidebar = rect_ending(&d, &format!("\"app\"/Sidebar({side:?})"));
-    let inner = rect_ending(
-        &d,
-        &format!("\"app\"/Sidebar({side:?})/Clip/Container/<div>"),
-    );
-    let inset = rect_ending(&d, "\"app\"/Inset");
+    let sidebar = rect_ending(&d, &format!("\"app\"/<Sidebar({side:?})>"));
+    let inner = after(&d, &format!("<Sidebar({side:?})>/<Clip>/<Container>"));
+    let inset = rect_ending(&d, "\"app\"/<Inset>");
     (sidebar, inner, inset)
 }
 
@@ -817,13 +833,13 @@ fn collapsing_driver(app: App) -> Driver<App> {
 
 /// The sidebar's column, its box and the inset.
 fn columns(d: &Driver<App>, side: Side) -> (Rect, Option<Rect>, Rect) {
-    let column = rect_ending(d, &format!("\"app\"/Sidebar({side:?})"));
+    let column = rect_ending(d, &format!("\"app\"/<Sidebar({side:?})>"));
     let container = d
         .frame()
         .nodes()
-        .any(|node| node.path().ends_with("/Clip/Container"))
-        .then(|| rect_ending(d, "/Clip/Container"));
-    (column, container, rect_ending(d, "\"app\"/Inset"))
+        .any(|node| node.path().ends_with("/<Clip>/<Container>"))
+        .then(|| rect_ending(d, "/<Clip>/<Container>"));
+    (column, container, rect_ending(d, "\"app\"/<Inset>"))
 }
 
 /// The rects of every node of the frame, by path.
@@ -876,7 +892,7 @@ fn each_collapse_mode_narrows_the_column_and_the_inset_follows() {
             column.right() + shut,
             "{collapsible:?} {variant:?}: the inset follows the column"
         );
-        let page = rect_ending(&d, "\"app\"/Inset/\"page\"");
+        let page = rect_ending(&d, "\"app\"/\"page\"");
         assert!(
             page.left() >= inset.left() && page.right() <= inset.right(),
             "{collapsible:?}: the inset's content is inside it"
@@ -972,8 +988,8 @@ fn the_trigger_and_the_rail_toggle_by_click_and_by_tap() {
         tap(&mut d, at);
         d.settle();
         assert_eq!(d.app().asked, [false, true], "{side:?}: a tap on it opens");
-        let rail = rect_ending(&d, &format!("Sidebar({side:?})/Rail"));
-        let column = rect_ending(&d, &format!("\"app\"/Sidebar({side:?})"));
+        let rail = rect_ending(&d, &format!("<Sidebar({side:?})>/<Rail>"));
+        let column = rect_ending(&d, &format!("\"app\"/<Sidebar({side:?})>"));
         assert_eq!(rail.width(), 16.0, "{side:?}: w-4");
         let edge = match side {
             Side::Left => column.right(),
@@ -996,7 +1012,7 @@ fn the_trigger_and_the_rail_toggle_by_click_and_by_tap() {
             [false, true, false],
             "{side:?}: the rail closes"
         );
-        let rail = rect_ending(&d, &format!("Sidebar({side:?})/Rail"));
+        let rail = rect_ending(&d, &format!("<Sidebar({side:?})>/<Rail>"));
         let within = match side {
             Side::Left => rail.right() - 2.0,
             Side::Right => rail.left() + 2.0,
@@ -1028,7 +1044,7 @@ fn the_rail_is_a_button_tab_passes_by() {
         d.press(egui::Key::Tab).frames(2);
         let on_rail = matches!(
             d.focused(),
-            Some(eggshell_ui::testing::Focused::Node(path)) if path.ends_with("/Rail")
+            Some(eggshell_ui::testing::Focused::Node(path)) if path.ends_with("/<Rail>")
         );
         assert!(!on_rail, "Tab never reaches the rail");
     }
@@ -1293,7 +1309,7 @@ fn collapsed_to_icons_every_icon_sits_on_the_column_s_center_line() {
                     icon_column,
                     style,
                 );
-                let column = d.rect(Target::suffix(&format!("\"app\"/Sidebar({side:?})")));
+                let column = d.rect(Target::suffix(&format!("\"app\"/<Sidebar({side:?})>")));
                 let meshes = support::textured(&d);
                 let mut boxes = Vec::new();
                 for name in BUTTONS {
@@ -1327,4 +1343,88 @@ fn collapsed_to_icons_every_icon_sits_on_the_column_s_center_line() {
         }
     }
     assert!(misses.is_empty(), "{}", misses.join("\n"));
+}
+
+/// A provider keyed `"app"` whose sidebar holds `in_sidebar` and whose
+/// inset holds a scope `"viewport"` around `in_inset`, laid out headless.
+fn keyed_inside(
+    headless: &mut eggshell_ui::testing::Headless,
+    in_sidebar: &'static str,
+    in_inset: &'static str,
+    ids: &RefCell<Vec<egui::Id>>,
+) -> eggshell_ui::Placed<()> {
+    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _| {
+        b.div_with_key("frame", tw().w_px(SIZE.x).h_px(SIZE.y), |b| {
+            b.sidebar_provider("app", |p| {
+                p.sidebar(|s| {
+                    s.header(|b| {
+                        ids.borrow_mut().push(b.id_of(in_sidebar));
+                        b.div_with_key(in_sidebar, tw().h(8.0), |_| {});
+                    });
+                })
+                .add();
+                p.inset(|b| {
+                    b.scope("viewport", |b| {
+                        ids.borrow_mut().push(b.id_of(in_inset));
+                        b.div_with_key(in_inset, tw().h(8.0), |_| {});
+                    });
+                });
+            })
+            .add();
+        });
+    })
+}
+
+#[test]
+fn the_app_s_keys_inside_the_provider_are_found_from_the_provider() {
+    let mut headless = eggshell_ui::testing::Headless::new(SIZE);
+    let ids = RefCell::new(Vec::new());
+    let placed = keyed_inside(&mut headless, "head", "page", &ids);
+    let provider = placed.at("frame").at("app");
+    let provider_id = provider.id().expect("the provider has an id");
+    let head = provider.at("head");
+    let page = provider.at("viewport").at("page");
+    assert_eq!(head.id(), Some(eggshell_ui::child_id(provider_id, "head")));
+    let viewport = eggshell_ui::child_id(provider_id, "viewport");
+    assert_eq!(page.id(), Some(eggshell_ui::child_id(viewport, "page")));
+    assert_eq!(
+        ids.take().into_iter().map(Some).collect::<Vec<_>>(),
+        [head.id(), page.id()],
+        "id_of inside agrees"
+    );
+}
+
+#[cfg(debug_assertions)]
+#[test]
+fn a_key_in_both_the_sidebar_and_the_inset_is_a_reported_repeat() {
+    let mut headless = eggshell_ui::testing::Headless::new(SIZE);
+    let ids = RefCell::new(Vec::new());
+    headless.layout(&(), |b: &mut Builder<'_, '_, ()>, _| {
+        b.sidebar_provider("app", |p| {
+            p.sidebar(|s| {
+                s.header(|b| {
+                    b.div_with_key("twice", tw().h(8.0), |b| {
+                        ids.borrow_mut().push(b.id_of("in"))
+                    });
+                });
+            })
+            .add();
+            p.inset(|b| {
+                b.div_with_key("twice", tw().h(8.0), |b| {
+                    ids.borrow_mut().push(b.id_of("in"))
+                });
+            });
+        })
+        .add();
+    });
+    let report =
+        eggshell_ui::testing::assert_reported(headless.ctx(), eggshell_ui::Problem::DuplicateKey);
+    assert!(
+        report.message.contains(r#"/"app"/"twice""#),
+        "{}",
+        report.message
+    );
+    let ids = ids.take();
+    assert_eq!(ids.len(), 2);
+    assert_ne!(ids[0], ids[1], "the repeat keeps a state of its own");
 }

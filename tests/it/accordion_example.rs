@@ -21,7 +21,7 @@ use example::State;
 const ROW: &str = r#"/Page/List/Row(0)"#;
 
 fn body(index: usize) -> String {
-    format!("/Page/Accordion/{index}/Region")
+    format!("/Page/Accordion/{index}/<Region>")
 }
 
 fn harness() -> Driver<State> {
@@ -75,7 +75,7 @@ fn opening_a_section_closes_the_open_one_and_the_list_follows() {
 }
 
 fn head(index: usize) -> String {
-    format!("/Page/Accordion/{index}/Header")
+    format!("/Page/Accordion/{index}/<Header>")
 }
 
 /// The chevron painted in header `index`.

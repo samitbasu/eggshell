@@ -77,7 +77,8 @@ pub use menu::{
 
 use egui::{Context, CursorIcon, Id, Role};
 
-use crate::collapse::CollapseAxis;
+use crate::builder::Slot;
+use crate::collapse::{CollapseAxis, CollapsibleChain};
 use crate::contract::{Points, Variant as SheetVariant};
 use crate::overlay::Shown;
 use crate::owned::button::{self, Face};
@@ -450,6 +451,11 @@ pub trait Ext<'b, 'f, A> {
     /// A row that lays out the sidebars and the inset that `body` declares
     /// on its [`Provider`], filling the space it is built in. Finish it with
     /// [`add`](ProviderChain::add).
+    ///
+    /// The keys the sidebars and the inset build are scoped under `key`
+    /// alone, so they share one scope: a key built in two of them is a
+    /// duplicate, reported as [`DuplicateKey`](crate::Problem::DuplicateKey)
+    /// in debug builds, and the second gets an id of its own.
     fn sidebar_provider<'p, K: Key, B: FnOnce(&mut Provider<'p, 'f, A>)>(
         &mut self,
         key: K,
@@ -941,8 +947,8 @@ impl<'f, 'p, A: 'static, K: Key, B: FnOnce(&mut Provider<'p, 'f, A>)>
                         }
                     }
                     let classes = b.part(Part::Inset, &keys, tw().sense_hover().min_w_0());
-                    b.div_with_key(Node::Inset, classes, |b| inset(b))
-                        .role(Role::Main);
+                    let slot = b.internal_slot(&Node::Inset);
+                    b.div_in(&slot, classes, |b| inset(b)).role(Role::Main);
                 }
                 for sidebar in right {
                     build_sidebar(b, sidebar, placed);
@@ -1049,9 +1055,12 @@ fn build_sidebar<'f, A: 'static>(
         provider: Some(provider),
         icons: (collapsed == Some(Collapsible::Icon)).then_some(side),
     };
-    let container = move |b: &mut Builder<'_, 'f, A>| {
+    let column_slot = b.internal_slot(&Node::Sidebar(side));
+    let clip_slot = b.internal_slot_in(&column_slot, &Node::Clip);
+    let container = |b: &mut Builder<'_, 'f, A>| {
         let classes = b.part(Part::Container, &keys, own);
-        b.div_with_key(Node::Container, classes, |b| {
+        let slot = b.internal_slot_in(&clip_slot, &Node::Container);
+        b.div_in(&slot, classes, |b| {
             let inner = b.part(Part::Inner, &inner_keys, tw().min_h_0());
             b.div(inner, |b| {
                 b.within_sidebar(within, |b| body(&mut Sidebar { b }));
@@ -1059,19 +1068,20 @@ fn build_sidebar<'f, A: 'static>(
         });
     };
     let column = tw().relative().flex().h_full().shrink_0().z(10);
-    b.div_with_key(Node::Sidebar(side), column, |b| {
+    b.div_in(&column_slot, column, |b| {
         let clip = tw().relative().flex().h_full().shrink_0();
         let clip = if collapsible == Collapsible::Offcanvas {
             clip.overflow_hidden()
         } else {
             clip
         };
-        b.div_with_key(Node::Clip, clip, |b| {
+        b.div_in(&clip_slot, clip, |b| {
             if kept > Points::ZERO {
                 b.div(tw().w_px(kept.into()).h_full().shrink_0(), |_| {});
             }
             if moving > Points::ZERO {
-                b.collapsible(Node::Gap, Shown::from(collapsed.is_none()))
+                let gap = b.internal_slot_in(&clip_slot, &Node::Gap);
+                CollapsibleChain::new(b.reborrow(), gap, Shown::from(collapsed.is_none()))
                     .axis(CollapseAxis::Width)
                     .ease_linear()
                     .classes(tw().shrink_0())
@@ -1091,7 +1101,7 @@ fn build_sidebar<'f, A: 'static>(
             }
         });
         if rail == Rail::With {
-            build_rail(b, side, collapsed, provider);
+            build_rail(b, &column_slot, side, collapsed, provider);
         }
     });
 }
@@ -1100,6 +1110,7 @@ fn build_sidebar<'f, A: 'static>(
 #[track_caller]
 fn build_rail<A: 'static>(
     b: &mut Builder<'_, '_, A>,
+    column: &Slot,
     side: Side,
     collapsed: Option<Collapsible>,
     provider: Id,
@@ -1112,7 +1123,7 @@ fn build_rail<A: 'static>(
         (Side::Left, None) | (Side::Right, Some(_)) => CursorIcon::ResizeWest,
         (Side::Right, None) | (Side::Left, Some(_)) => CursorIcon::ResizeEast,
     };
-    let slot = b.slot(&Node::Rail);
+    let slot = b.internal_slot_in(column, &Node::Rail);
     let classes = b.part(Part::Rail, &keys, rail_own().attr("side", side.name()));
     b.div_in(&slot, classes, |b| {
         let line = b.part(Part::RailLine, &keys, tw());

@@ -41,6 +41,7 @@ use core::time::Duration;
 
 use crate::Align;
 use crate::overlay::{Distance, HoverIntent, Placement};
+use crate::overlay_chain::OverlayChain;
 
 use crate::{Builder, Key, Tw, tw};
 
@@ -214,14 +215,16 @@ where
         let classes = b.part(Part::Trigger, &[], classes);
         b.div_with_key(key, classes, |t| {
             body(t);
-            t.overlay("Card")
+            let card = t.internal_slot(&"Card");
+            let inner = t.internal_slot_in(&card, &"Box");
+            OverlayChain::new(t.reborrow(), card)
                 .hover_anchored(trigger, intent)
                 .transition(look.transition)
                 .exit_transition(look.transition)
                 .placement(placement)
                 .children(|c| {
                     let card = c.part(Part::Content, &[], tw().flex().flex_col());
-                    c.div_with_key("Box", card, |c| content(c));
+                    c.div_in(&inner, card, |c| content(c));
                 });
         });
     }

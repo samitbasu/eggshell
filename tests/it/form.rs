@@ -64,9 +64,9 @@ fn harness() -> Harness<'static, Rig<App>> {
     harness
 }
 
-const BOX: &str = r#"/"Page"/"audio"/"Box""#;
-const GAIN: &str = r#"/"Page"/"audio"/"Box"/"gain""#;
-const RATE: &str = r#"/"Page"/"audio"/"Box"/"sample-rate""#;
+const BOX: &str = r#"/"Page"/"audio"/<"Box">"#;
+const GAIN: &str = r#"/"Page"/"audio"/"gain""#;
+const RATE: &str = r#"/"Page"/"audio"/"sample-rate""#;
 const OUTSIDE: &str = r#"/"Page"/"outside""#;
 
 /// A row is shadcn's item, `px-4` inside its 1 pt border, in a section or
@@ -76,7 +76,7 @@ fn a_rows_value_is_inset_by_the_items_padding() {
     let harness = harness();
     let frame = rect_of(&harness, BOX);
     let row = rect_of(&harness, RATE);
-    let value = rect_of(&harness, &format!("{RATE}/\"Value\""));
+    let value = rect_of(&harness, &format!("{RATE}/<\"Value\">"));
     // The frame is shadcn's card, edged by a ring, which takes no room.
     assert!(
         (row.left() - frame.left()).abs() < 0.5 && (frame.right() - row.right()).abs() < 0.5,
@@ -87,7 +87,7 @@ fn a_rows_value_is_inset_by_the_items_padding() {
         "the value is inset: {value:?} in {row:?}"
     );
     let outside = rect_of(&harness, OUTSIDE);
-    let outside_value = rect_of(&harness, &format!("{OUTSIDE}/\"Value\""));
+    let outside_value = rect_of(&harness, &format!("{OUTSIDE}/<\"Value\">"));
     assert!(
         (outside.right() - outside_value.right() - 17.0).abs() < 0.5,
         "inset outside a section too: {outside_value:?} in {outside:?}"
@@ -140,7 +140,7 @@ fn conditional_view(b: &mut Builder<'_, '_, bool>, first: &bool) {
 
 #[test]
 fn a_row_keeps_focus_when_a_row_before_it_appears_or_goes() {
-    const SECOND: &str = r#"/"Page"/"rows"/"Box"/"second"/"Value"/"go""#;
+    const SECOND: &str = r#"/"Page"/"rows"/"second"/"go""#;
     let mut harness = support::harness(vec2(420.0, 300.0), base(), true, conditional_view);
     harness.state_mut().companion = support::Companion::Alone;
     harness.run_steps(4);
@@ -308,7 +308,7 @@ fn a_choice_field_fills_its_line_in_a_form_and_in_a_row() {
         (inline.width() - row.width()).abs() < 0.5,
         "the row's width: {inline:?} in {row:?}"
     );
-    let section = rect_of(&harness, r#"/"Page"/"audio"/"Box""#);
+    let section = rect_of(&harness, BOX);
     let formed = field("formed");
     assert!(
         (formed.width() - section.width()).abs() < 0.5,

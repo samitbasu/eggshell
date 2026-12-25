@@ -2,8 +2,9 @@ error: lifetime may not live long enough
   --> tests/ui/region_needs_a_named_lifetime.rs:9:5
    |
  8 |   fn declares_a_region_without_naming_the_lifetime(app: &App, b: &mut Builder<'_, '_, App>) {
-   |                                                         -     - has type `&mut eggshell_ui::Builder<'2, '_, App>`
-   |                                                         |
+   |                                                         -     -               -- lifetime `'2` introduced here
+   |                                                         |     |
+   |                                                         |     has type `&mut eggshell_ui::Builder<'2, '_, App>`
    |                                                         let's call the lifetime of this reference `'1`
  9 | /     b.region("host", tw(), move |b, _| {
 10 | |         b.text(tw(), app.title.clone());

@@ -93,8 +93,8 @@ impl Control {
             Self::Slider => r#""target"/Track/Thumb"#,
             Self::NumberField => r#""target""#,
             Self::Number => r#""target"/Readout"#,
-            Self::Section => r#""target"/Header"#,
-            Self::AccordionItem => r#""item"/Header"#,
+            Self::Section => r#""target"/<Header>"#,
+            Self::AccordionItem => r#""item"/<Header>"#,
             Self::Tabs => r#""target"/List/Tab(1)"#,
             Self::CommandList => "/Search/Query",
             Self::Combobox | Self::Autosuggest => "Field)",
@@ -637,10 +637,10 @@ mod with {
                 d.click(Target::suffix("Row(1)"));
             }
             Terminator::Section => {
-                d.click(Target::suffix(r#""target"/Header"#));
+                d.click(Target::suffix(r#""target"/<Header>"#));
             }
             Terminator::Accordion => {
-                d.click(Target::suffix(r#""item"/Header"#));
+                d.click(Target::suffix(r#""item"/<Header>"#));
             }
             Terminator::TextField => {
                 d.type_text("x");
