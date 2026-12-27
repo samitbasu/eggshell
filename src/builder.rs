@@ -80,6 +80,7 @@ impl Parts {
 ///
 /// `id` is `declared` unless the key repeats a path of the frame, which
 /// debug builds give an id of its own.
+#[derive(Clone)]
 pub(crate) struct Slot {
     pub(crate) declared: Id,
     pub(crate) id: Id,
@@ -95,22 +96,11 @@ pub(crate) enum Children {
     /// Where the node itself is, as under an anonymous node: a component's
     /// own node around the application's content, so that the application's
     /// keys are found from the nearest node it keyed.
-    #[cfg_attr(
-        not(any(
-            feature = "command",
-            feature = "dialog",
-            feature = "disclosure",
-            feature = "form",
-            feature = "hover-card",
-            feature = "navigation-menu",
-            feature = "sidebar"
-        )),
-        expect(dead_code)
-    )]
     Transparent,
 }
 
 /// A key's `Debug` text, which debugs as itself.
+#[derive(Clone)]
 pub(crate) struct Label(String);
 
 impl Debug for Label {
@@ -120,6 +110,16 @@ impl Debug for Label {
 }
 
 impl Slot {
+    /// The slot of the node `id`, which reads as `readable`.
+    pub(crate) fn node(id: Id, readable: String) -> Self {
+        Self {
+            declared: id,
+            id,
+            label: Label(readable),
+            children: Children::Own,
+        }
+    }
+
     /// The slot, debugging as `readable`.
     pub(crate) fn relabeled(self, readable: String) -> Self {
         Self {
@@ -518,16 +518,21 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// Builds `body` with a key pushed onto the path. No node is created;
     /// the children attach to the current parent.
     pub fn scope<K: Key>(&mut self, key: K, body: impl FnOnce(&mut Builder<'_, 'f, A>)) {
+        let path = self.scope_slot(&key);
+        self.scope_with(&path, body);
+    }
+
+    /// The slot [`scope`](Self::scope) pushes for `key`, to build under later.
+    pub(crate) fn scope_slot<K: Key>(&self, key: &K) -> Slot {
         // A scope may reach into the subtree of a node already keyed `key`,
         // so a repeat of the key keeps its id.
-        let declared = child_id_ref(self.path, &key);
-        let path = Slot {
+        let declared = child_id_ref(self.path, key);
+        Slot {
             declared,
             id: declared,
             label: Label(format!("{key:?}")),
             children: Children::Own,
-        };
-        self.scope_with(&path, body);
+        }
     }
 
     /// Builds `body` with its nodes keyed under the node `parent` instead of
@@ -610,6 +615,16 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             label: Label(readable),
             children: Children::Own,
         }
+    }
+
+    /// The slot of the node `id` this builder added, whose readable path is
+    /// `path`, for nodes keyed under it from outside its body.
+    pub(crate) fn added_slot(&self, id: Id, path: &str) -> Slot {
+        let label = path
+            .strip_prefix(self.st.names.as_str())
+            .and_then(|label| label.strip_prefix('/'))
+            .unwrap_or(path);
+        Slot::node(id, label.to_owned())
     }
 
     /// Whether this builder builds the item a listbox highlights: the one
@@ -713,18 +728,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// The slot of a component's own node keyed `key` in this scope, whose
     /// children are [transparent](Children::Transparent). It reads as
     /// `<key>`.
-    #[cfg_attr(
-        not(any(
-            feature = "command",
-            feature = "dialog",
-            feature = "disclosure",
-            feature = "form",
-            feature = "hover-card",
-            feature = "navigation-menu",
-            feature = "sidebar"
-        )),
-        expect(dead_code)
-    )]
     pub(crate) fn internal_slot<K: Key>(&self, key: &K) -> Slot {
         Slot {
             children: Children::Transparent,
@@ -735,15 +738,6 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
     /// [`internal_slot`](Self::internal_slot) for a node inside `parent`,
     /// another such node: keyed below `parent`'s id, as if `parent` scoped
     /// it.
-    #[cfg_attr(
-        not(any(
-            feature = "dialog",
-            feature = "hover-card",
-            feature = "navigation-menu",
-            feature = "sidebar"
-        )),
-        expect(dead_code)
-    )]
     pub(crate) fn internal_slot_in<K: Key>(&self, parent: &Slot, key: &K) -> Slot {
         Slot {
             children: Children::Transparent,
@@ -3009,12 +3003,14 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
     /// node is secondary-clicked. The menu is shown while it is open, and
     /// the library owns whether it is. The node must be identified; if it
     /// does not sense clicks it starts to, and stays out of the Tab order.
+    /// The menu's items are keyed under the node.
     #[track_caller]
     pub fn context_menu(
         mut self,
         items: impl for<'m> FnOnce(&mut crate::owned::menu::Menu<'m, 'f, A>),
     ) -> Self {
-        let (owner, path) = (self.id, self.path());
+        let path = self.path();
+        let owner = self.b.added_slot(self.id, &path);
         self.edit(|context| {
             let interaction = &mut context.interaction;
             if interaction.sensing == Sensing::None || interaction.sensing == Sensing::Hover {
@@ -3024,9 +3020,10 @@ impl<'b, 'f, A: 'static, K> NodeHandle<'b, 'f, A, K> {
             interaction.context_menu = crate::pipeline::ContextMenu::Own;
         });
         let kept = self.b.kept().clone();
+        let id = owner.id;
         let mut this =
-            self.draw(move |_, ui| crate::owned::menu::open_on_secondary_click(ui, &kept, owner));
-        crate::owned::menu::context(this.b.reborrow(), owner, &path, items);
+            self.draw(move |_, ui| crate::owned::menu::open_on_secondary_click(ui, &kept, id));
+        crate::owned::menu::context(this.b.reborrow(), &owner, items);
         this
     }
 

@@ -540,7 +540,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
     /// adds. A click, Enter or Right opens it; Left or Esc closes it and
     /// focuses the item. While a submenu is open, the pointer on a sibling
     /// item that owns a submenu switches to it, and on one that does not
-    /// closes it.
+    /// closes it. The submenu's items are keyed under `key`.
     pub fn submenu<K: crate::Key + Clone>(
         &mut self,
         key: K,
@@ -548,11 +548,14 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
         items: impl for<'m> FnOnce(&mut Menu<'m, 'f, A>),
     ) {
         let label = label.into();
-        let overlay = self.b.slot(&(key.clone(), Node::Submenu));
+        let overlay = self
+            .b
+            .internal_slot(&(key.clone(), Node::Submenu))
+            .relabeled("<Submenu>".to_owned());
         let slot = self.b.slot(&key);
         let item = slot.id;
         self.add_row(Row {
-            slot,
+            slot: slot.clone(),
             label: label.clone(),
             role: Role::MenuItem,
             lead: Lead::Nothing,
@@ -573,15 +576,21 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
         }
         let shared = self.shared.clone();
         let close = self.shared.clone();
-        OverlayChain::new(self.b.reborrow(), overlay)
-            .anchor(Anchor::Node(item))
-            .placement(Placement::submenu())
-            .nav(Nav::Submenu)
-            .outside(Outside::PassThrough)
-            .role(Role::Menu)
-            .named(label)
-            .on_dismiss(move |_| close.change(|menus| menus.close_submenu(root, depth)))
-            .children_fitted(|s, fit| menu_box(s, &shared, ((depth + 1, tw()), fit), items));
+        let menu = overlay.clone();
+        // The submenu's items are keyed under its item.
+        self.b.scope_with(&slot, |b| {
+            OverlayChain::new(b.reborrow(), overlay)
+                .anchor(Anchor::Node(item))
+                .placement(Placement::submenu())
+                .nav(Nav::Submenu)
+                .outside(Outside::PassThrough)
+                .role(Role::Menu)
+                .named(label)
+                .on_dismiss(move |_| close.change(|menus| menus.close_submenu(root, depth)))
+                .children_fitted(|s, fit| {
+                    menu_box(s, (&shared, &menu), ((depth + 1, tw()), fit), items);
+                });
+        });
     }
 
     fn add_row(&mut self, row: Row<A>) {
@@ -740,11 +749,11 @@ impl Shared {
     }
 }
 
-/// The box of a menu at `depth`, with `items` in it and `caller` merged over
-/// its classes.
+/// The box of the menu `overlay` at `depth`, with `items` in it and
+/// `caller` merged over its classes.
 fn menu_box<'f, A: 'static>(
     s: &mut Builder<'_, 'f, A>,
-    shared: &Shared,
+    (shared, overlay): (&Shared, &Slot),
     ((depth, caller), fit): ((usize, Tw), Fit),
     items: impl for<'m> FnOnce(&mut Menu<'m, 'f, A>),
 ) {
@@ -755,7 +764,8 @@ fn menu_box<'f, A: 'static>(
     };
     let classes = shared.anatomy.part(&mut s.reborrow(), part, &[], caller);
     let shared = shared.clone();
-    super::fitted_box(s, fit, (Node::Box, Node::Rows), classes, |s| {
+    let boxed = s.internal_slot_in(overlay, &Node::Box);
+    super::fitted_box(s, fit, (boxed, Node::Rows), classes, |s| {
         items(&mut Menu {
             b: s.reborrow(),
             shared,
@@ -1232,15 +1242,18 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             trail,
             menu_classes,
         } = self;
+        let scope = b.slot(&key);
         let shared = Shared {
             link,
             anatomy: bar_trigger
                 .as_ref()
                 .map_or(Anatomy::Dropdown, |bar| bar.anatomy),
-            ..Shared::of(&b, b.slot(&key).id)
+            ..Shared::of(&b, scope.id)
         };
         let trigger = shared.root;
-        let list = b.slot(&(key.clone(), Node::Menu));
+        let list = b
+            .internal_slot(&(key.clone(), Node::Menu))
+            .relabeled("<Menu>".to_owned());
         let enablement = b.enablement_of(options.own_enablement().and(options.refusal()));
         if let Some(link) = link {
             let pass = b.ctx().cumulative_pass_nr();
@@ -1315,25 +1328,32 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
         let placement = Placement::below()
             .gap(gap.unwrap_or(shared.look.menu.gap))
             .shift(shift);
-        let menu = OverlayChain::new(b.reborrow(), list)
-            .anchor(Anchor::Node(trigger))
-            .placement(placement)
-            .shown(if open { Shown::Open } else { Shown::Closed })
-            .nav(Nav::Menu)
-            .role(Role::Menu)
-            .named(name)
-            .on_dismiss(move |_| close.close())
-            .when_some(shared.anatomy.exit(), |menu, exit| {
-                menu.exit_transition(exit)
+        let overlay = list.clone();
+        // The menu's items are keyed under the trigger, the node the
+        // application keyed.
+        b.scope_with(&scope, |b| {
+            let menu = OverlayChain::new(b.reborrow(), list)
+                .anchor(Anchor::Node(trigger))
+                .placement(placement)
+                .shown(if open { Shown::Open } else { Shown::Closed })
+                .nav(Nav::Menu)
+                .role(Role::Menu)
+                .named(name)
+                .on_dismiss(move |_| close.close())
+                .when_some(shared.anatomy.exit(), |menu, exit| {
+                    menu.exit_transition(exit)
+                });
+            let menu = match link {
+                Some(_) => menu
+                    .outside(Outside::PassThrough)
+                    .pointer_open(PointerOpen::Enters)
+                    .returns_to(ReturnsTo::Widget(trigger)),
+                None => menu,
+            };
+            menu.children_fitted(|s, fit| {
+                menu_box(s, (&shared, &overlay), ((0, menu_classes), fit), items);
             });
-        let menu = match link {
-            Some(_) => menu
-                .outside(Outside::PassThrough)
-                .pointer_open(PointerOpen::Enters)
-                .returns_to(ReturnsTo::Widget(trigger)),
-            None => menu,
-        };
-        menu.children_fitted(|s, fit| menu_box(s, &shared, ((0, menu_classes), fit), items));
+        });
     }
 }
 
@@ -1358,29 +1378,32 @@ impl crate::testing::PlacedFrame {
 }
 
 /// Opens the context menu of the node `owner` where the pointer is when it
-/// is secondary-clicked, and shows it while it is open.
+/// is secondary-clicked, and shows it while it is open. Its items are keyed
+/// under `owner`.
 pub(crate) fn context<'f, A: 'static>(
     mut b: Builder<'_, 'f, A>,
-    owner: Id,
-    owner_path: &str,
+    owner: &Slot,
     items: impl for<'m> FnOnce(&mut Menu<'m, 'f, A>),
 ) {
-    let shared = Shared::of(&b, owner);
-    let Some(at) = shared.kept.with(|kept| kept.menus.position(owner)) else {
+    let shared = Shared::of(&b, owner.id);
+    let Some(at) = shared.kept.with(|kept| kept.menus.position(owner.id)) else {
         return;
     };
     let slot = b
-        .slot(&(Node::Context, owner))
-        .relabeled(format!("ContextMenu({owner_path})"));
+        .internal_slot(&(Node::Context, owner.id))
+        .relabeled("<ContextMenu>".to_owned());
+    let overlay = slot.clone();
     let close = shared.clone();
-    OverlayChain::new(b.reborrow(), slot)
-        .anchor(Anchor::Point(at))
-        .placement(Placement::menu())
-        .nav(Nav::Menu)
-        .role(Role::Menu)
-        .named("Context menu")
-        .on_dismiss(move |_| close.close())
-        .children_fitted(|s, fit| menu_box(s, &shared, ((0, tw()), fit), items));
+    b.scope_with(owner, |b| {
+        OverlayChain::new(b.reborrow(), slot)
+            .anchor(Anchor::Point(at))
+            .placement(Placement::menu())
+            .nav(Nav::Menu)
+            .role(Role::Menu)
+            .named("Context menu")
+            .on_dismiss(move |_| close.close())
+            .children_fitted(|s, fit| menu_box(s, (&shared, &overlay), ((0, tw()), fit), items));
+    });
 }
 
 /// Opens the context menu of `owner` at the pointer on a secondary click,
@@ -1479,7 +1502,8 @@ fn declare_text_menu(b: &mut Builder<'_, '_, ()>) {
         keys(crate::text_select::COPY),
         keys(crate::text_select::SELECT_ALL),
     );
-    context(b.reborrow(), owner, "<text>", |menu| {
+    let owner = Slot::node(owner, "<text>".to_owned());
+    context(b.reborrow(), &owner, |menu| {
         menu.item("copy", "Copy")
             .shortcut(copy)
             .on_click_with(|(), ctx| crate::text_select::copy(ctx));
@@ -1515,7 +1539,8 @@ impl<'b, 'f, A: 'static> crate::Builder<'b, 'f, A> {
     /// A button that opens a menu under it, which the chain's `items` fills.
     /// Assistive technology sees the trigger as a `Role::Button`, the menu as a
     /// `Role::Menu` and its items as `Role::MenuItem`, `MenuItemCheckBox` or
-    /// `MenuItemRadio`.
+    /// `MenuItemRadio`. The items are keyed under `key`, as the trigger's
+    /// children are: a test finds one at `placed.at(key).at(item)`.
     pub fn dropdown_menu<K: crate::Key + Clone>(
         &mut self,
         key: K,

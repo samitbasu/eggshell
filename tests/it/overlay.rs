@@ -1254,27 +1254,25 @@ mod menu_example {
     fn the_popover_opens_under_its_button_and_the_button_closes_it() {
         let mut d = menu();
         assert!(
-            !has(&d, "/Page/Top/(PopoverButton, Menu)"),
+            !has(&d, "/Page/Top/PopoverButton/<Menu>"),
             "precondition: closed"
         );
         d.click(Target::suffix("/Page/Top/PopoverButton")).frames(3);
         let button = d.rect(Target::suffix("/Page/Top/PopoverButton"));
-        let popover = d.rect(Target::suffix("/Page/Top/(PopoverButton, Menu)"));
+        let popover = d.rect(Target::suffix("/Page/Top/PopoverButton/<Menu>"));
         assert_eq!(popover.min.x, button.min.x);
         assert_eq!(popover.min.y, button.max.y + 4.0);
         d.click(Target::suffix("/Page/Top/PopoverButton")).frames(8);
-        assert!(!has(&d, "/Page/Top/(PopoverButton, Menu)"));
+        assert!(!has(&d, "/Page/Top/PopoverButton/<Menu>"));
     }
 
     #[test]
     fn choosing_an_item_closes_the_popover_and_reports_it() {
         let mut d = menu();
         d.click(Target::suffix("/Page/Top/PopoverButton")).frames(3);
-        d.click(Target::suffix(
-            "/Page/Top/(PopoverButton, Menu)/Box/Item(Copy)",
-        ))
-        .frames(8);
-        assert!(!has(&d, "/Page/Top/(PopoverButton, Menu)"));
+        d.click(Target::suffix("/Page/Top/PopoverButton/Item(Copy)"))
+            .frames(8);
+        assert!(!has(&d, "/Page/Top/PopoverButton/<Menu>"));
         assert_eq!(d.app().chosen.as_deref(), Some("Copy"));
     }
 
@@ -1283,32 +1281,25 @@ mod menu_example {
         let mut d = menu();
         d.click(Target::suffix("/Page/Top/PopoverButton")).frames(3);
         assert!(
-            !has(
-                &d,
-                "/Page/Top/(PopoverButton, Menu)/Box/(Item(Arrange), Submenu)"
-            ),
+            !has(&d, "/Page/Top/PopoverButton/Item(Arrange)/<Submenu>"),
             "precondition: closed"
         );
-        d.click(Target::suffix(
-            "/Page/Top/(PopoverButton, Menu)/Box/Item(Arrange)",
-        ))
-        .frames(3);
-        let item = d.rect(Target::suffix(
-            "/Page/Top/(PopoverButton, Menu)/Box/Item(Arrange)",
-        ));
+        d.click(Target::suffix("/Page/Top/PopoverButton/Item(Arrange)"))
+            .frames(3);
+        let item = d.rect(Target::suffix("/Page/Top/PopoverButton/Item(Arrange)"));
         let submenu = d.rect(Target::suffix(
-            "/Page/Top/(PopoverButton, Menu)/Box/(Item(Arrange), Submenu)",
+            "/Page/Top/PopoverButton/Item(Arrange)/<Submenu>",
         ));
         assert!(
             submenu.min.x > item.center().x && submenu.min.x < item.max.x,
             "beside the item, overlapping its edge: {submenu:?} against {item:?}"
         );
         d.click(Target::suffix(
-            "/Page/Top/(PopoverButton, Menu)/Box/(Item(Arrange), Submenu)/Box/Item(Back)",
+            "/Page/Top/PopoverButton/Item(Arrange)/Item(Back)",
         ))
         .frames(8);
         assert_eq!(d.app().chosen.as_deref(), Some("Back"));
-        assert!(!has(&d, "/Page/Top/(PopoverButton, Menu)"));
+        assert!(!has(&d, "/Page/Top/PopoverButton/<Menu>"));
     }
 
     #[test]
@@ -1317,7 +1308,7 @@ mod menu_example {
         d.click(Target::suffix("/Page/Top/PopoverButton")).frames(3);
         let away = pos2(SIZE.x - 20.0, SIZE.y / 2.0);
         assert!(
-            !d.rect(Target::suffix("/Page/Top/(PopoverButton, Menu)"))
+            !d.rect(Target::suffix("/Page/Top/PopoverButton/<Menu>"))
                 .contains(away),
             "precondition: away from the menu"
         );
@@ -1330,11 +1321,11 @@ mod menu_example {
             });
         }
         d.frames(8);
-        assert!(!has(&d, "/Page/Top/(PopoverButton, Menu)"));
+        assert!(!has(&d, "/Page/Top/PopoverButton/<Menu>"));
 
         d.click(Target::suffix("/Page/Top/PopoverButton")).frames(3);
         d.press(egui::Key::Escape).frames(7);
-        assert!(!has(&d, "/Page/Top/(PopoverButton, Menu)"));
+        assert!(!has(&d, "/Page/Top/PopoverButton/<Menu>"));
     }
 
     #[test]
@@ -1349,7 +1340,7 @@ mod menu_example {
             d.app().grid,
             "opened with the pointer, the first Down goes to Copy and the second skips the disabled Paste to Show grid"
         );
-        assert!(!has(&d, "/Page/Top/(PopoverButton, Menu)"));
+        assert!(!has(&d, "/Page/Top/PopoverButton/<Menu>"));
     }
 
     #[test]

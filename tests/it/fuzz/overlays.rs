@@ -1106,7 +1106,7 @@ fn tab_while_a_menu_is_hidden_keeps_focus_out_of_the_page_it_comes_back_over() {
 fn context_menus_open(desk: &Desk) -> Vec<AnchorVisibility> {
     desk.seen()
         .open()
-        .filter(|overlay| overlay.path.contains("ContextMenu("))
+        .filter(|overlay| overlay.path.ends_with("<ContextMenu>"))
         .map(|overlay| overlay.anchored)
         .collect()
 }
@@ -1242,14 +1242,20 @@ fn the_overlay_fuzzer_reaches_every_kind_of_overlay() {
             "{actions:?} did not open {expected}: {open:?}"
         );
     };
-    reaches(&[Action::OpenMenu], "(\"menu\", Menu)");
-    reaches(&[Action::OpenMenu, Action::OpenSubmenu], "more");
+    reaches(&[Action::OpenMenu], "\"menu\"/<Menu>");
+    reaches(
+        &[Action::OpenMenu, Action::OpenSubmenu],
+        "\"more\"/<Submenu>",
+    );
     reaches(&[Action::OpenSelect], "(\"pick\", List)");
     reaches(&[Action::OpenPopover], "popover-overlay");
     reaches(&[Action::OpenAnchorPopover], "scroll-popover");
     reaches(&[Action::OpenModal], "dialog-overlay");
     reaches(&[Action::OpenModal, Action::OpenConfirm], "confirm-overlay");
-    reaches(&[Action::OpenContextMenu(50, 50)], "canvas");
+    reaches(
+        &[Action::OpenContextMenu(50, 50)],
+        "\"canvas\"/<ContextMenu>",
+    );
     reaches(&[Action::HoverTrigger(4)], "Tooltip(");
 }
 

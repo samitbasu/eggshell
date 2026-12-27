@@ -22,16 +22,15 @@ const HELP: &str = r#"/"Page"/"Bar"/"help""#;
 const CANVAS: &str = r#"/"Page"/"canvas""#;
 
 fn menu(trigger: &str) -> String {
-    let (bar, key) = trigger.rsplit_once('/').unwrap_or_default();
-    format!("{bar}/({key}, Menu)/Box")
+    format!("{trigger}/<Menu>/<Box>")
 }
 
 fn item(trigger: &str, key: &str) -> String {
-    format!("{}/\"{key}\"", menu(trigger))
+    format!("{trigger}/\"{key}\"")
 }
 
 fn sub() -> String {
-    format!("{}/(\"recent\", Submenu)/Box", menu(FILE))
+    format!("{}/<Submenu>/<Box>", item(FILE, "recent"))
 }
 
 struct App {
@@ -345,7 +344,7 @@ fn right_on_a_plain_item_of_a_submenu_closes_the_chain_and_opens_the_next_menu()
     press(&mut harness, Key::ArrowRight);
     assert_eq!(
         focused_path(&harness),
-        Some(format!("{}/\"one\"", sub())),
+        Some(format!("{}/\"one\"", item(FILE, "recent"))),
         "precondition: in the submenu"
     );
     press(&mut harness, Key::ArrowRight);
@@ -492,7 +491,7 @@ fn shift_moves_the_menu_along_the_triggers_edge() {
         let path = format!(r#"/"Page"/"{trigger}""#);
         click_node(&mut harness, &path);
         settle(&mut harness);
-        let box_path = format!(r#"/"Page"/("{trigger}", Menu)/Box"#);
+        let box_path = format!(r#"/"Page"/"{trigger}"/<Menu>/<Box>"#);
         let gap = rect_of(&harness, &box_path).min.x - rect_of(&harness, &path).min.x;
         let want = if trigger == "plain" { 0.0 } else { -4.0 };
         assert!((gap - want).abs() < 0.01, "{trigger}: {gap}");

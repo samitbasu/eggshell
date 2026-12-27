@@ -21,8 +21,8 @@ fn view(b: &mut Builder<'_, '_, App>, _: &App) {
 }
 
 const RED: Color32 = Color32::from_rgb(200, 10, 10);
-const ITEM: &str = r#"/("file", Menu)/Box/"copy""#;
-const CHECKBOX: &str = r#"/("file", Menu)/Box/"grid""#;
+const ITEM: &str = r#"/"file"/"copy""#;
+const CHECKBOX: &str = r#"/"file"/"grid""#;
 
 #[test]
 fn a_rule_on_the_item_part_changes_the_items_of_that_kind_only() {

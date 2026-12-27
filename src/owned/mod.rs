@@ -954,40 +954,67 @@ fn choice_card<A: 'static, K: crate::Key>(
     });
 }
 
-/// Builds an open overlay's rows in a box of `classes` under `key`. When the
-/// last layout cut the overlay short, the rows are in a scroll container
-/// under `scroller`, as tall as they want, which the box shrinks to its
-/// room: shadcn's `max-h-(--available-height) overflow-y-auto`.
+/// Builds an open overlay's rows in a box of `classes`, the node `boxed`.
+/// When the last layout cut the overlay short, the rows are in a scroll
+/// container keyed `scroller` below the box, as tall as they want, which the
+/// box shrinks to its room: shadcn's `max-h-(--available-height)
+/// overflow-y-auto`. Both are the component's own nodes: the rows are scoped
+/// where the box is, the same whether the overlay was cut short or not.
 pub(crate) fn fitted_box<'f, A: 'static>(
     s: &mut Builder<'_, 'f, A>,
     fit: crate::overlay::Fit,
-    keys: (impl crate::Key, impl crate::Key + Copy),
+    (boxed, scroller): (crate::builder::Slot, impl crate::Key),
     classes: Tw,
     rows: impl FnOnce(&mut Builder<'_, 'f, A>),
 ) {
-    fitted_box_with(s, fit, keys, (classes, tw()), |s, _| rows(s), |_, _| {});
+    let scroller = s.internal_slot_in(&boxed, &scroller);
+    fitted_box_in(
+        s,
+        fit,
+        (boxed, scroller),
+        (classes, tw()),
+        |s, _| rows(s),
+        |_, _| {},
+    );
 }
 
-/// [`fitted_box`], with `viewport`'s classes on the scroll container, and
-/// `ends` built in the box after it. `rows` and `ends` are given the scroll
-/// container's id when there is one.
+/// [`fitted_box`] under `key`, with its rows scoped under the box (and the
+/// scroll container when there is one), with `viewport`'s classes on the
+/// scroll container, and `ends` built in the box after it. `rows` and
+/// `ends` are given the scroll container's id when there is one.
 pub(crate) fn fitted_box_with<'f, A: 'static>(
     s: &mut Builder<'_, 'f, A>,
     fit: crate::overlay::Fit,
-    (key, scroller): (impl crate::Key, impl crate::Key + Copy),
+    (key, scroller): (impl crate::Key, impl crate::Key),
+    classes: (Tw, Tw),
+    rows: impl FnOnce(&mut Builder<'_, 'f, A>, Option<egui::Id>),
+    ends: impl FnOnce(&mut Builder<'_, 'f, A>, Option<egui::Id>),
+) {
+    let boxed = s.slot(&key);
+    let scroller = s.slot_of(
+        crate::key::child_id_ref(boxed.id, &scroller),
+        format!("{scroller:?}"),
+    );
+    fitted_box_in(s, fit, (boxed, scroller), classes, rows, ends);
+}
+
+fn fitted_box_in<'f, A: 'static>(
+    s: &mut Builder<'_, 'f, A>,
+    fit: crate::overlay::Fit,
+    (boxed, scroller): (crate::builder::Slot, crate::builder::Slot),
     (classes, viewport): (Tw, Tw),
     rows: impl FnOnce(&mut Builder<'_, 'f, A>, Option<egui::Id>),
     ends: impl FnOnce(&mut Builder<'_, 'f, A>, Option<egui::Id>),
 ) {
     use crate::overlay::Fit;
-    use crate::scroll::{Axis, Focusable};
+    use crate::scroll::{Axis, Focusable, ScrollChain};
     match fit {
         Fit::Short { natural, .. } => {
             let height = natural.y - crate::builder::block_insets(&s.layout_of(&classes));
-            s.div_with_key(key, classes.flex().flex_col().min_h_0(), |s| {
-                let id = s.id_of(scroller);
+            s.div_in(&boxed, classes.flex().flex_col().min_h_0(), |s| {
+                let id = scroller.id;
                 let viewport = tw().h_px(height).min_h_0().focusable_none().merge(viewport);
-                s.scroll(scroller, viewport)
+                ScrollChain::with_slot(s.reborrow(), scroller, viewport)
                     .axis(Axis::Y)
                     .focusable(Focusable::Auto)
                     .children(|s| rows(s, Some(id)));
@@ -995,7 +1022,7 @@ pub(crate) fn fitted_box_with<'f, A: 'static>(
             });
         }
         Fit::Measuring | Fit::Fits => {
-            s.div_with_key(key, classes, |s| {
+            s.div_in(&boxed, classes, |s| {
                 rows(s, None);
                 ends(s, None);
             });

@@ -494,11 +494,12 @@ fn dialog_box(t: RuleTw, popover: &Popover) -> RuleTw {
         .shadow(popover.shadow)
 }
 
-/// Adds the list with its field: the items of `items` that match the query,
-/// in a virtual list the field's keys move through.
+/// Adds the list with its field, in the node `root_slot`: the items of
+/// `items` that match the query, in a virtual list the field's keys move
+/// through.
 pub(crate) fn show<'f, A: 'static>(
     b: &mut Builder<'_, 'f, A>,
-    key: Id,
+    (key, root_slot): (Id, crate::builder::Slot),
     items: Items<A>,
     options: Options<'f, A>,
     shape: ListOptions<A>,
@@ -530,7 +531,7 @@ pub(crate) fn show<'f, A: 'static>(
         tw(),
         tw().flex().flex_col().min_h_0().merge(classes),
     );
-    b.div_with_key(key, root, |s| {
+    b.div_in(&root_slot, root, |s| {
         let field = match field {
             Some(field) => field,
             None => search_field(

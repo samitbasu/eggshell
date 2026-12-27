@@ -10,7 +10,9 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use crate::builder::Slot;
 use crate::overlay::{Anchor, DismissOn, Dismissed, Focus, MatchWidth, Modal, Placement, Shown};
+use crate::overlay_chain::OverlayChain;
 use crate::owned::choice::{self, Choice, IntoChoice};
 use crate::owned::options::{
     Configure, Interactive, Options as Shared, Refused, Resolved, Respond,
@@ -61,7 +63,9 @@ pub trait Ext<'b, 'f, A> {
 
     /// TODO(prose): a command list in a centred modal dialog, shown while
     /// its [`shown`](List::shown) says; a pick or a dismissal runs its
-    /// [`on_dismiss`](List::on_dismiss).
+    /// [`on_dismiss`](List::on_dismiss). What its
+    /// [`footer`](List::footer) and [`empty`](List::empty) build is keyed
+    /// under `key`.
     fn command_dialog<K: Key>(&mut self, key: K) -> List<'_, 'b, 'f, A, InDialog>;
 
     /// TODO(prose): a combobox: a trigger showing `value`'s label that opens a searchable list of `options` (anything [`IntoChoice`], as a select's are); a pick runs `on_change`. A disabled option is shown disabled, and the arrows and picks pass it by.
@@ -172,6 +176,8 @@ impl<A> Default for DialogOptions<'_, A> {
 pub struct List<'s, 'b, 'f, A, S = Inline> {
     b: &'s mut Builder<'b, 'f, A>,
     key: Id,
+    /// The application's key, which a dialog's content is keyed under.
+    scope: Slot,
     options: Options<'f, A>,
     dialog: DialogOptions<'f, A>,
     state: PhantomData<S>,
@@ -301,7 +307,8 @@ impl<'f, A: 'static> List<'_, '_, 'f, A, Inline> {
         } = self;
         let mut given = Items::new(b);
         items(&mut given);
-        list::show(b, key, given, options, ListOptions::palette(None));
+        let root = b.slot(&key);
+        list::show(b, (key, root), given, options, ListOptions::palette(None));
     }
 }
 
@@ -363,6 +370,7 @@ impl<'f, A: 'static> List<'_, '_, 'f, A, InDialog> {
         let Self {
             b,
             key,
+            scope,
             options,
             dialog,
             ..
@@ -384,25 +392,35 @@ impl<'f, A: 'static> List<'_, '_, 'f, A, InDialog> {
         let picked = on_dismiss
             .clone()
             .map(|then| -> Rc<dyn Fn(&mut A)> { Rc::new(move |app| then(app, Dismissed::Picked)) });
-        let mut overlay = b
-            .overlay((key, Node::Dialog))
-            .modal(Modal::Center)
-            .role(Role::Dialog)
-            .named(name)
-            .dismiss_on(dismiss_on);
-        if let Some(then) = on_dismiss {
-            overlay = overlay.on_dismiss_with(move |app, why| then(app, why));
-        }
-        overlay.children(|s| {
-            if let Some((table, app)) = commands {
-                s.commands(&table, app);
+        // The dialog, its box and the list's root are the palette's own: what
+        // the application builds in it is keyed under the palette's key.
+        let slot = b
+            .internal_slot(&(key, Node::Dialog))
+            .relabeled("<Dialog>".to_owned());
+        let boxed = b.internal_slot_in(&slot, &Node::Box);
+        let root = b
+            .internal_slot_in(&boxed, &key)
+            .relabeled(format!("{}/<Root>", boxed.readable()));
+        b.scope_with(&scope, |b| {
+            let mut overlay = OverlayChain::new(b.reborrow(), slot)
+                .modal(Modal::Center)
+                .role(Role::Dialog)
+                .named(name)
+                .dismiss_on(dismiss_on);
+            if let Some(then) = on_dismiss {
+                overlay = overlay.on_dismiss_with(move |app, why| then(app, why));
             }
-            let classes = s.part(Part::Dialog, &[], tw());
-            s.div_with_key(Node::Box, classes, |s| {
-                list::show(s, key, given, options, ListOptions::palette(picked));
-                if let Some(footer) = footer {
-                    footer(s);
+            overlay.children(|s| {
+                if let Some((table, app)) = commands {
+                    s.commands(&table, app);
                 }
+                let classes = s.part(Part::Dialog, &[], tw());
+                s.div_in(&boxed, classes, |s| {
+                    list::show(s, (key, root), given, options, ListOptions::palette(picked));
+                    if let Some(footer) = footer {
+                        footer(s);
+                    }
+                });
             });
         });
     }
@@ -410,8 +428,10 @@ impl<'f, A: 'static> List<'_, '_, 'f, A, InDialog> {
 
 impl<'s, 'b, 'f, A, S> List<'s, 'b, 'f, A, S> {
     fn new<K: Key>(b: &'s mut Builder<'b, 'f, A>, key: K) -> Self {
+        let scope = b.scope_slot(&key);
         Self {
-            key: b.id_of(key),
+            key: scope.id,
+            scope,
             b,
             options: Options::default(),
             dialog: DialogOptions::default(),
@@ -746,9 +766,10 @@ impl<'f, A: 'static, V: Key + Copy + PartialEq> ComboboxChain<'_, '_, 'f, A, V> 
             .children(|s| {
                 let content = s.part(ComboboxPart::Content, &[], tw().flex().flex_col().min_h_0());
                 s.div_with_key(Node::Box, content, |s| {
+                    let root = s.slot(&key);
                     list::show(
                         s,
-                        key,
+                        (key, root),
                         items,
                         options,
                         ListOptions {
@@ -921,9 +942,10 @@ impl<'f, A: 'static> AutosuggestChain<'_, '_, 'f, A> {
             .children(|s| {
                 let content = s.part(ComboboxPart::Content, &[], tw().flex().flex_col().min_h_0());
                 s.div_with_key(Node::Box, content, |s| {
+                    let root = s.slot(&key);
                     list::show(
                         s,
-                        key,
+                        (key, root),
                         items,
                         options,
                         list::ListOptions {

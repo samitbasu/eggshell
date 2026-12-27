@@ -16,11 +16,12 @@ use crate::support::{self, focused_path, press_and_release};
 const SCREEN: egui::Vec2 = vec2(500.0, 640.0);
 
 const FILE: &str = r#"/"Page"/"Top"/"file""#;
-const MENU: &str = r#"/"Page"/"Top"/("file", Menu)/Box"#;
-const SUB: &str = r#"/"Page"/"Top"/("file", Menu)/Box/("more", Submenu)/Box"#;
-const OTHER_SUB: &str = r#"/"Page"/"Top"/("file", Menu)/Box/("export", Submenu)/Box"#;
+const MENU: &str = r#"/"Page"/"Top"/"file"/<Menu>/<Box>"#;
+const MORE: &str = r#"/"Page"/"Top"/"file"/"more""#;
+const SUB: &str = r#"/"Page"/"Top"/"file"/"more"/<Submenu>/<Box>"#;
+const OTHER_SUB: &str = r#"/"Page"/"Top"/"file"/"export"/<Submenu>/<Box>"#;
 const CANVAS: &str = r#"/"Page"/"canvas""#;
-const CONTEXT: &str = r#"/"Page"/ContextMenu("#;
+const CONTEXT: &str = r#"/"Page"/"canvas"/<ContextMenu>"#;
 
 #[derive(Default)]
 struct App {
@@ -125,8 +126,9 @@ fn has(d: &Driver<App>, path: &str) -> bool {
         .any(|(candidate, _)| candidate == path)
 }
 
-fn item(menu: &str, key: &str) -> String {
-    format!("{menu}/{key}")
+/// The item `key` of the menu that `owner`, its trigger or item, opens.
+fn item(owner: &str, key: &str) -> String {
+    format!("{owner}/{key}")
 }
 
 fn open_file(d: &mut Driver<App>) {
@@ -135,7 +137,7 @@ fn open_file(d: &mut Driver<App>) {
 }
 
 fn open_more(d: &mut Driver<App>) {
-    d.click(Target::suffix(&item(MENU, r#""more""#))).frames(5);
+    d.click(Target::suffix(&item(FILE, r#""more""#))).frames(5);
     assert!(has(d, SUB), "precondition: the submenu is open");
 }
 
@@ -212,31 +214,31 @@ fn separators_have_no_node_and_the_arrows_pass_them() {
         "a separator is painted, not announced"
     );
     for _ in 0..10 {
-        if focused_path(&d) == Some(item(MENU, r#""plain""#)) {
+        if focused_path(&d) == Some(item(FILE, r#""plain""#)) {
             break;
         }
         d.press(Key::ArrowDown).frames(4);
     }
     assert_eq!(
         focused_path(&d),
-        Some(item(MENU, r#""plain""#)),
+        Some(item(FILE, r#""plain""#)),
         "precondition: the item before the separator is focused"
     );
     d.press(Key::ArrowDown).frames(4);
     assert_eq!(
         focused_path(&d),
-        Some(item(MENU, r#""delete""#)),
+        Some(item(FILE, r#""delete""#)),
         "Down passes the separator"
     );
     d.press(Key::ArrowUp).frames(4);
-    assert_eq!(focused_path(&d), Some(item(MENU, r#""plain""#)));
+    assert_eq!(focused_path(&d), Some(item(FILE, r#""plain""#)));
 }
 
 #[test]
 fn activating_an_item_runs_its_handler_and_closes_the_menu() {
     let mut d = harness();
     open_file(&mut d);
-    d.click(Target::suffix(&item(MENU, r#""copy""#))).frames(5);
+    d.click(Target::suffix(&item(FILE, r#""copy""#))).frames(5);
     assert_eq!(d.app().log, ["copy"]);
     assert!(!has(&d, MENU));
 }
@@ -245,15 +247,15 @@ fn activating_an_item_runs_its_handler_and_closes_the_menu() {
 fn checkbox_and_radio_items_report_their_new_value_and_close() {
     let mut d = harness();
     open_file(&mut d);
-    d.click(Target::suffix(&item(MENU, r#""grid""#))).frames(5);
+    d.click(Target::suffix(&item(FILE, r#""grid""#))).frames(5);
     assert!(d.app().grid, "the checkbox moves to on");
     assert!(!has(&d, MENU));
     open_file(&mut d);
-    d.click(Target::suffix(&item(MENU, r#"("size", 1)"#)))
+    d.click(Target::suffix(&item(FILE, r#"("size", 1)"#)))
         .frames(5);
     assert_eq!(d.app().size, 1);
     open_file(&mut d);
-    d.click(Target::suffix(&item(MENU, r#""grid""#))).frames(5);
+    d.click(Target::suffix(&item(FILE, r#""grid""#))).frames(5);
     assert!(!d.app().grid, "and back to off");
 }
 
@@ -261,15 +263,15 @@ fn checkbox_and_radio_items_report_their_new_value_and_close() {
 fn a_disabled_item_takes_no_click_and_the_arrows_skip_it() {
     let mut d = harness();
     open_file(&mut d);
-    d.click(Target::suffix(&item(MENU, r#""paste""#))).frames(5);
+    d.click(Target::suffix(&item(FILE, r#""paste""#))).frames(5);
     assert!(d.app().log.is_empty());
     assert!(has(&d, MENU), "the menu stays open");
     d.press(Key::ArrowDown).frames(4);
-    assert_eq!(focused_path(&d), Some(item(MENU, r#""copy""#)));
+    assert_eq!(focused_path(&d), Some(item(FILE, r#""copy""#)));
     d.press(Key::ArrowDown).frames(4);
     assert_eq!(
         focused_path(&d),
-        Some(item(MENU, r#""grid""#)),
+        Some(item(FILE, r#""grid""#)),
         "Paste is skipped"
     );
 }
@@ -279,7 +281,8 @@ fn activating_an_item_of_a_submenu_closes_the_whole_chain() {
     let mut d = harness();
     open_file(&mut d);
     open_more(&mut d);
-    d.click(Target::suffix(&item(SUB, r#""deeper""#))).frames(5);
+    d.click(Target::suffix(&item(MORE, r#""deeper""#)))
+        .frames(5);
     assert_eq!(d.app().log, ["deeper"]);
     assert!(!has(&d, MENU) && !has(&d, SUB));
     open_file(&mut d);
@@ -291,7 +294,7 @@ fn a_click_opens_the_submenu_beside_its_item_with_nothing_focused() {
     let mut d = harness();
     open_file(&mut d);
     open_more(&mut d);
-    let parent = d.rect(Target::suffix(&item(MENU, r#""more""#)));
+    let parent = d.rect(Target::suffix(&item(FILE, r#""more""#)));
     let sub = d.rect(Target::suffix(SUB));
     assert!(sub.min.x > parent.center().x, "beside the item");
     assert_eq!(focused_path(&d), None);
@@ -312,20 +315,20 @@ fn right_and_enter_open_a_submenu_and_focus_its_first_item() {
         open_file(&mut d);
         for _ in 0..6 {
             d.press(Key::ArrowDown).frames(4);
-            if focused_path(&d) == Some(item(MENU, r#""more""#)) {
+            if focused_path(&d) == Some(item(FILE, r#""more""#)) {
                 break;
             }
         }
         assert_eq!(
             focused_path(&d),
-            Some(item(MENU, r#""more""#)),
+            Some(item(FILE, r#""more""#)),
             "precondition: the item is focused"
         );
         d.press(key).frames(4);
         assert!(has(&d, SUB), "{key:?} opens the submenu");
         assert_eq!(
             focused_path(&d),
-            Some(item(SUB, r#""deep""#)),
+            Some(item(MORE, r#""deep""#)),
             "{key:?} focuses the first item"
         );
     }
@@ -337,16 +340,16 @@ fn left_closes_the_submenu_and_focuses_its_item_but_escape_goes_one_level_at_a_t
     open_file(&mut d);
     open_more(&mut d);
     d.press(Key::ArrowDown).frames(4);
-    assert_eq!(focused_path(&d), Some(item(SUB, r#""deep""#)));
+    assert_eq!(focused_path(&d), Some(item(MORE, r#""deep""#)));
     d.press(Key::ArrowLeft).frames(4);
     assert!(!has(&d, SUB) && has(&d, MENU), "Left closes it");
-    assert_eq!(focused_path(&d), Some(item(MENU, r#""more""#)));
+    assert_eq!(focused_path(&d), Some(item(FILE, r#""more""#)));
 
     d.press(Key::ArrowRight).frames(4);
     assert!(has(&d, SUB));
     d.press(Key::Escape).frames(4);
     assert!(!has(&d, SUB) && has(&d, MENU), "Esc closes it");
-    assert_eq!(focused_path(&d), Some(item(MENU, r#""more""#)));
+    assert_eq!(focused_path(&d), Some(item(FILE, r#""more""#)));
     d.press(Key::Escape).frames(4);
     assert!(!has(&d, MENU), "the next Esc closes the menu");
 }
@@ -356,7 +359,7 @@ fn with_a_submenu_open_the_pointer_on_a_sibling_submenu_item_switches_to_it() {
     let mut d = harness();
     open_file(&mut d);
     open_more(&mut d);
-    d.hover(Target::suffix(&item(MENU, r#""export""#)))
+    d.hover(Target::suffix(&item(FILE, r#""export""#)))
         .frames(5);
     assert!(has(&d, OTHER_SUB), "the Export submenu is open");
     assert!(!has(&d, SUB), "and More is closed");
@@ -367,7 +370,7 @@ fn with_a_submenu_open_the_pointer_on_a_plain_item_closes_it() {
     let mut d = harness();
     open_file(&mut d);
     open_more(&mut d);
-    d.hover(Target::suffix(&item(MENU, r#""plain""#))).frames(5);
+    d.hover(Target::suffix(&item(FILE, r#""plain""#))).frames(5);
     assert!(!has(&d, SUB), "the submenu is closed");
     assert!(has(&d, MENU), "the menu is not");
 }
@@ -376,8 +379,8 @@ fn with_a_submenu_open_the_pointer_on_a_plain_item_closes_it() {
 fn hovering_a_submenu_item_does_not_open_it_from_closed() {
     let mut d = harness();
     open_file(&mut d);
-    d.hover(Target::suffix(&item(MENU, r#""more""#))).frames(5);
-    d.hover(Target::suffix(&item(MENU, r#""export""#)))
+    d.hover(Target::suffix(&item(FILE, r#""more""#))).frames(5);
+    d.hover(Target::suffix(&item(FILE, r#""export""#)))
         .frames(5);
     assert!(!has(&d, SUB) && !has(&d, OTHER_SUB));
 }
@@ -387,7 +390,7 @@ fn the_pointer_on_the_open_submenus_own_item_keeps_it_open() {
     let mut d = harness();
     open_file(&mut d);
     open_more(&mut d);
-    d.hover(Target::suffix(&item(MENU, r#""more""#))).frames(5);
+    d.hover(Target::suffix(&item(FILE, r#""more""#))).frames(5);
     assert!(has(&d, SUB));
 }
 
@@ -412,7 +415,7 @@ fn a_press_on_a_parent_item_with_a_submenu_open_reaches_the_item() {
     let mut d = harness();
     open_file(&mut d);
     open_more(&mut d);
-    d.click(Target::suffix(&item(MENU, r#""copy""#))).frames(5);
+    d.click(Target::suffix(&item(FILE, r#""copy""#))).frames(5);
     assert_eq!(d.app().log, ["copy"], "one click is enough");
 }
 
@@ -435,7 +438,7 @@ fn enter_space_and_down_on_the_trigger_open_the_menu_and_focus_its_first_item() 
         assert!(has(&d, MENU), "{key:?} opens");
         assert_eq!(
             focused_path(&d),
-            Some(item(MENU, r#""copy""#)),
+            Some(item(FILE, r#""copy""#)),
             "{key:?} focuses the first item"
         );
     }
@@ -476,7 +479,7 @@ fn a_menu_opens_on_the_item_marked_focus_on_open() {
     d.press(Key::Enter).frames(4);
     assert_eq!(
         focused_path(&d),
-        Some(r#"/"Page"/("file", Menu)/Box/("size", 2)"#.to_owned())
+        Some(r#"/"Page"/"file"/("size", 2)"#.to_owned())
     );
 }
 
@@ -487,7 +490,7 @@ fn down_in_the_frame_after_the_first_item_gets_focus_moves_once() {
     let mut d = harness();
     tab_to(&mut d, FILE);
     d.harness_mut().key_press(Key::Enter);
-    let first = item(MENU, r#""copy""#);
+    let first = item(FILE, r#""copy""#);
     let mut frames = 0;
     while focused_path(&d).as_deref() != Some(first.as_str()) {
         d.frames(1);
@@ -497,7 +500,7 @@ fn down_in_the_frame_after_the_first_item_gets_focus_moves_once() {
     d.press(Key::ArrowDown).frames(4);
     assert_eq!(
         focused_path(&d),
-        Some(item(MENU, r#""grid""#)),
+        Some(item(FILE, r#""grid""#)),
         "past the disabled Paste to Show grid, and no further"
     );
 }
@@ -530,7 +533,7 @@ fn a_secondary_click_opens_the_context_menu_at_the_pointer() {
         .frames(5);
     let menu = support::nodes(&d)
         .iter()
-        .find(|(path, _)| path.starts_with(CONTEXT) && path.ends_with("/Box"))
+        .find(|(path, _)| path.starts_with(CONTEXT) && path.ends_with("/<Box>"))
         .map(|(_, rect)| *rect)
         .unwrap_or_else(|| panic!("the context menu is open: {:?}", support::nodes(&d)));
     assert!(
@@ -828,7 +831,7 @@ mod trigger {
             d.click(Target::suffix(&format!(r#"/"Top"/"{key}""#)))
                 .frames(5);
             let width = d
-                .rect(Target::suffix(&format!(r#"/"Top"/("{key}", Menu)/Box"#)))
+                .rect(Target::suffix(&format!(r#"/"Top"/"{key}"/<Menu>/<Box>"#)))
                 .width();
             d.press(Key::Escape).frames(9);
             width
@@ -988,13 +991,13 @@ mod look {
     fn a_chosen_checkbox_or_radio_item_shows_a_check_at_the_rows_right() {
         let mut d = harness();
         open_file(&mut d);
-        let small = item(MENU, r#"("size", 0)"#);
+        let small = item(FILE, r#"("size", 0)"#);
         let row = d.rect(Target::suffix(&small));
         let check = glyph_in(&d, &small).expect("the chosen one's check");
         assert_eq!(check.width(), 16.0, "size-4");
         assert_eq!(row.right() - check.right(), 8.0, "absolute right-2");
         assert_eq!(
-            glyph_in(&d, &item(MENU, r#"("size", 1)"#)),
+            glyph_in(&d, &item(FILE, r#"("size", 1)"#)),
             None,
             "the other has none"
         );
@@ -1004,7 +1007,7 @@ mod look {
     fn an_inset_item_starts_its_label_past_the_marks() {
         let mut d = harness();
         open_file(&mut d);
-        let row = d.rect(Target::suffix(&item(MENU, r#""plain""#)));
+        let row = d.rect(Target::suffix(&item(FILE, r#""plain""#)));
         let label = support::text_left(&d, row, "Plain");
         assert_eq!(label - row.left(), 32.0, "data-inset:pl-8");
     }
@@ -1025,9 +1028,69 @@ mod look {
                 },
             ),
         ] {
-            let path = item(MENU, key);
+            let path = item(FILE, key);
             d.hover(Target::suffix(&path)).frames(5);
             assert_eq!(support::fill_of(&d, &path), Some(fill), "{key}");
         }
+    }
+}
+
+mod app_paths {
+    //! A menu's items are keyed under the node the application keyed: a
+    //! dropdown's under its trigger, a submenu's under its item and a
+    //! context menu's under its node, past the menu's own overlay, box and
+    //! scroll container.
+    use core::cell::Cell;
+
+    use eggshell_ui::child_id;
+
+    use super::*;
+
+    thread_local! {
+        static IDS: Cell<Option<(egui::Id, egui::Id)>> = const { Cell::new(None) };
+    }
+
+    fn view(b: &mut Builder<'_, '_, App>, _: &App) {
+        b.div_with_key("Page", tw().flex().flex_col().gap(2.0).p(2.0), |s| {
+            IDS.set(Some((s.id_of("file"), s.id_of("canvas"))));
+            s.dropdown_menu("file", "File").items(|m| {
+                m.item("copy", "Copy").on_click(say("copy"));
+                m.submenu("more", "More", |m| {
+                    m.item("deep", "Deep").on_click(say("deep"));
+                });
+            });
+            s.div_with_key("canvas", tw().w_px(180.0).h_px(100.0), |_| {})
+                .context_menu(|m| m.item("cut", "Cut").on_click(say("cut")));
+        });
+    }
+
+    #[test]
+    fn a_menus_items_are_found_from_the_key_that_opens_it() {
+        let mut d = support::driver(SCREEN, base_text(), App::default(), view).build();
+        d.frames(4);
+        d.click(Target::suffix(r#"/"Page"/"file""#)).frames(5);
+        d.click(Target::suffix(r#"/"Page"/"file"/"more""#))
+            .frames(5);
+        let (file, canvas) = IDS.get().expect("the view ran");
+        let page = d.frame().at("Page");
+        assert_eq!(page.at("file").id(), Some(file), "id_of agrees");
+        assert_eq!(
+            page.at("file").at("copy").id(),
+            Some(child_id(file, "copy"))
+        );
+        let more = child_id(file, "more");
+        assert_eq!(
+            page.at("file").at("more").at("deep").id(),
+            Some(child_id(more, "deep"))
+        );
+        d.press(Key::Escape).frames(4);
+        d.press(Key::Escape).frames(9);
+        let at = d.rect(Target::suffix(r#"/"Page"/"canvas""#)).center();
+        d.click_with(at, PointerButton::Secondary, Modifiers::NONE)
+            .frames(5);
+        assert_eq!(
+            d.frame().at("Page").at("canvas").at("cut").id(),
+            Some(child_id(canvas, "cut"))
+        );
     }
 }
