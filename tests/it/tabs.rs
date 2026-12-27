@@ -16,7 +16,7 @@ use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use crate::support::{self, Rig, click_node, focused_path, rect_of};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Page {
     Rust,
     Html,
@@ -75,8 +75,14 @@ fn tab(index: usize) -> String {
     format!("{ROOT}/List/Tab({index})")
 }
 
-fn panel(index: usize) -> String {
-    format!("{ROOT}/Panel({index})")
+/// The panel node of `page`'s tab.
+fn panel(page: Page) -> String {
+    format!("{ROOT}/{page:?}/<Panel>")
+}
+
+/// The node keyed `key` in `page`'s panel.
+fn in_panel(page: Page, key: &str) -> String {
+    format!("{ROOT}/{page:?}/{key}")
 }
 
 /// ```html
@@ -191,7 +197,7 @@ mod roles {
             .get_all_by_role(Role::Tab)
             .map(|node| node.accesskit_node().data().controls().to_vec())
             .collect();
-        let panel_id = support::id_of(&harness, &super::panel(1)).accesskit_id();
+        let panel_id = support::id_of(&harness, &super::panel(Page::Html)).accesskit_id();
         assert_eq!(
             controls,
             [vec![], vec![panel_id], vec![], vec![]],
@@ -211,8 +217,8 @@ mod pointer {
         assert_eq!(harness.state().app.changes, [Page::Css]);
         assert_eq!(harness.state().app.page, Page::Css);
         let nodes = &harness.state().nodes;
-        assert!(nodes.iter().any(|(path, _)| *path == panel(2)));
-        assert!(!nodes.iter().any(|(path, _)| *path == panel(0)));
+        assert!(nodes.iter().any(|(path, _)| *path == panel(Page::Css)));
+        assert!(!nodes.iter().any(|(path, _)| *path == panel(Page::Rust)));
     }
 
     #[test]
@@ -255,7 +261,7 @@ mod keyboard {
         press(&mut harness, Key::Tab);
         assert_eq!(
             support::focused_node(&harness).as_deref(),
-            Some(format!("{}/\"note\"", panel(2)).as_str()),
+            Some(in_panel(Page::Css, "\"note\"").as_str()),
             "the panel's first focusable, past the other tabs"
         );
     }
@@ -367,7 +373,7 @@ mod panels {
     #[test]
     fn a_panel_keeps_its_scroll_across_a_switch_away_and_back() {
         let mut harness = harness(App::new(Page::Rust));
-        let code = format!("{}/\"code\"", panel(0));
+        let code = in_panel(Page::Rust, "\"code\"");
         wheel(&mut harness, &code);
         let scrolled = offset(&harness, &code);
         assert!(scrolled.y > 0.0, "precondition: the code scrolled");
@@ -509,7 +515,171 @@ mod look {
             "only the selected trigger: the preset's other rules stand"
         );
         let list = rect_of(&harness, &format!("{ROOT}/List"));
-        let panel = rect_of(&harness, &panel(1));
+        let panel = rect_of(&harness, &panel(Page::Html));
         assert_eq!(panel.top() - list.bottom(), 20.0, "the root's gap");
+    }
+}
+
+mod values {
+    //! Each tab's value keys its panel's scope: its content is found by the
+    //! value, and keeps its own state while another tab shows and after the
+    //! options are reordered.
+    use eggshell_ui::child_id;
+    use eggshell_ui::testing::Headless;
+
+    use super::*;
+
+    struct Pages {
+        page: Page,
+        order: [Page; 2],
+    }
+
+    fn pages(b: &mut Builder<'_, '_, Pages>, app: &Pages) {
+        b.tabs(
+            "pages",
+            app.page,
+            app.order.map(|page| (page, page.label())),
+        )
+        .named("Pages")
+        .on_change(|app: &mut Pages, page| app.page = page)
+        .panel(|b, page| {
+            b.text_field("field", "abcdef")
+                .named(format!("{} field", page.label()))
+                .on_change(|_: &mut Pages, _| {});
+        });
+    }
+
+    fn opened(order: [Page; 2]) -> Harness<'static, Rig<Pages>> {
+        let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
+        let mut harness = support::harness(
+            vec2(500.0, 300.0),
+            TextStyle::new(tokens.text_role(), tokens.foreground),
+            Pages {
+                page: order[0],
+                order,
+            },
+            pages,
+        );
+        harness.run_steps(4);
+        harness
+    }
+
+    fn field(page: Page) -> String {
+        format!("/\"pages\"/{page:?}/\"field\"")
+    }
+
+    fn tab_of(harness: &Harness<'_, Rig<Pages>>, page: Page) -> String {
+        let index = harness
+            .state()
+            .app
+            .order
+            .iter()
+            .position(|each| *each == page)
+            .expect("an option");
+        format!("/\"pages\"/List/Tab({index})")
+    }
+
+    fn select(harness: &mut Harness<'_, Rig<Pages>>, page: Page) {
+        let tab = tab_of(harness, page);
+        click_node(harness, &tab);
+        harness.run_steps(4);
+    }
+
+    /// Clicks into `page`'s field and puts its cursor at `at` from the
+    /// start, giving the id of the field's text edit.
+    fn put_cursor(harness: &mut Harness<'_, Rig<Pages>>, page: Page, at: usize) -> egui::Id {
+        click_node(harness, &field(page));
+        harness.run_steps(2);
+        let edit = harness
+            .ctx
+            .memory(|memory| memory.focused())
+            .expect("precondition: the field has focus");
+        harness.key_press(Key::Home);
+        harness.run_steps(1);
+        for _ in 0..at {
+            harness.key_press(Key::ArrowRight);
+            harness.run_steps(1);
+        }
+        harness.run_steps(2);
+        assert_eq!(
+            cursor(harness, edit),
+            Some(at),
+            "precondition: the cursor moved"
+        );
+        edit
+    }
+
+    /// Where the cursor of the text edit `edit` is.
+    fn cursor(harness: &Harness<'_, Rig<Pages>>, edit: egui::Id) -> Option<usize> {
+        let state = egui::TextEdit::load_state(&harness.ctx, edit)?;
+        Some(state.cursor.char_range()?.primary.index.into())
+    }
+
+    #[test]
+    fn a_panels_content_is_found_by_its_tabs_value() {
+        let ids = RefCell::new(Vec::new());
+        let app = Pages {
+            page: Page::Css,
+            order: [Page::Rust, Page::Css],
+        };
+        let placed = Headless::new(vec2(500.0, 300.0)).layout(
+            &app,
+            |b: &mut Builder<'_, '_, Pages>, app: &Pages| {
+                ids.borrow_mut().push(b.id_of("pages"));
+                b.tabs(
+                    "pages",
+                    app.page,
+                    app.order.map(|page| (page, page.label())),
+                )
+                .on_change(|_: &mut Pages, _| {})
+                .panel(|b, _| {
+                    ids.borrow_mut().push(b.id_of("field"));
+                    b.div_with_key("field", tw().h(4.0), |_| {});
+                });
+            },
+        );
+        let [tabs, inside] = ids.take()[..] else {
+            panic!("the view notes two ids");
+        };
+        let content = placed.at("pages").at(Page::Css).at("field");
+        assert_eq!(
+            content.id(),
+            Some(child_id(child_id(tabs, Page::Css), "field"))
+        );
+        assert_eq!(content.id(), Some(inside), "id_of inside agrees");
+    }
+
+    #[test]
+    fn two_tabs_keep_their_own_field_state_across_switches() {
+        let mut harness = opened([Page::Rust, Page::Html]);
+        let rust = put_cursor(&mut harness, Page::Rust, 2);
+        select(&mut harness, Page::Html);
+        let html = put_cursor(&mut harness, Page::Html, 5);
+        assert_ne!(rust, html, "each tab's field is its own");
+        select(&mut harness, Page::Rust);
+        assert_eq!(cursor(&harness, rust), Some(2), "Rust's own");
+        select(&mut harness, Page::Html);
+        assert_eq!(cursor(&harness, html), Some(5), "HTML's own");
+    }
+
+    #[test]
+    fn a_tab_keeps_its_state_after_the_options_are_reordered() {
+        let mut harness = opened([Page::Rust, Page::Html]);
+        let rust = put_cursor(&mut harness, Page::Rust, 3);
+        harness.state_mut().app.order = [Page::Html, Page::Rust];
+        harness.run_steps(4);
+        assert_eq!(
+            tab_of(&harness, Page::Rust),
+            "/\"pages\"/List/Tab(1)",
+            "precondition: Rust moved"
+        );
+        assert_eq!(cursor(&harness, rust), Some(3), "its cursor stays");
+        harness.key_press(Key::End);
+        harness.run_steps(2);
+        assert_eq!(
+            cursor(&harness, rust),
+            Some(6),
+            "the field shown is the same"
+        );
     }
 }
