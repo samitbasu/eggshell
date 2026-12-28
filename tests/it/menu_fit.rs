@@ -9,8 +9,8 @@ use egui::{Color32, FontFamily, Vec2, vec2};
 use crate::support;
 
 const ITEMS: usize = 24;
-const MENU: &str = r#"/("file", Menu)/Box"#;
-const ROWS: &str = r#"/("file", Menu)/Box/Rows"#;
+const MENU: &str = r#"/"file"/<Menu>/<Box>"#;
+const ROWS: &str = r#"/"file"/<Menu>/<Box>/<Rows>"#;
 
 fn base_text() -> TextStyle {
     TextStyle::new(
@@ -55,10 +55,7 @@ fn a_menu_taller_than_its_room_stays_in_the_window_and_scrolls() {
         menu.contains_rect(rows),
         "the rows scroll inside the menu's box"
     );
-    let last = d.rect(Target::suffix(&format!(
-        r#"/("file", Menu)/Box/Rows/{}"#,
-        ITEMS - 1
-    )));
+    let last = d.rect(Target::suffix(&format!(r#"/"file"/{}"#, ITEMS - 1)));
     assert!(
         last.min.y > rows.max.y,
         "precondition: the last item is scrolled out of view"

@@ -1,0 +1,41 @@
+error[E0277]: the trait bound `Lang: eggshell_ui::Key` is not satisfied
+  --> tests/ui/tab_value_needs_hash.rs:12:20
+   |
+12 |     b.tabs("lang", Lang::Rust, [(Lang::Rust, "Rust"), (Lang::Html, "HTML")])
+   |       ----         ^^^^^^^^^^ the trait `Hash` is not implemented for `Lang`
+   |       |
+   |       required by a bound introduced by this call
+   |
+   = note: required for `Lang` to implement `eggshell_ui::Key`
+note: required by a bound in `tabs`
+  --> src/owned/tabs/widget.rs
+   |
+   | pub trait Ext<'b, 'f, A> {
+...
+   |     fn tabs<'s, K: Key, T: Key + Copy + PartialEq, O: Into<WithIcon<Choice<T>>>>(
+   |                            ^^^ required by this bound in `Ext::tabs`
+help: consider annotating `Lang` with `#[derive(Hash)]`
+   |
+ 6 + #[derive(Hash)]
+ 7 | enum Lang {
+   |
+
+error[E0599]: the method `panel` exists for struct `eggshell_ui::owned::tabs::Chain<'_, '_, '_, (), &str, Lang, Changes<(), Lang>>`, but its trait bounds were not satisfied
+  --> tests/ui/tab_value_needs_hash.rs:14:10
+   |
+ 6 | enum Lang {
+   | --------- doesn't satisfy `Lang: Hash` or `Lang: eggshell_ui::Key`
+...
+12 |     b.tabs("lang", Lang::Rust, [(Lang::Rust, "Rust"), (Lang::Html, "HTML")])
+13 |         .on_change(|_, _| {})
+14 |         .panel(|_, _| {});
+   |          ^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `Lang: Hash`
+           which is required by `Lang: eggshell_ui::Key`
+help: consider annotating `Lang` with `#[derive(Hash)]`
+   |
+ 6 + #[derive(Hash)]
+ 7 | enum Lang {
+   |

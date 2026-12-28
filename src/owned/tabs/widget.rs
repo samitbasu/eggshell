@@ -5,7 +5,7 @@
 //! use eggshell_ui::Builder;
 //! use eggshell_ui::prelude::*;
 //!
-//! #[derive(Clone, Copy, PartialEq)]
+//! #[derive(Clone, Copy, Debug, Hash, PartialEq)]
 //! enum Lang { Rust, Html }
 //!
 //! struct App { lang: Lang }
@@ -41,7 +41,13 @@ pub trait Ext<'b, 'f, A> {
     /// TODO(prose): tabs over `options`, of which `current` is selected. Give
     /// it an [`on_change`](Chain::on_change), then add it with
     /// [`panel`](Chain::panel).
-    fn tabs<'s, K: Key, T: Copy + PartialEq + 'static, O: Into<WithIcon<Choice<T>>>>(
+    ///
+    /// Each tab's value keys its panel's scope, so a tab keeps its own state
+    /// (scroll, fields) while another is shown, wherever it sits among the
+    /// options, and a test finds a panel's content at
+    /// `placed.at(key).at(value).at(..)`. The value is therefore a
+    /// [`Key`]: `Hash` and `Debug` as well as `Copy` and `PartialEq`.
+    fn tabs<'s, K: Key, T: Key + Copy + PartialEq, O: Into<WithIcon<Choice<T>>>>(
         &'s mut self,
         key: K,
         current: T,
@@ -50,7 +56,7 @@ pub trait Ext<'b, 'f, A> {
 }
 
 impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
-    fn tabs<'s, K: Key, T: Copy + PartialEq + 'static, O: Into<WithIcon<Choice<T>>>>(
+    fn tabs<'s, K: Key, T: Key + Copy + PartialEq, O: Into<WithIcon<Choice<T>>>>(
         &'s mut self,
         key: K,
         current: T,
@@ -65,7 +71,7 @@ impl<'b, 'f, A: 'static> Ext<'b, 'f, A> for Builder<'b, 'f, A> {
             size: None,
             activation: Activation::OnFocus,
             list: tw(),
-            panel: tw(),
+            panel_classes: tw(),
             handler: NoHandler,
             on_response: OnResponse::default(),
         }
@@ -91,7 +97,7 @@ enum Activation {
 enum Node {
     List,
     Tab(usize),
-    Panel(usize),
+    Panel,
 }
 
 /// TODO(prose): tabs being declared; [`panel`](Self::panel) adds them.
@@ -113,7 +119,7 @@ pub struct Chain<'s, 'b, 'f, A, K, T, H> {
     size: Option<Size>,
     activation: Activation,
     list: Tw,
-    panel: Tw,
+    panel_classes: Tw,
     handler: H,
     on_response: OnResponse<A>,
 }
@@ -161,7 +167,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static, H>
 
     /// TODO(prose): classes merged over the panel's.
     pub fn panel_classes(mut self, classes: Tw) -> Self {
-        self.panel = self.panel.merge(classes);
+        self.panel_classes = self.panel_classes.merge(classes);
         self
     }
 }
@@ -193,14 +199,14 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             size: self.size,
             activation: self.activation,
             list: self.list,
-            panel: self.panel,
+            panel_classes: self.panel_classes,
             handler: Changes(Rc::new(on_change)),
             on_response: self.on_response,
         }
     }
 }
 
-impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
+impl<'s, 'b, 'f, A: 'static, K: Key, T: Key + Copy + PartialEq>
     Chain<'s, 'b, 'f, A, K, T, Changes<A, T>>
 {
     /// TODO(prose): adds the tab list, and below it the panel of the selected
@@ -216,7 +222,7 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             size,
             activation,
             list,
-            panel,
+            panel_classes,
             handler: Changes(on_change),
             on_response,
         } = self;
@@ -237,7 +243,8 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
         let rows = segmented::Rows::One;
         let root = b.part(Part::Root, &[], classes);
         b.div_in(&slot, root, |b| {
-            let panel_id = selected.map(|index| b.id_of(Node::Panel(index)));
+            let scope = b.scope_slot(&current);
+            let panel_id = selected.map(|_| child_id(scope.id, Node::Panel));
             let track = b.part(
                 Part::List,
                 &Part::list_keys(size, rows, enablement),
@@ -308,10 +315,16 @@ impl<'s, 'b, 'f, A: 'static, K: Key, T: Copy + PartialEq + 'static>
             }
             if let Some(index) = selected {
                 let tab = crate::key::child_id(b.id_of(Node::List), Node::Tab(index));
-                let content = b.part(Part::Content, &[], tw().sense_hover().merge(panel));
-                b.div_with_key(Node::Panel(index), content, |b| build(b, current))
-                    .role(Role::TabPanel)
-                    .named_by(crate::relation::NamedBy::Node(tab));
+                let classes = tw().sense_hover().merge(panel_classes);
+                let content = b.part(Part::Content, &[], classes);
+                // The panel is the control's own; what `build` adds is keyed
+                // under the tab's value.
+                b.scope_with(&scope, |b| {
+                    let panel = b.internal_slot(&Node::Panel);
+                    b.div_in(&panel, content, |b| build(b, current))
+                        .role(Role::TabPanel)
+                        .named_by(crate::relation::NamedBy::Node(tab));
+                });
             }
         });
     }

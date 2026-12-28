@@ -21,12 +21,11 @@ const EDIT: &str = "/Page/Bar/Edit";
 const VIEW: &str = "/Page/Bar/View";
 
 fn menu(trigger: &str) -> String {
-    let (bar, key) = trigger.rsplit_once('/').unwrap_or_default();
-    format!("{bar}/({key}, Menu)/Box")
+    format!("{trigger}/<Menu>/<Box>")
 }
 
 fn item(trigger: &str, key: &str) -> String {
-    format!("{}/{key}", menu(trigger))
+    format!("{trigger}/{key}")
 }
 
 fn harness() -> Harness<'static, Rig<State>> {

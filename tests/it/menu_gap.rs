@@ -71,7 +71,7 @@ fn gap_below(d: &mut Driver<App>, trigger: &str, list: &str) -> f32 {
 }
 
 const FILE: &str = r#"/"file""#;
-const MENU: &str = r#"/("file", Menu)/Box"#;
+const MENU: &str = r#"/"file"/<Menu>/<Box>"#;
 const PICK: &str = r#"/"pick""#;
 const LIST: &str = r#"/("pick", List)/Box"#;
 

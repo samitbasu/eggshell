@@ -1891,11 +1891,11 @@ overlay_goldens! {
     controls_gallery_popover_open_light, controls_gallery_popover_open_dark:
         Overlays, "popover", Opens::Click, "\"popover-content\"/<Box>";
     controls_gallery_dropdown_menu_open_light, controls_gallery_dropdown_menu_open_dark:
-        Overlays, "dropdown-menu", Opens::Click, "(\"dropdown-menu\", Menu)/Box";
+        Overlays, "dropdown-menu", Opens::Click, "\"dropdown-menu\"/<Menu>/<Box>";
     controls_gallery_context_menu_open_light, controls_gallery_context_menu_open_dark:
-        Overlays, "context-menu", Opens::SecondaryClick, "ContextMenu(";
+        Overlays, "context-menu", Opens::SecondaryClick, "<ContextMenu>/<Box>";
     controls_gallery_command_palette_open_light, controls_gallery_command_palette_open_dark:
-        Overlays, "command-palette", Opens::Click, "\"command-palette-content\")), Dialog)/Box";
+        Overlays, "command-palette", Opens::Click, "\"command-palette-content\"/<Dialog>/<Box>";
     controls_gallery_combobox_open_light, controls_gallery_combobox_open_dark:
         Overlays, "combobox", Opens::ClickEnd, "\"combobox\")), Popover)/Box";
     controls_gallery_autosuggest_open_light, controls_gallery_autosuggest_open_dark:
@@ -1907,7 +1907,7 @@ overlay_goldens! {
     controls_gallery_notice_open_light, controls_gallery_notice_open_dark:
         Overlays, "notice", Opens::Click, "\"notice-stack\"/\"stack\"/NoticeId(1)";
     controls_gallery_menubar_open_light, controls_gallery_menubar_open_dark:
-        Navigation, "menubar", Opens::ClickStart, "(\"file\", Menu)/Box";
+        Navigation, "menubar", Opens::ClickStart, "\"file\"/<Menu>/<Box>";
     controls_gallery_navigation_menu_open_light, controls_gallery_navigation_menu_open_dark:
         Navigation, "navigation", Opens::RestStart, "\"started\"/<Panel>";
 }
@@ -3217,7 +3217,8 @@ fn menu_after(
     harness.snapshot(name);
 }
 
-const ACTIONS: &str = "/Page/Top/(PopoverButton, Menu)/Box";
+const TRIGGER: &str = "/Page/Top/PopoverButton";
+const ACTIONS: &str = "/Page/Top/PopoverButton/<Menu>/<Box>";
 
 /// Asserts that the node at `path` lies wholly inside the window, for a
 /// golden that exists to show it.
@@ -3243,9 +3244,9 @@ fn menu_open(name: &str, theme: egui::Theme) {
     menu_after(name, theme, |harness| {
         support::click_node(harness, "/Page/Top/PopoverButton");
         harness.run_steps(8);
-        support::click_node(harness, &format!("{ACTIONS}/Item(Arrange)"));
+        support::click_node(harness, &format!("{TRIGGER}/Item(Arrange)"));
         harness.run_steps(8);
-        let front = format!("{ACTIONS}/(Item(Arrange), Submenu)/Box/Item(Front)");
+        let front = format!("{TRIGGER}/Item(Arrange)/Item(Front)");
         support::hover_node(harness, &front);
         harness.run_steps(8);
         assert!(
@@ -3319,9 +3320,9 @@ fn menu_destructive(name: &str, theme: egui::Theme) {
     menu_after(name, theme, |harness| {
         support::click_node(harness, "/Page/Top/PopoverButton");
         harness.run_steps(8);
-        support::hover_node(harness, &format!("{ACTIONS}/Item(Delete)"));
+        support::hover_node(harness, &format!("{TRIGGER}/Item(Delete)"));
         harness.run_steps(8);
-        assert_on_screen(harness, &format!("{ACTIONS}/Item(Delete)"));
+        assert_on_screen(harness, &format!("{TRIGGER}/Item(Delete)"));
     });
 }
 
@@ -4273,7 +4274,7 @@ fn palette_open(name: &str, theme: egui::Theme) {
         .state()
         .nodes
         .iter()
-        .any(|(path, _)| path.contains("Dialog)/Box/") && path.ends_with("/Results"));
+        .any(|(path, _)| path.starts_with("/Palette/") && path.ends_with("/Results"));
     assert!(open, "the palette is open");
     harness.snapshot(name);
 }
@@ -4377,8 +4378,8 @@ mod child_rules {
         support::click_node(&mut h, r#"/"Page"/"menu""#);
         h.run_steps(8);
         let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(theme);
-        let delete = support::rect_of(&h, r#"/"Page"/("menu", Menu)/Box/"delete""#);
-        let search = support::rect_of(&h, r#"/"Page"/("menu", Menu)/Box/"search""#);
+        let delete = support::rect_of(&h, r#"/"Page"/"menu"/"delete""#);
+        let search = support::rect_of(&h, r#"/"Page"/"menu"/"search""#);
         assert_eq!(support::glyph_color(&h, delete), tokens.destructive);
         assert_ne!(support::glyph_color(&h, search), tokens.destructive);
         h.snapshot(format!("menu_destructive_icon_{}", suffix(theme)));
@@ -4790,8 +4791,7 @@ mod menubar {
     }
 
     fn menu(trigger: &str) -> String {
-        let (bar, key) = trigger.rsplit_once('/').unwrap_or_default();
-        format!("{bar}/({key}, Menu)/Box")
+        format!("{trigger}/<Menu>/<Box>")
     }
 
     fn has(h: &Harness<'static, support::Rig<State>>, path: &str) -> bool {
@@ -4835,10 +4835,10 @@ mod menubar {
     fn submenu(style: ShadcnStyle, theme: egui::Theme) {
         let mut h = harness(style, theme, State::default());
         open(&mut h, FILE);
-        let recent = format!("{}/Recent", menu(FILE));
+        let recent = format!("{FILE}/Recent");
         open(&mut h, &recent);
         assert!(
-            has(&h, &format!("{}/(Recent, Submenu)/Box", menu(FILE))),
+            has(&h, &format!("{recent}/<Submenu>/<Box>")),
             "precondition: the submenu is open"
         );
         h.snapshot(name("submenu", style, theme));

@@ -18,9 +18,9 @@ use crate::support::{self, focused_path};
 
 const NAME: &str = r#"/"Page"/"name""#;
 const FILE: &str = r#"/"Page"/"file""#;
-const MENU: &str = r#"/"Page"/("file", Menu)/Box"#;
+const MENU: &str = r#"/"Page"/"file"/<Menu>/<Box>"#;
 const VIEW: &str = r#"/"Page"/"view""#;
-const VIEW_MENU: &str = r#"/"Page"/("view", Menu)/Box"#;
+const VIEW_MENU: &str = r#"/"Page"/"view"/<Menu>/<Box>"#;
 
 #[derive(Hash, Debug, Clone, Copy)]
 enum Cmd {
@@ -704,7 +704,7 @@ mod menus {
     fn activating_an_item_runs_the_command() {
         let mut d = harness();
         open_file(&mut d);
-        d.click(Target::suffix(&format!("{MENU}/Copy"))).frames(5);
+        d.click(Target::suffix(&format!("{FILE}/Copy"))).frames(5);
         assert_eq!(log(&d), ["copy"]);
     }
 
@@ -774,7 +774,7 @@ mod command_items {
             grid: true,
             ..App::default()
         });
-        let item = d.rect(Target::suffix(&format!("{VIEW_MENU}/Grid")));
+        let item = d.rect(Target::suffix(&format!("{VIEW}/Grid")));
         let checks = support::shapes(&d)
             .into_iter()
             .filter(|shape| item.contains_rect(shape.visual_bounding_rect()))
@@ -810,8 +810,7 @@ mod command_items {
     #[test]
     fn activating_a_checked_commands_item_runs_the_command() {
         let mut d = open_view(App::default());
-        d.click(Target::suffix(&format!("{VIEW_MENU}/Grid")))
-            .frames(5);
+        d.click(Target::suffix(&format!("{VIEW}/Grid"))).frames(5);
         assert!(d.app().grid);
     }
 
@@ -843,7 +842,7 @@ mod command_items {
         assert_eq!(d.app().shell_width, Some(width));
 
         let mut d = open_view(App::default());
-        d.click(Target::suffix(&format!("{VIEW_MENU}/Shelled")))
+        d.click(Target::suffix(&format!("{VIEW}/Shelled")))
             .frames(5);
         assert_eq!(log(&d), ["shelled"]);
 

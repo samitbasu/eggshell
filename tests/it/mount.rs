@@ -567,7 +567,7 @@ mod paste {
 
     fn click_paste(d: &mut Driver<Page>) {
         d.click(Target::suffix(r#"/"m"/Frame/"edit""#)).frames(5);
-        d.click(Target::suffix(r#"/"m"/Frame/("edit", Menu)/Box/"paste""#))
+        d.click(Target::suffix(r#"/"m"/Frame/"edit"/"paste""#))
             .frames(5);
     }
 

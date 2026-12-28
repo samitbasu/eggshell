@@ -16,7 +16,7 @@ use eggshell_ui::testing::{Driver, Target};
 use crate::support;
 
 const FILE: &str = r#"/"Page"/"file""#;
-const ITEM: &str = r#"/"Page"/("file", Menu)/Box/Paste"#;
+const ITEM: &str = r#"/"Page"/"file"/Paste"#;
 
 #[derive(Hash, Debug, Clone, Copy)]
 enum Cmd {

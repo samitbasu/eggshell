@@ -570,11 +570,14 @@ fn palette_with(edit: impl Fn(&mut eggshell_ui::Look)) -> eggshell_ui::testing::
     d
 }
 
+/// The path the example's palette's nodes are under.
+const PALETTE: &str = "/Palette/";
+
 /// The rect of the palette's node whose path ends with `suffix`.
 fn palette_node(d: &eggshell_ui::testing::Driver<State>, suffix: &str) -> egui::Rect {
     support::nodes(d)
         .iter()
-        .find(|(path, _)| path.contains("Dialog)/Box/") && path.ends_with(suffix))
+        .find(|(path, _)| path.starts_with(PALETTE) && path.ends_with(suffix))
         .map(|(_, rect)| *rect)
         .unwrap_or_else(|| panic!("no palette node ending {suffix}"))
 }
@@ -613,7 +616,7 @@ fn an_app_rule_changes_the_palette() {
     let results = palette_node(&d, "/Results");
     let root = support::nodes(&d)
         .iter()
-        .filter(|(path, rect)| path.contains("Dialog)/Box/") && rect.contains_rect(results))
+        .filter(|(path, rect)| path.ends_with("/<Root>") && rect.contains_rect(results))
         .map(|(_, rect)| *rect)
         .find(|rect| *rect != results)
         .expect("the palette's root, around its list");
@@ -710,7 +713,7 @@ mod dismissal {
                 .state()
                 .nodes
                 .iter()
-                .any(|(path, _)| path.ends_with("/Box")),
+                .any(|(path, _)| path.ends_with("/<Dialog>/<Box>")),
             "precondition: the dialog is showing"
         );
         harness
@@ -721,7 +724,7 @@ mod dismissal {
             .state()
             .nodes
             .iter()
-            .find(|(path, _)| path.ends_with("/Box"))
+            .find(|(path, _)| path.ends_with("/<Dialog>/<Box>"))
             .map(|(path, _)| path.clone())
             .unwrap_or_default();
         rect_of(harness, &path)
@@ -795,4 +798,46 @@ fn a_headed_groups_options_are_in_a_group_named_by_its_heading() {
             "the heading of {heading} is in its group"
         );
     }
+}
+
+/// What the application builds in a palette, its footer and what shows when
+/// nothing matches, is keyed under the palette's key, past the dialog's
+/// overlay, box and the list's root.
+#[test]
+fn the_palettes_app_content_is_found_from_its_key() {
+    use core::cell::RefCell;
+    use std::rc::Rc;
+
+    use eggshell_ui::prelude::*;
+    use eggshell_ui::testing::Headless;
+    use eggshell_ui::{Builder, child_id, tw};
+
+    let ids = Rc::new(RefCell::new(Vec::new()));
+    let placed = Headless::new(vec2(600.0, 500.0)).layout(&(), |b: &mut Builder<'_, '_, ()>, _| {
+        ids.borrow_mut().push(b.id_of("palette"));
+        let (empty, footer) = (Rc::clone(&ids), Rc::clone(&ids));
+        b.command_dialog("palette")
+            .shown(true)
+            .named("Palette")
+            .empty(move |b| {
+                empty.borrow_mut().push(b.id_of("nothing"));
+                b.div_with_key("nothing", tw().h(4.0), |_| {});
+            })
+            .footer(move |b| {
+                footer.borrow_mut().push(b.id_of("hint"));
+                b.div_with_key("hint", tw().h(4.0), |_| {});
+            })
+            .items(|_| {});
+    });
+    let palette = placed.at("palette");
+    let [own, nothing, hint] = ids.take()[..] else {
+        panic!("the view notes three ids");
+    };
+    assert_eq!(palette.at("nothing").id(), Some(child_id(own, "nothing")));
+    assert_eq!(palette.at("hint").id(), Some(child_id(own, "hint")));
+    assert_eq!(
+        [palette.at("nothing").id(), palette.at("hint").id()],
+        [Some(nothing), Some(hint)],
+        "id_of inside agrees"
+    );
 }

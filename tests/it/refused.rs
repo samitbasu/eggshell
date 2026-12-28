@@ -352,7 +352,7 @@ fn a_refused_dropdown_does_not_open() {
     assert!(
         !support::nodes(&d)
             .iter()
-            .any(|(path, _)| path.contains("Menu)")),
+            .any(|(path, _)| path.contains("<Menu>")),
         "no menu"
     );
     assert!(disabled(&d, "More"));

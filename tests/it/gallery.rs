@@ -659,19 +659,19 @@ const OVERLAYS: [(controls_gallery::Section, &str, Opens, &str); 14] = {
             Overlays,
             "dropdown-menu",
             Opens::Click,
-            "(\"dropdown-menu\", Menu)/Box",
+            "\"dropdown-menu\"/<Menu>/<Box>",
         ),
         (
             Overlays,
             "context-menu",
             Opens::SecondaryClick,
-            "ContextMenu(",
+            "<ContextMenu>/<Box>",
         ),
         (
             Overlays,
             "command-palette",
             Opens::Click,
-            "\"command-palette-content\")), Dialog)/Box",
+            "\"command-palette-content\"/<Dialog>/<Box>",
         ),
         (
             Overlays,
@@ -707,7 +707,7 @@ const OVERLAYS: [(controls_gallery::Section, &str, Opens, &str); 14] = {
             Navigation,
             "menubar",
             Opens::ClickStart,
-            "(\"file\", Menu)/Box",
+            "\"file\"/<Menu>/<Box>",
         ),
         (
             Navigation,

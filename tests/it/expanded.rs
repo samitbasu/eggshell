@@ -109,11 +109,10 @@ fn an_open_submenus_item_takes_the_accent() {
     let mut d = harness();
     let tokens = Shadcn::new(ShadcnStyle::Vega).tokens(Theme::Light);
     d.click(Target::suffix(r#"/"menu_row"/"menu""#)).frames(6);
-    let item = r#"/("menu", Menu)/Box/"more""#;
+    let item = r#"/"menu"/"more""#;
     d.click(Target::suffix(item)).frames(6);
     // The pointer in the submenu: the item's accent is the open submenu's,
     // not the hover's.
-    d.hover(Target::suffix(r#"/("more", Submenu)/Box/"front""#))
-        .frames(6);
+    d.hover(Target::suffix(r#"/"more"/"front""#)).frames(6);
     assert_eq!(fill(&d, item), tokens.accent, "data-open:bg-accent");
 }
