@@ -285,6 +285,8 @@ enum Run<A> {
         run: fn(&mut A, Paste, Via),
         on_error: Option<fn(&mut A, ClipboardError)>,
     },
+    /// The text field's own edit, sent to the field that last had focus.
+    Text(TextEdit),
 }
 
 impl<A> Clone for Run<A> {
@@ -340,6 +342,33 @@ impl<A> Command<A> {
             on_error: None,
             binding: Binding::default(),
         }
+    }
+
+    /// A command that makes a text field do one of its own edits: Undo, Redo,
+    /// Cut, Copy, Paste or Select All, with the edit's title and chord
+    /// ([`TextEdit::title`], [`TextEdit::chord`]). Put it in the table to list
+    /// the edit in a menu.
+    ///
+    /// Activating its menu item gives the focus back to the text field that
+    /// last had it (before the menu took the focus) and sends the field the
+    /// edit's key, so the field does the edit as if the key had been pressed;
+    /// with no such field, the key goes to the page, where a Copy copies the
+    /// page's selected text. The command never takes its chord: pressed on
+    /// the keyboard, the chord reaches the field as it always does.
+    ///
+    /// ```
+    /// use eggshell_ui::{Command, Commands, TextEdit};
+    ///
+    /// #[derive(Hash, Debug)]
+    /// enum Cmd { Copy, Paste }
+    ///
+    /// let table: Commands<()> = Commands::new()
+    ///     .add(Cmd::Copy, Command::text_edit(TextEdit::Copy))
+    ///     .add(Cmd::Paste, Command::text_edit(TextEdit::Paste));
+    /// assert_eq!(table.get(Cmd::Copy).map(Command::title), Some("Copy"));
+    /// ```
+    pub fn text_edit(edit: TextEdit) -> Self {
+        Self::running(edit.title(), Run::Text(edit)).shortcut(edit.chord())
     }
 
     /// The chord that runs the command. Use [`egui::Modifiers::COMMAND`] for
@@ -449,12 +478,36 @@ impl<A> Command<A> {
                     }
                 }
             }
+            Run::Text(edit) => send_to_text(shell, edit.chord().into()),
         }
+    }
+
+    /// Runs the command as a click on its item in the system menu bar does.
+    /// The menu takes the item's chord before the window sees it, so while a
+    /// text field has the keyboard a command that would leave the chord to
+    /// the field sends it to the field instead of running.
+    #[cfg_attr(not(all(feature = "native-menubar", target_os = "macos")), expect(dead_code))]
+    pub(crate) fn activate(&self, app: &mut A, shell: &Shell, typing: Typing) {
+        match self.get_shortcut() {
+            Some(chord)
+                if typing == Typing::Yes
+                    && !matches!(self.run, Run::Text(_))
+                    && !self.fires_while_typing(chord) =>
+            {
+                send_to_text(shell, chord);
+            }
+            _ => self.fire(app, None, shell),
+        }
+    }
+
+    /// Whether the command is one of a text field's own edits.
+    pub(crate) fn is_text_edit(&self) -> bool {
+        matches!(self.run, Run::Text(_))
     }
 
     /// The command's chords a press of which would run the command now.
     fn armed(&self, typing: Typing, app: &A) -> Vec<KeyboardShortcut> {
-        if !self.is_enabled(app) {
+        if !self.is_enabled(app) || self.is_text_edit() {
             return Vec::new();
         }
         self.get_shortcuts()
@@ -469,6 +522,158 @@ impl<A> Command<A> {
             None => !edits_text(shortcut),
         }
     }
+}
+
+/// One of the edits every text field makes itself, which a
+/// [`Command::text_edit`] puts in a menu.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+// Exhaustive: these are the edits egui's text fields answer.
+pub enum TextEdit {
+    /// Takes back the last edit: `Cmd+Z`.
+    Undo,
+    /// Makes the edit taken back again: `Cmd+Shift+Z`.
+    Redo,
+    /// Moves the selected text to the clipboard: `Cmd+X`.
+    Cut,
+    /// Puts the selected text on the clipboard: `Cmd+C`.
+    Copy,
+    /// Puts the clipboard's text in place of the selection: `Cmd+V`.
+    Paste,
+    /// Selects the whole text: `Cmd+A`.
+    SelectAll,
+}
+
+impl TextEdit {
+    /// What its menu item says.
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Undo => "Undo",
+            Self::Redo => "Redo",
+            Self::Cut => "Cut",
+            Self::Copy => "Copy",
+            Self::Paste => "Paste",
+            Self::SelectAll => "Select All",
+        }
+    }
+
+    /// The chord a text field does the edit on.
+    pub const fn chord(self) -> Chord {
+        let (modifiers, key) = match self {
+            Self::Undo => (Modifiers::COMMAND, EguiKey::Z),
+            Self::Redo => (
+                Modifiers {
+                    shift: true,
+                    ..Modifiers::COMMAND
+                },
+                EguiKey::Z,
+            ),
+            Self::Cut => (Modifiers::COMMAND, EguiKey::X),
+            Self::Copy => (Modifiers::COMMAND, EguiKey::C),
+            Self::Paste => (Modifiers::COMMAND, EguiKey::V),
+            Self::SelectAll => (Modifiers::COMMAND, EguiKey::A),
+        };
+        Chord(KeyboardShortcut::new(modifiers, key))
+    }
+}
+
+/// The text field a menu's edit goes to, and its selection as it was when
+/// it last had focus: egui drops a field's selection once it loses focus.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct EditTarget {
+    field: Id,
+    selection: Option<egui::text::CCursorRange>,
+}
+
+impl EditTarget {
+    /// The focused field `field`, as it is now.
+    pub(crate) fn of(ctx: &Context, field: Id) -> Self {
+        let selection = egui::text_edit::TextEditState::load(ctx, field)
+            .and_then(|state| state.cursor.char_range());
+        Self { field, selection }
+    }
+
+    /// Gives the field its focus and its selection back, if it is still on
+    /// screen.
+    fn restore(self, ctx: &Context) {
+        if ctx.read_response(self.field).is_none() {
+            return;
+        }
+        if let Some(mut state) = egui::text_edit::TextEditState::load(ctx, self.field) {
+            state.cursor.set_char_range(self.selection);
+            state.store(ctx, self.field);
+        }
+        ctx.memory_mut(|memory| memory.request_focus(self.field));
+    }
+}
+
+/// An edit waiting for the next dispatch, and the field it is for.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct PendingEdit {
+    chord: KeyboardShortcut,
+    target: Option<EditTarget>,
+}
+
+/// What a layout keeps of the text field edits a menu sends.
+#[derive(Default)]
+pub(crate) struct TextEdits {
+    /// The text field that last had focus, while focus has since been only
+    /// in overlays or nowhere: where a menu's edit goes.
+    pub(crate) target: Option<EditTarget>,
+    pending: Vec<PendingEdit>,
+}
+
+/// Queues `chord` for the text field that last had focus, at the next
+/// dispatch.
+fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
+    let ctx = shell.ctx();
+    shell.kept.viewport(ctx.viewport_id(), |here| {
+        let target = here.edits.target;
+        here.edits.pending.push(PendingEdit { chord, target });
+    });
+    ctx.request_repaint();
+}
+
+/// Sends the queued edits: focus and the selection go back to each one's
+/// field, if it is still on screen, and egui receives the chord as its
+/// backends send it. Run after the dispatcher, so the edits reach the
+/// fields, never a command.
+pub(crate) fn send_edits(shell: &Shell) {
+    let ctx = shell.ctx();
+    let pending = shell
+        .kept
+        .viewport(ctx.viewport_id(), |here| std::mem::take(&mut here.edits.pending));
+    for PendingEdit { chord, target } in pending {
+        if let Some(target) = target {
+            target.restore(ctx);
+        }
+        let pasted = || shell.read_clipboard().ok().and_then(|held| held.text);
+        if let Some(event) = chord_event(chord, pasted) {
+            ctx.input_mut(|input| input.events.push(event));
+        }
+    }
+}
+
+/// The event egui's backends send for a press of `chord`: a cut, copy or
+/// paste event for `Cmd+X`, `Cmd+C` and `Cmd+V`, a key press otherwise.
+/// `None` for a paste with no text to paste.
+pub(crate) fn chord_event(
+    chord: KeyboardShortcut,
+    pasted: impl FnOnce() -> Option<String>,
+) -> Option<Event> {
+    if is_clipboard_chord(chord) {
+        return match chord.logical_key {
+            EguiKey::X => Some(Event::Cut),
+            EguiKey::C => Some(Event::Copy),
+            _ => pasted().map(Event::Paste),
+        };
+    }
+    Some(Event::Key {
+        key: chord.logical_key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: chord.modifiers,
+    })
 }
 
 /// Whether a text field would act on the chord: egui's own list of chords that
@@ -551,6 +756,14 @@ impl<A> Commands<A> {
     /// TODO(prose): the command added under `id`, or `None` if there is none.
     pub fn get<K: Key>(&self, id: K) -> Option<&Command<A>> {
         self.find(child_id(Id::NULL, id))
+    }
+
+    /// Each command with its id and its key's `Debug` text.
+    #[cfg_attr(not(feature = "native-menubar"), expect(dead_code))]
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (Id, &str, &Command<A>)> {
+        self.entries
+            .iter()
+            .map(|entry| (entry.id, entry.readable.as_str(), &entry.command))
     }
 
     pub(crate) fn find(&self, id: Id) -> Option<&Command<A>> {
@@ -739,6 +952,31 @@ pub(crate) fn visit_all<A>(
             table.table.visit(ctx, shell, typing, app, visit);
         }
     }
+}
+
+/// The command `id` names in the live tables, the nearest first, as
+/// [`visit_all`] walks them. A mount's table is reached only through its
+/// lens, so its commands are not found here.
+#[cfg_attr(not(all(feature = "native-menubar", target_os = "macos")), expect(dead_code))]
+pub(crate) fn find_live<'t, A>(
+    shell: &Shell,
+    (declared, live): (&'t [Declared<A>], &[usize]),
+    id: Id,
+) -> Option<&'t Command<A>> {
+    live.iter().find_map(|&root| {
+        declared
+            .iter()
+            .filter(|table| table.root == root)
+            .filter(|table| {
+                table
+                    .within
+                    .is_none_or(|within| shell.mount_selected(within.mount))
+            })
+            .find_map(|table| match &table.table {
+                Table::Own(table) => table.find(id),
+                Table::Lifted(_) => None,
+            })
+    })
 }
 
 /// A command as `app` has it now, for an item or a button that runs it.

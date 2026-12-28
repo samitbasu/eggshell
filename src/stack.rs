@@ -94,6 +94,11 @@ impl Stack {
         closed
     }
 
+    /// The open overlays' ids, bottom first.
+    pub(crate) fn ids(&self) -> impl Iterator<Item = Id> + '_ {
+        self.opens.iter().map(|open| open.id)
+    }
+
     pub(crate) fn get_mut(&mut self, id: Id) -> Option<&mut Open> {
         self.opens.iter_mut().find(|open| open.id == id)
     }

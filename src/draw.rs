@@ -2825,6 +2825,10 @@ impl<A> Painting<A> {
             |root| roots.get(root).is_some_and(PlacedRoot::is_modal),
         );
         let tables = (commands.as_slice(), commanding.as_slice());
+        #[cfg(feature = "native-menubar")]
+        if here.home == Home::Page {
+            crate::owned::menubar::dispatch(&shell, typing, tables, app);
+        }
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut Visit::Fire);
         let page_live = commanding.contains(&here.root);
         if page_live {
@@ -2837,6 +2841,7 @@ impl<A> Painting<A> {
             claimed.push(crate::text_select::SELECT_ALL);
         }
         crate::web::ClaimedChords::of(&ctx).record(&ctx, claimed);
+        crate::commands::send_edits(&shell);
         if keys_to == overlay_input::KeysTo::Layout {
             scroll_keys::hold_arrows(&ctx, kept, nodes);
         }

@@ -38,6 +38,10 @@ pub(crate) struct Kept {
     /// has been drawn.
     pub(crate) chrome: Option<crate::window::Chrome>,
     pub(crate) mounts: crate::mount::Selection,
+    /// The application's menu bar the build declared, until the draw takes
+    /// it.
+    #[cfg(feature = "native-menubar")]
+    pub(crate) app_bar: Option<crate::owned::menubar::declared::Shape>,
     viewports: HashMap<ViewportId, Viewport>,
     /// Where clipboard reads and writes go; the system's when unset.
     pub(crate) clipboard: Option<std::sync::Arc<dyn crate::ClipboardSource>>,
@@ -69,6 +73,8 @@ impl Kept {
             carried: Default::default(),
             chrome: Default::default(),
             mounts: Default::default(),
+            #[cfg(feature = "native-menubar")]
+            app_bar: None,
             viewports: Default::default(),
             clipboard: Default::default(),
             text_menu_at: None,
@@ -95,6 +101,7 @@ impl Kept {
 pub(crate) struct Viewport {
     pub(crate) stack: Stack,
     pub(crate) typing: Typing,
+    pub(crate) edits: crate::commands::TextEdits,
     pub(crate) tooltips: Tooltips,
     pub(crate) hover_cards: crate::hover::Cards,
     pub(crate) drags: crate::dnd::Drags,

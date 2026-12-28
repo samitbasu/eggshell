@@ -86,6 +86,10 @@ form = []
 hover-card = []
 markdown = ["dep:pulldown-cmark", "dep:eggshell-highlight"]
 menubar = []
+# The application's menu bar (`owned::menubar::AppExt::app_menubar`): the
+# system menu bar on macOS, through muda; the in-window bar elsewhere, where
+# it adds no dependency.
+native-menubar = ["menubar", "dep:muda"]
 navigation-menu = []
 notify = []
 # shadcn's Sidebar: a provider laying out a sidebar of groups and menus
@@ -118,6 +122,7 @@ features = [
     "hover-card",
     "markdown",
     "menubar",
+    "native-menubar",
     "navigation-menu",
     "notify",
     "sidebar",
@@ -148,6 +153,7 @@ image = { version = "0.25.10", optional = true, default-features = false, featur
 
 # Vulkan on macOS, where `screenshots` finds Homebrew's lavapipe through it.
 [target.'cfg(target_os = "macos")'.dependencies]
+muda = { version = "0.22.3", optional = true, default-features = false }
 wgpu = { version = "30", optional = true, default-features = false, features = ["vulkan-portability"] }
 
 [dev-dependencies]
@@ -184,6 +190,7 @@ eggshell-ui = { path = ".", features = [
     "hover-card",
     "markdown",
     "menubar",
+    "native-menubar",
     "navigation-menu",
     "notify",
     "sidebar",

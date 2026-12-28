@@ -481,7 +481,7 @@ pub use builder::{
 pub use clicks::DOUBLE_CLICK;
 pub use clipboard::{Clipboard, ClipboardError, ClipboardSource, Paste, Via};
 pub use collapse::{CollapseAxis, CollapsibleChain, Flight};
-pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand};
+pub use commands::{Chord, Command, CommandState, Commands, InText, PasteCommand, TextEdit};
 pub use contract::{Look, Tone, WindowFocus};
 pub use debug::DebugOverlay;
 pub use dnd::{
