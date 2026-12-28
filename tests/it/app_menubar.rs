@@ -94,7 +94,11 @@ fn the_platform_bar_adds_nothing_to_the_window_on_macos() {
 fn select_all_and_cut_from_the_menu_reach_the_field_that_had_focus() {
     let (mut d, _) = typed("hello");
     choose(&mut d, "Edit", "Select All");
-    assert!(in_field(&d), "the field has its focus back: {:?}", d.focused());
+    assert!(
+        in_field(&d),
+        "the field has its focus back: {:?}",
+        d.focused()
+    );
     choose(&mut d, "Edit", "Cut");
     assert_eq!(d.app().text, "");
     assert!(in_field(&d));
@@ -179,7 +183,8 @@ fn an_edit_with_no_field_to_go_to_changes_nothing() {
 fn settings_is_an_item_where_the_app_put_it_and_runs_its_command() {
     let (mut d, _) = driver(Bar::InWindow);
     d.click(Target::role(Role::MenuItem, "File")).settle();
-    d.click(Target::role(Role::MenuItem, "Settings…")).frames(20);
+    d.click(Target::role(Role::MenuItem, "Settings…"))
+        .frames(20);
     assert_eq!(d.app().settings, Shown::Open);
     assert!(d.exists(Target::role(Role::Dialog, "Settings")));
 }
@@ -190,7 +195,8 @@ fn a_checked_command_is_a_check_item_and_a_chosen_one_a_radio_item() {
     d.click(Target::role(Role::MenuItem, "View")).settle();
     assert!(d.exists(Target::role(Role::MenuItemCheckBox, "Show Grid")));
     assert!(d.exists(Target::role(Role::MenuItemRadio, "Compact")));
-    d.click(Target::role(Role::MenuItemCheckBox, "Show Grid")).settle();
+    d.click(Target::role(Role::MenuItemCheckBox, "Show Grid"))
+        .settle();
     assert!(d.app().grid);
 }
 
@@ -247,9 +253,16 @@ fn a_chord_the_macos_menus_keep_is_reported_where_the_app_bar_shows() {
         .map(|report| report.message)
         .collect();
     assert_eq!(reports.len(), 2, "{reports:?}");
-    assert!(reports.iter().any(|m| m.contains("Quit") && m.contains("⌘Q")), "{reports:?}");
     assert!(
-        reports.iter().any(|m| m.contains("Other") && m.contains("Settings")),
+        reports
+            .iter()
+            .any(|m| m.contains("Quit") && m.contains("⌘Q")),
+        "{reports:?}"
+    );
+    assert!(
+        reports
+            .iter()
+            .any(|m| m.contains("Other") && m.contains("Settings")),
         "{reports:?}"
     );
     d.expect_reported(Problem::SystemChord);
@@ -268,13 +281,16 @@ fn the_in_window_bar_alone_reserves_nothing() {
     assert!(d.exists(Target::role(Role::MenuBar, "Menu bar")));
 }
 
-
 #[test]
 fn focus_moved_to_another_widget_ends_the_fields_turn() {
     let (mut d, _) = typed("hello");
     d.select_all().settle();
     d.press(Key::Tab).settle();
-    assert!(!in_field(&d), "precondition: Tab left the field: {:?}", d.focused());
+    assert!(
+        !in_field(&d),
+        "precondition: Tab left the field: {:?}",
+        d.focused()
+    );
     choose(&mut d, "Edit", "Cut");
     assert_eq!(d.app().text, "hello");
     assert!(!in_field(&d));

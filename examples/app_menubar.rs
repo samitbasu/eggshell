@@ -116,8 +116,10 @@ pub fn commands() -> Commands<State> {
         )
         .add(
             Cmd::Settings,
-            Command::new("Settings…", |state: &mut State| state.settings = Shown::Open)
-                .shortcut(SETTINGS),
+            Command::new("Settings…", |state: &mut State| {
+                state.settings = Shown::Open
+            })
+            .shortcut(SETTINGS),
         )
         .add(Cmd::Undo, Command::text_edit(TextEdit::Undo))
         .add(Cmd::Redo, Command::text_edit(TextEdit::Redo))

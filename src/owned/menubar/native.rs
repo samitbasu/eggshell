@@ -8,7 +8,9 @@ use std::sync::{Arc, Mutex, Once};
 
 use egui::Id;
 use muda::accelerator::Accelerator;
-use muda::{CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu};
+use muda::{
+    CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu,
+};
 
 use super::declared::{Model, ModelCommand, ModelItem, ModelMenu, Shape, accelerator};
 use crate::commands::{Declared, find_live};
@@ -230,7 +232,11 @@ impl Built {
 
     /// Adds the item, set as the first update will set it.
     fn command(&mut self, menu: &Submenu, command: &ModelCommand) {
-        let id = MenuId::new(format!("eggshell-{}-{}", command.id.value(), self.items.len()));
+        let id = MenuId::new(format!(
+            "eggshell-{}-{}",
+            command.id.value(),
+            self.items.len()
+        ));
         let item = match command.state {
             CommandState::Plain => {
                 let item = MenuItem::with_id(id.clone(), "", false, None);

@@ -21,7 +21,10 @@
 
 #[cfg_attr(
     not(all(feature = "native-menubar", target_os = "macos")),
-    allow(dead_code, reason = "the system menu bar's model is read only on macOS, and tested everywhere")
+    allow(
+        dead_code,
+        reason = "the system menu bar's model is read only on macOS, and tested everywhere"
+    )
 )]
 pub(crate) mod declared;
 #[cfg(all(feature = "native-menubar", target_os = "macos"))]

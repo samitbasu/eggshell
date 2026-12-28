@@ -486,7 +486,10 @@ impl<A> Command<A> {
     /// The menu takes the item's chord before the window sees it, so while a
     /// text field has the keyboard a command that would leave the chord to
     /// the field sends it to the field instead of running.
-    #[cfg_attr(not(all(feature = "native-menubar", target_os = "macos")), expect(dead_code))]
+    #[cfg_attr(
+        not(all(feature = "native-menubar", target_os = "macos")),
+        expect(dead_code)
+    )]
     pub(crate) fn activate(&self, app: &mut A, shell: &Shell, typing: Typing) {
         match self.get_shortcut() {
             Some(chord)
@@ -639,9 +642,9 @@ fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
 /// fields, never a command.
 pub(crate) fn send_edits(shell: &Shell) {
     let ctx = shell.ctx();
-    let pending = shell
-        .kept
-        .viewport(ctx.viewport_id(), |here| std::mem::take(&mut here.edits.pending));
+    let pending = shell.kept.viewport(ctx.viewport_id(), |here| {
+        std::mem::take(&mut here.edits.pending)
+    });
     for PendingEdit { chord, target } in pending {
         if let Some(target) = target {
             target.restore(ctx);
@@ -957,7 +960,10 @@ pub(crate) fn visit_all<A>(
 /// The command `id` names in the live tables, the nearest first, as
 /// [`visit_all`] walks them. A mount's table is reached only through its
 /// lens, so its commands are not found here.
-#[cfg_attr(not(all(feature = "native-menubar", target_os = "macos")), expect(dead_code))]
+#[cfg_attr(
+    not(all(feature = "native-menubar", target_os = "macos")),
+    expect(dead_code)
+)]
 pub(crate) fn find_live<'t, A>(
     shell: &Shell,
     (declared, live): (&'t [Declared<A>], &[usize]),

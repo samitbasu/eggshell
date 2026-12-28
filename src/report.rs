@@ -38,8 +38,8 @@ pub enum Problem {
     /// A command bound to a chord that the macOS app and Window menus keep
     /// for themselves (`Cmd+Q`, `Cmd+H`, `Cmd+Option+H`, `Cmd+M`, and `Cmd+,`
     /// when the menu bar has a settings item for another command), reported
-    /// wherever an [`app_menubar`](crate::owned::menubar::AppExt::app_menubar)
-    /// is shown: on a Mac the system menu bar takes the chord first.
+    /// wherever an `app_menubar` (the `native-menubar` feature) is shown: on
+    /// a Mac the system menu bar takes the chord first.
     SystemChord,
     /// TODO(prose): commands declared twice in one root.
     CommandsTwice,

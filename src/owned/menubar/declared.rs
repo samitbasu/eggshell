@@ -13,8 +13,8 @@ use crate::{Command, CommandState, Key};
 /// [`Menu::command`](crate::owned::menu::Menu::command) does.
 ///
 /// Show it with [`Chain::show`](super::Chain::show) as the in-window bar or,
-/// with the `native-menubar` feature, with
-/// [`AppChain::show`](super::AppChain::show) as the system menu bar on macOS
+/// with the `native-menubar` feature, with `AppChain::show` as the system
+/// menu bar on macOS
 /// and the in-window bar elsewhere. Menus and submenus are keyed by `M`, the
 /// commands by their ids, of type `C`; an item is keyed by its command's id,
 /// so a command appears at most once in a menu.
@@ -371,7 +371,10 @@ fn tidy_separators(items: &mut Vec<ModelItem>) {
 /// The stock macOS item that keeps `chord`, if one does: Quit, Hide, Hide
 /// Others and Minimize, and Settings when `settings_elsewhere` (the bar has a
 /// settings item, and it is another command's).
-pub(crate) fn system_chord(chord: KeyboardShortcut, settings_elsewhere: bool) -> Option<&'static str> {
+pub(crate) fn system_chord(
+    chord: KeyboardShortcut,
+    settings_elsewhere: bool,
+) -> Option<&'static str> {
     let KeyboardShortcut {
         modifiers,
         logical_key,
@@ -446,8 +449,8 @@ fn accelerator_key(key: EguiKey) -> Option<&'static str> {
         _ => {
             let name = key.name();
             let mut chars = name.chars();
-            let single = chars.next().is_some_and(|c| c.is_ascii_alphanumeric())
-                && chars.next().is_none();
+            let single =
+                chars.next().is_some_and(|c| c.is_ascii_alphanumeric()) && chars.next().is_none();
             let function = name
                 .strip_prefix('F')
                 .and_then(|n| n.parse::<u8>().ok())
@@ -499,7 +502,10 @@ mod tests {
 
     fn table() -> Commands<App> {
         Commands::new()
-            .add(Cmd::New, Command::new("New", |_| {}).shortcut(chord(Modifiers::COMMAND, EguiKey::N)))
+            .add(
+                Cmd::New,
+                Command::new("New", |_| {}).shortcut(chord(Modifiers::COMMAND, EguiKey::N)),
+            )
             .add(
                 Cmd::Save,
                 Command::new("Save", |app: &mut App| app.saved = true)
@@ -509,7 +515,8 @@ mod tests {
             .add(Cmd::Pdf, Command::new("PDF", |_| {}))
             .add(
                 Cmd::Settings,
-                Command::new("Settings…", |_| {}).shortcut(chord(Modifiers::COMMAND, EguiKey::Comma)),
+                Command::new("Settings…", |_| {})
+                    .shortcut(chord(Modifiers::COMMAND, EguiKey::Comma)),
             )
             .add(Cmd::Undo, Command::text_edit(TextEdit::Undo))
             .add(Cmd::Copy, Command::text_edit(TextEdit::Copy))
@@ -584,7 +591,10 @@ mod tests {
         assert_eq!(titles, ["File", "Edit", "View"]);
         let save = find(&model, Cmd::Save);
         assert_eq!(save.title, "Save");
-        assert_eq!(save.shortcut, Some(KeyboardShortcut::new(Modifiers::COMMAND, EguiKey::S)));
+        assert_eq!(
+            save.shortcut,
+            Some(KeyboardShortcut::new(Modifiers::COMMAND, EguiKey::S))
+        );
         let undo = find(&model, Cmd::Undo);
         assert_eq!(undo.title, "Undo");
         let copy = find(&model, Cmd::Copy);
@@ -595,7 +605,9 @@ mod tests {
     #[test]
     fn shortcut_text_is_the_platforms() {
         let model = model(&App::default());
-        let save = find(&model, Cmd::Save).shortcut.unwrap_or_else(|| unreachable!());
+        let save = find(&model, Cmd::Save)
+            .shortcut
+            .unwrap_or_else(|| unreachable!());
         assert_eq!(save.format(&ModifierNames::SYMBOLS, true), "⌘S");
         assert_eq!(save.format(&ModifierNames::NAMES, false), "Ctrl+S");
         let redo = KeyboardShortcut::from(TextEdit::Redo.chord());
@@ -606,8 +618,14 @@ mod tests {
     fn enablement_and_marks_follow_the_app() {
         let model_before = model(&App::default());
         assert!(find(&model_before, Cmd::Save).enabled);
-        assert_eq!(find(&model_before, Cmd::Grid).state, CommandState::Checked(Mark::Off));
-        assert_eq!(find(&model_before, Cmd::Compact).state, CommandState::Chosen(Mark::On));
+        assert_eq!(
+            find(&model_before, Cmd::Grid).state,
+            CommandState::Checked(Mark::Off)
+        );
+        assert_eq!(
+            find(&model_before, Cmd::Compact).state,
+            CommandState::Chosen(Mark::On)
+        );
         assert_eq!(find(&model_before, Cmd::New).state, CommandState::Plain);
         let app = App {
             grid: true,
@@ -615,7 +633,10 @@ mod tests {
         };
         let model_after = model(&app);
         assert!(!find(&model_after, Cmd::Save).enabled);
-        assert_eq!(find(&model_after, Cmd::Grid).state, CommandState::Checked(Mark::On));
+        assert_eq!(
+            find(&model_after, Cmd::Grid).state,
+            CommandState::Checked(Mark::On)
+        );
     }
 
     #[test]
@@ -638,8 +659,15 @@ mod tests {
         );
         assert_eq!(file[2], ModelItem::Separator);
         assert!(matches!(&file[3], ModelItem::Command(c) if c.id == id(Cmd::Save)));
-        assert_eq!(file.len(), 4, "the settings item and the separator before it are out: {file:?}");
-        assert_eq!(model.menus[2].items[1], ModelItem::Label("Density".to_owned()));
+        assert_eq!(
+            file.len(),
+            4,
+            "the settings item and the separator before it are out: {file:?}"
+        );
+        assert_eq!(
+            model.menus[2].items[1],
+            ModelItem::Label("Density".to_owned())
+        );
     }
 
     #[test]
@@ -681,7 +709,10 @@ mod tests {
         let cmd_alt = |key| KeyboardShortcut::new(Modifiers::COMMAND | Modifiers::ALT, key);
         assert_eq!(system_chord(cmd(EguiKey::Q), false), Some("Quit"));
         assert_eq!(system_chord(cmd(EguiKey::H), false), Some("Hide"));
-        assert_eq!(system_chord(cmd_alt(EguiKey::H), false), Some("Hide Others"));
+        assert_eq!(
+            system_chord(cmd_alt(EguiKey::H), false),
+            Some("Hide Others")
+        );
         assert_eq!(system_chord(cmd(EguiKey::M), false), Some("Minimize"));
         assert_eq!(
             system_chord(KeyboardShortcut::new(Modifiers::MAC_CMD, EguiKey::Q), false),
@@ -696,7 +727,10 @@ mod tests {
             None
         );
         assert_eq!(
-            system_chord(KeyboardShortcut::new(Modifiers::COMMAND | Modifiers::SHIFT, EguiKey::Q), false),
+            system_chord(
+                KeyboardShortcut::new(Modifiers::COMMAND | Modifiers::SHIFT, EguiKey::Q),
+                false
+            ),
             None
         );
     }
@@ -704,7 +738,10 @@ mod tests {
     #[test]
     fn accelerator_text() {
         let text = |modifiers, key| accelerator(KeyboardShortcut::new(modifiers, key));
-        assert_eq!(text(Modifiers::COMMAND, EguiKey::S).as_deref(), Some("Cmd+S"));
+        assert_eq!(
+            text(Modifiers::COMMAND, EguiKey::S).as_deref(),
+            Some("Cmd+S")
+        );
         assert_eq!(
             text(Modifiers::COMMAND | Modifiers::SHIFT, EguiKey::Z).as_deref(),
             Some("Cmd+Shift+Z")
@@ -713,13 +750,22 @@ mod tests {
             text(Modifiers::COMMAND | Modifiers::ALT, EguiKey::Num1).as_deref(),
             Some("Cmd+Alt+1")
         );
-        assert_eq!(text(Modifiers::CTRL, EguiKey::F5).as_deref(), Some("Control+F5"));
-        assert_eq!(text(Modifiers::COMMAND, EguiKey::Comma).as_deref(), Some("Cmd+Comma"));
+        assert_eq!(
+            text(Modifiers::CTRL, EguiKey::F5).as_deref(),
+            Some("Control+F5")
+        );
+        assert_eq!(
+            text(Modifiers::COMMAND, EguiKey::Comma).as_deref(),
+            Some("Cmd+Comma")
+        );
         assert_eq!(
             text(Modifiers::COMMAND, EguiKey::OpenBracket).as_deref(),
             Some("Cmd+BracketLeft")
         );
-        assert_eq!(text(Modifiers::NONE, EguiKey::ArrowUp).as_deref(), Some("ArrowUp"));
+        assert_eq!(
+            text(Modifiers::NONE, EguiKey::ArrowUp).as_deref(),
+            Some("ArrowUp")
+        );
         assert_eq!(text(Modifiers::NONE, EguiKey::F24).as_deref(), Some("F24"));
         assert_eq!(text(Modifiers::NONE, EguiKey::F25), None);
         assert_eq!(text(Modifiers::COMMAND, EguiKey::Plus), None);
