@@ -242,12 +242,17 @@ fn main() -> eframe::Result {
     } else {
         Bar::Platform
     };
-    common::run(
+    let result = common::run(
         "app_menubar",
         State {
             bar,
             ..State::default()
         },
         view,
-    )
+    );
+    // An AppKit `terminate:` exits inside the event loop, so this line shows
+    // only when Quit went through eframe's close.
+    #[cfg(not(target_arch = "wasm32"))]
+    eprintln!("app_menubar: closed through eframe");
+    result
 }
