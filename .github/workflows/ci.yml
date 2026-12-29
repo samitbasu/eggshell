@@ -87,6 +87,21 @@ jobs:
         run: brew install mesa vulkan-loader
       - run: cargo xtask screenshots
 
+  # The system menu bar (`native-menubar`) is macOS code: built, and the menu
+  # bar tests run, on a Mac.
+  native-menubar:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: native-menubar
+      - run: cargo clippy --lib --features native-menubar -- -D warnings
+      - run: cargo build --example app_menubar
+      - run: cargo test --lib menubar
+      - run: cargo test --test it app_menubar
+
   msrv:
     runs-on: ubuntu-latest
     steps:

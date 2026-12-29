@@ -17,6 +17,7 @@
 mod accordion;
 mod accordion_example;
 mod alert;
+mod app_menubar;
 mod autosuggest;
 mod badge;
 mod blur_cause;

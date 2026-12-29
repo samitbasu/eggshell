@@ -35,6 +35,12 @@ pub enum Problem {
     /// TODO(prose): a command bound to a chord the browser keeps, such as
     /// `Cmd+W`. Debug builds on the web only.
     BrowserChord,
+    /// A command bound to a chord that the macOS app and Window menus keep
+    /// for themselves (`Cmd+Q`, `Cmd+H`, `Cmd+Option+H`, `Cmd+M`, and `Cmd+,`
+    /// when the menu bar has a settings item for another command), reported
+    /// wherever an `app_menubar` (the `native-menubar` feature) is shown: on
+    /// a Mac the system menu bar takes the chord first.
+    SystemChord,
     /// TODO(prose): commands declared twice in one root.
     CommandsTwice,
     /// TODO(prose): a command id no live table declares.

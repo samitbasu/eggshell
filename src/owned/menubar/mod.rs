@@ -19,6 +19,19 @@
 //! }
 //! ```
 
+#[cfg_attr(
+    not(all(feature = "native-menubar", target_os = "macos")),
+    allow(
+        dead_code,
+        reason = "the system menu bar's model is read only on macOS, and tested everywhere"
+    )
+)]
+pub(crate) mod declared;
+#[cfg(all(feature = "native-menubar", target_os = "macos"))]
+mod native;
+
+pub use declared::{Items, MenuBar};
+
 use egui::Role;
 use egui::accesskit::Orientation;
 
@@ -236,6 +249,119 @@ impl<'f, A: 'static, K: Key + Clone> Chain<'_, '_, 'f, A, K> {
                     node.set_orientation(Orientation::Horizontal);
                 });
             });
+    }
+}
+
+impl<'f, A: 'static, K: Key + Clone> Chain<'_, '_, 'f, A, K> {
+    /// Adds the bar with the menus `bar` declares, each item a
+    /// [`command`](crate::owned::menu::Menu::command) item of the table.
+    #[track_caller]
+    pub fn show<M: Key + Clone, C: Key + Clone>(self, bar: &MenuBar<M, C>) {
+        self.menus(|menus| bar.add_in_window(menus));
+    }
+}
+
+/// Adds [`app_menubar`](Self::app_menubar) to the builder: the
+/// `native-menubar` feature.
+#[cfg(feature = "native-menubar")]
+pub trait AppExt<'b, 'f, A> {
+    /// The application's menu bar under `key`: the system menu bar on macOS,
+    /// the in-window [`menubar`](Ext::menubar) elsewhere. Show it with
+    /// [`show`](AppChain::show), or force the in-window bar with
+    /// [`in_window`](AppChain::in_window).
+    fn app_menubar<'s, K: Key>(&'s mut self, key: K) -> AppChain<'s, 'b, 'f, A, K>;
+}
+
+#[cfg(feature = "native-menubar")]
+impl<'b, 'f, A: 'static> AppExt<'b, 'f, A> for Builder<'b, 'f, A> {
+    fn app_menubar<'s, K: Key>(&'s mut self, key: K) -> AppChain<'s, 'b, 'f, A, K> {
+        AppChain { b: self, key }
+    }
+}
+
+/// The application's menu bar, before it is shown: the system menu bar on
+/// macOS and the in-window bar elsewhere. It has no styling options, since
+/// the system bar would ignore them; [`in_window`](Self::in_window) has.
+///
+/// On macOS the system bar has the app menu (About, the
+/// [settings](Items::settings) item, Services, Hide, Hide Others, Show All,
+/// Quit, which closes the root window so eframe's close path runs), the
+/// declared menus and a Window menu (Minimize, Zoom), and an item's
+/// shortcut is its key equivalent: the menu takes the chord before the window
+/// does. A command bound to a chord those stock menus keep is reported as
+/// [`SystemChord`](crate::Problem::SystemChord) on every platform.
+#[cfg(feature = "native-menubar")]
+#[must_use = "a menu bar is not added until you call `.show(..)`"]
+pub struct AppChain<'s, 'b, 'f, A, K> {
+    b: &'s mut Builder<'b, 'f, A>,
+    key: K,
+}
+
+#[cfg(feature = "native-menubar")]
+impl<'s, 'b, 'f, A: 'static, K: Key + Clone> AppChain<'s, 'b, 'f, A, K> {
+    /// The in-window bar on every platform, macOS included, with the
+    /// in-window bar's options.
+    pub fn in_window(self) -> Chain<'s, 'b, 'f, A, K> {
+        self.b.menubar(self.key)
+    }
+
+    /// Shows the menus `bar` declares: in the system menu bar on macOS,
+    /// adding no node, and as the in-window bar elsewhere.
+    #[track_caller]
+    pub fn show<M: Key + Clone, C: Key + Clone>(self, bar: &MenuBar<M, C>) {
+        let shape = bar.shape();
+        self.b.kept().with(|kept| kept.app_bar = Some(shape));
+        if !cfg!(target_os = "macos") {
+            self.in_window().show(bar);
+        }
+    }
+}
+
+/// The application's menu bar's part of a draw, at the dispatch: reports
+/// commands on chords the stock macOS menus keep and, on macOS, runs the
+/// system bar's clicks and brings its items up to date.
+#[cfg(feature = "native-menubar")]
+pub(crate) fn dispatch<A>(
+    shell: &crate::Shell,
+    typing: crate::overlay_input::Typing,
+    tables: (&[crate::commands::Declared<A>], &[usize]),
+    app: &mut A,
+) {
+    let Some(shape) = shell.kept.with(|kept| kept.app_bar.take()) else {
+        return;
+    };
+    report_system_chords(shell.ctx(), &shape, tables.0);
+    #[cfg(target_os = "macos")]
+    native::dispatch(shell, typing, &shape, tables, app);
+    #[cfg(not(target_os = "macos"))]
+    let _ = (typing, app);
+}
+
+#[cfg(feature = "native-menubar")]
+fn report_system_chords<A>(
+    ctx: &egui::Context,
+    shape: &declared::Shape,
+    declared: &[crate::commands::Declared<A>],
+) {
+    let settings = shape.settings();
+    let own = declared.iter().filter_map(|table| match &table.table {
+        crate::commands::Table::Own(table) => Some(table),
+        crate::commands::Table::Lifted(_) => None,
+    });
+    for table in own {
+        for (id, readable, command) in table.entries() {
+            let elsewhere = settings.is_some_and(|settings| settings != id);
+            for chord in command.get_shortcuts() {
+                if let Some(item) = declared::system_chord(chord, elsewhere) {
+                    crate::report::report(ctx, crate::Problem::SystemChord, Some(id), || {
+                        format!(
+                            "command {readable} is bound to {}, which the macOS menu bar keeps for {item}",
+                            chord.format(&egui::ModifierNames::SYMBOLS, true)
+                        )
+                    });
+                }
+            }
+        }
     }
 }
 
