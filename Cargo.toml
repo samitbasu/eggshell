@@ -89,7 +89,7 @@ menubar = []
 # The application's menu bar (`owned::menubar::AppExt::app_menubar`): the
 # system menu bar on macOS, through muda; the in-window bar elsewhere, where
 # it adds no dependency.
-native-menubar = ["menubar", "dep:muda"]
+native-menubar = ["menubar", "dep:muda", "dep:objc2"]
 navigation-menu = []
 notify = []
 # shadcn's Sidebar: a provider laying out a sidebar of groups and menus
@@ -154,6 +154,7 @@ image = { version = "0.25.10", optional = true, default-features = false, featur
 # Vulkan on macOS, where `screenshots` finds Homebrew's lavapipe through it.
 [target.'cfg(target_os = "macos")'.dependencies]
 muda = { version = "0.22.3", optional = true, default-features = false }
+objc2 = { version = "0.6.1", optional = true }
 wgpu = { version = "30", optional = true, default-features = false, features = ["vulkan-portability"] }
 
 [dev-dependencies]

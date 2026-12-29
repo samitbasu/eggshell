@@ -1245,6 +1245,7 @@ dependencies = [
  "log",
  "muda",
  "nohash-hasher",
+ "objc2 0.6.5",
  "pollster",
  "proptest",
  "pulldown-cmark",

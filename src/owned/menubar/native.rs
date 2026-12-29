@@ -56,6 +56,11 @@ pub(super) fn dispatch<A>(
     tables: (&[Declared<A>], &[usize]),
     app: &mut A,
 ) {
+    // muda panics off the main thread. An eframe app draws on it; a test
+    // harness may draw on a worker thread, where the system bar is left out.
+    if objc2::MainThreadMarker::new().is_none() {
+        return;
+    }
     let ctx = shell.ctx();
     HANDLER.call_once(|| {
         let ctx = ctx.clone();
