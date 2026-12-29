@@ -368,6 +368,48 @@ fn tidy_separators(items: &mut Vec<ModelItem>) {
     *items = kept;
 }
 
+/// An item of the macOS app menu that the library runs itself, rather than
+/// AppKit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Stock {
+    /// Asks the root window to close, so eframe's own close path runs (the
+    /// app's `on_exit`, its saved state), where AppKit's `terminate:` would end
+    /// the process at once.
+    Quit,
+}
+
+impl Stock {
+    const ALL: [Self; 1] = [Self::Quit];
+
+    /// The item's id in the system menu bar.
+    pub(crate) fn id(self) -> &'static str {
+        match self {
+            Self::Quit => "eggshell-quit",
+        }
+    }
+
+    /// The item with the id `id`, if it is one of these.
+    pub(crate) fn of(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|stock| stock.id() == id)
+    }
+
+    /// The item's key equivalent.
+    pub(crate) fn chord(self) -> KeyboardShortcut {
+        match self {
+            Self::Quit => KeyboardShortcut::new(egui::Modifiers::COMMAND, EguiKey::Q),
+        }
+    }
+
+    /// Does what a click on the item does.
+    pub(crate) fn run(self, ctx: &egui::Context) {
+        match self {
+            Self::Quit => {
+                ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Close)
+            }
+        }
+    }
+}
+
 /// The stock macOS item that keeps `chord`, if one does: Quit, Hide, Hide
 /// Others and Minimize, and Settings when `settings_elsewhere` (the bar has a
 /// settings item, and it is another command's).
@@ -732,6 +774,24 @@ mod tests {
                 false
             ),
             None
+        );
+    }
+
+    #[test]
+    fn quit_is_the_librarys_and_asks_the_root_window_to_close() {
+        let quit = Stock::of(Stock::Quit.id());
+        assert_eq!(quit, Some(Stock::Quit));
+        assert_eq!(Stock::of("eggshell-other"), None);
+        assert_eq!(accelerator(Stock::Quit.chord()).as_deref(), Some("Cmd+Q"));
+        assert_eq!(system_chord(Stock::Quit.chord(), false), Some("Quit"));
+        let ctx = egui::Context::default();
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| Stock::Quit.run(ui.ctx()));
+        output.textures_delta.clear();
+        let root = output.viewport_output.get(&egui::ViewportId::ROOT);
+        assert!(
+            root.is_some_and(|root| root.commands.contains(&egui::ViewportCommand::Close)),
+            "{:?}",
+            root.map(|root| &root.commands)
         );
     }
 

@@ -285,7 +285,8 @@ impl<'b, 'f, A: 'static> AppExt<'b, 'f, A> for Builder<'b, 'f, A> {
 ///
 /// On macOS the system bar has the app menu (About, the
 /// [settings](Items::settings) item, Services, Hide, Hide Others, Show All,
-/// Quit), the declared menus and a Window menu (Minimize, Zoom), and an item's
+/// Quit, which closes the root window so eframe's close path runs), the
+/// declared menus and a Window menu (Minimize, Zoom), and an item's
 /// shortcut is its key equivalent: the menu takes the chord before the window
 /// does. A command bound to a chord those stock menus keep is reported as
 /// [`SystemChord`](crate::Problem::SystemChord) on every platform.

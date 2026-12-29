@@ -12,7 +12,7 @@ use muda::{
     CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu,
 };
 
-use super::declared::{Model, ModelCommand, ModelItem, ModelMenu, Shape, accelerator};
+use super::declared::{Model, ModelCommand, ModelItem, ModelMenu, Shape, Stock, accelerator};
 use crate::commands::{Declared, find_live};
 use crate::overlay_input::Typing;
 use crate::{CommandState, Problem, Shell};
@@ -65,6 +65,12 @@ pub(super) fn dispatch<A>(
         })));
     });
     let clicked = std::mem::take(&mut *crate::sync::lock(&CLICKED));
+    for stock in clicked
+        .iter()
+        .filter_map(|clicked| Stock::of(clicked.as_ref()))
+    {
+        stock.run(ctx);
+    }
     let ids: Vec<Id> = BAR.with_borrow(|bar| {
         bar.as_ref().map_or_else(Vec::new, |bar| {
             clicked
@@ -179,11 +185,11 @@ fn build(model: &Model, structure: u64) -> Bar {
         PredefinedMenuItem::hide(None),
         PredefinedMenuItem::hide_others(None),
         PredefinedMenuItem::show_all(None),
-        PredefinedMenuItem::separator(),
-        PredefinedMenuItem::quit(None),
     ] {
         append(&app, &item);
     }
+    append(&app, &PredefinedMenuItem::separator());
+    append(&app, &stock(Stock::Quit, &format!("Quit {}", app_name())));
     let window = Submenu::new("Window", true);
     append(&window, &PredefinedMenuItem::minimize(None));
     append(&window, &PredefinedMenuItem::zoom(None));
@@ -205,6 +211,23 @@ fn build(model: &Model, structure: u64) -> Bar {
         items: built.items,
         ids: built.ids,
     }
+}
+
+fn stock(stock: Stock, title: &str) -> MenuItem {
+    let accelerator = accelerator(stock.chord()).and_then(|text| text.parse::<Accelerator>().ok());
+    MenuItem::with_id(MenuId::new(stock.id()), title, true, accelerator)
+}
+
+/// The application's name as macOS shows it in the app menu: its
+/// executable's.
+fn app_name() -> String {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| {
+            exe.file_stem()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .unwrap_or_default()
 }
 
 #[derive(Default)]
