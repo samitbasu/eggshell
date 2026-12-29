@@ -537,7 +537,9 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     /// [`Commands`](crate::Commands) declared on the builder: it is disabled
     /// while the command is, and clicking it runs the command, as a menu item
     /// for it does (see [`Menu::command`](crate::owned::menu::Menu::command)). The
-    /// label is the button's own.
+    /// label is the button's own. Pressing it leaves the
+    /// [focus origin](crate::Shell::focus_origin) as it was, so it acts on
+    /// the text field or node that had focus.
     ///
     /// If no live table declares `id`, the button is added disabled and is
     /// reported as [`UnknownCommand`](crate::Problem::UnknownCommand).

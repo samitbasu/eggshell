@@ -285,7 +285,7 @@ enum Run<A> {
         run: fn(&mut A, Paste, Via),
         on_error: Option<fn(&mut A, ClipboardError)>,
     },
-    /// The text field's own edit, sent to the field that last had focus.
+    /// The text field's own edit, sent to the focus origin's text field.
     Text(TextEdit),
 }
 

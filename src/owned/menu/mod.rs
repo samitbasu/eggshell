@@ -354,6 +354,9 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
     /// declared on the builder: its label is the command's title, it shows the
     /// command's shortcut as the platform writes it, it is disabled while the
     /// command is, and activating it runs the command, which closes the menu.
+    /// While the [focus origin](crate::Shell::focus_origin) is a text field,
+    /// a command whose chord the field would take sends the chord to the
+    /// field instead of running, as the macOS system menu bar does.
     /// A [`checked`](crate::Command::checked) command's item has a check mark
     /// and a [`chosen`](crate::Command::chosen) one's a dot. Finish it with
     /// [`add`](ItemChain::add).
