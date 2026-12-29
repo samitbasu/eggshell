@@ -103,7 +103,7 @@ impl<A: 'static> Items<A> {
                 if let Some(shortcut) = shortcut {
                     item = item.shortcut(shortcut);
                 }
-                item.on_click(move |app| command.run(app, &shell));
+                item.on_click(move |app| command.activate(app, &shell));
             }
         });
     }

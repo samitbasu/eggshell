@@ -1097,6 +1097,18 @@ impl<A: 'static> Driver<A> {
         &mut self.harness.state_mut().app
     }
 
+    /// Chooses the item of the command `id` in the application's menu bar
+    /// as the macOS system menu bar does, on every platform, and runs one
+    /// frame: the frame runs the command where it runs the system bar's
+    /// clicks, at the dispatch, with focus where it was.
+    #[cfg(feature = "native-menubar")]
+    pub fn choose_in_system_bar<K: crate::Key>(&mut self, id: K) -> &mut Self {
+        let id = crate::child_id(egui::Id::NULL, id);
+        self.shell().kept.with(|kept| kept.system_chosen.push(id));
+        self.harness.step();
+        self
+    }
+
     /// TODO(prose): the state of the driver's layout.
     pub fn shell(&self) -> Shell {
         self.harness.state().layout.shell(&self.harness.ctx)

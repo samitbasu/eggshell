@@ -14,7 +14,6 @@ use muda::{
 
 use super::declared::{Model, ModelCommand, ModelItem, ModelMenu, Shape, Stock, accelerator};
 use crate::commands::{Declared, find_live};
-use crate::overlay_input::Typing;
 use crate::{CommandState, Problem, Shell};
 
 /// The ids of the items clicked (or whose key equivalent was pressed) since
@@ -51,7 +50,6 @@ struct Synced {
 /// brings the bar up to date with `shape` as `app` has it now.
 pub(super) fn dispatch<A>(
     shell: &Shell,
-    typing: Typing,
     shape: &Shape,
     tables: (&[Declared<A>], &[usize]),
     app: &mut A,
@@ -84,13 +82,7 @@ pub(super) fn dispatch<A>(
                 .collect()
         })
     });
-    for id in ids {
-        if let Some(command) = find_live(shell, tables, id).cloned()
-            && command.is_enabled(app)
-        {
-            command.activate(app, shell, typing);
-        }
-    }
+    super::run_chosen(shell, tables, ids, app);
     let model = shape.model(|id| find_live(shell, tables, id), app);
     report_unknown(ctx, &model);
     BAR.with_borrow_mut(|bar| {

@@ -397,7 +397,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             CommandState::Chosen(mark) => (Role::MenuItemRadio, Lead::Dot(mark)),
         };
         let title = command.title().to_owned();
-        let run = CommandItem::new(move |app| command.run(app, &shell));
+        let run = CommandItem::new(move |app| command.activate(app, &shell));
         let mut item = self.chain(id, title, run, role, lead).allowed(enablement);
         item.shortcut = keys;
         item
@@ -1304,6 +1304,7 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             .on_response(move |app, response| {
                 on_response.run(app, response);
                 let ctx = &on_key.ctx;
+                crate::origin::keep_on_press(ctx, &on_key.kept, response);
                 let open = on_key.kept.with(|kept| kept.menus.is_open(trigger));
                 ctx.accesskit_node_builder(response.id, |node| {
                     node.set_expanded(open);

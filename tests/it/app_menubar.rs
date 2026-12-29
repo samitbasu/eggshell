@@ -282,6 +282,21 @@ fn the_in_window_bar_alone_reserves_nothing() {
 }
 
 #[test]
+fn a_press_that_takes_no_focus_ends_the_fields_turn() {
+    let (mut d, _) = typed("hello");
+    d.select_all().settle();
+    d.click(d.path(Part::Page).at(Part::Log)).settle();
+    assert!(
+        d.shell().focus_origin().is_none(),
+        "no text field is the target: {:?}",
+        d.shell().focus_origin()
+    );
+    choose(&mut d, "Edit", "Cut");
+    assert_eq!(d.app().text, "hello");
+    assert!(!in_field(&d));
+}
+
+#[test]
 fn focus_moved_to_another_widget_ends_the_fields_turn() {
     let (mut d, _) = typed("hello");
     d.select_all().settle();

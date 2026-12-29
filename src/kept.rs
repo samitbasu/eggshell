@@ -42,6 +42,11 @@ pub(crate) struct Kept {
     /// it.
     #[cfg(feature = "native-menubar")]
     pub(crate) app_bar: Option<crate::owned::menubar::declared::Shape>,
+    /// The application's menu bar items chosen outside the window (a test's
+    /// stand-in for the system bar), by their commands' ids, until the draw
+    /// runs them.
+    #[cfg(feature = "native-menubar")]
+    pub(crate) system_chosen: Vec<egui::Id>,
     viewports: HashMap<ViewportId, Viewport>,
     /// Where clipboard reads and writes go; the system's when unset.
     pub(crate) clipboard: Option<std::sync::Arc<dyn crate::ClipboardSource>>,
@@ -75,6 +80,8 @@ impl Kept {
             mounts: Default::default(),
             #[cfg(feature = "native-menubar")]
             app_bar: None,
+            #[cfg(feature = "native-menubar")]
+            system_chosen: Vec::new(),
             viewports: Default::default(),
             clipboard: Default::default(),
             text_menu_at: None,
@@ -102,6 +109,7 @@ pub(crate) struct Viewport {
     pub(crate) stack: Stack,
     pub(crate) typing: Typing,
     pub(crate) edits: crate::commands::TextEdits,
+    pub(crate) origin: crate::origin::Origin,
     pub(crate) tooltips: Tooltips,
     pub(crate) hover_cards: crate::hover::Cards,
     pub(crate) drags: crate::dnd::Drags,

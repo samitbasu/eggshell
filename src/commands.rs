@@ -350,10 +350,10 @@ impl<A> Command<A> {
     /// the edit in a menu.
     ///
     /// Activating its menu item gives the focus back to the text field that
-    /// last had it (before the menu took the focus) and sends the field the
-    /// edit's key, so the field does the edit as if the key had been pressed;
-    /// with no such field, the key goes to the page, where a Copy copies the
-    /// page's selected text. The command never takes its chord: pressed on
+    /// is the [focus origin](Shell::focus_origin) (it had the focus before
+    /// the menu took it) and sends the field the edit's key, so the field
+    /// does the edit as if the key had been pressed; with no such field, the
+    /// key goes to the page, where a Copy copies the page's selected text. The command never takes its chord: pressed on
     /// the keyboard, the chord reaches the field as it always does.
     ///
     /// ```
@@ -452,7 +452,7 @@ impl<A> Command<A> {
         (self.binding.enabled)(app)
     }
 
-    /// TODO(prose): runs the command as a click on its menu item does (a paste reads the clipboard), whether or not it [`is_enabled`](Self::is_enabled).
+    /// TODO(prose): runs the command from the application's own code (a paste reads the clipboard), whether or not it [`is_enabled`](Self::is_enabled). Unlike a click on its menu item, it never sends its chord to a text field.
     pub fn run(&self, app: &mut A, shell: &Shell) {
         self.fire(app, None, shell);
     }
@@ -482,18 +482,16 @@ impl<A> Command<A> {
         }
     }
 
-    /// Runs the command as a click on its item in the system menu bar does.
-    /// The menu takes the item's chord before the window sees it, so while a
-    /// text field has the keyboard a command that would leave the chord to
-    /// the field sends it to the field instead of running.
-    #[cfg_attr(
-        not(all(feature = "native-menubar", target_os = "macos")),
-        expect(dead_code)
-    )]
-    pub(crate) fn activate(&self, app: &mut A, shell: &Shell, typing: Typing) {
+    /// Runs the command as a click on an item or a button for it does, in a
+    /// menu, the system menu bar or the window. While the
+    /// [focus origin](Shell::focus_origin) is a text field, a command that
+    /// would leave its chord to the field sends the chord to the field
+    /// instead of running.
+    pub(crate) fn activate(&self, app: &mut A, shell: &Shell) {
+        let typing = shell.focus_origin().is_some_and(|origin| origin.is_text());
         match self.get_shortcut() {
             Some(chord)
-                if typing == Typing::Yes
+                if typing
                     && !matches!(self.run, Run::Text(_))
                     && !self.fires_while_typing(chord) =>
             {
@@ -619,18 +617,15 @@ pub(crate) struct PendingEdit {
 /// What a layout keeps of the text field edits a menu sends.
 #[derive(Default)]
 pub(crate) struct TextEdits {
-    /// The text field that last had focus, while focus has since been only
-    /// in overlays or nowhere: where a menu's edit goes.
-    pub(crate) target: Option<EditTarget>,
     pending: Vec<PendingEdit>,
 }
 
-/// Queues `chord` for the text field that last had focus, at the next
+/// Queues `chord` for the text field that is the focus origin, at the next
 /// dispatch.
 fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
     let ctx = shell.ctx();
+    let target = shell.focus_origin().and_then(|origin| origin.edit_target());
     shell.kept.viewport(ctx.viewport_id(), |here| {
-        let target = here.edits.target;
         here.edits.pending.push(PendingEdit { chord, target });
     });
     ctx.request_repaint();
@@ -960,10 +955,7 @@ pub(crate) fn visit_all<A>(
 /// The command `id` names in the live tables, the nearest first, as
 /// [`visit_all`] walks them. A mount's table is reached only through its
 /// lens, so its commands are not found here.
-#[cfg_attr(
-    not(all(feature = "native-menubar", target_os = "macos")),
-    expect(dead_code)
-)]
+#[cfg_attr(not(feature = "native-menubar"), expect(dead_code))]
 pub(crate) fn find_live<'t, A>(
     shell: &Shell,
     (declared, live): (&'t [Declared<A>], &[usize]),

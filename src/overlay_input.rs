@@ -352,41 +352,20 @@ pub(crate) enum Typing {
 impl Typing {
     /// Notes whether a text input among `subtrees` has focus now. Run at the
     /// end of a pass.
-    ///
-    /// Also keeps the field a menu's text edit goes to: the field that has
-    /// focus, or the one that had it while focus is since only in overlays
-    /// or nowhere.
     pub(crate) fn note(ctx: &Context, kept: &Handle, subtrees: &[(Id, Box<[Id]>)]) {
-        let focused = ctx.memory(|memory| memory.focused());
-        let own = focused.is_some_and(|focused| {
-            subtrees
-                .iter()
-                .any(|(_, widgets)| widgets.contains(&focused))
-        });
+        let own = ctx
+            .memory(|memory| memory.focused())
+            .is_some_and(|focused| {
+                subtrees
+                    .iter()
+                    .any(|(_, widgets)| widgets.contains(&focused))
+            });
         let now = if own && ctx.text_edit_focused() {
             Self::Yes
         } else {
             Self::No
         };
-        kept.viewport(ctx.viewport_id(), |here| {
-            here.typing = now;
-            match (now, focused) {
-                (Self::Yes, Some(field)) => {
-                    here.edits.target = Some(crate::commands::EditTarget::of(ctx, field));
-                }
-                (Self::No, Some(elsewhere)) => {
-                    let in_overlay = here.stack.ids().any(|overlay| {
-                        subtrees
-                            .iter()
-                            .any(|(id, widgets)| *id == overlay && widgets.contains(&elsewhere))
-                    });
-                    if !in_overlay {
-                        here.edits.target = None;
-                    }
-                }
-                _ => {}
-            }
-        });
+        kept.viewport(ctx.viewport_id(), |here| here.typing = now);
     }
 
     /// Whether the Esc of this pass was the one that took a text input's

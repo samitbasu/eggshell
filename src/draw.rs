@@ -2764,9 +2764,12 @@ impl<A> Painting<A> {
         crate::clicks::widen_double_click(&ctx);
         let _anchor_focus =
             focus::AnchorFocusHeld::new(&ctx, overlay_input::pointer_on(&ctx, nodes, roots, here));
-        let pressed = press_origin(&ctx)
-            .map(|at| root_at(roots, nodes, at, here))
-            .and_then(|root| Some(roots.get(root)?.overlay()?.id));
+        let pressed_root = press_origin(&ctx).map(|at| root_at(roots, nodes, at, here));
+        let pressed = pressed_root.and_then(|root| Some(roots.get(root)?.overlay()?.id));
+        let press_on = pressed_root.map(|_| match pressed {
+            Some(_) => crate::origin::PressOn::Overlay,
+            None => crate::origin::PressOn::Page,
+        });
         let grid = PixelGrid {
             pixels_per_point: ctx.pixels_per_point(),
         };
@@ -2827,7 +2830,7 @@ impl<A> Painting<A> {
         let tables = (commands.as_slice(), commanding.as_slice());
         #[cfg(feature = "native-menubar")]
         if here.home == Home::Page {
-            crate::owned::menubar::dispatch(&shell, typing, tables, app);
+            crate::owned::menubar::dispatch(&shell, tables, app);
         }
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut Visit::Fire);
         let page_live = commanding.contains(&here.root);
@@ -2902,6 +2905,19 @@ impl<A> Painting<A> {
         }
         scroll_keys::follow_focus(&ctx, kept, &pass.subtrees);
         overlay_input::Typing::note(&ctx, kept, &pass.subtrees);
+        let path = |id| {
+            let at = *by_id.get(&id)?;
+            Some(nodes.node(at)?.path().to_owned())
+        };
+        crate::origin::note(
+            &ctx,
+            kept,
+            &crate::origin::Pass {
+                subtrees: &pass.subtrees,
+                path: &path,
+                press: press_on,
+            },
+        );
         focus::store(&ctx, kept, pass.subtrees);
         crate::tab_order::store(&ctx, pass.reorders);
         window::note_focus(&ctx, kept, (pop_outs, roots), here);

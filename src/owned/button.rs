@@ -563,7 +563,13 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
             self.opts.common.set_enablement(Enablement::Disabled);
         }
         let (command, shell) = (bound.command, self.b.shell());
-        self.on_click(move |app| command.run(app, &shell));
+        let own = std::mem::take(&mut self.on_response);
+        let keeper = shell.clone();
+        self.on_response.set(move |app, response| {
+            crate::origin::keep_on_press(keeper.ctx(), &keeper.kept, response);
+            own.run(app, response);
+        });
+        self.on_click(move |app| command.activate(app, &shell));
     }
 
     /// Adds a button that does nothing when it is clicked: a placeholder, or
