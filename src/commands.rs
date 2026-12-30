@@ -364,8 +364,10 @@ impl<A> Command<A> {
     /// is the [focus origin](Shell::focus_origin) (it had the focus before
     /// the menu took it) and sends the field the edit's key, so the field
     /// does the edit as if the key had been pressed; with no such field, the
-    /// key goes to the page, where a Copy copies the page's selected text. The command never takes its chord: pressed on
-    /// the keyboard, the chord reaches the field as it always does.
+    /// key goes to the page, where a Copy copies the page's selected text.
+    /// With no such field the item is disabled, but for a Copy while the page
+    /// has text selected. The command never takes its chord: pressed on the
+    /// keyboard, the chord reaches the field as it always does.
     ///
     /// ```
     /// use eggshell_ui::{Command, Commands, TextEdit};
@@ -494,20 +496,25 @@ impl<A> Command<A> {
     /// text (always on the web, where reading the clipboard can ask the
     /// user), Undo and Redo while the field has an edit to take back or make
     /// again, Select All while the field holds text, any other chord always.
-    /// Otherwise [`enabled`](Self::enabled) and
+    /// With no text field as the origin, a `text_edit` command has nothing to
+    /// act on and is disabled, but for Copy while the page has text selected,
+    /// which it copies. Otherwise [`enabled`](Self::enabled) and
     /// [`enabled_by_origin`](Self::enabled_by_origin) decide.
     pub fn is_enabled(&self, app: &A, shell: &Shell) -> bool {
         let origin = shell.focus_origin();
-        match self.field_target(origin.as_ref()) {
-            Some((target, chord)) => target.allows(chord, shell),
-            None => {
-                (self.binding.enabled)(app)
-                    && self
-                        .binding
-                        .enabled_by_origin
-                        .is_none_or(|enabled| enabled(app, origin.as_ref()))
-            }
+        if let Some((target, chord)) = self.field_target(origin.as_ref()) {
+            return target.allows(chord, shell);
         }
+        let page = match self.run {
+            Run::Text(TextEdit::Copy) => crate::text_select::has_selection(shell.ctx()),
+            Run::Text(_) => false,
+            _ => true,
+        };
+        page && (self.binding.enabled)(app)
+            && self
+                .binding
+                .enabled_by_origin
+                .is_none_or(|enabled| enabled(app, origin.as_ref()))
     }
 
     /// The application's own say, without a shell, for a test of a model
@@ -741,7 +748,9 @@ impl EditTarget {
     /// did not draw could do beyond its selection is not known, so it is
     /// taken to be able to.
     fn allows(self, chord: KeyboardShortcut, shell: &Shell) -> bool {
-        let selected = self.selection.is_some_and(|range| !range.is_empty());
+        let selected = self
+            .selection
+            .is_some_and(|range| range.primary.index != range.secondary.index);
         let can = |says: fn(FieldCan) -> bool| self.can.is_none_or(says);
         match TextEdit::of(chord) {
             Some(TextEdit::Cut | TextEdit::Copy) => selected && can(|can| can.copy),

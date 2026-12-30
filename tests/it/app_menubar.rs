@@ -11,6 +11,7 @@ use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, FakeClipboard, Focused, Target};
 use eggshell_ui::{Builder, Chord, Command, Commands, Problem};
 use egui::{Key, Modifiers, Role, vec2};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use eggshell_examples::common;
 
@@ -20,7 +21,7 @@ use crate::support;
 #[path = "../../examples/app_menubar.rs"]
 mod example;
 
-use example::{Bar, Part, State};
+use example::{Bar, Cmd, Part, State};
 
 fn driver(bar: Bar) -> (Driver<State>, FakeClipboard) {
     let fake = FakeClipboard::default();
@@ -171,10 +172,9 @@ fn the_chords_still_reach_the_field_once() {
 }
 
 #[test]
-fn an_edit_with_no_field_to_go_to_changes_nothing() {
+fn an_edit_with_no_field_to_go_to_is_disabled() {
     let (mut d, _) = driver(Bar::InWindow);
-    choose(&mut d, "Edit", "Select All");
-    choose(&mut d, "Edit", "Cut");
+    assert_eq!(edit_enabled(&mut d, ["Select All", "Cut"]), [false, false]);
     assert_eq!(d.app().text, "");
     assert!(!in_field(&d));
 }
@@ -309,4 +309,213 @@ fn focus_moved_to_another_widget_ends_the_fields_turn() {
     choose(&mut d, "Edit", "Cut");
     assert_eq!(d.app().text, "hello");
     assert!(!in_field(&d));
+}
+
+/// Whether each item of the Edit menu, by its title, is enabled: the menu is
+/// opened with a click on its trigger, as a user does.
+fn edit_enabled<const N: usize>(d: &mut Driver<State>, items: [&str; N]) -> [bool; N] {
+    d.click(Target::role(Role::MenuItem, "Edit")).settle();
+    items.map(|item| {
+        !d.harness()
+            .get_by_role_and_label(Role::MenuItem, item)
+            .accesskit_node()
+            .data()
+            .is_disabled()
+    })
+}
+
+/// Drags across the field's text, from its left edge to its right, to
+/// select it.
+fn drag_select(d: &mut Driver<State>) {
+    let rect = d.rect(field(d));
+    let (from, to) = (
+        rect.left_center() + vec2(4.0, 0.0),
+        rect.right_center() - vec2(4.0, 0.0),
+    );
+    d.harness_mut().hover_at(from);
+    d.harness_mut().step();
+    d.harness_mut().event(egui::Event::PointerButton {
+        pos: from,
+        button: egui::PointerButton::Primary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    });
+    d.harness_mut().step();
+    for step in 1..=8 {
+        let at = from + (to - from) * (step as f32 / 8.0);
+        d.harness_mut().event(egui::Event::PointerMoved(at));
+        d.harness_mut().step();
+    }
+    d.harness_mut().event(egui::Event::PointerButton {
+        pos: to,
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: Modifiers::NONE,
+    });
+    d.settle();
+}
+
+#[test]
+fn copy_is_disabled_after_typing_with_nothing_selected() {
+    let (mut d, _) = typed("hello");
+    assert_eq!(
+        edit_enabled(&mut d, ["Copy", "Cut", "Select All"]),
+        [false, false, true]
+    );
+}
+
+#[test]
+fn copy_is_disabled_once_a_click_in_the_field_collapses_its_selection() {
+    let (mut d, _) = typed("hello");
+    d.select_all().settle();
+    let at = field(&d);
+    d.click(at).settle();
+    assert!(in_field(&d), "precondition: the field kept the focus");
+    assert_eq!(edit_enabled(&mut d, ["Copy", "Cut"]), [false, false]);
+}
+
+#[test]
+fn copy_follows_a_drag_selection_and_its_collapse() {
+    let (mut d, _) = typed("hello");
+    drag_select(&mut d);
+    let (mut selected, _) = (d, ());
+    assert_eq!(
+        edit_enabled(&mut selected, ["Copy"]),
+        [true],
+        "the drag selected"
+    );
+    let (mut d, _) = typed("hello");
+    drag_select(&mut d);
+    let at = field(&d);
+    d.click(at).settle();
+    assert_eq!(
+        edit_enabled(&mut d, ["Copy"]),
+        [false],
+        "the click collapsed it"
+    );
+}
+
+#[test]
+fn with_no_field_the_text_edits_are_disabled_but_a_page_selection_copies() {
+    let (mut d, _) = typed("hello");
+    d.click(d.path(Part::Page).at(Part::Log)).settle();
+    assert!(
+        d.shell().focus_origin().is_none(),
+        "precondition: no origin"
+    );
+    assert_eq!(
+        edit_enabled(
+            &mut d,
+            ["Undo", "Redo", "Cut", "Copy", "Paste", "Select All"]
+        ),
+        [false; 6]
+    );
+}
+
+#[test]
+fn the_system_bars_copy_is_enabled_while_the_page_has_text_selected() {
+    let (mut d, _) = driver(Bar::Platform);
+    let at = field(&d);
+    d.click(at).settle();
+    d.type_text("hello").settle();
+    d.click(d.path(Part::Page).at(Part::Log)).settle();
+    assert!(
+        d.shell().focus_origin().is_none(),
+        "precondition: no origin"
+    );
+    assert_eq!(
+        d.system_bar_enabled(Cmd::Copy),
+        Some(false),
+        "nothing selected"
+    );
+    d.select_all().settle();
+    assert_eq!(
+        d.system_bar_enabled(Cmd::Copy),
+        Some(true),
+        "the page's selected text is there to copy"
+    );
+    assert_eq!(d.system_bar_enabled(Cmd::Cut), Some(false));
+}
+
+/// The example as it runs, under the examples' theme bar, through a bare
+/// harness: what a user of the web build clicks.
+mod as_run {
+    use egui::{Pos2, Role, vec2};
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::{NodeT as _, Queryable as _};
+
+    use super::example::{Bar, State};
+    use eggshell_examples::common;
+
+    fn center(h: &Harness<'_>, role: Role, label: &str) -> Pos2 {
+        h.get_by_role_and_label(role, label).rect().center()
+    }
+
+    fn click(h: &mut Harness<'_>, at: Pos2) {
+        h.hover_at(at);
+        h.run_steps(3);
+        for pressed in [true, false] {
+            h.event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            });
+            h.step();
+        }
+        h.run_steps(6);
+    }
+
+    fn enabled(h: &Harness<'_>, item: &str) -> bool {
+        !h.get_by_role_and_label(Role::MenuItem, item)
+            .accesskit_node()
+            .data()
+            .is_disabled()
+    }
+
+    fn harness() -> Harness<'static> {
+        let mut h =
+            Harness::builder()
+                .with_size(vec2(800.0, 600.0))
+                .build_ui(common::Run::new().frame(
+                    State {
+                        bar: Bar::InWindow,
+                        ..State::default()
+                    },
+                    super::example::view,
+                ));
+        h.run_steps(4);
+        h
+    }
+
+    #[test]
+    fn copy_is_disabled_after_typing_in_the_example_as_run() {
+        let mut h = harness();
+        let field = center(&h, Role::TextInput, "Text");
+        click(&mut h, field);
+        h.event(egui::Event::Text("hello".into()));
+        h.run_steps(4);
+        let edit = center(&h, Role::MenuItem, "Edit");
+        click(&mut h, edit);
+        assert!(!enabled(&h, "Copy"), "Copy with nothing selected");
+        assert!(enabled(&h, "Select All"));
+    }
+
+    #[test]
+    fn closing_the_menu_ends_the_fields_turn_and_greys_copy() {
+        let mut h = harness();
+        let field = center(&h, Role::TextInput, "Text");
+        click(&mut h, field);
+        h.event(egui::Event::Text("hello".into()));
+        h.run_steps(4);
+        let edit = center(&h, Role::MenuItem, "Edit");
+        click(&mut h, edit);
+        assert!(!enabled(&h, "Copy"), "precondition: nothing is selected");
+        click(&mut h, edit);
+        click(&mut h, edit);
+        assert!(
+            !enabled(&h, "Copy"),
+            "the trigger has the focus back and is the origin: no field to copy from"
+        );
+    }
 }
