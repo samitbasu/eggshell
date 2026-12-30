@@ -94,6 +94,9 @@ pub(crate) struct Origin {
     gesture: Gesture,
     /// Whether this pass's press landed on a node that keeps the origin.
     keeper: Keeper,
+    /// The widget a closing overlay gave the focus back to, while it keeps
+    /// it: focus there leaves the origin as it was.
+    returned: Option<Id>,
 }
 
 /// The pointer press still to be settled against the origin.
@@ -131,6 +134,13 @@ pub(crate) fn keep_on_press(ctx: &Context, kept: &Handle, response: &Response) {
     }
 }
 
+/// Notes that a closing overlay gave the focus back to `widget`.
+pub(crate) fn focus_returned(ctx: &Context, kept: &Handle, widget: Id) {
+    kept.viewport(ctx.viewport_id(), |here| {
+        here.origin.returned = Some(widget)
+    });
+}
+
 /// What the end of a pass knows of focus and of the layout.
 pub(crate) struct Pass<'a> {
     pub(crate) subtrees: &'a [(Id, Box<[Id]>)],
@@ -140,7 +150,8 @@ pub(crate) struct Pass<'a> {
 }
 
 /// Brings the origin up to date at the end of a pass: the focused page
-/// widget, kept while focus is in an overlay or nowhere, dropped by a press
+/// widget, kept while focus is in an overlay, nowhere, or on the widget a
+/// closing overlay gave it back to, dropped by a press
 /// on the page that keeps no origin once the pointer is up with focus
 /// nowhere, or by focus in another layout.
 pub(crate) fn note(ctx: &Context, kept: &Handle, pass: &Pass<'_>) {
@@ -156,7 +167,24 @@ pub(crate) fn note(ctx: &Context, kept: &Handle, pass: &Pass<'_>) {
         }
         let overlays: Vec<Id> = here.stack.ids().collect();
         let origin = &mut here.origin;
+        if origin.returned.is_some() && origin.returned != focused {
+            origin.returned = None;
+        }
         match focused.map(|focused| (focused, Seat::of(focused, pass.subtrees, &overlays))) {
+            Some((focused, Seat::Page(_)))
+                if origin.returned.is_some()
+                    && origin
+                        .origin
+                        .as_ref()
+                        .is_none_or(|was| was.widget != focused) =>
+            {
+                if !down && origin.gesture == Gesture::Clearing {
+                    origin.origin = None;
+                }
+                if !down {
+                    origin.gesture = Gesture::Settled;
+                }
+            }
             Some((focused, Seat::Page(chain))) => {
                 origin.origin = Some(focus_origin(ctx, focused, chain, origin, pass));
                 if !down {

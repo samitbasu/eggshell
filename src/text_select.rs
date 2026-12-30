@@ -302,8 +302,9 @@ pub(crate) fn shown_at(ctx: &Context) -> Option<Rect> {
     })
 }
 
-/// Notes that the menu or bubble of the selection is shown this pass: a
-/// press on it, or Escape that closes it, leaves the selection.
+/// Notes that the menu or bubble of the selection is shown this pass, or
+/// that a press lands on a menu or its trigger: a press on it, or Escape
+/// that closes it, leaves the selection.
 pub(crate) fn chrome_shown(ctx: &Context) {
     with_state(ctx, |state| state.chrome = Chrome::Shown);
 }

@@ -502,7 +502,7 @@ mod as_run {
     }
 
     #[test]
-    fn closing_the_menu_ends_the_fields_turn_and_greys_copy() {
+    fn closing_the_menu_leaves_the_field_the_origin() {
         let mut h = harness();
         let field = center(&h, Role::TextInput, "Text");
         click(&mut h, field);
@@ -514,8 +514,127 @@ mod as_run {
         click(&mut h, edit);
         click(&mut h, edit);
         assert!(
-            !enabled(&h, "Copy"),
-            "the trigger has the focus back and is the origin: no field to copy from"
+            !enabled(&h, "Copy") && enabled(&h, "Select All"),
+            "the field is still the origin: nothing to copy, text to select"
         );
     }
+}
+
+/// Opens Edit and clicks `item`, frame by frame, and returns what egui
+/// copied.
+fn copied_by(d: &mut Driver<State>, item: &str) -> Vec<String> {
+    d.click(Target::role(Role::MenuItem, "Edit")).settle();
+    let at = d.rect(Target::role(Role::MenuItem, item)).center();
+    d.harness_mut().hover_at(at);
+    let mut copied = Vec::new();
+    for pressed in [true, false, false, false, false, false, false] {
+        if pressed || copied.is_empty() {
+            d.harness_mut().event(egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            });
+        }
+        d.harness_mut().step();
+        copied.extend(
+            d.harness()
+                .output()
+                .platform_output
+                .commands
+                .iter()
+                .filter_map(|command| match command {
+                    egui::OutputCommand::CopyText(text) => Some(text.clone()),
+                    _ => None,
+                }),
+        );
+    }
+    copied
+}
+
+#[test]
+fn the_in_window_copy_copies_the_pages_selected_text() {
+    let (mut d, _) = driver(Bar::InWindow);
+    d.click(d.path(Part::Page).at(Part::Log)).settle();
+    d.select_all().settle();
+    assert!(
+        d.shell().focus_origin().is_none(),
+        "precondition: no origin"
+    );
+    assert_eq!(
+        edit_enabled(&mut d, ["Copy"]),
+        [true],
+        "opening the menu kept the selection"
+    );
+    d.click(Target::role(Role::MenuItem, "Edit")).settle();
+    let copied = copied_by(&mut d, "Copy");
+    assert!(
+        copied.iter().any(|text| text.contains("Last:")),
+        "the page's text was copied: {copied:?}"
+    );
+}
+
+#[test]
+fn closing_the_menu_keeps_the_field_and_copy_follows_its_selection() {
+    for close in ["trigger", "escape"] {
+        let (mut d, _) = typed("hello");
+        d.select_all().settle();
+        assert_eq!(edit_enabled(&mut d, ["Copy"]), [true], "{close}: selected");
+        match close {
+            "trigger" => {
+                d.click(Target::role(Role::MenuItem, "Edit")).settle();
+            }
+            _ => {
+                d.press(Key::Escape).settle();
+            }
+        }
+        assert!(
+            d.shell()
+                .focus_origin()
+                .is_some_and(|origin| origin.is_text()),
+            "{close}: the field is still the origin: {:?}",
+            d.shell().focus_origin()
+        );
+        assert_eq!(
+            edit_enabled(&mut d, ["Copy", "Cut"]),
+            [true, true],
+            "{close}: reopened"
+        );
+        let (mut d, _) = typed("hello");
+        assert_eq!(
+            edit_enabled(&mut d, ["Copy"]),
+            [false],
+            "{close}: nothing selected"
+        );
+        d.press(Key::Escape).settle();
+        assert_eq!(
+            edit_enabled(&mut d, ["Copy"]),
+            [false],
+            "{close}: still nothing"
+        );
+    }
+}
+
+#[test]
+fn a_trigger_tabbed_to_is_the_origin() {
+    let (mut d, _) = typed("hello");
+    for _ in 0..12 {
+        if matches!(d.focused(), Some(Focused::Node(path)) if path.ends_with("/Bar/Edit")) {
+            break;
+        }
+        d.press(Key::Tab).settle();
+    }
+    assert!(
+        matches!(d.focused(), Some(Focused::Node(path)) if path.ends_with("/Bar/Edit")),
+        "precondition: Tab reached the trigger: {:?}",
+        d.focused()
+    );
+    assert!(
+        d.shell()
+            .focus_origin()
+            .is_some_and(|origin| !origin.is_text()),
+        "the trigger Tab reached is the origin: {:?}",
+        d.shell().focus_origin()
+    );
+    assert_eq!(edit_enabled(&mut d, ["Copy"]), [false]);
 }

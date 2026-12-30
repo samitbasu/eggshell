@@ -810,8 +810,13 @@ pub(crate) fn send_edits(shell: &Shell) {
         std::mem::take(&mut here.edits.pending)
     });
     for PendingEdit { chord, target } in pending {
-        if let Some(target) = target {
-            target.restore(ctx);
+        match target {
+            Some(target) => target.restore(ctx),
+            None if TextEdit::of(chord) == Some(TextEdit::Copy) => {
+                crate::text_select::copy(ctx);
+                continue;
+            }
+            None => {}
         }
         let pasted = || shell.read_clipboard().ok().and_then(|held| held.text);
         if let Some(event) = chord_event(chord, pasted) {

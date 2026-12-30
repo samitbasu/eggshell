@@ -1308,6 +1308,9 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
                 on_response.run(app, response);
                 let ctx = &on_key.ctx;
                 crate::origin::keep_on_press(ctx, &on_key.kept, response);
+                if response.is_pointer_button_down_on() {
+                    crate::text_select::chrome_shown(ctx);
+                }
                 let open = on_key.kept.with(|kept| kept.menus.is_open(trigger));
                 ctx.accesskit_node_builder(response.id, |node| {
                     node.set_expanded(open);

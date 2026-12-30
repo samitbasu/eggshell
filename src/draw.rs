@@ -2766,6 +2766,12 @@ impl<A> Painting<A> {
             focus::AnchorFocusHeld::new(&ctx, overlay_input::pointer_on(&ctx, nodes, roots, here));
         let pressed_root = press_origin(&ctx).map(|at| root_at(roots, nodes, at, here));
         let pressed = pressed_root.and_then(|root| Some(roots.get(root)?.overlay()?.id));
+        let in_menu = pressed_root
+            .and_then(|root| roots.get(root)?.overlay())
+            .is_some_and(|overlay| overlay.behavior.nav.is_menu());
+        if in_menu {
+            crate::text_select::chrome_shown(&ctx);
+        }
         let press_on = pressed_root.map(|_| match pressed {
             Some(_) => crate::origin::PressOn::Overlay,
             None => crate::origin::PressOn::Page,
