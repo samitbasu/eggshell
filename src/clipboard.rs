@@ -69,6 +69,11 @@ impl std::error::Error for ClipboardError {}
 pub trait ClipboardSource: Send + Sync {
     /// What the clipboard holds.
     fn read(&self) -> Result<Clipboard, ClipboardError>;
+    /// Whether the clipboard holds text: what a Paste item asks to be
+    /// enabled. A read of the whole clipboard unless overridden.
+    fn has_text(&self) -> Result<bool, ClipboardError> {
+        self.read().map(|clipboard| clipboard.text.is_some())
+    }
     /// Puts `image` on the clipboard.
     fn write_image(&self, image: &ColorImage) -> Result<(), ClipboardError>;
 }
@@ -144,6 +149,27 @@ impl Shell {
         self.source().write_image(image)
     }
 
+    /// Whether the clipboard holds text, asked of the source at most once a
+    /// pass, and only when asked. Always on the web, where a read can ask
+    /// the user for leave.
+    pub(crate) fn holds_text(&self) -> bool {
+        if cfg!(target_arch = "wasm32") {
+            return true;
+        }
+        let pass = self.ctx.cumulative_pass_nr();
+        let known = self.kept.with(|kept| {
+            kept.clipboard_text
+                .filter(|&(at, _)| at == pass)
+                .map(|(_, holds)| holds)
+        });
+        known.unwrap_or_else(|| {
+            let holds = self.source().has_text().unwrap_or(false);
+            self.kept
+                .with(|kept| kept.clipboard_text = Some((pass, holds)));
+            holds
+        })
+    }
+
     fn source(&self) -> Arc<dyn ClipboardSource> {
         self.kept
             .with(|kept| kept.clipboard.clone())
@@ -201,6 +227,10 @@ mod system {
                 });
                 Ok(Clipboard { text, image })
             })
+        }
+
+        fn has_text(&self) -> Result<bool, ClipboardError> {
+            with(|clipboard| Ok(absent(clipboard.get_text())?.is_some()))
         }
 
         fn write_image(&self, image: &ColorImage) -> Result<(), ClipboardError> {

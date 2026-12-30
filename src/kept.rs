@@ -47,9 +47,14 @@ pub(crate) struct Kept {
     /// runs them.
     #[cfg(feature = "native-menubar")]
     pub(crate) system_chosen: Vec<egui::Id>,
+    /// The system bar's model as the last dispatch made it, for a test.
+    #[cfg(all(feature = "native-menubar", feature = "driver"))]
+    pub(crate) system_model: Option<crate::owned::menubar::declared::Model>,
     viewports: HashMap<ViewportId, Viewport>,
     /// Where clipboard reads and writes go; the system's when unset.
     pub(crate) clipboard: Option<std::sync::Arc<dyn crate::ClipboardSource>>,
+    /// Whether the clipboard held text, and the pass that asked.
+    pub(crate) clipboard_text: Option<(u64, bool)>,
     /// The layout's look: the handle it was made from.
     pub(crate) look: crate::SharedLook,
     /// Where the text menu was asked to open, until the layout's draw opens
@@ -82,8 +87,11 @@ impl Kept {
             app_bar: None,
             #[cfg(feature = "native-menubar")]
             system_chosen: Vec::new(),
+            #[cfg(all(feature = "native-menubar", feature = "driver"))]
+            system_model: None,
             viewports: Default::default(),
             clipboard: Default::default(),
+            clipboard_text: None,
             text_menu_at: None,
             look,
             egui_applied: Default::default(),

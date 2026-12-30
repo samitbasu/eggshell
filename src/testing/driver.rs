@@ -1109,6 +1109,23 @@ impl<A: 'static> Driver<A> {
         self
     }
 
+    /// Whether the item of the command `id` in the application's menu bar
+    /// is enabled as the macOS system menu bar shows it, on every platform:
+    /// the bar's model as the last frame's dispatch made it. `None` if the
+    /// bar has no such item, or no `app_menubar` was shown.
+    #[cfg(feature = "native-menubar")]
+    pub fn system_bar_enabled<K: crate::Key>(&self, id: K) -> Option<bool> {
+        let id = crate::child_id(egui::Id::NULL, id);
+        self.shell().kept.with(|kept| {
+            let model = kept.system_model.as_ref()?;
+            model
+                .commands()
+                .into_iter()
+                .find(|command| command.id == id)
+                .map(|command| command.enabled)
+        })
+    }
+
     /// TODO(prose): the state of the driver's layout.
     pub fn shell(&self) -> Shell {
         self.harness.state().layout.shell(&self.harness.ctx)

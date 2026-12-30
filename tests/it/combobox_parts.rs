@@ -150,9 +150,9 @@ fn a_command_is_read_and_run_from_outside_the_library() {
         |_: &mut Builder<'_, '_, ()>, _: &()| {},
     ));
     let mut doc = Doc::default();
-    assert!(!save.is_enabled(&doc));
+    assert!(!save.is_enabled(&doc, &shell));
     doc.dirty = true;
-    assert!(save.is_enabled(&doc));
+    assert!(save.is_enabled(&doc, &shell));
     save.run(&mut doc, &shell);
     assert_eq!(doc.saved, 1);
 }

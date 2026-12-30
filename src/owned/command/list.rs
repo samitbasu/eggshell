@@ -99,7 +99,7 @@ impl<A: 'static> Items<A> {
                 let mut item = items
                     .item(at, command.title())
                     .state(command.state(app))
-                    .enablement(command.is_enabled(app).into());
+                    .enablement(command.is_enabled(app, &shell).into());
                 if let Some(shortcut) = shortcut {
                     item = item.shortcut(shortcut);
                 }

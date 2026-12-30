@@ -80,6 +80,7 @@ impl<A> Copy for Shows<A> {}
 /// When a command runs: shared by plain and paste commands.
 struct Binding<A> {
     enabled: fn(&A) -> bool,
+    enabled_with_shell: Option<fn(&A, &Shell) -> bool>,
     shortcut: Option<Chord>,
     alternates: Vec<Chord>,
     in_text: Option<InText>,
@@ -89,6 +90,7 @@ impl<A> Clone for Binding<A> {
     fn clone(&self) -> Self {
         Self {
             enabled: self.enabled,
+            enabled_with_shell: self.enabled_with_shell,
             shortcut: self.shortcut,
             alternates: self.alternates.clone(),
             in_text: self.in_text,
@@ -100,6 +102,7 @@ impl<A> Default for Binding<A> {
     fn default() -> Self {
         Self {
             enabled: |_| true,
+            enabled_with_shell: None,
             shortcut: None,
             alternates: Vec::new(),
             in_text: None,
@@ -250,6 +253,13 @@ impl<A> PasteCommand<A> {
         self
     }
 
+    /// Whether the command can run now, reading the shell, as
+    /// [`Command::enabled_with_shell`].
+    pub fn enabled_with_shell(mut self, enabled: fn(&A, &Shell) -> bool) -> Self {
+        self.binding.enabled_with_shell = Some(enabled);
+        self
+    }
+
     /// What the command does while a text field has the keyboard, as
     /// [`Command::in_text`].
     pub fn in_text(mut self, in_text: InText) -> Self {
@@ -392,8 +402,35 @@ impl<A> Command<A> {
     /// Whether the command can run now. A disabled command's menu item is
     /// disabled and its chord is left alone, so whatever is underneath it
     /// still gets the key.
+    ///
+    /// While the [focus origin](Shell::focus_origin) is a text field, the
+    /// field decides instead for a command whose chord would go to the
+    /// field (see [`is_enabled`](Self::is_enabled)).
     pub fn enabled(mut self, enabled: fn(&A) -> bool) -> Self {
         self.binding.enabled = enabled;
+        self
+    }
+
+    /// Whether the command can run now, from the application data and the
+    /// shell: to read the [focus origin](Shell::focus_origin), say, so that
+    /// a Delete is enabled only while a row of a list is the origin. Each
+    /// call replaces the last; with [`enabled`](Self::enabled) too, the
+    /// command is enabled only while both say so.
+    ///
+    /// ```
+    /// use eggshell_ui::{Command, Shell};
+    ///
+    /// #[derive(Default)]
+    /// struct App { rows: Vec<String> }
+    ///
+    /// let delete = Command::new("Delete", |app: &mut App| { app.rows.pop(); })
+    ///     .enabled(|app| !app.rows.is_empty())
+    ///     .enabled_with_shell(|_, shell: &Shell| {
+    ///         shell.focus_origin().is_some_and(|origin| !origin.is_text())
+    ///     });
+    /// ```
+    pub fn enabled_with_shell(mut self, enabled: fn(&A, &Shell) -> bool) -> Self {
+        self.binding.enabled_with_shell = Some(enabled);
         self
     }
 
@@ -447,9 +484,48 @@ impl<A> Command<A> {
         self.get_shortcut().map(|chord| ctx.format_shortcut(&chord))
     }
 
-    /// TODO(prose): whether the command can run now, as [`enabled`](Self::enabled) says; what a palette asks before it offers it.
-    pub fn is_enabled(&self, app: &A) -> bool {
+    /// TODO(prose): whether the command can run now; what a palette asks before it offers it.
+    ///
+    /// While the [focus origin](Shell::focus_origin) is a text field, the
+    /// field decides for a [`text_edit`](Self::text_edit) command and for a
+    /// command whose chord activating it would send to the field: Cut and
+    /// Copy while the field has a selection, Paste while the clipboard holds
+    /// text (always on the web, where reading the clipboard can ask the
+    /// user), Undo and Redo while the field has an edit to take back or make
+    /// again, Select All while the field holds text, any other chord always.
+    /// Otherwise [`enabled`](Self::enabled) and
+    /// [`enabled_with_shell`](Self::enabled_with_shell) decide.
+    pub fn is_enabled(&self, app: &A, shell: &Shell) -> bool {
+        match self.field_target(shell) {
+            Some((target, chord)) => target.allows(chord, shell),
+            None => {
+                (self.binding.enabled)(app)
+                    && self
+                        .binding
+                        .enabled_with_shell
+                        .is_none_or(|enabled| enabled(app, shell))
+            }
+        }
+    }
+
+    /// The application's own say, without a shell, for a test of a model
+    /// that has none.
+    #[cfg(test)]
+    pub(crate) fn enabled_by_app(&self, app: &A) -> bool {
         (self.binding.enabled)(app)
+    }
+
+    /// The origin's text field and the chord the command would send it, if
+    /// activating the command now would send one.
+    fn field_target(&self, shell: &Shell) -> Option<(EditTarget, KeyboardShortcut)> {
+        let target = shell.focus_origin()?.edit_target()?;
+        let chord = match self.run {
+            Run::Text(edit) => edit.chord().into(),
+            _ => self
+                .get_shortcut()
+                .filter(|&chord| !self.fires_while_typing(chord))?,
+        };
+        Some((target, chord))
     }
 
     /// TODO(prose): runs the command from the application's own code (a paste reads the clipboard), whether or not it [`is_enabled`](Self::is_enabled). Unlike a click on its menu item, it never sends its chord to a text field.
@@ -507,8 +583,8 @@ impl<A> Command<A> {
     }
 
     /// The command's chords a press of which would run the command now.
-    fn armed(&self, typing: Typing, app: &A) -> Vec<KeyboardShortcut> {
-        if !self.is_enabled(app) || self.is_text_edit() {
+    fn armed(&self, typing: Typing, app: &A, shell: &Shell) -> Vec<KeyboardShortcut> {
+        if self.is_text_edit() || !self.is_enabled(app, shell) {
             return Vec::new();
         }
         self.get_shortcuts()
@@ -545,6 +621,22 @@ pub enum TextEdit {
 }
 
 impl TextEdit {
+    const ALL: [Self; 6] = [
+        Self::Undo,
+        Self::Redo,
+        Self::Cut,
+        Self::Copy,
+        Self::Paste,
+        Self::SelectAll,
+    ];
+
+    /// The edit a press of `chord` makes in a text field, matched exactly.
+    fn of(chord: KeyboardShortcut) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|edit| same_chord(edit.chord().into(), chord))
+    }
+
     /// What its menu item says.
     pub fn title(self) -> &'static str {
         match self {
@@ -583,6 +675,50 @@ impl TextEdit {
 pub(crate) struct EditTarget {
     field: Id,
     selection: Option<egui::text::CCursorRange>,
+    /// What the field could do, if the library drew it.
+    can: Option<FieldCan>,
+}
+
+/// What a text field the library draws could do as it was last drawn with
+/// focus, beyond its selection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct FieldCan {
+    copy: bool,
+    undo: bool,
+    redo: bool,
+    select_all: bool,
+}
+
+/// Whether a field lets its text be copied: a password field does not.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Copies {
+    Yes,
+    No,
+}
+
+impl FieldCan {
+    fn key(field: Id) -> Id {
+        field.with("eggshell-field-can")
+    }
+
+    /// Notes what the focused field `field` holding `text` could do.
+    pub(crate) fn note(ctx: &Context, field: Id, text: &str, copies: Copies) {
+        let Some(state) = egui::text_edit::TextEditState::load(ctx, field) else {
+            return;
+        };
+        let undoer = state.undoer();
+        let now = state
+            .cursor
+            .char_range()
+            .map(|range| (range, text.to_owned()));
+        let can = Self {
+            copy: copies == Copies::Yes,
+            undo: now.as_ref().is_some_and(|now| undoer.has_undo(now)),
+            redo: now.as_ref().is_some_and(|now| undoer.has_redo(now)),
+            select_all: !text.is_empty(),
+        };
+        ctx.data_mut(|data| data.insert_temp(Self::key(field), can));
+    }
 }
 
 impl EditTarget {
@@ -590,7 +726,29 @@ impl EditTarget {
     pub(crate) fn of(ctx: &Context, field: Id) -> Self {
         let selection = egui::text_edit::TextEditState::load(ctx, field)
             .and_then(|state| state.cursor.char_range());
-        Self { field, selection }
+        let can = ctx.data(|data| data.get_temp::<FieldCan>(FieldCan::key(field)));
+        Self {
+            field,
+            selection,
+            can,
+        }
+    }
+
+    /// Whether the field would act on `chord` now: an edit that has
+    /// something to act on, or any other chord. What a field the library
+    /// did not draw could do beyond its selection is not known, so it is
+    /// taken to be able to.
+    fn allows(self, chord: KeyboardShortcut, shell: &Shell) -> bool {
+        let selected = self.selection.is_some_and(|range| !range.is_empty());
+        let can = |says: fn(FieldCan) -> bool| self.can.is_none_or(says);
+        match TextEdit::of(chord) {
+            Some(TextEdit::Cut | TextEdit::Copy) => selected && can(|can| can.copy),
+            Some(TextEdit::Paste) => shell.holds_text(),
+            Some(TextEdit::Undo) => can(|can| can.undo),
+            Some(TextEdit::Redo) => can(|can| can.redo),
+            Some(TextEdit::SelectAll) => can(|can| can.select_all),
+            None => true,
+        }
     }
 
     /// Gives the field its focus and its selection back, if it is still on
@@ -989,7 +1147,7 @@ pub(crate) struct Bound<A> {
 pub(crate) fn look_up<A>(
     core: &crate::pipeline::FrameCore<'_>,
     tables: &[(usize, Commands<A>)],
-    app: &A,
+    (app, shell): (&A, &Shell),
     id: Id,
 ) -> Option<Bound<A>> {
     let roots = &core.roots;
@@ -1004,7 +1162,7 @@ pub(crate) fn look_up<A>(
         .find_map(|(_, table)| table.find(id))
         .cloned()?;
     Some(Bound {
-        enablement: command.is_enabled(app).into(),
+        enablement: command.is_enabled(app, shell).into(),
         state: command.state(app),
         command,
     })
@@ -1044,7 +1202,7 @@ impl<A> Commands<A> {
         visit: &mut Visit<'_>,
     ) {
         for Entry { command, .. } in &self.entries {
-            let armed = command.armed(typing, app);
+            let armed = command.armed(typing, app, shell);
             match visit {
                 Visit::Fire => {
                     let pressed = armed

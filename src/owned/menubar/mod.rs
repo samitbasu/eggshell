@@ -335,8 +335,32 @@ pub(crate) fn dispatch<A>(
         return;
     };
     report_system_chords(shell.ctx(), &shape, tables.0);
+    #[cfg(feature = "driver")]
+    {
+        let model = live_model(shell, &shape, tables, app);
+        shell.kept.with(|kept| kept.system_model = Some(model));
+    }
     #[cfg(target_os = "macos")]
     native::dispatch(shell, &shape, tables, app);
+}
+
+/// The system bar's model of `shape`, its commands looked up in the live
+/// tables as `app` has them now.
+#[cfg(all(
+    feature = "native-menubar",
+    any(target_os = "macos", feature = "driver")
+))]
+fn live_model<A>(
+    shell: &crate::Shell,
+    shape: &declared::Shape,
+    tables: (&[crate::commands::Declared<A>], &[usize]),
+    app: &A,
+) -> declared::Model {
+    let enabled = |command: &crate::Command<A>| command.is_enabled(app, shell);
+    shape.model(
+        |id| crate::commands::find_live(shell, tables, id),
+        (app, &enabled),
+    )
 }
 
 /// Runs the commands `ids` name in the live tables, as clicks on their items
@@ -350,7 +374,7 @@ fn run_chosen<A>(
 ) {
     for id in ids {
         if let Some(command) = crate::commands::find_live(shell, tables, id).cloned()
-            && command.is_enabled(app)
+            && command.is_enabled(app, shell)
         {
             command.activate(app, shell);
         }

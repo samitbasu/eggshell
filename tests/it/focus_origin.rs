@@ -1,6 +1,7 @@
 //! `Shell::focus_origin`: what had focus when a command was activated, the
 //! same from a shortcut, the system menu bar and the in-window bar, and the
-//! field rule an in-window item follows (#845).
+//! field rule an in-window item follows, and the enablement the origin's
+//! text field decides (#845).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -9,9 +10,10 @@ use eggshell_ui::overlay::Nav;
 use eggshell_ui::owned::menubar::MenuBar;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
-use eggshell_ui::testing::{Driver, Target};
-use eggshell_ui::{Builder, Chord, Command, Commands, Shell};
+use eggshell_ui::testing::{Driver, FakeClipboard, Target};
+use eggshell_ui::{Builder, Chord, Command, Commands, Shell, TextEdit};
 use egui::{Id, Key, Modifiers, Role, vec2};
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
 use eggshell_examples::common;
 
@@ -33,6 +35,11 @@ enum Part {
 enum Cmd {
     Copy,
     Where,
+    Cut,
+    Undo,
+    SelectAll,
+    Paste,
+    Shout,
 }
 
 /// What a handler saw of the focus origin.
@@ -45,6 +52,9 @@ struct Seen {
 
 #[derive(Default)]
 struct App {
+    /// Whether the app's bar is the platform's, so the system bar's model
+    /// is made, rather than the in-window bar on every platform.
+    system: bool,
     text: String,
     seen: Vec<Option<Seen>>,
     copied: usize,
@@ -80,12 +90,28 @@ fn commands() -> Commands<App> {
             Cmd::Where,
             Command::with_shell("Where", see).shortcut(WHERE),
         )
+        .add(Cmd::Cut, Command::text_edit(TextEdit::Cut))
+        .add(Cmd::Undo, Command::text_edit(TextEdit::Undo))
+        .add(Cmd::SelectAll, Command::text_edit(TextEdit::SelectAll))
+        .add(Cmd::Paste, Command::text_edit(TextEdit::Paste))
+        .add(
+            Cmd::Shout,
+            Command::new("Shout", |app: &mut App| app.text.make_ascii_uppercase())
+                .enabled_with_shell(|_, shell| {
+                    shell.focus_origin().is_some_and(|origin| origin.is_text())
+                }),
+        )
 }
 
 fn menus() -> MenuBar<Part, Cmd> {
     MenuBar::new().menu(Part::Edit, "Edit", |m| {
         m.command(Cmd::Copy);
         m.command(Cmd::Where);
+        m.command(Cmd::Cut);
+        m.command(Cmd::Undo);
+        m.command(Cmd::SelectAll);
+        m.command(Cmd::Paste);
+        m.command(Cmd::Shout);
     })
 }
 
@@ -95,7 +121,11 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
         Part::Page,
         tw().flex().flex_col().items_start().gap(4.0).p(4.0),
         |s| {
-            s.app_menubar(Part::Bar).in_window().show(&menus());
+            if app.system {
+                s.app_menubar(Part::Bar).show(&menus());
+            } else {
+                s.app_menubar(Part::Bar).in_window().show(&menus());
+            }
             app.ids
                 .borrow_mut()
                 .insert(Part::Field, s.id_of(Part::Field));
@@ -123,10 +153,14 @@ fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
 }
 
 fn driver() -> Driver<App> {
+    driver_of(App::default())
+}
+
+fn driver_of(app: App) -> Driver<App> {
     let mut d = support::driver(
         vec2(640.0, 480.0),
         common::base_text(egui::Theme::Light),
-        App::default(),
+        app,
         view,
     )
     .build();
@@ -297,4 +331,112 @@ fn system_bar_copy_reaches_the_focused_field() {
     copies.extend(copied(&mut d, 4));
     assert_eq!(copies, ["hello"], "the field copied");
     assert_eq!(d.app().copied, 0, "the app's Copy did not run");
+}
+
+/// Whether each item, by its title, is enabled in the in-window Edit menu,
+/// which it opens.
+fn in_window_enabled<const N: usize>(d: &mut Driver<App>, items: [&str; N]) -> [bool; N] {
+    d.click(Target::role(Role::MenuItem, "Edit")).settle();
+    items.map(|item| {
+        !d.harness()
+            .get_by_role_and_label(Role::MenuItem, item)
+            .accesskit_node()
+            .data()
+            .is_disabled()
+    })
+}
+
+/// Whether each command's item is enabled in the system bar's model.
+fn system_enabled<const N: usize>(d: &Driver<App>, items: [Cmd; N]) -> [Option<bool>; N] {
+    items.map(|item| d.system_bar_enabled(item))
+}
+
+/// A driver whose field has focus and holds `text`, with the system bar's
+/// model made (`system`) or the in-window bar on every platform.
+fn focused_with(system: bool, text: &str) -> Driver<App> {
+    let mut d = driver_of(App {
+        system,
+        ..App::default()
+    });
+    d.click(d.path(Part::Page).at(Part::Field)).settle();
+    if !text.is_empty() {
+        d.type_text(text).settle();
+    }
+    assert_eq!(d.app().text, text, "precondition: the field holds the text");
+    d
+}
+
+#[test]
+fn cut_and_copy_are_enabled_only_while_the_field_has_a_selection() {
+    let mut d = focused_with(false, "hello");
+    assert_eq!(in_window_enabled(&mut d, ["Cut", "Copy"]), [false, false]);
+    let mut d = focused_with(false, "hello");
+    d.select_all().settle();
+    assert_eq!(in_window_enabled(&mut d, ["Cut", "Copy"]), [true, true]);
+}
+
+#[test]
+fn the_system_bar_greys_cut_and_copy_the_same() {
+    let mut d = focused_with(true, "hello");
+    assert_eq!(
+        system_enabled(&d, [Cmd::Cut, Cmd::Copy]),
+        [Some(false), Some(false)]
+    );
+    d.select_all().settle();
+    assert_eq!(
+        system_enabled(&d, [Cmd::Cut, Cmd::Copy]),
+        [Some(true), Some(true)]
+    );
+}
+
+#[test]
+fn undo_is_enabled_once_the_field_has_an_edit_to_take_back() {
+    let mut d = focused_with(false, "");
+    assert_eq!(in_window_enabled(&mut d, ["Undo"]), [false]);
+    let mut d = focused_with(false, "hello");
+    assert_eq!(in_window_enabled(&mut d, ["Undo"]), [true]);
+    let mut d = focused_with(true, "");
+    assert_eq!(system_enabled(&d, [Cmd::Undo]), [Some(false)]);
+    d.type_text("hello").settle();
+    assert_eq!(system_enabled(&d, [Cmd::Undo]), [Some(true)]);
+}
+
+#[test]
+fn select_all_is_disabled_in_an_empty_field() {
+    let mut d = focused_with(false, "");
+    assert_eq!(in_window_enabled(&mut d, ["Select All"]), [false]);
+    let mut d = focused_with(false, "hello");
+    assert_eq!(in_window_enabled(&mut d, ["Select All"]), [true]);
+    let d = focused_with(true, "");
+    assert_eq!(system_enabled(&d, [Cmd::SelectAll]), [Some(false)]);
+}
+
+#[test]
+fn enabled_with_shell_reads_the_origin() {
+    let mut d = focused_with(false, "hello");
+    assert_eq!(in_window_enabled(&mut d, ["Shout"]), [true]);
+    let mut d = focused_with(false, "hello");
+    d.click(d.path(Part::Page).at(Part::Canvas)).settle();
+    assert_eq!(in_window_enabled(&mut d, ["Shout", "Copy"]), [false, true]);
+    let mut d = focused_with(true, "hello");
+    assert_eq!(system_enabled(&d, [Cmd::Shout]), [Some(true)]);
+    d.click(d.path(Part::Page).at(Part::Canvas)).settle();
+    assert_eq!(system_enabled(&d, [Cmd::Shout]), [Some(false)]);
+}
+
+#[test]
+fn paste_is_enabled_while_the_clipboard_holds_text() {
+    let mut d = focused_with(true, "hello");
+    let fake = FakeClipboard::default();
+    d.layout()
+        .set_clipboard(Some(std::sync::Arc::new(fake.clone())));
+    d.frames(2);
+    assert_eq!(system_enabled(&d, [Cmd::Paste]), [Some(false)]);
+    fake.set_text("more");
+    d.frames(2);
+    assert_eq!(system_enabled(&d, [Cmd::Paste]), [Some(true)]);
+    let mut d = focused_with(false, "hello");
+    d.layout()
+        .set_clipboard(Some(std::sync::Arc::new(FakeClipboard::default())));
+    assert_eq!(in_window_enabled(&mut d, ["Paste"]), [false]);
 }
