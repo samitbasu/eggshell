@@ -11,7 +11,7 @@ use eggshell_ui::owned::menubar::MenuBar;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, FakeClipboard, Target};
-use eggshell_ui::{Builder, Chord, Command, Commands, Shell, TextEdit};
+use eggshell_ui::{Builder, Chord, Command, Commands, FocusOrigin, Shell, TextEdit};
 use egui::{Id, Key, Modifiers, Role, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
@@ -97,9 +97,7 @@ fn commands() -> Commands<App> {
         .add(
             Cmd::Shout,
             Command::new("Shout", |app: &mut App| app.text.make_ascii_uppercase())
-                .enabled_with_shell(|_, shell| {
-                    shell.focus_origin().is_some_and(|origin| origin.is_text())
-                }),
+                .enabled_by_origin(|_, origin| origin.is_some_and(FocusOrigin::is_text)),
         )
 }
 
@@ -412,7 +410,7 @@ fn select_all_is_disabled_in_an_empty_field() {
 }
 
 #[test]
-fn enabled_with_shell_reads_the_origin() {
+fn enabled_by_origin_reads_the_origin() {
     let mut d = focused_with(false, "hello");
     assert_eq!(in_window_enabled(&mut d, ["Shout"]), [true]);
     let mut d = focused_with(false, "hello");

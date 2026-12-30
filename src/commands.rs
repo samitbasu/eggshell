@@ -22,6 +22,7 @@ use egui::{Context, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers};
 use crate::Problem;
 use crate::clipboard::{ClipboardError, Paste, Via};
 use crate::key::{Key, child_id, child_id_ref};
+use crate::origin::FocusOrigin;
 use crate::overlay_input::Typing;
 use crate::owned::{Enablement, Mark};
 use crate::report::report;
@@ -80,7 +81,7 @@ impl<A> Copy for Shows<A> {}
 /// When a command runs: shared by plain and paste commands.
 struct Binding<A> {
     enabled: fn(&A) -> bool,
-    enabled_with_shell: Option<fn(&A, &Shell) -> bool>,
+    enabled_by_origin: Option<fn(&A, Option<&FocusOrigin>) -> bool>,
     shortcut: Option<Chord>,
     alternates: Vec<Chord>,
     in_text: Option<InText>,
@@ -90,7 +91,7 @@ impl<A> Clone for Binding<A> {
     fn clone(&self) -> Self {
         Self {
             enabled: self.enabled,
-            enabled_with_shell: self.enabled_with_shell,
+            enabled_by_origin: self.enabled_by_origin,
             shortcut: self.shortcut,
             alternates: self.alternates.clone(),
             in_text: self.in_text,
@@ -102,7 +103,7 @@ impl<A> Default for Binding<A> {
     fn default() -> Self {
         Self {
             enabled: |_| true,
-            enabled_with_shell: None,
+            enabled_by_origin: None,
             shortcut: None,
             alternates: Vec::new(),
             in_text: None,
@@ -253,10 +254,10 @@ impl<A> PasteCommand<A> {
         self
     }
 
-    /// Whether the command can run now, reading the shell, as
-    /// [`Command::enabled_with_shell`].
-    pub fn enabled_with_shell(mut self, enabled: fn(&A, &Shell) -> bool) -> Self {
-        self.binding.enabled_with_shell = Some(enabled);
+    /// Whether the command can run now, reading the focus origin, as
+    /// [`Command::enabled_by_origin`].
+    pub fn enabled_by_origin(mut self, enabled: fn(&A, Option<&FocusOrigin>) -> bool) -> Self {
+        self.binding.enabled_by_origin = Some(enabled);
         self
     }
 
@@ -412,25 +413,25 @@ impl<A> Command<A> {
     }
 
     /// Whether the command can run now, from the application data and the
-    /// shell: to read the [focus origin](Shell::focus_origin), say, so that
-    /// a Delete is enabled only while a row of a list is the origin. Each
-    /// call replaces the last; with [`enabled`](Self::enabled) too, the
+    /// [focus origin](Shell::focus_origin), `None` when nothing is: so that
+    /// a Delete is enabled only while a row of a list is the origin, say.
+    /// Each call replaces the last; with [`enabled`](Self::enabled) too, the
     /// command is enabled only while both say so.
     ///
     /// ```
-    /// use eggshell_ui::{Command, Shell};
+    /// use eggshell_ui::{Command, FocusOrigin};
     ///
     /// #[derive(Default)]
     /// struct App { rows: Vec<String> }
     ///
     /// let delete = Command::new("Delete", |app: &mut App| { app.rows.pop(); })
     ///     .enabled(|app| !app.rows.is_empty())
-    ///     .enabled_with_shell(|_, shell: &Shell| {
-    ///         shell.focus_origin().is_some_and(|origin| !origin.is_text())
+    ///     .enabled_by_origin(|_, origin: Option<&FocusOrigin>| {
+    ///         origin.is_some_and(|origin| !origin.is_text())
     ///     });
     /// ```
-    pub fn enabled_with_shell(mut self, enabled: fn(&A, &Shell) -> bool) -> Self {
-        self.binding.enabled_with_shell = Some(enabled);
+    pub fn enabled_by_origin(mut self, enabled: fn(&A, Option<&FocusOrigin>) -> bool) -> Self {
+        self.binding.enabled_by_origin = Some(enabled);
         self
     }
 
@@ -494,16 +495,17 @@ impl<A> Command<A> {
     /// user), Undo and Redo while the field has an edit to take back or make
     /// again, Select All while the field holds text, any other chord always.
     /// Otherwise [`enabled`](Self::enabled) and
-    /// [`enabled_with_shell`](Self::enabled_with_shell) decide.
+    /// [`enabled_by_origin`](Self::enabled_by_origin) decide.
     pub fn is_enabled(&self, app: &A, shell: &Shell) -> bool {
-        match self.field_target(shell) {
+        let origin = shell.focus_origin();
+        match self.field_target(origin.as_ref()) {
             Some((target, chord)) => target.allows(chord, shell),
             None => {
                 (self.binding.enabled)(app)
                     && self
                         .binding
-                        .enabled_with_shell
-                        .is_none_or(|enabled| enabled(app, shell))
+                        .enabled_by_origin
+                        .is_none_or(|enabled| enabled(app, origin.as_ref()))
             }
         }
     }
@@ -517,8 +519,8 @@ impl<A> Command<A> {
 
     /// The origin's text field and the chord the command would send it, if
     /// activating the command now would send one.
-    fn field_target(&self, shell: &Shell) -> Option<(EditTarget, KeyboardShortcut)> {
-        let target = shell.focus_origin()?.edit_target()?;
+    fn field_target(&self, origin: Option<&FocusOrigin>) -> Option<(EditTarget, KeyboardShortcut)> {
+        let target = origin?.edit_target()?;
         let chord = match self.run {
             Run::Text(edit) => edit.chord().into(),
             _ => self
