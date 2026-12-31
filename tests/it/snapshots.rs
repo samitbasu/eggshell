@@ -4948,6 +4948,58 @@ mod menubar {
     }
 }
 
+/// The application's menu bar (#846): File ▸ Open Recent open, its entries
+/// with their details where a shortcut goes.
+mod app_menubar {
+    use super::*;
+    use crate::app_menubar::example::{self, Bar, State};
+
+    const FILE: &str = "/Page/Bar/File";
+
+    fn open_recent(theme: egui::Theme) {
+        let state = State {
+            bar: Bar::InWindow,
+            ..State::default()
+        };
+        let mut h = themed_harness(
+            ShadcnStyle::Vega,
+            Vec2::new(560.0, 300.0),
+            (
+                state,
+                example::view,
+                common::base_text_styled(theme, ShadcnStyle::Vega),
+            ),
+            (theme, |_, _| {}),
+        );
+        h.run_steps(8);
+        support::click_node(&mut h, FILE);
+        h.run_steps(20);
+        let recent = format!("{FILE}/OpenRecent");
+        support::click_node(&mut h, &recent);
+        h.run_steps(20);
+        let submenu = format!("{recent}/<Submenu>/<Box>");
+        assert!(
+            h.state().nodes.iter().any(|(path, _)| *path == submenu),
+            "precondition: Open Recent is open"
+        );
+        let theme = match theme {
+            egui::Theme::Light => "light",
+            egui::Theme::Dark => "dark",
+        };
+        h.snapshot(format!("app_menubar_open_recent_vega_{theme}"));
+    }
+
+    #[test]
+    fn app_menubar_open_recent_vega_light() {
+        open_recent(egui::Theme::Light);
+    }
+
+    #[test]
+    fn app_menubar_open_recent_vega_dark() {
+        open_recent(egui::Theme::Dark);
+    }
+}
+
 /// The navigation menu (#380): the closed row with a current link, a panel
 /// opened by a click holding the link grid, the icon links, and the
 /// indicator, in each shadcn style and theme.

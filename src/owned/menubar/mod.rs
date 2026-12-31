@@ -30,7 +30,7 @@ pub(crate) mod declared;
 #[cfg(all(feature = "native-menubar", target_os = "macos"))]
 mod native;
 
-pub use declared::{Items, MenuBar};
+pub use declared::{DeclaredEntry, Items, MenuBar};
 
 use egui::Role;
 use egui::accesskit::Orientation;
@@ -327,11 +327,11 @@ pub(crate) fn dispatch<A>(
     tables: (&[crate::commands::Declared<A>], &[usize]),
     app: &mut A,
 ) {
-    let chosen = shell
+    let (chosen, shape) = shell
         .kept
-        .with(|kept| std::mem::take(&mut kept.system_chosen));
-    run_chosen(shell, tables, chosen, app);
-    let Some(shape) = shell.kept.with(|kept| kept.app_bar.take()) else {
+        .with(|kept| (std::mem::take(&mut kept.system_chosen), kept.app_bar.take()));
+    run_chosen(shell, tables, shape.as_ref(), chosen, app);
+    let Some(shape) = shape else {
         return;
     };
     report_system_chords(shell.ctx(), &shape, tables.0);
@@ -357,26 +357,49 @@ fn live_model<A>(
     app: &A,
 ) -> declared::Model {
     let enabled = |command: &crate::Command<A>| command.is_enabled(app, shell);
+    let handled = |family, arg: &crate::entries::Arg| {
+        crate::commands::find_live_entries(shell, tables, family)
+            .is_some_and(|handler| handler.takes(arg))
+    };
     shape.model(
-        |id| crate::commands::find_live(shell, tables, id),
+        (|id| crate::commands::find_live(shell, tables, id), handled),
         (app, &enabled),
     )
 }
 
-/// Runs the commands `ids` name in the live tables, as clicks on their items
-/// in the system menu bar: a disabled one does not run.
+/// Runs what `targets` name in the live tables, as clicks on their items in
+/// the system menu bar: a disabled one does not run, nor an entry `shape`,
+/// the bar as this frame declares it, no longer has.
 #[cfg(feature = "native-menubar")]
 fn run_chosen<A>(
     shell: &crate::Shell,
     tables: (&[crate::commands::Declared<A>], &[usize]),
-    ids: impl IntoIterator<Item = egui::Id>,
+    shape: Option<&declared::Shape>,
+    targets: impl IntoIterator<Item = declared::Target>,
     app: &mut A,
 ) {
-    for id in ids {
-        if let Some(command) = crate::commands::find_live(shell, tables, id).cloned()
-            && command.is_enabled(app, shell)
-        {
-            command.activate(id, app, shell);
+    for target in targets {
+        match target {
+            declared::Target::Command(id) => {
+                if let Some(command) = crate::commands::find_live(shell, tables, id).cloned()
+                    && command.is_enabled(app, shell)
+                {
+                    command.activate(id, app, shell);
+                }
+            }
+            declared::Target::Entry { family, key } => {
+                let Some(entry) = shape.and_then(|shape| shape.entry(family, key)) else {
+                    continue;
+                };
+                if entry.enablement == crate::owned::Enablement::Disabled {
+                    continue;
+                }
+                if let Some(handler) = crate::commands::find_live_entries(shell, tables, family)
+                    .filter(|handler| handler.takes(&entry.arg))
+                {
+                    handler.run(app, &entry.arg);
+                }
+            }
         }
     }
 }

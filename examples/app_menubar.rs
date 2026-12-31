@@ -13,6 +13,10 @@
 //! File's Settings… (Cmd+,) opens the settings dialog; on macOS it is in the
 //! app menu instead. Show Grid is a checked command and the densities chosen
 //! ones.
+//!
+//! File ▸ Open Recent lists the files New and Save made, most recent first,
+//! each an entry of one handler with the file's id as its argument; opening
+//! one moves it to the top. Clear Menu empties the list.
 
 use eggshell_examples::common;
 
@@ -22,7 +26,7 @@ use eggshell_ui::owned::dialog::Dialog;
 use eggshell_ui::owned::menubar::MenuBar;
 use eggshell_ui::owned::text_field::Field;
 use eggshell_ui::prelude::*;
-use eggshell_ui::{Builder, Chord, Command, Commands, TextEdit};
+use eggshell_ui::{Builder, Chord, Command, Commands, Entries, EntryCommand, TextEdit};
 use egui::{Key, Modifiers};
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
@@ -32,6 +36,7 @@ pub enum Part {
     File,
     Edit,
     View,
+    OpenRecent,
     Export,
     Field,
     Log,
@@ -43,6 +48,8 @@ pub enum Part {
 pub enum Cmd {
     New,
     Save,
+    OpenRecent,
+    ClearRecent,
     Pdf,
     Png,
     Settings,
@@ -74,14 +81,90 @@ pub enum Density {
     Compact,
 }
 
-#[derive(Default)]
+/// A file of the Open Recent list, by an id that stays with it as the list
+/// changes.
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+pub struct RecentId(pub u32);
+
+pub const OPEN_RECENT: Entries<Cmd, RecentId> = Entries::new(Cmd::OpenRecent);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Recent {
+    pub id: RecentId,
+    pub name: String,
+    pub opened: String,
+}
+
+/// How many files Open Recent keeps.
+const RECENT_KEPT: usize = 8;
+
 pub struct State {
     pub bar: Bar,
     pub text: String,
     pub grid: bool,
     pub density: Density,
     pub settings: Shown,
-    pub last: Option<&'static str>,
+    pub last: String,
+    /// The Open Recent list, most recent first.
+    pub recent: Vec<Recent>,
+    /// How many files New and Save have made, which names the next.
+    pub made: u32,
+}
+
+impl Default for State {
+    fn default() -> Self {
+        let recent = [
+            (1, "notes.txt", "Today 10:42"),
+            (2, "plan.md", "Yesterday"),
+            (3, "budget.csv", "Monday"),
+        ]
+        .map(|(id, name, opened)| Recent {
+            id: RecentId(id),
+            name: name.to_owned(),
+            opened: opened.to_owned(),
+        });
+        let made = recent.iter().map(|recent| recent.id.0).max().unwrap_or(0);
+        Self {
+            bar: Bar::default(),
+            text: String::new(),
+            grid: false,
+            density: Density::default(),
+            settings: Shown::default(),
+            last: "nothing yet".to_owned(),
+            made,
+            recent: recent.into(),
+        }
+    }
+}
+
+impl State {
+    /// Puts a new file at the top of Open Recent, `verb` saying how it was
+    /// made.
+    fn make(&mut self, verb: &str) {
+        self.made += 1;
+        let name = format!("Untitled {}.txt", self.made);
+        self.last = format!("{verb} {name}");
+        self.recent.insert(
+            0,
+            Recent {
+                id: RecentId(self.made),
+                name,
+                opened: "Just now".to_owned(),
+            },
+        );
+        self.recent.truncate(RECENT_KEPT);
+    }
+
+    /// Opens the file `id`, which moves it to the top of Open Recent.
+    pub fn open_recent(&mut self, id: RecentId) {
+        let Some(at) = self.recent.iter().position(|recent| recent.id == id) else {
+            return;
+        };
+        let mut recent = self.recent.remove(at);
+        self.last = format!("Opened {}", recent.name);
+        recent.opened = "Just now".to_owned();
+        self.recent.insert(0, recent);
+    }
 }
 
 const COMMAND_ALT: Modifiers = Modifiers {
@@ -100,19 +183,28 @@ pub fn commands() -> Commands<State> {
     Commands::new()
         .add(
             Cmd::New,
-            Command::new("New", |state: &mut State| state.last = Some("New")).shortcut(NEW),
+            Command::new("New", |state: &mut State| state.make("New")).shortcut(NEW),
         )
         .add(
             Cmd::Save,
-            Command::new("Save", |state: &mut State| state.last = Some("Save")).shortcut(SAVE),
+            Command::new("Save", |state: &mut State| state.make("Saved")).shortcut(SAVE),
+        )
+        .add_entries(
+            OPEN_RECENT,
+            EntryCommand::new(|state: &mut State, id| state.open_recent(id)),
+        )
+        .add(
+            Cmd::ClearRecent,
+            Command::new("Clear Menu", |state: &mut State| state.recent.clear())
+                .enabled(|state| !state.recent.is_empty()),
         )
         .add(
             Cmd::Pdf,
-            Command::new("PDF", |state: &mut State| state.last = Some("PDF")),
+            Command::new("PDF", |state: &mut State| state.last = "PDF".to_owned()),
         )
         .add(
             Cmd::Png,
-            Command::new("PNG", |state: &mut State| state.last = Some("PNG")),
+            Command::new("PNG", |state: &mut State| state.last = "PNG".to_owned()),
         )
         .add(
             Cmd::Settings,
@@ -151,10 +243,20 @@ pub fn commands() -> Commands<State> {
         )
 }
 
-pub fn menus() -> MenuBar<Part, Cmd> {
+pub fn menus(state: &State) -> MenuBar<Part, Cmd> {
     MenuBar::new()
         .menu(Part::File, "File", |m| {
             m.command(Cmd::New);
+            m.submenu(Part::OpenRecent, "Open Recent", |m| {
+                for recent in &state.recent {
+                    m.entry(OPEN_RECENT, recent.id, &recent.name)
+                        .detail(&recent.opened);
+                }
+                if !state.recent.is_empty() {
+                    m.separator();
+                }
+                m.command(Cmd::ClearRecent);
+            });
             m.submenu(Part::Export, "Export", |m| {
                 m.command(Cmd::Pdf);
                 m.command(Cmd::Png);
@@ -196,8 +298,8 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
         tw().flex().flex_col().items_start().gap(4.0).p(4.0),
         |s| {
             match state.bar {
-                Bar::Platform => s.app_menubar(Part::Bar).show(&menus()),
-                Bar::InWindow => s.app_menubar(Part::Bar).in_window().show(&menus()),
+                Bar::Platform => s.app_menubar(Part::Bar).show(&menus(state)),
+                Bar::InWindow => s.app_menubar(Part::Bar).in_window().show(&menus(state)),
             }
             s.text_field_with(
                 Part::Field,
@@ -207,7 +309,7 @@ pub fn view<'f>(b: &mut Builder<'_, 'f, State>, state: &'f State) {
             )
             .classes(tw().w_px(320.0))
             .on_change(|state: &mut State, text| state.text = text);
-            let last = state.last.unwrap_or("nothing yet");
+            let last = &state.last;
             let grid = if state.grid { "on" } else { "off" };
             s.text_with_key(
                 Part::Log,

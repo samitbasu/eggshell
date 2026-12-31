@@ -43,10 +43,10 @@ pub(crate) struct Kept {
     #[cfg(feature = "native-menubar")]
     pub(crate) app_bar: Option<crate::owned::menubar::declared::Shape>,
     /// The application's menu bar items chosen outside the window (a test's
-    /// stand-in for the system bar), by their commands' ids, until the draw
-    /// runs them.
+    /// stand-in for the system bar), by what they run, until the draw runs
+    /// them.
     #[cfg(feature = "native-menubar")]
-    pub(crate) system_chosen: Vec<egui::Id>,
+    pub(crate) system_chosen: Vec<crate::owned::menubar::declared::Target>,
     /// The system bar's model as the last dispatch made it, for a test.
     #[cfg(all(feature = "native-menubar", feature = "driver"))]
     pub(crate) system_model: Option<crate::owned::menubar::declared::Model>,

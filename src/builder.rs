@@ -1152,6 +1152,12 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
             .command(child_id_ref(Id::NULL, id), &self.shell())
     }
 
+    /// The handler of the entries of the command `id`, from the tables
+    /// whose chords are live here.
+    pub(crate) fn entry_handler(&self, id: Id) -> Option<crate::entries::Handler<A>> {
+        self.frame.entries(id)
+    }
+
     /// The width `candidate` has when it is laid out as wide as it wants: to
     /// choose, in a [`region`](Self::region), the first of several forms that
     /// fits the room.

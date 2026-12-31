@@ -20,6 +20,7 @@ use super::{BoolValues, Chevron, Enablement, Mark, OnResponse, check, describe, 
 use crate::builder::Slot;
 use crate::commands::Bound;
 use crate::contract::{Look, MenuLook, Variant};
+use crate::entries::{Arg, Entries};
 use crate::kept::Handle;
 use crate::overlay::{
     Anchor, Distance, Fit, Nav, Outside, Placement, PointerOpen, ReturnsTo, Shown, Wrap,
@@ -27,7 +28,7 @@ use crate::overlay::{
 use crate::overlay_chain::OverlayChain;
 use crate::sheet::Key;
 use crate::trigger_group::{Groups, Member, Switch};
-use crate::{Builder, CommandState, Icon, NodeUi as _, TextSpec, Tw, nav, tw};
+use crate::{Builder, CommandState, Icon, NodeUi as _, TextSpec, Tracking, Tw, nav, tw};
 use sheet::INSET;
 pub use sheet::Part;
 #[cfg(any(feature = "command", feature = "menubar"))]
@@ -309,6 +310,8 @@ enum Lead {
 enum Trail {
     Nothing,
     Shortcut(String),
+    /// An entry's secondary text, drawn as a shortcut is.
+    Detail(String),
     Chevron,
 }
 
@@ -403,8 +406,110 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
         let title = command.title().to_owned();
         let run = CommandItem::new(move |app| command.activate(bound_id, app, &shell));
         let mut item = self.chain(id, title, run, role, lead).allowed(enablement);
-        item.shortcut = keys;
+        item.trail = keys.map_or(Trail::Nothing, Trail::Shortcut);
         item
+    }
+
+    /// An item saying `title` that runs the handler of `entries` with `arg`,
+    /// which closes the menu: an entry of a list the application keeps, as
+    /// [`Items::entry`](crate::owned::menubar::Items::entry) is in a menu bar.
+    /// The handler is the one [`Commands::add_entries`](crate::Commands::add_entries)
+    /// added to a live table. The item is keyed by `entries` and `arg`.
+    /// Finish it with [`add`](ItemChain::add).
+    ///
+    /// If no live table has the handler, the item is disabled and is
+    /// reported as [`UnknownCommand`](crate::Problem::UnknownCommand).
+    ///
+    /// ```
+    /// use eggshell_ui::Entries;
+    /// use eggshell_ui::owned::menu::Menu;
+    ///
+    /// #[derive(Hash, Debug)]
+    /// enum Cmd { OpenRecent }
+    /// #[derive(Clone, Copy, Hash, Debug)]
+    /// struct RecentId(u32);
+    ///
+    /// const OPEN_RECENT: Entries<Cmd, RecentId> = Entries::new(Cmd::OpenRecent);
+    ///
+    /// fn items(m: &mut Menu<'_, '_, ()>, recent: &[(RecentId, String)]) {
+    ///     for (id, name) in recent {
+    ///         m.entry(OPEN_RECENT, *id, name).add();
+    ///     }
+    /// }
+    /// ```
+    #[track_caller]
+    pub fn entry<C: crate::Key, T: crate::Key + Clone + Send + Sync>(
+        &mut self,
+        entries: Entries<C, T>,
+        arg: T,
+        title: impl Into<String>,
+    ) -> ItemChain<'_, 'f, A, EntryItem<A>> {
+        let (family, key, arg) = entries.of(arg);
+        self.entry_of((family, key), entries.readable(), arg, title.into())
+    }
+
+    /// A [`MenuBar`](crate::owned::menubar::MenuBar)'s entry, as
+    /// [`entry`](Self::entry) adds it.
+    #[cfg_attr(not(feature = "menubar"), expect(dead_code))]
+    #[track_caller]
+    pub(crate) fn declared_entry(&mut self, entry: crate::entries::Entry) {
+        let crate::entries::Entry {
+            family,
+            key,
+            readable,
+            arg,
+            title,
+            detail,
+            enablement,
+            mark,
+        } = entry;
+        let mut item = self
+            .entry_of((family, key), readable, arg, title)
+            .enablement(enablement);
+        if let Some(detail) = detail {
+            item = item.detail(detail);
+        }
+        if let Some(mark) = mark {
+            item = item.checked(mark);
+        }
+        item.add();
+    }
+
+    #[track_caller]
+    fn entry_of(
+        &mut self,
+        (family, key): (Id, Id),
+        readable: String,
+        arg: Arg,
+        title: String,
+    ) -> ItemChain<'_, 'f, A, EntryItem<A>> {
+        let handler = self
+            .b
+            .entry_handler(family)
+            .filter(|handler| handler.takes(&arg));
+        let Some(handler) = handler else {
+            let item = self.chain(
+                (family, key),
+                title,
+                EntryItem::new(|_| {}),
+                Role::MenuItem,
+                Lead::Nothing,
+            );
+            crate::report::report(
+                item.b.ctx(),
+                crate::Problem::UnknownCommand,
+                Some(item.slot.id),
+                || {
+                    format!(
+                        "menu entry of {readable}: no live command table has its handler; it is \
+                         disabled"
+                    )
+                },
+            );
+            return item.allowed(Enablement::Disabled);
+        };
+        let run = EntryItem::new(move |app| handler.run(app, &arg));
+        self.chain((family, key), title, run, Role::MenuItem, Lead::Nothing)
     }
 
     /// An item with a check mark, for a setting that is on or off, as
@@ -512,7 +617,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             label,
             role,
             lead,
-            shortcut: None,
+            trail: Trail::Nothing,
             tone: Tone::Plain,
             opts: Options::new(),
             on_response: OnResponse::default(),
@@ -644,6 +749,10 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             Lead::Nothing | Lead::Inset | Lead::Icon(_) => None,
             Lead::Check(mark) | Lead::Dot(mark) => Some(*mark),
         };
+        let detail = match &trail {
+            Trail::Detail(text) => Some(text.clone()),
+            Trail::Nothing | Trail::Shortcut(_) | Trail::Chevron => None,
+        };
         self.b
             .div_in(&slot, classes, |b| {
                 match lead {
@@ -667,6 +776,11 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
                         let classes = anatomy.part(b, Part::Shortcut, &[], tw());
                         b.text(classes, keys);
                     }
+                    Trail::Detail(text) => {
+                        let classes = tw().tracking(Tracking::ZERO);
+                        let classes = anatomy.part(b, Part::Shortcut, &[], classes);
+                        b.text(classes, text);
+                    }
                     Trail::Chevron => {
                         b.icon(tw().ml_auto(), Chevron::Right.icon());
                     }
@@ -678,6 +792,11 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             .draw(move |app, ui| {
                 let response = tipped(ui, ui.node_response(), &tip);
                 describe(&response, ui.is_enabled().into(), role, mark, &name);
+                if let Some(detail) = &detail {
+                    ui.ctx().accesskit_node_builder(response.id, |node| {
+                        node.set_description(detail.as_str());
+                    });
+                }
                 autofocus.apply(ui.ctx(), &response);
                 on_response.run(app, &response);
                 if owns == Owns::Submenu {
@@ -798,7 +917,7 @@ pub struct ItemChain<'m, 'f, A, Kind> {
     label: String,
     role: Role,
     lead: Lead,
-    shortcut: Option<String>,
+    trail: Trail,
     tone: Tone,
     opts: Options,
     on_response: OnResponse<A>,
@@ -830,6 +949,40 @@ pub struct CommandItem<A>(Box<dyn FnOnce(&mut A)>);
 impl<A> CommandItem<A> {
     fn new(run: impl FnOnce(&mut A) + 'static) -> Self {
         Self(Box::new(run))
+    }
+}
+
+/// The kind of an [entry](Menu::entry)'s item, which runs its handler with
+/// its argument.
+pub struct EntryItem<A>(Box<dyn FnOnce(&mut A)>);
+
+impl<A> EntryItem<A> {
+    fn new(run: impl FnOnce(&mut A) + 'static) -> Self {
+        Self(Box::new(run))
+    }
+}
+
+impl<A: 'static> ItemChain<'_, '_, A, EntryItem<A>> {
+    /// Text after the title, such as when the entry was opened, where a
+    /// shortcut goes. Assistive technology hears it as the item's
+    /// description.
+    pub fn detail(mut self, text: impl Into<String>) -> Self {
+        self.trail = Trail::Detail(text.into());
+        self
+    }
+
+    /// Makes the item a check item, with a check mark where `mark` is on.
+    pub fn checked(mut self, mark: Mark) -> Self {
+        self.role = Role::MenuItemCheckBox;
+        self.lead = Lead::Check(mark);
+        self
+    }
+
+    /// Adds the item; activating it runs the handler with the item's
+    /// argument, and then the menu closes.
+    #[track_caller]
+    pub fn add(self) {
+        self.finish_with(|EntryItem(run)| move |app: &mut A, _: &Context| run(app));
     }
 }
 
@@ -906,7 +1059,7 @@ impl<'m, 'f, A: 'static, Kind> ItemChain<'m, 'f, A, Kind> {
     }
 
     fn keys(mut self, keys: String) -> Self {
-        self.shortcut = Some(keys);
+        self.trail = Trail::Shortcut(keys);
         self
     }
 
@@ -919,7 +1072,7 @@ impl<'m, 'f, A: 'static, Kind> ItemChain<'m, 'f, A, Kind> {
             label: self.label,
             role: self.role,
             lead: self.lead,
-            shortcut: self.shortcut,
+            trail: self.trail,
             tone: self.tone,
             opts: self.opts,
             on_response: self.on_response,
@@ -954,7 +1107,7 @@ impl<'m, 'f, A: 'static, Kind> ItemChain<'m, 'f, A, Kind> {
             label,
             role,
             lead,
-            shortcut,
+            trail,
             tone,
             mut opts,
             on_response,
@@ -969,7 +1122,7 @@ impl<'m, 'f, A: 'static, Kind> ItemChain<'m, 'f, A, Kind> {
             label,
             role,
             lead,
-            trail: shortcut.map_or(Trail::Nothing, Trail::Shortcut),
+            trail,
             tone,
             opts,
             on_response,
