@@ -392,6 +392,7 @@ mod dismiss;
 mod dnd;
 mod draw;
 mod egui_look;
+mod entries;
 mod finger;
 mod finite;
 mod focus;
@@ -490,6 +491,7 @@ pub use dnd::{
     EdgeBand, EdgeScroll, ScrollSpeed, insertion_index,
 };
 pub use draw::NodeUi;
+pub use entries::{Entries, EntryCommand};
 pub use key::{Key, child_id};
 pub use measure::Measure;
 pub use mount::MountChain;

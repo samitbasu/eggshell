@@ -628,6 +628,8 @@ pub(crate) trait Sink<'f, A>: std::ops::DerefMut<Target = FrameCore<'f>> {
     /// The command `id` names, from the tables whose chords are live in the
     /// root being built, as the application data has it.
     fn command(&self, id: Id, shell: &crate::Shell) -> Option<crate::commands::Bound<A>>;
+    /// The handler of the entries of the command `id`, from the same tables.
+    fn entries(&self, id: Id) -> Option<crate::entries::Handler<A>>;
     /// Adds what runs a table's chords.
     fn dispatch(&mut self, declared: Declared<A>);
     /// The mount the builder builds in, if it is in one.
@@ -699,6 +701,10 @@ impl<'f, A> Sink<'f, A> for Frame<'f, A> {
 
     fn command(&self, id: Id, shell: &crate::Shell) -> Option<crate::commands::Bound<A>> {
         crate::commands::look_up(&self.core, &self.tables, (self.app?, shell), id)
+    }
+
+    fn entries(&self, id: Id) -> Option<crate::entries::Handler<A>> {
+        crate::commands::look_up_entries(&self.core, &self.tables, id)
     }
 
     fn dispatch(&mut self, declared: Declared<A>) {

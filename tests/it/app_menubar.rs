@@ -19,7 +19,7 @@ use crate::support;
 
 #[allow(dead_code, reason = "the example's main is not run here")]
 #[path = "../../examples/app_menubar.rs"]
-mod example;
+pub(crate) mod example;
 
 use example::{Bar, Cmd, Part, State};
 
@@ -696,4 +696,231 @@ fn a_trigger_tabbed_to_is_the_origin() {
         d.shell().focus_origin()
     );
     assert_eq!(edit_enabled(&mut d, ["Copy"]), [false]);
+}
+
+fn recent_names(d: &Driver<State>) -> Vec<String> {
+    d.app()
+        .recent
+        .iter()
+        .map(|recent| recent.name.clone())
+        .collect()
+}
+
+fn open_recent(d: &mut Driver<State>) {
+    d.click(Target::role(Role::MenuItem, "File")).settle();
+    d.click(Target::role(Role::MenuItem, "Open Recent"))
+        .settle();
+}
+
+#[test]
+fn an_open_recent_entry_runs_its_handler_with_its_id() {
+    let (mut d, _) = driver(Bar::InWindow);
+    assert_eq!(recent_names(&d), ["notes.txt", "plan.md", "budget.csv"]);
+    open_recent(&mut d);
+    assert!(
+        d.exists(Target::role(Role::MenuItem, "plan.md")),
+        "precondition: the submenu lists the files"
+    );
+    d.click(Target::role(Role::MenuItem, "plan.md")).settle();
+    assert_eq!(d.app().last, "Opened plan.md");
+    assert_eq!(recent_names(&d), ["plan.md", "notes.txt", "budget.csv"]);
+    assert!(
+        !d.exists(Target::role(Role::MenuItem, "plan.md")),
+        "the menu closed"
+    );
+}
+
+#[test]
+fn enter_on_an_entry_runs_it() {
+    let (mut d, _) = driver(Bar::InWindow);
+    open_recent(&mut d);
+    let budget = d
+        .harness()
+        .get_by_role_and_label(Role::MenuItem, "budget.csv");
+    budget.focus();
+    d.frames(2);
+    assert!(
+        matches!(d.focused(), Some(Focused::Node(path)) if path.contains("OpenRecent")),
+        "precondition: the entry has the focus: {:?}",
+        d.focused()
+    );
+    d.press(Key::Enter).settle();
+    assert_eq!(d.app().last, "Opened budget.csv");
+}
+
+#[test]
+fn an_entry_says_its_detail_as_its_description() {
+    let (mut d, _) = driver(Bar::InWindow);
+    open_recent(&mut d);
+    let notes = d
+        .harness()
+        .get_by_role_and_label(Role::MenuItem, "notes.txt");
+    assert_eq!(
+        notes.accesskit_node().description().as_deref(),
+        Some("Today 10:42")
+    );
+}
+
+#[test]
+fn new_adds_an_entry_and_clear_menu_empties_the_list() {
+    let (mut d, _) = driver(Bar::InWindow);
+    choose(&mut d, "File", "New");
+    assert_eq!(
+        d.app().recent.first().map(|r| r.name.as_str()),
+        Some("Untitled 4.txt")
+    );
+    open_recent(&mut d);
+    assert!(d.exists(Target::role(Role::MenuItem, "Untitled 4.txt")));
+    d.click(Target::role(Role::MenuItem, "Clear Menu")).settle();
+    assert!(d.app().recent.is_empty());
+}
+
+#[test]
+fn the_system_bar_runs_an_entry_with_its_id() {
+    let (mut d, _) = driver(Bar::Platform);
+    d.choose_entry_in_system_bar(example::OPEN_RECENT, example::RecentId(3))
+        .settle();
+    assert_eq!(d.app().last, "Opened budget.csv");
+    assert_eq!(recent_names(&d), ["budget.csv", "notes.txt", "plan.md"]);
+}
+
+#[test]
+fn the_system_bar_runs_nothing_for_an_entry_it_no_longer_has() {
+    let (mut d, _) = driver(Bar::Platform);
+    assert!(
+        d.system_bar_entry(example::OPEN_RECENT, example::RecentId(9))
+            .is_none(),
+        "precondition: no file 9"
+    );
+    d.choose_entry_in_system_bar(example::OPEN_RECENT, example::RecentId(9))
+        .settle();
+    assert_eq!(d.app().last, "nothing yet");
+    assert_eq!(recent_names(&d), ["notes.txt", "plan.md", "budget.csv"]);
+}
+
+#[test]
+fn the_system_bar_shows_an_entry_with_its_detail_after_its_title() {
+    let (d, _) = driver(Bar::Platform);
+    let notes = d
+        .system_bar_entry(example::OPEN_RECENT, example::RecentId(1))
+        .unwrap_or_else(|| panic!("the system bar has notes.txt"));
+    assert_eq!(notes.title, "notes.txt — Today 10:42");
+    assert!(notes.enabled);
+    assert_eq!(notes.checked, None);
+}
+
+#[test]
+fn under_the_settings_dialog_the_page_entries_are_disabled_as_its_commands_are() {
+    let (mut d, _) = driver(Bar::Platform);
+    assert_eq!(d.system_bar_enabled(Cmd::New), Some(true));
+    d.app_mut().settings = Shown::Open;
+    d.frames(20);
+    assert!(
+        d.exists(Target::role(Role::Dialog, "Settings")),
+        "precondition: the dialog is open"
+    );
+    let entry = d
+        .system_bar_entry(example::OPEN_RECENT, example::RecentId(1))
+        .map(|entry| entry.enabled);
+    assert_eq!(entry, d.system_bar_enabled(Cmd::New));
+    assert_eq!(entry, Some(false));
+    d.choose_entry_in_system_bar(example::OPEN_RECENT, example::RecentId(2))
+        .settle();
+    assert_eq!(d.app().last, "nothing yet");
+}
+
+mod context_menu {
+    use eggshell_ui::owned::{Enablement, Mark};
+    use eggshell_ui::{Entries, EntryCommand};
+    use egui::PointerButton;
+
+    use super::*;
+
+    #[derive(Clone, Copy, Debug, Hash)]
+    enum Cmd {
+        Open,
+        Stray,
+    }
+
+    #[derive(Default)]
+    struct App {
+        opened: Vec<u32>,
+    }
+
+    const OPEN: Entries<Cmd, u32> = Entries::new(Cmd::Open);
+    const STRAY: Entries<Cmd, u32> = Entries::new(Cmd::Stray);
+
+    fn view<'f>(b: &mut Builder<'_, 'f, App>, app: &'f App) {
+        b.commands(
+            &Commands::new().add_entries(
+                OPEN,
+                EntryCommand::new(|app: &mut App, n| app.opened.push(n)),
+            ),
+            app,
+        );
+        b.div_with_key("canvas", tw().w_px(200.0).h_px(100.0), |_| {})
+            .context_menu(|m| {
+                m.entry(OPEN, 1, "One").detail("first").add();
+                m.entry(OPEN, 2, "Two")
+                    .enablement(Enablement::Disabled)
+                    .add();
+                m.entry(OPEN, 3, "Three").checked(Mark::On).add();
+                m.entry(STRAY, 4, "Stray").add();
+            });
+    }
+
+    fn opened() -> Driver<App> {
+        let mut d = support::driver(
+            vec2(320.0, 240.0),
+            common::base_text(egui::Theme::Light),
+            App::default(),
+            view,
+        )
+        .build();
+        d.frames(2);
+        let canvas = d.rect(Target::suffix(r#"/"canvas""#));
+        d.click_with(
+            canvas.min + vec2(20.0, 20.0),
+            PointerButton::Secondary,
+            Modifiers::NONE,
+        )
+        .frames(5);
+        assert!(
+            d.exists(Target::role(Role::MenuItem, "One")),
+            "precondition: the context menu is open"
+        );
+        let stray = d.expect_reported(Problem::UnknownCommand);
+        assert!(stray.message.contains("Stray"), "{}", stray.message);
+        d
+    }
+
+    #[test]
+    fn a_context_menu_entry_runs_the_tables_handler_with_its_argument() {
+        let mut d = opened();
+        d.click(Target::role(Role::MenuItem, "One")).settle();
+        assert_eq!(d.app().opened, [1]);
+    }
+
+    #[test]
+    fn a_disabled_entry_does_not_run() {
+        let mut d = opened();
+        d.click(Target::role(Role::MenuItem, "Two")).settle();
+        assert!(d.app().opened.is_empty());
+    }
+
+    #[test]
+    fn a_checked_entry_is_a_check_item() {
+        let mut d = opened();
+        assert!(d.exists(Target::role(Role::MenuItemCheckBox, "Three")));
+        d.click(Target::role(Role::MenuItemCheckBox, "Three"))
+            .settle();
+        assert_eq!(d.app().opened, [3]);
+    }
+
+    #[test]
+    fn an_entry_whose_handler_no_table_has_is_disabled() {
+        let mut d = opened();
+        d.click(Target::role(Role::MenuItem, "Stray")).settle();
+        assert!(d.app().opened.is_empty());
+    }
 }

@@ -4,8 +4,10 @@
 
 use egui::{Id, Key as EguiKey, KeyboardShortcut};
 
+use crate::entries::{Arg, Entry};
 use crate::key::child_id_ref;
-use crate::{Command, CommandState, Key};
+use crate::owned::{Enablement, Mark};
+use crate::{Command, CommandState, Entries, Key};
 
 /// A menu bar's menus, declared from the ids of the application's
 /// [`Commands`](crate::Commands): each item takes its title, shortcut,
@@ -17,7 +19,8 @@ use crate::{Command, CommandState, Key};
 /// menu bar on macOS
 /// and the in-window bar elsewhere. Menus and submenus are keyed by `M`, the
 /// commands by their ids, of type `C`; an item is keyed by its command's id,
-/// so a command appears at most once in a menu.
+/// so a command appears at most once in a menu. An [`entry`](Items::entry)
+/// is keyed by its command and its argument.
 ///
 /// ```
 /// use eggshell_ui::owned::menubar::MenuBar;
@@ -62,6 +65,7 @@ enum Item<M, C> {
     Settings(C),
     Separator,
     Label(String),
+    Entry(Entry),
     Submenu(Menu<M, C>),
 }
 
@@ -135,6 +139,7 @@ impl<M: Key + Clone, C: Key + Clone> Item<M, C> {
             Self::Settings(id) => command(id, true),
             Self::Separator => ShapeItem::Separator,
             Self::Label(text) => ShapeItem::Label(text.clone()),
+            Self::Entry(entry) => ShapeItem::Entry(entry.clone()),
             Self::Submenu(menu) => ShapeItem::Submenu(menu.shape()),
         }
     }
@@ -149,6 +154,7 @@ fn add_items<A: 'static, M: Key + Clone, C: Key + Clone>(
             Item::Command(id) | Item::Settings(id) => m.command(id.clone()).add(),
             Item::Separator => m.separator(),
             Item::Label(text) => m.label(text.clone()),
+            Item::Entry(entry) => m.declared_entry(entry.clone()),
             Item::Submenu(menu) => {
                 m.submenu(menu.key.clone(), menu.title.clone(), |m| {
                     add_items(m, &menu.items);
@@ -191,6 +197,57 @@ impl<M: Key + Clone, C: Key + Clone> Items<M, C> {
         self.items.push(Item::Label(text.into()));
     }
 
+    /// An item saying `title` that runs the handler of `entries` with
+    /// `arg`: an entry of a list the application keeps, such as File ▸ Open
+    /// Recent. The handler is the table's, added with
+    /// [`Commands::add_entries`](crate::Commands::add_entries); with no live
+    /// table holding it, the item is disabled.
+    ///
+    /// The item is keyed by `entries` and `arg`, so `arg` is best an id that
+    /// stays with its entry, not a place in the list: a click made just
+    /// before the list changed then runs on the entry clicked, or on
+    /// nothing if it is gone. An entry appears at most once in a menu, and
+    /// may appear in several.
+    ///
+    /// ```
+    /// use eggshell_ui::Entries;
+    /// use eggshell_ui::owned::Mark;
+    /// use eggshell_ui::owned::menubar::MenuBar;
+    ///
+    /// #[derive(Clone, Hash, Debug)]
+    /// enum Part { File, Recent }
+    /// #[derive(Clone, Hash, Debug)]
+    /// enum Cmd { OpenRecent }
+    /// #[derive(Clone, Copy, Hash, Debug)]
+    /// struct RecentId(u32);
+    ///
+    /// const OPEN_RECENT: Entries<Cmd, RecentId> = Entries::new(Cmd::OpenRecent);
+    ///
+    /// let recent = [(RecentId(7), "notes.txt", "10:42"), (RecentId(3), "plan.md", "Yesterday")];
+    /// let bar: MenuBar<Part, Cmd> = MenuBar::new().menu(Part::File, "File", |m| {
+    ///     m.submenu(Part::Recent, "Open Recent", |m| {
+    ///         for (id, name, opened) in recent {
+    ///             m.entry(OPEN_RECENT, id, name).detail(opened);
+    ///         }
+    ///     });
+    /// });
+    /// ```
+    pub fn entry<T: Key + Clone + Send + Sync>(
+        &mut self,
+        entries: Entries<C, T>,
+        arg: T,
+        title: impl Into<String>,
+    ) -> DeclaredEntry<'_> {
+        self.items
+            .push(Item::Entry(Entry::new(&entries, arg, title.into())));
+        DeclaredEntry {
+            entry: match self.items.last_mut() {
+                Some(Item::Entry(entry)) => Some(entry),
+                _ => None,
+            },
+        }
+    }
+
     /// An item that opens a submenu under `key`, saying `title`, holding
     /// what `items` adds.
     pub fn submenu(&mut self, key: M, title: impl Into<String>, items: impl FnOnce(&mut Self)) {
@@ -199,19 +256,54 @@ impl<M: Key + Clone, C: Key + Clone> Items<M, C> {
     }
 }
 
+/// An [`entry`](Items::entry) just added, to say more of it.
+pub struct DeclaredEntry<'i> {
+    entry: Option<&'i mut Entry>,
+}
+
+impl DeclaredEntry<'_> {
+    fn with(mut self, change: impl FnOnce(&mut Entry)) -> Self {
+        if let Some(entry) = self.entry.as_deref_mut() {
+            change(entry);
+        }
+        self
+    }
+
+    /// Text after the title, such as when the entry was opened: at the end
+    /// of the item, where a shortcut goes, in the in-window bar; after the
+    /// title and a dash on macOS, whose menu items have no second text.
+    /// Assistive technology hears it as the item's description.
+    pub fn detail(self, text: impl Into<String>) -> Self {
+        let text = text.into();
+        self.with(|entry| entry.detail = Some(text))
+    }
+
+    /// Whether the item takes input. An entry is enabled unless this says
+    /// otherwise.
+    pub fn enablement(self, enablement: impl Into<Enablement>) -> Self {
+        let enablement = enablement.into();
+        self.with(|entry| entry.enablement = enablement)
+    }
+
+    /// Makes the item a check item, with a check mark where `mark` is on.
+    pub fn checked(self, mark: Mark) -> Self {
+        self.with(|entry| entry.mark = Some(mark))
+    }
+}
+
 /// A [`MenuBar`] with its command ids hashed, as the tables know them.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct Shape {
     pub(crate) menus: Vec<ShapeMenu>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug)]
 pub(crate) struct ShapeMenu {
     pub(crate) title: String,
     pub(crate) items: Vec<ShapeItem>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug)]
 pub(crate) enum ShapeItem {
     Command {
         id: Id,
@@ -220,6 +312,7 @@ pub(crate) enum ShapeItem {
     },
     Separator,
     Label(String),
+    Entry(Entry),
     Submenu(ShapeMenu),
 }
 
@@ -233,6 +326,39 @@ pub(crate) struct Model {
 }
 
 impl Model {
+    /// What a change of needs a new system menu: the menus, the items'
+    /// kinds and order, which entries there are, and the fixed text. Titles
+    /// (an entry's detail too), enablement, marks and shortcuts are updated
+    /// in place.
+    pub(crate) fn structure(&self) -> u64 {
+        use std::hash::{Hash as _, Hasher as _};
+        fn hash_items(items: &[ModelItem], hasher: &mut impl std::hash::Hasher) {
+            for item in items {
+                match item {
+                    ModelItem::Command(command) => {
+                        (0u8, command.target, command.state == CommandState::Plain).hash(hasher);
+                    }
+                    ModelItem::Separator => 1u8.hash(hasher),
+                    ModelItem::Label(text) => (2u8, text).hash(hasher),
+                    ModelItem::Submenu(menu) => {
+                        (3u8, &menu.title, menu.items.len()).hash(hasher);
+                        hash_items(&menu.items, hasher);
+                    }
+                }
+            }
+        }
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        self.settings
+            .as_ref()
+            .map(|settings| (settings.target, settings.state == CommandState::Plain))
+            .hash(&mut hasher);
+        for menu in &self.menus {
+            (&menu.title, menu.items.len()).hash(&mut hasher);
+            hash_items(&menu.items, &mut hasher);
+        }
+        hasher.finish()
+    }
+
     /// Every command item, the settings item first.
     pub(crate) fn commands(&self) -> Vec<&ModelCommand> {
         fn walk<'m>(items: &'m [ModelItem], out: &mut Vec<&'m ModelCommand>) {
@@ -266,11 +392,30 @@ pub(crate) enum ModelItem {
     Submenu(ModelMenu),
 }
 
-/// A command's item: from the table, or, for an id no live table declares,
-/// disabled and saying the id.
+/// What an item of the system menu bar runs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum Target {
+    /// The command of this id.
+    Command(Id),
+    /// The handler of the entries of the command `family`, with the
+    /// argument of the entry `key`.
+    Entry { family: Id, key: Id },
+}
+
+impl Target {
+    /// The id of the command the item is for.
+    pub(crate) fn command(self) -> Id {
+        match self {
+            Self::Command(id) | Self::Entry { family: id, .. } => id,
+        }
+    }
+}
+
+/// A command's item, or an entry's: from the table, or, for an id no live
+/// table declares, disabled and saying the id.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ModelCommand {
-    pub(crate) id: Id,
+    pub(crate) target: Target,
     pub(crate) title: String,
     pub(crate) shortcut: Option<KeyboardShortcut>,
     pub(crate) enabled: bool,
@@ -293,14 +438,36 @@ impl Shape {
         self.menus.iter().find_map(|menu| find(&menu.items))
     }
 
+    /// The entry `key` of the entries of `family`, if the bar has it.
+    pub(crate) fn entry(&self, family: Id, key: Id) -> Option<&Entry> {
+        fn find(items: &[ShapeItem], family: Id, key: Id) -> Option<&Entry> {
+            items.iter().find_map(|item| match item {
+                ShapeItem::Entry(entry) if entry.family == family && entry.key == key => {
+                    Some(entry)
+                }
+                ShapeItem::Submenu(menu) => find(&menu.items, family, key),
+                _ => None,
+            })
+        }
+        self.menus
+            .iter()
+            .find_map(|menu| find(&menu.items, family, key))
+    }
+
     /// The model of the bar: each command looked up with `find` and read
-    /// from `app`.
+    /// from `app`, each entry's handler with `handled`.
     pub(crate) fn model<'c, A: 'c>(
         &self,
-        find: impl Fn(Id) -> Option<&'c Command<A>>,
+        (find, handled): (
+            impl Fn(Id) -> Option<&'c Command<A>>,
+            impl Fn(Id, &Arg) -> bool,
+        ),
         (app, enabled): (&A, Enabled<'_, A>),
     ) -> Model {
-        let lookup = |id, readable: &str| command(&find, (app, enabled), id, readable);
+        let lookup = Lookup {
+            command: &|id, readable: &str| command(&find, (app, enabled), id, readable),
+            entry: &|entry: &Entry| model_entry(entry, handled(entry.family, &entry.arg)),
+        };
         let mut settings = None;
         let menus = self
             .menus
@@ -308,6 +475,29 @@ impl Shape {
             .map(|menu| model_menu(menu, &lookup, &mut settings))
             .collect();
         Model { menus, settings }
+    }
+}
+
+/// How the model step reads each item that runs something.
+struct Lookup<'l> {
+    command: &'l dyn Fn(Id, &str) -> ModelCommand,
+    entry: &'l dyn Fn(&Entry) -> ModelCommand,
+}
+
+/// An entry's item, enabled only while a live table has its handler.
+fn model_entry(entry: &Entry, handled: bool) -> ModelCommand {
+    ModelCommand {
+        target: Target::Entry {
+            family: entry.family,
+            key: entry.key,
+        },
+        title: entry.system_title(),
+        shortcut: None,
+        enabled: handled && entry.enablement == Enablement::Enabled,
+        state: entry
+            .mark
+            .map_or(CommandState::Plain, CommandState::Checked),
+        known: handled,
     }
 }
 
@@ -322,7 +512,7 @@ fn command<'c, A: 'c>(
 ) -> ModelCommand {
     match find(id) {
         Some(command) => ModelCommand {
-            id,
+            target: Target::Command(id),
             title: command.title().to_owned(),
             shortcut: command.get_shortcut(),
             enabled: enabled(command),
@@ -330,7 +520,7 @@ fn command<'c, A: 'c>(
             known: true,
         },
         None => ModelCommand {
-            id,
+            target: Target::Command(id),
             title: readable.to_owned(),
             shortcut: None,
             enabled: false,
@@ -342,9 +532,10 @@ fn command<'c, A: 'c>(
 
 fn model_menu(
     menu: &ShapeMenu,
-    command: &dyn Fn(Id, &str) -> ModelCommand,
+    lookup: &Lookup<'_>,
     settings: &mut Option<ModelCommand>,
 ) -> ModelMenu {
+    let command = lookup.command;
     let mut items = Vec::new();
     for item in &menu.items {
         match item {
@@ -362,8 +553,9 @@ fn model_menu(
             }
             ShapeItem::Separator => items.push(ModelItem::Separator),
             ShapeItem::Label(text) => items.push(ModelItem::Label(text.clone())),
+            ShapeItem::Entry(entry) => items.push(ModelItem::Command((lookup.entry)(entry))),
             ShapeItem::Submenu(menu) => {
-                items.push(ModelItem::Submenu(model_menu(menu, command, settings)));
+                items.push(ModelItem::Submenu(model_menu(menu, lookup, settings)));
             }
         }
     }
@@ -532,7 +724,7 @@ mod tests {
 
     use super::*;
     use crate::owned::Mark;
-    use crate::{Chord, Commands, TextEdit};
+    use crate::{Chord, Commands, EntryCommand, TextEdit};
 
     #[derive(Clone, Hash, Debug)]
     enum Part {
@@ -553,12 +745,19 @@ mod tests {
         Grid,
         Compact,
         Missing,
+        Open,
     }
+
+    #[derive(Clone, Copy, Hash, Debug)]
+    struct Doc(u32);
+
+    const OPEN: Entries<Cmd, Doc> = Entries::new(Cmd::Open);
 
     #[derive(Default)]
     struct App {
         grid: bool,
         saved: bool,
+        opened: Option<u32>,
     }
 
     fn chord(modifiers: Modifiers, key: EguiKey) -> Chord {
@@ -594,6 +793,10 @@ mod tests {
                 Cmd::Compact,
                 Command::new("Compact", |_| {}).chosen(|_| Mark::On),
             )
+            .add_entries(
+                OPEN,
+                EntryCommand::new(|app: &mut App, Doc(n)| app.opened = Some(n)),
+            )
     }
 
     fn bar() -> MenuBar<Part, Cmd> {
@@ -621,8 +824,17 @@ mod tests {
 
     fn model(app: &App) -> Model {
         let table = table();
-        bar().shape().model(
-            |id| table.find(id),
+        model_of(&bar(), &table, app)
+    }
+
+    fn model_of(bar: &MenuBar<Part, Cmd>, table: &Commands<App>, app: &App) -> Model {
+        let handled = |family, arg: &Arg| {
+            table
+                .find_entries(family)
+                .is_some_and(|handler| handler.takes(arg))
+        };
+        bar.shape().model(
+            (|id| table.find(id), handled),
             (app, &|command| command.enabled_by_app(app)),
         )
     }
@@ -647,7 +859,7 @@ mod tests {
             .menus
             .iter()
             .flat_map(|menu| commands(&menu.items))
-            .find(|command| command.id == id(cmd))
+            .find(|command| command.target == Target::Command(id(cmd)))
             .cloned()
             .unwrap_or_else(|| panic!("no item for {cmd:?}"))
     }
@@ -698,6 +910,7 @@ mod tests {
         let app = App {
             grid: true,
             saved: true,
+            opened: None,
         };
         let model_after = model(&app);
         assert!(!find(&model_after, Cmd::Save).enabled);
@@ -720,13 +933,17 @@ mod tests {
     fn separators_labels_and_submenus_keep_their_places() {
         let model = model(&App::default());
         let file = &model.menus[0].items;
-        assert!(matches!(&file[0], ModelItem::Command(c) if c.id == id(Cmd::New)));
+        assert!(
+            matches!(&file[0], ModelItem::Command(c) if c.target == Target::Command(id(Cmd::New)))
+        );
         assert!(
             matches!(&file[1], ModelItem::Submenu(menu) if menu.title == "Export"
-                && matches!(&menu.items[..], [ModelItem::Command(c)] if c.id == id(Cmd::Pdf)))
+                && matches!(&menu.items[..], [ModelItem::Command(c)] if c.target == Target::Command(id(Cmd::Pdf))))
         );
         assert_eq!(file[2], ModelItem::Separator);
-        assert!(matches!(&file[3], ModelItem::Command(c) if c.id == id(Cmd::Save)));
+        assert!(
+            matches!(&file[3], ModelItem::Command(c) if c.target == Target::Command(id(Cmd::Save)))
+        );
         assert_eq!(
             file.len(),
             4,
@@ -742,11 +959,13 @@ mod tests {
     fn on_macos_settings_moves_to_the_app_menu() {
         let model = model(&App::default());
         let settings = model.settings.clone().unwrap_or_else(|| unreachable!());
-        assert_eq!(settings.id, id(Cmd::Settings));
+        assert_eq!(settings.target, Target::Command(id(Cmd::Settings)));
         assert_eq!(settings.title, "Settings…");
         let file = &model.menus[0].items;
         assert_eq!(file.len(), 4, "{file:?}");
-        assert!(matches!(file.last(), Some(ModelItem::Command(c)) if c.id == id(Cmd::Save)));
+        assert!(
+            matches!(file.last(), Some(ModelItem::Command(c)) if c.target == Target::Command(id(Cmd::Save)))
+        );
         assert_eq!(bar().shape().settings(), Some(id(Cmd::Settings)));
     }
 
@@ -819,6 +1038,157 @@ mod tests {
             "{:?}",
             root.map(|root| &root.commands)
         );
+    }
+
+    /// A file in the File menu's Recent submenu: its id, name and detail.
+    type Recent<'r> = (u32, &'r str, Option<&'r str>);
+
+    fn recent_bar(
+        recent: &[Recent<'_>],
+        extra: impl Fn(&mut Items<Part, Cmd>),
+    ) -> MenuBar<Part, Cmd> {
+        MenuBar::new().menu(Part::File, "File", |m| {
+            m.command(Cmd::New);
+            m.submenu(Part::Export, "Recent", |m| {
+                for &(n, name, detail) in recent {
+                    let entry = m.entry(OPEN, Doc(n), name);
+                    if let Some(detail) = detail {
+                        entry.detail(detail);
+                    }
+                }
+                extra(m);
+            });
+        })
+    }
+
+    fn recent_model(recent: &[Recent<'_>], extra: impl Fn(&mut Items<Part, Cmd>)) -> Model {
+        model_of(&recent_bar(recent, extra), &table(), &App::default())
+    }
+
+    fn submenu_items(model: &Model) -> &[ModelItem] {
+        match &model.menus[0].items[1] {
+            ModelItem::Submenu(menu) => &menu.items,
+            other => panic!("not the Recent submenu: {other:?}"),
+        }
+    }
+
+    fn entry_target(n: u32) -> Target {
+        Target::Entry {
+            family: id(Cmd::Open),
+            key: OPEN.key(&Doc(n)),
+        }
+    }
+
+    fn entry_item(model: &Model, n: u32) -> ModelCommand {
+        model
+            .commands()
+            .into_iter()
+            .find(|command| command.target == entry_target(n))
+            .cloned()
+            .unwrap_or_else(|| panic!("no entry {n}"))
+    }
+
+    #[test]
+    fn entries_keep_their_titles_details_and_places() {
+        let model = recent_model(
+            &[(7, "notes.txt", Some("10:42")), (3, "plan.md", None)],
+            |_| {},
+        );
+        let items = submenu_items(&model);
+        let targets: Vec<Target> = items
+            .iter()
+            .filter_map(|item| match item {
+                ModelItem::Command(command) => Some(command.target),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(targets, [entry_target(7), entry_target(3)]);
+        let notes = entry_item(&model, 7);
+        assert_eq!(notes.title, "notes.txt — 10:42");
+        assert_eq!(notes.shortcut, None);
+        assert!(notes.enabled && notes.known);
+        assert_eq!(notes.state, CommandState::Plain);
+        assert_eq!(entry_item(&model, 3).title, "plan.md");
+    }
+
+    #[test]
+    fn an_entrys_enablement_and_check_mark_are_its_own() {
+        let model = recent_model(&[], |m| {
+            m.entry(OPEN, Doc(1), "off").enablement(false);
+            m.entry(OPEN, Doc(2), "checked").checked(Mark::On);
+        });
+        let off = entry_item(&model, 1);
+        assert!(!off.enabled && off.known);
+        let checked = entry_item(&model, 2);
+        assert!(checked.enabled);
+        assert_eq!(checked.state, CommandState::Checked(Mark::On));
+    }
+
+    #[test]
+    fn an_entry_whose_handler_no_table_has_is_disabled() {
+        const STRAY: Entries<Cmd, Doc> = Entries::new(Cmd::Missing);
+        const WRONG_TYPE: Entries<Cmd, u64> = Entries::new(Cmd::Open);
+        let model = recent_model(&[], |m| {
+            m.entry(STRAY, Doc(1), "stray");
+            m.entry(WRONG_TYPE, 1, "wrong type");
+        });
+        let items = submenu_items(&model);
+        assert_eq!(items.len(), 2, "{items:?}");
+        for item in items {
+            let ModelItem::Command(command) = item else {
+                panic!("not an entry: {item:?}");
+            };
+            assert!(!command.enabled && !command.known, "{command:?}");
+        }
+    }
+
+    #[test]
+    fn an_entry_runs_its_handler_with_its_argument() {
+        let bar = recent_bar(&[(7, "notes.txt", None)], |_| {});
+        let shape = bar.shape();
+        let entry = shape
+            .entry(id(Cmd::Open), OPEN.key(&Doc(7)))
+            .unwrap_or_else(|| panic!("the entry is in the bar"));
+        assert!(shape.entry(id(Cmd::Open), OPEN.key(&Doc(8))).is_none());
+        let table = table();
+        let handler = table
+            .find_entries(entry.family)
+            .unwrap_or_else(|| panic!("the table has the handler"));
+        assert!(handler.takes(&entry.arg));
+        let mut app = App::default();
+        handler.run(&mut app, &entry.arg);
+        assert_eq!(app.opened, Some(7));
+    }
+
+    #[test]
+    fn a_new_list_of_entries_is_a_new_structure_and_new_text_is_not() {
+        let structure = |recent: &[Recent<'_>]| recent_model(recent, |_| {}).structure();
+        let base = structure(&[(1, "a", Some("10:00")), (2, "b", None)]);
+        assert_eq!(
+            base,
+            structure(&[(1, "a renamed", Some("10:05")), (2, "b", Some("now"))]),
+            "titles and details are patched"
+        );
+        for changed in [
+            structure(&[(1, "a", Some("10:00"))]),
+            structure(&[(1, "a", Some("10:00")), (2, "b", None), (3, "c", None)]),
+            structure(&[(2, "b", None), (1, "a", Some("10:00"))]),
+            structure(&[(1, "a", Some("10:00")), (4, "b", None)]),
+        ] {
+            assert_ne!(base, changed);
+        }
+        let marked = |enablement: bool, mark: Option<Mark>| {
+            recent_model(&[], |m| {
+                let entry = m.entry(OPEN, Doc(1), "a").enablement(enablement);
+                if let Some(mark) = mark {
+                    entry.checked(mark);
+                }
+            })
+            .structure()
+        };
+        assert_eq!(marked(true, Some(Mark::Off)), marked(false, Some(Mark::On)));
+        assert_eq!(marked(true, None), marked(false, None));
+        assert_ne!(marked(true, None), marked(true, Some(Mark::Off)));
     }
 
     #[test]

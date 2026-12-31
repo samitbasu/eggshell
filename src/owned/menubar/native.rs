@@ -3,16 +3,16 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::hash::{Hash as _, Hasher as _};
 use std::sync::{Arc, Mutex, Once};
 
-use egui::Id;
 use muda::accelerator::Accelerator;
 use muda::{
     CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu,
 };
 
-use super::declared::{Model, ModelCommand, ModelItem, ModelMenu, Shape, Stock, accelerator};
+use super::declared::{
+    Model, ModelCommand, ModelItem, ModelMenu, Shape, Stock, Target, accelerator,
+};
 use crate::commands::Declared;
 use crate::{CommandState, Problem, Shell};
 
@@ -30,7 +30,7 @@ struct Bar {
     _menu: Menu,
     structure: u64,
     items: Vec<Synced>,
-    ids: HashMap<MenuId, Id>,
+    ids: HashMap<MenuId, Target>,
 }
 
 enum Native {
@@ -39,7 +39,7 @@ enum Native {
 }
 
 struct Synced {
-    id: Id,
+    target: Target,
     item: Native,
     title: String,
     enabled: bool,
@@ -74,7 +74,7 @@ pub(super) fn dispatch<A>(
     {
         stock.run(ctx);
     }
-    let ids: Vec<Id> = BAR.with_borrow(|bar| {
+    let targets: Vec<Target> = BAR.with_borrow(|bar| {
         bar.as_ref().map_or_else(Vec::new, |bar| {
             clicked
                 .iter()
@@ -82,11 +82,11 @@ pub(super) fn dispatch<A>(
                 .collect()
         })
     });
-    super::run_chosen(shell, tables, ids, app);
+    super::run_chosen(shell, tables, Some(shape), targets, app);
     let model = super::live_model(shell, shape, tables, app);
     report_unknown(ctx, &model);
     BAR.with_borrow_mut(|bar| {
-        let structure = structure(&model);
+        let structure = model.structure();
         match bar {
             Some(bar) if bar.structure == structure => {}
             _ => *bar = Some(build(&model, structure)),
@@ -100,46 +100,19 @@ pub(super) fn dispatch<A>(
 fn report_unknown(ctx: &egui::Context, model: &Model) {
     for command in model.commands() {
         if !command.known {
-            crate::report::report(ctx, Problem::UnknownCommand, Some(command.id), || {
-                format!(
-                    "menu bar item for {}: no live command table declares it; it is disabled",
-                    command.title
-                )
-            });
+            crate::report::report(
+                ctx,
+                Problem::UnknownCommand,
+                Some(command.target.command()),
+                || {
+                    format!(
+                        "menu bar item for {}: no live command table declares it; it is disabled",
+                        command.title
+                    )
+                },
+            );
         }
     }
-}
-
-/// What a change of needs a new menu: the menus, the items' kinds and
-/// order, and the fixed text. Command titles, enablement, marks and
-/// shortcuts are updated in place.
-fn structure(model: &Model) -> u64 {
-    fn hash_items(items: &[ModelItem], hasher: &mut impl std::hash::Hasher) {
-        for item in items {
-            match item {
-                ModelItem::Command(command) => {
-                    (0u8, command.id, command.state == CommandState::Plain).hash(hasher);
-                }
-                ModelItem::Separator => 1u8.hash(hasher),
-                ModelItem::Label(text) => (2u8, text).hash(hasher),
-                ModelItem::Submenu(menu) => {
-                    (3u8, &menu.title, menu.items.len()).hash(hasher);
-                    hash_items(&menu.items, hasher);
-                }
-            }
-        }
-    }
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    model
-        .settings
-        .as_ref()
-        .map(|settings| (settings.id, settings.state == CommandState::Plain))
-        .hash(&mut hasher);
-    for menu in &model.menus {
-        (&menu.title, menu.items.len()).hash(&mut hasher);
-        hash_items(&menu.items, &mut hasher);
-    }
-    hasher.finish()
 }
 
 fn append(menu: &Submenu, item: &dyn IsMenuItem) {
@@ -212,7 +185,7 @@ fn app_name() -> String {
 #[derive(Default)]
 struct Built {
     items: Vec<Synced>,
-    ids: HashMap<MenuId, Id>,
+    ids: HashMap<MenuId, Target>,
 }
 
 impl Built {
@@ -236,7 +209,7 @@ impl Built {
     fn command(&mut self, menu: &Submenu, command: &ModelCommand) {
         let id = MenuId::new(format!(
             "eggshell-{}-{}",
-            command.id.value(),
+            command.target.command().value(),
             self.items.len()
         ));
         let item = match command.state {
@@ -251,9 +224,9 @@ impl Built {
                 Native::Check(item)
             }
         };
-        self.ids.insert(id, command.id);
+        self.ids.insert(id, command.target);
         self.items.push(Synced {
-            id: command.id,
+            target: command.target,
             item,
             title: String::new(),
             enabled: false,
@@ -265,7 +238,7 @@ impl Built {
 /// Changes only what differs from what the bar shows.
 fn update(bar: &mut Bar, model: &Model) {
     for (synced, command) in bar.items.iter_mut().zip(model.commands()) {
-        if synced.id != command.id {
+        if synced.target != command.target {
             continue;
         }
         if synced.title != command.title {

@@ -21,6 +21,7 @@ use egui::{Context, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers};
 
 use crate::Problem;
 use crate::clipboard::{Clipboard, ClipboardError, Paste, Via};
+use crate::entries::{Entries, EntryCommand, Handler};
 use crate::key::{Key, child_id, child_id_ref};
 use crate::origin::FocusOrigin;
 use crate::overlay_input::Typing;
@@ -966,12 +967,31 @@ impl<A> Clone for Entry<A> {
 /// of the application's own, usually one enum.
 pub struct Commands<A> {
     entries: Vec<Entry<A>>,
+    handlers: Vec<EntryHandler<A>>,
+}
+
+/// The handler of an [`Entries`], under its command's id.
+struct EntryHandler<A> {
+    id: Id,
+    readable: String,
+    handler: Handler<A>,
+}
+
+impl<A> Clone for EntryHandler<A> {
+    fn clone(&self) -> Self {
+        Self {
+            id: self.id,
+            readable: self.readable.clone(),
+            handler: self.handler.clone(),
+        }
+    }
 }
 
 impl<A> Default for Commands<A> {
     fn default() -> Self {
         Self {
             entries: Vec::new(),
+            handlers: Vec::new(),
         }
     }
 }
@@ -980,6 +1000,7 @@ impl<A> Clone for Commands<A> {
     fn clone(&self) -> Self {
         Self {
             entries: self.entries.clone(),
+            handlers: self.handlers.clone(),
         }
     }
 }
@@ -996,6 +1017,27 @@ impl<A> Commands<A> {
             id: child_id_ref(Id::NULL, &id),
             readable: format!("{id:?}"),
             command: command.into(),
+        });
+        self
+    }
+
+    /// Adds `command` as what the items of `entries` run, each with its own
+    /// argument. It is not a [`Command`]: no chord runs it, and an item for
+    /// its id made with [`Menu::command`] finds nothing.
+    ///
+    /// [`Menu::command`]: crate::owned::menu::Menu::command
+    pub fn add_entries<C: Key, T: Key + Clone + Send + Sync>(
+        mut self,
+        entries: Entries<C, T>,
+        command: EntryCommand<A, T>,
+    ) -> Self
+    where
+        A: 'static,
+    {
+        self.handlers.push(EntryHandler {
+            id: entries.family(),
+            readable: entries.readable(),
+            handler: Handler::new(command),
         });
         self
     }
@@ -1032,6 +1074,14 @@ impl<A> Commands<A> {
             .map(|entry| &entry.command)
     }
 
+    /// The handler of the entries of the command `id`.
+    pub(crate) fn find_entries(&self, id: Id) -> Option<&Handler<A>> {
+        self.handlers
+            .iter()
+            .find(|handler| handler.id == id)
+            .map(|handler| &handler.handler)
+    }
+
     /// Reports what makes a table ambiguous to dispatch: the same key
     /// twice, or the same chord twice. The first entry of a key or chord is
     /// the one that runs.
@@ -1042,6 +1092,23 @@ impl<A> Commands<A> {
 
     #[track_caller]
     fn validate_on(&self, ctx: &Context, host: Host) {
+        let ids = self
+            .entries
+            .iter()
+            .map(|entry| (entry.id, entry.readable.as_str()));
+        let handlers = self
+            .handlers
+            .iter()
+            .map(|handler| (handler.id, handler.readable.as_str()));
+        let all: Vec<(Id, &str)> = ids.chain(handlers).collect();
+        for (at, &(id, readable)) in all.iter().enumerate().skip(self.entries.len()) {
+            let earlier = all.get(..at).unwrap_or_default();
+            if let Some((_, first)) = earlier.iter().find(|(other, _)| *other == id) {
+                report(ctx, Problem::DuplicateCommand, Some(id), || {
+                    format!("command {readable} is added twice (first as {first})")
+                });
+            }
+        }
         for (at, entry) in self.entries.iter().enumerate() {
             let Entry {
                 readable, command, ..
@@ -1225,20 +1292,40 @@ pub(crate) fn visit_all<A>(
 #[cfg_attr(not(feature = "native-menubar"), expect(dead_code))]
 pub(crate) fn find_live<'t, A>(
     shell: &Shell,
-    (declared, live): (&'t [Declared<A>], &[usize]),
+    tables: (&'t [Declared<A>], &[usize]),
     id: Id,
 ) -> Option<&'t Command<A>> {
-    live.iter().find_map(|&root| {
+    live_own(shell, tables).find_map(|table| table.find(id))
+}
+
+/// The handler of the entries of the command `id` in the live tables, as
+/// [`find_live`] finds a command.
+#[cfg_attr(not(feature = "native-menubar"), expect(dead_code))]
+pub(crate) fn find_live_entries<'t, A>(
+    shell: &Shell,
+    tables: (&'t [Declared<A>], &[usize]),
+    id: Id,
+) -> Option<&'t Handler<A>> {
+    live_own(shell, tables).find_map(|table| table.find_entries(id))
+}
+
+/// The live tables of the application data's own type, the nearest first.
+#[cfg_attr(not(feature = "native-menubar"), expect(dead_code))]
+fn live_own<'t, A>(
+    shell: &Shell,
+    (declared, live): (&'t [Declared<A>], &[usize]),
+) -> impl Iterator<Item = &'t Commands<A>> {
+    live.iter().flat_map(move |&root| {
         declared
             .iter()
-            .filter(|table| table.root == root)
+            .filter(move |table| table.root == root)
             .filter(|table| {
                 table
                     .within
                     .is_none_or(|within| shell.mount_selected(within.mount))
             })
-            .find_map(|table| match &table.table {
-                Table::Own(table) => table.find(id),
+            .filter_map(|table| match &table.table {
+                Table::Own(table) => Some(table),
                 Table::Lifted(_) => None,
             })
     })
@@ -1260,16 +1347,8 @@ pub(crate) fn look_up<A>(
     (app, shell): (&A, &Shell),
     id: Id,
 ) -> Option<Bound<A>> {
-    let roots = &core.roots;
-    let live = live_roots(
-        core.current,
-        |root| roots.get(root).and_then(crate::roots::RootDecl::parent),
-        |root| roots.get(root).is_some_and(|root| root.is_modal()),
-    );
-    let command = live
-        .into_iter()
-        .filter_map(|root| tables.iter().find(|(at, _)| *at == root))
-        .find_map(|(_, table)| table.find(id))
+    let command = live_here(core, tables)
+        .find_map(|table| table.find(id))
         .cloned()?;
     Some(Bound {
         id,
@@ -1277,6 +1356,35 @@ pub(crate) fn look_up<A>(
         state: command.state(app),
         command,
     })
+}
+
+/// The handler of the entries of the command `id` in `tables`, as
+/// [`look_up`] finds a command.
+pub(crate) fn look_up_entries<A>(
+    core: &crate::pipeline::FrameCore<'_>,
+    tables: &[(usize, Commands<A>)],
+    id: Id,
+) -> Option<Handler<A>> {
+    live_here(core, tables)
+        .find_map(|table| table.find_entries(id))
+        .cloned()
+}
+
+/// The tables whose chords are live in the root being built, the nearest
+/// first.
+fn live_here<'t, A>(
+    core: &crate::pipeline::FrameCore<'_>,
+    tables: &'t [(usize, Commands<A>)],
+) -> impl Iterator<Item = &'t Commands<A>> {
+    let roots = &core.roots;
+    let live = live_roots(
+        core.current,
+        |root| roots.get(root).and_then(crate::roots::RootDecl::parent),
+        |root| roots.get(root).is_some_and(|root| root.is_modal()),
+    );
+    live.into_iter()
+        .filter_map(|root| tables.iter().find(|(at, _)| *at == root))
+        .map(|(_, table)| table)
 }
 
 /// The roots whose commands are live from `start`: `start`, then the root

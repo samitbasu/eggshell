@@ -924,6 +924,18 @@ mod validation {
     }
 
     #[test]
+    fn entries_under_a_commands_key_are_reported() {
+        const SAVES: eggshell_ui::Entries<Cmd, u32> = eggshell_ui::Entries::new(Cmd::Save);
+        let mut d = declared(|| {
+            Commands::new()
+                .add(Cmd::Save, Command::new("Save", noop))
+                .add_entries(SAVES, eggshell_ui::EntryCommand::new(|_: &mut App, _| {}))
+        });
+        let report = d.expect_reported(Problem::DuplicateCommand);
+        assert!(report.message.contains("added twice"), "{}", report.message);
+    }
+
+    #[test]
     fn a_bare_escape_or_enter_is_no_chord() {
         for key in [Key::Escape, Key::Enter] {
             assert_eq!(Chord::new(Modifiers::NONE, key), None, "{key:?}");

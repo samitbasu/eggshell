@@ -182,6 +182,8 @@ pub mod screenshot;
 #[cfg(any(feature = "driver", feature = "screenshots"))]
 mod window_input;
 
+#[cfg(all(feature = "driver", feature = "native-menubar"))]
+pub use driver::SystemItem;
 #[cfg(feature = "driver")]
 pub use driver::{
     After, Animation, Driver, DriverBuilder, Focused, Painted, PaintedText, Path, Press, Reports,

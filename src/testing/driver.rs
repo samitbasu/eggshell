@@ -17,6 +17,8 @@ use egui_kittest::{Harness, HarnessBuilder};
 use super::{PixelsPerPoint, PlacedFrame, list};
 use crate::contract::WindowFocus;
 use crate::key::{Key, child_id};
+#[cfg(feature = "native-menubar")]
+use crate::owned::menubar::declared::Target as SystemTarget;
 use crate::{Builder, Chord, LayoutState, Problem, Report, Shell, TextStyle};
 
 /// egui's own animation time, which kittest sets to zero.
@@ -162,6 +164,20 @@ pub enum Reports {
 /// [`KeyboardShortcut`] or a [`Chord`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Press(KeyboardShortcut);
+
+/// An item of the application's menu bar as the macOS system menu bar shows
+/// it, from [`Driver::system_bar_entry`].
+#[cfg(feature = "native-menubar")]
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct SystemItem {
+    /// What the item says: an entry's title, then its detail after a dash.
+    pub title: String,
+    /// Whether the item takes input.
+    pub enabled: bool,
+    /// The check mark of a check item; `None` for a plain item.
+    pub checked: Option<crate::owned::Mark>,
+}
 
 impl From<EguiKey> for Press {
     fn from(key: EguiKey) -> Self {
@@ -1104,7 +1120,31 @@ impl<A: 'static> Driver<A> {
     #[cfg(feature = "native-menubar")]
     pub fn choose_in_system_bar<K: crate::Key>(&mut self, id: K) -> &mut Self {
         let id = crate::child_id(egui::Id::NULL, id);
-        self.shell().kept.with(|kept| kept.system_chosen.push(id));
+        self.choose_target(SystemTarget::Command(id))
+    }
+
+    /// Chooses the [entry](crate::owned::menubar::Items::entry) of `entries`
+    /// with `arg` in the application's menu bar as the macOS system menu bar
+    /// does, as [`choose_in_system_bar`](Self::choose_in_system_bar) chooses a
+    /// command's item. An entry the bar no longer has runs nothing.
+    #[cfg(feature = "native-menubar")]
+    pub fn choose_entry_in_system_bar<C: crate::Key, T: crate::Key + Clone + Send + Sync>(
+        &mut self,
+        entries: crate::Entries<C, T>,
+        arg: T,
+    ) -> &mut Self {
+        let target = SystemTarget::Entry {
+            family: entries.family(),
+            key: entries.key(&arg),
+        };
+        self.choose_target(target)
+    }
+
+    #[cfg(feature = "native-menubar")]
+    fn choose_target(&mut self, target: SystemTarget) -> &mut Self {
+        self.shell()
+            .kept
+            .with(|kept| kept.system_chosen.push(target));
         self.harness.step();
         self
     }
@@ -1116,13 +1156,43 @@ impl<A: 'static> Driver<A> {
     #[cfg(feature = "native-menubar")]
     pub fn system_bar_enabled<K: crate::Key>(&self, id: K) -> Option<bool> {
         let id = crate::child_id(egui::Id::NULL, id);
+        self.system_item(SystemTarget::Command(id))
+            .map(|item| item.enabled)
+    }
+
+    /// The [entry](crate::owned::menubar::Items::entry) of `entries` with
+    /// `arg` in the application's menu bar as the macOS system menu bar
+    /// shows it, on every platform, as
+    /// [`system_bar_enabled`](Self::system_bar_enabled) reads a command's
+    /// item.
+    #[cfg(feature = "native-menubar")]
+    pub fn system_bar_entry<C: crate::Key, T: crate::Key + Clone + Send + Sync>(
+        &self,
+        entries: crate::Entries<C, T>,
+        arg: T,
+    ) -> Option<SystemItem> {
+        self.system_item(SystemTarget::Entry {
+            family: entries.family(),
+            key: entries.key(&arg),
+        })
+    }
+
+    #[cfg(feature = "native-menubar")]
+    fn system_item(&self, target: SystemTarget) -> Option<SystemItem> {
         self.shell().kept.with(|kept| {
             let model = kept.system_model.as_ref()?;
             model
                 .commands()
                 .into_iter()
-                .find(|command| command.id == id)
-                .map(|command| command.enabled)
+                .find(|command| command.target == target)
+                .map(|command| SystemItem {
+                    title: command.title.clone(),
+                    enabled: command.enabled,
+                    checked: match command.state {
+                        crate::CommandState::Checked(mark) => Some(mark),
+                        _ => None,
+                    },
+                })
         })
     }
 

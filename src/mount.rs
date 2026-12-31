@@ -17,7 +17,7 @@ use egui::{Id, Pos2};
 
 use crate::NodeUi as _;
 use crate::builder::{Builder, NodeHandle, Slot};
-use crate::commands::{Commands, Declared, Table, Within, look_up};
+use crate::commands::{Commands, Declared, Table, Within, look_up, look_up_entries};
 use crate::owned::options::{Options, Resolved};
 use crate::owned::tooltip::{BuildBuilt, build_built};
 use crate::pipeline::{AppFn, DismissFn, DrawFn, FrameCore, Sink, Twice};
@@ -319,6 +319,11 @@ impl<'f, R: 'static, S: 'static> Sink<'f, S> for Lensed<'_, 'f, R, S> {
     fn command(&self, id: Id, shell: &crate::Shell) -> Option<crate::commands::Bound<S>> {
         let declared = self.mount.declared.try_borrow().ok()?;
         look_up(self, &declared.tables, (declared.app?, shell), id)
+    }
+
+    fn entries(&self, id: Id) -> Option<crate::entries::Handler<S>> {
+        let declared = self.mount.declared.try_borrow().ok()?;
+        look_up_entries(self, &declared.tables, id)
     }
 
     fn dispatch(&mut self, declared: Declared<S>) {
