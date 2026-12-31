@@ -328,9 +328,15 @@ impl ClipboardSource for System {
                     text: text.as_string().filter(|text| !text.is_empty()),
                     image: None,
                 }),
-                Err(error) => Err(ClipboardError::Failed(
-                    error.as_string().unwrap_or_else(|| format!("{error:?}")),
-                )),
+                Err(error) => {
+                    web_sys::console::warn_2(
+                        &"eggshell: the clipboard read failed:".into(),
+                        &error,
+                    );
+                    Err(ClipboardError::Failed(
+                        error.as_string().unwrap_or_else(|| format!("{error:?}")),
+                    ))
+                }
             });
         });
     }

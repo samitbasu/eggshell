@@ -850,12 +850,23 @@ pub(crate) fn take_answers(shell: &Shell) -> Answers<Id> {
 
 /// Queues `chord` for the text field that is the focus origin, at the next
 /// dispatch.
+/// A paste reads the clipboard now, in the pass of the click: Safari lets
+/// a page read it only while it handles the user's gesture.
 fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
     let ctx = shell.ctx();
     let target = shell.focus_origin().and_then(|origin| origin.edit_target());
-    shell.kept.viewport(ctx.viewport_id(), |here| {
-        here.edits.pending.push(PendingEdit { chord, target });
-    });
+    if is_paste_chord(chord) {
+        let later = arrival(shell, |edits| &mut edits.pastes, target);
+        if let Some(read) = shell.read_clipboard_then(later) {
+            shell.kept.viewport(ctx.viewport_id(), |here| {
+                here.edits.pastes.push((target, read));
+            });
+        }
+    } else {
+        shell.kept.viewport(ctx.viewport_id(), |here| {
+            here.edits.pending.push(PendingEdit { chord, target });
+        });
+    }
     ctx.request_repaint();
 }
 
@@ -878,16 +889,6 @@ pub(crate) fn send_edits(shell: &Shell) {
         paste(ctx, read);
     }
     for PendingEdit { chord, target } in pending {
-        if is_paste_chord(chord) {
-            let later = arrival(shell, |edits| &mut edits.pastes, target);
-            if let Some(read) = shell.read_clipboard_then(later) {
-                if let Some(target) = target {
-                    target.restore(ctx);
-                }
-                paste(ctx, read);
-            }
-            continue;
-        }
         match target {
             Some(target) => target.restore(ctx),
             None if TextEdit::of(chord) == Some(TextEdit::Copy) => {

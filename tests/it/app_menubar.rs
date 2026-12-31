@@ -153,6 +153,40 @@ fn paste_from_the_menu_puts_the_clipboards_text_in_the_field() {
 }
 
 #[test]
+fn a_menu_paste_reads_the_clipboard_in_the_pass_of_the_click() {
+    let (mut d, fake) = typed("ab");
+    fake.set_text("cd");
+    fake.hold_reads();
+    assert_eq!(edit_enabled(&mut d, ["Paste"]), [true], "precondition");
+    let at = d.rect(Target::role(Role::MenuItem, "Paste")).center();
+    d.harness_mut().hover_at(at);
+    d.harness_mut().step();
+    d.harness_mut().event(egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed: true,
+        modifiers: Modifiers::NONE,
+    });
+    d.harness_mut().step();
+    assert_eq!(fake.held_reads(), 0, "precondition: no read on the press");
+    d.harness_mut().event(egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: Modifiers::NONE,
+    });
+    d.harness_mut().step();
+    assert_eq!(
+        fake.held_reads(),
+        1,
+        "the release's pass asked for the read"
+    );
+    fake.answer_reads();
+    d.settle();
+    assert_eq!(d.app().text, "abcd");
+}
+
+#[test]
 fn a_menu_paste_whose_read_answers_later_reaches_the_field_then() {
     let (mut d, fake) = typed("ab");
     fake.set_text("cd");

@@ -148,6 +148,31 @@ fn a_menu_click_whose_read_answers_later_runs_the_command_then() {
 }
 
 #[test]
+fn a_menu_click_reads_the_clipboard_in_the_pass_of_the_release() {
+    let (mut d, fake) = harness();
+    fake.hold_reads();
+    d.click(Target::suffix(FILE)).frames(5);
+    let at = d.rect(Target::suffix(ITEM)).center();
+    d.harness_mut().hover_at(at);
+    d.harness_mut().step();
+    for pressed in [true, false] {
+        assert_eq!(fake.held_reads(), 0, "no read before the release");
+        d.harness_mut().event(Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        });
+        d.harness_mut().step();
+    }
+    assert_eq!(
+        fake.held_reads(),
+        1,
+        "the release's pass asked for the read"
+    );
+}
+
+#[test]
 fn a_read_refused_later_is_heard() {
     let (mut d, fake) = harness();
     fake.hold_reads();

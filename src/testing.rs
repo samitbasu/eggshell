@@ -944,6 +944,14 @@ impl FakeClipboard {
         }
     }
 
+    /// How many reads are held, waiting for [`answer_reads`](Self::answer_reads).
+    pub fn held_reads(&self) -> usize {
+        match &self.state().reads {
+            Reads::AtOnce => 0,
+            Reads::Held(replies) => replies.len(),
+        }
+    }
+
     /// Answers the reads held since the last call, with what the clipboard
     /// holds now, or the refusal; reads go on being held.
     pub fn answer_reads(&self) {
