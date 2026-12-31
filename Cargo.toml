@@ -144,7 +144,7 @@ arboard = { version = "3.6", optional = true, default-features = false, features
 eframe = { version = "0.37", default-features = false, features = ["wgpu"] }
 wasm-bindgen-futures = "0.4"
 wasm-bindgen = "0.2.126"
-web-sys = { version = "0.3.103", features = ["CssStyleDeclaration", "Document", "DomRect", "Element", "Event", "EventTarget", "HtmlCanvasElement", "HtmlElement", "KeyboardEvent", "MutationObserver", "MutationObserverInit", "Node", "ScrollBehavior", "ScrollIntoViewOptions", "ScrollLogicalPosition", "VisualViewport", "Window"] }
+web-sys = { version = "0.3.103", features = ["Clipboard", "CssStyleDeclaration", "Document", "DomRect", "Element", "Event", "EventTarget", "HtmlCanvasElement", "HtmlElement", "KeyboardEvent", "MutationObserver", "MutationObserverInit", "Navigator", "Node", "ScrollBehavior", "ScrollIntoViewOptions", "ScrollLogicalPosition", "VisualViewport", "Window"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
 egui-wgpu = { version = "0.37", optional = true, default-features = false }

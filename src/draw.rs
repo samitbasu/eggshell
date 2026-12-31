@@ -2838,6 +2838,11 @@ impl<A> Painting<A> {
         if here.home == Home::Page {
             crate::owned::menubar::dispatch(&shell, tables, app);
         }
+        let mut answers = crate::commands::take_answers(&shell);
+        if !answers.is_empty() {
+            let answer = &mut Visit::Answer(&mut answers);
+            crate::commands::visit_all(&ctx, &shell, typing, tables, app, answer);
+        }
         crate::commands::visit_all(&ctx, &shell, typing, tables, app, &mut Visit::Fire);
         let page_live = commanding.contains(&here.root);
         if page_live {

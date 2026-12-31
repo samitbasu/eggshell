@@ -388,6 +388,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             return item.allowed(Enablement::Disabled);
         };
         let Bound {
+            id: bound_id,
             command,
             enablement,
             state,
@@ -400,7 +401,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             CommandState::Chosen(mark) => (Role::MenuItemRadio, Lead::Dot(mark)),
         };
         let title = command.title().to_owned();
-        let run = CommandItem::new(move |app| command.activate(app, &shell));
+        let run = CommandItem::new(move |app| command.activate(bound_id, app, &shell));
         let mut item = self.chain(id, title, run, role, lead).allowed(enablement);
         item.shortcut = keys;
         item

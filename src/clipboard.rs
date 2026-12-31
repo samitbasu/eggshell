@@ -11,7 +11,7 @@
 //! the chord (the event's contents) and from a menu click (a read), collapsed
 //! the same way.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use egui::ColorImage;
 
@@ -76,6 +76,39 @@ pub trait ClipboardSource: Send + Sync {
     }
     /// Puts `image` on the clipboard.
     fn write_image(&self, image: &ColorImage) -> Result<(), ClipboardError>;
+    /// Reads the clipboard and sends what it holds to `reply`, at once or
+    /// when the read resolves: on the web a read is a promise the user may
+    /// be asked to allow. A [`read`](Self::read) sent at once unless
+    /// overridden.
+    fn read_then(&self, reply: ClipboardReply) {
+        reply.send(self.read());
+    }
+}
+
+/// Where a [`ClipboardSource::read_then`] sends its read, at once or later.
+/// One dropped unsent is a read that never answers: nothing is pasted.
+pub struct ClipboardReply(Arc<Mutex<Reply>>);
+
+type Later = Box<dyn FnOnce(Result<Clipboard, ClipboardError>) + Send>;
+
+enum Reply {
+    Waiting,
+    Sent(Result<Clipboard, ClipboardError>),
+    Later(Later),
+}
+
+impl ClipboardReply {
+    /// Sends what the read found, or why it failed.
+    pub fn send(self, read: Result<Clipboard, ClipboardError>) {
+        let mut reply = crate::sync::lock(&self.0);
+        match std::mem::replace(&mut *reply, Reply::Waiting) {
+            Reply::Later(later) => {
+                drop(reply);
+                later(read);
+            }
+            Reply::Waiting | Reply::Sent(_) => *reply = Reply::Sent(read),
+        }
+    }
 }
 
 /// What a paste carries: one thing, as egui's paste events do. Text wins over
@@ -141,6 +174,24 @@ impl Shell {
     /// What the clipboard holds now, from this layout's source.
     pub fn read_clipboard(&self) -> Result<Clipboard, ClipboardError> {
         self.source().read()
+    }
+
+    /// Reads the clipboard: what it holds if the source answers at once,
+    /// else `None`, and `later` gets the read when it resolves.
+    pub(crate) fn read_clipboard_then(
+        &self,
+        later: impl FnOnce(Result<Clipboard, ClipboardError>) + Send + 'static,
+    ) -> Option<Result<Clipboard, ClipboardError>> {
+        let reply = Arc::new(Mutex::new(Reply::Waiting));
+        self.source().read_then(ClipboardReply(reply.clone()));
+        let mut reply = crate::sync::lock(&reply);
+        match std::mem::replace(&mut *reply, Reply::Waiting) {
+            Reply::Sent(read) => Some(read),
+            Reply::Waiting | Reply::Later(_) => {
+                *reply = Reply::Later(Box::new(later));
+                None
+            }
+        }
     }
 
     /// Puts `image` on the clipboard. Unlike `Context::copy_image`, it
@@ -261,5 +312,26 @@ impl ClipboardSource for System {
 
     fn write_image(&self, _image: &ColorImage) -> Result<(), ClipboardError> {
         Err(ClipboardError::Unavailable)
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn read_then(&self, reply: ClipboardReply) {
+        let Some(window) = web_sys::window() else {
+            reply.send(Err(ClipboardError::Unavailable));
+            return;
+        };
+        let read = window.navigator().clipboard().read_text();
+        wasm_bindgen_futures::spawn_local(async move {
+            let read = wasm_bindgen_futures::JsFuture::from(read).await;
+            reply.send(match read {
+                Ok(text) => Ok(Clipboard {
+                    text: text.as_string().filter(|text| !text.is_empty()),
+                    image: None,
+                }),
+                Err(error) => Err(ClipboardError::Failed(
+                    error.as_string().unwrap_or_else(|| format!("{error:?}")),
+                )),
+            });
+        });
     }
 }

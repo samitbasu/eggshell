@@ -9,7 +9,7 @@ use eggshell_ui::overlay::Shown;
 use eggshell_ui::owned::menubar::MenuBar;
 use eggshell_ui::prelude::*;
 use eggshell_ui::testing::{Driver, FakeClipboard, Focused, Target};
-use eggshell_ui::{Builder, Chord, Command, Commands, Problem};
+use eggshell_ui::{Builder, Chord, ClipboardError, Command, Commands, Problem};
 use egui::{Key, Modifiers, Role, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 
@@ -150,6 +150,31 @@ fn paste_from_the_menu_puts_the_clipboards_text_in_the_field() {
     fake.set_text("cd");
     choose(&mut d, "Edit", "Paste");
     assert_eq!(d.app().text, "abcd");
+}
+
+#[test]
+fn a_menu_paste_whose_read_answers_later_reaches_the_field_then() {
+    let (mut d, fake) = typed("ab");
+    fake.set_text("cd");
+    fake.hold_reads();
+    choose(&mut d, "Edit", "Paste");
+    assert_eq!(d.app().text, "ab", "nothing until the read answers");
+    fake.answer_reads();
+    d.settle();
+    assert_eq!(d.app().text, "abcd");
+    assert!(in_field(&d), "the field has the focus back");
+}
+
+#[test]
+fn a_menu_paste_whose_read_is_refused_pastes_nothing() {
+    let (mut d, fake) = typed("ab");
+    fake.set_text("cd");
+    fake.hold_reads();
+    choose(&mut d, "Edit", "Paste");
+    fake.refuse(Some(ClipboardError::Failed("denied".into())));
+    fake.answer_reads();
+    d.settle();
+    assert_eq!(d.app().text, "ab");
 }
 
 #[test]

@@ -135,6 +135,31 @@ fn a_failed_read_does_not_run_the_command_and_is_heard() {
 }
 
 #[test]
+fn a_menu_click_whose_read_answers_later_runs_the_command_then() {
+    let (mut d, fake) = harness();
+    fake.set_text("hello");
+    fake.hold_reads();
+    click_paste(&mut d);
+    assert!(d.app().pasted.is_empty() && d.app().errors.is_empty());
+    fake.answer_reads();
+    d.frames(3);
+    assert_eq!(d.app().pasted, [Paste::Text("hello".into())]);
+    assert_eq!(d.app().via, [Via::Read]);
+}
+
+#[test]
+fn a_read_refused_later_is_heard() {
+    let (mut d, fake) = harness();
+    fake.hold_reads();
+    click_paste(&mut d);
+    fake.refuse(Some(ClipboardError::Failed("denied".into())));
+    fake.answer_reads();
+    d.frames(3);
+    assert!(d.app().pasted.is_empty());
+    assert_eq!(d.app().errors, [ClipboardError::Failed("denied".into())]);
+}
+
+#[test]
 fn the_chord_pastes_the_events_text_whatever_the_clipboard_says() {
     let (mut d, fake) = harness();
     fake.refuse(Some(ClipboardError::Unavailable));

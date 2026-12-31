@@ -92,7 +92,7 @@ impl<A: 'static> Items<A> {
     pub fn command_group(&mut self, heading: impl Into<String>, table: &Commands<A>, app: &A) {
         let shell = self.shell.clone();
         self.group(heading, |items| {
-            for (at, command) in table.iter().enumerate() {
+            for (at, (id, command)) in table.with_ids().enumerate() {
                 let command: Command<A> = command.clone();
                 let shell = shell.clone();
                 let shortcut = command.shortcut_text(shell.ctx());
@@ -103,7 +103,7 @@ impl<A: 'static> Items<A> {
                 if let Some(shortcut) = shortcut {
                     item = item.shortcut(shortcut);
                 }
-                item.on_click(move |app| command.activate(app, &shell));
+                item.on_click(move |app| command.activate(id, app, &shell));
             }
         });
     }

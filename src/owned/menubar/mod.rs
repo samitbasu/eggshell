@@ -376,7 +376,7 @@ fn run_chosen<A>(
         if let Some(command) = crate::commands::find_live(shell, tables, id).cloned()
             && command.is_enabled(app, shell)
         {
-            command.activate(app, shell);
+            command.activate(id, app, shell);
         }
     }
 }

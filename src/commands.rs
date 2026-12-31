@@ -20,7 +20,7 @@
 use egui::{Context, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers};
 
 use crate::Problem;
-use crate::clipboard::{ClipboardError, Paste, Via};
+use crate::clipboard::{Clipboard, ClipboardError, Paste, Via};
 use crate::key::{Key, child_id, child_id_ref};
 use crate::origin::FocusOrigin;
 use crate::overlay_input::Typing;
@@ -539,31 +539,44 @@ impl<A> Command<A> {
 
     /// TODO(prose): runs the command from the application's own code (a paste reads the clipboard), whether or not it [`is_enabled`](Self::is_enabled). Unlike a click on its menu item, it never sends its chord to a text field.
     pub fn run(&self, app: &mut A, shell: &Shell) {
-        self.fire(app, None, shell);
+        self.fire(app, Contents::Read(Answer::Now), shell);
     }
 
-    /// `pasted` is what the chord's event carried, if it was one.
-    fn fire(&self, app: &mut A, pasted: Option<Paste>, shell: &Shell) {
+    fn fire(&self, app: &mut A, contents: Contents, shell: &Shell) {
         match self.run {
             Run::Plain(run) => run(app),
             Run::Shell(run) => run(app, shell),
-            Run::Paste { run, on_error } => {
-                let paste = match pasted {
-                    Some(paste) => Ok((paste, Via::Event)),
-                    None => shell
-                        .read_clipboard()
-                        .map(|held| (Paste::from(held), Via::Read)),
-                };
-                match paste {
-                    Ok((paste, via)) => run(app, paste, via),
-                    Err(error) => {
-                        if let Some(hear) = on_error {
-                            hear(app, error);
+            Run::Paste { run, .. } => {
+                let read = match contents {
+                    Contents::Event(paste) => return run(app, paste, Via::Event),
+                    Contents::Read(Answer::Now) => shell.read_clipboard(),
+                    Contents::Read(Answer::Later(id)) => {
+                        let later = arrival(shell, |edits| &mut edits.commands, id);
+                        match shell.read_clipboard_then(later) {
+                            Some(read) => read,
+                            None => return,
                         }
                     }
-                }
+                };
+                self.answer(app, read);
             }
             Run::Text(edit) => send_to_text(shell, edit.chord().into()),
+        }
+    }
+
+    /// Runs a paste command on what a read of the clipboard found, or tells
+    /// its `on_error` why the read failed.
+    fn answer(&self, app: &mut A, read: Result<Clipboard, ClipboardError>) {
+        let Run::Paste { run, on_error } = self.run else {
+            return;
+        };
+        match read {
+            Ok(held) => run(app, Paste::from(held), Via::Read),
+            Err(error) => {
+                if let Some(hear) = on_error {
+                    hear(app, error);
+                }
+            }
         }
     }
 
@@ -572,7 +585,7 @@ impl<A> Command<A> {
     /// [focus origin](Shell::focus_origin) is a text field, a command that
     /// would leave its chord to the field sends the chord to the field
     /// instead of running.
-    pub(crate) fn activate(&self, app: &mut A, shell: &Shell) {
+    pub(crate) fn activate(&self, id: Id, app: &mut A, shell: &Shell) {
         let typing = shell.focus_origin().is_some_and(|origin| origin.is_text());
         match self.get_shortcut() {
             Some(chord)
@@ -582,7 +595,7 @@ impl<A> Command<A> {
             {
                 send_to_text(shell, chord);
             }
-            _ => self.fire(app, None, shell),
+            _ => self.fire(app, Contents::Read(Answer::Later(id)), shell),
         }
     }
 
@@ -783,10 +796,56 @@ pub(crate) struct PendingEdit {
     target: Option<EditTarget>,
 }
 
-/// What a layout keeps of the text field edits a menu sends.
+/// What a layout keeps of the text field edits a menu sends, and of the
+/// clipboard reads that answer after the pass that asked.
 #[derive(Default)]
 pub(crate) struct TextEdits {
     pending: Vec<PendingEdit>,
+    pastes: Answers<Option<EditTarget>>,
+    commands: Answers<Id>,
+}
+
+/// Clipboard reads that resolved, each with what it was for.
+pub(crate) type Answers<T> = Vec<(T, Result<Clipboard, ClipboardError>)>;
+
+/// Where a paste command's contents come from.
+enum Contents {
+    /// The chord's paste event, with what the backend read.
+    Event(Paste),
+    /// A read of the clipboard.
+    Read(Answer),
+}
+
+/// When a paste command hears a read that resolves after the pass that
+/// asked: at a later dispatch, as the command `Id` names it in the live
+/// tables, or never, for a command the application runs itself, which
+/// reads at once.
+#[derive(Clone, Copy)]
+enum Answer {
+    Later(Id),
+    Now,
+}
+
+/// What a read that resolves later does: keeps it, for `list` of the
+/// layout's edits, with `key`, and asks for a pass to deliver it.
+fn arrival<T: Send + 'static>(
+    shell: &Shell,
+    list: fn(&mut TextEdits) -> &mut Answers<T>,
+    key: T,
+) -> impl FnOnce(Result<Clipboard, ClipboardError>) + Send + 'static {
+    let (ctx, kept) = (shell.ctx().clone(), shell.kept.clone());
+    let viewport = ctx.viewport_id();
+    move |read| {
+        kept.viewport(viewport, |here| list(&mut here.edits).push((key, read)));
+        ctx.request_repaint_of(viewport);
+    }
+}
+
+/// Takes the paste commands' reads that resolved since the last dispatch.
+pub(crate) fn take_answers(shell: &Shell) -> Answers<Id> {
+    shell.kept.viewport(shell.ctx().viewport_id(), |here| {
+        std::mem::take(&mut here.edits.commands)
+    })
 }
 
 /// Queues `chord` for the text field that is the focus origin, at the next
@@ -806,10 +865,29 @@ fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
 /// fields, never a command.
 pub(crate) fn send_edits(shell: &Shell) {
     let ctx = shell.ctx();
-    let pending = shell.kept.viewport(ctx.viewport_id(), |here| {
-        std::mem::take(&mut here.edits.pending)
+    let (pending, pastes) = shell.kept.viewport(ctx.viewport_id(), |here| {
+        (
+            std::mem::take(&mut here.edits.pending),
+            std::mem::take(&mut here.edits.pastes),
+        )
     });
+    for (target, read) in pastes {
+        if let Some(target) = target {
+            target.restore(ctx);
+        }
+        paste(ctx, read);
+    }
     for PendingEdit { chord, target } in pending {
+        if is_paste_chord(chord) {
+            let later = arrival(shell, |edits| &mut edits.pastes, target);
+            if let Some(read) = shell.read_clipboard_then(later) {
+                if let Some(target) = target {
+                    target.restore(ctx);
+                }
+                paste(ctx, read);
+            }
+            continue;
+        }
         match target {
             Some(target) => target.restore(ctx),
             None if TextEdit::of(chord) == Some(TextEdit::Copy) => {
@@ -818,34 +896,36 @@ pub(crate) fn send_edits(shell: &Shell) {
             }
             None => {}
         }
-        let pasted = || shell.read_clipboard().ok().and_then(|held| held.text);
-        if let Some(event) = chord_event(chord, pasted) {
-            ctx.input_mut(|input| input.events.push(event));
-        }
+        ctx.input_mut(|input| input.events.push(chord_event(chord)));
     }
 }
 
-/// The event egui's backends send for a press of `chord`: a cut, copy or
-/// paste event for `Cmd+X`, `Cmd+C` and `Cmd+V`, a key press otherwise.
-/// `None` for a paste with no text to paste.
-pub(crate) fn chord_event(
-    chord: KeyboardShortcut,
-    pasted: impl FnOnce() -> Option<String>,
-) -> Option<Event> {
-    if is_clipboard_chord(chord) {
-        return match chord.logical_key {
-            EguiKey::X => Some(Event::Cut),
-            EguiKey::C => Some(Event::Copy),
-            _ => pasted().map(Event::Paste),
-        };
+/// Gives egui the paste event of the text a read found. A failed read
+/// pastes nothing, as a refused paste chord does.
+fn paste(ctx: &Context, read: Result<Clipboard, ClipboardError>) {
+    if let Some(text) = read.ok().and_then(|held| held.text) {
+        ctx.input_mut(|input| input.events.push(Event::Paste(text)));
     }
-    Some(Event::Key {
+}
+
+/// The event egui's backends send for a press of `chord`, but for the
+/// paste chord, whose event carries a read: a cut or copy event for `Cmd+X`
+/// and `Cmd+C`, a key press otherwise.
+fn chord_event(chord: KeyboardShortcut) -> Event {
+    if is_clipboard_chord(chord) {
+        match chord.logical_key {
+            EguiKey::X => return Event::Cut,
+            EguiKey::C => return Event::Copy,
+            _ => {}
+        }
+    }
+    Event::Key {
         key: chord.logical_key,
         physical_key: None,
         pressed: true,
         repeat: false,
         modifiers: chord.modifiers,
-    })
+    }
 }
 
 /// Whether a text field would act on the chord: egui's own list of chords that
@@ -923,6 +1003,12 @@ impl<A> Commands<A> {
     /// other than the menus and the dispatcher, such as a native menu bar.
     pub fn iter(&self) -> impl Iterator<Item = &Command<A>> {
         self.entries.iter().map(|entry| &entry.command)
+    }
+
+    /// Each command with the id it was added under, in order.
+    #[cfg(feature = "command")]
+    pub(crate) fn with_ids(&self) -> impl Iterator<Item = (Id, &Command<A>)> {
+        self.entries.iter().map(|entry| (entry.id, &entry.command))
     }
 
     /// TODO(prose): the command added under `id`, or `None` if there is none.
@@ -1007,6 +1093,10 @@ pub(crate) fn presses(chord: KeyboardShortcut, key: EguiKey, held: Modifiers) ->
 
 /// Whether `chord` arrives as a cut, copy or paste event rather than a key
 /// press: `Cmd+X`, `Cmd+C` or `Cmd+V`.
+fn is_paste_chord(chord: KeyboardShortcut) -> bool {
+    is_clipboard_chord(chord) && chord.logical_key == EguiKey::V
+}
+
 pub(crate) fn is_clipboard_chord(chord: KeyboardShortcut) -> bool {
     matches!(chord.logical_key, EguiKey::X | EguiKey::C | EguiKey::V)
         && Modifiers::COMMAND.matches_exact(chord.modifiers)
@@ -1053,6 +1143,8 @@ pub(crate) enum Visit<'v> {
     Fire,
     /// Collects the chord.
     Claim(&'v mut Vec<KeyboardShortcut>),
+    /// Hands each paste command the reads that resolved for it.
+    Answer(&'v mut Answers<Id>),
 }
 
 /// What runs a table's chords on the application data.
@@ -1153,6 +1245,7 @@ pub(crate) fn find_live<'t, A>(
 
 /// A command as `app` has it now, for an item or a button that runs it.
 pub(crate) struct Bound<A> {
+    pub(crate) id: Id,
     pub(crate) command: Command<A>,
     pub(crate) enablement: Enablement,
     pub(crate) state: CommandState,
@@ -1178,6 +1271,7 @@ pub(crate) fn look_up<A>(
         .find_map(|(_, table)| table.find(id))
         .cloned()?;
     Some(Bound {
+        id,
         enablement: command.is_enabled(app, shell).into(),
         state: command.state(app),
         command,
@@ -1217,20 +1311,29 @@ impl<A> Commands<A> {
         app: &mut A,
         visit: &mut Visit<'_>,
     ) {
-        for Entry { command, .. } in &self.entries {
-            let armed = command.armed(typing, app, shell);
+        for &Entry {
+            id, ref command, ..
+        } in &self.entries
+        {
             match visit {
                 Visit::Fire => {
-                    let pressed = armed
+                    let pressed = command
+                        .armed(typing, app, shell)
                         .into_iter()
                         .filter_map(|chord| consume(ctx, chord))
                         .reduce(|first, _| first);
                     if let Some(press) = pressed {
-                        command.fire(app, press.pasted(), shell);
+                        command.fire(app, press.contents(id), shell);
                         ctx.request_repaint();
                     }
                 }
-                Visit::Claim(chords) => chords.extend(armed),
+                Visit::Claim(chords) => chords.extend(command.armed(typing, app, shell)),
+                Visit::Answer(answers) => {
+                    while let Some(at) = answers.iter().position(|(to, _)| *to == id) {
+                        let (_, read) = answers.remove(at);
+                        command.answer(app, read);
+                    }
+                }
             }
         }
     }
@@ -1245,10 +1348,10 @@ enum Press {
 }
 
 impl Press {
-    fn pasted(self) -> Option<Paste> {
+    fn contents(self, id: Id) -> Contents {
         match self {
-            Self::Key => None,
-            Self::Paste(paste) => Some(paste),
+            Self::Key => Contents::Read(Answer::Later(id)),
+            Self::Paste(paste) => Contents::Event(paste),
         }
     }
 }
