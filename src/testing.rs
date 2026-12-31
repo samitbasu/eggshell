@@ -898,6 +898,15 @@ struct FakeState {
     held: crate::Clipboard,
     written: Vec<egui::ColorImage>,
     refusal: Option<crate::ClipboardError>,
+    reads: Reads,
+}
+
+#[derive(Default)]
+enum Reads {
+    #[default]
+    AtOnce,
+    /// As on the web: a read answers only when the test says.
+    Held(Vec<crate::ClipboardReply>),
 }
 
 impl FakeClipboard {
@@ -925,18 +934,77 @@ impl FakeClipboard {
         self.state().refusal = error;
     }
 
+    /// Makes reads answer as the web's do, when [`answer_reads`](Self::answer_reads)
+    /// sends them what the clipboard holds then; a read that must answer at
+    /// once is unavailable meanwhile.
+    pub fn hold_reads(&self) {
+        let mut state = self.state();
+        if matches!(state.reads, Reads::AtOnce) {
+            state.reads = Reads::Held(Vec::new());
+        }
+    }
+
+    /// How many reads are held, waiting for [`answer_reads`](Self::answer_reads).
+    pub fn held_reads(&self) -> usize {
+        match &self.state().reads {
+            Reads::AtOnce => 0,
+            Reads::Held(replies) => replies.len(),
+        }
+    }
+
+    /// Answers the reads held since the last call, with what the clipboard
+    /// holds now, or the refusal; reads go on being held.
+    pub fn answer_reads(&self) {
+        let (replies, read) = {
+            let mut state = self.state();
+            let replies = match &mut state.reads {
+                Reads::AtOnce => Vec::new(),
+                Reads::Held(replies) => std::mem::take(replies),
+            };
+            (replies, state.answer())
+        };
+        for reply in replies {
+            reply.send(read.clone());
+        }
+    }
+
     /// The images written, oldest first.
     pub fn written(&self) -> Vec<egui::ColorImage> {
         self.state().written.clone()
     }
 }
 
+impl FakeState {
+    fn answer(&self) -> Result<crate::Clipboard, crate::ClipboardError> {
+        match &self.refusal {
+            Some(error) => Err(error.clone()),
+            None => Ok(self.held.clone()),
+        }
+    }
+}
+
 impl crate::ClipboardSource for FakeClipboard {
     fn read(&self) -> Result<crate::Clipboard, crate::ClipboardError> {
         let state = self.state();
-        match &state.refusal {
-            Some(error) => Err(error.clone()),
-            None => Ok(state.held.clone()),
+        match state.reads {
+            Reads::AtOnce => state.answer(),
+            Reads::Held(_) => Err(crate::ClipboardError::Unavailable),
+        }
+    }
+
+    fn has_text(&self) -> Result<bool, crate::ClipboardError> {
+        self.state().answer().map(|held| held.text.is_some())
+    }
+
+    fn read_then(&self, reply: crate::ClipboardReply) {
+        let mut state = self.state();
+        match &mut state.reads {
+            Reads::AtOnce => {
+                let read = state.answer();
+                drop(state);
+                reply.send(read);
+            }
+            Reads::Held(replies) => replies.push(reply),
         }
     }
 

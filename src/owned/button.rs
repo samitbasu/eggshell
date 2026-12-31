@@ -537,7 +537,9 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
     /// [`Commands`](crate::Commands) declared on the builder: it is disabled
     /// while the command is, and clicking it runs the command, as a menu item
     /// for it does (see [`Menu::command`](crate::owned::menu::Menu::command)). The
-    /// label is the button's own.
+    /// label is the button's own. Pressing it leaves the
+    /// [focus origin](crate::Shell::focus_origin) as it was, so it acts on
+    /// the text field or node that had focus.
     ///
     /// If no live table declares `id`, the button is added disabled and is
     /// reported as [`UnknownCommand`](crate::Problem::UnknownCommand).
@@ -562,8 +564,14 @@ impl<'a, 'f, A: 'static> Chain<'a, 'f, A> {
         if bound.enablement == Enablement::Disabled {
             self.opts.common.set_enablement(Enablement::Disabled);
         }
-        let (command, shell) = (bound.command, self.b.shell());
-        self.on_click(move |app| command.run(app, &shell));
+        let (id, command, shell) = (bound.id, bound.command, self.b.shell());
+        let own = std::mem::take(&mut self.on_response);
+        let keeper = shell.clone();
+        self.on_response.set(move |app, response| {
+            crate::origin::keep_on_press(keeper.ctx(), &keeper.kept, response);
+            own.run(app, response);
+        });
+        self.on_click(move |app| command.activate(id, app, &shell));
     }
 
     /// Adds a button that does nothing when it is clicked: a placeholder, or

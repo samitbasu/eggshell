@@ -302,10 +302,24 @@ pub(crate) fn shown_at(ctx: &Context) -> Option<Rect> {
     })
 }
 
-/// Notes that the menu or bubble of the selection is shown this pass: a
-/// press on it, or Escape that closes it, leaves the selection.
+/// Notes that the menu or bubble of the selection is shown this pass, or
+/// that a press lands on a menu or its trigger: a press on it, or Escape
+/// that closes it, leaves the selection.
 pub(crate) fn chrome_shown(ctx: &Context) {
     with_state(ctx, |state| state.chrome = Chrome::Shown);
+}
+
+/// Whether the page has text selected, which a Copy with no text field to
+/// go to copies.
+pub(crate) fn has_selection(ctx: &Context) -> bool {
+    peek(ctx, |state| match &state.selection {
+        Some(Selection::All(_)) => true,
+        Some(Selection::Range(range)) => {
+            range.primary.widget != range.secondary.widget
+                || range.primary.ccursor.index != range.secondary.ccursor.index
+        }
+        None => false,
+    })
 }
 
 /// Whether this pass copies a selection that spans more than one text: it

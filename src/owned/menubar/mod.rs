@@ -317,24 +317,68 @@ impl<'s, 'b, 'f, A: 'static, K: Key + Clone> AppChain<'s, 'b, 'f, A, K> {
     }
 }
 
-/// The application's menu bar's part of a draw, at the dispatch: reports
-/// commands on chords the stock macOS menus keep and, on macOS, runs the
-/// system bar's clicks and brings its items up to date.
+/// The application's menu bar's part of a draw, at the dispatch: runs the
+/// items chosen in the system bar (or by a test in its stead), reports
+/// commands on chords the stock macOS menus keep and, on macOS, brings the
+/// system bar's items up to date.
 #[cfg(feature = "native-menubar")]
 pub(crate) fn dispatch<A>(
     shell: &crate::Shell,
-    typing: crate::overlay_input::Typing,
     tables: (&[crate::commands::Declared<A>], &[usize]),
     app: &mut A,
 ) {
+    let chosen = shell
+        .kept
+        .with(|kept| std::mem::take(&mut kept.system_chosen));
+    run_chosen(shell, tables, chosen, app);
     let Some(shape) = shell.kept.with(|kept| kept.app_bar.take()) else {
         return;
     };
     report_system_chords(shell.ctx(), &shape, tables.0);
+    #[cfg(feature = "driver")]
+    {
+        let model = live_model(shell, &shape, tables, app);
+        shell.kept.with(|kept| kept.system_model = Some(model));
+    }
     #[cfg(target_os = "macos")]
-    native::dispatch(shell, typing, &shape, tables, app);
-    #[cfg(not(target_os = "macos"))]
-    let _ = (typing, app);
+    native::dispatch(shell, &shape, tables, app);
+}
+
+/// The system bar's model of `shape`, its commands looked up in the live
+/// tables as `app` has them now.
+#[cfg(all(
+    feature = "native-menubar",
+    any(target_os = "macos", feature = "driver")
+))]
+fn live_model<A>(
+    shell: &crate::Shell,
+    shape: &declared::Shape,
+    tables: (&[crate::commands::Declared<A>], &[usize]),
+    app: &A,
+) -> declared::Model {
+    let enabled = |command: &crate::Command<A>| command.is_enabled(app, shell);
+    shape.model(
+        |id| crate::commands::find_live(shell, tables, id),
+        (app, &enabled),
+    )
+}
+
+/// Runs the commands `ids` name in the live tables, as clicks on their items
+/// in the system menu bar: a disabled one does not run.
+#[cfg(feature = "native-menubar")]
+fn run_chosen<A>(
+    shell: &crate::Shell,
+    tables: (&[crate::commands::Declared<A>], &[usize]),
+    ids: impl IntoIterator<Item = egui::Id>,
+    app: &mut A,
+) {
+    for id in ids {
+        if let Some(command) = crate::commands::find_live(shell, tables, id).cloned()
+            && command.is_enabled(app, shell)
+        {
+            command.activate(id, app, shell);
+        }
+    }
 }
 
 #[cfg(feature = "native-menubar")]

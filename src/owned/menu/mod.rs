@@ -354,6 +354,9 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
     /// declared on the builder: its label is the command's title, it shows the
     /// command's shortcut as the platform writes it, it is disabled while the
     /// command is, and activating it runs the command, which closes the menu.
+    /// While the [focus origin](crate::Shell::focus_origin) is a text field,
+    /// a command whose chord the field would take sends the chord to the
+    /// field instead of running, as the macOS system menu bar does.
     /// A [`checked`](crate::Command::checked) command's item has a check mark
     /// and a [`chosen`](crate::Command::chosen) one's a dot. Finish it with
     /// [`add`](ItemChain::add).
@@ -385,6 +388,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             return item.allowed(Enablement::Disabled);
         };
         let Bound {
+            id: bound_id,
             command,
             enablement,
             state,
@@ -397,7 +401,7 @@ impl<'f, A: 'static> Menu<'_, 'f, A> {
             CommandState::Chosen(mark) => (Role::MenuItemRadio, Lead::Dot(mark)),
         };
         let title = command.title().to_owned();
-        let run = CommandItem::new(move |app| command.run(app, &shell));
+        let run = CommandItem::new(move |app| command.activate(bound_id, app, &shell));
         let mut item = self.chain(id, title, run, role, lead).allowed(enablement);
         item.shortcut = keys;
         item
@@ -1304,6 +1308,10 @@ impl<'a, 'f, A: 'static, K: crate::Key + Clone> Chain<'a, 'f, A, K> {
             .on_response(move |app, response| {
                 on_response.run(app, response);
                 let ctx = &on_key.ctx;
+                crate::origin::keep_on_press(ctx, &on_key.kept, response);
+                if response.is_pointer_button_down_on() {
+                    crate::text_select::chrome_shown(ctx);
+                }
                 let open = on_key.kept.with(|kept| kept.menus.is_open(trigger));
                 ctx.accesskit_node_builder(response.id, |node| {
                     node.set_expanded(open);

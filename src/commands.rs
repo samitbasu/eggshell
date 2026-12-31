@@ -20,8 +20,9 @@
 use egui::{Context, Event, Id, Key as EguiKey, KeyboardShortcut, Modifiers};
 
 use crate::Problem;
-use crate::clipboard::{ClipboardError, Paste, Via};
+use crate::clipboard::{Clipboard, ClipboardError, Paste, Via};
 use crate::key::{Key, child_id, child_id_ref};
+use crate::origin::FocusOrigin;
 use crate::overlay_input::Typing;
 use crate::owned::{Enablement, Mark};
 use crate::report::report;
@@ -80,6 +81,7 @@ impl<A> Copy for Shows<A> {}
 /// When a command runs: shared by plain and paste commands.
 struct Binding<A> {
     enabled: fn(&A) -> bool,
+    enabled_by_origin: Option<fn(&A, Option<&FocusOrigin>) -> bool>,
     shortcut: Option<Chord>,
     alternates: Vec<Chord>,
     in_text: Option<InText>,
@@ -89,6 +91,7 @@ impl<A> Clone for Binding<A> {
     fn clone(&self) -> Self {
         Self {
             enabled: self.enabled,
+            enabled_by_origin: self.enabled_by_origin,
             shortcut: self.shortcut,
             alternates: self.alternates.clone(),
             in_text: self.in_text,
@@ -100,6 +103,7 @@ impl<A> Default for Binding<A> {
     fn default() -> Self {
         Self {
             enabled: |_| true,
+            enabled_by_origin: None,
             shortcut: None,
             alternates: Vec::new(),
             in_text: None,
@@ -250,6 +254,13 @@ impl<A> PasteCommand<A> {
         self
     }
 
+    /// Whether the command can run now, reading the focus origin, as
+    /// [`Command::enabled_by_origin`].
+    pub fn enabled_by_origin(mut self, enabled: fn(&A, Option<&FocusOrigin>) -> bool) -> Self {
+        self.binding.enabled_by_origin = Some(enabled);
+        self
+    }
+
     /// What the command does while a text field has the keyboard, as
     /// [`Command::in_text`].
     pub fn in_text(mut self, in_text: InText) -> Self {
@@ -285,7 +296,7 @@ enum Run<A> {
         run: fn(&mut A, Paste, Via),
         on_error: Option<fn(&mut A, ClipboardError)>,
     },
-    /// The text field's own edit, sent to the field that last had focus.
+    /// The text field's own edit, sent to the focus origin's text field.
     Text(TextEdit),
 }
 
@@ -350,11 +361,13 @@ impl<A> Command<A> {
     /// the edit in a menu.
     ///
     /// Activating its menu item gives the focus back to the text field that
-    /// last had it (before the menu took the focus) and sends the field the
-    /// edit's key, so the field does the edit as if the key had been pressed;
-    /// with no such field, the key goes to the page, where a Copy copies the
-    /// page's selected text. The command never takes its chord: pressed on
-    /// the keyboard, the chord reaches the field as it always does.
+    /// is the [focus origin](Shell::focus_origin) (it had the focus before
+    /// the menu took it) and sends the field the edit's key, so the field
+    /// does the edit as if the key had been pressed; with no such field, the
+    /// key goes to the page, where a Copy copies the page's selected text.
+    /// With no such field the item is disabled, but for a Copy while the page
+    /// has text selected. The command never takes its chord: pressed on the
+    /// keyboard, the chord reaches the field as it always does.
     ///
     /// ```
     /// use eggshell_ui::{Command, Commands, TextEdit};
@@ -392,8 +405,35 @@ impl<A> Command<A> {
     /// Whether the command can run now. A disabled command's menu item is
     /// disabled and its chord is left alone, so whatever is underneath it
     /// still gets the key.
+    ///
+    /// While the [focus origin](Shell::focus_origin) is a text field, the
+    /// field decides instead for a command whose chord would go to the
+    /// field (see [`is_enabled`](Self::is_enabled)).
     pub fn enabled(mut self, enabled: fn(&A) -> bool) -> Self {
         self.binding.enabled = enabled;
+        self
+    }
+
+    /// Whether the command can run now, from the application data and the
+    /// [focus origin](Shell::focus_origin), `None` when nothing is: so that
+    /// a Delete is enabled only while a row of a list is the origin, say.
+    /// Each call replaces the last; with [`enabled`](Self::enabled) too, the
+    /// command is enabled only while both say so.
+    ///
+    /// ```
+    /// use eggshell_ui::{Command, FocusOrigin};
+    ///
+    /// #[derive(Default)]
+    /// struct App { rows: Vec<String> }
+    ///
+    /// let delete = Command::new("Delete", |app: &mut App| { app.rows.pop(); })
+    ///     .enabled(|app| !app.rows.is_empty())
+    ///     .enabled_by_origin(|_, origin: Option<&FocusOrigin>| {
+    ///         origin.is_some_and(|origin| !origin.is_text())
+    ///     });
+    /// ```
+    pub fn enabled_by_origin(mut self, enabled: fn(&A, Option<&FocusOrigin>) -> bool) -> Self {
+        self.binding.enabled_by_origin = Some(enabled);
         self
     }
 
@@ -447,59 +487,115 @@ impl<A> Command<A> {
         self.get_shortcut().map(|chord| ctx.format_shortcut(&chord))
     }
 
-    /// TODO(prose): whether the command can run now, as [`enabled`](Self::enabled) says; what a palette asks before it offers it.
-    pub fn is_enabled(&self, app: &A) -> bool {
+    /// TODO(prose): whether the command can run now; what a palette asks before it offers it.
+    ///
+    /// While the [focus origin](Shell::focus_origin) is a text field, the
+    /// field decides for a [`text_edit`](Self::text_edit) command and for a
+    /// command whose chord activating it would send to the field: Cut and
+    /// Copy while the field has a selection, Paste while the clipboard holds
+    /// text (always on the web, where reading the clipboard can ask the
+    /// user), Undo and Redo while the field has an edit to take back or make
+    /// again, Select All while the field holds text, any other chord always.
+    /// With no text field as the origin, a `text_edit` command has nothing to
+    /// act on and is disabled, but for Copy while the page has text selected,
+    /// which it copies. Otherwise [`enabled`](Self::enabled) and
+    /// [`enabled_by_origin`](Self::enabled_by_origin) decide.
+    pub fn is_enabled(&self, app: &A, shell: &Shell) -> bool {
+        let origin = shell.focus_origin();
+        if let Some((target, chord)) = self.field_target(origin.as_ref()) {
+            return target.allows(chord, shell);
+        }
+        let page = match self.run {
+            Run::Text(TextEdit::Copy) => crate::text_select::has_selection(shell.ctx()),
+            Run::Text(_) => false,
+            _ => true,
+        };
+        page && (self.binding.enabled)(app)
+            && self
+                .binding
+                .enabled_by_origin
+                .is_none_or(|enabled| enabled(app, origin.as_ref()))
+    }
+
+    /// The application's own say, without a shell, for a test of a model
+    /// that has none.
+    #[cfg(test)]
+    pub(crate) fn enabled_by_app(&self, app: &A) -> bool {
         (self.binding.enabled)(app)
     }
 
-    /// TODO(prose): runs the command as a click on its menu item does (a paste reads the clipboard), whether or not it [`is_enabled`](Self::is_enabled).
-    pub fn run(&self, app: &mut A, shell: &Shell) {
-        self.fire(app, None, shell);
+    /// The origin's text field and the chord the command would send it, if
+    /// activating the command now would send one.
+    fn field_target(&self, origin: Option<&FocusOrigin>) -> Option<(EditTarget, KeyboardShortcut)> {
+        let target = origin?.edit_target()?;
+        let chord = match self.run {
+            Run::Text(edit) => edit.chord().into(),
+            _ => self
+                .get_shortcut()
+                .filter(|&chord| !self.fires_while_typing(chord))?,
+        };
+        Some((target, chord))
     }
 
-    /// `pasted` is what the chord's event carried, if it was one.
-    fn fire(&self, app: &mut A, pasted: Option<Paste>, shell: &Shell) {
+    /// TODO(prose): runs the command from the application's own code (a paste reads the clipboard), whether or not it [`is_enabled`](Self::is_enabled). Unlike a click on its menu item, it never sends its chord to a text field.
+    pub fn run(&self, app: &mut A, shell: &Shell) {
+        self.fire(app, Contents::Read(Answer::Now), shell);
+    }
+
+    fn fire(&self, app: &mut A, contents: Contents, shell: &Shell) {
         match self.run {
             Run::Plain(run) => run(app),
             Run::Shell(run) => run(app, shell),
-            Run::Paste { run, on_error } => {
-                let paste = match pasted {
-                    Some(paste) => Ok((paste, Via::Event)),
-                    None => shell
-                        .read_clipboard()
-                        .map(|held| (Paste::from(held), Via::Read)),
-                };
-                match paste {
-                    Ok((paste, via)) => run(app, paste, via),
-                    Err(error) => {
-                        if let Some(hear) = on_error {
-                            hear(app, error);
+            Run::Paste { run, .. } => {
+                let read = match contents {
+                    Contents::Event(paste) => return run(app, paste, Via::Event),
+                    Contents::Read(Answer::Now) => shell.read_clipboard(),
+                    Contents::Read(Answer::Later(id)) => {
+                        let later = arrival(shell, |edits| &mut edits.commands, id);
+                        match shell.read_clipboard_then(later) {
+                            Some(read) => read,
+                            None => return,
                         }
                     }
-                }
+                };
+                self.answer(app, read);
             }
             Run::Text(edit) => send_to_text(shell, edit.chord().into()),
         }
     }
 
-    /// Runs the command as a click on its item in the system menu bar does.
-    /// The menu takes the item's chord before the window sees it, so while a
-    /// text field has the keyboard a command that would leave the chord to
-    /// the field sends it to the field instead of running.
-    #[cfg_attr(
-        not(all(feature = "native-menubar", target_os = "macos")),
-        expect(dead_code)
-    )]
-    pub(crate) fn activate(&self, app: &mut A, shell: &Shell, typing: Typing) {
+    /// Runs a paste command on what a read of the clipboard found, or tells
+    /// its `on_error` why the read failed.
+    fn answer(&self, app: &mut A, read: Result<Clipboard, ClipboardError>) {
+        let Run::Paste { run, on_error } = self.run else {
+            return;
+        };
+        match read {
+            Ok(held) => run(app, Paste::from(held), Via::Read),
+            Err(error) => {
+                if let Some(hear) = on_error {
+                    hear(app, error);
+                }
+            }
+        }
+    }
+
+    /// Runs the command as a click on an item or a button for it does, in a
+    /// menu, the system menu bar or the window. While the
+    /// [focus origin](Shell::focus_origin) is a text field, a command that
+    /// would leave its chord to the field sends the chord to the field
+    /// instead of running.
+    pub(crate) fn activate(&self, id: Id, app: &mut A, shell: &Shell) {
+        let typing = shell.focus_origin().is_some_and(|origin| origin.is_text());
         match self.get_shortcut() {
             Some(chord)
-                if typing == Typing::Yes
+                if typing
                     && !matches!(self.run, Run::Text(_))
                     && !self.fires_while_typing(chord) =>
             {
                 send_to_text(shell, chord);
             }
-            _ => self.fire(app, None, shell),
+            _ => self.fire(app, Contents::Read(Answer::Later(id)), shell),
         }
     }
 
@@ -509,8 +605,8 @@ impl<A> Command<A> {
     }
 
     /// The command's chords a press of which would run the command now.
-    fn armed(&self, typing: Typing, app: &A) -> Vec<KeyboardShortcut> {
-        if !self.is_enabled(app) || self.is_text_edit() {
+    fn armed(&self, typing: Typing, app: &A, shell: &Shell) -> Vec<KeyboardShortcut> {
+        if self.is_text_edit() || !self.is_enabled(app, shell) {
             return Vec::new();
         }
         self.get_shortcuts()
@@ -547,6 +643,22 @@ pub enum TextEdit {
 }
 
 impl TextEdit {
+    const ALL: [Self; 6] = [
+        Self::Undo,
+        Self::Redo,
+        Self::Cut,
+        Self::Copy,
+        Self::Paste,
+        Self::SelectAll,
+    ];
+
+    /// The edit a press of `chord` makes in a text field, matched exactly.
+    fn of(chord: KeyboardShortcut) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|edit| same_chord(edit.chord().into(), chord))
+    }
+
     /// What its menu item says.
     pub fn title(self) -> &'static str {
         match self {
@@ -585,6 +697,50 @@ impl TextEdit {
 pub(crate) struct EditTarget {
     field: Id,
     selection: Option<egui::text::CCursorRange>,
+    /// What the field could do, if the library drew it.
+    can: Option<FieldCan>,
+}
+
+/// What a text field the library draws could do as it was last drawn with
+/// focus, beyond its selection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct FieldCan {
+    copy: bool,
+    undo: bool,
+    redo: bool,
+    select_all: bool,
+}
+
+/// Whether a field lets its text be copied: a password field does not.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Copies {
+    Yes,
+    No,
+}
+
+impl FieldCan {
+    fn key(field: Id) -> Id {
+        field.with("eggshell-field-can")
+    }
+
+    /// Notes what the focused field `field` holding `text` could do.
+    pub(crate) fn note(ctx: &Context, field: Id, text: &str, copies: Copies) {
+        let Some(state) = egui::text_edit::TextEditState::load(ctx, field) else {
+            return;
+        };
+        let undoer = state.undoer();
+        let now = state
+            .cursor
+            .char_range()
+            .map(|range| (range, text.to_owned()));
+        let can = Self {
+            copy: copies == Copies::Yes,
+            undo: now.as_ref().is_some_and(|now| undoer.has_undo(now)),
+            redo: now.as_ref().is_some_and(|now| undoer.has_redo(now)),
+            select_all: !text.is_empty(),
+        };
+        ctx.data_mut(|data| data.insert_temp(Self::key(field), can));
+    }
 }
 
 impl EditTarget {
@@ -592,7 +748,31 @@ impl EditTarget {
     pub(crate) fn of(ctx: &Context, field: Id) -> Self {
         let selection = egui::text_edit::TextEditState::load(ctx, field)
             .and_then(|state| state.cursor.char_range());
-        Self { field, selection }
+        let can = ctx.data(|data| data.get_temp::<FieldCan>(FieldCan::key(field)));
+        Self {
+            field,
+            selection,
+            can,
+        }
+    }
+
+    /// Whether the field would act on `chord` now: an edit that has
+    /// something to act on, or any other chord. What a field the library
+    /// did not draw could do beyond its selection is not known, so it is
+    /// taken to be able to.
+    fn allows(self, chord: KeyboardShortcut, shell: &Shell) -> bool {
+        let selected = self
+            .selection
+            .is_some_and(|range| range.primary.index != range.secondary.index);
+        let can = |says: fn(FieldCan) -> bool| self.can.is_none_or(says);
+        match TextEdit::of(chord) {
+            Some(TextEdit::Cut | TextEdit::Copy) => selected && can(|can| can.copy),
+            Some(TextEdit::Paste) => shell.holds_text(),
+            Some(TextEdit::Undo) => can(|can| can.undo),
+            Some(TextEdit::Redo) => can(|can| can.redo),
+            Some(TextEdit::SelectAll) => can(|can| can.select_all),
+            None => true,
+        }
     }
 
     /// Gives the field its focus and its selection back, if it is still on
@@ -616,23 +796,77 @@ pub(crate) struct PendingEdit {
     target: Option<EditTarget>,
 }
 
-/// What a layout keeps of the text field edits a menu sends.
+/// What a layout keeps of the text field edits a menu sends, and of the
+/// clipboard reads that answer after the pass that asked.
 #[derive(Default)]
 pub(crate) struct TextEdits {
-    /// The text field that last had focus, while focus has since been only
-    /// in overlays or nowhere: where a menu's edit goes.
-    pub(crate) target: Option<EditTarget>,
     pending: Vec<PendingEdit>,
+    pastes: Answers<Option<EditTarget>>,
+    commands: Answers<Id>,
 }
 
-/// Queues `chord` for the text field that last had focus, at the next
+/// Clipboard reads that resolved, each with what it was for.
+pub(crate) type Answers<T> = Vec<(T, Result<Clipboard, ClipboardError>)>;
+
+/// Where a paste command's contents come from.
+enum Contents {
+    /// The chord's paste event, with what the backend read.
+    Event(Paste),
+    /// A read of the clipboard.
+    Read(Answer),
+}
+
+/// When a paste command hears a read that resolves after the pass that
+/// asked: at a later dispatch, as the command `Id` names it in the live
+/// tables, or never, for a command the application runs itself, which
+/// reads at once.
+#[derive(Clone, Copy)]
+enum Answer {
+    Later(Id),
+    Now,
+}
+
+/// What a read that resolves later does: keeps it, for `list` of the
+/// layout's edits, with `key`, and asks for a pass to deliver it.
+fn arrival<T: Send + 'static>(
+    shell: &Shell,
+    list: fn(&mut TextEdits) -> &mut Answers<T>,
+    key: T,
+) -> impl FnOnce(Result<Clipboard, ClipboardError>) + Send + 'static {
+    let (ctx, kept) = (shell.ctx().clone(), shell.kept.clone());
+    let viewport = ctx.viewport_id();
+    move |read| {
+        kept.viewport(viewport, |here| list(&mut here.edits).push((key, read)));
+        ctx.request_repaint_of(viewport);
+    }
+}
+
+/// Takes the paste commands' reads that resolved since the last dispatch.
+pub(crate) fn take_answers(shell: &Shell) -> Answers<Id> {
+    shell.kept.viewport(shell.ctx().viewport_id(), |here| {
+        std::mem::take(&mut here.edits.commands)
+    })
+}
+
+/// Queues `chord` for the text field that is the focus origin, at the next
 /// dispatch.
+/// A paste reads the clipboard now, in the pass of the click: Safari lets
+/// a page read it only while it handles the user's gesture.
 fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
     let ctx = shell.ctx();
-    shell.kept.viewport(ctx.viewport_id(), |here| {
-        let target = here.edits.target;
-        here.edits.pending.push(PendingEdit { chord, target });
-    });
+    let target = shell.focus_origin().and_then(|origin| origin.edit_target());
+    if is_paste_chord(chord) {
+        let later = arrival(shell, |edits| &mut edits.pastes, target);
+        if let Some(read) = shell.read_clipboard_then(later) {
+            shell.kept.viewport(ctx.viewport_id(), |here| {
+                here.edits.pastes.push((target, read));
+            });
+        }
+    } else {
+        shell.kept.viewport(ctx.viewport_id(), |here| {
+            here.edits.pending.push(PendingEdit { chord, target });
+        });
+    }
     ctx.request_repaint();
 }
 
@@ -642,41 +876,57 @@ fn send_to_text(shell: &Shell, chord: KeyboardShortcut) {
 /// fields, never a command.
 pub(crate) fn send_edits(shell: &Shell) {
     let ctx = shell.ctx();
-    let pending = shell.kept.viewport(ctx.viewport_id(), |here| {
-        std::mem::take(&mut here.edits.pending)
+    let (pending, pastes) = shell.kept.viewport(ctx.viewport_id(), |here| {
+        (
+            std::mem::take(&mut here.edits.pending),
+            std::mem::take(&mut here.edits.pastes),
+        )
     });
-    for PendingEdit { chord, target } in pending {
+    for (target, read) in pastes {
         if let Some(target) = target {
             target.restore(ctx);
         }
-        let pasted = || shell.read_clipboard().ok().and_then(|held| held.text);
-        if let Some(event) = chord_event(chord, pasted) {
-            ctx.input_mut(|input| input.events.push(event));
+        paste(ctx, read);
+    }
+    for PendingEdit { chord, target } in pending {
+        match target {
+            Some(target) => target.restore(ctx),
+            None if TextEdit::of(chord) == Some(TextEdit::Copy) => {
+                crate::text_select::copy(ctx);
+                continue;
+            }
+            None => {}
         }
+        ctx.input_mut(|input| input.events.push(chord_event(chord)));
     }
 }
 
-/// The event egui's backends send for a press of `chord`: a cut, copy or
-/// paste event for `Cmd+X`, `Cmd+C` and `Cmd+V`, a key press otherwise.
-/// `None` for a paste with no text to paste.
-pub(crate) fn chord_event(
-    chord: KeyboardShortcut,
-    pasted: impl FnOnce() -> Option<String>,
-) -> Option<Event> {
-    if is_clipboard_chord(chord) {
-        return match chord.logical_key {
-            EguiKey::X => Some(Event::Cut),
-            EguiKey::C => Some(Event::Copy),
-            _ => pasted().map(Event::Paste),
-        };
+/// Gives egui the paste event of the text a read found. A failed read
+/// pastes nothing, as a refused paste chord does.
+fn paste(ctx: &Context, read: Result<Clipboard, ClipboardError>) {
+    if let Some(text) = read.ok().and_then(|held| held.text) {
+        ctx.input_mut(|input| input.events.push(Event::Paste(text)));
     }
-    Some(Event::Key {
+}
+
+/// The event egui's backends send for a press of `chord`, but for the
+/// paste chord, whose event carries a read: a cut or copy event for `Cmd+X`
+/// and `Cmd+C`, a key press otherwise.
+fn chord_event(chord: KeyboardShortcut) -> Event {
+    if is_clipboard_chord(chord) {
+        match chord.logical_key {
+            EguiKey::X => return Event::Cut,
+            EguiKey::C => return Event::Copy,
+            _ => {}
+        }
+    }
+    Event::Key {
         key: chord.logical_key,
         physical_key: None,
         pressed: true,
         repeat: false,
         modifiers: chord.modifiers,
-    })
+    }
 }
 
 /// Whether a text field would act on the chord: egui's own list of chords that
@@ -754,6 +1004,12 @@ impl<A> Commands<A> {
     /// other than the menus and the dispatcher, such as a native menu bar.
     pub fn iter(&self) -> impl Iterator<Item = &Command<A>> {
         self.entries.iter().map(|entry| &entry.command)
+    }
+
+    /// Each command with the id it was added under, in order.
+    #[cfg(feature = "command")]
+    pub(crate) fn with_ids(&self) -> impl Iterator<Item = (Id, &Command<A>)> {
+        self.entries.iter().map(|entry| (entry.id, &entry.command))
     }
 
     /// TODO(prose): the command added under `id`, or `None` if there is none.
@@ -838,6 +1094,10 @@ pub(crate) fn presses(chord: KeyboardShortcut, key: EguiKey, held: Modifiers) ->
 
 /// Whether `chord` arrives as a cut, copy or paste event rather than a key
 /// press: `Cmd+X`, `Cmd+C` or `Cmd+V`.
+fn is_paste_chord(chord: KeyboardShortcut) -> bool {
+    is_clipboard_chord(chord) && chord.logical_key == EguiKey::V
+}
+
 pub(crate) fn is_clipboard_chord(chord: KeyboardShortcut) -> bool {
     matches!(chord.logical_key, EguiKey::X | EguiKey::C | EguiKey::V)
         && Modifiers::COMMAND.matches_exact(chord.modifiers)
@@ -884,6 +1144,8 @@ pub(crate) enum Visit<'v> {
     Fire,
     /// Collects the chord.
     Claim(&'v mut Vec<KeyboardShortcut>),
+    /// Hands each paste command the reads that resolved for it.
+    Answer(&'v mut Answers<Id>),
 }
 
 /// What runs a table's chords on the application data.
@@ -960,10 +1222,7 @@ pub(crate) fn visit_all<A>(
 /// The command `id` names in the live tables, the nearest first, as
 /// [`visit_all`] walks them. A mount's table is reached only through its
 /// lens, so its commands are not found here.
-#[cfg_attr(
-    not(all(feature = "native-menubar", target_os = "macos")),
-    expect(dead_code)
-)]
+#[cfg_attr(not(feature = "native-menubar"), expect(dead_code))]
 pub(crate) fn find_live<'t, A>(
     shell: &Shell,
     (declared, live): (&'t [Declared<A>], &[usize]),
@@ -987,6 +1246,7 @@ pub(crate) fn find_live<'t, A>(
 
 /// A command as `app` has it now, for an item or a button that runs it.
 pub(crate) struct Bound<A> {
+    pub(crate) id: Id,
     pub(crate) command: Command<A>,
     pub(crate) enablement: Enablement,
     pub(crate) state: CommandState,
@@ -997,7 +1257,7 @@ pub(crate) struct Bound<A> {
 pub(crate) fn look_up<A>(
     core: &crate::pipeline::FrameCore<'_>,
     tables: &[(usize, Commands<A>)],
-    app: &A,
+    (app, shell): (&A, &Shell),
     id: Id,
 ) -> Option<Bound<A>> {
     let roots = &core.roots;
@@ -1012,7 +1272,8 @@ pub(crate) fn look_up<A>(
         .find_map(|(_, table)| table.find(id))
         .cloned()?;
     Some(Bound {
-        enablement: command.is_enabled(app).into(),
+        id,
+        enablement: command.is_enabled(app, shell).into(),
         state: command.state(app),
         command,
     })
@@ -1051,20 +1312,29 @@ impl<A> Commands<A> {
         app: &mut A,
         visit: &mut Visit<'_>,
     ) {
-        for Entry { command, .. } in &self.entries {
-            let armed = command.armed(typing, app);
+        for &Entry {
+            id, ref command, ..
+        } in &self.entries
+        {
             match visit {
                 Visit::Fire => {
-                    let pressed = armed
+                    let pressed = command
+                        .armed(typing, app, shell)
                         .into_iter()
                         .filter_map(|chord| consume(ctx, chord))
                         .reduce(|first, _| first);
                     if let Some(press) = pressed {
-                        command.fire(app, press.pasted(), shell);
+                        command.fire(app, press.contents(id), shell);
                         ctx.request_repaint();
                     }
                 }
-                Visit::Claim(chords) => chords.extend(armed),
+                Visit::Claim(chords) => chords.extend(command.armed(typing, app, shell)),
+                Visit::Answer(answers) => {
+                    while let Some(at) = answers.iter().position(|(to, _)| *to == id) {
+                        let (_, read) = answers.remove(at);
+                        command.answer(app, read);
+                    }
+                }
             }
         }
     }
@@ -1079,10 +1349,10 @@ enum Press {
 }
 
 impl Press {
-    fn pasted(self) -> Option<Paste> {
+    fn contents(self, id: Id) -> Contents {
         match self {
-            Self::Key => None,
-            Self::Paste(paste) => Some(paste),
+            Self::Key => Contents::Read(Answer::Later(id)),
+            Self::Paste(paste) => Contents::Event(paste),
         }
     }
 }

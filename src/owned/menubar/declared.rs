@@ -232,6 +232,26 @@ pub(crate) struct Model {
     pub(crate) settings: Option<ModelCommand>,
 }
 
+impl Model {
+    /// Every command item, the settings item first.
+    pub(crate) fn commands(&self) -> Vec<&ModelCommand> {
+        fn walk<'m>(items: &'m [ModelItem], out: &mut Vec<&'m ModelCommand>) {
+            for item in items {
+                match item {
+                    ModelItem::Command(command) => out.push(command),
+                    ModelItem::Submenu(menu) => walk(&menu.items, out),
+                    ModelItem::Separator | ModelItem::Label(_) => {}
+                }
+            }
+        }
+        let mut out: Vec<&ModelCommand> = self.settings.iter().collect();
+        for menu in &self.menus {
+            walk(&menu.items, &mut out);
+        }
+        out
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ModelMenu {
     pub(crate) title: String,
@@ -278,9 +298,9 @@ impl Shape {
     pub(crate) fn model<'c, A: 'c>(
         &self,
         find: impl Fn(Id) -> Option<&'c Command<A>>,
-        app: &A,
+        (app, enabled): (&A, Enabled<'_, A>),
     ) -> Model {
-        let lookup = |id, readable: &str| command(&find, app, id, readable);
+        let lookup = |id, readable: &str| command(&find, (app, enabled), id, readable);
         let mut settings = None;
         let menus = self
             .menus
@@ -291,9 +311,12 @@ impl Shape {
     }
 }
 
+/// Whether a command is enabled now, as the live tables have it.
+pub(crate) type Enabled<'e, A> = &'e dyn Fn(&Command<A>) -> bool;
+
 fn command<'c, A: 'c>(
     find: &impl Fn(Id) -> Option<&'c Command<A>>,
-    app: &A,
+    (app, enabled): (&A, Enabled<'_, A>),
     id: Id,
     readable: &str,
 ) -> ModelCommand {
@@ -302,7 +325,7 @@ fn command<'c, A: 'c>(
             id,
             title: command.title().to_owned(),
             shortcut: command.get_shortcut(),
-            enabled: command.is_enabled(app),
+            enabled: enabled(command),
             state: command.state(app),
             known: true,
         },
@@ -598,7 +621,10 @@ mod tests {
 
     fn model(app: &App) -> Model {
         let table = table();
-        bar().shape().model(|id| table.find(id), app)
+        bar().shape().model(
+            |id| table.find(id),
+            (app, &|command| command.enabled_by_app(app)),
+        )
     }
 
     fn id(cmd: Cmd) -> Id {

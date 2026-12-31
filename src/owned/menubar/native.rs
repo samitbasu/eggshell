@@ -13,8 +13,7 @@ use muda::{
 };
 
 use super::declared::{Model, ModelCommand, ModelItem, ModelMenu, Shape, Stock, accelerator};
-use crate::commands::{Declared, find_live};
-use crate::overlay_input::Typing;
+use crate::commands::Declared;
 use crate::{CommandState, Problem, Shell};
 
 /// The ids of the items clicked (or whose key equivalent was pressed) since
@@ -51,7 +50,6 @@ struct Synced {
 /// brings the bar up to date with `shape` as `app` has it now.
 pub(super) fn dispatch<A>(
     shell: &Shell,
-    typing: Typing,
     shape: &Shape,
     tables: (&[Declared<A>], &[usize]),
     app: &mut A,
@@ -84,14 +82,8 @@ pub(super) fn dispatch<A>(
                 .collect()
         })
     });
-    for id in ids {
-        if let Some(command) = find_live(shell, tables, id).cloned()
-            && command.is_enabled(app)
-        {
-            command.activate(app, shell, typing);
-        }
-    }
-    let model = shape.model(|id| find_live(shell, tables, id), app);
+    super::run_chosen(shell, tables, ids, app);
+    let model = super::live_model(shell, shape, tables, app);
     report_unknown(ctx, &model);
     BAR.with_borrow_mut(|bar| {
         let structure = structure(&model);
@@ -106,7 +98,7 @@ pub(super) fn dispatch<A>(
 }
 
 fn report_unknown(ctx: &egui::Context, model: &Model) {
-    for command in commands(model) {
+    for command in model.commands() {
         if !command.known {
             crate::report::report(ctx, Problem::UnknownCommand, Some(command.id), || {
                 format!(
@@ -116,24 +108,6 @@ fn report_unknown(ctx: &egui::Context, model: &Model) {
             });
         }
     }
-}
-
-/// Every command item of the model, the settings item first.
-fn commands(model: &Model) -> Vec<&ModelCommand> {
-    fn walk<'m>(items: &'m [ModelItem], out: &mut Vec<&'m ModelCommand>) {
-        for item in items {
-            match item {
-                ModelItem::Command(command) => out.push(command),
-                ModelItem::Submenu(menu) => walk(&menu.items, out),
-                ModelItem::Separator | ModelItem::Label(_) => {}
-            }
-        }
-    }
-    let mut out: Vec<&ModelCommand> = model.settings.iter().collect();
-    for menu in &model.menus {
-        walk(&menu.items, &mut out);
-    }
-    out
 }
 
 /// What a change of needs a new menu: the menus, the items' kinds and
@@ -290,7 +264,7 @@ impl Built {
 
 /// Changes only what differs from what the bar shows.
 fn update(bar: &mut Bar, model: &Model) {
-    for (synced, command) in bar.items.iter_mut().zip(commands(model)) {
+    for (synced, command) in bar.items.iter_mut().zip(model.commands()) {
         if synced.id != command.id {
             continue;
         }

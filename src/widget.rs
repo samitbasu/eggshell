@@ -489,6 +489,14 @@ impl<L> TextEdit<L> {
                 frame.paint_open(ui.painter(), (placed.rect, radius), open, &response);
             }
         }
+        if response.has_focus() {
+            let copies = if self.masked {
+                crate::commands::Copies::No
+            } else {
+                crate::commands::Copies::Yes
+            };
+            crate::commands::FieldCan::note(ui.ctx(), id, text, copies);
+        }
         crate::draw::drags(ui).claim_first_touch(ui.ctx(), &response);
         crate::long_press::follow(&response);
         announce(&response, self.name.as_deref());

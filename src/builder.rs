@@ -1148,7 +1148,8 @@ impl<'b, 'f, A> Builder<'b, 'f, A> {
 
     /// The command `id` names, from the tables whose chords are live here.
     pub(crate) fn command<K: Key>(&self, id: &K) -> Option<Bound<A>> {
-        self.frame.command(child_id_ref(Id::NULL, id))
+        self.frame
+            .command(child_id_ref(Id::NULL, id), &self.shell())
     }
 
     /// The width `candidate` has when it is laid out as wide as it wants: to
