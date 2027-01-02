@@ -115,6 +115,7 @@ mod menu_fit;
 mod menu_gap;
 mod menu_link;
 mod menu_sheet;
+mod menu_trail;
 mod menubar;
 mod modal;
 mod mount;
