@@ -1,7 +1,7 @@
 //! Where the user was working when a command was activated: the node that
-//! had focus on the page, kept while focus is in an overlay (an open menu)
-//! or nowhere, so a command run from a menu acts on what had focus before
-//! the menu took it.
+//! had focus on the page, kept while an overlay (an open menu) or a press on
+//! a menu trigger or command button has taken focus, so a command run from a
+//! menu acts on what had focus before the menu took it.
 
 use egui::{Context, Id, Response};
 
@@ -10,8 +10,10 @@ use crate::kept::Handle;
 use crate::shell::Shell;
 
 /// What had focus where the user was working, read with
-/// [`Shell::focus_origin`]: the focused node on the page or, while focus is
-/// in an overlay (an open menu) or nowhere, the node that had it before.
+/// [`Shell::focus_origin`]: the focused node on the page or, while an
+/// overlay (an open menu) or a press on a menu trigger or command button has
+/// taken focus, the node that had it before. Once the page lets focus go
+/// nowhere (Esc in a field, a press that takes no focus) there is none.
 ///
 /// A command run from a keyboard shortcut, the system menu bar or an
 /// in-window menu item reads the same origin, so one resolver in the
@@ -77,10 +79,12 @@ impl FocusOrigin {
 
 impl Shell {
     /// What had focus where the user was working: the focused
-    /// node on the page, or, while focus is in an overlay or nowhere, the one
-    /// that had it before. `None` after a press on the page that lands on no
-    /// text field, menu trigger or command button, such as an unfocusable
-    /// canvas. A command's handler reads what it acts on here.
+    /// node on the page, or, while an overlay or a press on a menu trigger or
+    /// command button has taken focus, the one that had it before. `None`
+    /// once focus leaves the page for nowhere otherwise: after Esc in a
+    /// field, or a press on the page that lands on no text field, menu
+    /// trigger or command button, such as an unfocusable canvas. A command's
+    /// handler reads what it acts on here.
     pub fn focus_origin(&self) -> Option<FocusOrigin> {
         self.kept
             .viewport(self.ctx.viewport_id(), |here| here.origin.origin.clone())
@@ -94,6 +98,7 @@ pub(crate) struct Origin {
     gesture: Gesture,
     /// Whether this pass's press landed on a node that keeps the origin.
     keeper: Keeper,
+    was: Was,
     /// The widget a closing overlay gave the focus back to, while it keeps
     /// it: focus there leaves the origin as it was.
     returned: Option<Id>,
@@ -107,6 +112,17 @@ enum Gesture {
     /// A press on the page that keeps no origin: unless focus lands on a
     /// page widget by the time the pointer is up, the origin is dropped.
     Clearing,
+    /// A press on a menu trigger or a command button: focus the press takes
+    /// from the page leaves the origin as it was.
+    Keeping,
+}
+
+/// Where focus was at the end of the last pass.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Was {
+    OnPage,
+    #[default]
+    Away,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -150,10 +166,11 @@ pub(crate) struct Pass<'a> {
 }
 
 /// Brings the origin up to date at the end of a pass: the focused page
-/// widget, kept while focus is in an overlay, nowhere, or on the widget a
-/// closing overlay gave it back to, dropped by a press
-/// on the page that keeps no origin once the pointer is up with focus
-/// nowhere, or by focus in another layout.
+/// widget, kept while focus is in an overlay, on the widget a closing
+/// overlay gave it back to, or nowhere after leaving an overlay or for a
+/// press that keeps the origin; dropped when the page lets focus go
+/// nowhere, by a press on the page that keeps no origin once the pointer is
+/// up with focus nowhere, or by focus in another layout.
 pub(crate) fn note(ctx: &Context, kept: &Handle, pass: &Pass<'_>) {
     let focused = ctx.memory(|memory| memory.focused());
     let down = ctx.input(|input| input.pointer.any_down());
@@ -161,8 +178,9 @@ pub(crate) fn note(ctx: &Context, kept: &Handle, pass: &Pass<'_>) {
         let keeper = std::mem::take(&mut here.origin.keeper);
         if let Some(press) = pass.press {
             here.origin.gesture = match (press, keeper) {
+                (_, Keeper::Pressed) => Gesture::Keeping,
                 (PressOn::Page, Keeper::NotPressed) => Gesture::Clearing,
-                _ => Gesture::Settled,
+                (PressOn::Overlay, Keeper::NotPressed) => Gesture::Settled,
             };
         }
         let overlays: Vec<Id> = here.stack.ids().collect();
@@ -170,7 +188,15 @@ pub(crate) fn note(ctx: &Context, kept: &Handle, pass: &Pass<'_>) {
         if origin.returned.is_some() && origin.returned != focused {
             origin.returned = None;
         }
-        match focused.map(|focused| (focused, Seat::of(focused, pass.subtrees, &overlays))) {
+        let seat = focused.map(|focused| (focused, Seat::of(focused, pass.subtrees, &overlays)));
+        let was = std::mem::replace(
+            &mut origin.was,
+            match seat {
+                Some((_, Seat::Page(_))) => Was::OnPage,
+                _ => Was::Away,
+            },
+        );
+        match seat {
             Some((focused, Seat::Page(_)))
                 if origin.returned.is_some()
                     && origin
@@ -181,27 +207,25 @@ pub(crate) fn note(ctx: &Context, kept: &Handle, pass: &Pass<'_>) {
                 if !down && origin.gesture == Gesture::Clearing {
                     origin.origin = None;
                 }
-                if !down {
-                    origin.gesture = Gesture::Settled;
-                }
             }
             Some((focused, Seat::Page(chain))) => {
                 origin.origin = Some(focus_origin(ctx, focused, chain, origin, pass));
-                if !down {
-                    origin.gesture = Gesture::Settled;
-                }
             }
-            Some((_, Seat::Overlay)) => {}
+            Some((_, Seat::Overlay)) => return,
             Some((_, Seat::Elsewhere)) => {
                 origin.origin = None;
                 origin.gesture = Gesture::Settled;
             }
             None => {
-                if !down && origin.gesture == Gesture::Clearing {
+                let cleared = !down && origin.gesture == Gesture::Clearing;
+                let let_go = was == Was::OnPage && origin.gesture != Gesture::Keeping;
+                if cleared || let_go {
                     origin.origin = None;
-                    origin.gesture = Gesture::Settled;
                 }
             }
+        }
+        if !down {
+            origin.gesture = Gesture::Settled;
         }
     });
 }
