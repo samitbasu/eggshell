@@ -2375,6 +2375,59 @@ mod nova {
     fn chat_shell_nova_dark() {
         chat_shell_styled(ShadcnStyle::Nova, "chat_shell_nova_dark", egui::Theme::Dark);
     }
+
+    fn menu_long_shortcut(b: &mut Builder<'_, '_, ()>, _: &()) {
+        b.div_with_key("Page", tw().flex().items_start().p(4.0), |b| {
+            b.dropdown_menu("menu", "File").items(|m| {
+                m.item("new", "New").shortcut("Ctrl+N").on_click(|_| {});
+                m.item("copy", "Save a Copy…")
+                    .shortcut("Ctrl+Shift+S")
+                    .on_click(|_| {});
+            });
+        });
+    }
+
+    /// The widest item, a long title with a long shortcut, sets the menu's
+    /// width and keeps Nova's `gap-1.5`, shadcn's own (tight) gap.
+    #[test]
+    fn menu_long_shortcut_nova_light() {
+        let (style, theme) = (ShadcnStyle::Nova, egui::Theme::Light);
+        let mut h = themed_harness(
+            style,
+            Vec2::new(260.0, 160.0),
+            (
+                (),
+                menu_long_shortcut,
+                common::base_text_styled(theme, style),
+            ),
+            (theme, |_, _| {}),
+        );
+        support::click_node(&mut h, r#"/"Page"/"menu""#);
+        h.run_steps(20);
+        let texts = |item: &str| -> Vec<egui::Rect> {
+            let prefix = format!(r#"/"Page"/"menu"/"{item}"/"#);
+            let mut rects: Vec<egui::Rect> = support::nodes(&h)
+                .into_iter()
+                .filter(|(path, _)| path.starts_with(&prefix))
+                .map(|(_, rect)| rect)
+                .collect();
+            rects.sort_by(|a, b| a.min.x.total_cmp(&b.min.x));
+            rects
+        };
+        let (new, copy) = (texts("new"), texts("copy"));
+        let [title, keys] = copy.as_slice() else {
+            panic!("precondition: a title and a shortcut: {copy:?}");
+        };
+        assert!(
+            title.width() > new[0].width() && keys.width() > new[1].width(),
+            "precondition: the long title and shortcut are the widest"
+        );
+        assert!(
+            (keys.min.x - title.max.x - 6.0).abs() < 0.01,
+            "gap-1.5 between them"
+        );
+        h.snapshot("menu_long_shortcut_nova_light");
+    }
 }
 
 /// shadcn's Maia: "rounded, with generous spacing": `h-9` controls on
